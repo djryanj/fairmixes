@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2021-2025 Simon Repp
+// SPDX-FileCopyrightText: 2021-2026 Simon Repp
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 use std::ffi::OsString;
@@ -8,6 +8,7 @@ use std::path::Path;
 
 use base64::Engine;
 use base64::engine::general_purpose::URL_SAFE_NO_PAD;
+use indoc::formatdoc;
 use nanoid::nanoid;
 
 const BYTES_KB: u64 = 1024; 
@@ -107,7 +108,29 @@ pub fn generic_hash(hashable: &impl Hash) -> u64 {
 pub fn hard_link_or_copy<P: AsRef<Path>, Q: AsRef<Path>>(from: P, to: Q) {
     fs::hard_link(&from, &to)
         .unwrap_or_else(|_| {
-            fs::copy(&from, &to).unwrap();
+            match fs::copy(&from, &to) {
+                Ok(_) => (),
+                Err(err) => {
+                    // In the context of https://codeberg.org/simonrepp/faircamp/issues/235
+                    // we're investigating panics related to failures in this
+                    // function, we therefore use extra detailed error
+                    // reporting right now.
+                    let from_display = from.as_ref().display();
+                    let from_length = from.as_ref().as_os_str().len();
+                    let to_display = to.as_ref().display();
+                    let to_length = to.as_ref().as_os_str().len();
+                    let message = formatdoc!(r#"
+                        ********************************
+                        hard_link_or_copy failed both during hard-linking and copying.
+                        This is likely a bug and should be reported, including the following details:
+                        from: "{from_display}" (OsStr length: {from_length})
+                        to: "{to_display}" (OsStr length: {to_length})
+                        error: {err}
+                    "#);
+
+                    panic!("{message}");
+                }
+            }
         });
 }
 

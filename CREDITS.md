@@ -1,5 +1,5 @@
 <!--
-    SPDX-FileCopyrightText: 2023-2025 Simon Repp
+    SPDX-FileCopyrightText: 2023-2026 Simon Repp
     SPDX-License-Identifier: CC0-1.0
 -->
 
@@ -79,6 +79,7 @@ Janina Hofmann<br>
 [Lorenzo's Music](https://www.lorenzosmusic.com)<br>
 [Luca Mancini](https://www.lucamancini.com/)<br>
 [Mac Chaffee](https://www.macchaffee.com)<br>
+[MacLemon](https://maclemon.at/)<br>
 [Mahlon E. Smith](https://martini.nu/)<br>
 [marqh](https://codeberg.org/marqh)<br>
 [Maxwell Volume](https://maxvolu.me/)<br>
@@ -112,6 +113,7 @@ Janina Hofmann<br>
 [徒settoセット](https://setto.basspistol.com/)<br>
 [sknob](https://sknob.fr/)<br>
 [Sunny](https://sny.sh)<br>
+[Synthetist](https://codeberg.org/Synthetist)<br>
 [themissingcow](https://codeberg.org/themissingcow)<br>
 [thirdwheel](https://codeberg.org/thirdwheel)<br>
 [thurti](https://t3000.uber.space)<br>
