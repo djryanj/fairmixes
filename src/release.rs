@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2021-2025 Simon Repp
+// SPDX-FileCopyrightText: 2021-2026 Simon Repp
 // SPDX-FileCopyrightText: 2023 Deborah Pickett
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
@@ -362,14 +362,36 @@ impl Release {
     /// Returns true if there is at least one track on this release on
     /// which the artist(s) differ from the other tracks.
     pub fn varying_track_artists(&self) -> bool {
-        let mut track_iterator = self.tracks.iter().peekable();
-        while let Some(track) = track_iterator.next() {
-            if let Some(next_track) = track_iterator.peek() {
-                if track.artists
-                    .iter()
-                    .zip(next_track.artists.iter())
-                    .any(|(track_artist, next_track_artist)| !ArtistRc::ptr_eq(track_artist, next_track_artist)) {
-                    return true;
+        let mut track_iterator = self.tracks.iter();
+
+        if let Some(first_track) = track_iterator.next() {
+            while let Some(other_track) = track_iterator.next() {
+                // Below we use a two-way check to ensure artists match
+                // between the first track and another track. Although a
+                // simpler check would handle 99% of cases, this more
+                // elaborate check correctly handles rarer cases like an
+                // artist appearing twice (not sensible and probably not
+                // possible, but just in case) or artists being the same but
+                // in different order.
+
+                // Does any of the track artists on the first track NOT appear
+                // on this subsequent other track?
+                for first_track_artist in &first_track.artists {
+                    if !other_track.artists
+                        .iter()
+                        .any(|other_track_artist| ArtistRc::ptr_eq(other_track_artist, &first_track_artist)) {
+                        return true;
+                    }
+                }
+
+                // Does any of the track artists on this subsequent other
+                // track NOT appear on the first track? (inverse of above)
+                for other_track_artist in &other_track.artists {
+                    if !first_track.artists
+                        .iter()
+                        .any(|first_track_artist| ArtistRc::ptr_eq(first_track_artist, &other_track_artist)) {
+                        return true;
+                    }
                 }
             }
         }
