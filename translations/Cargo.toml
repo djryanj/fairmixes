@@ -1,4 +1,4 @@
-# SPDX-FileCopyrightText: 2024-2025 Simon Repp
+# SPDX-FileCopyrightText: 2024-2026 Simon Repp
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
 [package]
@@ -9,7 +9,7 @@ version = "1.7.0"
 
 [dependencies]
 base64 = "0.22.1"
-indoc = "2.0.6"
+indoc = "2.0.7"
 
 [dev-dependencies]
 sanitize-filename = "0.6.0"

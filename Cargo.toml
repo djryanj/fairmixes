@@ -1,4 +1,4 @@
-# SPDX-FileCopyrightText: 2021-2025 Simon Repp
+# SPDX-FileCopyrightText: 2021-2026 Simon Repp
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
 [package]
@@ -6,8 +6,9 @@ authors = ["Simon Repp"]
 edition = "2021"
 name = "faircamp"
 publish = false
-# Applies with both --features libvips, and --features image currently, but might diverge again
-rust-version = "1.82"
+# Applies with both `--features libvips` and `--features image`
+# currently, but might diverge again.
+rust-version = "1.83"
 version = "1.7.0"
 
 [build-dependencies]
@@ -22,26 +23,28 @@ oxc_span = { optional = true, version = "0.62.0" }
 oxc_transformer = { optional = true, version = "0.62.0" }
 
 [dependencies]
-actix-files = "0.6.6"
-actix-web = "4.11.0"
+actix-files = "0.6.9"
+actix-web = "4.12.1"
 alac = "0.5.0"
 base64 = "0.22.1"
-# bincode 2.x is available but it includes breaking changes (on the API level,
-# encoded data is "completely compatible if the same configuration is used")
-# and raises the MSRV to 1.85.0 (!) therefore we'll wait a good bit until we
-# update. By February 2026, Rust 1.85.0 will have been out about a year, this
-# would about reflect our MSRV time distance at the time of writing
-# (April 2025, where our MSRV for libvips builds is 1.76.0), so maybe around
-# that time is a good future point for re-evaluating this.
-bincode = "1.3.3"
-chrono = { features = ["serde"], version = "0.4.41" }
-clap = { features = ["derive"], version = "4.5.41" }
+# Newer releases of bincode 1.3.3 are available, but unless we face strong
+# reasons to make changes here we stick with the pinned version, because
+# "(...) development has officially ceased and will not resume. Version 1.3.3
+#  is considered a complete version of bincode that is not in need of any
+#  updates. Updates will only be pushed to the in the unlikely event of
+#  CVEs." (https://git.sr.ht/~stygianentity/bincode)
+bincode = "=1.3.3"
+chrono = { features = ["serde"], version = "0.4.42" }
+clap = { features = ["derive"], version = "4.5.54" }
 claxon = "0.4.3"
 enolib = { git = "https://codeberg.org/simonrepp/enolib-rs", tag = "0.5.0" }
 hound = "3.5.1"
 id3 = "1.16.3"
+# 0.25.7+ raises the MSRV to 1.85.0 therefore we wait until about february
+# 2026 with the update (releases up to 0.25.9 have otherwise already been
+# evaluated to be no-brainer updates according to the release notes)
 image = { optional = true, version = "0.25.6" }
-indoc = "2.0.6"
+indoc = "2.0.7"
 iso_currency = "0.5.3"
 lewton = "0.10.2"
 # We intentionally pin and keep libvips at an old version because
@@ -53,10 +56,12 @@ metaflac = "0.2.8"
 mp4parse = "0.17.0"
 nanoid = "0.4.0"
 ogg = "0.9.2"
-opus = "0.3.0"
+opus = "0.3.1"
 opus_headers = "0.1.2"
-# We intentionally pin and keep pacmog at an old version because
-# newer versions significantly raise the minimum supported rust version.
+# We intentionally pin and keep pacmog at an old version because newer
+# versions significantly raise the minimum supported rust version.
+# (0.6.0 requires rust 1.85.1 and edition 2024 - potentially update in
+# february 2026+)
 pacmog = "=0.4.1"
 pulldown-cmark = { default-features = false, features = ["html", "simd"], version = "0.13.0" }
 rand = "0.9.2"
@@ -64,17 +69,17 @@ rand_chacha = "0.9.0"
 rmp3 = { features = ["float", "simd"], version = "0.3.1" }
 sanitize-filename = "0.6.0"
 seahash = "4.1.0"
-serde = "1.0.219"
-serde_derive = "1.0.219"
+serde = "1.0.228"
+serde_derive = "1.0.228"
 slug = "0.1.6"
 tiny-skia = "0.11.4"
-tokio = { features = ["macros", "rt-multi-thread"], version = "1.46.1" }
+tokio = { features = ["macros", "rt-multi-thread"], version = "1.49.0" }
 translations = { path = "translations" }
-url = "2.5.4"
+url = "2.5.7"
 urlencoding = "2.1.3"
-uuid = { features = ["v5"], version = "1.17.0" }
-webbrowser = "1.0.5"
-zip = { features = ["deflate"], version = "4.3.0" }
+uuid = { features = ["v5"], version = "1.19.0" }
+webbrowser = "1.0.6"
+zip = { features = ["deflate"], version = "7.0.0" }
 
 [features]
 image = ["dep:image"]
