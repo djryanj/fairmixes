@@ -1,15 +1,15 @@
 # SPDX-FileCopyrightText: 2021-2026 Simon Repp
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
-[package]
-authors = ["Simon Repp"]
-edition = "2021"
-name = "manual"
-version = "1.7.0"
-
 [dependencies]
-base64 = "0.22.1"
-enolib = { git = "https://codeberg.org/simonrepp/enolib-rs", tag = "0.5.0" }
-indoc = "2.0.7"
-pulldown-cmark = { default-features = false, features = ["html", "simd"], version = "0.13.0" }
-slug = "0.1.6"
+base64.workspace = true
+enolib.workspace = true
+faircamp-version = { path = "../version" }
+indoc.workspace = true
+pulldown-cmark.workspace = true
+slug.workspace = true
+
+[package]
+edition.workspace = true
+name = "faircamp-manual"
+version.workspace = true

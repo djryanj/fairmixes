@@ -1,5 +1,5 @@
 <!--
-    SPDX-FileCopyrightText: 2023-2025 Simon Repp
+    SPDX-FileCopyrightText: 2023-2026 Simon Repp
     SPDX-License-Identifier: CC0-1.0
 -->
 
@@ -29,7 +29,7 @@ Now check out, build and install faircamp:
 ```bash
 git clone https://codeberg.org/simonrepp/faircamp.git
 cd faircamp
-cargo install --features libvips --locked --path .
+cargo install --features libvips --locked --path app
 ```
 
 That's it! If you want to uninstall faircamp at any point, run:
@@ -51,7 +51,7 @@ Now check out, build and install faircamp:
 ```bash
 git clone https://codeberg.org/simonrepp/faircamp.git
 cd faircamp
-cargo install --features libvips --locked --path .
+cargo install --features libvips --locked --path app
 ```
 
 That's it! If you want to uninstall faircamp at any point, run:
@@ -74,7 +74,7 @@ Now check out, build and install faircamp:
 ```bash
 git clone https://codeberg.org/simonrepp/faircamp.git
 cd faircamp
-cargo install --features libvips --locked --path .
+cargo install --features libvips --locked --path app
 ```
 
 That's it! If you want to uninstall faircamp at any point, run:
@@ -97,7 +97,7 @@ Now check out, build and install faircamp:
 ```bash
 git clone https://codeberg.org/simonrepp/faircamp.git
 cd faircamp
-cargo install --features image --locked --path .
+cargo install --features image --locked --path app
 ```
 
 That's it! If you want to uninstall faircamp at any point, run:
@@ -106,7 +106,7 @@ That's it! If you want to uninstall faircamp at any point, run:
 cargo uninstall faircamp
 ```
 
-## Fedora 38 - 42
+## Fedora 38 - 43
 
 Install all required dependencies (if you manually installed rust via [rustup](https://rustup.rs/) remove it from the list):
 
@@ -119,7 +119,7 @@ Now check out, build and install faircamp:
 ```bash
 git clone https://codeberg.org/simonrepp/faircamp.git
 cd faircamp
-cargo install --features libvips --locked --path .
+cargo install --features libvips --locked --path app
 ```
 
 That's it! If you want to uninstall faircamp at any point, run:
@@ -144,7 +144,7 @@ Check out, build and install faircamp:
 ```bash
 git clone https://codeberg.org/simonrepp/faircamp.git
 cd faircamp
-cargo install --features image --locked --path .
+cargo install --features image --locked --path app
 ```
 
 That's it! If you want to uninstall faircamp at any point, run:
@@ -171,7 +171,7 @@ Check out, build and install faircamp:
 ```bash
 git clone https://codeberg.org/simonrepp/faircamp.git
 cd faircamp
-cargo install --features libvips --locked --path .
+cargo install --features libvips --locked --path app
 ```
 
 That's it! If you want to uninstall faircamp at any point, run:
@@ -189,7 +189,7 @@ Now check out, build and install faircamp:
 ```bash
 git clone https://codeberg.org/simonrepp/faircamp.git
 cd faircamp
-cargo install --features libvips --locked --path .
+cargo install --features libvips --locked --path app
 ```
 
 That's it! If you want to uninstall faircamp at any point, run:
@@ -260,13 +260,13 @@ cd faircamp
 If you **skipped** the installation of libvips run this command:
 
 ```bash
-cargo install --features image --locked --path .
+cargo install --features image --locked --path app
 ```
 
 If you successfully installed libvips [v8.13.3](https://github.com/libvips/libvips/releases/tag/v8.13.3) (or later) run this command:
 
 ```bash
-cargo install --features libvips --locked --path .
+cargo install --features libvips --locked --path app
 ```
 
 **Uninstalling**
@@ -286,7 +286,7 @@ package version, which is primarily used to distribute prerelase builds and
 documentation for testing with a temporary updated version such as `2.0.0~pre1`:
 
 ```
-FAIRCAMP_VERSION=2.0.0~pre1 cargo build --features libvips --locked
+FAIRCAMP_VERSION=2.0.0~pre1 cargo build --features libvips --package faircamp
 ```
 
 ### Building and/or running faircamp without installing
@@ -294,9 +294,9 @@ FAIRCAMP_VERSION=2.0.0~pre1 cargo build --features libvips --locked
 Some quick pointers on how to do this (for more information consult the [Cargo Book](https://doc.rust-lang.org/cargo/commands/cargo-doc.html)):
 
 ```bash
-cargo install --features libvips --locked --path . # Example install command
-cargo build --features libvips # Example build command
-cargo run --features libvips -- [ARGUMENTS] # Example run command
+cargo install --features libvips --locked --path app # Example install command
+cargo build --features libvips --package faircamp # Example build command
+cargo run --bin faircamp --features libvips -- [ARGUMENTS] # Example run command
 ```
 
 ### Building the manual

@@ -1,17 +1,20 @@
 <!--
-    SPDX-FileCopyrightText: 2024 Simon Repp
+    SPDX-FileCopyrightText: 2024-2026 Simon Repp
     SPDX-License-Identifier: CC0-1.0
 -->
 
 # Faircamp Manual
 
-To generate the manual run this binary with a single argument,
-specifying the folder to which the manual should be written.
+To generate the manual run its binary **from the root directory of the
+repository**, passing a single argument – the folder to which the manual
+should be written.
 
 **Take extra care specifying the manual path, this directory
 gets wiped and rewritten in the process.**
 
-`cargo run -- /path/to/manual`
+`cargo run --bin faircamp-manual -- /path/to/manual/danger/will/be/wiped`
+
+Emphasis again: Make sure to run this from the root directory of the repository.
 
 ## Check internal links/references
 

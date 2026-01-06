@@ -1,15 +1,19 @@
 # SPDX-FileCopyrightText: 2024-2026 Simon Repp
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
-[package]
-authors = ["Simon Repp"]
-edition = "2021"
-name = "translations"
-version = "1.7.0"
+[[bin]]
+name = "faircamp-translate"
+path = "src/bin/translate.rs"
 
 [dependencies]
-base64 = "0.22.1"
-indoc = "2.0.7"
+base64.workspace = true
+indoc.workspace = true
 
 [dev-dependencies]
-sanitize-filename = "0.6.0"
+sanitize-filename.workspace = true
+
+[package]
+edition.workspace = true
+name = "faircamp-translations"
+rust-version.workspace = true
+version.workspace = true

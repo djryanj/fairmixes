@@ -1,0 +1,79 @@
+# SPDX-FileCopyrightText: 2021-2026 Simon Repp
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+[build-dependencies]
+base64.workspace = true
+lightningcss = { optional = true, workspace = true }
+oxc_allocator = { optional = true, workspace = true }
+oxc_codegen = { optional = true, workspace = true }
+oxc_mangler = { optional = true, workspace = true }
+oxc_minifier = { optional = true, workspace = true }
+oxc_parser = { optional = true, workspace = true }
+oxc_span = { optional = true, workspace = true }
+oxc_transformer = { optional = true, workspace = true }
+
+[dependencies]
+actix-files.workspace = true
+actix-web.workspace = true
+alac.workspace = true
+base64.workspace = true
+bincode.workspace = true
+chrono.workspace = true
+clap.workspace = true
+claxon.workspace = true
+enolib.workspace = true
+faircamp-translations = { path = "../translations" }
+faircamp-version = { path = "../version" }
+hound.workspace = true
+id3.workspace = true
+image = { optional = true, workspace = true }
+indoc.workspace = true
+iso_currency.workspace = true
+lewton.workspace = true
+libvips = { optional = true, workspace = true }
+metaflac.workspace = true
+mp4parse.workspace = true
+nanoid.workspace = true
+ogg.workspace = true
+opus.workspace = true
+opus_headers.workspace = true
+pacmog.workspace = true
+pulldown-cmark.workspace = true
+rand.workspace = true
+rand_chacha.workspace = true
+rmp3.workspace = true
+sanitize-filename.workspace = true
+seahash.workspace = true
+serde.workspace = true
+serde_derive.workspace = true
+slug.workspace = true
+tiny-skia.workspace = true
+tokio.workspace = true
+url.workspace = true
+urlencoding.workspace = true
+uuid.workspace = true
+webbrowser.workspace = true
+zip.workspace = true
+
+[features]
+image = ["dep:image"]
+libvips = ["dep:libvips"]
+# Asset minification using the oxc crates has a high price as it raises
+# the MSRV to 1.85.0, therefore we keep this an opt-in build feature right
+# now.
+minify = [
+	"dep:lightningcss",
+	"dep:oxc_allocator",
+	"dep:oxc_codegen",
+	"dep:oxc_mangler",
+	"dep:oxc_minifier",
+	"dep:oxc_parser",
+	"dep:oxc_span",
+	"dep:oxc_transformer"
+]
+
+[package]
+edition.workspace = true
+name = "faircamp"
+rust-version.workspace = true
+version.workspace = true
