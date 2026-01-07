@@ -183,12 +183,12 @@ mod minify_js {
     const SOURCE_TYPE: SourceType = SourceType::cjs();
 
     use oxc_allocator::Allocator;
-    use oxc_codegen::{CodeGenerator, CodegenOptions};
+    use oxc_codegen::{Codegen, CodegenOptions};
+    use oxc_compat::EngineTargets;
     use oxc_mangler::MangleOptions;
     use oxc_minifier::{CompressOptions, Minifier, MinifierOptions};
     use oxc_parser::Parser;
     use oxc_span::SourceType;
-    use oxc_transformer::ESTarget;
 
     pub fn minify(input: &str) -> String {
         let mut allocator = Allocator::default();
@@ -207,7 +207,7 @@ mod minify_js {
         let mut program = parser_return.program;
 
         let compress_options = CompressOptions {
-            target: ESTarget::ES2020,
+            target: EngineTargets::from_target("es2020").unwrap(),
             ..CompressOptions::default()
         };
 
@@ -217,14 +217,14 @@ mod minify_js {
         };
 
         let minifier_return = Minifier::new(minifier_options)
-            .build(allocator, &mut program);
+            .minify(allocator, &mut program);
 
         let codegen_options = CodegenOptions {
             minify: true,
             ..CodegenOptions::default()
         };
 
-        CodeGenerator::new()
+        Codegen::new()
             .with_options(codegen_options)
             .with_scoping(minifier_return.scoping)
             .build(&program)

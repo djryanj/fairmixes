@@ -6,11 +6,11 @@ base64.workspace = true
 lightningcss = { optional = true, workspace = true }
 oxc_allocator = { optional = true, workspace = true }
 oxc_codegen = { optional = true, workspace = true }
+oxc_compat = { optional = true, workspace = true }
 oxc_mangler = { optional = true, workspace = true }
 oxc_minifier = { optional = true, workspace = true }
 oxc_parser = { optional = true, workspace = true }
 oxc_span = { optional = true, workspace = true }
-oxc_transformer = { optional = true, workspace = true }
 
 [dependencies]
 actix-files.workspace = true
@@ -58,18 +58,17 @@ zip.workspace = true
 [features]
 image = ["dep:image"]
 libvips = ["dep:libvips"]
-# Asset minification using the oxc crates has a high price as it raises
-# the MSRV to 1.85.0, therefore we keep this an opt-in build feature right
-# now.
+# Asset minification using oxc comes with a high MSRV (1.90.0),
+# therefore we keep this an opt-in build feature right now.
 minify = [
 	"dep:lightningcss",
 	"dep:oxc_allocator",
 	"dep:oxc_codegen",
+	"dep:oxc_compat",
 	"dep:oxc_mangler",
 	"dep:oxc_minifier",
 	"dep:oxc_parser",
-	"dep:oxc_span",
-	"dep:oxc_transformer"
+	"dep:oxc_span"
 ]
 
 [package]

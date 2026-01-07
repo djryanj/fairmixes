@@ -40,20 +40,20 @@ lewton = "0.10.2"
 # we can build faircamp with libvips support (due to higher system
 # libvips version requirements).
 libvips = "=1.5.1"
-lightningcss = "1.0.0-alpha.65"
+lightningcss = "1.0.0-alpha.68"
 metaflac = "0.2.8"
 mp4parse = "0.17.0"
 nanoid = "0.4.0"
 ogg = "0.9.2"
 opus = "0.3.1"
 opus_headers = "0.1.2"
-oxc_allocator = "0.62.0"
-oxc_codegen = "0.62.0"
-oxc_mangler = "0.62.0"
-oxc_minifier = "0.62.0"
-oxc_parser = "0.62.0"
-oxc_span = "0.62.0"
-oxc_transformer = "0.62.0"
+oxc_allocator = "0.107.0"
+oxc_codegen = "0.107.0"
+oxc_compat = "0.107.0"
+oxc_mangler = "0.107.0"
+oxc_minifier = "0.107.0"
+oxc_parser = "0.107.0"
+oxc_span = "0.107.0"
 # We intentionally pin and keep pacmog at an old version because newer
 # versions significantly raise the minimum supported rust version.
 # (0.6.0 requires rust 1.85.1 and edition 2024 - potentially update in
@@ -79,7 +79,7 @@ zip = { features = ["deflate"], version = "7.0.0" }
 
 [workspace.package]
 edition = "2021"
-# Applies with both `--features libvips` and `--features image`
-# currently, but might diverge again.
+# MSRV applies with both `--features libvips` and `--features image`.
+# Note that `--features minify` has a higher MSRV of 1.90.0.
 rust-version = "1.83"
 version = "1.7.0"
