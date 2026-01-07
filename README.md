@@ -36,15 +36,19 @@ The [manual](https://simonrepp.com/faircamp/manual) covers specific aspects:
 - Examples
 - Information on various topics
 
-## Faircamp 1.0 and beyond
+## Faircamp 2.0 (2026)
 
-Major developments on Faircamp (Faircamp 1.0 in 2024 up to Faircamp 1.4 in
+Major developments towards Faircamp 2.0 in 2026 are being funded by [netidee](https://netidee.at), a campaign by the austrian [Internet Stiftung](https://internetstiftung.at/en/) (see the [project grant website (german)](https://www.netidee.at/faircamp-20) for more details).
+
+![netidee Förderungen](https://simonrepp.com/faircamp/readme_netidee.svg)
+
+## Faircamp 1.0 and beyond (2024-2025)
+
+Major developments (Faircamp 1.0 in 2024 up to Faircamp 1.4 in
 2025) have been financed and supported by the European Commission's [Next Generation Internet](https://www.ngi.eu/)
 programme through the [NGI0 Entrust](https://nlnet.nl/entrust/) fund established
 by [NLnet](https://nlnet.nl/) (see the [project grant website](https://nlnet.nl/project/Faircamp/)
-for more details). On behalf of myself and all the people and communities benefitting
-from this work, I'd like to express my gratefulness for being given this
-amazing opportunity and incredible support, thank you so much!
+for more details).
 
 ## Development
 
