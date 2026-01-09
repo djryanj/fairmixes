@@ -1,5 +1,5 @@
 <!--
-    SPDX-FileCopyrightText: 2021-2025 Simon Repp
+    SPDX-FileCopyrightText: 2021-2026 Simon Repp
     SPDX-License-Identifier: CC0-1.0
 -->
 

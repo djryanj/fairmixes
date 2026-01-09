@@ -1,3 +1,4 @@
+// SPDX-FileCopyrightText: 2026 Ayman Hamad
 // SPDX-FileCopyrightText: 2025 Elx Cat
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
@@ -36,6 +37,7 @@ pub const CA: Translations = Translations {
     extras: Reviewed("Extres"),
     failed: Reviewed("Ha fallat"),
     feed: Reviewed("Flux"),
+    generic_rss: Reviewed("RSS genèric"),
     image_descriptions: Reviewed("Descripcions d'imatge"),
     image_descriptions_guide: Reviewed("Milions de persones naveguen per la web utilitzant lectors de pantalla perquè no poden veure (o no prou bé). Les imatges sense descripcions textuals són inaccessibles per a elles, i per això hauríem de fer l'esforç de proporcionar descripcions de les imatges.<br><br>Consulteu el README de faircamp per saber com afegir descripcions d'imatges, és senzill i un acte d'amabilitat.<br><br>A continuació, es mostren alguns consells per escriure bones descripcions d'imatges:<br>- Qualsevol descripció és millor que no tenir-ne cap, no us preocupeu per fer-ho malament.<br>- Feu-la concisa. Escriviu tant com calgui, però alhora el més breu possible.<br>- No interpreteu. Descriviu què hi ha i que és rellevant per a la seva comprensió, no analitzeu més enllà d'això.<br>- Podeu utilitzar els colors on tingui sentit: moltes persones només van perdre la vista més tard i entenen i aprecien els colors."),
     image_descriptions_permalink: Reviewed("descripcions-d-imatges"),
@@ -56,6 +58,7 @@ pub const CA: Translations = Translations {
     playback_position: Reviewed("Posició de reproducció"),
     player_closed: Reviewed("Reproductor tancat"),
     player_open_playing_xxx: Reviewed("Reproductor obert, reproduint {title}"),
+    player_open_with_xxx: Reviewed("Reproductor obert amb {title}"),
     previous_track: Reviewed("Pista anterior"),
     price: Reviewed("Preu:"),
     purchase_downloads: Reviewed("Comprar descàrregues"),
@@ -65,6 +68,8 @@ pub const CA: Translations = Translations {
     showing_featured_items: Reviewed("Es mostren els elements destacats"),
     showing_xxx_results_for_xxx: Reviewed(r#"Es mostren {count} resultats per a "{query}""#),
     skip_to_main_content: Reviewed("Saltar al contingut principal"),
+    subscribe: Reviewed("Subscriu-te"),
+    subscribe_permalink: Reviewed("subscriu-te"),
     unlisted: Reviewed("No llistat"),
     unlock: Reviewed("Desbloquejar"),
     unlock_downloads: Reviewed("Desbloquejar baixades"),
