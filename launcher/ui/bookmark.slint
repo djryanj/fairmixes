@@ -1,0 +1,48 @@
+// SPDX-FileCopyrightText: 2026 Simon Repp
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+import { Button, HorizontalBox } from "std-widgets.slint";
+
+export struct BookmarkData {
+    path: string,
+    title: string,
+}
+
+export component Bookmark inherits HorizontalBox {
+    callback open_in_editor;
+    callback open_in_file_browser;
+    callback remove;
+
+    in property <BookmarkData> bookmark;
+
+    Text {
+        text: bookmark.path;
+
+        FocusScope { }
+
+        TouchArea {
+            mouse-cursor: pointer;
+            clicked => {
+                root.open_in_editor();
+            }
+        }
+    }
+
+    Text {
+        text: bookmark.title;
+    }
+
+    Button {
+        text: "Remove from list";
+        clicked => {
+            root.remove();
+        }
+    }
+
+    Button {
+        text: "Open in file browser";
+        clicked => {
+            root.open_in_file_browser();
+        }
+    }
+}

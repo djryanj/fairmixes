@@ -1,0 +1,121 @@
+// SPDX-FileCopyrightText: 2026 Simon Repp
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+import { Button, ComboBox, HorizontalBox, Palette, VerticalBox } from "std-widgets.slint";
+
+import { Bookmark, BookmarkData } from "./bookmark.slint";
+import { Link } from "./link.slint";
+
+export component LauncherWindow inherits Window {
+    callback close;
+    callback open_in_editor(BookmarkData);
+    callback open_in_file_browser(BookmarkData);
+    callback remove(BookmarkData);
+    callback visit-donate;
+    callback visit-website;
+
+    in property <[BookmarkData]> bookmarks;
+
+    height: 480px;
+    icon: @image-url("../../assets/favicon.svg");
+    no-frame: true;
+    title: "Faircamp";
+    width: 720px;
+
+    FocusScope {
+        capture-key-pressed(event) => {
+            if (event.modifiers.control && event.text == "q") {
+                root.close();
+                accept
+            } else {
+                reject
+            }
+        }
+    }
+
+    VerticalLayout {
+        alignment: space-between;
+
+        Image {
+            accessible-role: none;
+            image-fit: cover;
+            source: @image-url("images/header.svg");
+        }
+
+        for bookmark[i] in bookmarks : Bookmark {
+            bookmark: bookmark;
+            open_in_editor => {
+                root.open_in_editor(bookmark);
+            }
+            open_in_file_browser => {
+                root.open_in_file_browser(bookmark);
+            }
+            remove => {
+                root.remove(bookmark);
+            }
+        }
+
+        HorizontalLayout {
+            alignment: space-between;
+            padding: 8px;
+
+            HorizontalLayout {
+                spacing: 8px;
+                Link {
+                    text: "Website";
+                    clicked => {
+                        root.visit-website();
+                    }
+                }
+
+                Link {
+                    text: "Donate";
+                    clicked => {
+                        root.visit-donate();
+                    }
+                }
+            }
+
+            ComboBox {
+                width: 100px;
+                model: ["English", "Deutsch"];
+                current-value: "English";
+            }
+        }
+    }
+
+    Rectangle {
+        property <bool> highlighted: focus_scope.has-focus || touch_area.has-hover;
+
+        accessible-action-default => {
+            root.close();
+        }
+        accessible-label: "Close";
+        accessible-role: button;
+
+        height: 32px;
+        opacity: highlighted ? 0.8 : 1;
+        width: 32px;
+        x: parent.width - self.width;
+        y: 0;
+
+        focus_scope := FocusScope { }
+
+        Image {
+            colorize: #fff;
+            height: 24px;
+            source: @image-url("images/close.svg");
+            width: 24px;
+            x: 4px;
+            y: 4px;
+        }
+
+        touch_area := TouchArea {
+            mouse-cursor: pointer;
+
+            clicked => {
+                root.close();
+            }
+        }
+    }
+}
