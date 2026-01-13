@@ -12,7 +12,7 @@ use faircamp_core::{
 use faircamp_util::html_escape_outside_attribute;
 
 use crate::{AssetHashes, Layout};
-use crate::{compact_release_identifier, copy_button, embed_code};
+use crate::widgets::{compact_release_identifier, copy_button, embed_code};
 
 /// Renders the page that lets the visitor copy embed codes for the release.
 pub fn release_embed_codes_html(

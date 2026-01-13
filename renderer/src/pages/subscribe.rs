@@ -11,8 +11,8 @@ use faircamp_core::{
 use faircamp_translations::Translations;
 
 use crate::{AssetHashes, Layout};
-use crate::copy_button;
 use crate::feeds;
+use crate::widgets::copy_button;
 
 pub fn feed_choice(
     base_url: &SiteUrl,

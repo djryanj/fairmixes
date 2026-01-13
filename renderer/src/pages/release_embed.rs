@@ -17,10 +17,10 @@ use faircamp_util::{
     html_escape_outside_attribute
 };
 
-use crate::SPEED_CONTROLS;
 use crate::{AssetHashes, EmbedLayout, Truncation};
 use crate::icons;
-use crate::{list_track_artists, volume_controls};
+use crate::widgets::SPEED_CONTROLS;
+use crate::widgets::{list_track_artists, volume_controls};
 
 pub fn release_embed_html(
     asset_hashes: &AssetHashes,

@@ -18,8 +18,7 @@ use crate::{AssetHashes, OpenGraphMeta};
 use crate::favicon;
 use crate::feeds;
 use crate::icons;
-
-use super::player_icon_templates;
+use crate::widgets::player_icon_templates;
 
 pub struct Layout {
     breadcrumb: Option<String>,

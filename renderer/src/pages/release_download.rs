@@ -14,7 +14,7 @@ use faircamp_core::{
 use faircamp_util::html_escape_outside_attribute;
 
 use crate::{AssetHashes, Layout};
-use crate::{compact_release_identifier, download_entry};
+use crate::widgets::{compact_release_identifier, download_entry};
 
 /// The download page itself, providing direct links to the (zip) archive
 /// files and/or individual tracks download links.

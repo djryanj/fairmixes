@@ -14,13 +14,12 @@ use faircamp_core::{
 };
 use faircamp_util::html_escape_outside_attribute;
 
-use crate::icons;
-
-use crate::SPEED_CONTROLS;
 use crate::{AssetHashes, Layout, OpenGraphMeta, Truncation};
-use crate::{
+use crate::format_duration;
+use crate::icons;
+use crate::widgets::SPEED_CONTROLS;
+use crate::widgets::{
     copy_button,
-    format_duration,
     link_action,
     list_track_artists,
     release_cover_image,

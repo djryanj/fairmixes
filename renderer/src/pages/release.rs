@@ -14,13 +14,13 @@ use faircamp_core::{
 use faircamp_core::TRACK_NUMBERS;
 use faircamp_util::html_escape_outside_attribute;
 
-
-use crate::{M3U_PLAYLIST_FILENAME, SPEED_CONTROLS};
+use crate::M3U_PLAYLIST_FILENAME;
 use crate::{AssetHashes, Layout, OpenGraphMeta, Truncation};
+use crate::format_duration;
 use crate::icons;
-use crate::{
+use crate::widgets::SPEED_CONTROLS;
+use crate::widgets::{
     copy_button,
-    format_duration,
     link_action,
     list_release_artists,
     list_track_artists,

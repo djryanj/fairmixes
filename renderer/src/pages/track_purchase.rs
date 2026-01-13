@@ -16,7 +16,7 @@ use faircamp_core::{
 use faircamp_util::html_escape_outside_attribute;
 
 use crate::{AssetHashes, Layout};
-use crate::compact_track_identifier;
+use crate::widgets::compact_track_identifier;
 
 /// Renders content for pages found under /[release_permalink]/[track_number]/[purchase_permalink]/[hash]/index.html
 pub fn track_purchase_html(

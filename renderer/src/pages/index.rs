@@ -3,43 +3,51 @@
 
 use indoc::formatdoc;
 
-use faircamp_core::{
-    Artist,
-    Build,
-    Catalog
-};
+use faircamp_core::{Build, Catalog};
 use faircamp_util::html_escape_outside_attribute;
 
+use crate::M3U_PLAYLIST_FILENAME;
 use crate::{AssetHashes, Layout, OpenGraphMeta};
 use crate::icons;
-use crate::{
+use crate::widgets::{
     artist_image,
     copy_button,
     link_action,
-    releases,
-    unlisted_badge
+    releases
 };
 
-pub fn artist_html(
-    artist: &Artist,
+pub fn index_html(
     asset_hashes: &AssetHashes,
     build: &Build,
     catalog: &Catalog
 ) -> String {
     let index_suffix = build.index_suffix();
-    let root_prefix = "../";
+    let root_prefix = "";
     let translations = &build.locale.translations;
 
     let mut layout = Layout::new();
 
-    let artist_name_escaped = html_escape_outside_attribute(&artist.name);
+    let catalog_title = catalog.title();
+
+    let title_escaped = html_escape_outside_attribute(&catalog_title);
+
+    let home_image = match &catalog.home_image {
+        Some(home_image) => artist_image(
+            root_prefix,
+            build,
+            home_image,
+            root_prefix
+        ),
+        None => String::new()
+    };
 
     let mut actions = Vec::new();
 
-    let r_more = match &artist.more {
+    let r_more = match &catalog.more {
         Some(html_and_stripped) => {
+            let more = &html_and_stripped.html;
             let more_icon = icons::more(Some(&translations.more));
-            let more_label = match &artist.more_label {
+            let more_label = match &catalog.more_label {
                 Some(label) => label,
                 None => *translations.more
             };
@@ -51,14 +59,13 @@ pub fn artist_html(
 
             actions.push(more_link);
 
-            let artist_text = &html_and_stripped.html;
-            formatdoc!(r#"
+            format!(r#"
                 <a class="scroll_target" id="more"></a>
                 <div class="page">
                     <div class="page_center">
                         <div class="page_more">
-                            <h1>{artist_name_escaped}</h1>
-                            <div class="text">{artist_text}</div>
+                            <h1>{title_escaped}</h1>
+                            <div class="text">{more}</div>
                         </div>
                     </div>
                 </div>
@@ -67,19 +74,52 @@ pub fn artist_html(
         None => String::new()
     };
 
-    if artist.copy_link {
+
+    if catalog.copy_link {
         layout.add_clipboard_script();
 
         let (content_key, content_value) = match &build.base_url {
-            Some(base_url) => ("content", base_url.join_index(build, &artist.permalink.slug)),
+            Some(base_url) => ("content", base_url.index(build)),
             None => ("dynamic-url", String::new())
         };
 
-        let r_copy_link = copy_button(content_key, &content_value, &translations.copy_link);
+        let t_copy_link = &translations.copy_link;
+        let r_copy_link = copy_button(content_key, &content_value, t_copy_link);
         actions.push(r_copy_link);
     }
 
-    for link in &artist.links {
+    if build.base_url.is_some() {
+        if catalog.feeds.any_requested() {
+            let t_subscribe = &translations.subscribe;
+            let feed_icon = icons::feed(&translations.feed);
+            let subscribe_slug = catalog.subscribe_permalink.as_ref().unwrap();
+
+            let subscribe_link = format!(r#"
+                <a href="{root_prefix}{subscribe_slug}{index_suffix}">
+                    {feed_icon}
+                    <span>{t_subscribe}</span>
+                </a>
+            "#);
+
+            actions.push(subscribe_link);
+        }
+
+        if catalog.m3u  {
+            let t_m3u_playlist = &translations.m3u_playlist;
+            let stream_icon = icons::STREAM;
+
+            let m3u_playlist_link = formatdoc!(r#"
+                <a href="{M3U_PLAYLIST_FILENAME}">
+                    {stream_icon}
+                    <span>{t_m3u_playlist}</span>
+                </a>
+            "#);
+
+            actions.push(m3u_playlist_link);
+        }
+    }
+
+    for link in &catalog.links {
         let r_link = link_action(link, translations);
         actions.push(r_link);
     }
@@ -96,24 +136,7 @@ pub fn artist_html(
         "#)
     };
 
-    let r_artist_image = match &artist.image {
-        Some(artist_image_unpacked) => artist_image(
-            "",
-            build,
-            artist_image_unpacked,
-            root_prefix
-        ),
-        None => String::new()
-    };
-
-    let name_unlisted = if artist.unlisted {
-        format!("{artist_name_escaped} {}", unlisted_badge(build))
-    } else {
-        artist_name_escaped.clone()
-    };
-
-    let public_releases = artist.public_releases();
-
+    let public_releases = catalog.public_releases();
     let r_releases = releases(
         build,
         index_suffix,
@@ -122,7 +145,7 @@ pub fn artist_html(
         &public_releases
     );
 
-    let synopsis = match &artist.synopsis {
+    let synopsis = match &catalog.synopsis {
         Some(synopsis) => {
             formatdoc!(r#"
                 <div style="margin-bottom: 1rem; margin-top: 1rem;">
@@ -133,12 +156,12 @@ pub fn artist_html(
         None => String::new()
     };
 
-    let body = formatdoc!(r##"
+    let body = formatdoc!(r#"
         <div class="page">
             <div class="page_split">
-                {r_artist_image}
+                {home_image}
                 <div class="abstract">
-                    <h1>{name_unlisted}</h1>
+                    <h1>{title_escaped}</h1>
                     {synopsis}
                     {r_actions}
                 </div>
@@ -152,28 +175,21 @@ pub fn artist_html(
             </div>
         </div>
         {r_more}
-    "##);
-
-    if artist.unlisted {
-        layout.no_indexing();
-    }
+    "#);
 
     if catalog.opengraph {
         if let Some(base_url) = &build.base_url {
-            let artist_slug = &artist.permalink.slug;
-            let artist_url = base_url.join_index(build, artist_slug);
+            let catalog_url = base_url.index(build);
+            let mut meta = OpenGraphMeta::new(catalog.title(), catalog_url);
 
-            let mut meta = OpenGraphMeta::new(artist.name.clone(), artist_url);
-
-            if let Some(synopsis) = &artist.synopsis {
+            if let Some(synopsis) = &catalog.synopsis {
                 meta.description(synopsis);
             }
 
-            if let Some(described_image) = &artist.image {
-                let artist_prefix = base_url.join_prefix(artist_slug);
+            if let Some(described_image) = &catalog.home_image {
                 let opengraph_image = described_image
                     .borrow()
-                    .artist_opengraph_image(&artist_prefix);
+                    .artist_opengraph_image(base_url.prefix());
 
                 meta.image(opengraph_image);
 
@@ -192,7 +208,7 @@ pub fn artist_html(
         build,
         catalog,
         root_prefix,
-        &artist.theme,
-        &artist.name
+        &catalog.theme,
+        &catalog_title
     )
 }

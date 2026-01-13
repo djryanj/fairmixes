@@ -14,8 +14,7 @@ use faircamp_util::html_escape_outside_attribute;
 
 use crate::AssetHashes;
 use crate::icons;
-
-use super::player_icon_templates;
+use crate::widgets::player_icon_templates;
 
 pub struct EmbedLayout;
 

@@ -13,10 +13,10 @@ use faircamp_core::{
 };
 use faircamp_util::{html_escape_inside_attribute, html_escape_outside_attribute};
 
-use crate::SPEED_CONTROLS;
 use crate::{AssetHashes, EmbedLayout};
 use crate::icons;
-use crate::volume_controls;
+use crate::widgets::SPEED_CONTROLS;
+use crate::widgets::volume_controls;
 
 pub fn track_embed_html(
     asset_hashes: &AssetHashes,
