@@ -4,9 +4,12 @@
 [workspace]
 members = [
 	"app",
+	"core",
 	"launcher",
 	"manual",
+	"renderer",
 	"translations",
+	"util",
 	"version"
 ]
 resolver = "2"
@@ -27,6 +30,7 @@ chrono = { features = ["serde"], version = "0.4.42" }
 clap = { features = ["string"], version = "4.5.54" }
 claxon = "0.4.3"
 enolib = { git = "https://codeberg.org/simonrepp/enolib-rs", tag = "0.5.0" }
+env_logger = "0.11.8"
 hound = "3.5.1"
 id3 = "1.16.3"
 # 0.25.7+ raises the MSRV to 1.85.0 therefore we wait until about february
@@ -42,6 +46,7 @@ lewton = "0.10.2"
 # libvips version requirements).
 libvips = "=1.5.1"
 lightningcss = "1.0.0-alpha.68"
+log = "0.4.29"
 metaflac = "0.2.8"
 mp4parse = "0.17.0"
 nanoid = "0.4.0"

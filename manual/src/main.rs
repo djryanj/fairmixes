@@ -3,17 +3,15 @@
 
 use std::env;
 use std::fs::{self, DirEntry};
-use std::hash::{DefaultHasher, Hash, Hasher};
 use std::ops::Deref;
 use std::path::{Path, PathBuf};
 
-use base64::Engine;
-use base64::engine::general_purpose::URL_SAFE_NO_PAD;
 use enolib::HtmlPrinter;
 use indoc::formatdoc;
 use pulldown_cmark::{CodeBlockKind, Event, html, Parser, Tag, TagEnd};
 use slug::slugify;
 
+use faircamp_util::url_safe_hash_base64;
 use faircamp_version::VERSION_WITHOUT_PATCH;
 
 struct Docs {
@@ -341,11 +339,4 @@ fn render_page(
     let out_path = manual_out_dir.join(&page.slug).with_extension("html");
 
     fs::write(out_path, html).unwrap();
-}
-
-pub fn url_safe_hash_base64(hashable: &impl Hash) -> String {
-    let mut hasher = DefaultHasher::new();
-    hashable.hash(&mut hasher);
-    let hash = hasher.finish();
-    URL_SAFE_NO_PAD.encode(hash.to_le_bytes())
 }

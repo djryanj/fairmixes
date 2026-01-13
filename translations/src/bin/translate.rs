@@ -3,31 +3,15 @@
 
 use std::env;
 use std::fs;
-use std::hash::{DefaultHasher, Hash, Hasher};
 use std::iter::zip;
 use std::path::PathBuf;
 
-use base64::Engine;
-use base64::engine::general_purpose::URL_SAFE_NO_PAD;
 use indoc::formatdoc;
 
-/// Escape e.g. "me&you" so it can be rendered into an attribute,
-/// e.g. as <img alt="me&quot;you" src="...">
-pub fn html_escape_inside_attribute(string: &str) -> String {
-    string.replace('&', "&amp;")
-          .replace('<', "&lt;")
-          .replace('>', "&gt;")
-          .replace('"', "&quot;")
-          .replace('\'', "&#39;")
-}
-
-/// Escape e.g. "love>hate" so it can be rendered into the page,
-/// e.g. as <span>love&gt;hate</span>
-pub fn html_escape_outside_attribute(string: &str) -> String {
-    string.replace('&', "&amp;")
-          .replace('<', "&lt;")
-          .replace('>', "&gt;")
-}
+use faircamp_util::{
+    html_escape_outside_attribute,
+    url_safe_hash_base64
+};
 
 fn layout(body: &str) -> String {
     let favicon_svg_hash = url_safe_hash_base64(include_bytes!("../../../assets/favicon.svg"));
@@ -303,11 +287,4 @@ pub fn main() {
         "translations/assets/styles.css",
         website_out_dir.join("styles.css")
     ).unwrap();
-}
-
-pub fn url_safe_hash_base64(hashable: &impl Hash) -> String {
-    let mut hasher = DefaultHasher::new();
-    hashable.hash(&mut hasher);
-    let hash = hasher.finish();
-    URL_SAFE_NO_PAD.encode(hash.to_le_bytes())
 }

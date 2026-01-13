@@ -2,9 +2,9 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
 [dependencies]
-base64.workspace = true
 enolib.workspace = true
 faircamp-version = { path = "../version" }
+faircamp-util = { path = "../util" }
 indoc.workspace = true
 pulldown-cmark.workspace = true
 slug.workspace = true

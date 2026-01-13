@@ -6,7 +6,7 @@ name = "faircamp-translate"
 path = "src/bin/translate.rs"
 
 [dependencies]
-base64.workspace = true
+faircamp-util = { path = "../util" }
 indoc.workspace = true
 
 [dev-dependencies]

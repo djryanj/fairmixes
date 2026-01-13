@@ -1,0 +1,54 @@
+# SPDX-FileCopyrightText: 2026 Simon Repp
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+[dependencies]
+actix-files.workspace = true
+actix-web.workspace = true
+alac.workspace = true
+base64.workspace = true
+bincode.workspace = true
+chrono.workspace = true
+clap.workspace = true
+claxon.workspace = true
+enolib.workspace = true
+faircamp-translations = { path = "../translations" }
+faircamp-util = { path = "../util" }
+hound.workspace = true
+id3.workspace = true
+image = { optional = true, workspace = true }
+indoc.workspace = true
+iso_currency.workspace = true
+lewton.workspace = true
+libvips = { optional = true, workspace = true }
+metaflac.workspace = true
+mp4parse.workspace = true
+nanoid.workspace = true
+ogg.workspace = true
+opus.workspace = true
+opus_headers.workspace = true
+pacmog.workspace = true
+pulldown-cmark.workspace = true
+rand.workspace = true
+rand_chacha.workspace = true
+rmp3.workspace = true
+sanitize-filename.workspace = true
+seahash.workspace = true
+serde.workspace = true
+serde_derive.workspace = true
+slug.workspace = true
+tiny-skia.workspace = true
+tokio.workspace = true
+url.workspace = true
+urlencoding.workspace = true
+webbrowser.workspace = true
+zip.workspace = true
+
+[features]
+image = ["dep:image"]
+libvips = ["dep:libvips"]
+
+[package]
+edition.workspace = true
+name = "faircamp-core"
+rust-version.workspace = true
+version.workspace = true
