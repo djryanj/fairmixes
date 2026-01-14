@@ -79,6 +79,7 @@ Janina Hofmann<br>
 [Lorenzo Miniero](https://fosstodon.org/@lminiero)<br>
 [Lorenzo's Music](https://www.lorenzosmusic.com)<br>
 [Luca Mancini](https://www.lucamancini.com/)<br>
+luce<br>
 [Mac Chaffee](https://www.macchaffee.com)<br>
 [MacLemon](https://maclemon.at/)<br>
 [Mahlon E. Smith](https://martini.nu/)<br>
