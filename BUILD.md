@@ -5,250 +5,106 @@
 
 # Building from source
 
-This provides simple, copy/pasteable build instructions for mainstream linux
-distributions and macOS. For BSD, Windows or other OSes orient yourself along
-the general instructions in "Other platforms" at the bottom of the page.
+There are two steps:
 
-This document always lists the *install* command for each platform, but you
-can also just *build* or *run* the application from source, see the "Notes"
-section at the bottom of the document for this.
+1. Install build/runtime dependencies (usually a single command, different on each system)
+2. Check out the repository and invoke the build/install command (always the same)
 
-Also, for instructions on building the manual or internal code documentation,
-see the "Notes" section as well.
+For building the [manual](https://simonrepp.com/faircamp/manual) or internal
+code documentation, see the sections at the end of the document.
 
-## Arch Linux, Manjaro
+## 1. Install build/runtime dependencies
 
-Install all required dependencies (if you manually installed rust via [rustup](https://rustup.rs/) remove it from the list):
+Here you'll find simple, copy/pasteable install commands for almost all
+commonly used systems. For those not documented see the general instructions
+at the end of this section – and feel free to report your findings through a
+Pull Request or via email/direct message.
 
-```bash
-sudo pacman -S cmake gcc git ffmpeg libvips opus rust
-```
+### Linux
 
-Now check out, build and install faircamp:
+#### Alpine Linux
 
-```bash
-git clone https://codeberg.org/simonrepp/faircamp.git
-cd faircamp
-cargo install --features libvips --locked --path app
-```
-
-That's it! If you want to uninstall faircamp at any point, run:
+> Alpine Linux has not been tested, but technically should work,
+> please report if there are any issues.
 
 ```bash
-cargo uninstall faircamp
+doas apk add alpine-sdk rust cargo ffmpeg opus-dev
 ```
 
-## Void Linux
+(If you manually installed rust via [rustup](https://rustup.rs/), remove `rust` from the command)
 
-Install all required dependencies (if you manually installed rust via [rustup](https://rustup.rs/) remove it from the list):
+#### Arch Linux, Manjaro
 
 ```bash
-sudo xbps-install -S cmake gcc git ffmpeg libvips libvips-devel opus rust cargo
+sudo pacman -S cmake gcc git ffmpeg opus rust
 ```
 
-Now check out, build and install faircamp:
+(If you manually installed rust via [rustup](https://rustup.rs/), remove `rust` from the command)
 
-```bash
-git clone https://codeberg.org/simonrepp/faircamp.git
-cd faircamp
-cargo install --features libvips --locked --path app
-```
-
-That's it! If you want to uninstall faircamp at any point, run:
-
-```bash
-cargo uninstall faircamp
-```
-
-## Debian 12 - 13, elementary OS 8, Linux Mint 22, Ubuntu 23.04 - 25.10
+#### Debian, elementary OS, Linux Mint, Ubuntu
 
 Install rust through the official [rustup](https://rustup.rs/) installer,
 then install all required dependencies through the package manager:
 
 ```bash
-sudo apt install cmake ffmpeg gcc git libopus-dev libvips-dev
+sudo apt install cmake ffmpeg gcc git libopus-dev
 ```
 
-Now check out, build and install faircamp:
-
-```bash
-git clone https://codeberg.org/simonrepp/faircamp.git
-cd faircamp
-cargo install --features libvips --locked --path app
-```
-
-That's it! If you want to uninstall faircamp at any point, run:
-
-```bash
-cargo uninstall faircamp
-```
-
-## Debian 11, elementary OS 7, Linux Mint 21, Ubuntu 22.04 LTS - 22.10
-
-Install rust through the official [rustup](https://rustup.rs/) installer,
-then install all required dependencies through the package manager:
-
-```bash
-sudo apt install cmake ffmpeg gcc git
-```
-
-Now check out, build and install faircamp:
-
-```bash
-git clone https://codeberg.org/simonrepp/faircamp.git
-cd faircamp
-cargo install --features image --locked --path app
-```
-
-That's it! If you want to uninstall faircamp at any point, run:
-
-```bash
-cargo uninstall faircamp
-```
-
-## Fedora 38 - 43
-
-Install all required dependencies (if you manually installed rust via [rustup](https://rustup.rs/) remove it from the list):
-
-```bash
-sudo dnf install cmake ffmpeg-free gcc git opus-devel rust vips-devel
-```
-
-Now check out, build and install faircamp:
-
-```bash
-git clone https://codeberg.org/simonrepp/faircamp.git
-cd faircamp
-cargo install --features libvips --locked --path app
-```
-
-That's it! If you want to uninstall faircamp at any point, run:
-
-```bash
-cargo uninstall faircamp
-```
-
-## Fedora 36 - 37, CentOS, RHEL
+#### Fedora, CentOS, RHEL
 
 > CentOS and RHEL have not been tested, but technically should work
 > the same as Fedora - please report if there are any issues.
-
-Install all required dependencies (if you manually installed rust via [rustup](https://rustup.rs/) remove it from the list):
 
 ```bash
 sudo dnf install cmake ffmpeg-free gcc git opus-devel rust
 ```
 
-Check out, build and install faircamp:
+(If you manually installed rust via [rustup](https://rustup.rs/), remove `rust` from the command)
+
+#### Void Linux
 
 ```bash
-git clone https://codeberg.org/simonrepp/faircamp.git
-cd faircamp
-cargo install --features image --locked --path app
+sudo xbps-install -S cmake gcc git ffmpeg opus rust cargo
 ```
 
-That's it! If you want to uninstall faircamp at any point, run:
+(If you manually installed rust via [rustup](https://rustup.rs/), remove `rust` from the command)
 
-```bash
-cargo uninstall faircamp
-```
-
-## Alpine Linux
-
-> Alpine Linux has not been tested, but technically should work
-> as long as there's no major oddities between musl and glibc -
-> please report if there are any issues.
-
-Install all required dependencies (if you manually installed rust
-via [rustup](https://rustup.rs/) remove it from the list):
-
-```bash
-doas apk add alpine-sdk rust cargo ffmpeg opus-dev vips-dev
-```
-
-Check out, build and install faircamp:
-
-```bash
-git clone https://codeberg.org/simonrepp/faircamp.git
-cd faircamp
-cargo install --features libvips --locked --path app
-```
-
-That's it! If you want to uninstall faircamp at any point, run:
-
-```bash
-cargo uninstall faircamp
-```
-
-## FreeBSD
-
-First install the required dependencies via FreeBSD's default package manager (ffmpeg, rust, vips).
-
-Now check out, build and install faircamp:
-
-```bash
-git clone https://codeberg.org/simonrepp/faircamp.git
-cd faircamp
-cargo install --features libvips --locked --path app
-```
-
-That's it! If you want to uninstall faircamp at any point, run:
-
-```bash
-cargo uninstall faircamp
-```
-
-## macOS
+### macOS
 
 First install Homebrew by following the instructions on https://brew.sh.
 
-Now you can build and install faircamp with a single command:
+Now you can build and install faircamp with this single command:
 
 ```bash
 brew install faircamp
 ```
 
-## Other platforms
+### FreeBSD
 
-If you attempt the build process on not yet covered platforms, it would be
-much appreciated if you submit your findings to this document so it can help others.
-Also, likewise, if you run into issues it would be great if you provide a
-report about it in the [issue tracker](https://codeberg.org/simonrepp/faircamp/issues)
-so we can resolve it for everyone - thank you!
+Install the required dependencies via FreeBSD's default package manager (ffmpeg, rust).
+
+### Other platforms
 
 What you need to have installed to build and run faircamp:
-- Rust 1.83 or later
-- ffmpeg (any somewhat recent version should work)
-- libopus (often already provided by ffmpeg)
-- libvips 8.13.3 or later (optional)
 
-**1. Install required dependencies**
+- **Rust 1.83** (or any newer version)
 
-Install [rust](https://rust-lang.org) on your system following the official [installation instructions](https://www.rust-lang.org/tools/install).
+  Install [rust](https://rust-lang.org) on your system following the official [installation instructions](https://www.rust-lang.org/tools/install).
 
-Install [ffmpeg](https://ffmpeg.org) on your system, see [this page](https://ffmpeg.org/download.html) for instructions for various platforms. 
+- **ffmpeg** (any somewhat recent version should work)
 
-Install [libopus](https://opus-codec.org/), e.g. from [this page](https://opus-codec.org/downloads/).
+  Install [ffmpeg](https://ffmpeg.org) on your system, see [this page](https://ffmpeg.org/download.html) for instructions for various platforms. 
 
-**2. Optionally install libvips**
+- **libopus** (often already provided by ffmpeg)
 
-Faircamp will run perfectly fine without libvips, but compiling with libvips
-adds two image processing benefits:
+  Install [libopus](https://opus-codec.org/), e.g. from [this page](https://opus-codec.org/downloads/).
 
-1. Faster image processing
-2. Support for HEIF images
+It would be much appreciated if you submit your findings to this document so
+it can help others. Also, likewise, if you run into issues it would be great
+if you provide a report about it in the [issue tracker]
+(https://codeberg.org/simonrepp/faircamp/issues). Thank you!
 
-As installing libvips (and the right version of it - at least
-[v8.13.3](https://github.com/libvips/libvips/releases/tag/v8.13.3))
-can be quite difficult, you might want to skip this step, in this case
-just move to the next section.
-
-Installation instructions can be found [here](https://www.libvips.org/).
-Make sure to install both the library and its header files.
-
-**3. Run the compilation/installation command**
-
-Now you're ready to build and install faircamp on your system.
+## 2. Run the compilation/installation command
 
 First check out and enter the repository:
 
@@ -257,19 +113,24 @@ git clone https://codeberg.org/simonrepp/faircamp.git
 cd faircamp
 ```
 
-If you **skipped** the installation of libvips run this command:
+Now run this command to build and install:
 
 ```bash
-cargo install --features image --locked --path app
+cargo install --locked --path app
 ```
 
-If you successfully installed libvips [v8.13.3](https://github.com/libvips/libvips/releases/tag/v8.13.3) (or later) run this command:
+Alternatively, you can also just *build* or *run* the application from source,
+the commands for this are:
 
 ```bash
-cargo install --features libvips --locked --path app
+cargo build --package faircamp
+cargo run --bin faircamp -- [ARGUMENTS]
 ```
 
-**Uninstalling**
+For more information regarding rust's build system consult the
+[Cargo Book](https://doc.rust-lang.org/cargo/commands/cargo-doc.html).
+
+### Uninstalling
 
 If you want to uninstall faircamp at any point, run:
 
@@ -277,37 +138,24 @@ If you want to uninstall faircamp at any point, run:
 cargo uninstall faircamp
 ```
 
-## Notes
-
-### Additional build options
+## Additional build options
 
 Both the `faircamp` application and the `manual` can be built with an override
 package version, which is primarily used to distribute prerelase builds and
 documentation for testing with a temporary updated version such as `2.0.0~pre1`:
 
 ```
-FAIRCAMP_VERSION=2.0.0~pre1 cargo build --features libvips --package faircamp
+FAIRCAMP_VERSION=2.0.0~pre1 cargo build --package faircamp
 ```
 
-### Building and/or running faircamp without installing
+## Building the manual
 
-Some quick pointers on how to do this (for more information consult the [Cargo Book](https://doc.rust-lang.org/cargo/commands/cargo-doc.html)):
+See the instructions in [`manual/README.md`](https://codeberg.org/simonrepp/faircamp/src/branch/main/manual/README.md).
 
-```bash
-cargo install --features libvips --locked --path app # Example install command
-cargo build --features libvips --package faircamp # Example build command
-cargo run --bin faircamp --features libvips -- [ARGUMENTS] # Example run command
-```
+## Building the internal code documentation
 
-### Building the manual
-
-See the instructions in `manual/README.md`.
-
-### Building the internal code documentation
-
-This will build and open docs for faircamp's codebase in your browser
-(replace `libvips` with `image` depending on your platform):
+This will build and open docs for faircamp's codebase in your browser:
 
 ```
-cargo doc --no-deps --features libvips --open
+cargo doc --no-deps --open
 ```

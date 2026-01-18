@@ -36,15 +36,10 @@ id3 = "1.16.3"
 # 0.25.7+ raises the MSRV to 1.85.0 therefore we wait until about february
 # 2026 with the update (releases up to 0.25.9 have otherwise already been
 # evaluated to be no-brainer updates according to the release notes)
-image = "=0.25.6"
+image_crate = { package = "image", version = "=0.25.6" }
 indoc = "2.0.7"
 iso_currency = "0.5.3"
 lewton = "0.10.2"
-# We intentionally pin and keep libvips at an old version because
-# newer versions significantly limit the range of systems on which
-# we can build faircamp with libvips support (due to higher system
-# libvips version requirements).
-libvips = "=1.5.1"
 lightningcss = "1.0.0-alpha.68"
 log = "0.4.29"
 metaflac = "0.2.8"
@@ -90,7 +85,6 @@ zip = { features = ["deflate"], version = "7.0.0" }
 
 [workspace.package]
 edition = "2021"
-# MSRV applies with both `--features libvips` and `--features image`.
 # Note that there are deviations for specific build features/targets:
 # - `--features minify` has a higher MSRV of 1.90.0
 #   (due to the oxc_* dependencies)

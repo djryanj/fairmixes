@@ -9,6 +9,7 @@ use std::path::{Path, PathBuf};
 use std::rc::Rc;
 
 use chrono::{DateTime, Utc};
+use image_crate::DynamicImage;
 use serde_derive::{Serialize, Deserialize};
 
 use faircamp_util::url_safe_base64;
@@ -28,11 +29,11 @@ mod processor;
 mod release;
 
 use artist::{ArtistAsset, ArtistAssets};
-use processor::{ImageInMemory, ResizeMode};
+use processor::ResizeMode;
+use processor::{open_opaque, resize_opaque};
 use release::{CoverAsset, CoverAssets};
 
 pub use feed::{FeedImageAsset};
-pub use processor::ImageProcessor;
 
 const BACKGROUND_MAX_EDGE_SIZE: u32 = 1280;
 const FEED_MAX_EDGE_SIZE: u32 = 920;
@@ -126,8 +127,8 @@ impl Image {
             info_resizing!("{:?} for usage as an artist image", &source_path);
 
             let absolute_source_path = build.catalog_dir.join(source_path);
-            let image_in_memory = build.image_processor.open_opaque(&absolute_source_path);
-            let source_width = image_in_memory.width() as f32;
+            let dynamic_image = open_opaque(&absolute_source_path);
+            let source_width = dynamic_image.width() as f32;
 
             // Compute fixed sizes.
             // Viewport width < 30rem (480px at 16px font-size) = 100vw/40vw = 2.5
@@ -139,7 +140,7 @@ impl Image {
                 max_width: 320,
                 min_aspect: 2.25
             };
-            let fixed_max_320 = Image::compute_artist_asset(build, "fixed", &image_in_memory, resize_mode_fixed_320);
+            let fixed_max_320 = Image::compute_artist_asset(build, "fixed", &dynamic_image, resize_mode_fixed_320);
 
             let fixed_max_480 = if source_width > 320.0 * MIN_OVERSHOOT {
                 let resize_mode_fixed_480 = ResizeMode::CoverRectangle {
@@ -147,7 +148,7 @@ impl Image {
                     max_width: 480,
                     min_aspect: 2.25
                 };
-                Some(Image::compute_artist_asset(build, "fixed", &image_in_memory, resize_mode_fixed_480))
+                Some(Image::compute_artist_asset(build, "fixed", &dynamic_image, resize_mode_fixed_480))
             } else {
                 None
             };
@@ -158,7 +159,7 @@ impl Image {
                     max_width: 640,
                     min_aspect: 2.25
                 };
-                Some(Image::compute_artist_asset(build, "fixed", &image_in_memory, resize_mode_fixed_640))
+                Some(Image::compute_artist_asset(build, "fixed", &dynamic_image, resize_mode_fixed_640))
             } else {
                 None
             };
@@ -173,7 +174,7 @@ impl Image {
                 max_width: 640,
                 min_aspect: 2.5
             };
-            let fluid_max_640 = Image::compute_artist_asset(build, "fluid", &image_in_memory, resize_mode_fluid_640);
+            let fluid_max_640 = Image::compute_artist_asset(build, "fluid", &dynamic_image, resize_mode_fluid_640);
 
             let fluid_max_960 = if source_width > 640.0 * MIN_OVERSHOOT {
                 let resize_mode_fluid_960 = ResizeMode::CoverRectangle {
@@ -181,7 +182,7 @@ impl Image {
                     max_width: 960,
                     min_aspect: 2.5
                 };
-                Some(Image::compute_artist_asset(build, "fluid", &image_in_memory, resize_mode_fluid_960))
+                Some(Image::compute_artist_asset(build, "fluid", &dynamic_image, resize_mode_fluid_960))
             } else {
                 None
             };
@@ -192,7 +193,7 @@ impl Image {
                     max_width: 1280,
                     min_aspect: 2.5
                 };
-                Some(Image::compute_artist_asset(build, "fluid", &image_in_memory, resize_mode_fluid_1280))
+                Some(Image::compute_artist_asset(build, "fluid", &dynamic_image, resize_mode_fluid_1280))
             } else {
                 None
             };
@@ -245,10 +246,10 @@ impl Image {
             info_resizing!("{:?} for usage as a background image", &source_path);
 
             let absolute_source_path = build.catalog_dir.join(source_path);
-            let image_in_memory = build.image_processor.open_opaque(&absolute_source_path);
+            let dynamic_image = open_opaque(&absolute_source_path);
 
             let resize_mode = ResizeMode::ContainInSquare { max_edge_size: BACKGROUND_MAX_EDGE_SIZE };
-            let (filename, _dimensions) = build.image_processor.resize_opaque(build, &image_in_memory, resize_mode);
+            let (filename, _dimensions) = resize_opaque(build, &dynamic_image, resize_mode);
 
             self.background_asset.replace(Asset::new(build, filename, AssetIntent::Deliverable));
         }
@@ -259,12 +260,12 @@ impl Image {
     fn compute_artist_asset(
         build: &Build,
         format: &str,
-        image_in_memory: &ImageInMemory,
+        dynamic_image: &DynamicImage,
         resize_mode: ResizeMode
     ) -> ArtistAsset {
-        let (filename, dimensions) = build.image_processor.resize_opaque(
+        let (filename, dimensions) = resize_opaque(
             build,
-            image_in_memory,
+            dynamic_image,
             resize_mode
         );
 
@@ -281,12 +282,12 @@ impl Image {
 
     fn compute_cover_asset(
         build: &Build,
-        image_in_memory: &ImageInMemory,
+        dynamic_image: &DynamicImage,
         resize_mode: ResizeMode
     ) -> CoverAsset {
-        let (filename, dimensions) = build.image_processor.resize_opaque(
+        let (filename, dimensions) = resize_opaque(
             build,
-            image_in_memory,
+            dynamic_image,
             resize_mode
         );
 
@@ -321,36 +322,36 @@ impl Image {
             info_resizing!("{:?} for usage as a cover image", source_path);
 
             let absolute_source_path = build.catalog_dir.join(source_path);
-            let image_in_memory = build.image_processor.open_opaque(&absolute_source_path);
-            let source_width = image_in_memory.width() as f32;
+            let dynamic_image = open_opaque(&absolute_source_path);
+            let source_width = dynamic_image.width() as f32;
 
             let resize_mode_max_160 = ResizeMode::CoverSquare { edge_size: 160 };
-            let max_160 = Image::compute_cover_asset(build, &image_in_memory, resize_mode_max_160);
+            let max_160 = Image::compute_cover_asset(build, &dynamic_image, resize_mode_max_160);
 
             let max_320 = if source_width > 160.0 * MIN_OVERSHOOT {
                 let resize_mode_max_320 = ResizeMode::CoverSquare { edge_size: 320 };
-                Some(Image::compute_cover_asset(build, &image_in_memory, resize_mode_max_320))
+                Some(Image::compute_cover_asset(build, &dynamic_image, resize_mode_max_320))
             } else {
                 None
             };
 
             let max_480 = if source_width > 320.0 * MIN_OVERSHOOT {
                 let resize_mode_max_480 = ResizeMode::CoverSquare { edge_size: 480 };
-                Some(Image::compute_cover_asset(build, &image_in_memory, resize_mode_max_480))
+                Some(Image::compute_cover_asset(build, &dynamic_image, resize_mode_max_480))
             } else {
                 None
             };
 
             let max_800 = if source_width > 480.0 * MIN_OVERSHOOT {
                 let resize_mode_max_800 = ResizeMode::CoverSquare { edge_size: 800 };
-                Some(Image::compute_cover_asset(build, &image_in_memory, resize_mode_max_800))
+                Some(Image::compute_cover_asset(build, &dynamic_image, resize_mode_max_800))
             } else {
                 None
             };
 
             let max_1280 = if source_width > 800.0 * MIN_OVERSHOOT {
                 let resize_mode_max_1280 = ResizeMode::CoverSquare { edge_size: 1280 };
-                Some(Image::compute_cover_asset(build, &image_in_memory, resize_mode_max_1280))
+                Some(Image::compute_cover_asset(build, &dynamic_image, resize_mode_max_1280))
             } else {
                 None
             };
@@ -414,11 +415,11 @@ impl Image {
             info_resizing!("{:?} for usage as a feed image", &source_path);
 
             let absolute_source_path = build.catalog_dir.join(source_path);
-            let image_in_memory = build.image_processor.open_opaque(&absolute_source_path);
+            let dynamic_image = open_opaque(&absolute_source_path);
 
-            let (filename, dimensions) = build.image_processor.resize_opaque(
+            let (filename, dimensions) = resize_opaque(
                 build,
-                &image_in_memory,
+                &dynamic_image,
                 ResizeMode::ContainInSquare { max_edge_size: FEED_MAX_EDGE_SIZE }
             );
 

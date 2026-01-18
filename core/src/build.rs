@@ -15,11 +15,7 @@ use clap::ArgMatches;
 
 use faircamp_util::format_bytes;
 
-use crate::{
-    ImageProcessor,
-    Locale,
-    SiteUrl
-};
+use crate::{Locale, SiteUrl};
 
 pub struct Build {
     /// Regardless of how the user supplied it, we are storing the base_url in
@@ -40,7 +36,6 @@ pub struct Build {
     /// Counts errors during build
     pub errors: usize,
     pub exclude_patterns: Vec<String>,
-    pub image_processor: ImageProcessor,
     /// Forces continuation of build even when there are errors in the
     /// manifests or during building in general.
     pub ignore_errors: bool,
@@ -168,7 +163,6 @@ impl Build {
             errors: 0,
             exclude_patterns,
             include_patterns,
-            image_processor: ImageProcessor::new(),
             ignore_errors: args.get_flag("ignore-errors"),
             locale,
             missing_image_descriptions: false,

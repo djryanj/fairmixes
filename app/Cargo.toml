@@ -14,9 +14,7 @@ log.workspace = true
 webbrowser.workspace = true
 
 [features]
-image = []
-libvips = []
-minify = []
+minify = ["faircamp-renderer/minify"]
 
 [package]
 edition.workspace = true

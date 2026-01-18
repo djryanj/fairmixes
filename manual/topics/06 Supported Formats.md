@@ -1,5 +1,5 @@
 <!--
-    SPDX-FileCopyrightText: 2023-2024 Simon Repp
+    SPDX-FileCopyrightText: 2023-2026 Simon Repp
     SPDX-License-Identifier: CC0-1.0
 -->
 
@@ -25,10 +25,6 @@ Are there any formats missing that are important for you? Bring it up in the [is
 ## Supported image formats
 
 - gif
-- heif (*)
 - jpg/jpeg
 - png
 - webp
-
-(*) only when compiled with libvips - you can run `faircamp --version` to see
-if your installed faircamp build was compiled with libvips.

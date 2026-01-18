@@ -15,11 +15,10 @@ faircamp-translations = { path = "../translations" }
 faircamp-util = { path = "../util" }
 hound.workspace = true
 id3.workspace = true
-image = { optional = true, workspace = true }
+image_crate.workspace = true
 indoc.workspace = true
 iso_currency.workspace = true
 lewton.workspace = true
-libvips = { optional = true, workspace = true }
 metaflac.workspace = true
 mp4parse.workspace = true
 nanoid.workspace = true
@@ -42,10 +41,6 @@ url.workspace = true
 urlencoding.workspace = true
 webbrowser.workspace = true
 zip.workspace = true
-
-[features]
-image = ["dep:image"]
-libvips = ["dep:libvips"]
 
 [package]
 edition.workspace = true

@@ -54,7 +54,7 @@ use cover_generator::{CoverGenerator, ProceduralCover, ProceduralCoverAsset, Pro
 use downloads::{DownloadAccessOption, ExtraDownloads};
 use fair_dir::FairDir;
 use heuristic_audio_meta::HeuristicAudioMeta;
-use crate::image::{Image, ImageProcessor, ImageRc, ImageRcView};
+use image::{Image, ImageRc, ImageRcView};
 use locale::Locale;
 use manifest::{LocalOptions, Overrides};
 use markdown::HtmlAndStripped;
@@ -77,7 +77,7 @@ pub use download_format::DownloadFormat;
 pub use downloads::DownloadAccess;
 pub use favicon::Favicon;
 pub use feeds::Feeds;
-pub use crate::image::{DescribedImage, FeedImageAsset, ImgAttributes, OpenGraphImage};
+pub use image::{DescribedImage, FeedImageAsset, ImgAttributes, OpenGraphImage};
 pub use link::Link;
 pub use price::Price;
 pub use release::{Release, ReleaseRc};
