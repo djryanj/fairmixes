@@ -1,15 +1,15 @@
 // SPDX-FileCopyrightText: 2021-2026 Simon Repp
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-use crate::Build;
+use crate::Context;
 use crate::rsync;
 
-pub fn deploy(build: &Build) {
-    if let Some(destination) = &build.deploy_destination {
-        info!("Deployment started");
-        rsync::sync(&build.build_dir, destination).unwrap();
-        info!("Deployment finished");
+pub fn deploy(context: &Context, deploy_destination: &Option<String>) {
+    if let Some(destination) = &deploy_destination {
+        println!("Deployment started");
+        rsync::sync(&context.build_dir, destination).unwrap();
+        println!("Deployment finished");
     } else {
-        error!("No deployment destination specified, provide one with --deploy-destination");
+        eprintln!("No deployment destination specified, provide one with --deploy-destination");
     }
 }

@@ -4,9 +4,11 @@
 use indoc::formatdoc;
 
 use faircamp_core::{
-    Build,
-    Catalog,
-    Theme
+    Feeds,
+    ProcCatalog,
+    ProcSiteMetadata,
+    ProcSiteMetadataToken,
+    ProcTheme
 };
 use faircamp_util::{
     html_escape_inside_attribute,
@@ -14,10 +16,17 @@ use faircamp_util::{
 };
 use faircamp_version::{VERSION_WITHOUT_PATCH, VERSION_WITH_PATCH_AND_REVISION};
 
-use crate::{AssetHashes, OpenGraphMeta};
+use crate::{
+    AssetHashes,
+    Build,
+    OpenGraphMeta,
+    Prefix,
+    RootPrefix
+};
 use crate::favicon;
 use crate::feeds;
 use crate::icons;
+use crate::paths::index_suffix;
 use crate::widgets::player_icon_templates;
 
 pub struct Layout {
@@ -35,39 +44,73 @@ pub struct Layout {
     player_script: bool
 }
 
-fn theming_widget(build: &Build, catalog: &Catalog) -> String {
-    let accent_brightening = &catalog.theme.accent_brightening;
-    let accent_chroma = match &catalog.theme.accent_chroma {
-        Some(chroma) => chroma.to_string(),
-        None => String::from("null")
-    };
-    let accent_hue = match catalog.theme.accent_hue {
-        Some(hue) => hue.to_string(),
-        None => String::from("null")
-    };
-    let background_alpha = &catalog.theme.background_alpha;
-    let base = catalog.theme.base.to_key();
-    let base_chroma = &catalog.theme.base_chroma;
-    let base_hue = catalog.theme.base_hue;
-    let build_begin = build.build_begin;
-    let dynamic_range = catalog.theme.dynamic_range;
+pub enum RelatedFeeds<'a> {
+    Available {
+        feeds: &'a Feeds,
+        prefix: Prefix<'a>
+    },
+    NotAvailable
+}
 
-    let mut script = formatdoc!(r#"
-        const BUILD_OPTIONS = {{
-            'accent_brightening': {accent_brightening},
-            'accent_chroma': {accent_chroma},
-            'accent_hue': {accent_hue},
-            'background_alpha': {background_alpha},
-            'base': '{base}',
-            'base_chroma': {base_chroma},
-            'base_hue': {base_hue},
-            'build_time': '{build_begin}',
-            'dynamic_range': {dynamic_range}
-        }};
-    "#);
+pub fn render_site_metadata(
+    root_prefix: RootPrefix,
+    site_meta: &ProcSiteMetadata
+) -> String {
+    site_meta.tokens
+        .iter()
+        .map(|token| {
+            match token {
+                ProcSiteMetadataToken::SiteAsset { filename, hash } => {
+                    format!("{root_prefix}{filename}?{hash}")
+                }
+                ProcSiteMetadataToken::Markup(markup) => markup.clone()
+            }
+        })
+        .collect::<Vec<String>>()
+        .join("")
+}
 
-    let dark_js = Theme::DARK.print_js("DARK_THEME");
-    let light_js = Theme::LIGHT.print_js("LIGHT_THEME");
+fn theming_widget(
+    build: &Build,
+    catalog: &ProcCatalog
+) -> String {
+    // TODO: Restore and follow up
+    // let accent_brightening = &catalog.theme.accent_brightening;
+    // let accent_chroma = match &catalog.theme.accent_chroma {
+    //     Some(chroma) => chroma.to_string(),
+    //     None => String::from("null")
+    // };
+    // let accent_hue = match catalog.theme.accent_hue {
+    //     Some(hue) => hue.to_string(),
+    //     None => String::from("null")
+    // };
+    // let background_alpha = &catalog.theme.background_alpha;
+    // let base = catalog.theme.base.to_key();
+    // let base_chroma = &catalog.theme.base_chroma;
+    // let base_hue = catalog.theme.base_hue;
+    // let build_invocation_time = build.build_invocation_time;
+    // let dynamic_range = catalog.theme.dynamic_range;
+
+    // let mut script = formatdoc!(r#"
+    //     const BUILD_OPTIONS = {{
+    //         'accent_brightening': {accent_brightening},
+    //         'accent_chroma': {accent_chroma},
+    //         'accent_hue': {accent_hue},
+    //         'background_alpha': {background_alpha},
+    //         'base': '{base}',
+    //         'base_chroma': {base_chroma},
+    //         'base_hue': {base_hue},
+    //         'build_invocation_time': '{build_invocation_time}',
+    //         'dynamic_range': {dynamic_range}
+    //     }};
+    // "#);
+
+    // let dark_js = ThemeBase::Dark.vars().print_js("DARK_THEME");
+    // let light_js = ThemeBase::Light.vars().print_js("LIGHT_THEME");
+
+    let mut script = String::new();
+    let dark_js = String::new();
+    let light_js = String::new();
 
     script.push_str(&dark_js);
     script.push_str(&light_js);
@@ -206,17 +249,20 @@ impl Layout {
 
     pub fn render(
         &self,
-        asset_hashes: &AssetHashes,
         body: &str,
         build: &Build,
-        catalog: &Catalog,
-        root_prefix: &str,
-        theme: &Theme,
+        catalog: &ProcCatalog,
+        related_feeds: RelatedFeeds,
+        root_prefix: RootPrefix,
+        theme: &ProcTheme,
         title: &str
     ) -> String {
-        let index_suffix = build.index_suffix();
+        let index_suffix = index_suffix(catalog);
         let mut templates = String::new();
-        let translations = &build.locale.translations;
+
+        let locale = &build.locale;
+        let language_code = &locale.language_code;
+        let translations = &locale.translations;
 
         let mut extra_meta = String::new();
 
@@ -225,12 +271,21 @@ impl Layout {
             extra_meta.push('\n');
         };
 
-        if build.base_url.is_some() && catalog.feeds.any_requested() {
-            let feed_tags = feeds::meta_link_tags(&catalog.feeds, root_prefix, translations);
-            add_extra_meta(&feed_tags);
+        if catalog.base_url.is_some() {
+            if let RelatedFeeds::Available { feeds, prefix } = related_feeds {
+                if feeds.any_requested() {
+                    let feed_tags = feeds::meta_link_tags(
+                        feeds,
+                        prefix,
+                        translations
+                    );
+
+                    add_extra_meta(&feed_tags);
+                }
+            }
         }
 
-        let dir_attribute = if build.locale.text_direction.is_rtl() { r#"dir="rtl""# } else { "" };
+        let dir_attribute = if locale.text_direction.is_rtl() { r#"dir="rtl""# } else { "" };
 
         let faircamp_signature = if catalog.faircamp_signature {
             let faircamp_icon = icons::faircamp(None);
@@ -280,7 +335,7 @@ impl Layout {
         }
 
         if self.player_script {
-            let player_js_hash = asset_hashes.player_js.as_ref().unwrap();
+            let player_js_hash = build.asset_hashes.player_js.as_ref().unwrap();
             let player_script_tag = format!(r#"<script defer src="{root_prefix}player.js?{player_js_hash}"></script>"#);
 
             add_extra_meta(&player_script_tag);
@@ -289,28 +344,26 @@ impl Layout {
         }
 
         let browse_icon = icons::BROWSE;
-        let browser_js_hash = asset_hashes.browser_js.as_ref().unwrap();
-        let catalog_title = html_escape_outside_attribute(&catalog.title());
-
+        let browser_js_hash = build.asset_hashes.browser_js.as_ref().unwrap();
+        let catalog_title = html_escape_outside_attribute(&catalog.title);
 
         if self.no_indexing {
             add_extra_meta(r#"<meta name="robots" content="noindex, nofollow">"#);
         }
 
-        if let Some(favicon_tags) = favicon::header_tags(asset_hashes, &catalog.favicon, root_prefix) {
+        if let Some(favicon_tags) = favicon::header_tags(build, &catalog.favicon, root_prefix) {
             add_extra_meta(&favicon_tags);
         }
 
         let faircamp_icon = icons::faircamp(Some("Faircamp"));
-        let lang = &build.locale.language;
 
         if let Some(meta) = &self.opengraph_meta {
-            let opengraph_tags = meta.tags(build, catalog);
+            let opengraph_tags = meta.tags(catalog, language_code);
             add_extra_meta(&opengraph_tags);
         }
 
-        let site_css_hash = asset_hashes.site_css.as_ref().unwrap();
-        let theme_css_hash = asset_hashes.theme_css.get(&theme.stylesheet_filename()).unwrap();
+        let site_css_hash = build.asset_hashes.site_css.as_ref().unwrap();
+        let theme_css_hash = build.asset_hashes.theme_css.get(&theme.stylesheet_filename()).unwrap();
         let theme_stylesheet_filename = theme.stylesheet_filename();
 
         let title_escaped_outside_attribute = html_escape_outside_attribute(title);
@@ -331,12 +384,13 @@ impl Layout {
         // User-supplied site metadata is appended last in order to guarantee
         // its precendence when overriding (e.g.) native styles.
         if let Some(site_metadata) = &catalog.site_metadata {
-            add_extra_meta(&site_metadata.render(root_prefix));
+            let meta_tags = render_site_metadata(root_prefix, &site_metadata);
+            add_extra_meta(&meta_tags);
         }
 
         formatdoc!(r##"
             <!DOCTYPE html>
-            <html {dir_attribute} lang="{lang}">
+            <html {dir_attribute} lang="{language_code}">
                 <head>
                     <title>{title_escaped_outside_attribute}</title>
                     <meta charset="utf-8">
@@ -392,5 +446,17 @@ impl Layout {
                 </body>
             </html>
         "##)
+    }
+}
+
+impl<'a> RelatedFeeds<'a> {
+    pub fn available(
+        feeds: &'a Feeds,
+        prefix: Prefix<'a>
+    ) -> RelatedFeeds<'a> {
+        RelatedFeeds::Available {
+            feeds,
+            prefix
+        }
     }
 }

@@ -1,27 +1,38 @@
-// SPDX-FileCopyrightText: 2022-2025 Simon Repp
+// SPDX-FileCopyrightText: 2022-2026 Simon Repp
 // SPDX-License-Identifier: AGPL-3.0-or-later
+
+use std::sync::Arc;
 
 use slug::slugify;
 
-use crate::{ArtistRc, ReleaseRc};
-use crate::util::uid;
+use crate::{Artist, Release, Track};
 
 #[derive(Clone, Debug)]
 pub struct Permalink {
     pub generated: bool,
-    pub slug: String
+    pub value: String
 }
 
-pub enum PermalinkUsage<'a> {
-    Artist(&'a ArtistRc),
-    Release(&'a ReleaseRc)
+pub enum PermalinkUsage {
+    Artist {
+        artist: Arc<Artist>,
+        permalink: Permalink
+    },
+    Release {
+        permalink: Permalink,
+        release: Arc<Release>
+    },
+    Track {
+        permalink: Permalink,
+        track: Arc<Track>
+    }
 }
 
 impl Permalink {
-    pub fn generate(non_slug: &str) -> Permalink {
+    pub fn generate(arbitrary_string: &str) -> Permalink {
         Permalink {
             generated: true,
-            slug: slugify(non_slug)
+            value: slugify(arbitrary_string)
         }
     }
 
@@ -29,50 +40,52 @@ impl Permalink {
         if self.generated { "auto-generated" } else { "user-assigned" }
     }
 
-    pub fn new(slug: &str) -> Result<Permalink, String> {
-        let slugified = slugify(slug);
+    pub fn new(value: &str) -> Result<Permalink, String> {
+        let slugified = slugify(value);
 
-        if slug == slugified {
+        if value == slugified {
             Ok(Permalink {
                 generated: false,
-                slug: slug.to_string()
+                value: value.to_string()
             })
         } else {
-            Err(format!("'{}' is not a valid permalink, an allowed version would be '{}'", slug, slugified))
+            let message = format!("'{value}' is not a valid permalink, an allowed version would be '{slugified}'");
+            Err(message)
         }
     }
 
-    pub fn uid() -> Permalink {
-        Permalink {
-            generated: false,
-            slug: uid()
-        }
+    pub fn extend(mut self, extension: Permalink) -> Permalink {
+        self.value.push('-');
+        self.value.push_str(&extension.value);
+        self
     }
 }
 
-impl PermalinkUsage<'_> {
+impl PermalinkUsage {
     pub fn as_string(&self) -> String {
         match self {
-            PermalinkUsage::Artist(artist) => {
-                let artist_ref = artist.borrow();
-                let permalink = &artist_ref.permalink;
-
+            PermalinkUsage::Artist { artist, permalink } => {
                 let generated_or_assigned = permalink.generated_or_assigned_str();
-                let name = &artist_ref.name;
-                let slug = &permalink.slug;
+                let name = &artist.name;
+                let value = &permalink.value;
 
-                format!("The artist '{name}' also has the {generated_or_assigned} permalink '{slug}'")
+                format!("The artist '{name}' also has the {generated_or_assigned} permalink '{value}'")
             }
-            PermalinkUsage::Release(release) => {
-                let release_ref = release.borrow();
-                let permalink = &release_ref.permalink;
-
+            PermalinkUsage::Release { permalink, release } => {
                 let generated_or_assigned = permalink.generated_or_assigned_str();
-                let release_dir = release_ref.source_dir.display();
-                let slug = &permalink.slug;
-                let title = &release_ref.title;
+                let release_dir = release.source_dir.display();
+                let title = release.title();
+                let value = &permalink.value;
 
-                format!("The release '{title}' from directory '{release_dir}' also has the {generated_or_assigned} permalink '{slug}'")
+                format!("The release '{title}' from directory '{release_dir}' also has the {generated_or_assigned} permalink '{value}'")
+            }
+            PermalinkUsage::Track { permalink, track } => {
+                let generated_or_assigned = permalink.generated_or_assigned_str();
+                let release_dir = track.source_dir.display();
+                let title = track.title();
+                let value = &permalink.value;
+
+                format!("The track '{title}' from directory '{release_dir}' also has the {generated_or_assigned} permalink '{value}'")
             }
         }
     }

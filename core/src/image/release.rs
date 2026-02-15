@@ -1,10 +1,13 @@
-// SPDX-FileCopyrightText: 2025 Simon Repp
+// SPDX-FileCopyrightText: 2025-2026 Simon Repp
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 use chrono::{DateTime, Utc};
 use serde_derive::{Serialize, Deserialize};
 
-use super::ImgAttributes;
+use crate::{
+    MutateStale,
+    ReadStale
+};
 
 /// A single, resized version of the cover image.
 #[derive(Clone, Debug, Deserialize, Serialize)]
@@ -52,43 +55,6 @@ impl CoverAssets {
         result
     }
 
-    pub fn img_attributes_up_to_320(&self, hash: &str, prefix: &str) -> ImgAttributes {
-        let assets = match &self.max_320 {
-            Some(max_320) => vec![&self.max_160, max_320],
-            None => vec![&self.max_160]
-        };
-
-        ImgAttributes::new_for_cover(assets, hash, prefix)
-    }
-
-    pub fn img_attributes_up_to_480(&self, hash: &str, prefix: &str) -> ImgAttributes {
-        let assets = match &self.max_320 {
-            Some(max_320) => match &self.max_480 {
-                Some(max_480) => vec![&self.max_160, max_320, max_480],
-                None => vec![&self.max_160, max_320]
-            }
-            None => vec![&self.max_160]
-        };
-
-        ImgAttributes::new_for_cover(assets, hash, prefix)
-    }
-
-    pub fn img_attributes_up_to_1280(&self, hash: &str, prefix: &str) -> ImgAttributes {
-        let mut assets = Vec::with_capacity(4);
-
-        assets.push(&self.max_160);
-        if let Some(asset) = &self.max_320 { assets.push(asset); }
-        if let Some(asset) = &self.max_480 { assets.push(asset); }
-        if let Some(asset) = &self.max_800 { assets.push(asset); }
-        if let Some(asset) = &self.max_1280 { assets.push(asset); }
-
-        ImgAttributes::new_for_cover(assets, hash, prefix)
-    }
-
-    pub fn is_stale(&self) -> bool {
-        self.marked_stale.is_some()
-    }
-
     pub fn largest(&self) -> &CoverAsset {
         if let Some(max_1280) = &self.max_1280 {
             max_1280
@@ -102,40 +68,26 @@ impl CoverAssets {
             &self.max_160
         }
     }
+}
 
-    pub fn mark_stale(&mut self, timestamp: &DateTime<Utc>) {
+impl MutateStale for CoverAssets {
+    fn mark_stale(&mut self, timestamp: DateTime<Utc>) {
         if self.marked_stale.is_none() {
-            self.marked_stale = Some(*timestamp);
+            self.marked_stale = Some(timestamp);
         }
     }
 
-    // Returns the best suited asset for usage in opengraph-based link
-    // previews.
-    pub fn opengraph_asset(&self) -> &CoverAsset {
-        if let Some(max_800) = &self.max_800 {
-            max_800
-        } else if let Some(max_480) = &self.max_480 {
-            max_480
-        } else if let Some(max_320) = &self.max_320 {
-            max_320
-        } else {
-            &self.max_160
-        }
-    }
-
-    pub fn playlist_image(&self) -> String {
-        let cover_asset = match &self.max_480 {
-            Some(max_480) => max_480,
-            None => match &self.max_320 {
-                Some(max_320) => max_320,
-                None => &self.max_160
-            }
-        };
-
-        cover_asset.target_filename()
-    }
-
-    pub fn unmark_stale(&mut self) {
+    fn unmark_stale(&mut self) {
         self.marked_stale = None;
+    }
+}
+
+impl ReadStale for &CoverAssets {
+    fn marked_stale(&self) -> &Option<DateTime<Utc>> {
+        &self.marked_stale
+    }
+
+    fn is_stale(&self) -> bool {
+        self.marked_stale.is_some()
     }
 }

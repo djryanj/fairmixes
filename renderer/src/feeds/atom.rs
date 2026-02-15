@@ -10,36 +10,148 @@ use std::fs;
 use indoc::formatdoc;
 
 use faircamp_util::html_escape_outside_attribute;
-use faircamp_version::{VERSION_WITH_PATCH, VERSION_WITH_PATCH_AND_REVISION};
+use faircamp_version::{
+    VERSION_WITH_PATCH,
+    VERSION_WITH_PATCH_AND_REVISION
+};
 
 use faircamp_core::{
-    Artist,
-    Build,
-    Catalog,
-    FeedImageAsset,
-    Release,
+    ProcArtist,
+    ProcCatalog,
+    ProcFeedImage,
     SiteUrl
+};
+
+use crate::{Build, Prefix};
+use crate::get_artist;
+use crate::paths::{
+    feed_image_target_filename,
+    file_url,
+    index_url,
+    page_index_url
 };
 
 use super::ATOM_FILENAME;
 
-pub fn atom(build: &Build, catalog: &Catalog) {
-    let base_url = build.base_url_unchecked();
-    let atom_feed_url = base_url.join_file(ATOM_FILENAME);
+/// Atom would also support email for authors but we don't really have/handle
+/// that in the vast majority of cases.
+pub struct AtomAuthor {
+    pub name: String,
+    pub uri: Option<String>
+}
 
-    let author = if catalog.label_mode {
-        String::new()
-    } else if let Some(artist) = &catalog.artist {
-        let name_escaped = html_escape_outside_attribute(&artist.borrow().name);
+pub struct AtomEntry<'a> {
+    pub authors: Vec<AtomAuthor>,
+    pub permalink: String,
+    pub summary: AtomEntrySummary<'a>,
+    pub title: String
+}
 
-        formatdoc!(r#"
-            <author>
-                <name>{name_escaped}</name>
-            </author>
-        "#)
+pub struct AtomFeed<'a> {
+    pub authors: Vec<AtomAuthor>,
+    pub entries: Vec<AtomEntry<'a>>,
+    pub feed_image: &'a Option<ProcFeedImage>,
+    pub subtitle: &'a Option<String>,
+    pub title: &'a str
+}
+
+pub enum AtomEntrySummary<'a> {
+    Html(&'a str),
+    None,
+    Plain(&'a str)
+}
+
+impl AtomAuthor {
+    pub fn from_artist(
+        artist: &ProcArtist,
+        base_url: &SiteUrl,
+        catalog: &ProcCatalog
+    ) -> AtomAuthor {
+        let name = artist.name.clone();
+
+        let uri = if artist.internal_page {
+            let page_url = page_index_url(base_url, catalog, &artist.permalink);
+            Some(page_url)
+        } else if let Some(external_url) = &artist.external_page {
+            Some(external_url.to_string())
+        } else if artist.index_page {
+            let index_url = index_url(base_url, catalog);
+            Some(index_url)
+        } else {
+            None
+        };
+
+        AtomAuthor {
+            name,
+            uri
+        }
+    }
+
+    pub fn from_lookup(
+        artist_name: &str,
+        base_url: &SiteUrl,
+        catalog: &ProcCatalog
+    ) -> AtomAuthor {
+        let artist = get_artist(catalog, artist_name);
+
+        let name = artist_name.to_string();
+
+        let uri = if artist.internal_page() {
+            let page_url = page_index_url(base_url, catalog, &artist.permalink().unwrap());
+            Some(page_url)
+        } else if let Some(external_url) = artist.external_page() {
+            Some(external_url.to_string())
+        } else if artist.index_page() {
+            let index_url = index_url(base_url, catalog);
+            Some(index_url)
+        } else {
+            None
+        };
+
+        AtomAuthor {
+            name,
+            uri
+        }
+    }
+}
+
+fn render_author(author: &AtomAuthor) -> String {
+    let name_escaped = html_escape_outside_attribute(&author.name);
+
+    let uri = if let Some(uri) = &author.uri {
+        format!("<uri>{uri}</uri>")
     } else {
         String::new()
     };
+
+    formatdoc!(r#"
+        <author>
+            <name>{name_escaped}</name>
+            {uri}
+        </author>
+    "#)
+}
+
+pub fn render_feed(
+    atom_feed: &AtomFeed,
+    base_url: &SiteUrl,
+    build: &Build,
+    catalog: &ProcCatalog,
+    prefix: Option<Prefix>
+) {
+    let atom_feed_path = if let Some(prefix) = prefix {
+        format!("{prefix}{ATOM_FILENAME}")
+    } else {
+        ATOM_FILENAME.to_string()
+    };
+
+    let atom_feed_url = file_url(base_url, atom_feed_path);
+
+    let authors = atom_feed.authors
+        .iter()
+        .map(render_author)
+        .collect::<Vec<String>>()
+        .join("\n");
 
     // TODO: The atom standard specifies atom:updated to be an "instant in
     // time when an entry or feed was modified in a way the publisher
@@ -49,16 +161,16 @@ pub fn atom(build: &Build, catalog: &Catalog) {
     // would also tie in with similar questions around RSS feeds - e.g. the
     // "published" fields there. (however in general we of course would prefer
     // to avoid statefulness, so this should be carefully weighed off)
-    let build_begin = build.build_begin.to_rfc3339();
+    let updated = build.invocation_time.to_rfc3339();
 
-    let entries = catalog.public_releases()
+    let r_entries = atom_feed.entries
         .iter()
-        .map(|release| {
-            entry(
+        .map(|atom_entry| {
+            render_entry(
+                atom_entry,
                 base_url,
                 build,
-                catalog,
-                &release.borrow()
+                catalog
             )
         })
         .collect::<Vec<String>>()
@@ -69,57 +181,67 @@ pub fn atom(build: &Build, catalog: &Catalog) {
     // <icon>/icon.jpg</icon>
     // (see https://validator.w3.org/feed/docs/atom.html#optionalFeedElements)
 
-    let site_url = base_url.index(build);
-
-    let logo = if let Some(home_image) = &catalog.home_image {
-        let image_ref = home_image.borrow();
-
-        let hash = image_ref.hash.as_url_safe_base64();
-        let filename = FeedImageAsset::TARGET_FILENAME;
-        let url = base_url.join_file(format!("{filename}?{hash}"));
+    let logo = if let Some(feed_image) = atom_feed.feed_image {
+        let target_filename = feed_image_target_filename(feed_image);
+        let url = file_url(base_url, target_filename);
 
         format!("<logo>{url}</logo>")
     } else {
         String::new()
     };
 
-    let subtitle = if let Some(synopsis) = &catalog.synopsis {
-        let synopsis_escaped = html_escape_outside_attribute(synopsis);
-        format!("<subtitle>{synopsis_escaped}</subtitle>")
+    let id = if let Some(prefix) = prefix {
+        page_index_url(base_url, catalog, prefix.as_str())
+    } else {
+        index_url(base_url, catalog)
+    };
+
+    let subtitle = if let Some(subtitle) = atom_feed.subtitle {
+        let subtitle_escaped = html_escape_outside_attribute(subtitle);
+        format!("<subtitle>{subtitle_escaped}</subtitle>")
     } else {
         String::new()
     };
 
-    let title_escaped = html_escape_outside_attribute(&catalog.title());
+    let title_escaped = html_escape_outside_attribute(atom_feed.title);
 
     let xml = formatdoc!(r#"
         <?xml version="1.0" encoding="utf-8"?>
         <feed xmlns="http://www.w3.org/2005/Atom">
-            {author}
+            {authors}
             <generator uri="https://simonrepp.com/faircamp" version="{VERSION_WITH_PATCH}">
                 Faircamp {VERSION_WITH_PATCH_AND_REVISION}
             </generator>
-            <id>{site_url}</id>
+            <id>{id}</id>
             <link href="{atom_feed_url}" rel="self"/>
             {logo}
             {subtitle}
             <title>{title_escaped}</title>
-            <updated>{build_begin}</updated>
-            {entries}
+            <updated>{updated}</updated>
+            {r_entries}
         </feed>
     "#);
 
-    let path = build.build_dir.join(ATOM_FILENAME);
+    let path = if let Some(prefix) = prefix {
+        build.dir.join(prefix.as_str()).join(ATOM_FILENAME)
+    } else {
+        build.dir.join(ATOM_FILENAME)
+    };
+
     fs::write(path, xml).unwrap();
 }
 
-fn entry(
+fn render_entry(
+    atom_entry: &AtomEntry,
     base_url: &SiteUrl,
     build: &Build,
-    catalog: &Catalog,
-    release: &Release
+    catalog: &ProcCatalog
 ) -> String {
-    let release_slug = &release.permalink.slug;
+    let authors = atom_entry.authors
+        .iter()
+        .map(render_author)
+        .collect::<Vec<String>>()
+        .join("\n");
 
     // TODO: Same as with the updated field on the feed itself - but yet more
     // critical here - we don't know the published date of releases
@@ -129,79 +251,28 @@ fn entry(
     // (else potentially)"), and this again would require some form of
     // statefulness (if we don't rely on the site operator adding their own
     // published dates, which we probably shouldn't).
-    let build_begin_rfc3339 = build.build_begin.to_rfc3339();
-
-    let author = |artist: &Artist| -> String {
-        let name_escaped = html_escape_outside_attribute(&artist.name);
-        let uri = if artist.featured {
-            let link = base_url.join_index(build, &artist.permalink.slug);
-            format!("<uri>{link}</uri>")
-        } else if let Some(link) = &artist.external_page {
-            format!("<uri>{link}</uri>")
-        } else {
-            String::new()
-        };
-
-        formatdoc!(r#"
-            <author>
-                <name>{name_escaped}</name>
-                {uri}
-            </author>
-        "#)
-    };
-
-    let mut authors = Vec::new();
-
-    for artist in &release.main_artists {
-        authors.push(author(&artist.borrow()));
-    }
-
-    if catalog.show_support_artists {
-        for artist in &release.support_artists {
-            authors.push(author(&artist.borrow()));
-        }
-    }
-
-    let authors = authors.join("\n");
-
-    let main_artists = release.main_artists
-        .iter()
-        .map(|artist| artist.borrow().name.clone())
-        .collect::<Vec<String>>()
-        .join(", ");
-
-    let artists_list = if catalog.show_support_artists && !release.support_artists.is_empty() {
-        let support_artists = release.support_artists
-            .iter()
-            .map(|artist| artist.borrow().name.clone())
-            .collect::<Vec<String>>()
-            .join(", ");
-
-        format!("{main_artists}, {support_artists}")
-    } else {
-        main_artists
-    };
-
-    let artists_and_title = format!("{artists_list} – {}", release.title);
+    let build_invocation_time_rfc3339 = build.invocation_time.to_rfc3339();
 
     // TODO: published (optional field which could either use the release `date` or a stateful/user-supplied publishing date we don't have yet)
     // "Contains the time of the initial creation or first availability of the entry."
     // <published>2003-12-13T09:17:51-08:00</published>
     // (see https://validator.w3.org/feed/docs/atom.html#optionalEntryElements)
 
-    let release_url = base_url.join_index(build, release_slug);
+    let page_url = page_index_url(base_url, catalog, &atom_entry.permalink);
 
-    let summary = if let Some(synopsis) = &release.synopsis {
-        let synopsis_escaped = html_escape_outside_attribute(synopsis);
-        format!("<summary>{synopsis_escaped}</summary>")
-    } else if let Some(html_and_stripped) = &release.more {
-        let more_html_escaped = html_escape_outside_attribute(html_and_stripped.html.as_str());
-        format!(r#"<summary type="html">{more_html_escaped}</summary>"#)
-    } else {
-        String::new()
+    let summary = match &atom_entry.summary {
+        AtomEntrySummary::Plain(plain) => {
+            let plain_escaped = html_escape_outside_attribute(plain);
+            format!("<summary>{plain_escaped}</summary>")
+        }
+        AtomEntrySummary::None => String::new(),
+        AtomEntrySummary::Html(html) => {
+            let html_escaped = html_escape_outside_attribute(html);
+            format!(r#"<summary type="html">{html_escaped}</summary>"#)
+        }
     };
 
-    let title_escaped = html_escape_outside_attribute(&artists_and_title);
+    let title_escaped = html_escape_outside_attribute(&atom_entry.title);
 
     // TODO: Link can include things like language, type, enclosure (!), etc.,
     // we maybe should make use of that
@@ -213,11 +284,11 @@ fn entry(
     formatdoc!(r#"
         <entry>
             {authors}
-            <id>{release_url}</id>
-            <link href="{release_url}" rel="alternate"/>
+            <id>{page_url}</id>
+            <link href="{page_url}" rel="alternate"/>
             <title>{title_escaped}</title>
             {summary}
-            <updated>{build_begin_rfc3339}</updated>
+            <updated>{build_invocation_time_rfc3339}</updated>
         </entry>
     "#)
 }

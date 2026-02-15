@@ -6,17 +6,37 @@ use std::hash::Hash;
 use indoc::formatdoc;
 
 use faircamp_core::{
-    Build,
-    Catalog,
-    DownloadAccess,
-    Release,
-    Track
+    DownloadAccessBundle,
+    ProcCatalog,
+    ProcRelease,
+    ProcTrack
 };
-use faircamp_util::html_escape_outside_attribute;
+use faircamp_util::{
+    hash_with_salt,
+    html_escape_outside_attribute
+};
 
-use crate::{AssetHashes, Layout, OpenGraphMeta, Truncation};
+use crate::{
+    Build,
+    Layout,
+    OpenGraphMeta,
+    Prefix,
+    RelatedFeeds,
+    ReleasePrefix,
+    RootPrefix,
+    TrackPrefix,
+    Truncation
+};
+use crate::cover_opengraph_image;
 use crate::format_duration;
 use crate::icons;
+use crate::paths::{
+    cover_image_160_target_filename,
+    index_suffix,
+    page_index_adaptive_url,
+    page_prefix,
+    page_prefix_adaptive
+};
 use crate::widgets::SPEED_CONTROLS;
 use crate::widgets::{
     copy_button,
@@ -24,35 +44,32 @@ use crate::widgets::{
     list_track_artists,
     release_cover_image,
     track_cover_image,
+    unlisted_badge,
     volume_controls,
     waveform
 };
 
 pub fn track_html(
-    asset_hashes: &AssetHashes,
     build: &Build,
-    catalog: &Catalog,
-    release: &Release,
-    track: &Track,
-    track_number: usize
+    catalog: &ProcCatalog,
+    release: Option<&ProcRelease>,
+    root_prefix: RootPrefix,
+    track: &ProcTrack,
+    track_prefix: TrackPrefix
 ) -> String {
-    let index_suffix = build.index_suffix();
-    let release_slug = &release.permalink.slug;
-    let root_prefix = "../../";
+    let index_suffix = index_suffix(catalog);
     let translations = &build.locale.translations;
 
     let mut layout = Layout::new();
 
-    layout.add_clipboard_script();
     layout.add_player_script();
 
     let download_link = match &track.download_access {
-        DownloadAccess::Code { .. } => {
+        DownloadAccessBundle::Code { .. } => {
             if track.download_assets_available() {
                 let t_unlock_permalink = &translations.unlock_permalink;
-                let page_hash = build.hash_with_salt(|hasher| {
-                    release_slug.hash(hasher);
-                    track_number.hash(hasher);
+                let page_hash = hash_with_salt(&catalog.url_salt, |hasher| {
+                    track.permalink.hash(hasher);
                     t_unlock_permalink.hash(hasher);
                 });
 
@@ -60,7 +77,7 @@ pub fn track_html(
                 let t_downloads = &translations.downloads;
 
                 Some(formatdoc!(r#"
-                    <a href="{t_unlock_permalink}/{page_hash}{index_suffix}">
+                    <a href="{track_prefix}{t_unlock_permalink}/{page_hash}{index_suffix}">
                         {unlock_icon}
                         <span>{t_downloads}</span>
                     </a>
@@ -69,8 +86,8 @@ pub fn track_html(
                 None
             }
         }
-        DownloadAccess::Disabled => None,
-        DownloadAccess::External { link } => {
+        DownloadAccessBundle::Disabled => None,
+        DownloadAccessBundle::External { link } => {
             let external_icon = icons::external(&translations.external_link);
             let t_download = &translations.download;
 
@@ -81,12 +98,11 @@ pub fn track_html(
                 </a>
             "#))
         }
-        DownloadAccess::Free => {
+        DownloadAccessBundle::Free => {
             if track.download_assets_available() {
                 let t_downloads_permalink = &translations.downloads_permalink;
-                let page_hash = build.hash_with_salt(|hasher| {
-                    release_slug.hash(hasher);
-                    track_number.hash(hasher);
+                let page_hash = hash_with_salt(&catalog.url_salt, |hasher| {
+                    track.permalink.hash(hasher);
                     t_downloads_permalink.hash(hasher);
                 });
 
@@ -94,7 +110,7 @@ pub fn track_html(
                 let t_downloads = &translations.downloads;
 
                 Some(formatdoc!(r#"
-                    <a href="{t_downloads_permalink}/{page_hash}{index_suffix}">
+                    <a href="{track_prefix}{t_downloads_permalink}/{page_hash}{index_suffix}">
                         {download_icon}
                         <span>{t_downloads}</span>
                     </a>
@@ -103,19 +119,18 @@ pub fn track_html(
                 None
             }
         }
-        DownloadAccess::Paycurtain { payment_info, .. } => {
+        DownloadAccessBundle::Paycurtain { payment_info, .. } => {
             if track.download_assets_available() && payment_info.is_some() {
                 let t_purchase_permalink = &translations.purchase_permalink;
-                let page_hash = build.hash_with_salt(|hasher| {
-                    release_slug.hash(hasher);
-                    track_number.hash(hasher);
+                let page_hash = hash_with_salt(&catalog.url_salt, |hasher| {
+                    track.permalink.hash(hasher);
                     t_purchase_permalink.hash(hasher);
                 });
 
                 let buy_icon = icons::buy(&translations.buy);
                 let t_downloads = &translations.downloads;
                 Some(formatdoc!(r#"
-                    <a href="{t_purchase_permalink}/{page_hash}{index_suffix}">
+                    <a href="{track_prefix}{t_purchase_permalink}/{page_hash}{index_suffix}">
                         {buy_icon}
                         <span>{t_downloads}</span>
                     </a>
@@ -126,89 +141,131 @@ pub fn track_html(
         }
     };
 
-    let audio_sources = track.streaming_quality
-        .formats()
-        .iter()
-        .map(|format| {
-            let format_dir = format.asset_dirname();
-            let format_extension = format.extension();
-
-            let track_filename = format!(
-                "{basename}{format_extension}",
-                basename = track.asset_basename.as_ref().unwrap()
-            );
-
-            let track_hash = build.hash_with_salt(|hasher| {
-                release_slug.hash(hasher);
-                track_number.hash(hasher);
-                format_dir.hash(hasher);
-                track_filename.hash(hasher);
-            });
-
-            let track_filename_urlencoded = urlencoding::encode(&track_filename);
-            let src = format!("{format_dir}/{track_hash}/{track_filename_urlencoded}");
-
-            let source_type = format.source_type();
-             format!(r#"<source src="{src}" type="{source_type}">"#)
-        })
-        .collect::<Vec<String>>()
-        .join("\n");
-
-    let duration_seconds = track.transcodes.borrow().source_meta.duration_seconds;
-    let track_title = track.title();
-
-    let track_duration_formatted = format_duration(duration_seconds);
+    let track_title = &track.title;
     let track_title_escaped = html_escape_outside_attribute(&track_title);
 
     let compact;
-    let r_waveform;
     let t_playback_position = &translations.playback_position;
-    if release.theme.waveforms {
-        let waveform_svg = waveform(track);
 
-        compact = "";
-        r_waveform = formatdoc!(r#"
-            <div class="waveform">
-                {waveform_svg}
-                <input aria-label="{t_playback_position}" aria-valuetext="" autocomplete="off" max="{duration_seconds}" min="0" step="any" type="range" value="0">
-                <div class="decoration"></div>
-            </div>
-        "#);
+    let r_cover_micro = if let Some(track_cover) = &track.cover {
+        let target_filename = cover_image_160_target_filename(track_cover);
+        format!(r#"<img aria-hidden="true" src="{track_prefix}{target_filename}">"#)
+    } else if let Some(release) = release {
+        if let Some(release_cover) = &release.cover {
+            let release_permalink = &release.permalink;
+            let target_filename = cover_image_160_target_filename(release_cover);
+            format!(r#"<img aria-hidden="true" src="{root_prefix}{release_permalink}/{target_filename}">"#)
+        } else {
+            String::new()
+        }
     } else {
-        compact = "compact";
-        r_waveform = String::new();
+        // TODO: Implement cover-less tracks/releases (= css only cover "frame" or such)
+        String::new()
     };
 
-    let r_cover_micro = if let Some(filename) = track.cover_160_filename() {
-        format!(r#"<img aria-hidden="true" src="{filename}">"#)
-    } else if let Some(filename) = release.cover_160_filename() {
-        format!(r#"<img aria-hidden="true" src="../{filename}">"#)
-    } else {
-        let filename = release.procedural_cover_120_filename_unchecked();
-        format!(r#"<img aria-hidden="true" class="procedural" src="../{filename}">"#)
-    };
+    let cover_or_playback_button;
+    let data_duration;
+    let data_longest_duration;
+    let time;
+    let waveform_and_audio;
 
     let play_icon = icons::play(&translations.play);
-    let r_track = formatdoc!(r#"
-        <div class="track" data-duration="{duration_seconds}">
+
+    if let Some(track_audio) = &track.audio {
+        let audio_sources = track_audio.assets
+            .iter()
+            .filter(|audio_asset| audio_asset.stream)
+            .map(|audio_asset| {
+                let format_dir = &audio_asset.key;
+                let format_extension = audio_asset.extension();
+
+                let asset_basename = &track.asset_basename;
+                let track_filename = format!("{asset_basename}{format_extension}");
+
+                let track_hash = hash_with_salt(&catalog.url_salt, |hasher| {
+                    track.permalink.hash(hasher);
+                    format_dir.hash(hasher);
+                    track_filename.hash(hasher);
+                });
+
+                let track_filename_urlencoded = urlencoding::encode(&track_filename);
+                let src = format!("{track_prefix}{format_dir}/{track_hash}/{track_filename_urlencoded}");
+
+                let source_type = audio_asset.format.source_type();
+                 format!(r#"<source src="{src}" type="{source_type}">"#)
+            })
+            .collect::<Vec<String>>()
+            .join("\n");
+
+        let duration_seconds = track_audio.duration;
+        let track_duration_formatted = format_duration(duration_seconds);
+
+        let r_waveform = if track.theme.waveforms.enabled() {
+            compact = "";
+            let waveform_svg = waveform(&track_audio.peaks);
+
+            formatdoc!(r#"
+                <div class="waveform">
+                    {waveform_svg}
+                    <input aria-label="{t_playback_position}" aria-valuetext="" autocomplete="off" max="{duration_seconds}" min="0" step="any" type="range" value="0">
+                    <div class="decoration"></div>
+                </div>
+            "#)
+        } else {
+            compact = "compact";
+            String::new()
+        };
+
+        cover_or_playback_button = formatdoc!(r#"
             <button class="track_playback" tabindex="-1">
                 <span class="icon">
                     {play_icon}
                 </span>
                 {r_cover_micro}
             </button>
+        "#);
+
+        data_duration = format!(r#"data-duration="{duration_seconds}""#);
+        data_longest_duration = format!(r#"data-longest-duration="{duration_seconds}""#);
+
+        time = format!(r#"<span class="time">{track_duration_formatted}</span>"#);
+
+        waveform_and_audio = formatdoc!(r#"
+            {r_waveform}
+            <audio controls preload="none">
+                {audio_sources}
+            </audio>
+        "#);
+    } else {
+        compact = "";
+
+        // TODO: Probably needs css follow-up (to get some of the
+        // styling .track_playback applies in the playback button
+        // variant)
+        cover_or_playback_button = formatdoc!(r#"
+            <span>
+                {r_cover_micro}
+            </span>
+        "#);
+
+        data_duration = String::new();
+        data_longest_duration = String::new();
+        time = String::new();
+        waveform_and_audio = String::new();
+    }
+
+    let r_track = formatdoc!(r#"
+        <div class="track" {data_duration}>
+            {cover_or_playback_button}
             <div>
                 <div>
-                    <span class="title" href="{track_number}{index_suffix}">{track_title_escaped}</span>
+                    <span class="title">{track_title_escaped}</span>
                 </div>
-                {r_waveform}
-                <audio controls preload="none">
-                    {audio_sources}
-                </audio>
+                {waveform_and_audio}
             </div>
             </span>
             <div>
-                <span class="time">{track_duration_formatted}</span>
+                {time}
             </div>
         </div>
     "#);
@@ -229,12 +286,28 @@ pub fn track_html(
         primary_actions.push(download_link);
     }
 
-    let artists = list_track_artists(build, index_suffix, root_prefix, catalog, Truncation::Pass, track);
+    let artists = list_track_artists(
+        build,
+        index_suffix,
+        root_prefix,
+        catalog,
+        Truncation::Pass,
+        track
+    );
+
     let artists_truncation = Truncation::Truncate {
         max_chars: 80,
         others_link: String::from("#more")
     };
-    let artists_truncated = list_track_artists(build, index_suffix, root_prefix, catalog, artists_truncation, track);
+
+    let artists_truncated = list_track_artists(
+        build,
+        index_suffix,
+        root_prefix,
+        catalog,
+        artists_truncation,
+        track
+    );
 
     let r_more = if track.more.is_some() || artists_truncated.truncated {
         let more_label = match &track.more_label {
@@ -290,18 +363,31 @@ pub fn track_html(
     let mut secondary_actions = Vec::new();
 
     if track.copy_link {
-        let (content_key, content_value) = match &build.base_url {
+        layout.add_clipboard_script();
+
+        let (content_key, content_value) = match &catalog.base_url {
             Some(base_url) => {
-                ("content", base_url.join_index(build, format!("{release_slug}/{track_number}")))
+                let url = page_index_adaptive_url(
+                    base_url,
+                    catalog,
+                    track_prefix.into_prefix()
+                );
+
+                ("content", url)
             }
             None => ("dynamic-url", String::new())
         };
 
-        let r_copy_link = copy_button(content_key, &content_value, &translations.copy_link);
+        let r_copy_link = copy_button(
+            content_key,
+            &content_value,
+            &translations.copy_link
+        );
+
         secondary_actions.push(r_copy_link);
     }
 
-    if track.embedding && build.base_url.is_some() {
+    if track.embedding && catalog.base_url.is_some() {
         let embed_icon = icons::embed(&translations.embed);
         let t_embed = &translations.embed;
         // TODO: /embed/ uses no embed_permalink translation? Should(n't) it?
@@ -311,7 +397,7 @@ pub fn track_html(
         //       of (intended or accidental) translation changes and changes of the
         //       the locale of the faircamp page in general.
         let embed_link = formatdoc!(r#"
-            <a href="embed{index_suffix}">
+            <a href="{track_prefix}embed_codes{index_suffix}">
                 {embed_icon}
                 <span>{t_embed}</span>
             </a>
@@ -336,22 +422,36 @@ pub fn track_html(
         "#)
     };
 
-    let relative_waveforms = if track.theme.relative_waveforms { "" } else { "data-disable-relative-waveforms " };
-    let track_duration = track.transcodes.borrow().source_meta.duration_seconds;
+    let relative_waveforms = match track.theme.waveforms.relative() {
+        true => "",
+        false => "data-disable-relative-waveforms"
+    };
 
-    let cover = if let Some(described_image) = &track.cover {
+    let track_title_with_unlisted_badge = if track.unlisted {
+        format!("{track_title_escaped} {}", unlisted_badge(build))
+    } else {
+        track_title_escaped.clone()
+    };
+
+    let cover = if let Some(cover_image) = &track.cover {
         track_cover_image(
-            build,
-            described_image,
-            root_prefix
+            cover_image,
+            track_prefix,
+            translations
+        )
+    } else if let Some(release) = release {
+        let release_permalink = &release.permalink;
+        let release_prefix = format!("{root_prefix}{release_permalink}/");
+
+        release_cover_image(
+            release,
+            ReleasePrefix(&release_prefix),
+            translations
         )
     } else {
-        release_cover_image(
-            build,
-            release,
-            "../",
-            root_prefix
-        )
+        // TODO: Follow up eventually if/how we implement completely
+        // cover-less stuff (when even procedural covers are disabled)
+        String::new()
     };
 
     let synopsis = match &track.synopsis {
@@ -365,7 +465,7 @@ pub fn track_html(
         None => String::new()
     };
 
-    let track_number_formatted = release.track_numbering.format(track_number);
+    let track_number_formatted = &track.number_formatted;
 
     let speed_controls = if track.speed_controls { SPEED_CONTROLS } else { "" };
     let r_volume_controls = volume_controls(translations);
@@ -377,8 +477,7 @@ pub fn track_html(
                 <div class="abstract">
                     <h1>
                         <span class="number">{track_number_formatted}</span>
-                        {track_title_escaped}
-                        <!-- TODO: Unlisted badge -->
+                        {track_title_with_unlisted_badge}
                     </h1>
                     <div class="release_artists">{artists_truncated}</div>
                     {r_primary_actions}
@@ -389,7 +488,7 @@ pub fn track_html(
         </div>
         <div class="page">
             <div class="page_center">
-                <div class="{compact} tracks" data-longest-duration="{track_duration}" {relative_waveforms}>
+                <div class="{compact} tracks" {data_longest_duration} {relative_waveforms}>
                     {r_track}
                 </div>
             </div>
@@ -420,62 +519,82 @@ pub fn track_html(
         <div aria-label="" class="docked_player_status" role="status"></div>
     "##);
 
-    let release_title_escaped = html_escape_outside_attribute(&release.title);
+    if let Some(release) = release {
+        let release_permalink = &release.permalink;
+        let release_title_escaped = html_escape_outside_attribute(&release.title);
+        layout.add_breadcrumb(format!(r#"<a href="{root_prefix}{release_permalink}{index_suffix}">{release_title_escaped}</a>"#));
+    }
 
-    layout.add_breadcrumb(format!(r#"<a href="..{index_suffix}">{release_title_escaped}</a>"#));
-
-    // TODO: Track-level unlisted properties?
-    if release.unlisted {
+    if track.unlisted {
         layout.no_indexing();
     }
 
     if catalog.opengraph {
-        if let Some(base_url) = &build.base_url {
-            let track_url = base_url.join_index(build, format!("{release_slug}/{track_number}"));
-            let mut meta = OpenGraphMeta::new(track.title(), track_url);
+        if let Some(base_url) = &catalog.base_url {
+            let track_url = page_index_adaptive_url(
+                base_url,
+                catalog,
+                track_prefix.into_prefix()
+            );
+
+            let mut meta = OpenGraphMeta::new(track.title.clone(), track_url);
 
             if let Some(synopsis) = &track.synopsis {
                 meta.description(synopsis);
             }
 
-            if let Some(described_image) = &track.cover {
-                let track_prefix = base_url.join_prefix(format!("{release_slug}/{track_number}"));
-                let opengraph_image = described_image
-                    .borrow()
-                    .cover_opengraph_image_unchecked(&track_prefix);
+            if let Some(cover_image) = &track.cover {
+              let absolute_track_prefix = page_prefix_adaptive(
+                    base_url,
+                    track_prefix.into_prefix()
+                );
+
+                let opengraph_image = cover_opengraph_image(cover_image, &absolute_track_prefix);
 
                 meta.image(opengraph_image);
 
-                if let Some(description) = &described_image.description {
+                if let Some(description) = &cover_image.description {
                     meta.image_alt(description);
                 }
-            } else if let Some(described_image) = &release.cover {
-                let release_prefix = base_url.join_prefix(release_slug);
-                let opengraph_image = described_image
-                    .borrow()
-                    .cover_opengraph_image_unchecked(&release_prefix);
+            } else if let Some(release) = release {
+                if let Some(cover_image) = &release.cover {
+                    let absolute_release_prefix = page_prefix(base_url, &release.permalink);
+                    let opengraph_image = cover_opengraph_image(cover_image, &absolute_release_prefix);
 
-                meta.image(opengraph_image);
+                    meta.image(opengraph_image);
 
-                if let Some(description) = &described_image.description {
-                    meta.image_alt(description);
+                    if let Some(description) = &cover_image.description {
+                        meta.image_alt(description);
+                    }
                 }
             }
-            // TODO: Should(n't) we also provide a procedural cover as a
-            // fallback here? (also applies for the same spot in the release
-            // page render code)
 
             layout.add_opengraph_meta(meta);
         }
     }
 
-    layout.render(
-        asset_hashes,
-        &body,
-        build,
-        catalog,
-        root_prefix,
-        &track.theme,
-        &track_title
-    )
+    let render = |related_feeds| {
+        layout.render(
+            &body,
+            build,
+            catalog,
+            related_feeds,
+            root_prefix,
+            &track.theme,
+            &track_title
+        )
+    };
+
+    if let Some(release) = release {
+        let release_permalink = &release.permalink;
+        let release_prefix = format!("{root_prefix}{release_permalink}/");
+        let related_feeds = RelatedFeeds::available(
+            &release.feeds,
+            Prefix(&release_prefix)
+        );
+
+        render(related_feeds)
+    } else {
+        render(RelatedFeeds::NotAvailable)
+    }
 }

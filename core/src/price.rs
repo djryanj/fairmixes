@@ -4,18 +4,25 @@
 use std::ops::Range;
 
 use iso_currency::Currency;
+use serde::{Deserialize, Serialize};
 
-#[derive(Clone, Debug)]
+#[derive(Clone, Debug, Deserialize, Serialize)]
 pub struct Price {
-    pub currency: Currency,
+    pub currency_code: String,
+    pub currency_symbol: String,
     pub range: Range<f32>
 }
 
 impl Price {
     pub fn default() -> Price {
+        Price::new(Currency::USD, 0.0..f32::INFINITY)
+    }
+
+    fn new(currency: Currency, range: Range<f32>) -> Price {
         Price {
-            currency: Currency::USD,
-            range: 0.0..f32::INFINITY
+            currency_code: currency.code().to_string(),
+            currency_symbol: currency.symbol().to_string(),
+            range
         }
     }
 
@@ -25,10 +32,7 @@ impl Price {
         let parse_price = |currency: Currency, amount: &str| {
             if let Some(amount_min_str) = amount.strip_suffix('+') {
                 if let Ok(amount_min) = amount_min_str.parse::<f32>() {
-                    return Ok(Price {
-                        currency,
-                        range: amount_min..f32::INFINITY
-                    });
+                    return Ok(Price::new(currency, amount_min..f32::INFINITY));
                 } else {
                     return Err(String::from("Malformed minimum price"));
                 }
@@ -41,10 +45,7 @@ impl Price {
                     if split_by_dash.next().is_none() {
                         if let Ok(max_amount_parsed) = max_amount.parse::<f32>() {
                             if amount_parsed <= max_amount_parsed {
-                                return Ok(Price {
-                                    currency,
-                                    range: amount_parsed..max_amount_parsed
-                                });
+                                return Ok(Price::new(currency, amount_parsed..max_amount_parsed));
                             } else {
                                 return Err(String::from("Minimum price can not be higher than maximum price"));
                             }
@@ -53,10 +54,7 @@ impl Price {
                         }
                     }
                 } else {
-                    return Ok(Price {
-                        currency,
-                        range: amount_parsed..amount_parsed
-                    });
+                    return Ok(Price::new(currency, amount_parsed..amount_parsed));
                 }
             }
 

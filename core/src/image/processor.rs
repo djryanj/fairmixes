@@ -7,7 +7,7 @@ use std::path::Path;
 use image_crate::{DynamicImage, ImageFormat};
 use image_crate::imageops::FilterType;
 
-use crate::Build;
+use crate::Context;
 use crate::util;
 
 pub enum ResizeMode {
@@ -48,7 +48,7 @@ pub fn open_opaque(absolute_path: &Path) -> DynamicImage {
 /// Resizing for opaque images, targeting jpeg as output format. Coincidentally
 /// this is for all user-supplied images.
 pub fn resize_opaque(
-    build: &Build,
+    context: &Context,
     dynamic_image: &DynamicImage,
     resize_mode: ResizeMode
 ) -> (String, (u32, u32)) {
@@ -61,7 +61,7 @@ pub fn resize_opaque(
         let result_dimensions = (dynamic_image.width(), dynamic_image.height());
 
         let output_filename = format!("{}.jpg", util::uid());
-        let output_path = build.cache_dir.join(&output_filename);
+        let output_path = context.cache_dir.join(&output_filename);
 
         let mut output_file = File::create(output_path).unwrap();
 
@@ -157,7 +157,7 @@ pub fn resize_opaque(
 // /// this is for all procedurally generated cover images.
 // pub fn resize_transparent(
 //     &self,
-//     build: &Build,
+//     context: &Context,
 //     dynamic_image: &DynamicImage,
 //     _source_edge_size: u32,
 //     target_edge_size: u32
@@ -166,7 +166,7 @@ pub fn resize_opaque(
 //     let resized = original.resize(target_edge_size, target_edge_size, FilterType::Lanczos3);
 
 //     let output_filename = format!("{}.png", util::uid());
-//     let output_path = build.cache_dir.join(&output_filename);
+//     let output_path = context.cache_dir.join(&output_filename);
 
 //     let mut output_file = File::create(output_path).unwrap();
 

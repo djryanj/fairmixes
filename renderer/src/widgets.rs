@@ -8,15 +8,14 @@ use std::fmt::{Display, Formatter};
 use indoc::{formatdoc, indoc};
 
 use faircamp_core::{
-    ArtistRc,
-    Build,
-    Catalog,
-    DescribedImage,
-    ImgAttributes,
     Link,
-    Release,
-    ReleaseRc,
-    Track
+    ProcArtistImage,
+    ProcCatalog,
+    ProcCover,
+    ProcFlatReleaseRef,
+    ProcRelease,
+    ProcTrack,
+    SortDirection
 };
 use faircamp_translations::Translations;
 use faircamp_util::{
@@ -26,7 +25,31 @@ use faircamp_util::{
     html_escape_outside_attribute
 };
 
+use crate::{
+    ArtistLookup,
+    Build,
+    ImgAttributes,
+    IndexSuffix,
+    Prefix,
+    ReleasePrefix,
+    RootPrefix,
+    TrackPrefix
+};
+use crate::get_artist;
+use crate::paths::{
+    cover_image_160_target_filename,
+    index_html_suffix
+};
 use crate::icons;
+
+// With this we are able to store the (visible) length of each name
+// (for determining truncation), while holding a rendered form of the
+// artist name which might be a (longer) markup string (e.g. when it's a
+// link)
+pub struct TruncatableMarkup {
+    pub name_length: usize,
+    pub name_markup: String
+}
 
 pub struct TruncatedList {
     pub html: String,
@@ -56,32 +79,33 @@ pub const SPEED_CONTROLS: &str = indoc!(r#"
 "#);
 
 pub fn artist_image(
-    artist_prefix: &str,
-    build: &Build,
-    described_image: &DescribedImage,
-    root_prefix: &str
+    artist_image: &ProcArtistImage,
+    artist_prefix: Prefix
 ) -> String {
-    let image_ref = described_image.borrow();
+    let alt;
+    let aria_hidden;
 
-    let alt = match &described_image.description {
-        Some(description) => format!(r#"alt="{}""#, html_escape_inside_attribute(description)),
-        None => String::new()
-    };
+    if let Some(description) = &artist_image.description {
+        let description_escaped = html_escape_inside_attribute(description);
+        alt = format!(r#"alt="{description_escaped}""#);
+        aria_hidden = String::new();
+    } else {
+        alt = String::new();
+        aria_hidden = String::from(r#"aria-hidden="true""#);
+    }
 
-    let hash = image_ref.hash.as_url_safe_base64();
+    let ImgAttributes { src: src_fixed, srcset: srcset_fixed } = ImgAttributes::for_artist_fixed(
+        artist_image,
+        artist_prefix
+    );
 
-    let ImgAttributes { src: src_fixed, srcset: srcset_fixed } = image_ref.artist_assets
-        .as_ref()
-        .unwrap()
-        .img_attributes_fixed(&hash, artist_prefix);
+    let ImgAttributes { srcset: srcset_fluid, .. } = ImgAttributes::for_artist_fluid(
+        artist_image,
+        artist_prefix
+    );
 
-    let ImgAttributes { srcset: srcset_fluid, .. } = image_ref.artist_assets
-        .as_ref()
-        .unwrap()
-        .img_attributes_fluid(&hash, artist_prefix);
-
-    let poster = formatdoc!(r#"
-        <span class="home_image">
+    formatdoc!(r#"
+        <span {aria_hidden} class="home_image">
             <picture>
                 <source media="(min-width: 60rem)"
                         sizes="27rem"
@@ -97,29 +121,32 @@ pub fn artist_image(
                     srcset="{srcset_fixed}">
             </picture>
         </span>
-    "#);
-
-    if described_image.description.is_some() {
-        poster
-    } else {
-        wrap_undescribed_image(build, root_prefix, &poster, "", "home_image")
-    }
+    "#)
 }
 
 pub fn compact_release_identifier(
     build: &Build,
-    catalog: &Catalog,
-    index_suffix: &str,
-    release: &Release,
+    catalog: &ProcCatalog,
+    index_suffix: IndexSuffix,
+    release: &ProcRelease,
     release_link: &str,
-    release_prefix: &str,
-    root_prefix: &str
+    release_prefix: ReleasePrefix,
+    root_prefix: RootPrefix
 ) -> String {
+    let index_html_suffix = index_html_suffix(catalog);
+
     let artists_truncation = Truncation::Truncate {
         max_chars: 40,
-        others_link: format!("{release_prefix}#more")
+        others_link: format!("{release_prefix}{index_html_suffix}#more")
     };
-    let artists = list_release_artists(build, index_suffix, root_prefix, catalog, artists_truncation, release);
+    let artists = list_release_artists(
+        build,
+        index_suffix,
+        root_prefix,
+        catalog,
+        artists_truncation,
+        release
+    );
     let release_title_escaped = html_escape_outside_attribute(&release.title);
     let cover = release_cover_image_tiny_decorative(
         release,
@@ -146,24 +173,34 @@ pub fn compact_release_identifier(
 
 pub fn compact_track_identifier(
     build: &Build,
-    catalog: &Catalog,
-    index_suffix: &str,
-    release: &Release,
-    release_prefix: &str,
-    root_prefix: &str,
-    track: &Track,
+    catalog: &ProcCatalog,
+    index_suffix: IndexSuffix,
+    release: Option<&ProcRelease>,
+    root_prefix: RootPrefix,
+    track: &ProcTrack,
     track_link: &str,
-    track_prefix: &str
+    track_prefix: TrackPrefix
 ) -> String {
+    let index_html_suffix = index_html_suffix(catalog);
+
     let artists_truncation = Truncation::Truncate {
         max_chars: 40,
-        others_link: format!("{track_prefix}#more")
+        others_link: format!("{track_prefix}{index_html_suffix}#more")
     };
-    let artists = list_track_artists(build, index_suffix, root_prefix, catalog, artists_truncation, track);
-    let track_title_escaped = html_escape_outside_attribute(&track.title());
+
+    let artists = list_track_artists(
+        build,
+        index_suffix,
+        root_prefix,
+        catalog,
+        artists_truncation,
+        track
+    );
+
+    let track_title_escaped = html_escape_outside_attribute(&track.title);
     let cover = track_cover_image_tiny_decorative(
         release,
-        release_prefix,
+        root_prefix,
         track,
         track_link,
         track_prefix
@@ -199,29 +236,33 @@ pub fn copy_button(content_key: &str, content_value: &str, label: &str) -> Strin
 }
 
 pub fn cover_tile_image(
-    build: &Build,
-    release_prefix: &str,
-    root_prefix: &str,
-    release: &Release,
-    href: &str
+    cover: &Option<ProcCover>,
+    href: &str,
+    prefix: Prefix
 ) -> String {
-    match &release.cover {
-        Some(described_image) => {
-            let image_ref = described_image.borrow();
+    match cover {
+        Some(cover) => {
+            let alt;
+            let aria_hidden;
 
-            let alt = match &described_image.description {
-                Some(description) => format!(r#"alt="{}""#, html_escape_inside_attribute(description)),
-                None => String::new()
-            };
+            if let Some(description) = &cover.description {
+                let description_escaped = html_escape_inside_attribute(description);
+                alt = format!(r#"alt="{description_escaped}""#);
+                aria_hidden = String::new();
+            } else {
+                alt = String::new();
+                aria_hidden = String::from(r#"aria-hidden="true""#);
+            }
 
-            let hash = image_ref.hash.as_url_safe_base64();
+            let ImgAttributes { src, srcset } = ImgAttributes::for_cover_up_to_320(
+                cover,
+                prefix
+            );
 
-            let ImgAttributes { src, srcset } = image_ref.cover_assets_unchecked()
-                .img_attributes_up_to_320(&hash, release_prefix);
-
-            // TODO: Re-evaluate if the 'sizes' attribute still reflects circumstances of the current layout
-            let thumbnail = formatdoc!(r#"
-                <a href="{href}">
+            // TODO: Re-evaluate if the 'sizes' attribute still reflects
+            // circumstances of the current layout
+            formatdoc!(r#"
+                <a {aria_hidden} href="{href}">
                     <img
                         {alt}
                         loading="lazy"
@@ -234,35 +275,11 @@ pub fn cover_tile_image(
                         src="{src}"
                         srcset="{srcset}">
                 </a>
-            "#);
-
-            if described_image.description.is_some() {
-                thumbnail
-            } else {
-                wrap_undescribed_image(build, root_prefix, &thumbnail, "", "")
-            }
+            "#)
         }
         None => {
-            let ImgAttributes { src, srcset } = release.procedural_cover_unchecked()
-                .borrow()
-                .img_attributes_all_sizes(release_prefix);
-
-            // TODO: Re-evaluate if the 'sizes' attribute still reflects circumstances of the current layout
-            formatdoc!(r#"
-                <a aria-hidden="true" href="{href}">
-                    <img
-                        class="procedural"
-                        loading="lazy"
-                        sizes="
-                            (min-width: 60rem) 20rem,
-                            (min-width: 30rem) calc((100vw - 4rem) * 0.333),
-                            (min-width: 15rem) calc((100vw - 3rem) * 0.5),
-                            calc(100vw - 2rem)
-                        "
-                        src="{src}"
-                        srcset="{srcset}">
-                </a>
-            "#)
+            // TODO: Implement cover-less tracks/releases (= css only cover "frame" or such)
+            String::new()
         }
     }
 }
@@ -348,92 +365,167 @@ pub fn link_action(link: &Link, translations: &Translations) -> String {
 /// catalog artist and main artists are always sorted first, in that order.
 pub fn list_release_artists(
     build: &Build,
-    index_suffix: &str,
-    root_prefix: &str,
-    catalog: &Catalog,
+    index_suffix: IndexSuffix,
+    root_prefix: RootPrefix,
+    catalog: &ProcCatalog,
     truncation: Truncation,
-    release: &Release
+    release: &ProcRelease
 ) -> TruncatedList {
-    // .1 is the char count of the name, .2 is either the plain name or a link to the artist
-    let mut items: Vec<(usize, String)> = Vec::new();
+    let mut main_artists_sorted = release.main_artists
+        .iter()
+        .map(|artist| get_artist(catalog, artist))
+        .collect::<Vec<ArtistLookup>>();
 
-    let mut main_artists_sorted: Vec<ArtistRc> = release.main_artists.clone();
-
-    // Sort so the catalog artist comes first
-    main_artists_sorted.sort_by(|a, b| {
-        if let Some(catalog_artist) = &catalog.artist {
-            if ArtistRc::ptr_eq(a, catalog_artist) { return Ordering::Less; }
-            if ArtistRc::ptr_eq(b, catalog_artist) { return Ordering::Greater; }
+    // Sort so a potential artist associated with the index page comes first
+    main_artists_sorted.sort_by(|artist_a, artist_b| {
+        if artist_a.index_page() {
+            return Ordering::Less;
+        } else if artist_b.index_page() {
+            return Ordering::Greater;
+        } else {
+            Ordering::Equal
         }
-        Ordering::Equal
     });
 
+    let mut truncatable_items: Vec<TruncatableMarkup> = Vec::new();
+
     for artist in &main_artists_sorted {
-        let artist_ref = artist.borrow();
+        let name_length = artist.name().chars().count();
+        let name_escaped = html_escape_outside_attribute(&artist.name());
 
-        let name_chars = artist_ref.name.chars().count();
-        let name_escaped = html_escape_outside_attribute(&artist_ref.name);
-
-        if !artist_ref.unlisted {
-            if let Some(link) = &artist_ref.external_page {
+        if !artist.unlisted() {
+            if let Some(link) = &artist.external_page() {
                 let external_artist_link = format!(r#"<a href="{link}" target="_blank">{name_escaped}</a>"#);
-                items.push((name_chars, external_artist_link));
+
+                let truncatable_markup = TruncatableMarkup {
+                    name_length,
+                    name_markup: external_artist_link
+                };
+
+                truncatable_items.push(truncatable_markup);
+
                 continue;
             }
 
-            if catalog.label_mode {
-                let permalink = &artist_ref.permalink.slug;
+            // TODO: Maybe internal/external/index page should be a single page (enum) property?
+            if artist.index_page() {
+                let index_link = format!(r#"<a href="{root_prefix}.{index_suffix}">{name_escaped}</a>"#);
+
+                let truncatable_markup = TruncatableMarkup {
+                    name_length,
+                    name_markup: index_link
+                };
+
+                truncatable_items.push(truncatable_markup);
+
+                continue;
+            }
+
+            if artist.internal_page() {
+                let permalink = artist.permalink().unwrap();
+
                 let artist_link = format!(r#"<a href="{root_prefix}{permalink}{index_suffix}">{name_escaped}</a>"#);
-                items.push((name_chars, artist_link));
-                continue;
-            }
 
-            if let Some(catalog_artist) = &catalog.artist {
-                if ArtistRc::ptr_eq(artist, catalog_artist) {
-                    let catalog_artist_link = format!(r#"<a href="{root_prefix}.{index_suffix}">{name_escaped}</a>"#);
-                    items.push((name_chars, catalog_artist_link));
-                    continue;
-                }
+                let truncatable_markup = TruncatableMarkup {
+                    name_length,
+                    name_markup: artist_link
+                };
+
+                truncatable_items.push(truncatable_markup);
+
+                continue;
             }
         }
 
-        items.push((name_chars, name_escaped));
+        // Fall back to plain representation
+
+        let truncatable_markup = TruncatableMarkup {
+            name_length,
+            name_markup: name_escaped
+        };
+
+        truncatable_items.push(truncatable_markup);
     }
 
     if catalog.label_mode && catalog.feature_support_artists {
         for artist in &release.support_artists {
-            let artist_ref = artist.borrow();
-            let name_chars = artist_ref.name.chars().count();
-            let name_escaped = html_escape_outside_attribute(&artist_ref.name);
+            let artist = get_artist(catalog, artist);
 
-            if let Some(link) = &artist_ref.external_page {
+            let name_length = artist.name().chars().count();
+            let name_escaped = html_escape_outside_attribute(&artist.name());
+
+            if let Some(link) = &artist.external_page() {
                 let external_artist_link = format!(r#"<a href="{link}" target="_blank">{name_escaped}</a>"#);
-                items.push((name_chars, external_artist_link));
-            } else if artist_ref.unlisted {
-                items.push((name_chars, name_escaped));
-            } else {
-                let permalink = &artist_ref.permalink.slug;
-                let artist_link = format!(r#"<a href="{root_prefix}{permalink}{index_suffix}">{name_escaped}</a>"#);
-                items.push((name_chars, artist_link));
+
+                let truncatable_markup = TruncatableMarkup {
+                    name_length,
+                    name_markup: external_artist_link
+                };
+
+                truncatable_items.push(truncatable_markup);
+
+                continue;
+            } else if !artist.unlisted() {
+                if let Some(permalink) = &artist.permalink() {
+                    let artist_link = format!(r#"<a href="{root_prefix}{permalink}{index_suffix}">{name_escaped}</a>"#);
+
+                    let truncatable_markup = TruncatableMarkup {
+                        name_length,
+                        name_markup: artist_link
+                    };
+
+                    truncatable_items.push(truncatable_markup);
+
+                    continue;
+                }
             }
+
+            // Fall back to plain representation
+
+            let truncatable_markup = TruncatableMarkup {
+                name_length,
+                name_markup: name_escaped
+            };
+
+            truncatable_items.push(truncatable_markup);
         }
     } else if catalog.show_support_artists {
         for artist in &release.support_artists {
-            let artist_ref = artist.borrow();
-            let name_chars = artist_ref.name.chars().count();
-            let name_escaped = html_escape_outside_attribute(&artist_ref.name);
+            let artist = get_artist(catalog, artist);
 
-            if let Some(link) = &artist_ref.external_page {
+            let name_length = artist.name().chars().count();
+            let name_escaped = html_escape_outside_attribute(&artist.name());
+
+            if let Some(link) = &artist.external_page() {
                 let external_artist_link = format!(r#"<a href="{link}" target="_blank">{name_escaped}</a>"#);
-                items.push((name_chars, external_artist_link));
+
+                let truncatable_markup = TruncatableMarkup {
+                    name_length,
+                    name_markup: external_artist_link
+                };
+
+                truncatable_items.push(truncatable_markup);
+
                 continue;
             }
 
-            items.push((name_chars, name_escaped));
+            // Fall back to plain representation
+
+            let truncatable_markup = TruncatableMarkup {
+                name_length,
+                name_markup: name_escaped
+            };
+
+            truncatable_items.push(truncatable_markup);
         }
     }
 
-    truncate_artist_list(build, catalog, items, truncation)
+    truncate_artist_list(
+        build,
+        catalog,
+        truncatable_items,
+        truncation
+    )
 }
 
 /// Render the artists of a track in the style of "Alice, Bob", where each
@@ -444,63 +536,94 @@ pub fn list_release_artists(
 /// is always sorted first.
 pub fn list_track_artists(
     build: &Build,
-    index_suffix: &str,
-    root_prefix: &str,
-    catalog: &Catalog,
+    index_suffix: IndexSuffix,
+    root_prefix: RootPrefix,
+    catalog: &ProcCatalog,
     truncation: Truncation,
-    track: &Track
+    track: &ProcTrack
 ) -> TruncatedList {
-    // .1 is the char count of the name, .2 is either the plain name or a link to the artist
-    let mut items: Vec<(usize, String)> = Vec::new();
+    let mut track_artists_sorted = track.artists
+        .iter()
+        .map(|artist| get_artist(catalog, artist))
+        .collect::<Vec<ArtistLookup>>();
 
-    let mut track_artists_sorted: Vec<ArtistRc> = track.artists.clone();
+    // Sort so a potential artist with the singular index page association comes first
+    track_artists_sorted.sort_by(|artist_a, artist_b| {
+        if artist_a.index_page() {
+            Ordering::Less
+        } else if artist_b.index_page() {
+            Ordering::Greater
+        } else {
+            Ordering::Equal
+        }
+    });
 
-    // Sort so the catalog artist comes first
-    if let Some(catalog_artist) = &catalog.artist {
-        track_artists_sorted.sort_by(|a, b| {
-            if ArtistRc::ptr_eq(a, catalog_artist) {
-                Ordering::Less
-            } else if ArtistRc::ptr_eq(b, catalog_artist) {
-                Ordering::Greater
-            } else {
-                Ordering::Equal
-            }
-        });
-    }
+    let mut truncatable_items: Vec<TruncatableMarkup> = Vec::new();
 
     for artist in &track_artists_sorted {
-        let artist_ref = artist.borrow();
+        let name_length = artist.name().chars().count();
+        let name_escaped = html_escape_outside_attribute(&artist.name());
 
-        let name_chars = artist_ref.name.chars().count();
-        let name_escaped = html_escape_outside_attribute(&artist_ref.name);
-
-        if !artist_ref.unlisted {
-            if let Some(link) = &artist_ref.external_page {
+        if !artist.unlisted() {
+            if let Some(link) = &artist.external_page() {
                 let external_artist_link = format!(r#"<a href="{link}" target="_blank">{name_escaped}</a>"#);
-                items.push((name_chars, external_artist_link));
+
+                let truncatable_markup = TruncatableMarkup {
+                    name_length,
+                    name_markup: external_artist_link
+                };
+
+                truncatable_items.push(truncatable_markup);
+
                 continue;
             }
 
-            if artist_ref.featured {
-                let permalink = &artist_ref.permalink.slug;
+            // TODO: Maybe internal/external/index page should be a single page (enum) property?
+            if artist.index_page() {
+                let index_link = format!(r#"<a href="{root_prefix}.{index_suffix}">{name_escaped}</a>"#);
+
+                let truncatable_markup = TruncatableMarkup {
+                    name_length,
+                    name_markup: index_link
+                };
+
+                truncatable_items.push(truncatable_markup);
+
+                continue;
+            }
+
+            if artist.internal_page() {
+                let permalink = artist.permalink().unwrap();
+
                 let artist_link = format!(r#"<a href="{root_prefix}{permalink}{index_suffix}">{name_escaped}</a>"#);
-                items.push((name_chars, artist_link));
-                continue;
-            }
 
-            if let Some(catalog_artist) = &catalog.artist {
-                if ArtistRc::ptr_eq(artist, catalog_artist) {
-                    let catalog_artist_link = format!(r#"<a href="{root_prefix}.{index_suffix}">{name_escaped}</a>"#);
-                    items.push((name_chars, catalog_artist_link));
-                    continue;
-                }
+                let truncatable_markup = TruncatableMarkup {
+                    name_length,
+                    name_markup: artist_link
+                };
+
+                truncatable_items.push(truncatable_markup);
+
+                continue;
             }
         }
 
-        items.push((name_chars, name_escaped));
+        // Fall back to plain representation
+
+        let truncatable_markup = TruncatableMarkup {
+            name_length,
+            name_markup: name_escaped
+        };
+
+        truncatable_items.push(truncatable_markup);
     }
 
-    truncate_artist_list(build, catalog, items, truncation)
+    truncate_artist_list(
+        build,
+        catalog,
+        truncatable_items,
+        truncation
+    )
 }
 
 /// These are rendered alongside the release player and provide prepared and translated
@@ -525,46 +648,51 @@ pub fn player_icon_templates(translations: &Translations) -> String {
 
 /// Used on release/tracks pages to display a large-size cover for the release
 pub fn release_cover_image(
-    build: &Build,
-    release: &Release,
-    release_prefix: &str,
-    root_prefix: &str,
+    release: &ProcRelease,
+    release_prefix: ReleasePrefix,
+    translations: &Translations
 ) -> String {
     match &release.cover {
-        Some(described_image) => {
-            let image_ref = described_image.borrow();
+        Some(cover_image) => {
+            let alt;
+            let aria_hidden;
 
-            let alt = match &described_image.description {
-                Some(description) => format!(r#"alt="{}""#, html_escape_inside_attribute(description)),
-                None => String::new()
-            };
+            if let Some(description) = &cover_image.description {
+                let description_escaped = html_escape_inside_attribute(description);
+                alt = format!(r#"alt="{description_escaped}""#);
+                aria_hidden = String::new();
+            } else {
+                alt = String::new();
+                aria_hidden = String::from(r#"aria-hidden="true""#);
+            }
 
-            let hash = image_ref.hash.as_url_safe_base64();
+            let ImgAttributes {
+                src: thumb_src,
+                srcset: thumb_srcset
+            } = ImgAttributes::for_cover_up_to_480(
+                cover_image,
+                release_prefix.into_prefix()
+            );
 
-            let ImgAttributes { src: thumb_src, srcset: thumb_srcset } = image_ref.cover_assets
-                .as_ref()
-                .unwrap()
-                .img_attributes_up_to_480(&hash, release_prefix);
+            let ImgAttributes {
+                src: overlay_src,
+                srcset: overlay_srcset
+            } = ImgAttributes::for_cover_up_to_1280(
+                cover_image,
+                release_prefix.into_prefix()
+            );
 
-            let thumbnail = formatdoc!(r#"
-                <a class="image" href="{thumb_src}" target="_blank">
+            let largest_edge_size = cover_image.largest().edge_size;
+
+            let t_close = &translations.close;
+            formatdoc!(r#"
+                <a {aria_hidden} class="image" href="{thumb_src}" target="_blank">
                     <img
                         {alt}
                         sizes="(min-width: 20rem) 20rem, calc(100vw - 2rem)"
                         src="{thumb_src}"
                         srcset="{thumb_srcset}">
                 </a>
-            "#);
-
-            let cover_ref = image_ref.cover_assets_unchecked();
-
-            let ImgAttributes { src: overlay_src, srcset: overlay_srcset } = cover_ref
-                .img_attributes_up_to_1280(&hash, release_prefix);
-
-            let largest_edge_size = cover_ref.largest().edge_size;
-
-            let t_close = &build.locale.translations.close;
-            let overlay = formatdoc!(r#"
                 <dialog id="overlay">
                     <form method="dialog">
                         <button aria-label="{t_close}"></button>
@@ -591,57 +719,28 @@ pub fn release_cover_image(
                         event.preventDefault();
                     }});
                 </script>
-            "#);
-
-            if described_image.description.is_some() {
-                formatdoc!("
-                    {thumbnail}
-                    {overlay}
-                ")
-            } else {
-                wrap_undescribed_image(build, root_prefix, &thumbnail, &overlay, "")
-            }
+            "#)
         }
         None => {
-            let ImgAttributes { src, srcset } = release.procedural_cover
-                .as_ref()
-                .unwrap()
-                .borrow()
-                .img_attributes_all_sizes(release_prefix);
-
-            // TODO: Re-evaluate if the 'sizes' attribute still reflects circumstances of the current layout
-            formatdoc!(r#"
-                <span aria-hidden="true" class="image">
-                    <img
-                        class="procedural"
-                        loading="lazy"
-                        sizes="
-                            (min-width: 60rem) 20rem,
-                            (min-width: 30rem) calc((100vw - 4rem) * 0.333),
-                            (min-width: 15rem) calc((100vw - 3rem) * 0.5),
-                            calc(100vw - 2rem)
-                        "
-                        src="{src}"
-                        srcset="{srcset}">
-                </span>
-            "#)
+            // TODO: Implement cover-less tracks/releases (= css only cover "frame" or such)
+            String::new()
         }
     }
 }
 
 pub fn release_cover_image_tiny_decorative(
-    release: &Release,
+    release: &ProcRelease,
     release_link: &str,
-    release_prefix: &str
+    release_prefix: ReleasePrefix
 ) -> String {
     let image = match &release.cover {
-        Some(described_image) => {
-            let filename = described_image.borrow().cover_160_filename_unchecked();
-            format!(r#"<img loading="lazy" src="{release_prefix}{filename}">"#)
+        Some(cover_image) => {
+            let target_filename = cover_image_160_target_filename(cover_image);
+            format!(r#"<img loading="lazy" src="{release_prefix}{target_filename}">"#)
         }
         None => {
-            let filename = release.procedural_cover_120_filename_unchecked();
-            format!(r#"<img class="procedural" loading="lazy" src="{release_prefix}{filename}">"#)
+            // TODO: Implement cover-less tracks/releases (= css only cover "frame" or such)
+            String::new()
         }
     };
 
@@ -654,55 +753,116 @@ pub fn release_cover_image_tiny_decorative(
 
 pub fn releases(
     build: &Build,
-    index_suffix: &str,
-    root_prefix: &str,
-    catalog: &Catalog,
-    releases: &[ReleaseRc]
+    index_suffix: IndexSuffix,
+    root_prefix: RootPrefix,
+    catalog: &ProcCatalog,
+    releases: &[ProcFlatReleaseRef]
 ) -> String {
     let mut releases_desc_by_date = releases.to_vec();
 
-    releases_desc_by_date.sort_by_key(|release| release.borrow().date);
+    releases_desc_by_date.sort_by(|flat_release_a, flat_release_b| {
+        ProcFlatReleaseRef::cmp_latest_release_date(
+            flat_release_a,
+            flat_release_b,
+            SortDirection::Desc
+        )
+    });
 
     releases_desc_by_date
         .iter()
         .rev()
-        .map(|release| {
-            let release_ref = release.borrow();
-            let permalink = &release_ref.permalink.slug;
+        .map(|flat_release| {
+            match flat_release {
+                ProcFlatReleaseRef::Multitrack(release) => {
+                    let release_permalink = &release.permalink;
 
-            let href = format!("{root_prefix}{permalink}{index_suffix}");
+                    let href = format!("{root_prefix}{release_permalink}{index_suffix}");
 
-            let artists = if catalog.label_mode {
-                let artists_truncation = Truncation::Truncate {
-                    max_chars: 40,
-                    others_link: format!("{href}#more")
-                };
-                let list = list_release_artists(build, index_suffix, root_prefix, catalog, artists_truncation, &release_ref);
-                format!(r#"<div class="release_artists">{list}</div>"#)
-            } else {
-                String::new()
-            };
+                    let artists = if catalog.label_mode {
+                        let artists_truncation = Truncation::Truncate {
+                            max_chars: 40,
+                            others_link: format!("{href}#more")
+                        };
 
-            let release_prefix = format!("{root_prefix}{permalink}/");
+                        let list = list_release_artists(
+                            build,
+                            index_suffix,
+                            root_prefix,
+                            catalog,
+                            artists_truncation,
+                            &release
+                        );
 
-            let cover = cover_tile_image(
-                build,
-                &release_prefix,
-                root_prefix,
-                &release_ref,
-                &href
-            );
-            let release_title_escaped = html_escape_outside_attribute(&release_ref.title);
+                        format!(r#"<div class="release_artists">{list}</div>"#)
+                    } else {
+                        String::new()
+                    };
 
-            formatdoc!(r#"
-                <div class="release">
-                    {cover}
-                    <a href="{href}">
-                        {release_title_escaped}
-                    </a>
-                    {artists}
-                </div>
-            "#)
+                    let release_prefix = format!("{root_prefix}{release_permalink}/");
+
+                    let cover = cover_tile_image(
+                        &release.cover,
+                        &href,
+                        Prefix(&release_prefix)
+                    );
+                    let release_title_escaped = html_escape_outside_attribute(&release.title);
+
+                    formatdoc!(r#"
+                        <div class="release">
+                            {cover}
+                            <a href="{href}">
+                                {release_title_escaped}
+                            </a>
+                            {artists}
+                        </div>
+                    "#)
+                }
+                ProcFlatReleaseRef::Track(track) => {
+                    let track_permalink = &track.permalink;
+
+                    let href = format!("{root_prefix}{track_permalink}{index_suffix}");
+
+                    let artists = if catalog.label_mode {
+                        let artists_truncation = Truncation::Truncate {
+                            max_chars: 40,
+                            others_link: format!("{href}#more")
+                        };
+
+                        let list = list_track_artists(
+                            build,
+                            index_suffix,
+                            root_prefix,
+                            catalog,
+                            artists_truncation,
+                            &track
+                        );
+
+                        format!(r#"<div class="track_artists">{list}</div>"#)
+                    } else {
+                        String::new()
+                    };
+
+                    let track_prefix = format!("{root_prefix}{track_permalink}/");
+
+                    let cover = cover_tile_image(
+                        &track.cover,
+                        &href,
+                        Prefix(&track_prefix)
+                    );
+                    let track_title_escaped = html_escape_outside_attribute(&track.title);
+
+                    formatdoc!(r#"
+                        <div class="release">
+                            {cover}
+                            <a href="{href}">
+                                {track_title_escaped}
+                            </a>
+                            {artists}
+                        </div>
+                    "#)
+                }
+            }
+
         })
         .collect::<Vec<String>>()
         .join("\n")
@@ -710,44 +870,50 @@ pub fn releases(
 
 /// Used on track pages to display a large-size cover for the track
 pub fn track_cover_image(
-    build: &Build,
-    cover: &DescribedImage,
-    root_prefix: &str
+    cover: &ProcCover,
+    track_prefix: TrackPrefix,
+    translations: &Translations
 ) -> String {
-    let image_ref = cover.image.borrow();
-    let track_prefix = "";
+    let alt;
+    let aria_hidden;
 
-    let alt = match &cover.description {
-        Some(description) => format!(r#"alt="{}""#, html_escape_inside_attribute(description)),
-        None => String::new()
-    };
+    if let Some(description) = &cover.description {
+        let description_escaped = html_escape_inside_attribute(description);
+        alt = format!(r#"alt="{description_escaped}""#);
+        aria_hidden = String::new();
+    } else {
+        alt = String::new();
+        aria_hidden = String::from(r#"aria-hidden="true""#);
+    }
 
-    let hash = image_ref.hash.as_url_safe_base64();
+    let ImgAttributes {
+        src: thumb_src,
+        srcset: thumb_srcset
+    } = ImgAttributes::for_cover_up_to_480(
+        cover,
+        track_prefix.into_prefix()
+    );
 
-    let ImgAttributes { src: thumb_src, srcset: thumb_srcset } = image_ref.cover_assets
-        .as_ref()
-        .unwrap()
-        .img_attributes_up_to_480(&hash, track_prefix);
+    let ImgAttributes {
+        src: overlay_src,
+        srcset: overlay_srcset
+    } = ImgAttributes::for_cover_up_to_1280(
+        cover,
+        track_prefix.into_prefix()
+    );
 
-    let thumbnail = formatdoc!(r#"
-        <a class="image" href="{thumb_src}" target="_blank">
+    let largest_edge_size = cover.largest().edge_size;
+
+    let t_close = &translations.close;
+
+    formatdoc!(r#"
+        <a {aria_hidden} class="image" href="{thumb_src}" target="_blank">
             <img
                 {alt}
                 sizes="(min-width: 20rem) 20rem, calc(100vw - 2rem)"
                 src="{thumb_src}"
                 srcset="{thumb_srcset}">
         </a>
-    "#);
-
-    let cover_ref = image_ref.cover_assets_unchecked();
-
-    let ImgAttributes { src: overlay_src, srcset: overlay_srcset } = cover_ref
-        .img_attributes_up_to_1280(&hash, track_prefix);
-
-    let largest_edge_size = cover_ref.largest().edge_size;
-
-    let t_close = &build.locale.translations.close;
-    let overlay = formatdoc!(r#"
         <dialog id="overlay">
             <form method="dialog">
                 <button aria-label="{t_close}"></button>
@@ -774,37 +940,33 @@ pub fn track_cover_image(
                 event.preventDefault();
             }});
         </script>
-    "#);
-
-    if cover.description.is_some() {
-        formatdoc!("
-            {thumbnail}
-            {overlay}
-        ")
-    } else {
-        wrap_undescribed_image(build, root_prefix, &thumbnail, &overlay, "")
-    }
+    "#)
 }
 
 pub fn track_cover_image_tiny_decorative(
-    release: &Release,
-    release_prefix: &str,
-    track: &Track,
+    release: Option<&ProcRelease>,
+    root_prefix: RootPrefix,
+    track: &ProcTrack,
     track_link: &str,
-    track_prefix: &str
+    track_prefix: TrackPrefix
 ) -> String {
-    let image = if let Some(described_image) = &track.cover {
-        let filename = described_image.borrow().cover_160_filename_unchecked();
-        format!(r#"<img loading="lazy" src="{track_prefix}{filename}">"#)
-    } else if let Some(described_image) = &release.cover {
-        let filename = described_image.borrow().cover_160_filename_unchecked();
-        let src = format!("{release_prefix}{filename}");
+    let image = if let Some(cover_image) = &track.cover {
+        let target_filename = cover_image_160_target_filename(cover_image);
+        format!(r#"<img loading="lazy" src="{track_prefix}{target_filename}">"#)
+    } else if let Some(release) = release {
+        if let Some(cover_image) = &release.cover {
+            let release_permalink = &release.permalink;
+            let target_filename = cover_image_160_target_filename(cover_image);
+            let src = format!("{root_prefix}{release_permalink}/{target_filename}");
 
-        format!(r#"<img loading="lazy" src="{src}">"#)
+            format!(r#"<img loading="lazy" src="{src}">"#)
+        } else {
+            String::new()
+        }
     } else {
         // TODO: Do we want procedural track covers? (would be used here e.g.)
-        let filename = release.procedural_cover_120_filename_unchecked();
-        format!(r#"<img class="procedural" loading="lazy" src="{release_prefix}{filename}">"#)
+        // TODO: Implement cover-less tracks/releases (= css only cover "frame" or such)
+        String::new()
     };
 
     formatdoc!(r#"
@@ -814,19 +976,19 @@ pub fn track_cover_image_tiny_decorative(
     "#)
 }
 
-/// Pass in a Vec holding tuples containing the char count and plain name or
+/// Pass in a Vec holding items containing the char count and plain name or
 /// link to an artist each, alongside truncation settings. The list then gets
 /// truncated (if needed) and joined with ", ".
 pub fn truncate_artist_list(
     build: &Build,
-    catalog: &Catalog,
-    items: Vec<(usize, String)>,
+    catalog: &ProcCatalog,
+    truncatable_items: Vec<TruncatableMarkup>,
     truncation: Truncation
 ) -> TruncatedList {
-    if items.len() > 2 {
+    if truncatable_items.len() > 2 {
         if let Truncation::Truncate { max_chars, others_link } = truncation {
-            let name_chars: usize = items.iter().map(|item| item.0).sum();
-            let separator_chars = (items.len() - 1) * 2; // All separating ", " between the artists
+            let name_chars: usize = truncatable_items.iter().map(|item| item.name_length).sum();
+            let separator_chars = (truncatable_items.len() - 1) * 2; // All separating ", " between the artists
 
             if name_chars + separator_chars > max_chars {
                 // Here we have more than two artists, we have a char limit,
@@ -838,39 +1000,57 @@ pub fn truncate_artist_list(
                     // additional ones as fit, e.g. "[artist],[artist] and
                     // more"
                     let mut chars_used = 0;
-                    let truncated_items = items
+                    let truncated_items = truncatable_items
                         .into_iter()
                         .filter(|item| {
                             if chars_used == 0 {
-                                chars_used += item.0;
+                                chars_used += item.name_length;
                                 return true;
                             }
 
-                            chars_used += item.0;
+                            chars_used += item.name_length;
                             chars_used < max_chars
                         });
 
-                    let r_items = truncated_items.into_iter().map(|item| item.1).collect::<Vec<String>>().join(", ");
+                    let r_items = truncated_items
+                        .into_iter()
+                        .map(|item| item.name_markup).collect::<Vec<String>>()
+                        .join(", ");
+
+                    let html = build.locale.translations.xxx_and_others(
+                        &r_items,
+                        &others_link
+                    );
 
                     return TruncatedList {
-                        html: build.locale.translations.xxx_and_others(&r_items, &others_link),
+                        html,
                         truncated: true
                     };
                 }
+
+                let html = build.locale.translations.xxx_and_others(
+                    &truncatable_items[0].name_markup,
+                    &others_link
+                );
 
                 // In artist mode we show only "[catalog artist] and others".
                 // Our sorting ensures the catalog artist is the first one,
                 // so we can just take that.
                 return TruncatedList {
-                    html: build.locale.translations.xxx_and_others(&items[0].1, &others_link),
+                    html,
                     truncated: true
                 };
             }
         }
     }
 
+    let html = truncatable_items
+        .into_iter()
+        .map(|item| item.name_markup).collect::<Vec<String>>()
+        .join(", ");
+
     TruncatedList {
-        html: items.into_iter().map(|item| item.1).collect::<Vec<String>>().join(", "),
+        html,
         truncated: false
     }
 }
@@ -918,40 +1098,21 @@ pub fn volume_controls(translations: &Translations) -> String {
     "#)
 }
 
-pub fn waveform(track: &Track) -> String {
-    let peaks_base64 = track.transcodes.borrow().source_meta.peaks
+pub fn waveform(peaks: &[u8]) -> String {
+    let peaks_base64 = peaks
         .iter()
         .map(|peak| {
-            // In https://codeberg.org/simonrepp/faircamp/issues/11#issuecomment-858690
-            // the "_ => unreachable!()" branch below was hit, probably due to a slight
-            // peak overshoot > 1.0 (1.016 already leads to peak64 being assigned 64).
-            // We know that some decoders can produce this kind of overshoot, ideally
-            // we should be normalizing (=limiting) these peaks to within 0.0-1.0
-            // already when we compute/store/cache them. For now we prevent the panic
-            // locally here as a patch.
-            // TODO:
-            // - Implement normalizing/limiting at the point of decoding/caching
-            // - Implement an integrity check of all peaks at cache retrieval time (?),
-            //   triggering a correction and cache update/removal if found - this is
-            //   only meant as a temporary measure, to be phased out in some months/
-            //   years.
-            //   OR: Better yet use the cache layout versioning
-            //   flag to trigger a cache update for all updated faircamp
-            //   versions, so all peaks are correctly recalculated for everyone then.
-            // - Then also remove this peak_limited correction and rely on the raw
-            //   value again.
-            let peak_limited = if *peak > 1.0 { 1.0 } else { *peak };
+            // Scale range from 0-255 to 0-63
+            let peak64 = peak / 4;
 
-            // Limit range to 0-63
-            let peak64 = ((peak_limited / 1.0) * 63.0) as u8;
             let base64 = match peak64 {
                 0..=25 => (peak64 + 65) as char, // shift to 65-90 (A-Z)
                 26..=51 => (peak64 + 71) as char, // shift to 97-122 (a-z)
                 52..=61 => (peak64 - 4) as char, // shift to 48-57 (0-9)
                 62 => '+', // map to 43 (+)
-                63 => '/', // map to 48 (/)
-                _ => unreachable!()
+                63.. => '/', // map to 48 (/)
             };
+
             base64.to_string()
         })
         .collect::<Vec<String>>()
@@ -963,32 +1124,5 @@ pub fn waveform(track: &Track) -> String {
             <path class="playback"/>
             <path class="base"/>
         </svg>
-    "#)
-}
-
-pub fn wrap_undescribed_image(
-    build: &Build,
-    root_prefix: &str,
-    thumbnail: &str,
-    overlay: &str,
-    extra_class: &str
-) -> String {
-    let index_suffix = build.index_suffix();
-
-    let visual_impairment_icon = icons::visual_impairment(&build.locale.translations.visual_impairment);
-
-    let t_image_descriptions_permalink = &build.locale.translations.image_descriptions_permalink;
-    let t_missing_image_description_note = &build.locale.translations.missing_image_description_note;
-    formatdoc!(r#"
-        <div aria-hidden="true" class="{extra_class} undescribed_wrapper">
-            <a class="undescribed_icon" href="{root_prefix}{t_image_descriptions_permalink}{index_suffix}">
-                {visual_impairment_icon}
-            </a>
-            <span class="undescribed_overlay">
-                {t_missing_image_description_note}
-            </span>
-            {thumbnail}
-        </div>
-        {overlay}
     "#)
 }

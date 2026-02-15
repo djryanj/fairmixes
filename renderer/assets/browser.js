@@ -13,51 +13,51 @@ const rootPrefix = browser.dataset.rootPrefix;
 function truncateArtistList(artists, othersLink)  {
     const MAX_CHARS = 40;
 
-    if (artists.length > 2) {
-        const nameChars = artists.reduce((sum, artist) => sum + artist.name.length, 0);
-        const separatorChars = (artists.length - 1) * 2; // All separating ", " between the artists
-
-        if (nameChars + separatorChars > MAX_CHARS) {
-            // Here we have more than two artists, we have a char limit,
-            // and we cannot fit all artists within the limit, thus
-            // we truncate the list.
-
-            if (LABEL_MODE) {
-                // In label mode we show at least one artist, then as many
-                // additional ones as fit, e.g. "[artist],[artist] and
-                // more"
-                let charsUsed = 0;
-                const truncatedArtists = artists
-                    .filter(artist => {
-                        if (charsUsed === 0) {
-                            charsUsed += artist.name.length;
-                            return true;
-                        }
-
-                        charsUsed += artist.name.length;
-                        return charsUsed < MAX_CHARS;
-                    });
-
-                const rArtists = truncatedArtists
-                    .map(artist => {
-                        const url = artist.externalPage ?? `${rootPrefix}${artist.url}${indexSuffix}`;
-                        return `<a href="${url}">${artist.name}</a>`;
-                    })
-                    .join(", ");
-
-                return BROWSER_JS_T.xxxAndOthers(rArtists, othersLink);
+    const artistsMapped = artists
+        .map(artistName => {
+            for (const artist of ARTISTS) {
+                if (artist.name === artistName || artist.aliases?.includes(artistName)) {
+                    return artist;
+                }
             }
 
-            // In artist mode we show only "[catalog artist] and others".
-            // Our sorting ensures the catalog artist is the first one,
-            // so we can just take that.
-            const rArtists = `<a href="${rootPrefix}${artists[0].url}${indexSuffix}">${artists[0].name}</a>`;
+            return { name: artistName };
+        });
+
+    if (artistsMapped.length > 2) {
+        const nameChars = artistsMapped.reduce((sum, artist) => sum + artist.name.length, 0);
+        const separatorChars = (artistsMapped.length - 1) * 2; // All separating ", " between the artists
+
+        if (nameChars + separatorChars > MAX_CHARS) {
+            // Here we have more than two artists, we have a char limit, and
+            // we cannot fit all artists within the limit, thus we truncate
+            // the list. We show at least one artist, then as many additional
+            // ones as fit, e.g. "[artist],[artist] and others"
+            let charsUsed = 0;
+
+            const truncatedArtists = artistsMapped
+                .filter(artist => {
+                    if (charsUsed === 0) {
+                        charsUsed += artist.name.length;
+                        return true;
+                    }
+
+                    charsUsed += artist.name.length;
+                    return charsUsed < MAX_CHARS;
+                });
+
+            const rArtists = truncatedArtists
+                .map(artist => {
+                    const url = artist.externalPage ?? `${rootPrefix}${artist.url}${indexSuffix}`;
+                    return `<a href="${url}">${artist.name}</a>`;
+                })
+                .join(", ");
 
             return BROWSER_JS_T.xxxAndOthers(rArtists, othersLink);
         }
     }
 
-    return artists
+    return artistsMapped
         .map(artist => {
             const url = artist.externalPage ?? `${rootPrefix}${artist.url}${indexSuffix}`;
             return `<a href="${url}">${artist.name}</a>`;
@@ -65,19 +65,20 @@ function truncateArtistList(artists, othersLink)  {
         .join(", ");
 }
 
-for (const release of RELEASES) {
+function appendMultitrack(release) {
+    const multitrackPagePath = rootPrefix + release.pagePrefix + indexSuffix;
+
     let imgRelease;
-    if (release.cover) {
+    if (release.coverPath) {
         imgRelease = document.createElement('img');
-        imgRelease.src = rootPrefix + release.url + release.cover;
+        imgRelease.src = rootPrefix + release.coverPath;
     } else {
-        imgRelease = document.createElement('img');
-        imgRelease.classList.add('procedural');
-        imgRelease.src = rootPrefix + release.url + release.coverProcedural;
+        imgRelease = document.createElement('span');
+        imgRelease.classList.add('placeholder');
     }
 
     const aText = document.createElement('a');
-    aText.href = rootPrefix + release.url + indexSuffix;
+    aText.href = multitrackPagePath;
 
     const aImage = aText.cloneNode(true);
     aImage.tabIndex = -1;
@@ -92,7 +93,7 @@ for (const release of RELEASES) {
     if (release.artists) {
         const artists = document.createElement('div');
         artists.classList.add('artists');
-        artists.innerHTML = truncateArtistList(release.artists, `${rootPrefix}${release.url}`);
+        artists.innerHTML = truncateArtistList(release.artists, multitrackPagePath);
         details.appendChild(artists);
     }
 
@@ -102,45 +103,70 @@ for (const release of RELEASES) {
     browseResults.appendChild(row);
 
     for (const track of release.tracks) {
-        let imgTrack;
-        if (track.cover) {
-            imgTrack = document.createElement('img');
-            imgTrack.src = rootPrefix + track.url + track.cover;
-        } else {
-            imgTrack = imgRelease.cloneNode(true);
-        }
+        appendTrack(track, imgRelease);
+    }
+}
 
+function appendTrack(track, imgRelease) {
+    const trackPagePath = rootPrefix + track.pagePrefix + indexSuffix;
+
+    let imgTrack;
+    if (track.coverPath) {
+        imgTrack = document.createElement('img');
+        imgTrack.src = rootPrefix + track.coverPath;
+    } else if (imgRelease) {
+        imgTrack = imgRelease.cloneNode(true);
+    } else {
+        imgTrack = document.createElement('span');
+        imgTrack.classList.add('placeholder');
+    }
+
+    const aTitle = document.createElement('a');
+    aTitle.href = trackPagePath;
+
+    const aImage = aTitle.cloneNode(true);
+    aImage.tabIndex = -1;
+    aImage.appendChild(imgTrack);
+
+    aTitle.dataset.searchable = 'true';
+    aTitle.textContent = track.title;
+
+    const details = document.createElement('div');
+
+    if (track.number) {
         const number = document.createElement('span');
         number.classList.add('number');
         number.textContent = track.number;
 
-        const aTitle = document.createElement('a');
-        aTitle.href = rootPrefix + track.url + indexSuffix;
-
-        const aImage = aTitle.cloneNode(true);
-        aImage.tabIndex = -1;
-        aImage.appendChild(imgTrack);
-
-        aTitle.dataset.searchable = 'true';
-        aTitle.textContent = track.title;
-
-        const details = document.createElement('div');
         details.appendChild(number);
-        details.appendChild(aTitle);
+    }
 
-        if (track.artists) {
-            const artists = document.createElement('div');
-            artists.classList.add('artists');
-            artists.innerHTML = truncateArtistList(track.artists, `${rootPrefix}${track.url}`);
-            details.appendChild(artists);
-        }
+    details.appendChild(aTitle);
 
-        const row = document.createElement('div');
-        row.appendChild(aImage);
-        row.appendChild(details);
-        row.dataset.track = '';
+    if (track.artists) {
+        const artists = document.createElement('div');
+        artists.classList.add('artists');
+        artists.innerHTML = truncateArtistList(track.artists, trackPagePath);
+        details.appendChild(artists);
+    }
+
+    const row = document.createElement('div');
+    row.appendChild(aImage);
+    row.appendChild(details);
+
+    if (imgRelease) {
+        row.dataset.multitrackTrack = '';
         row.style.setProperty('display', 'none');
-        browseResults.appendChild(row);
+    }
+
+    browseResults.appendChild(row);
+}
+
+for (const flatRelease of RELEASES) {
+    if (flatRelease.multitrack) {
+        appendMultitrack(flatRelease);
+    } else {
+        appendTrack(flatRelease);
     }
 }
 
@@ -252,7 +278,7 @@ searchField.addEventListener('input', () => {
         }
     } else {
         for (const element of browseResults.children) {
-            const display = element.dataset.track === undefined;
+            const display = element.dataset.multitrackTrack !== undefined;
             element.style.setProperty('display', display ? null : 'none');
         }
 

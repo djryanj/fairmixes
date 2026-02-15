@@ -1,11 +1,14 @@
-// SPDX-FileCopyrightText: 2024 Simon Repp
+// SPDX-FileCopyrightText: 2024-2026 Simon Repp
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 use std::fmt::{Display, Formatter};
 
 use serde_derive::{Serialize, Deserialize};
 
-use crate::{AudioFormat, Build};
+use crate::{
+    AudioFormat,
+    AudioFormatFamily
+};
 
 /// A higher-level audio format representation that only covers
 /// all audio formats that can be enabled for download. Routinely
@@ -21,6 +24,7 @@ pub enum DownloadFormat {
     Opus48Kbps,
     Opus96Kbps,
     Opus128Kbps,
+    Original,
     Wav
 }
 
@@ -39,42 +43,12 @@ impl DownloadFormat {
             DownloadFormat::Opus48Kbps => AudioFormat::Opus48Kbps,
             DownloadFormat::Opus96Kbps => AudioFormat::Opus96Kbps,
             DownloadFormat::Opus128Kbps => AudioFormat::Opus128Kbps,
+            DownloadFormat::Original => AudioFormat::Original,
             DownloadFormat::Wav => AudioFormat::Wav
         }
     }
 
-    /// A one-liner describing the format for someone unfamiliar with audio formats.
-    pub fn description(&self, build: &Build) -> String {
-        match self {
-            DownloadFormat::Aac |
-            DownloadFormat::OggVorbis => build.locale.translations.audio_format_average.to_string(),
-            DownloadFormat::Aiff |
-            DownloadFormat::Wav => build.locale.translations.audio_format_uncompressed.to_string(),
-            DownloadFormat::Alac => build.locale.translations.audio_format_alac.to_string(),
-            DownloadFormat::Flac => build.locale.translations.audio_format_flac.to_string(),
-            DownloadFormat::Mp3VbrV0 => build.locale.translations.audio_format_mp3.to_string(),
-            DownloadFormat::Opus48Kbps => build.locale.translations.audio_format_opus_48.to_string(),
-            DownloadFormat::Opus96Kbps => build.locale.translations.audio_format_opus_96.to_string(),
-            DownloadFormat::Opus128Kbps => build.locale.translations.audio_format_opus_128.to_string(),
-        }
-    }
-
-    pub fn download_rank(&self) -> u8 {
-        match self {
-            DownloadFormat::Opus128Kbps => 1,
-            DownloadFormat::Opus96Kbps => 2,
-            DownloadFormat::Opus48Kbps => 3,
-            DownloadFormat::Mp3VbrV0 => 4,
-            DownloadFormat::OggVorbis => 5,
-            DownloadFormat::Flac => 6,
-            DownloadFormat::Alac => 7,
-            DownloadFormat::Aac => 8,
-            DownloadFormat::Wav => 9,
-            DownloadFormat::Aiff => 10
-        }
-    }
-
-    pub fn from_manifest_key(key: &str) -> Option<DownloadFormat> {
+    pub fn from_key(key: &str) -> Option<DownloadFormat> {
         match key {
             "aac" => Some(DownloadFormat::Aac),
             "aiff" => Some(DownloadFormat::Aiff),
@@ -85,46 +59,32 @@ impl DownloadFormat {
             "opus_48" => Some(DownloadFormat::Opus48Kbps),
             "opus_96" => Some(DownloadFormat::Opus96Kbps),
             "opus" | "opus_128" => Some(DownloadFormat::Opus128Kbps),
+            "original" => Some(DownloadFormat::Original),
             "wav" => Some(DownloadFormat::Wav),
             _ =>  None
         }
     }
 
-    pub fn is_lossless(&self) -> bool {
+    pub fn is_lossless(
+        &self,
+        source_format_family: AudioFormatFamily
+    ) -> bool {
         match self {
             DownloadFormat::Aac |
             DownloadFormat::Mp3VbrV0 |
             DownloadFormat::OggVorbis |
             DownloadFormat::Opus48Kbps |
             DownloadFormat::Opus96Kbps |
-            DownloadFormat::Opus128Kbps
-                => false,
+            DownloadFormat::Opus128Kbps => false,
             DownloadFormat::Aiff |
             DownloadFormat::Alac |
             DownloadFormat::Flac |
-            DownloadFormat::Wav
-                => true
+            DownloadFormat::Wav => true,
+            DownloadFormat::Original => source_format_family.is_lossless()
         }
     }
 
-    pub fn recommended_download(&self) -> bool {
-        match self {
-            DownloadFormat::Aac |        // non-free technology
-            DownloadFormat::Aiff |       // wasteful
-            DownloadFormat::Wav          // wasteful
-                => false,
-            DownloadFormat::Alac |
-            DownloadFormat::Flac |
-            DownloadFormat::Mp3VbrV0 |
-            DownloadFormat::OggVorbis |
-            DownloadFormat::Opus48Kbps |
-            DownloadFormat::Opus96Kbps |
-            DownloadFormat::Opus128Kbps
-                => true
-        }
-    }
-
-    /// A more verbose, user-facing description (e.g. for a download button)
+    /// A more verbose, user-facing description
     pub fn user_label(&self) -> &str {
         match self {
             DownloadFormat::Aac => "AAC",
@@ -136,29 +96,9 @@ impl DownloadFormat {
             DownloadFormat::Opus48Kbps => "Opus 48Kbps",
             DownloadFormat::Opus96Kbps => "Opus 96Kbps",
             DownloadFormat::Opus128Kbps => "Opus 128Kbps",
+            DownloadFormat::Original => "Original",
             DownloadFormat::Wav => "WAV"
         }
-    }
-
-    /// Maps a Vec of download formats to a tuple ...
-    /// - .0 => the original format
-    /// - .1 => boolean saying whether the format is recommended
-    ///
-    /// Careful this does not support being called with an empty list of formats.
-    pub fn with_recommendation(download_formats: &[DownloadFormat]) -> Vec<(DownloadFormat, bool)> {
-        let mut recommendation_given = false;
-
-        download_formats
-            .iter()
-            .map(|format| {
-                if !recommendation_given && format.recommended_download() {
-                    recommendation_given = true;
-                    (*format, true)
-                } else {
-                    (*format, false)
-                }
-            })
-            .collect()
     }
 }
 
@@ -174,6 +114,7 @@ impl Display for DownloadFormat {
             DownloadFormat::Opus48Kbps => "Opus 48Kbps",
             DownloadFormat::Opus96Kbps => "Opus 96Kbps",
             DownloadFormat::Opus128Kbps => "Opus 128Kbps",
+            DownloadFormat::Original => "Original",
             DownloadFormat::Wav => "WAV"
         };
 

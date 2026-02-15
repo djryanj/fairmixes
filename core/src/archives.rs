@@ -11,12 +11,16 @@ use serde_derive::{Serialize, Deserialize};
 
 use faircamp_util::url_safe_base64;
 
-use crate::{Asset, DownloadFormat};
+use crate::{
+    Asset,
+    AudioFormat,
+    MutateStale
+};
 
 #[derive(Clone, Debug, Deserialize, Serialize)]
 pub struct Archive {
     pub asset: Asset,
-    pub format: DownloadFormat
+    pub format: AudioFormat
 }
 
 /// Downloadable zip archives for a release, including cover, tracks
@@ -38,7 +42,7 @@ pub struct ArchivesRc {
 impl Archive {
     pub fn new(
         asset: Asset,
-        format: DownloadFormat
+        format: AudioFormat
     ) -> Archive {
         Archive {
             asset,
@@ -51,7 +55,7 @@ impl Archives {
     /// Increase version on each change to the data layout of [Archive].
     /// This automatically informs the cache not to try to deserialize
     /// manifests that hold old, incompatible data.
-    pub const CACHE_SERIALIZATION_KEY: &'static str = "archives1";
+    pub const CACHE_SERIALIZATION_KEY: &'static str = "archives2";
 
     pub fn deserialize_cached(path: &Path) -> Option<Archives> {
         match fs::read(path) {
@@ -60,35 +64,31 @@ impl Archives {
         }
     }
 
-    /// Only call this if you know the format must exist (e.g. right after requesting
-    /// it through [transcode_as]), because it will panic if it doesn't.
-    pub fn get_unchecked(&self, format: DownloadFormat) -> &Archive {
-        self.formats
-            .iter()
-            .find(|archive| archive.format == format)
-            .unwrap()
-    }
-
-    pub fn get_mut(&mut self, format: DownloadFormat) -> Option<&mut Archive> {
+    pub fn get_mut(&mut self, format: AudioFormat) -> Option<&mut Asset> {
         self.formats
             .iter_mut()
             .find(|archive| archive.format == format)
+            .map(|archive| &mut archive.asset)
     }
 
-    pub fn has(&self, format: DownloadFormat) -> bool {
+    pub fn has(&self, format: AudioFormat) -> bool {
         self.formats
             .iter()
             .any(|archive| archive.format == format)
     }
 
     pub fn manifest_path(&self, cache_dir: &Path) -> PathBuf {
-        let manifest_filename = format!("{}.{}.bincode", url_safe_base64(self.signature), Archives::CACHE_SERIALIZATION_KEY);
+        let hash = url_safe_base64(self.signature);
+        let key = Archives::CACHE_SERIALIZATION_KEY;
+
+        let manifest_filename = format!("{hash}.{key}.bincode");
+
         cache_dir.join(manifest_filename)
     }
 
-    pub fn mark_all_stale(&mut self, timestamp: &DateTime<Utc>) {
+    pub fn mark_all_stale(&mut self, invocation_time: DateTime<Utc>) {
         for archive in self.formats.iter_mut() {
-            archive.asset.mark_stale(timestamp);
+            archive.asset.mark_stale(invocation_time);
         }
     }
 

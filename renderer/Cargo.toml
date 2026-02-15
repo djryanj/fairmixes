@@ -13,6 +13,7 @@ oxc_parser = { optional = true, workspace = true }
 oxc_span = { optional = true, workspace = true }
 
 [dependencies]
+chrono.workspace = true
 faircamp-core = { path = "../core" }
 faircamp-translations = { path = "../translations" }
 faircamp-util = { path = "../util" }
@@ -25,14 +26,14 @@ uuid.workspace = true
 # Asset minification using oxc comes with a high MSRV (1.90.0),
 # therefore we keep this an opt-in build feature right now.
 minify = [
-	"dep:lightningcss",
-	"dep:oxc_allocator",
-	"dep:oxc_codegen",
-	"dep:oxc_compat",
-	"dep:oxc_mangler",
-	"dep:oxc_minifier",
-	"dep:oxc_parser",
-	"dep:oxc_span"
+    "dep:lightningcss",
+    "dep:oxc_allocator",
+    "dep:oxc_codegen",
+    "dep:oxc_compat",
+    "dep:oxc_mangler",
+    "dep:oxc_minifier",
+    "dep:oxc_parser",
+    "dep:oxc_span"
 ]
 
 [package]

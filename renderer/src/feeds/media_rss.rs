@@ -7,46 +7,63 @@
 use std::fs;
 
 use faircamp_core::{
-    Build,
-    Catalog,
-    Release,
+    ProcCatalog,
     SiteUrl
 };
 
-use super::MEDIA_RSS_FILENAME;
-use super::rss::rss;
+use crate::{Build, Prefix};
+use crate::paths::file_url;
 
-pub fn item_extensions(
-    _base_url: &SiteUrl,
-    _build: &Build,
-    _release: &Release
-) -> String {
+use super::MEDIA_RSS_FILENAME;
+use super::rss::{RssChannel, RssItem};
+use super::rss::render_rss;
+
+pub fn render_item_extensions(rss_item: &RssItem) -> Result<String, ()> {
     // TODO: Implement
-    String::new()
+    if let Some(_rss_item_audio) = &rss_item.audio {
+        Ok(String::new())
+    } else {
+        Err(())
+    }
 }
 
-pub fn media_rss(
+pub fn render_media_rss(
+    base_url: &SiteUrl,
     build: &Build,
-    catalog: &Catalog
+    catalog: &ProcCatalog,
+    prefix: Option<Prefix>,
+    rss_channel: &RssChannel
 ) {
-    let base_url = build.base_url_unchecked();
-    let url = base_url.join_file(MEDIA_RSS_FILENAME);
+    let rss_feed_path = if let Some(prefix) = prefix {
+        format!("{prefix}{MEDIA_RSS_FILENAME}")
+    } else {
+        MEDIA_RSS_FILENAME.to_string()
+    };
+
+    let rss_feed_url = file_url(base_url, rss_feed_path);
 
     // TODO: Implement
     let channel_extensions = "";
 
     let extra_namespaces = &[r#"xmlns:media="http://search.yahoo.com/mrss/""#];
 
-    let xml = rss(
+    let xml = render_rss(
         base_url,
         build,
         catalog,
         channel_extensions,
         extra_namespaces,
-        &mut item_extensions,
-        &url
+        &rss_feed_url,
+        &mut render_item_extensions,
+        prefix,
+        rss_channel
     );
 
-    let path = build.build_dir.join(MEDIA_RSS_FILENAME);
+    let path = if let Some(prefix) = prefix {
+        build.dir.join(prefix.as_str()).join(MEDIA_RSS_FILENAME)
+    } else {
+        build.dir.join(MEDIA_RSS_FILENAME)
+    };
+
     fs::write(path, xml).unwrap();
 }

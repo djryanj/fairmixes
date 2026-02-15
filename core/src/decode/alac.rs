@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2024 Simon Repp
+// SPDX-FileCopyrightText: 2024-2026 Simon Repp
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 use std::fs::File;
@@ -8,6 +8,7 @@ use alac::Reader;
 use mp4parse::MetadataBox;
 
 use super::DecodeResult;
+use super::ZERO_LENGTH_MESSAGE;
 
 pub fn decode(path: &Path) -> Result<DecodeResult, String> {
     let reader = match File::open(path) {
@@ -37,7 +38,7 @@ pub fn decode(path: &Path) -> Result<DecodeResult, String> {
     }
 
     if result.sample_count == 0 {
-        return Err(DecodeResult::zero_length_message());
+        return Err(ZERO_LENGTH_MESSAGE.to_string());
     }
 
     result.sample_count /= result.channels as u32;

@@ -1,11 +1,12 @@
-// SPDX-FileCopyrightText: 2022-2024 Simon Repp
+// SPDX-FileCopyrightText: 2022-2026 Simon Repp
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 use std::path::Path;
 
 use hound::{SampleFormat, WavReader};
 
-use super::{DecodeResult, I24_MAX};
+use super::DecodeResult;
+use super::{I24_MAX, ZERO_LENGTH_MESSAGE};
 
 pub fn decode(path: &Path) -> Result<DecodeResult, String> {
     let mut reader = match WavReader::open(path) {
@@ -16,7 +17,7 @@ pub fn decode(path: &Path) -> Result<DecodeResult, String> {
     let sample_count = reader.duration();
 
     if sample_count == 0 {
-        return Err(DecodeResult::zero_length_message());
+        return Err(ZERO_LENGTH_MESSAGE.to_string());
     }
 
     let spec = reader.spec();

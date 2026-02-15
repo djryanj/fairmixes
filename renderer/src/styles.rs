@@ -6,22 +6,21 @@ use indoc::formatdoc;
 use std::fs;
 
 use faircamp_core::{
-    Build,
-    Catalog,
-    Theme,
-    ThemeFont,
-    ThemeVarsHsl
+    ProcCatalog,
+    ProcFlatRelease,
+    ProcTheme,
+    ThemeBase,
+    ThemeFont
 };
 use faircamp_util::url_safe_hash_base64;
 
-use crate::AssetHashes;
+use crate::Build;
+use crate::background_image_target_filename;
 
 const BARLOW_FONT_FILENAME: &str = "barlow-v12-latin-regular.woff2";
 
 const EMBEDS_CSS: &str = include_str!(env!("FAIRCAMP_EMBEDS_CSS"));
 const EMBEDS_CSS_FILENAME: &str = "embeds.css";
-
-const MISSING_IMAGE_DESCRIPTIONS_CSS: &str = include_str!(env!("FAIRCAMP_MISSING_IMAGE_DESCRIPTIONS_CSS"));
 
 const THEMING_WIDGET_CSS: &str = include_str!(env!("FAIRCAMP_THEMING_WIDGET_CSS"));
 
@@ -31,88 +30,95 @@ const SITE_CSS_FILENAME: &str = "site.css";
 const FALLBACK_FONT_STACK_SANS: &str = r#"-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen-Sans, Ubuntu, Cantarell, "Helvetica Neue", sans-serif"#;
 const FONT_ELEMENTS_SELECTOR: &str = "body, button, input";
 
-pub fn generate(asset_hashes: &mut AssetHashes, build: &mut Build, catalog: &Catalog) {
-    if build.embeds_requested {
+pub fn generate(
+    build: &mut Build,
+    catalog: &ProcCatalog
+) {
+    if catalog.embeds_requested() {
         generate_embeds_css(build);
     }
 
-    generate_site_css(asset_hashes, build);
+    generate_site_css(build);
 
-    generate_theme_css(asset_hashes, build, &catalog.theme);
+    generate_theme_css(build, &catalog.theme);
 
-    for artist in &catalog.featured_artists {
-        generate_theme_css(asset_hashes, build, &artist.borrow().theme);
+    for artist in &catalog.artists {
+        // TODO: Should this condition be `artist.internal_page && !artist.external_page` ?
+        // (If so potentially implement this by merging internal_page and external_page into
+        // a single `page: Page::Internal|External(url)` property?)
+        if artist.internal_page {
+            generate_theme_css(
+                build,
+                &artist.theme
+            );
+        }
     }
 
-    for release in &catalog.releases {
-        let release_ref = release.borrow();
+    for flat_release in &catalog.releases {
+        match flat_release {
+            ProcFlatRelease::Multitrack(release) => {
+                generate_theme_css(
+                    build,
+                    &release.theme
+                );
 
-        generate_theme_css(asset_hashes, build, &release_ref.theme);
-
-        for track in &release_ref.tracks {
-            generate_theme_css(asset_hashes, build, &track.theme);
+                for track in &release.tracks {
+                    generate_theme_css(
+                        build,
+                        &track.theme
+                    );
+                }
+            }
+            ProcFlatRelease::Track(track) => {
+                generate_theme_css(
+                    build,
+                    &track.theme
+                );
+            }
         }
     }
 }
 
 fn generate_embeds_css(build: &mut Build) {
     fs::write(
-        build.build_dir.join(EMBEDS_CSS_FILENAME),
+        build.dir.join(EMBEDS_CSS_FILENAME),
         EMBEDS_CSS
     ).unwrap();
 
     build.reserve_filename(EMBEDS_CSS_FILENAME);
 }
 
-fn generate_site_css(asset_hashes: &mut AssetHashes, build: &mut Build) {
+fn generate_site_css(build: &mut Build) {
     let mut css = String::from(SITE_CSS);
-
-    if build.missing_image_descriptions {
-        css.push_str(MISSING_IMAGE_DESCRIPTIONS_CSS);
-    }
 
     if build.theming_widget {
         css.push_str(THEMING_WIDGET_CSS);
     }
 
-    asset_hashes.site_css = Some(url_safe_hash_base64(&css));
+    build.asset_hashes.site_css = Some(url_safe_hash_base64(&css));
 
     fs::write(
-        build.build_dir.join(SITE_CSS_FILENAME),
+        build.dir.join(SITE_CSS_FILENAME),
         css
     ).unwrap();
 
     build.reserve_filename(SITE_CSS_FILENAME);
 }
 
-fn generate_theme_css(asset_hashes: &mut AssetHashes, build: &mut Build, theme: &Theme) {
+fn generate_theme_css(
+    build: &mut Build,
+    theme: &ProcTheme
+) {
     let stylesheet_filename = theme.stylesheet_filename();
 
-    if asset_hashes.theme_css.contains_key(&stylesheet_filename) {
+    if build.asset_hashes.theme_css.contains_key(&stylesheet_filename) {
         return;
     }
 
     let font_declaration = match &theme.font {
-        ThemeFont::Custom { extension, path } => {
-            let filename = format!("custom.{}", extension);
-
-            fs::copy(path, build.build_dir.join(&filename)).unwrap();
-
-            build.reserve_filename(filename.clone());
-
-            formatdoc!(r#"
-                @font-face {{
-                    font-family: 'Custom';
-                    font-style: normal;
-                    font-weight: 1 1000;
-                    src: url('{filename}') format('{extension}');
-                }}
-                {FONT_ELEMENTS_SELECTOR} {{ font-family: 'Custom'; }}
-            "#)
-        }
         ThemeFont::Default => {
             fs::write(
-                build.build_dir.join(BARLOW_FONT_FILENAME),
+                build.dir.join(BARLOW_FONT_FILENAME),
                 include_bytes!("../assets/barlow-v12-latin-regular.woff2")
             ).unwrap();
 
@@ -135,54 +141,50 @@ fn generate_theme_css(asset_hashes: &mut AssetHashes, build: &mut Build, theme: 
         ThemeFont::SystemSans => {
             format!(r#"{FONT_ELEMENTS_SELECTOR} {{ font-family: {FALLBACK_FONT_STACK_SANS}; }}"#)
         }
-        ThemeFont::System(fonts) => {
-            format!("{FONT_ELEMENTS_SELECTOR} {{ font-family: {fonts}; }}")
-        }
     };
 
     let mut css = generate_vars(theme);
 
     css.push_str(&font_declaration);
 
-    if let Some(image) = &theme.background_image {
-        let image_ref = image.borrow();
-        let filename = &image_ref.background_asset.as_ref().unwrap().filename;
-        let hashed_filename = format!("background-{}.jpg", url_safe_hash_base64(filename));
+    // TODO: Restore and adapt for new architecture
+    // if let Some(background_image) = &theme.background_image {
+    //     let target_filename = background_image_target_filename(background_image);
 
-        // We are using a pseudo-element floating behind all other page content
-        // to display the background image. A more straight-forward way would
-        // be to use "fixed" background positioning on body itself, but Apple
-        // is seemingly not willing to implement/support this standard in their
-        // Safari browser, leaving us stuck with this work-around.
-        // See e.g. https://stackoverflow.com/questions/26372127/background-fixed-no-repeat-not-working-on-mobile
-        let background_override = formatdoc!("
-            body::before {{
-                background: linear-gradient(var(--bg-overlay), var(--bg-overlay)), url({hashed_filename}) center / cover;
-                content: '';
-                display: block;
-                height: 100vh;
-                left: 0;
-                position: fixed;
-                top: 0;
-                width: 100vw;
-                z-index: -1;
-            }}
-        ");
+    //     // We are using a pseudo-element floating behind all other page content
+    //     // to display the background image. A more straight-forward way would
+    //     // be to use "fixed" background positioning on body itself, but Apple
+    //     // is seemingly not willing to implement/support this standard in their
+    //     // Safari browser, leaving us stuck with this work-around.
+    //     // See e.g. https://stackoverflow.com/questions/26372127/background-fixed-no-repeat-not-working-on-mobile
+    //     let background_override = formatdoc!("
+    //         body::before {{
+    //             background: linear-gradient(var(--bg-overlay), var(--bg-overlay)), url({target_filename}) center / cover;
+    //             content: '';
+    //             display: block;
+    //             height: 100vh;
+    //             left: 0;
+    //             position: fixed;
+    //             top: 0;
+    //             width: 100vw;
+    //             z-index: -1;
+    //         }}
+    //     ");
 
-        css.push_str(&background_override);
-    }
+    //     css.push_str(&background_override);
+    // }
 
-    asset_hashes.theme_css.insert(stylesheet_filename.clone(), url_safe_hash_base64(&css));
+    build.asset_hashes.theme_css.insert(stylesheet_filename.clone(), url_safe_hash_base64(&css));
 
     fs::write(
-        build.build_dir.join(&stylesheet_filename),
+        build.dir.join(&stylesheet_filename),
         css
     ).unwrap();
 
     build.reserve_filename(stylesheet_filename);
 }
 
-fn generate_vars(theme: &Theme) -> String {
+fn generate_vars(theme: &ProcTheme) -> String {
     let cover_border_radius;
     let ul_list_style_type;
 
@@ -194,8 +196,19 @@ fn generate_vars(theme: &Theme) -> String {
         ul_list_style_type = "square";
     };
 
-    let vars_hsl = ThemeVarsHsl::print_vars(theme);
-    let vars_oklch = &theme.print_vars();
+    // TODO: Implement dark/light (un-hardcode temporary dark-only)
+
+    let vars_hsl = if let Some(paint) = &theme.dark {
+        ProcTheme::print_vars_hsl(paint)
+    } else {
+        String::new()
+    };
+
+    let vars_oklch = if let Some(paint) = &theme.dark {
+        ProcTheme::print_vars_oklch(ThemeBase::Dark, paint)
+    } else {
+        String::new()
+    };
 
     formatdoc!(r#"
         :root {{

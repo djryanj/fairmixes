@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2023-2024 Simon Repp
+// SPDX-FileCopyrightText: 2023-2026 Simon Repp
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 use indoc::indoc;
@@ -10,6 +10,7 @@ use pulldown_cmark::{
     TagEnd
 };
 use pulldown_cmark::html;
+use serde::{Deserialize, Serialize};
 
 use crate::SiteUrl;
 
@@ -18,7 +19,7 @@ use crate::SiteUrl;
 /// html (which we currently don't use though). This is a convenience
 /// struct to encapsulate the result in both formats wherever we
 /// need to store it.
-#[derive(Clone, Debug)]
+#[derive(Clone, Debug, Deserialize, Serialize)]
 pub struct HtmlAndStripped {
     pub html: String,
     pub stripped: String
@@ -69,7 +70,10 @@ pub fn to_html(base_url: &Option<SiteUrl>, markdown_text: &str) -> String {
     html_output
 }
 
-pub fn to_html_and_stripped(base_url: &Option<SiteUrl>, markdown_text: &str) -> HtmlAndStripped {
+pub fn to_html_and_stripped(
+    base_url: &Option<SiteUrl>,
+    markdown_text: &str
+) -> HtmlAndStripped {
     HtmlAndStripped {
         html: to_html(base_url, markdown_text),
         stripped: to_stripped(markdown_text)

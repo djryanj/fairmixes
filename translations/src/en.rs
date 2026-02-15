@@ -2,16 +2,17 @@
 // SPDX-FileCopyrightText: 2023 Deborah Pickett
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-use super::{Reviewed, Translations};
+use crate::{Reviewed, Translations};
 
 pub const EN: Translations = Translations {
     audio_format_alac: Reviewed("Lossless and compressed, if you exclusively use Apple products choose this over FLAC"),
     audio_format_average: Reviewed("Average compression, appropriate if your player does not support better formats"),
     audio_format_flac: Reviewed("Lossless and compressed, best choice for archival"),
     audio_format_mp3: Reviewed("Inefficient compression, appropriate if compatibility with older players is needed"),
-    audio_format_opus_48: Reviewed("Excellent compression, frugal quality, good choice if space is limited"),
-    audio_format_opus_96: Reviewed("Excellent compression, standard quality, good choice for offline listening"),
-    audio_format_opus_128: Reviewed("Excellent compression, highest quality, best choice for offline listening"),
+    audio_format_opus_frugal: Reviewed("Excellent compression, frugal quality, good choice if space is limited"),
+    audio_format_opus_generic: Reviewed("Excellent compression, great choice for listening"),
+    audio_format_opus_hifi: Reviewed("Excellent compression, highest quality, best choice for offline listening"),
+    audio_format_opus_standard: Reviewed("Excellent compression, standard quality, good choice for offline listening"),
     audio_format_uncompressed: Reviewed("Uncompressed large files, appropriate only for audio production"),
     audio_player_widget_for_xxx: Reviewed(r#"Audio player widget for "{title}""#),
     auto_generated_cover: Reviewed("Automatically generated cover"),

@@ -4,31 +4,38 @@
 use indoc::formatdoc;
 
 use faircamp_core::{
-    Build,
-    Catalog,
-    Release,
-    SiteUrl,
-    Track
+    ProcCatalog,
+    ProcRelease,
+    ProcTrack,
+    SiteUrl
 };
 use faircamp_util::html_escape_outside_attribute;
 
-use crate::{AssetHashes, Layout};
+use crate::{
+    Build,
+    Layout,
+    Prefix,
+    RelatedFeeds,
+    RootPrefix,
+    TrackPrefix
+};
+use crate::paths::{
+    index_suffix,
+    page_index_url
+};
 use crate::widgets::{compact_track_identifier, copy_button, embed_code};
 
 /// Renders the page that lets the visitor copy embed codes for the track.
 pub fn track_embed_codes_html(
-    asset_hashes: &AssetHashes,
     base_url: &SiteUrl,
     build: &Build,
-    catalog: &Catalog,
-    release: &Release,
-    track: &Track,
-    track_number: usize
+    catalog: &ProcCatalog,
+    release: Option<&ProcRelease>,
+    track: &ProcTrack
 ) -> String {
-    let index_suffix = build.index_suffix();
-    let release_prefix = "../../";
-    let root_prefix = "../../../";
-    let track_prefix = "../";
+    let index_suffix = index_suffix(catalog);
+    let root_prefix = RootPrefix("../../");
+    let track_prefix = TrackPrefix("../");
     let translations = &build.locale.translations;
 
     let mut layout = Layout::new();
@@ -43,26 +50,24 @@ pub fn track_embed_codes_html(
         catalog,
         index_suffix,
         release,
-        release_prefix,
         root_prefix,
         track,
         &track_link,
         track_prefix
     );
 
-    let track_title = track.title();
+    let track_title = &track.title;
 
     let t_audio_player_widget_for_xxx =
         translations.audio_player_widget_for_xxx(&track_title);
 
-    let release_slug = &release.permalink.slug;
-
-    let embed_url = base_url.join_index(build, format!("{release_slug}/embed/{track_number}"));
+    let track_permalink = &track.permalink;
+    let embed_url = page_index_url(base_url, catalog, format!("{track_permalink}/embed"));
 
     let (embed_copy_code, embed_display_code) = embed_code(&embed_url, &t_audio_player_widget_for_xxx);
 
     let r_copy_button = copy_button("content", &embed_copy_code, &translations.copy);
-    let track_number_formatted = release.track_numbering.format(track_number);
+    let track_number_formatted = &track.number_formatted;
     let track_title_escaped = html_escape_outside_attribute(&track_title);
 
     let t_embed = &translations.embed;
@@ -85,20 +90,37 @@ pub fn track_embed_codes_html(
         </div>
     "#);
 
-    let release_link = format!("../../..{index_suffix}");
-    let release_title_escaped = html_escape_outside_attribute(&release.title);
-
-    layout.add_breadcrumb(format!(r#"<a href="{release_link}">{release_title_escaped}</a>"#));
+    if let Some(release) = release {
+        let release_permalink = &release.permalink;
+        let release_link = format!("{root_prefix}{release_permalink}{index_suffix}");
+        let release_title_escaped = html_escape_outside_attribute(&release.title);
+        layout.add_breadcrumb(format!(r#"<a href="{release_link}">{release_title_escaped}</a>"#));
+    }
 
     let page_title = format!("{t_embed} – {track_title}");
 
-    layout.render(
-        asset_hashes,
-        &body,
-        build,
-        catalog,
-        root_prefix,
-        &track.theme,
-        &page_title
-    )
+    let render = |related_feeds| {
+        layout.render(
+            &body,
+            build,
+            catalog,
+            related_feeds,
+            root_prefix,
+            &track.theme,
+            &page_title
+        )
+    };
+
+    if let Some(release) = release {
+        let release_permalink = &release.permalink;
+        let release_prefix = format!("{root_prefix}{release_permalink}/");
+        let related_feeds = RelatedFeeds::available(
+            &release.feeds,
+            Prefix(&release_prefix)
+        );
+
+        render(related_feeds)
+    } else {
+        render(RelatedFeeds::NotAvailable)
+    }
 }

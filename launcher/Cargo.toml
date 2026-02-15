@@ -5,6 +5,7 @@
 slint-build.workspace = true
 
 [dependencies]
+faircamp-core = { path = "../core" }
 rfd.workspace = true
 slint.workspace = true
 tao.workspace = true

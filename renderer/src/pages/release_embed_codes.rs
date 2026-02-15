@@ -4,27 +4,35 @@
 use indoc::formatdoc;
 
 use faircamp_core::{
-    Build,
-    Catalog,
-    Release,
+    ProcCatalog,
+    ProcRelease,
     SiteUrl
 };
 use faircamp_util::html_escape_outside_attribute;
 
-use crate::{AssetHashes, Layout};
+use crate::{
+    Build,
+    Layout,
+    RelatedFeeds,
+    ReleasePrefix,
+    RootPrefix
+};
+use crate::paths::{
+    index_suffix,
+    page_index_url
+};
 use crate::widgets::{compact_release_identifier, copy_button, embed_code};
 
 /// Renders the page that lets the visitor copy embed codes for the release.
 pub fn release_embed_codes_html(
-    asset_hashes: &AssetHashes,
     base_url: &SiteUrl,
     build: &Build,
-    catalog: &Catalog,
-    release: &Release
+    catalog: &ProcCatalog,
+    release: &ProcRelease,
+    root_prefix: RootPrefix
 ) -> String {
-    let index_suffix = build.index_suffix();
-    let release_prefix = "../";
-    let root_prefix = "../../";
+    let index_suffix = index_suffix(catalog);
+    let release_prefix = ReleasePrefix("../");
     let translations = &build.locale.translations;
 
     let mut layout = Layout::new();
@@ -47,9 +55,9 @@ pub fn release_embed_codes_html(
     let t_audio_player_widget_for_xxx =
         translations.audio_player_widget_for_xxx(&release.title);
 
-    let release_slug = &release.permalink.slug;
+    let release_permalink = &release.permalink;
 
-    let embed_url = base_url.join_index(build, format!("{release_slug}/embed/all"));
+    let embed_url = page_index_url(base_url, catalog, format!("{release_permalink}/embed/all"));
 
     let (embed_copy_code, embed_display_code) = embed_code(&embed_url, &t_audio_player_widget_for_xxx);
 
@@ -82,11 +90,16 @@ pub fn release_embed_codes_html(
 
     let page_title = format!("{t_embed} – {release_title}");
 
+    let related_feeds = RelatedFeeds::available(
+        &release.feeds,
+        release_prefix.into_prefix()
+    );
+
     layout.render(
-        asset_hashes,
         &body,
         build,
         catalog,
+        related_feeds,
         root_prefix,
         &release.theme,
         &page_title

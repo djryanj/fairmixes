@@ -2,16 +2,16 @@
 // SPDX-FileCopyrightText: 2025 Elx Cat
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-use super::{Reviewed, Translations};
+use crate::{Reviewed, Translations};
 
 pub const CA: Translations = Translations {
     audio_format_alac: Reviewed("Sense pèrdues i comprimit, si utilitzeu exclusivament productes d'Apple, trieu-lo per sobre de FLAC"),
     audio_format_average: Reviewed("Compressió mitjana, adequat si el vostre reproductor no admet millors formats"),
     audio_format_flac: Reviewed("Sense pèrdues i comprimit, la millor opció per a arxivar"),
     audio_format_mp3: Reviewed("Compressió ineficient, adequat si es necessita compatibilitat amb reproductors antics"),
-    audio_format_opus_128: Reviewed("Excel·lent compressió, màxima qualitat, la millor opció per a escoltar fora de línia"),
-    audio_format_opus_48: Reviewed("Excel·lent compressió, qualitat frugal, bona elecció si l'espai és limitat"),
-    audio_format_opus_96: Reviewed("Excel·lent compressió, qualitat estàndard, bona opció per escoltar fora de línia"),
+    audio_format_opus_frugal: Reviewed("Excel·lent compressió, qualitat frugal, bona elecció si l'espai és limitat"),
+    audio_format_opus_hifi: Reviewed("Excel·lent compressió, màxima qualitat, la millor opció per a escoltar fora de línia"),
+    audio_format_opus_standard: Reviewed("Excel·lent compressió, qualitat estàndard, bona opció per escoltar fora de línia"),
     audio_format_uncompressed: Reviewed("Fitxers grans sense comprimir, adequat només per a la producció d'àudio"),
     audio_player_widget_for_xxx: Reviewed(r#"Giny del reproductor d'àudio per a "{title}""#),
     auto_generated_cover: Reviewed("Portada generada automàticament"),

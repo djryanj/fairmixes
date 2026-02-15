@@ -1,9 +1,11 @@
-// SPDX-FileCopyrightText: 2024-2025 Simon Repp
+// SPDX-FileCopyrightText: 2024-2026 Simon Repp
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-use crate::SiteUrl;
+use serde::{Deserialize, Serialize};
 
-#[derive(Clone, Debug)]
+use faircamp_util::trim_scheme_and_trailing_slash;
+
+#[derive(Clone, Debug, Deserialize, Serialize)]
 pub enum Link {
     Anchor {
         /// We store this including the leading '#'
@@ -42,7 +44,7 @@ impl Link {
         url: impl Into<String>
     ) -> Link {
         let url = url.into();
-        let label = label.unwrap_or(SiteUrl::pretty_display(&url).to_string());
+        let label = label.unwrap_or(trim_scheme_and_trailing_slash(&url).to_string());
 
         Link::Full {
             hidden,
@@ -54,7 +56,7 @@ impl Link {
 
     pub fn url(url: &str) -> Link {
         let hidden = false;
-        let label = SiteUrl::pretty_display(url).to_string();
+        let label = trim_scheme_and_trailing_slash(url).to_string();
         let rel_me = false;
         let url = url.into();
 

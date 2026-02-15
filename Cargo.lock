@@ -2261,7 +2261,9 @@ dependencies = [
 name = "faircamp"
 version = "1.7.0"
 dependencies = [
+ "chrono",
  "clap",
+ "dunce",
  "env_logger",
  "faircamp-core",
  "faircamp-renderer",
@@ -2270,6 +2272,7 @@ dependencies = [
  "faircamp-version",
  "indoc",
  "log",
+ "serde_json",
  "webbrowser",
 ]
 
@@ -2294,6 +2297,7 @@ dependencies = [
  "indoc",
  "iso_currency",
  "lewton",
+ "log",
  "metaflac",
  "mp4parse 0.17.0",
  "nanoid",
@@ -2322,6 +2326,7 @@ dependencies = [
 name = "faircamp-launcher"
 version = "1.7.0"
 dependencies = [
+ "faircamp-core",
  "rfd",
  "slint",
  "slint-build",
@@ -2347,6 +2352,7 @@ name = "faircamp-renderer"
 version = "1.7.0"
 dependencies = [
  "base64",
+ "chrono",
  "faircamp-core",
  "faircamp-translations",
  "faircamp-util",
@@ -2378,6 +2384,7 @@ name = "faircamp-util"
 version = "1.7.0"
 dependencies = [
  "base64",
+ "indoc",
 ]
 
 [[package]]

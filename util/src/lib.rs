@@ -5,6 +5,8 @@ use std::fs;
 use std::hash::{DefaultHasher, Hash, Hasher};
 use std::path::Path;
 
+use indoc::formatdoc;
+
 use base64::Engine;
 use base64::engine::general_purpose::URL_SAFE_NO_PAD;
 
@@ -36,6 +38,54 @@ pub fn generic_hash(hashable: &impl Hash) -> u64 {
     let mut hasher = DefaultHasher::new();
     hashable.hash(&mut hasher);
     hasher.finish()
+}
+
+/// Media that require heavy precomputation (image, audio) are stored in the
+/// cache directory, and then copied to the build directory during
+/// generation. In order to prevent double space usage, inside the build
+/// directory we try to create hard links instead of copies. If hard links
+/// can not be created (e.g. because cache and build directory are on
+/// different file systems) we just silently fall back to regular copying.
+pub fn hard_link_or_copy<P: AsRef<Path>, Q: AsRef<Path>>(from: P, to: Q) {
+    fs::hard_link(&from, &to)
+        .unwrap_or_else(|_| {
+            match fs::copy(&from, &to) {
+                Ok(_) => (),
+                Err(err) => {
+                    // In the context of https://codeberg.org/simonrepp/faircamp/issues/235
+                    // we're investigating panics related to failures in this
+                    // function, we therefore use extra detailed error
+                    // reporting right now.
+                    let from_display = from.as_ref().display();
+                    let from_length = from.as_ref().as_os_str().len();
+                    let to_display = to.as_ref().display();
+                    let to_length = to.as_ref().as_os_str().len();
+                    let message = formatdoc!(r#"
+                        ********************************
+                        hard_link_or_copy failed both during hard-linking and copying.
+                        This is likely a bug and should be reported, including the following details:
+                        from: "{from_display}" (OsStr length: {from_length})
+                        to: "{to_display}" (OsStr length: {to_length})
+                        error: {err}
+                    "#);
+
+                    panic!("{message}");
+                }
+            }
+        });
+}
+
+pub fn hash_with_salt(
+    salt: &str,
+    closure: impl Fn(&mut DefaultHasher)
+) -> String {
+    let mut hasher = DefaultHasher::new();
+
+    closure(&mut hasher);
+
+    salt.hash(&mut hasher);
+
+    URL_SAFE_NO_PAD.encode(hasher.finish().to_le_bytes())
 }
 
 /// Given e.g. "\"foo\"", it will first turn the input into "&quot;foo&quot;",
@@ -74,6 +124,14 @@ pub fn html_escape_outside_attribute(string: &str) -> String {
     string.replace('&', "&amp;")
           .replace('<', "&lt;")
           .replace('>', "&gt;")
+}
+
+/// Returns the passed url without http(s):// and without trailing slash.
+pub fn trim_scheme_and_trailing_slash(url: &str) -> &str {
+    match url.split_once("://") {
+        Some((_leading, trailing)) => trailing.trim_end_matches('/'),
+        None => url
+    }
 }
 
 /// Convert a numerical hash to a more compact base64 string representation

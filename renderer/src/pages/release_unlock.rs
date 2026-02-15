@@ -6,26 +6,36 @@ use std::hash::Hash;
 use indoc::formatdoc;
 
 use faircamp_core::{
-    Build,
-    Catalog,
-    Release
+    ProcCatalog,
+    ProcRelease
 };
-use faircamp_util::html_escape_outside_attribute;
+use faircamp_util::{
+    hash_with_salt,
+    html_escape_outside_attribute
+};
 
-use crate::{AssetHashes, Layout};
+use crate::{
+    Build,
+    Layout,
+    RelatedFeeds,
+    ReleasePrefix,
+    RootPrefix
+};
+use crate::paths::index_suffix;
 use crate::widgets::compact_release_identifier;
 
 /// Renders content for pages found under /[release_permalink]/[unlock_permalink]/[hash]/index.html
 pub fn release_unlock_html(
-    asset_hashes: &AssetHashes,
     build: &Build,
-    catalog: &Catalog,
-    release: &Release,
+    catalog: &ProcCatalog,
+    release: &ProcRelease,
     unlock_info: &Option<String>
 ) -> String {
-    let index_suffix = build.index_suffix();
-    let release_prefix = "../../";
-    let root_prefix = "../../../";
+    let index_suffix = index_suffix(catalog);
+    let release_prefix = ReleasePrefix("../../");
+    let root_prefix = RootPrefix("../../../");
+
+    let translations = &build.locale.translations;
 
     let mut layout = Layout::new();
 
@@ -34,19 +44,19 @@ pub fn release_unlock_html(
     let custom_or_default_unlock_info = unlock_info
         .as_ref()
         .map(|text| text.to_string())
-        .unwrap_or(build.locale.translations.default_unlock_info.to_string());
+        .unwrap_or(translations.default_unlock_info.to_string());
 
-    let t_unlock_permalink = &build.locale.translations.unlock_permalink;
-    let page_hash = build.hash_with_salt(|hasher| {
-        release.permalink.slug.hash(hasher);
+    let t_unlock_permalink = &translations.unlock_permalink;
+    let page_hash = hash_with_salt(&catalog.url_salt, |hasher| {
+        release.permalink.hash(hasher);
         t_unlock_permalink.hash(hasher);
     });
 
-    let t_download_code_seems_incorrect = &build.locale.translations.download_code_seems_incorrect;
-    let t_downloads_permalink = &build.locale.translations.downloads_permalink;
-    let t_enter_code_here = &build.locale.translations.enter_code_here;
-    let t_unlock = &build.locale.translations.unlock;
-    let t_unlock_manual_instructions = &build.locale.translations.unlock_manual_instructions(&page_hash, index_suffix);
+    let t_download_code_seems_incorrect = &translations.download_code_seems_incorrect;
+    let t_downloads_permalink = &translations.downloads_permalink;
+    let t_enter_code_here = &translations.enter_code_here;
+    let t_unlock = &translations.unlock;
+    let t_unlock_manual_instructions = &translations.unlock_manual_instructions(&page_hash, index_suffix.as_str());
     let content = formatdoc!(r#"
         <div class="unlock_scripted">
             {custom_or_default_unlock_info}
@@ -94,7 +104,7 @@ pub fn release_unlock_html(
         root_prefix,
     );
 
-    let t_unlock_downloads = &build.locale.translations.unlock_downloads;
+    let t_unlock_downloads = &translations.unlock_downloads;
     let body = formatdoc!(r#"
         <div class="page">
             <div class="page_center">
@@ -114,11 +124,16 @@ pub fn release_unlock_html(
 
     let page_title = format!("{t_unlock_downloads} – {release_title}");
 
+    let related_feeds = RelatedFeeds::available(
+        &release.feeds,
+        release_prefix.into_prefix()
+    );
+
     layout.render(
-        asset_hashes,
         &body,
         build,
         catalog,
+        related_feeds,
         root_prefix,
         &release.theme,
         &page_title

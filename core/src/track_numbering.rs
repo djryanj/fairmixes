@@ -1,7 +1,22 @@
-// SPDX-FileCopyrightText: 2024 Simon Repp
+// SPDX-FileCopyrightText: 2024-2026 Simon Repp
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-#[derive(Clone, Debug)]
+use std::fmt::{Display, Formatter};
+
+use serde_derive::{Deserialize, Serialize};
+
+/// A fixed new-type for track numbers and also an unbounded iterator over
+/// track numbers (1, 2, 3, ..) which we generally use with ".zip
+/// (TrackNumber(1))" to augment an iteration of tracks with track numbers. We
+/// use this instead of a simple ".zip(1..)" statement to ensure that we
+/// always iterate over the same type rather than some unknown type that rust
+/// elides based on local context. We care about type stability also because
+/// the track number might be used to compute hashes, and unstable types
+/// would mean unstable hashes.
+#[derive(Clone, Copy, Debug, Deserialize, Hash, PartialEq, Serialize)]
+pub struct TrackNumber(pub usize);
+
+#[derive(Clone, Copy, Debug)]
 pub enum TrackNumbering {
     Arabic,
     ArabicDotted,
@@ -13,31 +28,23 @@ pub enum TrackNumbering {
     RomanDotted
 }
 
-impl TrackNumbering {
-    pub fn format(&self, number: usize) -> String {
-        match self {
+impl TrackNumber {
+    pub fn double_digit_zero_padded(&self) -> String {
+        format!("{:02}", self.0)
+    }
+
+    pub fn format(&self, track_numbering: &TrackNumbering) -> String {
+        let number = self.0;
+
+        match track_numbering {
             TrackNumbering::Arabic => number.to_string(),
             TrackNumbering::ArabicDotted => format!("{number}."),
             TrackNumbering::ArabicPadded => format!("{number:02}"),
             TrackNumbering::Disabled => String::from(""),
             TrackNumbering::Hexadecimal => format!("0x{number:X}"),
             TrackNumbering::HexadecimalPadded => format!("0x{number:02X}"),
-            TrackNumbering::Roman => Self::to_roman(number),
-            TrackNumbering::RomanDotted => format!("{}.", Self::to_roman(number))
-        }
-    }
-
-    pub fn from_manifest_key(key: &str) -> Option<TrackNumbering> {
-        match key {
-            "arabic" => Some(TrackNumbering::Arabic),
-            "arabic-dotted" => Some(TrackNumbering::ArabicDotted),
-            "arabic-padded" => Some(TrackNumbering::ArabicPadded),
-            "disabled" => Some(TrackNumbering::Disabled),
-            "hexadecimal" => Some(TrackNumbering::Hexadecimal),
-            "hexadecimal-padded" => Some(TrackNumbering::HexadecimalPadded),
-            "roman" => Some(TrackNumbering::Roman),
-            "roman-dotted" => Some(TrackNumbering::RomanDotted),
-            _ =>  None
+            TrackNumbering::Roman => TrackNumber::to_roman(number),
+            TrackNumbering::RomanDotted => format!("{}.", TrackNumber::to_roman(number))
         }
     }
 
@@ -96,5 +103,35 @@ impl TrackNumbering {
         };
 
         format!("{thousands}{hundreds}{tens}{ones}")
+    }
+}
+
+impl Display for TrackNumber {
+    fn fmt(&self, formatter: &mut Formatter) -> std::fmt::Result {
+        write!(formatter, "{}", self.0)
+    }
+}
+
+impl TrackNumbering {
+    pub fn from_key(key: &str) -> Option<TrackNumbering> {
+        match key {
+            "arabic" => Some(TrackNumbering::Arabic),
+            "arabic-dotted" => Some(TrackNumbering::ArabicDotted),
+            "arabic-padded" => Some(TrackNumbering::ArabicPadded),
+            "disabled" => Some(TrackNumbering::Disabled),
+            "hexadecimal" => Some(TrackNumbering::Hexadecimal),
+            "hexadecimal-padded" => Some(TrackNumbering::HexadecimalPadded),
+            "roman" => Some(TrackNumbering::Roman),
+            "roman-dotted" => Some(TrackNumbering::RomanDotted),
+            _ =>  None
+        }
+    }
+}
+
+impl Iterator for TrackNumber {
+    type Item = TrackNumber;
+
+    fn next(&mut self) -> Option<TrackNumber> {
+        Some(TrackNumber(self.0 + 1))
     }
 }

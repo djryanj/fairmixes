@@ -4,144 +4,168 @@
 //! Specification from the Podcast Standards Project as reference:
 //! https://github.com/Podcast-Standards-Project/PSP-1-Podcast-RSS-Specification
 //!
-//! "A Podcaster’s Guide to RSS" from apple as reference:
+//! Podcast RSS feed technical requirements (Apple)
+//! https://podcasters.apple.com/support/823-podcast-requirements
+//!
+//! "A Podcaster’s Guide to RSS" (Apple)
 //! https://help.apple.com/itc/podcasts_connect/#/itcb54353390
+//!
+//! "Podcast de facto Standard" (podcast-standard.org)
+//! https://podcast-standard.org/itunes_tags/
+//!
+//! Apple Podcasts Categories (2019 Update)
+//! https://www.buzzsprout.com/blog/apple-podcast-categories
 
 use std::fs;
-use std::hash::Hash;
 
+use indoc::formatdoc;
 use uuid::Uuid;
 
 use faircamp_core::{
-    Build,
-    Catalog,
-    FeedImageAsset,
-    Release,
-    SiteUrl,
-    TagMapping
+    ProcCatalog,
+    SiteUrl
 };
-use faircamp_util::{generic_hash, html_escape_outside_attribute};
+use faircamp_util::{
+    html_escape_inside_attribute,
+    html_escape_outside_attribute
+};
+
+use crate::{Build, Prefix};
+use crate::paths::{
+    feed_image_target_filename,
+    file_url
+};
 
 use super::PODCAST_RSS_FILENAME;
-use super::rss::rss;
+use super::rss::{RssChannel, RssItem};
+use super::rss::render_rss;
 
 // Used to compute the podcast's guid.
 // See https://github.com/Podcastindex-org/podcast-namespace/blob/main/docs/1.0.md#guid
 const PODCAST_NAMESPACE_UUID: &str = "ead4c236-bf58-58c6-a2c6-a6b28d128cb6";
 
-pub fn item_extensions(
-    base_url: &SiteUrl,
-    build: &Build,
-    release: &Release
-) -> String {
-    let mut extensions = Vec::new();
+pub fn render_item_extensions(rss_item: &RssItem) -> Result<String, ()> {
+    if let Some(rss_item_audio) = &rss_item.audio {
+        let mut extensions = Vec::new();
 
-    // enclosure
+        // enclosure
 
-    let release_slug = &release.permalink.slug;
+        let size = rss_item_audio.size;
+        let source_type = &rss_item_audio.source_type;
+        let url = &rss_item_audio.url;
 
-    // In the context of a podcast ("episode") we assume that the first track
-    // is the only track of a release - podcast rss does not support anything
-    // else either.
-    let track = &release.tracks[0];
-    let track_number: usize = 1;
+        let enclosure = format!(r#"<enclosure length="{size}" type="{source_type}" url="{url}"/>"#);
 
-    let format = track.streaming_quality.mp3_format();
-    let format_dir = format.asset_dirname();
-    let format_extension = format.extension();
+        extensions.push(enclosure);
 
-    let basename = track.asset_basename.as_ref().unwrap();
-    let track_filename = format!("{basename}{format_extension}");
+        // itunes:explicit
 
-    let track_hash = build.hash_with_salt(|hasher| {
-        release_slug.hash(hasher);
-        track_number.hash(hasher);
-        format_dir.hash(hasher);
-        track_filename.hash(hasher);
-    });
+        if let Some(explicit) = rss_item.explicit {
+            let value = if explicit { "true" } else { "false" };
+            let itunes_explicit = format!(r#"<itunes:explicit>{value}</itunes:explicit>"#);
 
-    let track_filename_urlencoded = urlencoding::encode(&track_filename);
-    let filepath = format!("{release_slug}/{track_number}/{format_dir}/{track_hash}/{track_filename_urlencoded}");
-    let url = base_url.join_file(filepath);
+            extensions.push(itunes_explicit);
+        }
 
-    let source_type = format.source_type();
+        // itunes:duration
 
-    let tag_mapping = TagMapping::new(release, track, track_number);
+        // The passed and used/interpolated duration is in seconds
+        let duration = rss_item_audio.duration;
+        let itunes_duration = format!(r#"<itunes:duration>{duration}</itunes:duration>"#);
+        extensions.push(itunes_duration);
 
-    let transcodes_ref = track.transcodes.borrow();
-    let transcode = transcodes_ref.get_unchecked(format, generic_hash(&tag_mapping));
+        // itunes:image (optional for items, only required for channel)
 
-    let filesize_bytes = transcode.asset.filesize_bytes;
+        if let Some(cover_url) = &rss_item.cover_url {
+            let itunes_image = format!(r#"<itunes:image href="{cover_url}"/>"#);
+            extensions.push(itunes_image);
+        }
 
-    let enclosure = format!(r#"<enclosure length="{filesize_bytes}" type="{source_type}" url="{url}"/>"#);
+        // TODO: Consider further items for future implementation:
+        // https://github.com/Podcast-Standards-Project/PSP-1-Podcast-RSS-Specification?tab=readme-ov-file#required-item-elements
 
-    extensions.push(enclosure);
-
-    // itunes:duration
-
-    let duration_seconds = transcodes_ref.source_meta.duration_seconds;
-    let itunes_duration = format!(r#"<itunes:duration>{duration_seconds}</itunes:duration>"#);
-    extensions.push(itunes_duration);
-
-    // itunes:image
-
-    let image_filename = if let Some(described_image) = &release.cover {
-        let image_ref = described_image.borrow();
-
-        // According to apple's specification "Artwork must be a minimum size
-        // of 1400 x 1400 pixels and a maximum size of 3000 x 3000 pixels, in
-        // JPEG or PNG format".
-        let largest_cover_asset = image_ref.cover_assets_unchecked().largest();
-        let filename = largest_cover_asset.target_filename();
-        let hash = image_ref.hash.as_url_safe_base64();
-
-        format!("{filename}?{hash}")
+        Ok(extensions.join("\n"))
     } else {
-        // TODO: "Confirm your art does not contain an Alpha Channel."
-        // (https://help.apple.com/itc/podcasts_connect/#/itcb54353390)
-        // In other words we need to ensure we also have versions of our covers
-        // that have no alpha and are baked against a background color derived
-        // from the theme (e.g.).
-        release.procedural_cover_720_filename_unchecked()
-    };
-
-    let image_url = base_url.join_file(format!("{release_slug}/{image_filename}"));
-    let itunes_image = format!(r#"<itunes:image href="{image_url}"/>"#);
-
-    extensions.push(itunes_image);
-
-    // TODO: Consider further items for future implementation:
-    // https://github.com/Podcast-Standards-Project/PSP-1-Podcast-RSS-Specification?tab=readme-ov-file#required-item-elements
-
-    extensions.join("\n")
+        Err(())
+    }
 }
 
-pub fn podcast_rss(build: &Build, catalog: &Catalog) {
-    let base_url = build.base_url_unchecked();
-    let url = base_url.join_file(PODCAST_RSS_FILENAME);
+pub fn render_podcast_rss(
+    base_url: &SiteUrl,
+    build: &Build,
+    catalog: &ProcCatalog,
+    prefix: Option<Prefix>,
+    rss_channel: &RssChannel
+) {
+    let rss_feed_path = if let Some(prefix) = prefix {
+        format!("{prefix}{PODCAST_RSS_FILENAME}")
+    } else {
+        PODCAST_RSS_FILENAME.to_string()
+    };
+
+    let rss_feed_url = file_url(base_url, rss_feed_path);
 
     let mut extensions = Vec::new();
 
-    if !catalog.label_mode {
-        if let Some(artist) = &catalog.artist {
-            let name_escaped = html_escape_outside_attribute(&artist.borrow().name);
+    // itunes:author (recommended but optional)
 
-            let itunes_author = format!("<itunes:author>{name_escaped}</itunes:author>");
-
-            extensions.push(itunes_author);
-        }
+    // TODO: Maybe we want to offer a podcast.author property to expose this
+    // explicitly?(but evaluate the concrete usecase/need for this)
+    if let Some(artist) = catalog.artists
+        .iter()
+        .find(|artist| artist.index_page)
+    {
+        let name_escaped = html_escape_outside_attribute(&artist.name);
+        let itunes_author = format!("<itunes:author>{name_escaped}</itunes:author>");
+        extensions.push(itunes_author);
     }
 
-    if let Some(home_image) = &catalog.home_image {
-        let image_ref = home_image.borrow();
+    // itunes:category
 
-        let hash = image_ref.hash.as_url_safe_base64();
-        let filename = FeedImageAsset::TARGET_FILENAME;
-        let url = base_url.join_file(format!("{filename}?{hash}"));
+    for category in &rss_channel.categories {
+        let category_escaped = html_escape_inside_attribute(&category.category);
+
+        let itunes_category = if let Some(subcategory) = &category.subcategory {
+            let subcategory_escaped = html_escape_inside_attribute(subcategory);
+
+            formatdoc!(r#"
+                <itunes:category text="{category_escaped}">
+                    <itunes:category text="{subcategory_escaped}"/>
+                </itunes:category>
+            "#)
+        } else {
+            format!(r#"<itunes:category text="{category_escaped}"/>"#)
+        };
+
+        extensions.push(itunes_category);
+    }
+
+    // itunes:explicit (technically mandatory on channel but we don't render it if we don't know)
+
+    if let Some(explicit) = rss_channel.explicit {
+        let value = if explicit { "true" } else { "false" };
+        let itunes_explicit = format!(r#"<itunes:explicit>{value}</itunes:explicit>"#);
+
+        extensions.push(itunes_explicit);
+    }
+
+    // itunes::image
+
+    if let Some(feed_image) = &rss_channel.feed_image {
+        let target_filename = feed_image_target_filename(feed_image);
+        let url = file_url(base_url, target_filename);
 
         let itunes_image = format!(r#"<itunes:image href="{url}"/>"#);
 
         extensions.push(itunes_image);
+    } else {
+        // TODO: Apple's podcast spec dictates that there MUST be an
+        // itunes:image tag, i.e. we need to formally handle this here (or in
+        // general) (if we decide to make procedural covers optional as
+        // well). We could for instance generate/utilize a very, very neutral
+        // faircamp default cover image, this could even be baked into the
+        // application at compile time (include_bytes(...) or such) and then
+        // written to the build.
     }
 
     let namespace_uuid = Uuid::parse_str(PODCAST_NAMESPACE_UUID).unwrap();
@@ -151,7 +175,8 @@ pub fn podcast_rss(build: &Build, catalog: &Catalog) {
     extensions.push(podcast_guid);
 
     // TODO: Consider futher items for future implementation:
-    // https://github.com/Podcast-Standards-Project/PSP-1-Podcast-RSS-Specification?tab=readme-ov-file#required-channel-elements
+    // - Podcasting 2.0 specification
+    // - https://github.com/Podcast-Standards-Project/PSP-1-Podcast-RSS-Specification?tab=readme-ov-file#required-channel-elements
 
     let channel_extensions = extensions.join("\n");
 
@@ -160,16 +185,23 @@ pub fn podcast_rss(build: &Build, catalog: &Catalog) {
         r#"xmlns:podcast="https://podcastindex.org/namespace/1.0""#
     ];
 
-    let xml = rss(
+    let xml = render_rss(
         base_url,
         build,
         catalog,
         &channel_extensions,
         extra_namespaces,
-        &mut item_extensions,
-        &url
+        &rss_feed_url,
+        &mut render_item_extensions,
+        prefix,
+        rss_channel
     );
 
-    let path = build.build_dir.join(PODCAST_RSS_FILENAME);
+    let path = if let Some(prefix) = prefix {
+        build.dir.join(prefix.as_str()).join(PODCAST_RSS_FILENAME)
+    } else {
+        build.dir.join(PODCAST_RSS_FILENAME)
+    };
+
     fs::write(path, xml).unwrap();
 }

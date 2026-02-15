@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2023-2024 Simon Repp
+// SPDX-FileCopyrightText: 2023-2026 Simon Repp
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 use std::fs;
@@ -7,6 +7,7 @@ use std::path::Path;
 use pacmog::PcmReader;
 
 use super::DecodeResult;
+use super::ZERO_LENGTH_MESSAGE;
 
 pub fn decode(path: &Path) -> Result<DecodeResult, String> {
     let buffer = match fs::read(path) {
@@ -19,7 +20,7 @@ pub fn decode(path: &Path) -> Result<DecodeResult, String> {
     let specs = reader.get_pcm_specs();
 
     if specs.num_samples == 0 {
-        return Err(DecodeResult::zero_length_message());
+        return Err(ZERO_LENGTH_MESSAGE.to_string());
     }
 
     let mut result = DecodeResult {

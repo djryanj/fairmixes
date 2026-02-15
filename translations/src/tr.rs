@@ -1,16 +1,16 @@
 // SPDX-FileCopyrightText: 2024-2025 atomkarinca
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-use super::{Reviewed, Translations};
+use crate::{Reviewed, Translations};
 
 pub const TR: Translations = Translations {
     audio_format_alac: Reviewed("Kayıpsız ve sıkıştırılmış, eğer yalnızca Apple ürünleri kullanıyorsanız FLAC yerine bunu seçin"),
     audio_format_average: Reviewed("Ortalama sıkıştırma, eğer oynatıcınız daha iyi dosya türlerini desteklemiyorsa uygundur"),
     audio_format_flac: Reviewed("Kayıpsız ve sıkıştırılmış, arşivleme için en iyi seçenek"),
     audio_format_mp3: Reviewed("Verimsiz sıkıştırma, eski oynatıcılarla uyum gerekiyorsa uygundur"),
-    audio_format_opus_48: Reviewed("Üst düzey sıkıştırma, yeterli kalite, eğer depolama alanı kısıtlıysa iyi bir seçenek"),
-    audio_format_opus_96: Reviewed("Üst düzey sıkıştırma, ortalama kalite, çevrimdışı dinleme için iyi bir seçenek"),
-    audio_format_opus_128: Reviewed("Üst düzey sıkıştırma, yüksek kalite, çevrimdışı dinleme için en iyi seçenek"),
+    audio_format_opus_frugal: Reviewed("Üst düzey sıkıştırma, yeterli kalite, eğer depolama alanı kısıtlıysa iyi bir seçenek"),
+    audio_format_opus_hifi: Reviewed("Üst düzey sıkıştırma, yüksek kalite, çevrimdışı dinleme için en iyi seçenek"),
+    audio_format_opus_standard: Reviewed("Üst düzey sıkıştırma, ortalama kalite, çevrimdışı dinleme için iyi bir seçenek"),
     audio_format_uncompressed: Reviewed("Sıkıştırılmamış büyük dosyalar, yalnızca ses prodüksiyonu için uygundur"),
     audio_player_widget_for_xxx: Reviewed(r#""{title}" için oynatma aygıtı"#),
     auto_generated_cover: Reviewed("Otomatik oluşturulmuş albüm kapağı"),

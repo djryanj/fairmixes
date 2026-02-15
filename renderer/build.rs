@@ -45,13 +45,6 @@ fn preprocess_assets() {
     );
 
     preprocess_css(
-        "missing_image_descriptions.css",
-        None,
-        include_str!("assets/missing_image_descriptions.css"),
-        "FAIRCAMP_MISSING_IMAGE_DESCRIPTIONS_CSS"
-    );
-
-    preprocess_css(
         "site.css",
         None,
         include_str!("assets/site.css"),

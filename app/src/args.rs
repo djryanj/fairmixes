@@ -29,8 +29,8 @@ pub fn parse() -> ArgMatches {
         .value_parser(value_parser!(PathBuf));
 
     let catalog_dir = Arg::new("catalog-dir")
-        .help("Override catalog directory (default is the current working directory)")
-        .long("catalog-dir")
+        .help("Path to the catalog directory")
+        .required_unless_present_any(["manual", "render-tree"])
         .value_parser(value_parser!(PathBuf));
 
     let debug = Arg::new("debug")
@@ -60,6 +60,11 @@ pub fn parse() -> ArgMatches {
             case-sensitive string comparison - no glob/regex.
         "))
         .long("exclude");
+
+    let export_tree = Arg::new("export-tree")
+        .help(r#"Experimental: Build, precompute and export the "data tree" of the faircamp catalog to the specified JSON file"#)
+        .long("export-tree")
+        .value_parser(value_parser!(PathBuf));
 
     let ignore_errors = Arg::new("ignore-errors")
         .action(ArgAction::SetTrue)
@@ -110,6 +115,11 @@ pub fn parse() -> ArgMatches {
         .long("preview-port")
         .value_parser(value_parser!(u16));
 
+    let render_tree = Arg::new("render-tree")
+        .help(r#"Experimental: Render a faircamp site based on the provided "data tree" in the specified JSON file (this bypasses the catalog directory as input entirely) "#)
+        .long("render-tree")
+        .value_parser(value_parser!(PathBuf));
+
     let theming_widget = Arg::new("theming-widget")
         .action(ArgAction::SetTrue)
         .help("Injects a small widget into the page which allows you to interactively explore different theme color configurations")
@@ -149,6 +159,7 @@ pub fn parse() -> ArgMatches {
         .arg(deploy)
         .arg(deploy_destination)
         .arg(exclude)
+        .arg(export_tree)
         .arg(ignore_errors)
         .arg(include)
         .arg(manual)
@@ -157,6 +168,7 @@ pub fn parse() -> ArgMatches {
         .arg(preview)
         .arg(preview_ip)
         .arg(preview_port)
+        .arg(render_tree)
         .arg(theming_widget)
         .arg(verbose)
         .arg(wipe_all)

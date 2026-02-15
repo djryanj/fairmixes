@@ -52,6 +52,13 @@ for more details).
 
 ## Development
 
+**Heads-up: From late february to late summer 2026 (tbd) there will be heavy
+work and restructuring happening on the main branch.** Please expect bugs
+and undefined behavior when building and using faircamp from `main` in that
+period. Until announcement of the first 2.0 release candidates it is also
+not recommended to report bugs observed on `main` alone - breakage is
+likely intentional and/or known for the time being.
+
 Building faircamp from source is pretty straight-forward, see the instructions
 in [`BUILD.md`](https://codeberg.org/simonrepp/faircamp/src/branch/main/BUILD.md).
 

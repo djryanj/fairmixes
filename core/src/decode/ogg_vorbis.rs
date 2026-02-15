@@ -1,15 +1,16 @@
-// SPDX-FileCopyrightText: 2022-2024 Simon Repp
+// SPDX-FileCopyrightText: 2022-2026 Simon Repp
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 use std::fs::File;
 use std::path::Path;
 
-use lewton::header::CommentHeader;
+// use lewton::header::CommentHeader;
 use lewton::inside_ogg::OggStreamReader;
 
 use super::DecodeResult;
+use super::ZERO_LENGTH_MESSAGE;
 
-pub fn decode(path: &Path) -> Result<(DecodeResult, CommentHeader), String> {
+pub fn decode(path: &Path) -> Result<DecodeResult, String> {
     let mut reader = match File::open(path) {
         Ok(file) => match OggStreamReader::new(file) {
             Ok(reader) => reader,
@@ -38,8 +39,8 @@ pub fn decode(path: &Path) -> Result<(DecodeResult, CommentHeader), String> {
     }
 
     if result.sample_count == 0 {
-        return Err(DecodeResult::zero_length_message());
+        return Err(ZERO_LENGTH_MESSAGE.to_string());
     }
 
-    Ok((result, reader.comment_hdr))
+    Ok(result)
 }

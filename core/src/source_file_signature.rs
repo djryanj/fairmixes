@@ -10,7 +10,7 @@ use serde_derive::{Deserialize, Serialize};
 
 use faircamp_util::url_safe_hash_base64;
 
-use crate::Build;
+use crate::Context;
 
 /// This stores relevant metadata for checking whether files we are processing
 /// in the current build match files we were processing in a previous build.
@@ -34,8 +34,8 @@ pub struct SourceHash {
 }
 
 impl FileMeta {
-    pub fn new(build: &Build, path: &Path) -> FileMeta {
-        let metadata = fs::metadata(build.catalog_dir.join(path))
+    pub fn new(context: &Context, path: &Path) -> FileMeta {
+        let metadata = fs::metadata(context.catalog_dir.join(path))
             .expect("Could not access source file");
 
         FileMeta {

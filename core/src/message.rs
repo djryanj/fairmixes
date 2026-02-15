@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2021-2025 Simon Repp
+// SPDX-FileCopyrightText: 2021-2026 Simon Repp
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 #[cfg(not(target_os = "windows"))]
@@ -27,15 +27,6 @@ macro_rules! error {
     ($format_str:expr $(,$args:expr)*) => {
         println!(
             concat!(color!(red), "[ERROR] ", $format_str, color!(reset))
-            $(,$args)*
-        )
-    };
-}
-
-macro_rules! info {
-    ($format_str:expr $(,$args:expr)*) => {
-        println!(
-            concat!(color!(blue), "[INFO] ", $format_str, color!(reset))
             $(,$args)*
         )
     };
@@ -77,23 +68,14 @@ macro_rules! info_resizing {
     };
 }
 
-macro_rules! info_stats {
-    ($format_str:expr $(,$args:expr)*) => {
-        println!(
-            concat!(color!(cyan), "[STATS] ", $format_str, color!(reset))
-            $(,$args)*
-        )
-    };
-}
-
-macro_rules! info_transcoding {
-    ($format_str:expr $(,$args:expr)*) => {
-        println!(
-            concat!(color!(blue), "[TRANSCODING] ", $format_str, color!(reset))
-            $(,$args)*
-        )
-    };
-}
+// macro_rules! info_stats {
+//     ($format_str:expr $(,$args:expr)*) => {
+//         println!(
+//             concat!(color!(cyan), "[STATS] ", $format_str, color!(reset))
+//             $(,$args)*
+//         )
+//     };
+// }
 
 macro_rules! info_zipping {
     ($format_str:expr $(,$args:expr)*) => {
@@ -113,11 +95,11 @@ macro_rules! warn {
     };
 }
 
-macro_rules! warn_discouraged {
-    ($format_str:expr $(,$args:expr)*) => {
-        println!(
-            concat!(color!(yellow), "[DISCOURAGED] ", $format_str, color!(reset))
-            $(,$args)*
-        )
-    };
-}
+// macro_rules! warn_discouraged {
+//     ($format_str:expr $(,$args:expr)*) => {
+//         println!(
+//             concat!(color!(yellow), "[DISCOURAGED] ", $format_str, color!(reset))
+//             $(,$args)*
+//         )
+//     };
+// }

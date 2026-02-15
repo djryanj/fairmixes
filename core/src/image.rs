@@ -17,8 +17,9 @@ use faircamp_util::url_safe_base64;
 use crate::{
     Asset,
     AssetIntent,
-    Build,
+    Context,
     FileMeta,
+    MutateStale,
     SourceHash,
     View
 };
@@ -28,12 +29,13 @@ mod feed;
 mod processor;
 mod release;
 
-use artist::{ArtistAsset, ArtistAssets};
 use processor::ResizeMode;
 use processor::{open_opaque, resize_opaque};
-use release::{CoverAsset, CoverAssets};
 
-pub use feed::{FeedImageAsset};
+pub use artist::{ArtistAsset, ArtistAssets};
+pub use release::{CoverAsset, CoverAssets};
+
+pub use feed::FeedImageAsset;
 
 const BACKGROUND_MAX_EDGE_SIZE: u32 = 1280;
 const FEED_MAX_EDGE_SIZE: u32 = 920;
@@ -82,17 +84,6 @@ pub struct ImageRcView {
     image: ImageRc
 }
 
-pub struct ImgAttributes {
-    pub src: String,
-    pub srcset: String
-}
-
-pub struct OpenGraphImage {
-    pub height: u32,
-    pub url: String,
-    pub width: u32
-}
-
 impl DescribedImage {
     pub fn new(description: Option<String>, image: ImageRcView) -> DescribedImage {
         DescribedImage {
@@ -118,15 +109,15 @@ impl Image {
 
     pub fn artist_assets(
         &mut self,
-        build: &Build,
+        context: &Context,
         source_path: &Path
-    ) -> &mut ArtistAssets {
+    ) -> &ArtistAssets {
         if let Some(assets) = self.artist_assets.as_mut() {
             assets.unmark_stale();
         } else {
             info_resizing!("{:?} for usage as an artist image", &source_path);
 
-            let absolute_source_path = build.catalog_dir.join(source_path);
+            let absolute_source_path = context.catalog_dir.join(source_path);
             let dynamic_image = open_opaque(&absolute_source_path);
             let source_width = dynamic_image.width() as f32;
 
@@ -140,7 +131,7 @@ impl Image {
                 max_width: 320,
                 min_aspect: 2.25
             };
-            let fixed_max_320 = Image::compute_artist_asset(build, "fixed", &dynamic_image, resize_mode_fixed_320);
+            let fixed_max_320 = Image::compute_artist_asset(context, &dynamic_image, "fixed", resize_mode_fixed_320);
 
             let fixed_max_480 = if source_width > 320.0 * MIN_OVERSHOOT {
                 let resize_mode_fixed_480 = ResizeMode::CoverRectangle {
@@ -148,7 +139,7 @@ impl Image {
                     max_width: 480,
                     min_aspect: 2.25
                 };
-                Some(Image::compute_artist_asset(build, "fixed", &dynamic_image, resize_mode_fixed_480))
+                Some(Image::compute_artist_asset(context, &dynamic_image, "fixed", resize_mode_fixed_480))
             } else {
                 None
             };
@@ -159,7 +150,7 @@ impl Image {
                     max_width: 640,
                     min_aspect: 2.25
                 };
-                Some(Image::compute_artist_asset(build, "fixed", &dynamic_image, resize_mode_fixed_640))
+                Some(Image::compute_artist_asset(context, &dynamic_image, "fixed", resize_mode_fixed_640))
             } else {
                 None
             };
@@ -174,7 +165,7 @@ impl Image {
                 max_width: 640,
                 min_aspect: 2.5
             };
-            let fluid_max_640 = Image::compute_artist_asset(build, "fluid", &dynamic_image, resize_mode_fluid_640);
+            let fluid_max_640 = Image::compute_artist_asset(context, &dynamic_image, "fluid", resize_mode_fluid_640);
 
             let fluid_max_960 = if source_width > 640.0 * MIN_OVERSHOOT {
                 let resize_mode_fluid_960 = ResizeMode::CoverRectangle {
@@ -182,7 +173,7 @@ impl Image {
                     max_width: 960,
                     min_aspect: 2.5
                 };
-                Some(Image::compute_artist_asset(build, "fluid", &dynamic_image, resize_mode_fluid_960))
+                Some(Image::compute_artist_asset(context, &dynamic_image, "fluid", resize_mode_fluid_960))
             } else {
                 None
             };
@@ -193,7 +184,7 @@ impl Image {
                     max_width: 1280,
                     min_aspect: 2.5
                 };
-                Some(Image::compute_artist_asset(build, "fluid", &dynamic_image, resize_mode_fluid_1280))
+                Some(Image::compute_artist_asset(context, &dynamic_image, "fluid", resize_mode_fluid_1280))
             } else {
                 None
             };
@@ -211,65 +202,52 @@ impl Image {
             self.artist_assets.replace(artist_assets);
         }
 
-        self.artist_assets.as_mut().unwrap()
-    }
-
-    pub fn artist_opengraph_image(&self, url_prefix: &str) -> OpenGraphImage {
-        let artist_asset = self.artist_assets
-            .as_ref()
-            .unwrap()
-            .opengraph_asset();
-
-        let filename = artist_asset.target_filename();
-        let height = artist_asset.height;
-        let width = artist_asset.width;
-
-        let hash = self.hash.as_url_safe_base64();
-
-        let url = format!("{url_prefix}{filename}?{hash}");
-
-        OpenGraphImage {
-            height,
-            url,
-            width
-        }
+        self.artist_assets.as_ref().unwrap()
     }
 
     pub fn background_asset(
         &mut self,
-        build: &Build,
+        build_invocation_time: DateTime<Utc>,
+        context: &Context,
         source_path: &Path
-    ) -> &mut Asset {
+    ) -> &Asset {
         if let Some(asset) = self.background_asset.as_mut() {
             asset.unmark_stale();
         } else {
             info_resizing!("{:?} for usage as a background image", &source_path);
 
-            let absolute_source_path = build.catalog_dir.join(source_path);
+            let absolute_source_path = context.catalog_dir.join(source_path);
             let dynamic_image = open_opaque(&absolute_source_path);
 
             let resize_mode = ResizeMode::ContainInSquare { max_edge_size: BACKGROUND_MAX_EDGE_SIZE };
-            let (filename, _dimensions) = resize_opaque(build, &dynamic_image, resize_mode);
+            let (filename, _dimensions) = resize_opaque(context, &dynamic_image, resize_mode);
 
-            self.background_asset.replace(Asset::new(build, filename, AssetIntent::Deliverable));
+            let asset = Asset::new(
+                AssetIntent::Deliverable,
+                build_invocation_time,
+                context,
+                filename,
+            );
+
+            self.background_asset.replace(asset);
         }
 
-        self.background_asset.as_mut().unwrap()
+        self.background_asset.as_ref().unwrap()
     }
 
     fn compute_artist_asset(
-        build: &Build,
-        format: &str,
+        context: &Context,
         dynamic_image: &DynamicImage,
+        format: &str,
         resize_mode: ResizeMode
     ) -> ArtistAsset {
         let (filename, dimensions) = resize_opaque(
-            build,
+            context,
             dynamic_image,
             resize_mode
         );
 
-        let metadata = fs::metadata(build.cache_dir.join(&filename)).unwrap();
+        let metadata = fs::metadata(context.cache_dir.join(&filename)).unwrap();
 
         ArtistAsset {
             filename,
@@ -281,17 +259,17 @@ impl Image {
     }
 
     fn compute_cover_asset(
-        build: &Build,
+        context: &Context,
         dynamic_image: &DynamicImage,
         resize_mode: ResizeMode
     ) -> CoverAsset {
         let (filename, dimensions) = resize_opaque(
-            build,
+            context,
             dynamic_image,
             resize_mode
         );
 
-        let metadata = fs::metadata(build.cache_dir.join(&filename)).unwrap();
+        let metadata = fs::metadata(context.cache_dir.join(&filename)).unwrap();
 
         CoverAsset {
             edge_size: dimensions.0,
@@ -300,20 +278,9 @@ impl Image {
         }
     }
 
-    /// User-supplied cover image of up to 160 pixels width. Only call at
-    /// later build stages where its presence is guaranteed, otherwise will
-    /// panic.
-    pub fn cover_160_filename_unchecked(&self) -> String {
-        let cover_asset = &self.cover_assets_unchecked().max_160;
-        let filename = cover_asset.target_filename();
-        let hash = self.hash.as_url_safe_base64();
-
-        format!("{filename}?{hash}")
-    }
-
     pub fn cover_assets(
         &mut self,
-        build: &Build,
+        context: &Context,
         source_path: &Path
     ) -> &mut CoverAssets {
         if let Some(assets) = self.cover_assets.as_mut() {
@@ -321,37 +288,37 @@ impl Image {
         } else {
             info_resizing!("{:?} for usage as a cover image", source_path);
 
-            let absolute_source_path = build.catalog_dir.join(source_path);
+            let absolute_source_path = context.catalog_dir.join(source_path);
             let dynamic_image = open_opaque(&absolute_source_path);
             let source_width = dynamic_image.width() as f32;
 
             let resize_mode_max_160 = ResizeMode::CoverSquare { edge_size: 160 };
-            let max_160 = Image::compute_cover_asset(build, &dynamic_image, resize_mode_max_160);
+            let max_160 = Image::compute_cover_asset(context, &dynamic_image, resize_mode_max_160);
 
             let max_320 = if source_width > 160.0 * MIN_OVERSHOOT {
                 let resize_mode_max_320 = ResizeMode::CoverSquare { edge_size: 320 };
-                Some(Image::compute_cover_asset(build, &dynamic_image, resize_mode_max_320))
+                Some(Image::compute_cover_asset(context, &dynamic_image, resize_mode_max_320))
             } else {
                 None
             };
 
             let max_480 = if source_width > 320.0 * MIN_OVERSHOOT {
                 let resize_mode_max_480 = ResizeMode::CoverSquare { edge_size: 480 };
-                Some(Image::compute_cover_asset(build, &dynamic_image, resize_mode_max_480))
+                Some(Image::compute_cover_asset(context, &dynamic_image, resize_mode_max_480))
             } else {
                 None
             };
 
             let max_800 = if source_width > 480.0 * MIN_OVERSHOOT {
                 let resize_mode_max_800 = ResizeMode::CoverSquare { edge_size: 800 };
-                Some(Image::compute_cover_asset(build, &dynamic_image, resize_mode_max_800))
+                Some(Image::compute_cover_asset(context, &dynamic_image, resize_mode_max_800))
             } else {
                 None
             };
 
             let max_1280 = if source_width > 800.0 * MIN_OVERSHOOT {
                 let resize_mode_max_1280 = ResizeMode::CoverSquare { edge_size: 1280 };
-                Some(Image::compute_cover_asset(build, &dynamic_image, resize_mode_max_1280))
+                Some(Image::compute_cover_asset(context, &dynamic_image, resize_mode_max_1280))
             } else {
                 None
             };
@@ -375,27 +342,6 @@ impl Image {
         self.cover_assets.as_ref().unwrap()
     }
 
-    pub fn cover_opengraph_image_unchecked(&self, url_prefix: &str) -> OpenGraphImage {
-        let cover_asset = self.cover_assets
-            .as_ref()
-            .unwrap()
-            .opengraph_asset();
-
-        let filename = cover_asset.target_filename();
-        let height = cover_asset.edge_size;
-        let width = cover_asset.edge_size;
-
-        let hash = self.hash.as_url_safe_base64();
-
-        let url = format!("{url_prefix}{filename}?{hash}");
-
-        OpenGraphImage {
-            height,
-            url,
-            width
-        }
-    }
-
     pub fn deserialize_cached(path: &Path) -> Option<Image> {
         match fs::read(path) {
             Ok(bytes) => bincode::deserialize::<Image>(&bytes).ok(),
@@ -406,7 +352,7 @@ impl Image {
     /// Gets or computes a feed asset for this image
     pub fn feed_asset(
         &mut self,
-        build: &Build,
+        context: &Context,
         source_path: &Path
     ) -> &mut FeedImageAsset {
         if let Some(asset) = self.feed_asset.as_mut() {
@@ -414,18 +360,18 @@ impl Image {
         } else {
             info_resizing!("{:?} for usage as a feed image", &source_path);
 
-            let absolute_source_path = build.catalog_dir.join(source_path);
+            let absolute_source_path = context.catalog_dir.join(source_path);
             let dynamic_image = open_opaque(&absolute_source_path);
 
             let (filename, dimensions) = resize_opaque(
-                build,
+                context,
                 &dynamic_image,
                 ResizeMode::ContainInSquare { max_edge_size: FEED_MAX_EDGE_SIZE }
             );
 
             let edge_size = dimensions.0; // square ratio
 
-            let feed_asset = FeedImageAsset::new(build, edge_size, filename);
+            let feed_asset = FeedImageAsset::new(context, edge_size, filename);
 
             self.feed_asset.replace(feed_asset);
         }
@@ -445,7 +391,7 @@ impl Image {
         cache_dir.join(manifest_filename)
     }
     
-    pub fn mark_all_stale(&mut self, timestamp: &DateTime<Utc>) {
+    pub fn mark_all_stale(&mut self, timestamp: DateTime<Utc>) {
         if let Some(asset) = self.artist_assets.as_mut() { asset.mark_stale(timestamp); }
         if let Some(asset) = self.background_asset.as_mut() { asset.mark_stale(timestamp); }
         if let Some(asset) = self.cover_assets.as_mut() { asset.mark_stale(timestamp); }
@@ -541,67 +487,5 @@ impl Hash for ImageRcView {
     /// the source file name, location or modification date.
     fn hash<H: Hasher>(&self, state: &mut H) {
         self.image.borrow().hash.hash(state);
-    }
-}
-
-impl ImgAttributes {
-    pub fn new(src: String, srcset: String) -> ImgAttributes {
-        ImgAttributes { src, srcset }
-    }
-
-    /// Assets MUST be passed in ascending size. prefix must point to the
-    /// artist directory.
-    pub fn new_for_artist(
-        assets_ascending_by_size: Vec<&ArtistAsset>,
-        hash: &str,
-        prefix: &str
-    ) -> ImgAttributes {
-        let mut src = String::new();
-        let mut srcset = Vec::new();
-
-        let mut asset_peek_iter = assets_ascending_by_size.iter().peekable();
-
-        while let Some(asset) = asset_peek_iter.next() {
-            let filename = asset.target_filename();
-            let width = asset.width;
-
-            srcset.push(format!("{prefix}{filename}?{hash} {width}w"));
-
-            if asset_peek_iter.peek().is_none() {
-                src = format!("{prefix}{filename}?{hash}");
-            }
-        }
-
-        ImgAttributes {
-            src,
-            srcset: srcset.join(",")
-        }
-    }
-
-    /// Assets MUST be passed in ascending size
-    pub fn new_for_cover(
-        assets_ascending_by_size: Vec<&CoverAsset>,
-        hash: &str,
-        prefix: &str
-    ) -> ImgAttributes {
-        let mut src = String::new();
-        let mut srcset = Vec::new();
-
-        let mut asset_peek_iter = assets_ascending_by_size.iter().peekable();
-
-        while let Some(asset) = asset_peek_iter.next() {
-            let edge_size = asset.edge_size;
-            let filename = asset.target_filename();
-            srcset.push(format!("{prefix}{filename}?{hash} {edge_size}w"));
-
-            if asset_peek_iter.peek().is_none() {
-                src = format!("{prefix}{filename}?{hash}");
-            }
-        }
-
-        ImgAttributes {
-            src,
-            srcset: srcset.join(",")
-        }
     }
 }

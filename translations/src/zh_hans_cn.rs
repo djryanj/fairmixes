@@ -4,16 +4,16 @@
 
 // Simplified Chinese, using Mandarin for pronunciation-based permalinks and PRC Official Putonghua dialect when needed for character choice
 
-use super::{Reviewed, Translations};
+use crate::{Reviewed, Translations};
 
 pub const ZH_HANS_CN: Translations = Translations {
     audio_format_alac: Reviewed("无损压缩格式，如果你只使用苹果产品，请选择此格式而非 FLAC"),
     audio_format_average: Reviewed("一般压缩，适用于播放器不支持更好格式的情况"),
     audio_format_flac: Reviewed("无损压缩，归档保存的最佳选择"),
     audio_format_mp3: Reviewed("压缩效率较低，适用于需要与旧播放器兼容的情况"),
-    audio_format_opus_128: Reviewed("优秀压缩，最高音质，离线聆听的最佳选择"),
-    audio_format_opus_48: Reviewed("优秀压缩，节省空间，适用于存储空间有限的情况"),
-    audio_format_opus_96: Reviewed("优秀压缩，标准音质，离线聆听的好选择"),
+    audio_format_opus_frugal: Reviewed("优秀压缩，节省空间，适用于存储空间有限的情况"),
+    audio_format_opus_hifi: Reviewed("优秀压缩，最高音质，离线聆听的最佳选择"),
+    audio_format_opus_standard: Reviewed("优秀压缩，标准音质，离线聆听的好选择"),
     audio_format_uncompressed: Reviewed("未压缩大文件，仅适用于音频制作"),
     audio_player_widget_for_xxx: Reviewed("《{title}》 音频播放器组件"),
     auto_generated_cover: Reviewed("自动生成的封面"),

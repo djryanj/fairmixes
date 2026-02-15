@@ -6,91 +6,183 @@ use std::hash::Hash;
 use indoc::formatdoc;
 
 use faircamp_core::{
-    Build,
-    Catalog,
-    DownloadFormat,
-    Release,
-    TagMapping,
-    Track
+    ProcAudioAsset,
+    ProcAudioFormat,
+    ProcCatalog,
+    ProcRelease,
+    ProcTrack,
+    SortDirection
 };
-use faircamp_util::{generic_hash, html_escape_outside_attribute};
+use faircamp_util::{hash_with_salt, html_escape_outside_attribute};
 
-use crate::{AssetHashes, Layout};
+use crate::{
+    Build,
+    Layout,
+    Prefix,
+    RelatedFeeds,
+    RootPrefix,
+    TrackPrefix
+};
+use crate::download_format_description;
+use crate::paths::{
+    cover_image_target_filename,
+    index_suffix
+};
 use crate::widgets::{compact_track_identifier, download_entry};
 
 /// The download page itself, providing direct links to the (zip) archive
 /// files and/or individual tracks download links.
 pub fn track_download_html(
-    asset_hashes: &AssetHashes,
     build: &Build,
-    catalog: &Catalog,
-    release: &Release,
-    track: &Track,
-    track_number: usize
+    catalog: &ProcCatalog,
+    release: Option<&ProcRelease>,
+    track: &ProcTrack
 ) -> String {
-    let index_suffix = build.index_suffix();
-    let root_prefix = "../../../../";
+    let index_suffix = index_suffix(catalog);
+
+    // The nesting depth is constant, although the path might be different, e.g.:
+    // - example.com/track/download/code/ (for download code protected downloads)
+    // - example.com/track/download/hash/ (for downloads that are free or behind a paycurtain)
+    let root_prefix = RootPrefix("../../../");
+    let track_prefix = TrackPrefix("../../");
+
+    let translations = &build.locale.translations;
 
     let mut layout = Layout::new();
 
     layout.no_indexing();
 
-    let mut track_formats_sorted = track.download_formats.clone();
-    track_formats_sorted.sort_by_key(|format| format.download_rank());
+    let download_hints;
+    let track_downloads;
 
-    let t_recommended_format =  &build.locale.translations.recommended_format;
-    let download_hints = DownloadFormat::with_recommendation(&track_formats_sorted)
-        .iter()
-        .map(|(format, recommended)| {
-            let description = format.description(build);
-            let user_label = format.user_label();
-            let recommendation = if *recommended { format!(" ({t_recommended_format})") } else { String::new() };
-            formatdoc!("
-                <div>
-                    {user_label}: <span>{description}{recommendation}</span>
+    if let Some(track_audio) = &track.audio {
+        let mut track_downloads_sorted = track_audio.assets
+            .iter()
+            .filter(|audio_asset| audio_asset.download)
+            .collect::<Vec<&ProcAudioAsset>>();
+
+        if track_downloads_sorted.is_empty() {
+            download_hints = String::new();
+            track_downloads = String::new();
+        } else {
+            track_downloads_sorted.sort_by(|a, b|
+                ProcAudioFormat::cmp_download_rank(
+                    &a.format,
+                    &b.format,
+                    SortDirection::Asc
+                )
+            );
+
+            let formats = track_downloads_sorted
+                .iter()
+                .map(|audio_asset| &audio_asset.format)
+                .collect::<Vec<&ProcAudioFormat>>();
+
+            let t_recommended_format =  &translations.recommended_format;
+            download_hints = ProcAudioFormat::with_recommendation(&formats)
+                .into_iter()
+                .map(|(format, recommended)| {
+                    let description = download_format_description(format, translations);
+                    let user_label = format.user_label();
+
+                    let recommendation = if recommended {
+                        format!(" ({t_recommended_format})")
+                    } else {
+                        String::new()
+                    };
+
+                    formatdoc!("
+                        <div>
+                            {user_label}: <span>{description}{recommendation}</span>
+                        </div>
+                    ")
+                })
+                .collect::<Vec<String>>()
+                .join("\n");
+
+            let track_download_columns = track_downloads_sorted
+                .iter()
+                .map(|audio_asset| {
+                    let asset_basename = &track.asset_basename;
+                    let extension = audio_asset.extension();
+                    let track_filename = format!("{asset_basename}{extension}");
+
+                    let track_hash = hash_with_salt(&catalog.url_salt, |hasher| {
+                        track.permalink.hash(hasher);
+                        audio_asset.key.hash(hasher);
+                        track_filename.hash(hasher);
+                    });
+
+                    let format_dir = &audio_asset.key;
+                    let track_filename_urlencoded = urlencoding::encode(&track_filename);
+
+                    download_entry(
+                        format!("{track_prefix}{format_dir}/{track_hash}/{track_filename_urlencoded}"),
+                        &audio_asset.format.user_label(),
+                        audio_asset.size
+                    )
+                })
+                .collect::<Vec<String>>()
+                .join("");
+
+            let track_number_formatted = &track.number_formatted;
+            let track_title_escaped = html_escape_outside_attribute(&track.title);
+
+            track_downloads = formatdoc!(r#"
+                <div class="download_group">
+                    <span class="track_number">{track_number_formatted}</span> {track_title_escaped}
                 </div>
-            ")
-        })
-        .collect::<Vec<String>>()
-        .join("\n");
 
-    let release_prefix = "../../../";
+                <div class="download_formats">
+                    {track_download_columns}
+                </div>
+            "#);
+        }
+    } else {
+        download_hints = String::new();
+        track_downloads = String::new();
+    }
+
     let track_link = format!("../..{index_suffix}");
-    let track_prefix = "../../";
 
     let r_compact_track_identifier = compact_track_identifier(
         build,
         catalog,
         index_suffix,
         release,
-        release_prefix,
         root_prefix,
         track,
         &track_link,
         track_prefix
     );
 
-    let extra_downloads = if track.cover.is_some() || release.cover.is_some() || (track.extra_downloads && !track.extras.is_empty()) {
-        let cover_entry = if let Some(described_image) = &track.cover {
-            let image_ref = described_image.borrow();
-            let largest_cover_asset = image_ref.cover_assets_unchecked().largest();
-            let filename = largest_cover_asset.target_filename();
+    let extra_downloads = if track.cover.is_some() ||
+        release.is_some_and(|release| release.cover.is_some()) ||
+        (track.extra_downloads && !track.extras.is_empty())
+    {
+        let cover_entry = if let Some(cover) = &track.cover {
+            let largest_cover_asset = cover.largest();
+            let filename = cover_image_target_filename(largest_cover_asset, &cover.content_hash);
 
             download_entry(
                 format!("{track_prefix}{filename}"),
-                &build.locale.translations.cover_image,
-                largest_cover_asset.filesize_bytes
+                &translations.cover_image,
+                largest_cover_asset.size
             )
-        } else if let Some(described_image) = &release.cover {
-            let image_ref = described_image.borrow();
-            let largest_cover_asset = image_ref.cover_assets_unchecked().largest();
-            let filename = largest_cover_asset.target_filename();
+        } else if let Some(release) = release {
+            if let Some(cover) = &release.cover {
+                let release_permalink = &release.permalink;
+                let largest_cover_asset = cover.largest();
+                let filename = cover_image_target_filename(largest_cover_asset, &cover.content_hash);
 
-            download_entry(
-                format!("{release_prefix}{filename}"),
-                &build.locale.translations.cover_image,
-                largest_cover_asset.filesize_bytes
-            )
+                download_entry(
+                    format!("{root_prefix}{release_permalink}/{filename}"),
+                    &translations.cover_image,
+                    largest_cover_asset.size
+                )
+            } else {
+                String::new()
+            }
         } else {
             String::new()
         };
@@ -99,9 +191,8 @@ pub fn track_download_html(
             track.extras
                 .iter()
                 .map(|extra| {
-                    let extra_hash = build.hash_with_salt(|hasher| {
-                        release.permalink.slug.hash(hasher);
-                        track_number.hash(hasher);
+                    let extra_hash = hash_with_salt(&catalog.url_salt, |hasher| {
+                        track.permalink.hash(hasher);
                         "extras".hash(hasher);
                         extra.sanitized_filename.hash(hasher);
                     });
@@ -111,7 +202,7 @@ pub fn track_download_html(
                     download_entry(
                         format!("{track_prefix}extras/{extra_hash}/{extra_filename_urlencoded}"),
                         &extra.sanitized_filename,
-                        extra.file_meta.size
+                        extra.size
                     )
                 })
                 .collect::<Vec<String>>()
@@ -120,7 +211,7 @@ pub fn track_download_html(
             String::new()
         };
 
-        let t_extras = &build.locale.translations.extras;
+        let t_extras = &translations.extras;
         formatdoc!(
             r#"
                 <div class="download_group">{t_extras}</div>
@@ -135,54 +226,7 @@ pub fn track_download_html(
         String::new()
     };
 
-    let track_downloads = if !track_formats_sorted.is_empty() {
-        let tag_mapping = TagMapping::new(release, track, track_number);
-
-        let track_download_columns = track_formats_sorted
-            .iter()
-            .map(|download_format| {
-                let track_filename = format!(
-                    "{basename}{extension}",
-                    basename = track.asset_basename.as_ref().unwrap(),
-                    extension = download_format.as_audio_format().extension()
-                );
-
-                let track_hash = build.hash_with_salt(|hasher| {
-                    release.permalink.slug.hash(hasher);
-                    track_number.hash(hasher);
-                    download_format.as_audio_format().asset_dirname().hash(hasher);
-                    track_filename.hash(hasher);
-                });
-
-                let format_dir = download_format.as_audio_format().asset_dirname().to_string();
-                let track_filename_urlencoded = urlencoding::encode(&track_filename);
-
-                download_entry(
-                    format!("{track_prefix}{format_dir}/{track_hash}/{track_filename_urlencoded}"),
-                    download_format.user_label(),
-                    track.transcodes.borrow().get_unchecked(download_format.as_audio_format(), generic_hash(&tag_mapping)).asset.filesize_bytes
-                )
-            })
-            .collect::<Vec<String>>()
-            .join("");
-
-        let track_number_formatted = release.track_numbering.format(track_number);
-        let track_title_escaped = html_escape_outside_attribute(&track.title());
-
-        formatdoc!(r#"
-            <div class="download_group">
-                <span class="track_number">{track_number_formatted}</span> {track_title_escaped}
-            </div>
-
-            <div class="download_formats">
-                {track_download_columns}
-            </div>
-        "#)
-    } else {
-        String::new()
-    };
-
-    let t_downloads = &build.locale.translations.downloads;
+    let t_downloads = &translations.downloads;
     let body = formatdoc!(r##"
         <div class="page">
             <div class="page_center">
@@ -201,21 +245,38 @@ pub fn track_download_html(
         </div>
     "##);
 
-    let release_link = format!("../../..{index_suffix}");
-    let release_title_escaped = html_escape_outside_attribute(&release.title);
+    if let Some(release) = release {
+        let release_permalink = &release.permalink;
+        let release_link = format!("{root_prefix}{release_permalink}{index_suffix}");
+        let release_title_escaped = html_escape_outside_attribute(&release.title);
+        layout.add_breadcrumb(format!(r#"<a href="{release_link}">{release_title_escaped}</a>"#));
+    }
 
-    layout.add_breadcrumb(format!(r#"<a href="{release_link}">{release_title_escaped}</a>"#));
-
-    let track_title = track.title();
+    let track_title = &track.title;
     let page_title = format!("{t_downloads} – {track_title}");
 
-    layout.render(
-        asset_hashes,
-        &body,
-        build,
-        catalog,
-        root_prefix,
-        &track.theme,
-        &page_title
-    )
+    let render = |related_feeds| {
+        layout.render(
+            &body,
+            build,
+            catalog,
+            related_feeds,
+            root_prefix,
+            &track.theme,
+            &page_title
+        )
+    };
+
+    if let Some(release) = release {
+        let release_permalink = &release.permalink;
+        let release_prefix = format!("{root_prefix}{release_permalink}/");
+        let related_feeds = RelatedFeeds::available(
+            &release.feeds,
+            Prefix(&release_prefix)
+        );
+
+        render(related_feeds)
+    } else {
+        render(RelatedFeeds::NotAvailable)
+    }
 }

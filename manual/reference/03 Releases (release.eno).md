@@ -1,12 +1,12 @@
 <!--
-    SPDX-FileCopyrightText: 2023-2025 Simon Repp
+    SPDX-FileCopyrightText: 2023-2026 Simon Repp
     SPDX-FileCopyrightText: 2025 marqh
     SPDX-License-Identifier: CC0-1.0
 -->
 
 # Release manifests – release.eno
 
-> All options at a glance: [artist](#artist), [copy_link](#copy_link), [cover](#cover), [date](#date), [download_code(s)](#download_codes), [embedding](#embedding), [link](#link), [m3u](#m3u), [more](#more), [more_label](#more_label), [payment_info](#payment_info), [permalink](#permalink), [release_artist(s)](#release_artists), [release_download_access](#release_download_access), [release_downloads](#release_downloads), [release_extras](#release_extras), [release_price](#release_price), [speed_controls](#speed_controls), [streaming_quality](#streaming_quality), [synopsis](#synopsis), [tags](#tags), [theme](#theme), [title](#title), [track_artist(s)](#track_artists), [track_download_access](#track_download_access), [track_downloads](#track_downloads), [track_extras](#track_extras), [track_numbering](#track_numbering), [track_price](#track_price), [unlisted](#unlisted), [unlock_info](#unlock_info)
+> All options at a glance: [copy_link](#copy_link), [cover](#cover), [date](#date), [download_code(s)](#download_codes), [embedding](#embedding), [link](#link), [m3u](#m3u), [more](#more), [more_label](#more_label), [payment_info](#payment_info), [permalink](#permalink), [release_artist(s)](#release_artists), [release_download_access](#release_download_access), [release_downloads](#release_downloads), [release_extras](#release_extras), [release_price](#release_price), [speed_controls](#speed_controls), [streaming_quality](#streaming_quality), [synopsis](#synopsis), [tags](#tags), [theme](#theme), [title](#title), [track_artist(s)](#track_artists), [track_download_access](#track_download_access), [track_downloads](#track_downloads), [track_extras](#track_extras), [track_numbering](#track_numbering), [track_price](#track_price), [unlisted](#unlisted), [unlock_info](#unlock_info)
 
 In your release manifests you can specify options that apply to
 a specific release only. Simply create a (plain text) file called
@@ -79,38 +79,6 @@ cover: "cover.jpg" before "front.jpg" before "album.jpg", and after that it
 will pick randomly. Note that it can also be ".png" or another format, only
 the filename before the extension is considered, and case is disregarded as
 well, so it can also be "Cover.jpg", for instance.
-
-## <a name="artist"></a> `artist`
-
-The artist field is a shortcut (with limited options) to define artists
-without creating an explicit artist directory and `artist.eno` manifest. It
-is especially useful for creating external artists - those that appear only
-on some tracks/releases but have their own website away from the faircamp
-page they are featured on. You can (but don't have to) use the
-`external_page` attribute to set an external page, in that case the artist's
-name, wherever it appears, is always linked to that external page (and no
-distinct page is rendered for the artist on the faircamp site).
-
-```eno
-artist:
-name = Alice
-external_page = https://example.com
-alias = Älice
-alias = Älicë
-```
-
-When creating a non-external artist, the permalink option can be used
-for explicitly defining the internal permalink (for external artists
-this option has no use and is ignored):
-
-```eno
-artist:
-name = Alice
-permalink = alice-artist
-```
-
-For defining an artist with all options see the documentation for
-[artist.eno](artists-artist-eno.html) manifests.
 
 ## <a name="copy_link"></a> `copy_link`
 

@@ -2,7 +2,9 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
 [dependencies]
+chrono.workspace = true
 clap.workspace = true
+dunce.workspace = true
 env_logger.workspace = true
 faircamp-core = { path = "../core" }
 faircamp-renderer = { path = "../renderer" }
@@ -11,6 +13,7 @@ faircamp-util = { path = "../util" }
 faircamp-version = { path = "../version" }
 indoc.workspace = true
 log.workspace = true
+serde_json.workspace = true
 webbrowser.workspace = true
 
 [features]

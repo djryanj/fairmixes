@@ -1,13 +1,37 @@
-// SPDX-FileCopyrightText: 2025 Simon Repp
+// SPDX-FileCopyrightText: 2025-2026 Simon Repp
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 use std::path::{Path, PathBuf};
 
-use crate::Build;
+use crate::Context;
 
-const SUPPORTED_AUDIO_EXTENSIONS: &[&str] = &["aif", "aifc", "aiff", "alac", "flac", "mp3", "ogg", "opus", "wav"];
-const SUPPORTED_IMAGE_EXTENSIONS: &[&str] = &["gif", "heif", "jpeg", "jpg", "png", "webp"];
-const UNSUPPORTED_AUDIO_EXTENSIONS: &[&str] = &["aac", "m4a"];
+use log::info;
+
+const SUPPORTED_AUDIO_EXTENSIONS: &[&str] = &[
+    "aif",
+    "aifc",
+    "aiff",
+    "alac",
+    "flac",
+    "mp3",
+    "ogg",
+    "opus",
+    "wav"
+];
+
+const SUPPORTED_IMAGE_EXTENSIONS: &[&str] = &[
+    "gif",
+    "heif",
+    "jpeg",
+    "jpg",
+    "png",
+    "webp"
+];
+
+const UNSUPPORTED_AUDIO_EXTENSIONS: &[&str] = &[
+    "aac",
+    "m4a"
+];
 
 /// Convenience wrapper to generically pre-scan directories for
 /// repeating/required patterns used in faircamp's folder hierarchy.
@@ -16,7 +40,9 @@ pub struct FairDir {
     pub artist_manifest: Option<PathBuf>,
     pub audio_files: Vec<PathBuf>,
     pub catalog_manifest: Option<PathBuf>,
+    pub defaults_manifest: Option<PathBuf>,
     pub dirs: Vec<PathBuf>,
+    pub errors: Vec<String>,
     pub extra_files: Vec<PathBuf>,
     pub image_files: Vec<PathBuf>,
     pub path: PathBuf,
@@ -25,12 +51,22 @@ pub struct FairDir {
 }
 
 impl FairDir {
+    pub fn any_manifest(&self) -> bool {
+        self.artist_manifest.is_some() ||
+        self.catalog_manifest.is_some() ||
+        self.defaults_manifest.is_some() ||
+        self.release_manifest.is_some() ||
+        self.track_manifest.is_some()
+    }
+
     fn new(path: &Path) -> FairDir {
         FairDir {
             artist_manifest: None,
             audio_files: Vec::new(),
             catalog_manifest: None,
+            defaults_manifest: None,
             dirs: Vec::new(),
+            errors: Vec::new(),
             extra_files: Vec::new(),
             image_files: Vec::new(),
             path: path.to_owned(),
@@ -39,7 +75,18 @@ impl FairDir {
         }
     }
 
-    pub fn read(build: &mut Build, path: &Path) -> FairDir {
+    pub fn multiple_manifests(&self) -> bool {
+        let count =
+            self.artist_manifest.is_some() as usize +
+            self.catalog_manifest.is_some() as usize +
+            self.defaults_manifest.is_some() as usize +
+            self.release_manifest.is_some() as usize +
+            self.track_manifest.is_some() as usize;
+
+        count > 1
+    }
+
+    pub fn read(context: &Context, path: &Path) -> FairDir {
         let mut fair_dir = FairDir::new(path);
 
         if let Ok(dir_entries) = path.read_dir() {
@@ -47,9 +94,7 @@ impl FairDir {
                 if let Ok(dir_entry) = dir_entry_result {
                     if let Some(filename) = dir_entry.file_name().to_str() {
                         if filename.starts_with('.') {
-                            if build.verbose {
-                                info!("Ignoring hidden file '{}'", filename);
-                            }
+                            info!("Ignoring hidden file '{}'", filename);
                             continue
                         }
                     }
@@ -59,23 +104,19 @@ impl FairDir {
 
                         if file_type.is_dir() {
                             let dir_canonicalized = path.canonicalize().unwrap();
-                            for special_dir in &[&build.build_dir, &build.cache_dir] {
+                            for special_dir in &[&context.build_dir, &context.cache_dir] {
                                 if let Ok(special_dir_canonicalized) = special_dir.canonicalize() {
                                     if dir_canonicalized == special_dir_canonicalized {
-                                        if build.verbose {
-                                            info!("Ignoring special directory {}", special_dir.display());
-                                        }
+                                        info!("Ignoring special directory {}", special_dir.display());
                                         continue 'dir_entry_iter;
                                     }
                                 }
                             }
 
-                            for exclude_pattern in &build.exclude_patterns {
+                            for exclude_pattern in &context.exclude_patterns {
                                 if let Some(dir_str) = path.to_str() {
                                     if dir_str.contains(exclude_pattern) {
-                                        if build.verbose {
-                                            info!("Ignoring directory {} and all below (excluded by pattern '{}')", path.display(), exclude_pattern);
-                                        }
+                                        info!("Ignoring directory {} and all below (excluded by pattern '{}')", path.display(), exclude_pattern);
                                         continue 'dir_entry_iter;
                                     }
                                 }
@@ -83,21 +124,19 @@ impl FairDir {
 
                             fair_dir.dirs.push(path);
                         } else if file_type.is_file() {
-                            for exclude_pattern in &build.exclude_patterns {
+                            for exclude_pattern in &context.exclude_patterns {
                                 if let Some(dir_entry_str) = dir_entry.path().to_str() {
                                     if dir_entry_str.contains(exclude_pattern) {
-                                        if build.verbose {
-                                            info!("Ignoring file {} (excluded by pattern '{}')", dir_entry.path().display(), exclude_pattern);
-                                        }
+                                        info!("Ignoring file {} (excluded by pattern '{}')", dir_entry.path().display(), exclude_pattern);
                                         continue 'dir_entry_iter
                                     }
                                 }
                             }
 
-                            if !build.include_patterns.is_empty() {
+                            if !context.include_patterns.is_empty() {
                                 let mut include = false;
 
-                                for include_pattern in &build.include_patterns {
+                                for include_pattern in &context.include_patterns {
                                     if let Some(dir_entry_str) = dir_entry.path().to_str() {
                                         if dir_entry_str.contains(include_pattern) {
                                             include = true;
@@ -107,9 +146,7 @@ impl FairDir {
                                 }
 
                                 if !include {
-                                    if build.verbose {
-                                        info!("Ignoring file {} (matches no include pattern)", dir_entry.path().display());
-                                    }
+                                    info!("Ignoring file {} (matches no include pattern)", dir_entry.path().display());
                                     continue 'dir_entry_iter
                                 }
                             }
@@ -118,6 +155,8 @@ impl FairDir {
                                 fair_dir.artist_manifest = Some(path);
                             } else if path.ends_with("catalog.eno") {
                                 fair_dir.catalog_manifest = Some(path);
+                            } else if path.ends_with("defaults.eno") {
+                                fair_dir.defaults_manifest = Some(path);
                             } else if path.ends_with("release.eno") {
                                 fair_dir.release_manifest = Some(path);
                             } else if path.ends_with("track.eno") {
@@ -131,14 +170,14 @@ impl FairDir {
                                 ) {
                                 if extension == "eno" {
                                     let error = format!("A manifest named '{}' was encountered at '{}', but this name is not recognized (allowed ones are 'artist.eno', 'catalog.eno', 'release.eno', and 'track.eno')", path.file_name().unwrap().to_string_lossy(), path.display());
-                                    build.error(&error);
+                                    fair_dir.errors.push(error);
                                 } else if SUPPORTED_AUDIO_EXTENSIONS.contains(&&extension[..]) {
                                     fair_dir.audio_files.push(path);
                                 } else if SUPPORTED_IMAGE_EXTENSIONS.contains(&&extension[..]) {
                                     fair_dir.image_files.push(path);
                                 } else if UNSUPPORTED_AUDIO_EXTENSIONS.contains(&&extension[..]) {
                                     let error = format!("Support for reading audio files with the extension '{extension}' from the catalog is not yet supported - please get in touch if you need this");
-                                    build.error(&error);
+                                    fair_dir.errors.push(error);
                                 } else {
                                     fair_dir.extra_files.push(path);
                                 }

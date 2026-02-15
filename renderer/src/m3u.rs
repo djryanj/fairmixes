@@ -10,69 +10,69 @@ use std::hash::Hash;
 use indoc::formatdoc;
 
 use faircamp_core::{
-    Artist,
-    Build,
-    Catalog,
-    Release,
-    SiteUrl,
-    Track,
-    TRACK_NUMBERS
+    ProcArtist,
+    ProcArtistImage,
+    ProcCatalog,
+    ProcCover,
+    ProcFlatReleaseRef,
+    ProcRelease,
+    ProcTrack,
+    SiteUrl
+};
+use faircamp_util::hash_with_salt;
+
+use crate::paths::{
+    artist_image_target_filename,
+    cover_image_target_filename,
+    file_url
 };
 
 pub const M3U_PLAYLIST_FILENAME: &str = "playlist.m3u";
 
+/// Return just the filename of the image asset best suited for use in M3U
+/// playlists.
+pub fn artist_playlist_image(artist_image: &ProcArtistImage) -> String {
+    let asset = match &artist_image.fixed_max_480 {
+        Some(fixed_max_480) => fixed_max_480,
+        None => &artist_image.fixed_max_320
+    };
+
+    artist_image_target_filename(asset, &artist_image.content_hash)
+}
+
+pub fn cover_playlist_image(cover: &ProcCover) -> String {
+    let asset = match &cover.max_480 {
+        Some(max_480) => max_480,
+        None => match &cover.max_320 {
+            Some(max_320) => max_320,
+            None => &cover.max_160
+        }
+    };
+
+    cover_image_target_filename(asset, &cover.content_hash)
+}
+
 /// Generate complete content of an M3U playlist for all (public) releases of
 /// an artist.
 pub fn generate_for_artist(
-    artist: &Artist,
+    artist: &ProcArtist,
     base_url: &SiteUrl,
-    build: &Build
+    catalog: &ProcCatalog
 ) -> String {
-    let r_releases = artist.public_releases()
-        .iter()
-        .map(|release| {
-            let release_ref = release.borrow();
-            let release_slug = &release_ref.permalink.slug;
-            let release_title = &release_ref.title;
+    let releases = catalog.public_releases_for_artist(&artist.name);
 
-            let r_tracks = generate_tracks(
-                base_url,
-                build,
-                &release_ref,
-                &release_ref.tracks
-            );
-
-            let release_cover_url = match &release_ref.cover {
-                Some(described_image) => {
-                    let image_ref = described_image.borrow();
-                    let file_name = image_ref.cover_assets_unchecked().playlist_image();
-                    let hash = image_ref.hash.as_url_safe_base64();
-
-                    base_url.join_file(format!("{release_slug}/{file_name}?{hash}"))
-                }
-                None => {
-                    let file_name = release_ref.procedural_cover_480_filename_unchecked();
-                    base_url.join_file(format!("{release_slug}/{file_name}"))
-                }
-            };
-
-            formatdoc!(r#"
-                #EXTIMG:{release_cover_url}
-                #EXTALB:{release_title}
-                {r_tracks}
-            "#)
-        })
-        .collect::<Vec<String>>()
-        .join("\n");
+    let r_releases = generate_flat_releases(
+        base_url,
+        catalog,
+        &releases
+    );
 
     let artist_extimg = match &artist.image {
-        Some(described_image) => {
-            let artist_slug = &artist.permalink.slug;
-            let image_ref = described_image.borrow();
-            let file_name = image_ref.artist_assets.as_ref().unwrap().playlist_image();
-            let hash = image_ref.hash.as_url_safe_base64();
+        Some(artist_image) => {
+            let artist_permalink = &artist.permalink;
+            let file_name = artist_playlist_image(artist_image);
 
-            let artist_image_url = base_url.join_file(format!("{artist_slug}/{file_name}?{hash}"));
+            let artist_image_url = file_url(base_url, format!("{artist_permalink}/{file_name}"));
 
             format!("#EXTIMG:{artist_image_url}")
         }
@@ -92,57 +92,23 @@ pub fn generate_for_artist(
 
 /// Generate complete content of an M3U playlist for all (public) releases of
 /// the catalog.
-pub fn generate_for_catalog(build: &Build, catalog: &Catalog) -> String {
-    let base_url = build.base_url_unchecked();
-    let catalog_title = catalog.title();
+pub fn generate_for_catalog(catalog: &ProcCatalog) -> String {
+    let base_url = catalog.base_url_unchecked();
+    let catalog_title = &catalog.title;
 
-    let r_releases = catalog.public_releases()
-        .iter()
-        .map(|release| {
-            let release_ref = release.borrow();
-            let release_slug = &release_ref.permalink.slug;
-            let release_title = &release_ref.title;
+    let releases = catalog.public_releases();
 
-            let r_tracks = generate_tracks(
-                base_url,
-                build,
-                &release_ref,
-                &release_ref.tracks
-            );
-
-            let release_cover_url = match &release_ref.cover {
-                Some(described_image) => {
-                    let image_ref = described_image.borrow();
-                    let file_name = image_ref.cover_assets_unchecked().playlist_image();
-                    let hash = image_ref.hash.as_url_safe_base64();
-
-                    base_url.join_file(format!("{release_slug}/{file_name}?{hash}"))
-                }
-                None => {
-                    let file_name = release_ref.procedural_cover_480_filename_unchecked();
-                    base_url.join_file(format!("{release_slug}/{file_name}"))
-                }
-            };
-
-            formatdoc!(r#"
-                #EXTIMG:{release_cover_url}
-                #EXTALB:{release_title}
-                {r_tracks}
-            "#)
-        })
-        .collect::<Vec<String>>()
-        .join("\n");
-
+    let r_releases = generate_flat_releases(
+        base_url,
+        catalog,
+        &releases
+    );
 
     let catalog_extimg = match &catalog.home_image {
-        Some(described_image) => {
-            let image_ref = described_image.borrow();
-            let file_name = image_ref.artist_assets.as_ref().unwrap().playlist_image();
-            let hash = image_ref.hash.as_url_safe_base64();
+        Some(artist_image) => {
+            let file_name = artist_playlist_image(artist_image);
 
-            let file_url = base_url.join_file(format!("{file_name}?{hash}"));
-
-            format!("#EXTIMG:{file_url}")
+            format!("#EXTIMG:{file_name}")
         }
         None => String::new()
     };
@@ -159,30 +125,26 @@ pub fn generate_for_catalog(build: &Build, catalog: &Catalog) -> String {
 /// Generate complete content of an M3U playlist for a release
 pub fn generate_for_release(
     base_url: &SiteUrl,
-    build: &Build,
-    release: &Release
+    catalog: &ProcCatalog,
+    release: &ProcRelease
 ) -> String {
-    let release_slug = &release.permalink.slug;
+    let release_permalink = &release.permalink;
     let release_title = &release.title;
 
     let r_tracks = generate_tracks(
         base_url,
-        build,
-        release,
+        catalog,
         &release.tracks
     );
 
-    let release_cover_url = match &release.cover {
-        Some(described_image) => {
-            let image_ref = described_image.borrow();
-            let file_name = image_ref.cover_assets_unchecked().playlist_image();
-            let hash = image_ref.hash.as_url_safe_base64();
-
-            base_url.join_file(format!("{release_slug}/{file_name}?{hash}"))
+    let release_extimg = match &release.cover {
+        Some(cover) => {
+            let file_name = cover_playlist_image(cover);
+            let url = file_url(base_url, format!("{release_permalink}/{file_name}"));
+            format!("#EXTIMG:{url}")
         }
         None => {
-            let file_name = release.procedural_cover_480_filename_unchecked();
-            base_url.join_file(format!("{release_slug}/{file_name}"))
+            String::new()
         }
     };
 
@@ -190,10 +152,144 @@ pub fn generate_for_release(
         #EXTM3U
         #EXTENC:UTF-8
         #PLAYLIST:{release_title}
-        #EXTIMG:{release_cover_url}
+        {release_extimg}
         #EXTALB:{release_title}
         {r_tracks}
     "#)
+}
+
+pub fn generate_flat_releases(
+    base_url: &SiteUrl,
+    catalog: &ProcCatalog,
+    releases: &[ProcFlatReleaseRef]
+) -> String {
+    releases
+        .iter()
+        .filter_map(|flat_release| {
+            match flat_release {
+                ProcFlatReleaseRef::Multitrack(release) => {
+                    let extimg = match &release.cover {
+                        Some(cover) => {
+                            let file_name = cover_playlist_image(cover);
+                            let release_permalink = &release.permalink;
+                            let url = file_url(base_url, format!("{release_permalink}/{file_name}"));
+                            format!("#EXTIMG:{url}")
+                        }
+                        None => {
+                            String::new()
+                        }
+                    };
+
+                    let release_title = &release.title;
+
+                    let r_tracks = generate_tracks(
+                        base_url,
+                        catalog,
+                        &release.tracks
+                    );
+
+                    let content = formatdoc!(r#"
+                        {extimg}
+                        #EXTALB:{release_title}
+                        {r_tracks}
+                    "#);
+
+                    Some(content)
+                }
+                ProcFlatReleaseRef::Track(track) => {
+                    if let Some(r_tracks) = generate_track(
+                        base_url,
+                        catalog,
+                        track
+                    ) {
+                        let extimg = match &track.cover {
+                            Some(cover) => {
+                                let file_name = cover_playlist_image(cover);
+                                let track_permalink = &track.permalink;
+                                let url = file_url(base_url, format!("{track_permalink}/{file_name}"));
+                                format!("#EXTIMG:{url}")
+                            }
+                            None => {
+                                String::new()
+                            }
+                        };
+
+                        let track_title = &track.title;
+
+                        let content = formatdoc!(r#"
+                            {extimg}
+                            #EXTALB:{track_title}
+                            {r_tracks}
+                        "#);
+
+                        Some(content)
+                    } else {
+                        None
+                    }
+                }
+            }
+
+        })
+        .collect::<Vec<String>>()
+        .join("\n")
+}
+
+/// Generate M3U playlist content just for a single track, to be used as a
+/// reusable function for generating playlists.
+pub fn generate_track(
+    base_url: &SiteUrl,
+    catalog: &ProcCatalog,
+    track: &ProcTrack
+) -> Option<String> {
+    if let Some(track_audio) = &track.audio {
+        let track_number_formatted = &track.number_formatted;
+
+        let artists = track.artists.join(", ");
+
+        let track_title = &track.title;
+        let title = match track_number_formatted.is_empty() {
+            true => format!("{artists} – {track_title}"),
+            false => format!("{artists} – {track_number_formatted} {track_title}")
+        };
+
+        let duration_seconds_floored = track_audio.duration as usize;
+
+        let extinf = format!("#EXTINF:{duration_seconds_floored}, {title}");
+
+        // TODO: (Re-)ensure that this is really the *primary* format
+        // (After refactoring we have lost explicit differentiation for
+        // that). Possibly some "order/priority" property on AudioAsset
+        // (can also be used for downloads then?) (Or the order just
+        // implcitly defines priority - but then what about
+        // stream/download formats being mixed? ... follow up)
+        let primary_streaming_asset = track_audio.assets
+            .iter()
+            .find(|audio_asset| audio_asset.stream)
+            .unwrap();
+
+        let format_dir = &primary_streaming_asset.key;
+        let format_extension = primary_streaming_asset.extension();
+
+        let asset_basename = &track.asset_basename;
+        let track_filename = format!("{asset_basename}{format_extension}");
+
+        let track_hash = hash_with_salt(&catalog.url_salt, |hasher| {
+            track.permalink.hash(hasher);
+            format_dir.hash(hasher);
+            track_filename.hash(hasher);
+        });
+
+        let track_filename_urlencoded = urlencoding::encode(&track_filename);
+        let track_permalink = &track.permalink;
+        let track_url = file_url(
+            base_url,
+            format!("{track_permalink}/{format_dir}/{track_hash}/{track_filename_urlencoded}")
+        );
+
+        Some(format!("{extinf}\n{track_url}"))
+    } else {
+        None
+    }
 }
 
 /// Generate M3U playlist content just for the tracks of a release, to be used
@@ -201,56 +297,17 @@ pub fn generate_for_release(
 /// for an entire catalog (multiple releases).
 pub fn generate_tracks(
     base_url: &SiteUrl,
-    build: &Build,
-    release: &Release,
-    tracks: &[Track]
+    catalog: &ProcCatalog,
+    tracks: &[ProcTrack]
 ) -> String {
-    let release_slug = &release.permalink.slug;
-
     tracks
         .iter()
-        .zip(TRACK_NUMBERS)
-        .map(|(track, track_number)| {
-            let track_number_formatted = release.track_numbering.format(track_number);
-
-            let artists = track.artists
-                .iter()
-                .map(|artist| artist.borrow().name.clone())
-                .collect::<Vec<String>>()
-                .join(", ");
-
-            let track_title = track.title();
-            let title = match track_number_formatted.is_empty() {
-                true => format!("{artists} – {track_title}"),
-                false => format!("{artists} – {track_number_formatted} {track_title}")
-            };
-
-            let duration_seconds = track.transcodes.borrow().source_meta.duration_seconds as usize;
-
-            let extinf = format!("#EXTINF:{duration_seconds}, {title}");
-
-            let primary_streaming_format = track.streaming_quality.formats()[0];
-            let format_dir = primary_streaming_format.asset_dirname();
-            let format_extension = primary_streaming_format.extension();
-
-            let track_filename = format!(
-                "{basename}{format_extension}",
-                basename = track.asset_basename.as_ref().unwrap()
-            );
-
-            let track_hash = build.hash_with_salt(|hasher| {
-                release_slug.hash(hasher);
-                track_number.hash(hasher);
-                format_dir.hash(hasher);
-                track_filename.hash(hasher);
-            });
-
-            let track_filename_urlencoded = urlencoding::encode(&track_filename);
-            let file_url = base_url.join_file(
-                format!("{release_slug}/{track_number}/{format_dir}/{track_hash}/{track_filename_urlencoded}")
-            );
-
-            format!("{extinf}\n{file_url}")
+        .filter_map(|track| {
+            generate_track(
+                base_url,
+                catalog,
+                track
+            )
         })
         .collect::<Vec<String>>()
         .join("\n")

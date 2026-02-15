@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2022-2024 Simon Repp
+// SPDX-FileCopyrightText: 2022-2026 Simon Repp
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 pub mod aiff;
@@ -10,6 +10,7 @@ pub mod opus;
 pub mod wav;
 
 const I24_MAX: i32 = 8388607;
+const ZERO_LENGTH_MESSAGE: &str = "Audio files without samples (zero length) are not supported";
 
 #[derive(Debug)]
 pub struct DecodeResult {
@@ -22,10 +23,4 @@ pub struct DecodeResult {
     pub sample_rate: u32,
     /// Samples are stored interleaved
     pub samples: Vec<f32>
-}
-
-impl DecodeResult {
-    pub fn zero_length_message() -> String {
-        "Audio files without samples (zero length) are not supported".to_string()
-    }
 }

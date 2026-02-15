@@ -5,15 +5,14 @@ use std::fs;
 
 use indoc::formatdoc;
 
-use faircamp_core::Build;
 use faircamp_util::url_safe_hash_base64;
 
-use crate::AssetHashes;
+use crate::Build;
 
 const EMBEDS_JS: &str = include_str!(env!("FAIRCAMP_EMBEDS_JS"));
 const EMBEDS_JS_FILENAME: &str = "embeds.js";
 
-pub fn generate_embeds_js(asset_hashes: &mut AssetHashes, build: &mut Build) {
+pub fn generate_embeds_js(build: &mut Build) {
     let t_mute = &build.locale.translations.mute;
     let t_playback_position = &build.locale.translations.playback_position;
     let t_unmute = &build.locale.translations.unmute;
@@ -35,10 +34,10 @@ pub fn generate_embeds_js(asset_hashes: &mut AssetHashes, build: &mut Build) {
 
     js.push_str(EMBEDS_JS);
 
-    asset_hashes.embeds_js = Some(url_safe_hash_base64(&js));
+    build.asset_hashes.embeds_js = Some(url_safe_hash_base64(&js));
 
     fs::write(
-        build.build_dir.join(EMBEDS_JS_FILENAME),
+        build.dir.join(EMBEDS_JS_FILENAME),
         js
     ).unwrap();
 

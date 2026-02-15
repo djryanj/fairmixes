@@ -3,14 +3,14 @@
 
 use std::fs;
 
-use faircamp_core::Build;
+use crate::Build;
 
 const CLIPBOARD_JS: &str = include_str!(env!("FAIRCAMP_CLIPBOARD_JS"));
 const CLIPBOARD_JS_FILENAME: &str = "clipboard.js";
 
 pub fn generate_clipboard_js(build: &mut Build) {
     fs::write(
-        build.build_dir.join(CLIPBOARD_JS_FILENAME),
+        build.dir.join(CLIPBOARD_JS_FILENAME),
         CLIPBOARD_JS
     ).unwrap();
 

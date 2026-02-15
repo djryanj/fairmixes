@@ -4,14 +4,26 @@
 use indoc::formatdoc;
 
 use faircamp_core::{
-    Artist,
-    Build,
-    Catalog
+    ProcArtist,
+    ProcCatalog
 };
 use faircamp_util::html_escape_outside_attribute;
 
-use crate::{AssetHashes, Layout, OpenGraphMeta};
+use crate::{
+    ArtistPrefix,
+    Build,
+    Layout,
+    OpenGraphMeta,
+    RelatedFeeds,
+    RootPrefix
+};
+use crate::artist_opengraph_image;
 use crate::icons;
+use crate::paths::{
+    index_suffix,
+    page_index_adaptive_url,
+    page_prefix_adaptive
+};
 use crate::widgets::{
     artist_image,
     copy_button,
@@ -21,13 +33,13 @@ use crate::widgets::{
 };
 
 pub fn artist_html(
-    artist: &Artist,
-    asset_hashes: &AssetHashes,
+    artist: &ProcArtist,
+    artist_prefix: ArtistPrefix,
     build: &Build,
-    catalog: &Catalog
+    catalog: &ProcCatalog,
+    root_prefix: RootPrefix
 ) -> String {
-    let index_suffix = build.index_suffix();
-    let root_prefix = "../";
+    let index_suffix = index_suffix(catalog);
     let translations = &build.locale.translations;
 
     let mut layout = Layout::new();
@@ -70,13 +82,41 @@ pub fn artist_html(
     if artist.copy_link {
         layout.add_clipboard_script();
 
-        let (content_key, content_value) = match &build.base_url {
-            Some(base_url) => ("content", base_url.join_index(build, &artist.permalink.slug)),
+        let (content_key, content_value) = match &catalog.base_url {
+            Some(base_url) => {
+                let url = page_index_adaptive_url(
+                    base_url,
+                    catalog,
+                    artist_prefix.into_prefix()
+                );
+
+                ("content", url)
+            }
             None => ("dynamic-url", String::new())
         };
 
-        let r_copy_link = copy_button(content_key, &content_value, &translations.copy_link);
+        let r_copy_link = copy_button(
+            content_key,
+            &content_value,
+            &translations.copy_link
+        );
+
         actions.push(r_copy_link);
+    }
+
+    if artist.feeds.any_requested() {
+        let t_subscribe = &translations.subscribe;
+        let t_subscribe_permalink = &translations.subscribe_permalink;
+        let feed_icon = icons::feed(&translations.feed);
+
+        let subscribe_link = format!(r#"
+            <a href="{artist_prefix}{t_subscribe_permalink}{index_suffix}">
+                {feed_icon}
+                <span>{t_subscribe}</span>
+            </a>
+        "#);
+
+        actions.push(subscribe_link);
     }
 
     for link in &artist.links {
@@ -97,12 +137,12 @@ pub fn artist_html(
     };
 
     let r_artist_image = match &artist.image {
-        Some(artist_image_unpacked) => artist_image(
-            "",
-            build,
-            artist_image_unpacked,
-            root_prefix
-        ),
+        Some(proc_artist_image) => {
+            artist_image(
+                proc_artist_image,
+                artist_prefix.into_prefix()
+            )
+        }
         None => String::new()
     };
 
@@ -112,7 +152,7 @@ pub fn artist_html(
         artist_name_escaped.clone()
     };
 
-    let public_releases = artist.public_releases();
+    let public_releases = catalog.public_releases_for_artist(&artist.name);
 
     let r_releases = releases(
         build,
@@ -159,9 +199,12 @@ pub fn artist_html(
     }
 
     if catalog.opengraph {
-        if let Some(base_url) = &build.base_url {
-            let artist_slug = &artist.permalink.slug;
-            let artist_url = base_url.join_index(build, artist_slug);
+        if let Some(base_url) = &catalog.base_url {
+            let artist_url = page_index_adaptive_url(
+                base_url,
+                catalog,
+                artist_prefix.into_prefix()
+            );
 
             let mut meta = OpenGraphMeta::new(artist.name.clone(), artist_url);
 
@@ -169,15 +212,17 @@ pub fn artist_html(
                 meta.description(synopsis);
             }
 
-            if let Some(described_image) = &artist.image {
-                let artist_prefix = base_url.join_prefix(artist_slug);
-                let opengraph_image = described_image
-                    .borrow()
-                    .artist_opengraph_image(&artist_prefix);
+            if let Some(artist_image) = &artist.image {
+                let absolute_artist_prefix = page_prefix_adaptive(
+                    base_url,
+                    artist_prefix.into_prefix()
+                );
+
+                let opengraph_image = artist_opengraph_image(artist_image, &absolute_artist_prefix);
 
                 meta.image(opengraph_image);
 
-                if let Some(description) = &described_image.description {
+                if let Some(description) = &artist_image.description {
                     meta.image_alt(description);
                 }
             }
@@ -186,11 +231,16 @@ pub fn artist_html(
         }
     }
 
+    let related_feeds = RelatedFeeds::available(
+        &artist.feeds,
+        artist_prefix.into_prefix()
+    );
+
     layout.render(
-        asset_hashes,
         &body,
         build,
         catalog,
+        related_feeds,
         root_prefix,
         &artist.theme,
         &artist.name

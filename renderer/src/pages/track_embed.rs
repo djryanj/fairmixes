@@ -6,59 +6,65 @@ use std::hash::Hash;
 use indoc::formatdoc;
 
 use faircamp_core::{
-    Build,
-    Release,
     SiteUrl,
-    Track
+    ProcCatalog,
+    ProcRelease,
+    ProcTrack
 };
-use faircamp_util::{html_escape_inside_attribute, html_escape_outside_attribute};
+use faircamp_util::{
+    hash_with_salt,
+    html_escape_inside_attribute,
+    html_escape_outside_attribute
+};
 
-use crate::{AssetHashes, EmbedLayout};
+use crate::{
+    Build,
+    EmbedLayout,
+    RootPrefix,
+    TrackPrefix
+};
 use crate::icons;
+use crate::paths::page_index_url;
 use crate::widgets::SPEED_CONTROLS;
 use crate::widgets::volume_controls;
 
 pub fn track_embed_html(
-    asset_hashes: &AssetHashes,
     base_url: &SiteUrl,
     build: &Build,
-    release: &Release,
-    track: &Track,
-    track_number: usize
+    catalog: &ProcCatalog,
+    release: Option<&ProcRelease>,
+    track: &ProcTrack
 ) -> String {
-    let release_prefix = "../../";
-    let root_prefix = "../../../";
+    let root_prefix = RootPrefix("../../");
+    let track_prefix = TrackPrefix("../");
     let translations = &build.locale.translations;
 
-    let audio_sources = track.streaming_quality
-        .formats()
+    let audio_sources = track.audio.as_ref().unwrap().assets
         .iter()
-        .map(|format| {
-            let format_dir = format.asset_dirname();
-            let format_extension = format.extension();
+        .filter(|audio_asset| audio_asset.stream)
+        .map(|audio_asset| {
+            let format_dir = &audio_asset.key;
+            let format_extension = audio_asset.extension();
 
-            let track_filename = format!(
-                "{basename}{format_extension}",
-                basename = track.asset_basename.as_ref().unwrap()
-            );
+            let asset_basename = &track.asset_basename;
+            let track_filename = format!("{asset_basename}{format_extension}");
 
-            let track_hash = build.hash_with_salt(|hasher| {
-                release.permalink.slug.hash(hasher);
-                track_number.hash(hasher);
+            let track_hash = hash_with_salt(&catalog.url_salt, |hasher| {
+                track.permalink.hash(hasher);
                 format_dir.hash(hasher);
                 track_filename.hash(hasher);
             });
 
-            let source_type = format.source_type();
-            let src = format!("{release_prefix}{track_number}/{format_dir}/{track_hash}/{track_filename}");
+            let source_type = audio_asset.format.source_type();
+            let src = format!("{track_prefix}/{format_dir}/{track_hash}/{track_filename}");
 
             format!(r#"<source src="{src}" type="{source_type}">"#)
         })
         .collect::<Vec<String>>()
         .join("\n");
 
-    let track_title = track.title();
-    let track_duration_seconds = track.transcodes.borrow().source_meta.duration_seconds;
+    let track_title = &track.title;
+    let track_duration_seconds = track.audio.as_ref().unwrap().duration;
     let track_title_attribute_escaped = html_escape_inside_attribute(&track_title);
     let track_title_escaped = html_escape_outside_attribute(&track_title);
 
@@ -105,16 +111,14 @@ pub fn track_embed_html(
         </div>
     "##);
 
-    let release_slug = &release.permalink.slug;
-    let link_url = base_url.join_index(build, format!("{release_slug}/{track_number}"));
+    let link_url = page_index_url(base_url, catalog, &track.permalink);
 
     EmbedLayout::render(
-        asset_hashes,
         &body,
         build,
         &link_url,
         root_prefix,
-        &release.theme,
-        &release.title
+        &track.theme,
+        &track.title
     )
 }

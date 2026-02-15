@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2022-2024 Simon Repp
+// SPDX-FileCopyrightText: 2022-2026 Simon Repp
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 use std::fs;
@@ -7,6 +7,7 @@ use std::path::Path;
 use rmp3::{Decoder, Frame};
 
 use super::DecodeResult;
+use super::ZERO_LENGTH_MESSAGE;
 
 pub fn decode(path: &Path) -> Result<DecodeResult, String> {
     let buffer = match fs::read(path) {
@@ -52,5 +53,5 @@ pub fn decode(path: &Path) -> Result<DecodeResult, String> {
         }
     }
 
-    Err(DecodeResult::zero_length_message())
+    Err(ZERO_LENGTH_MESSAGE.to_string())
 }

@@ -1,59 +1,25 @@
-// SPDX-FileCopyrightText: 2024 Simon Repp
+// SPDX-FileCopyrightText: 2024-2026 Simon Repp
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 use std::path::Path;
 
-use id3::{Tag, TagLike};
-
-use crate::AudioFormatFamily;
 use crate::decode::wav;
 
-use super::{AudioMeta, compute_peaks, Id3Util};
+use super::{AudioMeta, compute_peaks};
 
-pub fn extract(path: &Path) -> Result<AudioMeta, String> {
-    let format_family = AudioFormatFamily::Wav;
-    let lossless = true;
+pub fn extract(path: &Path) -> Result<(AudioMeta, Vec<u8>), String> {
+    match wav::decode(path) {
+        Ok(decode_result) => {
+            let audio_meta = AudioMeta {
+                channels: decode_result.channels,
+                duration_seconds: decode_result.duration,
+                sample_rate: decode_result.sample_rate
+            };
 
-    let (duration_seconds, peaks) = match wav::decode(path) {
-        Ok(decode_result) => (
-            decode_result.duration,
-            compute_peaks(decode_result, 320)
-        ),
-        Err(err) => return Err(err)
-    };
+            let peaks = compute_peaks(decode_result, 320);
 
-    let audio_meta = if let Ok(tag) = Tag::read_from_path(path) {
-        let id3_util = Id3Util::new(&tag);
-
-        let album = id3_util.album();
-        let album_artists = id3_util.album_artists();
-        let artists = id3_util.artists();
-        let title = id3_util.title();
-
-        AudioMeta {
-            album,
-            album_artists,
-            artists,
-            duration_seconds,
-            format_family,
-            lossless,
-            peaks,
-            title,
-            track_number: tag.track()
+            Ok((audio_meta, peaks))
         }
-    } else {
-        AudioMeta {
-            album: None,
-            album_artists: Vec::new(),
-            artists: Vec::new(),
-            duration_seconds,
-            format_family,
-            lossless,
-            peaks,
-            title: None,
-            track_number: None
-        }
-    };
-
-    Ok(audio_meta)
+        Err(err) => Err(err)
+    }
 }

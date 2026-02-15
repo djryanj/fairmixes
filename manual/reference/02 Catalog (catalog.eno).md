@@ -1,11 +1,11 @@
 <!--
-    SPDX-FileCopyrightText: 2023-2025 Simon Repp
+    SPDX-FileCopyrightText: 2023-2026 Simon Repp
     SPDX-License-Identifier: CC0-1.0
 -->
 
 # The catalog manifest – catalog.eno
 
-> All options at a glance: [artist](#artist), [base_url](#base_url), [cache_optimization](#cache_optimization), [copy_link](#copy_link), [download_code(s)](#download_codes), [embedding](#embedding), [faircamp_signature](#faircamp_signature), [favicon](#favicon), [feature_support_artists](#feature_support_artists), [feeds](#feeds), [freeze_download_urls](#freeze_download_urls), [home_image](#home_image), [label_mode](#label_mode), [language](#language), [link](#link), [m3u](#m3u), [more](#more), [more_label](#more_label), [opengraph](#opengraph), [payment_info](#payment_info), [release_download_access](#release_download_access), [release_downloads](#release_downloads), [release_extras](#release_extras), [release_price](#release_price), [rotate_download_urls](#rotate_download_urls), [show_support_artists](#show_support_artists), [site_assets](#site_assets), [site_metadata](#site_metadata), [speed_controls](#speed_controls), [streaming_quality](#streaming_quality), [synopsis](#synopsis), [tags](#tags), [theme](#theme), [title](#title), [track_download_access](#track_download_access), [track_downloads](#track_downloads), [track_extras](#track_extras), [track_numbering](#track_numbering), [track_price](#track_price), [unlock_info](#unlock_info)
+> All options at a glance: [base_url](#base_url), [cache_optimization](#cache_optimization), [copy_link](#copy_link), [download_code(s)](#download_codes), [embedding](#embedding), [faircamp_signature](#faircamp_signature), [favicon](#favicon), [feature_support_artists](#feature_support_artists), [feeds](#feeds), [freeze_download_urls](#freeze_download_urls), [home_image](#home_image), [label_mode](#label_mode), [language](#language), [link](#link), [m3u](#m3u), [more](#more), [more_label](#more_label), [opengraph](#opengraph), [payment_info](#payment_info), [release_download_access](#release_download_access), [release_downloads](#release_downloads), [release_extras](#release_extras), [release_price](#release_price), [rotate_download_urls](#rotate_download_urls), [show_support_artists](#show_support_artists), [site_assets](#site_assets), [site_metadata](#site_metadata), [speed_controls](#speed_controls), [streaming_quality](#streaming_quality), [synopsis](#synopsis), [tags](#tags), [theme](#theme), [title](#title), [track_download_access](#track_download_access), [track_downloads](#track_downloads), [track_extras](#track_extras), [track_numbering](#track_numbering), [track_price](#track_price), [unlock_info](#unlock_info)
 
 The most central place in which changes to your site can be made
 is the catalog manifest. Simply create a (plain text) file called
@@ -67,38 +67,6 @@ base = light
 base_chroma = 34
 base_hue = 180
 ```
-
-## <a name="artist"></a> `artist`
-
-The artist field is a shortcut (with limited options) to define artists
-without creating an explicit artist directory and `artist.eno` manifest. It
-is especially useful for creating external artists - those that appear only
-on some tracks/releases but have their own website away from the faircamp
-page they are featured on. You can (but don't have to) use the
-`external_page` attribute to set an external page, in that case the artist's
-name, wherever it appears, is always linked to that external page (and no
-distinct page is rendered for the artist on the faircamp site).
-
-```eno
-artist:
-name = Alice
-external_page = https://example.com
-alias = Älice
-alias = Älicë
-```
-
-When creating a non-external artist, the permalink option can be used
-for explicitly defining the internal permalink (for external artists
-this option has no use and is ignored):
-
-```eno
-artist:
-name = Alice
-permalink = alice-artist
-```
-
-For defining an artist with all options see the documentation for
-[artist.eno](artists-artist-eno.html) manifests.
 
 ## <a name="base_url"></a> `base_url`
 

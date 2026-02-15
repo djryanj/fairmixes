@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2022-2025 Simon Repp
+// SPDX-FileCopyrightText: 2022-2026 Simon Repp
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 use std::fs::File;
@@ -8,6 +8,7 @@ use ogg::PacketReader;
 use opus::{Channels, Decoder};
 
 use super::DecodeResult;
+use super::ZERO_LENGTH_MESSAGE;
 
 // Opus can only encode/decode at specific sample rates (8, 12, 16, 24, or 48 kHz).
 // The original input sample rate, which would be available on
@@ -67,7 +68,7 @@ pub fn decode(path: &Path) -> Result<DecodeResult, String> {
     }
 
     if result.sample_count == 0 {
-        return Err(DecodeResult::zero_length_message());
+        return Err(ZERO_LENGTH_MESSAGE.to_string());
     }
 
     result.duration = result.sample_count as f32 / result.sample_rate as f32;

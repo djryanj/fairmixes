@@ -3,7 +3,9 @@
 
 use std::path::PathBuf;
 
-#[derive(Debug)]
+use serde::{Deserialize, Serialize};
+
+#[derive(Clone, Debug, Deserialize, Serialize)]
 pub enum Favicon {
     Custom {
         absolute_path: PathBuf,

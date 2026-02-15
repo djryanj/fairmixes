@@ -6,101 +6,118 @@ use std::hash::Hash;
 use indoc::formatdoc;
 
 use faircamp_core::{
-    Build,
-    Catalog,
-    Release,
-    SiteUrl,
-    TRACK_NUMBERS
+    ProcCatalog,
+    ProcRelease,
+    SiteUrl
 };
 use faircamp_util::{
+    hash_with_salt,
     html_escape_inside_attribute,
     html_escape_outside_attribute
 };
 
-use crate::{AssetHashes, EmbedLayout, Truncation};
+use crate::{
+    Build,
+    EmbedLayout,
+    RootPrefix,
+    Truncation
+};
 use crate::icons;
+use crate::paths::{
+    index_suffix,
+    page_index_url
+};
 use crate::widgets::SPEED_CONTROLS;
 use crate::widgets::{list_track_artists, volume_controls};
 
 pub fn release_embed_html(
-    asset_hashes: &AssetHashes,
     base_url: &SiteUrl,
     build: &Build,
-    catalog: &Catalog,
-    release: &Release
+    catalog: &ProcCatalog,
+    release: &ProcRelease,
+    root_prefix: RootPrefix
 ) -> String {
-    let index_suffix = build.index_suffix();
-    let release_prefix = "../../";
-    let root_prefix = "../../../";
+    let index_suffix = index_suffix(catalog);
     let translations = &build.locale.translations;
 
     let varying_track_artists = release.varying_track_artists();
 
     let tracks_rendered = release.tracks
         .iter()
-        .zip(TRACK_NUMBERS)
-        .map(|(track, track_number)| {
-            let audio_sources = track.streaming_quality
-                .formats()
-                .iter()
-                .map(|format| {
-                    let format_dir = format.asset_dirname();
-                    let format_extension = format.extension();
+        .filter_map(|track| {
+            if let Some(track_audio) = &track.audio {
+                let track_permalink = &track.permalink;
 
-                    let track_filename = format!(
-                        "{basename}{format_extension}",
-                        basename = track.asset_basename.as_ref().unwrap()
-                    );
+                let audio_sources = track_audio.assets
+                    .iter()
+                    .filter(|audio_asset| audio_asset.stream)
+                    .map(|audio_asset| {
+                        let format_dir = &audio_asset.key;
+                        let format_extension = audio_asset.extension();
 
-                    let track_hash = build.hash_with_salt(|hasher| {
-                        release.permalink.slug.hash(hasher);
-                        track_number.hash(hasher);
-                        format_dir.hash(hasher);
-                        track_filename.hash(hasher);
-                    });
+                        let asset_basename = &track.asset_basename;
+                        let track_filename = format!("{asset_basename}{format_extension}");
 
-                    let track_filename_urlencoded = urlencoding::encode(&track_filename);
-                    let src = format!("{release_prefix}{track_number}/{format_dir}/{track_hash}/{track_filename_urlencoded}");
+                        let track_hash = hash_with_salt(&catalog.url_salt, |hasher| {
+                            track.permalink.hash(hasher);
+                            format_dir.hash(hasher);
+                            track_filename.hash(hasher);
+                        });
 
-                    let source_type = format.source_type();
-                    format!(r#"<source src="{src}" type="{source_type}">"#)
-                })
-                .collect::<Vec<String>>()
-                .join("\n");
+                        let track_filename_urlencoded = urlencoding::encode(&track_filename);
+                        let src = format!("{root_prefix}{track_permalink}/{format_dir}/{track_hash}/{track_filename_urlencoded}");
 
-            let track_title = track.title();
+                        let source_type = audio_asset.format.source_type();
+                        format!(r#"<source src="{src}" type="{source_type}">"#)
+                    })
+                    .collect::<Vec<String>>()
+                    .join("\n");
 
-            let track_duration_seconds = track.transcodes.borrow().source_meta.duration_seconds;
-            let track_number_formatted = release.track_numbering.format(track_number);
-            let track_title_escaped = html_escape_outside_attribute(&track_title);
-            let track_title_attribute_escaped = html_escape_inside_attribute(&track_title);
+                let track_duration_seconds = track_audio.duration;
+                let track_number_formatted = &track.number_formatted;
+                let track_title_escaped = html_escape_outside_attribute(&track.title);
+                let track_title_attribute_escaped = html_escape_inside_attribute(&track.title);
 
-            let track_artists = match varying_track_artists {
-                true => {
-                    let artists_truncation = Truncation::Truncate {
-                        max_chars: 80,
-                        others_link: format!("{track_number}/")
-                    };
-                    let artists_truncated = list_track_artists(build, index_suffix, root_prefix, catalog, artists_truncation, track);
-                    format!(r#"&nbsp;&nbsp;/&nbsp;&nbsp;<span class="artists">{artists_truncated}</span>"#)
-                }
-                false => String::new()
-            };
+                let track_url = format!("{root_prefix}{track_permalink}{index_suffix}");
 
-            formatdoc!(r#"
-                <div class="track" data-duration="{track_duration_seconds}">
-                    <div class="track_header">
-                        <span class="number">{track_number_formatted}</span>
-                        <span>
-                            <a class="title" href="{release_prefix}{track_number}{index_suffix}" target="_parent" title="{track_title_attribute_escaped}">{track_title_escaped}</a>{track_artists}
-                        </span>
+                let track_artists = match varying_track_artists {
+                    true => {
+                        let artists_truncation = Truncation::Truncate {
+                            max_chars: 80,
+                            others_link: track_url.clone()
+                        };
+
+                        let artists_truncated = list_track_artists(
+                            build,
+                            index_suffix,
+                            root_prefix,
+                            catalog,
+                            artists_truncation,
+                            track
+                        );
+
+                        format!(r#"&nbsp;&nbsp;/&nbsp;&nbsp;<span class="artists">{artists_truncated}</span>"#)
+                    }
+                    false => String::new()
+                };
+
+                Some(formatdoc!(r#"
+                    <div class="track" data-duration="{track_duration_seconds}">
+                        <div class="track_header">
+                            <span class="number">{track_number_formatted}</span>
+                            <span>
+                                <a class="title" href="{track_url}" target="_parent" title="{track_title_attribute_escaped}">{track_title_escaped}</a>{track_artists}
+                            </span>
+                        </div>
+                        <audio controls preload="none">
+                            {audio_sources}
+                        </audio>
+                        <input autocomplete="off" max="{track_duration_seconds}" min="0" step="any" type="range" value="0">
                     </div>
-                    <audio controls preload="none">
-                        {audio_sources}
-                    </audio>
-                    <input autocomplete="off" max="{track_duration_seconds}" min="0" step="any" type="range" value="0">
-                </div>
-            "#)
+                "#))
+            } else {
+                None
+            }
         })
         .collect::<Vec<String>>()
         .join("\n");
@@ -147,11 +164,13 @@ pub fn release_embed_html(
         </div>
     "##);
 
-    let release_slug = &release.permalink.slug;
-    let link_url = base_url.join_index(build, release_slug);
+    let link_url = page_index_url(
+        base_url,
+        catalog,
+        &release.permalink
+    );
 
     EmbedLayout::render(
-        asset_hashes,
         &body,
         build,
         &link_url,

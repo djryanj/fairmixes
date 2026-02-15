@@ -2,7 +2,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 mod artist;
-mod image_descriptions;
 mod index;
 mod release_download;
 mod release_embed_codes;
@@ -19,7 +18,6 @@ mod track;
 mod track_unlock;
 
 pub use artist::artist_html;
-pub use image_descriptions::image_descriptions_html;
 pub use index::index_html;
 pub use release_download::release_download_html;
 pub use release_embed_codes::release_embed_codes_html;

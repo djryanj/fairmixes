@@ -1,0 +1,415 @@
+// SPDX-FileCopyrightText: 2026 Simon Repp
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+use std::fs;
+use std::hash::Hash;
+use std::path::Path;
+
+use faircamp_core::{
+    PodcastCategory,
+    ProcArtist,
+    ProcAudioFormat,
+    ProcCatalog,
+    ProcTrackWithReleaseContext,
+    SiteUrl
+};
+use faircamp_util::{
+    hard_link_or_copy,
+    hash_with_salt
+};
+
+use crate::{
+    ArtistPrefix,
+    Build,
+    Prefix,
+    RootPrefix
+};
+use crate::feeds::{
+    AtomAuthor,
+    AtomEntry,
+    AtomEntrySummary,
+    AtomFeed,
+    RssChannel,
+    RssDescription,
+    RssItem,
+    RssItemAudio
+};
+use crate::feeds::atom;
+use crate::feeds::rss;
+use crate::m3u;
+use crate::m3u::M3U_PLAYLIST_FILENAME;
+use crate::pages::{artist_html, subscribe_html};
+use crate::paths::{
+    artist_image_target_filename,
+    cover_image_target_filename,
+    feed_image_target_filename,
+    file_url,
+    page_index_url
+};
+use crate::write_background_image;
+
+pub fn render_artist(
+    artist: &ProcArtist,
+    build: &mut Build,
+    catalog: &ProcCatalog,
+) {
+    let artist_dir = build.dir.join(&artist.permalink);
+
+    build.reserve_filename(artist.permalink.clone());
+
+    fs::create_dir_all(&artist_dir).unwrap();
+
+    // TODO: Should happen elsewhere
+    if artist.image
+        .as_ref()
+        .is_some_and(|artist_image| artist_image.description.is_none())
+    {
+        eprintln!("The image for artist '{}' is missing an image description.", artist.name);
+    }
+
+    if let Some(base_url) = &catalog.base_url {
+        // Render artist m3u playlist
+        if artist.m3u {
+            let r_m3u = m3u::generate_for_artist(&artist, base_url, catalog);
+            fs::write(artist_dir.join(M3U_PLAYLIST_FILENAME), r_m3u).unwrap();
+        }
+
+        // Render feeds
+        if artist.feeds.any_requested() {
+            render_artist_feeds(
+                artist,
+                &artist_dir,
+                base_url,
+                build,
+                catalog
+            );
+        }
+    }
+
+    // Write artist theme background image (dark)
+    if let Some(dark) = &artist.theme.dark {
+        if let Some(asset) = &dark.background_image {
+            write_background_image(
+                asset,
+                build
+            );
+        }
+    }
+
+    // Write artist theme background image (light)
+    if let Some(light) = &artist.theme.light {
+        if let Some(asset) = &light.background_image {
+            write_background_image(
+                asset,
+                build
+            );
+        }
+    }
+
+    // Write artist image
+    if let Some(artist_image) = &artist.image {
+        for asset in &artist_image.all_assets() {
+            let target_filename = artist_image_target_filename(asset, &artist_image.content_hash);
+            let target_path = artist_dir.join(&target_filename);
+
+            hard_link_or_copy(&asset.path, target_path);
+
+            build.stats.add_image(asset.size);
+        }
+    }
+
+    // TODO: Should this condition be `artist.internal_page && !artist.external_page` ?
+    // (If so potentially implement this by merging internal_page and external_page into
+    // a single `page: Page::Index|Internal|External(url)` property?)
+    // Write artist page
+    if artist.internal_page {
+        let render = |
+            artist_prefix: ArtistPrefix,
+            index_dir: &Path,
+            root_prefix: RootPrefix
+        | {
+            let artist_html = artist_html(
+                artist,
+                artist_prefix,
+                build,
+                catalog,
+                root_prefix
+            );
+
+            fs::write(index_dir.join("index.html"), artist_html).unwrap();
+        };
+
+        if artist.index_page {
+            let artist_permalink = &artist.permalink;
+            let artist_prefix = format!("{artist_permalink}/");
+
+            render(
+                ArtistPrefix(&artist_prefix),
+                build.dir,
+                RootPrefix("")
+            );
+        } else {
+            render(
+                ArtistPrefix(""),
+                &artist_dir,
+                RootPrefix("../")
+            );
+        }
+    }
+}
+
+fn render_artist_feeds(
+    artist: &ProcArtist,
+    artist_dir: &Path,
+    base_url: &SiteUrl,
+    build: &mut Build,
+    catalog: &ProcCatalog
+) {
+    let prefix = Some(Prefix(&artist.permalink));
+
+    // Write feed image
+    if let Some(feed_image) = &artist.feed_image {
+        let target_filename = feed_image_target_filename(feed_image);
+        let target_path = artist_dir.join(&target_filename);
+
+        hard_link_or_copy(&feed_image.path, target_path);
+
+        build.stats.add_image(feed_image.size);
+    }
+
+    let public_tracks = catalog.public_tracks_for_artist(&artist.name);
+
+    if artist.feeds.atom {
+        let authors = vec![AtomAuthor::from_artist(artist, base_url, catalog)];
+        let feed_image = &artist.feed_image;
+
+        // TODO: Sort by relevant criteria?
+        let entries = public_tracks
+            .iter()
+            .map(|track_with_release_context| {
+                let track = &track_with_release_context.track;
+
+                let authors = track.artists
+                    .iter()
+                    .map(|artist| AtomAuthor::from_lookup(artist, base_url, catalog))
+                    .collect::<Vec<AtomAuthor>>();
+
+                let summary = if let Some(synopsis) = &track.synopsis {
+                    AtomEntrySummary::Plain(synopsis)
+                } else if let Some(html_and_stripped) = &track.more {
+                    AtomEntrySummary::Html(&html_and_stripped.html)
+                } else {
+                    AtomEntrySummary::None
+                };
+
+                let title = {
+                    let artists = track.artists.join(", ");
+                    let title = &track.title;
+
+                    format!("{artists} – {title}")
+                };
+
+                AtomEntry {
+                    authors,
+                    permalink: track.permalink.clone(),
+                    summary,
+                    title
+                }
+            })
+            .collect::<Vec<AtomEntry>>();
+
+        let subtitle = &artist.synopsis;
+        let title = &artist.name;
+
+        let atom_feed = AtomFeed {
+            authors,
+            entries,
+            feed_image,
+            subtitle,
+            title
+        };
+
+        // Perform actual rendering
+
+        atom::render_feed(
+            &atom_feed,
+            base_url,
+            build,
+            catalog,
+            prefix
+        );
+    }
+
+    // Render RSS feeds
+    if artist.feeds.any_rss_requested() {
+        // Assemble RSS feed data
+
+        let categories = artist.podcast.categories
+            .iter()
+            .collect::<Vec<&PodcastCategory>>();
+
+        let description = if let Some(synopsis) = &artist.synopsis {
+            RssDescription::Plain(synopsis)
+        } else if let Some(html_and_stripped) = &artist.more {
+            RssDescription::Html(&html_and_stripped.html)
+        } else {
+            RssDescription::None
+        };
+
+        let explicit = artist.podcast.explicit;
+        let feed_image = &artist.feed_image;
+
+        let items = public_tracks
+            .iter()
+            .map(|track_with_release_context| {
+                let ProcTrackWithReleaseContext { release, track } = &track_with_release_context;
+
+                let audio = if let Some(track_audio) = &track.audio {
+                    if let Some(rss_audio_asset) = rss::select_suitable_audio_asset(&track_audio) {
+                        let duration = track_audio.duration;
+                        let size = rss_audio_asset.size;
+                        let source_type = rss_audio_asset.format.source_type();
+
+                        let format_dir = &rss_audio_asset.key;
+                        let format_extension = rss_audio_asset.extension();
+                        let asset_basename = &track.asset_basename;
+                        let track_filename = format!("{asset_basename}{format_extension}");
+
+                        let track_hash = hash_with_salt(&catalog.url_salt, |hasher| {
+                            track.permalink.hash(hasher);
+                            format_dir.hash(hasher);
+                            track_filename.hash(hasher);
+                        });
+
+                        // TODO: track path (as written in the build dir) should be provided by a
+                        // shared generic helper everywhere?
+                        let track_permalink = &track.permalink;
+                        let track_filename_urlencoded = urlencoding::encode(&track_filename);
+                        let filepath = format!("{track_permalink}/{format_dir}/{track_hash}/{track_filename_urlencoded}");
+                        let url = file_url(base_url, filepath);
+
+                        let rss_item_audio = RssItemAudio {
+                            duration,
+                            size,
+                            source_type,
+                            url
+                        };
+
+                        Some(rss_item_audio)
+                    } else {
+                        // TODO: We should probably register an error here in case the streaming
+                        // format is not podcast compatible (e.g. if the user requests as-is
+                        // streaming formats, but does not provide mp3).
+
+                        None
+                    }
+                } else {
+                    None
+                };
+
+                let cover_url = if let Some(cover) = &track.cover {
+                    // According to apple's specification "Artwork must be a minimum size
+                    // of 1400 x 1400 pixels and a maximum size of 3000 x 3000 pixels, in
+                    // JPEG or PNG format".
+                    // Also "Confirm your art does not contain an Alpha Channel."
+                    // (https://help.apple.com/itc/podcasts_connect/#/itcb54353390)
+                    let asset = cover.largest();
+                    let target_filename = cover_image_target_filename(asset, &cover.content_hash);
+
+                    let track_permalink = &track.permalink;
+
+                    let image_url = file_url(base_url, format!("{track_permalink}/{target_filename}"));
+
+                    Some(image_url)
+                } else if let Some(release) = release {
+                    if let Some(cover) = &release.cover {
+                        // According to apple's specification "Artwork must be a minimum size
+                        // of 1400 x 1400 pixels and a maximum size of 3000 x 3000 pixels, in
+                        // JPEG or PNG format".
+                        // Also "Confirm your art does not contain an Alpha Channel."
+                        // (https://help.apple.com/itc/podcasts_connect/#/itcb54353390)
+                        let asset = cover.largest();
+                        let target_filename = cover_image_target_filename(asset, &cover.content_hash);
+
+                        let release_permalink = &release.permalink;
+
+                        let image_url = file_url(base_url, format!("{release_permalink}/{target_filename}"));
+
+                        Some(image_url)
+                    } else {
+                        None
+                    }
+                } else {
+                    None
+                };
+
+                let description = if let Some(synopsis) = &track.synopsis {
+                    RssDescription::Plain(synopsis)
+                } else if let Some(html_and_stripped) = &track.more {
+                    RssDescription::Html(&html_and_stripped.html)
+                } else {
+                    RssDescription::None
+                };
+
+                let explicit = track.podcast_explicit;
+
+                let title = {
+                    let artists = track.artists.join(", ");
+                    let title = &track.title;
+
+                    format!("{artists} – {title}")
+                };
+
+                let url = page_index_url(base_url, catalog, &track.permalink);
+
+                RssItem {
+                    audio,
+                    cover_url,
+                    description,
+                    explicit,
+                    title,
+                    url
+                }
+            })
+            .collect::<Vec<RssItem>>();
+
+        let title = &artist.name;
+
+        let rss_channel = RssChannel {
+            categories,
+            description,
+            explicit,
+            feed_image,
+            items,
+            title
+        };
+
+        // Perform actual rendering
+
+        rss::render_feeds(
+            base_url,
+            build,
+            catalog,
+            &artist.feeds,
+            prefix,
+            &rss_channel
+        );
+    }
+
+    // Render subscription choices page
+
+    let subscribe_dir = artist_dir.join(*build.locale.translations.subscribe_permalink);
+
+    fs::create_dir_all(&subscribe_dir).unwrap();
+
+    let subscribe_html = subscribe_html(
+        base_url,
+        build,
+        catalog,
+        prefix,
+        RootPrefix("../../"),
+        &artist.name
+    );
+
+    fs::write(subscribe_dir.join("index.html"), subscribe_html).unwrap();
+}

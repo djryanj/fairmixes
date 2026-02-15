@@ -1,11 +1,12 @@
 // SPDX-FileCopyrightText: 2022-2026 Simon Repp
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-use chrono::{DateTime, Utc};
-use serde_derive::{Serialize, Deserialize};
 use std::fs;
 
-use crate::Build;
+use chrono::{DateTime, Utc};
+use serde_derive::{Serialize, Deserialize};
+
+use crate::{Context, MutateStale, ReadStale};
 
 #[derive(Clone, Debug, Deserialize, Serialize)]
 pub struct Asset {
@@ -14,39 +15,54 @@ pub struct Asset {
     pub marked_stale: Option<DateTime<Utc>>
 }
 
+/// Whether an asset is created merely to be used as an intermediate resource
+/// (e.g. processed audio (the `Intermediate`) that is subsequently included
+/// into a zip-archive (the `Deliverable`) but not directly utilized anywhere
+/// afterwards).
 #[derive(PartialEq)]
 pub enum AssetIntent {
     Deliverable,
     Intermediate
 }
 
-// TODO: This underlying pattern (marked_stale field and mark_stale/is_stale/obsolete/etc. methods)
-//       repeats a few times, at some point consider some reusable code solution for it.
 impl Asset {
-    pub fn new(build: &Build, filename: String, intent: AssetIntent) -> Asset {
-        let metadata = fs::metadata(build.cache_dir.join(&filename)).unwrap();
+    pub fn new(
+        asset_intent: AssetIntent,
+        build_invocation_time: DateTime<Utc>,
+        context: &Context,
+        filename: String
+    ) -> Asset {
+        let metadata = fs::metadata(context.cache_dir.join(&filename)).unwrap();
 
         Asset {
             filename,
             filesize_bytes: metadata.len(),
-            marked_stale: match intent {
+            marked_stale: match asset_intent {
                 AssetIntent::Deliverable => None,
-                AssetIntent::Intermediate => Some(build.build_begin)
+                AssetIntent::Intermediate => Some(build_invocation_time)
             }
         }
     }
+}
 
-    pub fn mark_stale(&mut self, timestamp: &DateTime<Utc>) {
+impl MutateStale for Asset {
+    fn mark_stale(&mut self, timestamp: DateTime<Utc>) {
         if self.marked_stale.is_none() {
-            self.marked_stale = Some(*timestamp);
+            self.marked_stale = Some(timestamp);
         }
     }
 
-    pub fn is_stale(&self) -> bool {
-        self.marked_stale.is_some()
+    fn unmark_stale(&mut self) {
+        self.marked_stale = None;
+    }
+}
+
+impl ReadStale for Asset {
+    fn marked_stale(&self) -> &Option<DateTime<Utc>> {
+        &self.marked_stale
     }
 
-    pub fn unmark_stale(&mut self) {
-        self.marked_stale = None;
+    fn is_stale(&self) -> bool {
+        self.marked_stale.is_some()
     }
 }

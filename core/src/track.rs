@@ -3,144 +3,217 @@
 
 use std::path::PathBuf;
 
-use faircamp_util::generic_hash;
-
 use crate::{
-    ArtistRc,
-    Asset,
-    AssetIntent,
-    AudioFormat,
-    Build,
+    AudioRcView,
+    Catalog,
     DescribedImage,
     DownloadAccess,
     DownloadFormat,
     Extra,
-    ffmpeg,
-    HeuristicAudioMeta,
-    HtmlAndStripped,
+    HeuristicFilenameMeta,
+    IdleSubdir,
     Link,
+    Permalink,
+    Price,
+    Propagation,
+    PropagatingIn,
+    Release,
     StreamingQuality,
     TagAgenda,
-    TagMapping,
-    Theme,
-    Transcode,
-    TranscodesRcView,
-    util
+    ThemePropagatingIn,
+    TrackNumbering
 };
 
 #[derive(Debug)]
 pub struct Track {
-    /// The final mapped artists (including metadata). Used in assembling the final page.
-    pub artists: Vec<ArtistRc>,
-    /// Names/aliases that should be mapped to this track, coming from the
-    /// audio file metadata or from manifest overrides. Only relevant as an
-    /// intermediate step before actual mapping.
-    pub artists_to_map: Vec<String>,
-    /// Generated when we gathered all artist and title metadata.
-    /// Used to compute the download/stream asset filenames.
-    pub asset_basename: Option<String>,
-    pub copy_link: bool,
+    /// Names/aliases that should be mapped to this track, as specified as an
+    /// override in the manifest
+    pub artists_from_manifest: Vec<String>,
+    /// A cache-backed handle on the actual audio file, which might be None if
+    /// it's a track without audio file (e.g. an in progress or track preview
+    /// page)
+    pub audio_view: Option<AudioRcView>,
+    pub copy_link: PropagatingIn<bool>,
     pub cover: Option<DescribedImage>,
-    pub download_access: DownloadAccess,
-    pub download_formats: Vec<DownloadFormat>,
-    pub embedding: bool,
-    pub extra_downloads: bool,
+    pub dir_errors: Vec<String>,
+    pub dirs: Vec<IdleSubdir>,
+    pub download_access: PropagatingIn<DownloadAccess>,
+    pub download_codes: PropagatingIn<Vec<String>>,
+    pub download_formats: PropagatingIn<Vec<DownloadFormat>>,
+    pub embedding: PropagatingIn<bool>,
+    pub extra_downloads: PropagatingIn<bool>,
     pub extras: Vec<Extra>,
+    pub extras_label: Option<String>,
     // TODO: Re-check if we need this post-creation (if not we don't need to store it on Track)
-    pub heuristic_audio_meta: Option<HeuristicAudioMeta>,
+    pub heuristic_filename_meta: Option<HeuristicFilenameMeta>,
+    pub index_page: bool,
     pub links: Vec<Link>,
-    pub more: Option<HtmlAndStripped>,
+    pub manifest_errors: Vec<String>,
+    pub more: Option<String>,
     /// Optional custom label for the button that (by default) says "More" on the
     /// track page and points to additional long-form content for the track.
     /// For tracks this label is also displayed in the track list on a release page.
-    pub more_label: Option<String>,
+    pub more_label: PropagatingIn<Option<String>>,
+    pub payment_info: PropagatingIn<Option<String>>,
+    pub permalink: Option<Permalink>,
+    pub podcast_explicit: PropagatingIn<Option<bool>>,
+    pub price: PropagatingIn<Price>,
+    /// Relative path of the track (or release) directory in the catalog
+    /// directory (for instance used to augment permalink conflict errors with
+    /// additional info for resolving the conflict).
+    pub source_dir: PathBuf,
     /// Whether players should offer speed controls for this track
-    pub speed_controls: bool,
-    pub streaming_quality: StreamingQuality,
+    pub speed_controls: PropagatingIn<bool>,
+    pub streaming_quality: PropagatingIn<StreamingQuality>,
     pub synopsis: Option<String>,
     /// Describes if/how audio file tags (metadata) should be written to the
-    /// transcoded track assets (e.g. copying original tags, removing all tags,
+    /// processed audio assets (e.g. copying original tags, removing all tags,
     /// or some other specified behavior).
-    pub tag_agenda: TagAgenda,
-    pub theme: Theme,
+    pub tag_agenda: PropagatingIn<TagAgenda>,
+    pub theme: ThemePropagatingIn,
     /// An explicit title coming from the manifest, but this can also be
     /// missing and instead be given by audio file metadata, or the audio
     /// file name itself (either as heuristic audio meta or taking the raw
     /// file name).
-    title: Option<String>,
-    pub transcodes: TranscodesRcView
+    pub title_from_manifest: Option<String>,
+    pub track_numbering: PropagatingIn<TrackNumbering>,
+    pub track_number_from_manifest: Option<u32>,
+    pub unlisted: bool,
+    pub unlock_info: PropagatingIn<Option<String>>
 }
 
 impl Track {
-    /// Returns - if available - the file name of the track cover,
-    /// without any prefixing (i.e. in the context of the track directory)
-    pub fn cover_160_filename(&self) -> Option<String> {
-        self.cover
-            .as_ref()
-            .map(|described_image| described_image.borrow().cover_160_filename_unchecked())
-    }
+    /// Returns the artists for this track, factoring in false aliases
+    /// specified for artists at the catalog level.
+    pub fn artists(&self, catalog: &Catalog) -> Vec<String> {
+        // If the artists were overridden in the manifest,
+        // use this as first choice
+        if !self.artists_from_manifest.is_empty() {
+            return self.artists_from_manifest.clone();
+        }
 
-    pub fn download_assets_available(&self) -> bool {
-        !self.download_formats.is_empty() ||
-        (self.extra_downloads && !self.extras.is_empty())
+        // If an audio file is available, use the artist tag(s) from it as
+        // second choice
+        if let Some(audio_view) = &self.audio_view {
+            let audio = audio_view.borrow();
+            let artists_from_tags = &audio.tag_meta.artists;
+
+            let mut artists_from_tags_dealiased = Vec::new();
+
+            for artist_from_tag in artists_from_tags {
+                let mut replace = false;
+
+                for artist in &catalog.artists_ref() {
+                    for false_alias in &artist.false_aliases {
+                        if artist_from_tag == false_alias {
+                            artists_from_tags_dealiased.push(artist.name.clone());
+                            replace = true;
+                        }
+                    }
+                }
+
+                if !replace {
+                    artists_from_tags_dealiased.push(artist_from_tag.to_string());
+                }
+            }
+
+            return artists_from_tags_dealiased;
+        }
+
+        Vec::new()
     }
 
     pub fn new(
-        artists_to_map: Vec<String>,
-        copy_link: bool,
-        cover: Option<DescribedImage>,
-        download_access: DownloadAccess,
-        download_formats: Vec<DownloadFormat>,
-        embedding: bool,
-        extra_downloads: bool,
-        extras: Vec<Extra>,
-        links: Vec<Link>,
-        more: Option<HtmlAndStripped>,
-        more_label: Option<String>,
-        speed_controls: bool,
-        streaming_quality: StreamingQuality,
-        synopsis: Option<String>,
-        tag_agenda: TagAgenda,
-        theme: Theme,
-        title: Option<String>,
-        transcodes: TranscodesRcView
+        propagation: Propagation,
+        source_dir: PathBuf
     ) -> Track {
         Track {
-            artists: Vec::new(),
-            artists_to_map,
-            asset_basename: None,
-            copy_link,
-            cover,
-            download_access,
-            download_formats,
-            embedding,
-            extra_downloads,
-            extras,
-            heuristic_audio_meta: None,
-            links,
-            more,
-            more_label,
-            speed_controls,
-            streaming_quality,
-            synopsis,
-            tag_agenda,
-            title,
-            transcodes,
-            theme
+            artists_from_manifest: Vec::new(),
+            audio_view: None,
+            copy_link: propagation.copy_link.into(),
+            cover: None,
+            dir_errors: Vec::new(),
+            dirs: Vec::new(),
+            download_access: propagation.track_download_access.into(),
+            download_codes: propagation.download_codes.into(),
+            download_formats: propagation.track_download_formats.into(),
+            embedding: propagation.embedding.into(),
+            extra_downloads: propagation.track_extra_downloads.into(),
+            extras: Vec::new(),
+            extras_label: None,
+            heuristic_filename_meta: None,
+            index_page: false,
+            links: Vec::new(),
+            manifest_errors: Vec::new(),
+            more: None,
+            more_label: propagation.more_label.into(),
+            payment_info: propagation.payment_info.into(),
+            permalink: None,
+            podcast_explicit: propagation.podcast.explicit.into(),
+            price: propagation.track_price.into(),
+            source_dir,
+            speed_controls: propagation.speed_controls.into(),
+            streaming_quality: propagation.streaming_quality.into(),
+            synopsis: None,
+            tag_agenda: propagation.tag_agenda.into(),
+            title_from_manifest: None,
+            track_number_from_manifest: None,
+            track_numbering: propagation.track_numbering.into(),
+            theme: propagation.theme.into(),
+            unlisted: false,
+            unlock_info: propagation.unlock_info.into()
+        }
+    }
+
+    /// Returns either the manually specified permalink from the manifest, or
+    /// a permalink dynamically generated from the track title and, if
+    /// available, release permalink (the latter serving to greatly decrease
+    /// the potential for conflicts in generated permalinks).
+    pub fn permalink(&self, release: Option<&Release>) -> Permalink {
+        match &self.permalink {
+            Some(permalink) => permalink.clone(),
+            None => {
+                let track_permalink = Permalink::generate(&self.title());
+
+                match release {
+                    Some(release) => release.permalink().extend(track_permalink),
+                    None => track_permalink
+                }
+            }
         }
     }
 
     pub fn title(&self) -> String {
-        match &self.title {
+        match &self.title_from_manifest {
             Some(title) => title.clone(),
             None => {
-                if let Some(title) = &self.transcodes.borrow().source_meta.title {
-                    title.clone()
-                } else if let Some(heuristic_audio_meta) = &self.heuristic_audio_meta {
-                    heuristic_audio_meta.title.clone()
-                } else {
-                    self.transcodes.file_meta.path
+                if let Some(title_from_tag) = self.audio_view
+                    .as_ref()
+                    .and_then(|audio_view| {
+                        audio_view.borrow().tag_meta.title.clone()
+                    })
+                {
+                    // Take the title from tag meta (first choice)
+                    title_from_tag
+                } else if let Some(heuristic_filename_meta) = &self.heuristic_filename_meta {
+                    // Take the title from heuristic filename meta (second choice)
+                    heuristic_filename_meta.title.clone()
+                } else if let Some(audio_view) = &self.audio_view {
+                    // Take the audio file name as title (third choice)
+                    audio_view.file_meta.path
                         .file_stem()
+                        .unwrap()
+                        .to_str()
+                        .unwrap()
+                        .to_string()
+                } else {
+                    // Take the track directory name as title (fourth choice).
+                    // Note that a track's source directory can also be a
+                    // release directory, but in that case an audio file must
+                    // exist, and then we'd never enter in this branch
+                    // because the audio file name is picked first.
+                    self.source_dir
+                        .file_name()
                         .unwrap()
                         .to_str()
                         .unwrap()
@@ -150,35 +223,26 @@ impl Track {
         }
     }
 
-    pub fn transcode_as(
-        &mut self,
-        target_format: AudioFormat,
-        build: &Build,
-        asset_intent: AssetIntent,
-        tag_mapping: &TagMapping,
-        cover_path: Option<&PathBuf>
-    ) {
-        let mut transcodes_mut = self.transcodes.borrow_mut();
-
-        if let Some(transcode) = transcodes_mut.get_mut(target_format, generic_hash(tag_mapping)) {
-            if asset_intent == AssetIntent::Deliverable {
-                transcode.asset.unmark_stale();
-            }
-        } else {
-            let target_filename = format!("{}{}", util::uid(), target_format.extension());
-
-            info_transcoding!("{:?} to {}", self.transcodes.file_meta.path, target_format);
-            ffmpeg::transcode(
-                cover_path,
-                &build.catalog_dir.join(&self.transcodes.file_meta.path),
-                &build.cache_dir.join(&target_filename),
-                transcodes_mut.source_meta.format_family,
-                target_format,
-                tag_mapping
-            ).unwrap();
-
-            let asset = Asset::new(build, target_filename, asset_intent);
-            transcodes_mut.formats.push(Transcode::new(asset, target_format, generic_hash(tag_mapping)));
+    /// Returns the track number by checking in three different places in
+    /// order (manifest, audio file tags, audio filename).
+    pub fn track_number(&self) -> Option<u32> {
+        // If the manifest specifies/overrides the track number, use that first
+        if let Some(track_number_from_manifest) = self.track_number_from_manifest {
+            return Some(track_number_from_manifest);
         }
+
+        // If the tags specify a track number, use that as second choice
+        if let Some(audio_view) = &self.audio_view {
+            if let Some(track_number_from_tags) = audio_view.borrow().tag_meta.track_number {
+                return Some(track_number_from_tags);
+            }
+        }
+
+        // If the filename contains a heuristically determined track number, use that as third choice
+        if let Some(heuristic_filename_meta) = &self.heuristic_filename_meta {
+            return Some(heuristic_filename_meta.track_number);
+        }
+
+        None
     }
 }

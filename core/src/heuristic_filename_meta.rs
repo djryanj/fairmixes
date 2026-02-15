@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2024 Simon Repp
+// SPDX-FileCopyrightText: 2024-2026 Simon Repp
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 use serde_derive::{Serialize, Deserialize};
@@ -44,12 +44,12 @@ enum SeparatorPattern {
 /// of an audio file, e.g. "01 - Foo.mp3" could heuristically be interpreted to carry
 /// the track number 1 and the title "Foo".
 #[derive(Clone, Debug, Deserialize, Serialize)]
-pub struct HeuristicAudioMeta {
+pub struct HeuristicFilenameMeta {
     pub title: String,
     pub track_number: u32
 }
 
-impl HeuristicAudioMeta {
+impl HeuristicFilenameMeta {
     /// Analyzes all tracks of a release (looking only at each filename), and if
     /// it finds a reasonable pattern, extracts and stores heuristically determined
     /// metadata (track number and title) on each track.
@@ -60,38 +60,65 @@ impl HeuristicAudioMeta {
     /// - All filenames need a common separator following the track number.
     ///   Some recognized variants: ".", ". ", " ", " - ", "-" (any amount of whitespace is recognized in these patterns)
     pub fn compute(release_tracks: &mut Vec<Track>) {
-        let mut items = Vec::new();
+        if release_tracks.is_empty() {
+            return;
+        }
+
+        struct SplitFilestem {
+            remainder: String,
+            track_number: usize
+        }
+
+        let mut split_filestems = Vec::new();
 
         for track in &mut *release_tracks {
-            let file_stem = track.transcodes.file_meta.path.file_stem().unwrap().to_string_lossy();
+            if let Some(audio_view) = &track.audio_view {
+                let file_stem = audio_view.file_meta.path.file_stem().unwrap().to_string_lossy();
 
-            match file_stem.find(|c: char| !c.is_ascii_digit()) {
-                Some(split_index) => {
-                    if split_index == 0 { return; } // No track number
+                match file_stem.find(|c: char| !c.is_ascii_digit()) {
+                    Some(split_index) => {
+                        if split_index == 0 { return; } // No track number
 
-                    let track_number = file_stem[..split_index].parse::<u32>().unwrap();
-                    let remainder = file_stem[split_index..].to_string();
+                        let track_number = file_stem[..split_index].parse::<usize>().unwrap();
+                        let remainder = file_stem[split_index..].to_string();
 
-                    items.push((track_number, remainder.to_string()));
+                        let split_filename = SplitFilestem {
+                            remainder,
+                            track_number
+                        };
+
+                        split_filestems.push(split_filename);
+                    }
+                    None => return // File stem empty or only filled with track number
                 }
-                None => return // File stem empty or only filled with track number
+            } else {
+                // If there is just a single track without an audio file
+                // (and thus filename) attempting to order all of them based
+                // on the filenames becomes an impossibility (or at least,
+                // results will be arbitrary).
+                return;
             }
         }
 
-        items.sort_by(|a, b| a.0.cmp(&b.0));
+        // Sort ascending
+        split_filestems.sort_by(|a, b| a.track_number.cmp(&b.track_number));
 
-        if items[0].0 > 1 { return; } // Numbering does not start on 0 or 1
+        // Check if numbering starts on 0 or 1
+        if split_filestems[0].track_number > 1 {
+            return;
+        }
 
-        let mut expected = &items[0].0 + 1;
-        for item in &items[1..] {
-            if item.0 != expected { return; } // Numbering is not monotonic
-            expected += 1;
+        // Check if numbering is increasing monotonically
+        let mut expected_track_number = &split_filestems[0].track_number + 1;
+        for split_filestem in &split_filestems[1..] {
+            if split_filestem.track_number != expected_track_number { return; } // Numbering is not monotonic
+            expected_track_number += 1;
         }
 
         let mut common_separator_pattern = CommonSeparatorPattern::new();
 
-        for item in &items {
-            common_separator_pattern.add(&item.1);
+        for split_filestem in &split_filestems {
+            common_separator_pattern.add(&split_filestem.remainder);
         }
 
         let separator_pattern = match common_separator_pattern.determine() {
@@ -100,7 +127,9 @@ impl HeuristicAudioMeta {
         };
 
         for track in &mut *release_tracks {
-            let file_stem = track.transcodes.file_meta.path.file_stem().unwrap().to_string_lossy();
+            let audio_view = track.audio_view.as_ref().unwrap();
+
+            let file_stem = audio_view.file_meta.path.file_stem().unwrap().to_string_lossy();
 
             let split_index = file_stem.find(|c: char| !c.is_ascii_digit()).unwrap();
             let track_number = file_stem[..split_index].parse::<u32>().unwrap();
@@ -108,12 +137,12 @@ impl HeuristicAudioMeta {
 
             let title = separator_pattern.trim_separator_prefix(remainder);
 
-            track.heuristic_audio_meta = Some(HeuristicAudioMeta::new(title, track_number));
+            track.heuristic_filename_meta = Some(HeuristicFilenameMeta::new(title, track_number));
         }
     }
 
-    pub fn new(title: String, track_number: u32) -> HeuristicAudioMeta {
-        HeuristicAudioMeta {
+    pub fn new(title: String, track_number: u32) -> HeuristicFilenameMeta {
+        HeuristicFilenameMeta {
             title,
             track_number
         }

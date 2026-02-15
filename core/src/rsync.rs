@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2021 Simon Repp
+// SPDX-FileCopyrightText: 2021-2026 Simon Repp
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 use std::path::Path;
@@ -12,7 +12,7 @@ pub fn sync(source_dir: &Path, destination: &str) -> Result<(), String> {
     command.arg(format!("{}/", source_dir.display()));
     command.arg(destination);
 
-    info!("Deploying with command {:?}", command);
+    println!("Deploying with command {:?}", command);
 
     match command.output() {
         Ok(output) => {

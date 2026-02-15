@@ -1,16 +1,16 @@
 // SPDX-FileCopyrightText: 2024-2025 Tommaso Croce
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-use super::{Reviewed, Translations};
+use crate::{Reviewed, Translations};
 
 pub const IT: Translations = Translations {
     audio_format_alac: Reviewed("Lossless e compresso, se utilizzi esclusivamente prodotti Apple scegli questo invece di FLAC"),
     audio_format_average: Reviewed("Compressione media, appropriata se il tuo lettore non supporta formati migliori"),
     audio_format_flac: Reviewed("Lossless e compresso, scelta migliore per semplici fini di archiviazione"),
     audio_format_mp3: Reviewed("Compressione inefficiente, appropriata se è necessaria compatibilità con player più vecchi"),
-    audio_format_opus_48: Reviewed("Compressione eccellente, qualità ridotta, buona scelta se lo spazio è limitato"),
-    audio_format_opus_96: Reviewed("Compressione eccellente, qualità standard, buona scelta per ascolti offline"),
-    audio_format_opus_128: Reviewed("Compressione eccellente, massima qualità, migliore scelta per ascolti offline"),
+    audio_format_opus_frugal: Reviewed("Compressione eccellente, qualità ridotta, buona scelta se lo spazio è limitato"),
+    audio_format_opus_hifi: Reviewed("Compressione eccellente, massima qualità, migliore scelta per ascolti offline"),
+    audio_format_opus_standard: Reviewed("Compressione eccellente, qualità standard, buona scelta per ascolti offline"),
     audio_format_uncompressed: Reviewed("File grandi non compressi, appropriati solo per la produzione audio"),
     audio_player_widget_for_xxx: Reviewed(r#"Widget del lettore audio per "{title}""#),
     auto_generated_cover: Reviewed("Copertina generata automaticamente"),

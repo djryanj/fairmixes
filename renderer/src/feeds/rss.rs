@@ -13,10 +13,13 @@
 use indoc::formatdoc;
 
 use faircamp_core::{
-    Build,
-    Catalog,
-    FeedImageAsset,
-    Release,
+    Feeds,
+    PodcastCategory,
+    ProcAudioAsset,
+    ProcAudioFormat,
+    ProcCatalog,
+    ProcFeedImage,
+    ProcTrackAudio,
     SiteUrl
 };
 use faircamp_util::{
@@ -25,67 +28,192 @@ use faircamp_util::{
 };
 use faircamp_version::{VERSION_WITH_PATCH, VERSION_WITH_PATCH_AND_REVISION};
 
-pub fn rss(
+use crate::{Build, Prefix};
+use crate::paths::{
+    feed_image_target_filename,
+    file_url,
+    index_url,
+    page_index_url
+};
+
+use super::generic_rss;
+use super::media_rss;
+use super::podcast_rss;
+
+pub struct RssChannel<'a> {
+    pub categories: Vec<&'a PodcastCategory>,
+    pub description: RssDescription<'a>,
+    pub explicit: Option<bool>,
+    pub feed_image: &'a Option<ProcFeedImage>,
+    pub items: Vec<RssItem<'a>>,
+    pub title: &'a str
+}
+
+pub enum RssDescription<'a> {
+    Html(&'a str),
+    None,
+    Plain(&'a str)
+}
+
+pub struct RssItem<'a> {
+    pub audio: Option<RssItemAudio<'a>>,
+    pub cover_url: Option<String>,
+    pub description: RssDescription<'a>,
+    pub explicit: Option<bool>,
+    pub title: String,
+    pub url: String
+}
+
+pub struct RssItemAudio<'a> {
+    pub duration: f32,
+    pub size: u64,
+    pub source_type: &'a str,
+    pub url: String
+}
+
+/// Render up to three RSS feed (xml) files (Generic RSS, Media RSS, Podcast
+/// RSS), as enabled
+pub fn render_feeds(
     base_url: &SiteUrl,
     build: &Build,
-    catalog: &Catalog,
+    catalog: &ProcCatalog,
+    feeds: &Feeds,
+    prefix: Option<Prefix>,
+    rss_channel: &RssChannel
+) {
+    if feeds.generic_rss {
+        generic_rss::render_generic_rss(
+            base_url,
+            build,
+            catalog,
+            prefix,
+            rss_channel
+        );
+    }
+
+    if feeds.media_rss {
+        media_rss::render_media_rss(
+            base_url,
+            build,
+            catalog,
+            prefix,
+            rss_channel
+        );
+    }
+
+    if feeds.podcast_rss {
+        podcast_rss::render_podcast_rss(
+            base_url,
+            build,
+            catalog,
+            prefix,
+            rss_channel
+        );
+    }
+}
+
+fn render_item(
+    // Specific item-level extension markup added by the caller (e.g. media
+    // rss or podcast rss specific markup). A result of Err(()) indicates the
+    // item should be discarded entirely because its output would not comply
+    // with the specification minimum requirements of the specific feed type.
+    render_item_extensions: &mut impl FnMut(&RssItem) -> Result<String, ()>,
+    rss_item: &RssItem
+) -> Option<String> {
+    // Execute closure that may add e.g. media rss or podcast rss specific
+    // markup. If the closure returns Err(()) it tells us that the specific
+    // handler does not want the item rendered at all, e.g. because it is a
+    // track without audio (which can not be included in a podcast rss feed
+    // at all, the item would not comply with the standard's requirements).
+    if let Ok(item_extensions) = render_item_extensions(rss_item) {
+        let description = if let RssDescription::Plain(description) = &rss_item.description {
+            html_double_escape_outside_attribute(description)
+        } else if let RssDescription::Html(description_html) = &rss_item.description {
+            html_escape_outside_attribute(description_html)
+        } else {
+            String::new()
+        };
+
+        let title = html_double_escape_outside_attribute(&rss_item.title);
+
+        let url = &rss_item.url;
+
+        let item_xml = formatdoc!(r#"
+            <item>
+                {description}
+                <guid>{url}</guid>
+                <link>{url}</link>
+                <title>{title}</title>
+                {item_extensions}
+            </item>
+        "#);
+
+        Some(item_xml)
+    } else {
+        None
+    }
+}
+
+pub fn render_rss(
+    base_url: &SiteUrl,
+    build: &Build,
+    catalog: &ProcCatalog,
     // Specific channel-level extension markup added by the caller (e.g. media
     // rss or podcast rss specific markup).
     channel_extensions: &str,
     // E.g. to pass specific media or podcast namespaces
     extra_namespaces: &[&str],
+    feed_url: &str,
     // Specific item-level extension markup added by the caller (e.g. media
     // rss or podcast rss specific markup).
-    item_extensions: &mut impl FnMut(&SiteUrl, &Build, &Release) -> String,
-    feed_url: &str
+    item_extensions: &mut impl FnMut(&RssItem) -> Result<String, ()>,
+    prefix: Option<Prefix>,
+    rss_channel: &RssChannel
 ) -> String {
-    let items = catalog.public_releases()
-        .iter()
-        .map(|release| {
-            item(
-                base_url,
-                build,
-                catalog,
-                item_extensions,
-                &release.borrow()
-            )
-        })
-        .collect::<Vec<String>>()
-        .join("\n");
-
-    let description = if let Some(synopsis) = &catalog.synopsis {
-        html_double_escape_outside_attribute(synopsis)
-    } else if let Some(html_and_stripped) = &catalog.more {
-        html_escape_outside_attribute(html_and_stripped.html.as_str())
+    let description = if let RssDescription::Plain(description) = &rss_channel.description {
+        html_double_escape_outside_attribute(description)
+    } else if let RssDescription::Html(description_html) = &rss_channel.description {
+        html_escape_outside_attribute(description_html)
     } else {
         // TODO: Eventually find something better to fallback to.
         // Note that this is a mandatory field in RSS (https://www.rssboard.org/rss-specification#requiredChannelElements)
         format!("Faircamp {VERSION_WITH_PATCH}")
     };
 
-    let link = base_url.index(build);
+    let items = rss_channel.items
+        .iter()
+        .filter_map(|rss_item| {
+            render_item(
+                item_extensions,
+                &rss_item
+            )
+        })
+        .collect::<Vec<String>>()
+        .join("\n");
 
-    let channel_title = html_double_escape_outside_attribute(&catalog.title());
+    let page_url = if let Some(prefix) = prefix {
+        page_index_url(base_url, catalog, prefix.as_str())
+    } else {
+        index_url(base_url, catalog)
+    };
 
-    let image = if let Some(home_image) = &catalog.home_image {
-        let image_ref = home_image.borrow();
+    let title_escaped = html_double_escape_outside_attribute(rss_channel.title);
 
-        let hash = image_ref.hash.as_url_safe_base64();
-        let feed_asset = image_ref.feed_asset_unchecked();
+    let image = if let Some(feed_image) = rss_channel.feed_image {
+        let target_filename = feed_image_target_filename(feed_image);
+        let url = file_url(base_url, target_filename);
 
-        let filename = FeedImageAsset::TARGET_FILENAME;
-        let url = base_url.join_file(format!("{filename}?{hash}"));
-        let edge_size = feed_asset.edge_size;
+        let edge_size = feed_image.edge_size;
 
-        let image_title = match &home_image.description {
+        let image_title = match &feed_image.description {
             Some(description) => html_double_escape_outside_attribute(description),
-            None => channel_title.clone()
+            None => title_escaped.clone()
         };
 
         formatdoc!(r#"
             <image>
                 <height>{edge_size}</height>
-                <link>{link}</link>
+                <link>{page_url}</link>
                 <title>{image_title}</title>
                 <url>{url}</url>
                 <width>{edge_size}</width>
@@ -95,8 +223,8 @@ pub fn rss(
         String::new()
     };
 
-    let last_build_date = build.build_begin.to_rfc2822();
-    let language = &build.locale.language;
+    let last_build_date = build.invocation_time.to_rfc2822();
+    let language_code = &build.locale.language_code;
 
     let extra_namespaces = extra_namespaces.join(" ");
 
@@ -114,10 +242,10 @@ pub fn rss(
                 <description>{description}</description>
                 <generator>Faircamp {VERSION_WITH_PATCH_AND_REVISION}</generator>
                 {image}
-                <language>{language}</language>
+                <language>{language_code}</language>
                 <lastBuildDate>{last_build_date}</lastBuildDate>
-                <link>{link}</link>
-                <title>{channel_title}</title>
+                <link>{page_url}</link>
+                <title>{title_escaped}</title>
                 {channel_extensions}
                 {items}
             </channel>
@@ -125,62 +253,53 @@ pub fn rss(
     "#)
 }
 
-fn item(
-    base_url: &SiteUrl,
-    build: &Build,
-    catalog: &Catalog,
-    // Specific item-level extension markup added by the caller (e.g. media
-    // rss or podcast rss specific markup).
-    item_extensions: &mut impl FnMut(&SiteUrl, &Build, &Release) -> String,
-    release: &Release
-) -> String {
-    let release_slug = &release.permalink.slug;
+/// Right now this selects an MP3 asset that is closest to an average bitrate
+/// of 135Kbps, if any is present.
+pub fn select_suitable_audio_asset(track_audio: &ProcTrackAudio) -> Option<&ProcAudioAsset> {
+    pub const PREFERRED_AVERAGE_MP3_BITRATE: u16 = 135;
 
-    let main_artists = release.main_artists
-        .iter()
-        .map(|artist| artist.borrow().name.clone())
-        .collect::<Vec<String>>()
-        .join(", ");
+    struct Selection<'a> {
+        asset: &'a ProcAudioAsset,
+        /// How far away we are from our ideal format (less is better)
+        distance: u16
+    }
 
-    let artists_list = if catalog.show_support_artists && !release.support_artists.is_empty() {
-        let support_artists = release.support_artists
-            .iter()
-            .map(|artist| artist.borrow().name.clone())
-            .collect::<Vec<String>>()
-            .join(", ");
+    let mut selection_option: Option<Selection> = None;
 
-        format!("{main_artists}, {support_artists}")
-    } else {
-        main_artists
-    };
+    for audio_asset in &track_audio.assets {
+        if audio_asset.stream {
+            // We currently only consider mp3 for RSS feed audio, but maybe we
+            // can eventually (or already?) consider Opus(or something else)
+            // as well?
+            if let ProcAudioFormat::Mp3 { bitrate } = &audio_asset.format {
+                if let Some(selection) = &selection_option {
+                    if let Some(range) = bitrate {
+                        let average_bitrate = (range.start() + range.end()) / 2;
+                        let distance = PREFERRED_AVERAGE_MP3_BITRATE.abs_diff(average_bitrate);
 
-    let artists_and_title = format!("{artists_list} – {}", release.title);
+                        if distance < selection.distance {
+                            selection_option = Some(Selection {
+                                asset: audio_asset,
+                                distance
+                            });
+                        }
+                    }
+                } else {
+                    let distance = if let Some(range) = bitrate {
+                        let average_bitrate = (range.start() + range.end()) / 2;
+                        PREFERRED_AVERAGE_MP3_BITRATE.abs_diff(average_bitrate)
+                    } else {
+                        u16::MAX
+                    };
 
-    let description = if let Some(synopsis) = &release.synopsis {
-        let synopsis_escaped = html_double_escape_outside_attribute(synopsis);
-        format!("<description>{synopsis_escaped}</description>")
-    } else if let Some(html_and_stripped) = &release.more {
-        let more_html_escaped = html_escape_outside_attribute(html_and_stripped.html.as_str());
-        format!("<description>{more_html_escaped}</description>")
-    } else {
-        String::new()
-    };
+                    selection_option = Some(Selection {
+                        asset: audio_asset,
+                        distance
+                    });
+                }
+            }
+        }
+    }
 
-    let link = base_url.join_index(build, release_slug);
-
-    let title = html_double_escape_outside_attribute(&artists_and_title);
-
-    // Execute closure that may add e.g. media rss or podcast rss specific
-    // markup.
-    let extensions = item_extensions(base_url, build, release);
-
-    formatdoc!(r#"
-        <item>
-            {description}
-            <guid>{link}</guid>
-            <link>{link}</link>
-            <title>{title}</title>
-            {extensions}
-        </item>
-    "#)
+    selection_option.map(|selection| selection.asset)
 }

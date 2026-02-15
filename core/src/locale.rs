@@ -31,17 +31,19 @@ use faircamp_translations::{
 };
 use faircamp_translations::Translations;
 
+#[derive(Debug)]
 pub struct Locale {
     /// Language code such as "en", "de" etc.
     /// This is notably used in the lang attribute on the html tag on all
     /// generated pages, and should therefore conform to BCP 78 (for reference
     /// see https://datatracker.ietf.org/doc/html/rfc5646 and/or the more general
     /// https://developer.mozilla.org/en-US/docs/Web/HTML/Global_attributes/lang).
-    pub language: String,
+    pub language_code: String,
     pub text_direction: TextDirection,
     pub translations: Translations,
 }
 
+#[derive(Debug)]
 pub enum TextDirection {
     Ltr,
     Rtl
@@ -53,8 +55,8 @@ impl Locale {
         Locale::new("en", EN, TextDirection::Ltr)
     }
 
-    pub fn from_code(language: &str) -> Locale {
-        match language {
+    pub fn from_code(language_code: &str) -> Locale {
+        match language_code {
             "ca" => Locale::new("ca", CA, TextDirection::Ltr),
             "da" => Locale::new("da", DA, TextDirection::Ltr),
             "de" => Locale::new("de", DE, TextDirection::Ltr),
@@ -78,7 +80,7 @@ impl Locale {
             "uk" => Locale::new("uk", UK, TextDirection::Ltr),
             "zh-hans-cn" => Locale::new("zh-hans-cn", ZH_HANS_CN, TextDirection::Ltr),
             "zh-hant-tw" => Locale::new("zh-hant-tw", ZH_HANT_TW, TextDirection::Ltr),
-            _ => Locale::new(language, EN, TextDirection::from_code(language))
+            _ => Locale::new(language_code, EN, TextDirection::from_code(language_code))
         }
     }
 
@@ -87,12 +89,12 @@ impl Locale {
     }
 
     fn new(
-        language: &str,
+        language_code: impl Into<String>,
         translations: Translations,
         text_direction: TextDirection
     ) -> Locale {
         Locale {
-            language: language.to_owned(),
+            language_code: language_code.into(),
             text_direction,
             translations
         }
@@ -105,8 +107,8 @@ impl TextDirection {
     /// - https://localizejs.com/articles/localizing-for-right-to-left-languages-the-issues-to-consider/
     /// - https://lingohub.com/blog/right-to-left-vs-left-to-right
     /// - https://localizely.com/iso-639-1-list/
-    pub fn from_code(code: &str) -> TextDirection {
-        match code {
+    pub fn from_code(language_code: &str) -> TextDirection {
+        match language_code {
             "ar" |
             "arc" |
             "arz" |

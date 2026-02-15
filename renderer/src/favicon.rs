@@ -8,7 +8,7 @@ use indoc::formatdoc;
 use faircamp_core::Favicon;
 use faircamp_util::url_safe_hash_base64;
 
-use crate::{AssetHashes, Build};
+use crate::{AssetHashes, Build, RootPrefix};
 
 const FAVICON_DARK_PNG: &[u8; 952] = include_bytes!("../../assets/favicon_dark.png");
 const FAVICON_DARK_PNG_FILENAME: &str = "favicon_dark.png";
@@ -24,10 +24,14 @@ const FAVICON_SVG: &[u8; 1109] = include_bytes!("../../assets/favicon.svg");
 
 const FAVICON_SVG_FILENAME: &str = "favicon.svg";
 
-pub fn header_tags(asset_hashes: &AssetHashes, favicon: &Favicon, root_prefix: &str) -> Option<String> {
+pub fn header_tags(
+    build: &Build,
+    favicon: &Favicon,
+    root_prefix: RootPrefix
+) -> Option<String> {
     match favicon {
         Favicon::Custom { extension, .. } => {
-            let favicon_custom_hash = asset_hashes.favicon_custom.as_ref().unwrap();
+            let favicon_custom_hash = build.asset_hashes.favicon_custom.as_ref().unwrap();
 
             Some(format!(r#"<link href="{root_prefix}favicon.{extension}?{favicon_custom_hash}" rel="icon">"#))
         }
@@ -46,15 +50,18 @@ pub fn header_tags(asset_hashes: &AssetHashes, favicon: &Favicon, root_prefix: &
     }
 }
 
-pub fn write(asset_hashes: &mut AssetHashes, build: &mut Build, favicon: &Favicon) {
+pub fn write(
+    build: &mut Build,
+    favicon: &Favicon
+) {
     match favicon {
         Favicon::Custom { absolute_path, extension } => {
             let custom = fs::read(absolute_path).unwrap();
-            asset_hashes.favicon_custom = Some(url_safe_hash_base64(&custom));
+            build.asset_hashes.favicon_custom = Some(url_safe_hash_base64(&custom));
             let target_filename = format!("favicon.{extension}");
 
             fs::write(
-                build.build_dir.join(&target_filename),
+                build.dir.join(&target_filename),
                 custom
             ).unwrap();
 
@@ -62,17 +69,17 @@ pub fn write(asset_hashes: &mut AssetHashes, build: &mut Build, favicon: &Favico
         }
         Favicon::Default => {
             fs::write(
-                build.build_dir.join(FAVICON_DARK_PNG_FILENAME),
+                build.dir.join(FAVICON_DARK_PNG_FILENAME),
                 FAVICON_DARK_PNG
             ).unwrap();
 
             fs::write(
-                build.build_dir.join(FAVICON_LIGHT_PNG_FILENAME),
+                build.dir.join(FAVICON_LIGHT_PNG_FILENAME),
                 FAVICON_LIGHT_PNG
             ).unwrap();
 
             fs::write(
-                build.build_dir.join(FAVICON_SVG_FILENAME),
+                build.dir.join(FAVICON_SVG_FILENAME),
                 FAVICON_SVG
             ).unwrap();
 

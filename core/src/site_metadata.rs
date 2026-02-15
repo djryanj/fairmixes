@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2025 Simon Repp
+// SPDX-FileCopyrightText: 2025-2026 Simon Repp
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 use std::mem;
@@ -6,7 +6,7 @@ use std::path::PathBuf;
 
 use crate::SourceHash;
 
-#[derive(Debug)]
+#[derive(Clone, Debug)]
 pub struct SiteAsset {
     pub filename: String,
     pub hash: SourceHash,
@@ -18,11 +18,11 @@ pub struct SiteAsset {
 /// references to filenames - in a parsed, tokenized form.
 #[derive(Debug)]
 pub struct SiteMetadata {
-    tokens: Vec<Token>
+    pub tokens: Vec<SiteMetadataToken>
 }
 
 #[derive(Debug)]
-enum Token {
+pub enum SiteMetadataToken {
     Markup(String),
     ResolvedSiteAsset {
         filename: String,
@@ -57,8 +57,8 @@ impl SiteAsset {
 
 impl SiteMetadata {
     /// Parses e.g. an input like "<link href="{{custom.css}}" rel="stylesheet">"
-    /// into a sequence of tokens like Token::Markup("<link href=""),
-    /// Token::UnresolvedSiteAsset("custom.css"), Token::Markup("" rel="stylesheet">") for
+    /// into a sequence of tokens like SiteMetadataToken::Markup("<link href=""),
+    /// SiteMetadataToken::UnresolvedSiteAsset("custom.css"), SiteMetadataToken::Markup("" rel="stylesheet">") for
     /// later rendering, wrapped in a SiteMetadata struct.
     pub fn parse(input: &str) -> Result<SiteMetadata, String> {
         let mut tokens = Vec::new();
@@ -71,16 +71,16 @@ impl SiteMetadata {
             return Err(String::from(r#""}}" not matched by a preceding "{{""#));
         }
 
-        tokens.push(Token::Markup(leading_markup.to_string()));
+        tokens.push(SiteMetadataToken::Markup(leading_markup.to_string()));
 
         while let Some(in_between_open) = split_on_open.next() {
             let mut split_on_close = in_between_open.split("}}");
 
             let filename = split_on_close.next().unwrap();
-            tokens.push(Token::UnresolvedSiteAsset(filename.to_string()));
+            tokens.push(SiteMetadataToken::UnresolvedSiteAsset(filename.to_string()));
 
             if let Some(trailing_markup) = split_on_close.next() {
-                tokens.push(Token::Markup(trailing_markup.to_string()));
+                tokens.push(SiteMetadataToken::Markup(trailing_markup.to_string()));
             }
 
             if split_on_close.next().is_some() {
@@ -91,22 +91,6 @@ impl SiteMetadata {
         Ok(SiteMetadata { tokens })
     }
 
-    pub fn render(&self, root_prefix: &str) -> String {
-        self.tokens
-            .iter()
-            .map(|token| {
-                match token {
-                    Token::ResolvedSiteAsset { filename, hash } => {
-                        format!("{root_prefix}{filename}?{hash}")
-                    }
-                    Token::Markup(markup) => markup.clone(),
-                    Token::UnresolvedSiteAsset(_) => unreachable!()
-                }
-            })
-            .collect::<Vec<String>>()
-            .join("")
-    }
-
     /// Returns Ok(()) if all referenced filenames in the site metadata can be
     /// resolved, otherwise returns an Err(Vec<…>) containing all missing
     /// filenames.
@@ -114,11 +98,11 @@ impl SiteMetadata {
         let mut missing_files = Vec::new();
 
         for token in self.tokens.iter_mut() {
-            if let Token::UnresolvedSiteAsset(filename) = token {
+            if let SiteMetadataToken::UnresolvedSiteAsset(filename) = token {
                 if let Some(site_asset) = site_assets
                     .iter()
                     .find(|site_asset| site_asset.filename == *filename) {
-                    *token = Token::ResolvedSiteAsset {
+                    *token = SiteMetadataToken::ResolvedSiteAsset {
                         filename: mem::take(filename),
                         hash: site_asset.hash.as_url_safe_base64(),
                     }

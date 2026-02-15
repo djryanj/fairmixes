@@ -5,14 +5,17 @@ use indoc::formatdoc;
 
 use faircamp_version::VERSION_WITH_PATCH_AND_REVISION;
 
-use faircamp_core::{
-    Build,
-    SiteUrl,
-    Theme
+use faircamp_core::ProcTheme;
+use faircamp_util::{
+    html_escape_outside_attribute,
+    trim_scheme_and_trailing_slash
 };
-use faircamp_util::html_escape_outside_attribute;
 
-use crate::AssetHashes;
+use crate::{
+    AssetHashes,
+    Build,
+    RootPrefix
+};
 use crate::icons;
 use crate::widgets::player_icon_templates;
 
@@ -20,29 +23,29 @@ pub struct EmbedLayout;
 
 impl EmbedLayout {
     pub fn render(
-        asset_hashes: &AssetHashes,
         body: &str,
         build: &Build,
         link_url: &str,
-        root_prefix: &str,
-        theme: &Theme,
+        root_prefix: RootPrefix,
+        theme: &ProcTheme,
         title: &str
     ) -> String {
+        let locale = &build.locale;
         let translations = &build.locale.translations;
 
-        let dir_attribute = if build.locale.text_direction.is_rtl() { r#"dir="rtl""# } else { "" };
+        let dir_attribute = if locale.text_direction.is_rtl() { r#"dir="rtl""# } else { "" };
 
-        let display_link_url = SiteUrl::pretty_display(link_url);
+        let display_link_url = trim_scheme_and_trailing_slash(link_url);
         let embeds_css_hash = AssetHashes::EMBEDS_CSS;
-        let embeds_js_hash = asset_hashes.embeds_js.as_ref().unwrap();
+        let embeds_js_hash = build.asset_hashes.embeds_js.as_ref().unwrap();
 
         let external_icon = icons::external(&translations.external_link);
 
-        let lang = &build.locale.language;
+        let lang = &locale.language_code;
 
         let templates = player_icon_templates(translations);
 
-        let theme_css_hash = asset_hashes.theme_css
+        let theme_css_hash = build.asset_hashes.theme_css
             .get(&theme.stylesheet_filename())
             .unwrap();
         let theme_stylesheet_filename = theme.stylesheet_filename();

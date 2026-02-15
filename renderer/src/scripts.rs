@@ -1,22 +1,32 @@
 // SPDX-FileCopyrightText: 2024-2026 Simon Repp
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+use faircamp_core::ProcCatalog;
+
+use crate::Build;
+
 mod browser;
 mod clipboard;
 mod embeds;
 mod player;
 
-use faircamp_core::{Build, Catalog};
+use browser::generate_browser_js;
+use clipboard::generate_clipboard_js;
+use embeds::generate_embeds_js;
+use player::generate_player_js;
 
-use crate::AssetHashes;
+pub fn generate(
+    build: &mut Build,
+    catalog: &ProcCatalog
+) {
+    generate_browser_js(build, catalog);
 
-pub fn generate(asset_hashes: &mut AssetHashes, build: &mut Build, catalog: &Catalog) {
-    browser::generate_browser_js(asset_hashes, build, catalog);
-    clipboard::generate_clipboard_js(build);
-    player::generate_player_js(asset_hashes, build);
+    generate_clipboard_js(build);
 
-    if build.embeds_requested {
-        embeds::generate_embeds_js(asset_hashes, build);
+    generate_player_js(build);
+
+    if catalog.embeds_requested() {
+        generate_embeds_js(build);
     }
 }
 

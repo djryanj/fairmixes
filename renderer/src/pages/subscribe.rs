@@ -4,23 +4,38 @@
 use indoc::formatdoc;
 
 use faircamp_core::{
-    Build,
-    Catalog,
+    ProcCatalog,
     SiteUrl
 };
 use faircamp_translations::Translations;
 
-use crate::{AssetHashes, Layout};
+use crate::{
+    Build,
+    Layout,
+    Prefix,
+    RelatedFeeds,
+    RootPrefix
+};
 use crate::feeds;
+use crate::icons;
+use crate::paths::file_url;
 use crate::widgets::copy_button;
 
 pub fn feed_choice(
     base_url: &SiteUrl,
     filename: &str,
+    icon: &str,
     label: &str,
+    prefix: Option<Prefix>,
     translations: &Translations
 ) -> String {
-    let url = base_url.join_file(filename);
+    let filename = if let Some(prefix) = prefix {
+        format!("{prefix}/{filename}")
+    } else {
+        filename.to_string()
+    };
+
+    let url = file_url(base_url, filename);
     let copy_button = copy_button("content", &url, &translations.copy_link);
 
     formatdoc!(r#"
@@ -28,7 +43,7 @@ pub fn feed_choice(
             <br><br>
             <div class="embed_split">
                 <h2>
-                    {label}
+                    {icon} {label}
                 </h2>
                 {copy_button}
             </div>
@@ -42,9 +57,14 @@ pub fn feed_choice(
 
 /// The subscription choices page, providing direct links to the feed files,
 /// info about the feed types, copy buttons, etc.
-pub fn subscribe_html(asset_hashes: &AssetHashes, build: &Build, catalog: &Catalog) -> String {
-    let base_url = build.base_url_unchecked();
-    let root_prefix = "../";
+pub fn subscribe_html(
+    base_url: &SiteUrl,
+    build: &Build,
+    catalog: &ProcCatalog,
+    prefix: Option<Prefix>,
+    root_prefix: RootPrefix,
+    title: &str
+) -> String {
     let translations = &build.locale.translations;
 
     let mut layout = Layout::new();
@@ -58,7 +78,9 @@ pub fn subscribe_html(asset_hashes: &AssetHashes, build: &Build, catalog: &Catal
         let r_feed_choice = feed_choice(
             base_url,
             feeds::ATOM_FILENAME,
+            icons::ATOM,
             "Atom",
+            prefix,
             translations
         );
 
@@ -69,7 +91,9 @@ pub fn subscribe_html(asset_hashes: &AssetHashes, build: &Build, catalog: &Catal
         let r_feed_choice = feed_choice(
             base_url,
             feeds::GENERIC_RSS_FILENAME,
+            &icons::rss(None),
             &translations.generic_rss,
+            prefix,
             translations
         );
 
@@ -80,7 +104,9 @@ pub fn subscribe_html(asset_hashes: &AssetHashes, build: &Build, catalog: &Catal
         let r_feed_choice = feed_choice(
             base_url,
             feeds::MEDIA_RSS_FILENAME,
+            &icons::rss(None),
             "Media RSS",
+            prefix,
             translations
         );
 
@@ -91,7 +117,9 @@ pub fn subscribe_html(asset_hashes: &AssetHashes, build: &Build, catalog: &Catal
         let r_feed_choice = feed_choice(
             base_url,
             feeds::PODCAST_RSS_FILENAME,
+            &icons::rss(None),
             "Podcast RSS",
+            prefix,
             translations
         );
 
@@ -103,30 +131,26 @@ pub fn subscribe_html(asset_hashes: &AssetHashes, build: &Build, catalog: &Catal
     // TODO: Offer feed choice hints to visitors: What are the respective formats,
     //       which one should you pick and why, how do you subscribe to them, etc.
 
-    let t_subscribe = &build.locale.translations.subscribe;
-    let body = formatdoc!(
-        r##"
-            <div class="page">
-                <div class="page_center">
-                    <div style="max-width: 28rem;">
-                        <h1>{t_subscribe}</h1>
+    let t_subscribe = &translations.subscribe;
+    let body = formatdoc!(r#"
+        <div class="page">
+            <div class="page_center">
+                <div style="max-width: 28rem;">
+                    <h1>{t_subscribe}</h1>
 
-                        {feed_choices}
-                    </div>
+                    {feed_choices}
                 </div>
             </div>
-        "##
-    );
+        </div>
+    "#);
 
-    let catalog_title = catalog.title();
-
-    let page_title = format!("{t_subscribe} – {catalog_title}");
+    let page_title = format!("{t_subscribe} – {title}");
 
     layout.render(
-        asset_hashes,
         &body,
         build,
         catalog,
+        RelatedFeeds::NotAvailable,
         root_prefix,
         &catalog.theme,
         &page_title

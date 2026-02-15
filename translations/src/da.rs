@@ -1,16 +1,16 @@
 // SPDX-FileCopyrightText: 2025 Morten Mosgaard
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-use super::{Reviewed, Translations};
+use crate::{Reviewed, Translations};
 
 pub const DA: Translations = Translations {
     audio_format_alac: Reviewed("Lossless og komprimeret, hvis du udelukkende bruger Apple produkter vælg dette over FLAC"),
     audio_format_average: Reviewed("Gennemsnitlig komprimering, passende hvis din afspiller ikke understøtter bedre formater"),
     audio_format_flac: Reviewed("Lossless og komprimeret, det bedste valg til arkivering"),
     audio_format_mp3: Reviewed("Mindre effektiv komprimering, passende hvis kompatibilitet med ældre afspillere er påkrævet"),
-    audio_format_opus_128: Reviewed("God komprimering, højeste kvalitet, det bedste valg til at lytte offline"),
-    audio_format_opus_48: Reviewed("God komprimering, begrænset kvalitet, godt valg, hvis pladsen er begrænset"),
-    audio_format_opus_96: Reviewed("God komprimering, standardkvalitet, godt valg til at lytte offline"),
+    audio_format_opus_frugal: Reviewed("God komprimering, begrænset kvalitet, godt valg, hvis pladsen er begrænset"),
+    audio_format_opus_hifi: Reviewed("God komprimering, højeste kvalitet, det bedste valg til at lytte offline"),
+    audio_format_opus_standard: Reviewed("God komprimering, standardkvalitet, godt valg til at lytte offline"),
     audio_format_uncompressed: Reviewed("Ukomprimerede store filer, der kun er egnet til lydproduktion"),
     audio_player_widget_for_xxx: Reviewed(r#"Lydafspiller-widget til "{title}""#),
     auto_generated_cover: Reviewed("Automatisk genereret cover"),

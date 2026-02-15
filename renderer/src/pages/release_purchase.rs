@@ -7,35 +7,44 @@ use std::ops::Range;
 use indoc::formatdoc;
 
 use faircamp_core::{
-    Build,
-    Catalog,
     Price,
-    Release
+    ProcArchive,
+    ProcCatalog,
+    ProcRelease,
+    SortDirection
 };
-use faircamp_util::html_escape_outside_attribute;
+use faircamp_util::{hash_with_salt, html_escape_outside_attribute};
 
-use crate::{AssetHashes, Layout};
+use crate::{
+    Build,
+    Layout,
+    RelatedFeeds,
+    ReleasePrefix,
+    RootPrefix
+};
+use crate::paths::index_suffix;
 use crate::widgets::compact_release_identifier;
 
 /// Renders content for pages found under /[release_permalink]/[purchase_permalink]/[hash]/index.html
 pub fn release_purchase_html(
-    asset_hashes: &AssetHashes,
     build: &Build,
-    catalog: &Catalog,
+    catalog: &ProcCatalog,
     payment_info: &str,
     price: &Price,
-    release: &Release
+    release: &ProcRelease
 ) -> String {
-    let index_suffix = build.index_suffix();
-    let release_prefix = "../../";
-    let root_prefix = "../../../";
+    let index_suffix = index_suffix(catalog);
+    let release_prefix = ReleasePrefix("../../");
+    let root_prefix = RootPrefix("../../../");
+
+    let translations = &build.locale.translations;
 
     let mut layout = Layout::new();
 
     layout.no_indexing();
 
-    let currency_code = price.currency.code();
-    let currency_symbol = price.currency.symbol();
+    let currency_code = &price.currency_code;
+    let currency_symbol = &price.currency_symbol;
 
     let price_display = |text: &str| {
         formatdoc!(r#"
@@ -54,7 +63,7 @@ pub fn release_purchase_html(
         };
         let min = range.start;
 
-        let t_name_your_price = &build.locale.translations.name_your_price;
+        let t_name_your_price = &translations.name_your_price;
         formatdoc!(r#"
             <label for="price">{t_name_your_price}</label><br><br>
             <div style="align-items: center; column-gap: .5rem; display: flex; position: relative;">
@@ -76,11 +85,11 @@ pub fn release_purchase_html(
     let r_price_display;
     let r_price_input;
     if price.range.end == f32::INFINITY {
-        let placeholder = build.locale.translations.xxx_or_more(&price.range.start.to_string());
+        let placeholder = translations.xxx_or_more(&price.range.start.to_string());
         r_price_display = price_display(&placeholder);
         r_price_input = price_input(&price.range, &placeholder);
     } else if price.range.start == price.range.end {
-        let t_price = &build.locale.translations.price;
+        let t_price = &translations.price;
         let price = &price.range.start;
         let text = format!("{t_price} {currency_symbol}{price} {currency_code}");
         r_price_display = price_display(&text);
@@ -90,30 +99,39 @@ pub fn release_purchase_html(
         r_price_display = price_display(&placeholder);
         r_price_input = price_input(&price.range, &placeholder);
     } else {
-        let placeholder = build.locale.translations.up_to_xxx(&price.range.end.to_string());
+        let placeholder = translations.up_to_xxx(&price.range.end.to_string());
         r_price_display = price_display(&placeholder);
         r_price_input = price_input(&price.range, &placeholder);
     }
 
-    let t_downloads_permalink = &build.locale.translations.downloads_permalink;
-    let download_page_hash = build.hash_with_salt(|hasher| {
-        release.permalink.slug.hash(hasher);
+    let t_downloads_permalink = &translations.downloads_permalink;
+    let download_page_hash = hash_with_salt(&catalog.url_salt, |hasher| {
+        release.permalink.hash(hasher);
         t_downloads_permalink.hash(hasher);
     });
 
-    let mut release_formats_sorted = release.download_formats.clone();
-    release_formats_sorted.sort_by_key(|format| format.download_rank());
+    let mut release_archives_sorted: Vec<&ProcArchive> = release.archives.iter().collect();
 
-    let r_formats = release_formats_sorted
+    release_archives_sorted.sort_by(|a, b|
+        ProcArchive::cmp_download_rank(a, b, SortDirection::Asc)
+    );
+
+    let r_formats = release_archives_sorted
         .iter()
-        .map(|audio_format| audio_format.user_label())
-        .collect::<Vec<&str>>()
+        .map(|archive| {
+            archive.formats
+                .iter()
+                .map(|format| format.user_label())
+                .collect::<Vec<String>>()
+                .join("/")
+        })
+        .collect::<Vec<String>>()
         .join(", ");
 
-    let t_available_formats = &build.locale.translations.available_formats;
-    let t_confirm = &build.locale.translations.confirm;
-    let t_continue = &build.locale.translations.r#continue;
-    let t_made_or_arranged_payment = &build.locale.translations.made_or_arranged_payment;
+    let t_available_formats = &translations.available_formats;
+    let t_confirm = &translations.confirm;
+    let t_continue = &translations.r#continue;
+    let t_made_or_arranged_payment = &translations.made_or_arranged_payment;
     let content = formatdoc!(r#"
         <div id="confirm_price">
             <div class="interactive">
@@ -207,7 +225,7 @@ pub fn release_purchase_html(
         root_prefix,
     );
 
-    let t_purchase_downloads = &build.locale.translations.purchase_downloads;
+    let t_purchase_downloads = &translations.purchase_downloads;
     let body = formatdoc!(r#"
         <div class="page">
             <div class="page_center">
@@ -227,11 +245,16 @@ pub fn release_purchase_html(
 
     let page_title = format!("{t_purchase_downloads} – {release_title}");
 
+    let related_feeds = RelatedFeeds::available(
+        &release.feeds,
+        release_prefix.into_prefix()
+    );
+
     layout.render(
-        asset_hashes,
         &body,
         build,
         catalog,
+        related_feeds,
         root_prefix,
         &release.theme,
         &page_title

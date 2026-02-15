@@ -1,0 +1,554 @@
+// SPDX-FileCopyrightText: 2026 Simon Repp
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+use std::collections::HashSet;
+use std::fs::File;
+use std::io::prelude::*;
+
+use chrono::{DateTime, Utc};
+use sanitize_filename::sanitize;
+use zip::{CompressionMethod, ZipWriter};
+use zip::write::SimpleFileOptions;
+
+use faircamp_util::url_safe_hash_base64;
+
+use crate::{
+    Archive,
+    Asset,
+    AssetIntent,
+    Cache,
+    Catalog,
+    Context,
+    DownloadAccessBundle,
+    MutateStale,
+    Processing,
+    ProcArchive,
+    ProcCover,
+    ProcExtra,
+    ProcFeedImage,
+    ProcPodcastMeta,
+    ProcRelease,
+    Release,
+    Reporter,
+    TagMapping,
+    TrackNumber
+};
+use crate::markdown;
+use crate::util::{deduplicate_filename, uid};
+
+use super::ASSET_BASENAME_ON_FILESYSTEM_MAX_CHARS;
+use super::{
+    compute_track_asset_basename,
+    preprocess_theme,
+    preprocess_track
+};
+
+/// For assets written into archives we use a more relaxed max character
+/// limit, as we control the length of the path prefix inside the archive.
+const ASSET_BASENAME_IN_ARCHIVE_MAX_CHARS: usize = 128;
+
+/// Use the gathered manifest data and tag metadata for the release to compute
+/// the basename for release archives we are writing in our build directory.
+pub fn compute_release_asset_basename(
+    main_artists: &[String],
+    max_chars: usize,
+    title: &str
+) -> String {
+    let sanitized_title = sanitize(title);
+
+    if sanitized_title.chars().count() > max_chars {
+        let truncated_sanitized_title = String::from_iter(
+            sanitized_title
+                .chars()
+                .take(max_chars - 3)
+                .collect::<Vec<char>>()
+        );
+
+        return format!("{truncated_sanitized_title}...");
+    }
+
+    if main_artists.is_empty() {
+        return sanitized_title;
+    }
+
+    let sanitized_main_artists = main_artists
+        .iter()
+        .map(|artist| sanitize(&artist))
+        .collect::<Vec<String>>()
+        .join(", ");
+
+    let sanitized_main_artists_and_title = format!("{sanitized_main_artists} - {sanitized_title}");
+
+    if sanitized_main_artists_and_title.chars().count() > max_chars {
+        sanitized_title
+    } else {
+        sanitized_main_artists_and_title
+    }
+}
+
+/// If candidate_filename is not among used_filenames, simply returns candidate_filename.
+/// Otherwise makes modifications to candidate_filename until it does not anymore collide
+/// with an already used filename.
+fn deduplicate_extra_filename(
+    candidate_filename: &str,
+    used_filenames: &HashSet<String>
+) -> String {
+    let mut filename = candidate_filename.to_string();
+
+    while used_filenames.contains(&filename) {
+        filename = deduplicate_filename(&filename);
+    }
+
+    filename
+}
+
+/// Writes release downloads (zip archives including track audio files, covers
+/// and extras, as well as release cover and extras) to the cache directory.
+pub fn preprocess_downloadable_files<R: Reporter>(
+    build_invocation_time: DateTime<Utc>,
+    cache: &mut Cache,
+    catalog: &Catalog,
+    context: &Context,
+    processing: &Processing<R>,
+    release: &Release
+) -> Vec<ProcArchive> {
+    if release.release_download_access.resolved().disabled_or_external() {
+        return Vec::new();
+    }
+
+    let mut proc_archives = Vec::new();
+
+    let archives = release.get_or_create_release_archives(cache, catalog);
+    let mut archives_mut = archives.borrow_mut();
+
+    // Write release archives (includes transcoding of tracks where required)
+    for download_format in release.release_download_formats.resolved() {
+        let audio_format = download_format.as_audio_format();
+
+        // Write zip archive for required format (to cache) if not yet available
+        if let Some(asset) = archives_mut.get_mut(audio_format) {
+            asset.unmark_stale();
+
+            let proc_archive = ProcArchive::from(
+                asset,
+                audio_format,
+                context,
+                release
+            );
+
+            proc_archives.push(proc_archive);
+        } else {
+            let cached_archive_filename = format!("{}.zip", uid());
+
+            info_zipping!(
+                "Creating download archive for release '{}' ({})",
+                release.title(),
+                audio_format
+            );
+
+            let zip_file = File::create(context.cache_dir.join(&cached_archive_filename)).unwrap();
+            let mut zip_writer = ZipWriter::new(zip_file);
+            let options = SimpleFileOptions::default()
+                .compression_method(CompressionMethod::Deflated)
+                .unix_permissions(0o755);
+
+            let mut buffer = Vec::new();
+
+            let mut used_filenames_release_level = HashSet::new();
+
+            for (track, track_number) in release
+                .tracks_ref()
+                .iter()
+                .zip(TrackNumber(1))
+            {
+                let track_basename = compute_track_asset_basename(
+                    catalog,
+                    ASSET_BASENAME_IN_ARCHIVE_MAX_CHARS,
+                    track,
+                    track_number
+                );
+
+                if let Some(audio_view) = &track.audio_view {
+                    let tag_mapping = TagMapping::for_multitrack_track(
+                        audio_view,
+                        catalog,
+                        release,
+                        track,
+                        track_number
+                    );
+
+                    let cover_path = track.cover
+                        .as_ref()
+                        .or(release.cover.as_ref())
+                        .map(|described_image|
+                            context.catalog_dir.join(&described_image.file_meta.path)
+                        );
+
+                    // Process track towards target download format and
+                    // tag mapping (to cache) if not yet available
+                    let (source_path, _size) = audio_view.procure_asset(
+                        AssetIntent::Intermediate,
+                        audio_format,
+                        build_invocation_time,
+                        context,
+                        cover_path.as_ref(),
+                        processing,
+                        &tag_mapping
+                    );
+
+                    let target_extension = audio_format.extension(audio_view).to_string();
+
+                    let target_filename = format!("{track_basename}{target_extension}");
+
+                    zip_writer.start_file(&*target_filename, options).unwrap();
+                    used_filenames_release_level.insert(target_filename);
+
+                    let mut zip_inner_file = File::open(source_path).unwrap();
+
+                    zip_inner_file.read_to_end(&mut buffer).unwrap();
+                    zip_writer.write_all(&buffer).unwrap();
+                    buffer.clear();
+                }
+
+                // Write track cover and/or extras to a subdirectory named like the track
+                if track.cover.is_some() ||
+                    (
+                        release.release_extra_downloads.resolved().bundled &&
+                        *track.extra_downloads.resolved() &&
+                        !track.extras.is_empty()
+                    )
+                {
+                    let mut used_filenames_track_level = HashSet::new();
+
+                    let t_extras = &catalog.locale.translations.extras;
+
+                    // TODO: The translation of "Extras" inside the release
+                    // download archive depending on the catalog.locale
+                    // implies that the locale (or more correct/efficient
+                    // yet, the resolved translation itself) needs to be factored
+                    // into the dependency graph (i.e. signature) of the archive.
+                    let extra_dirname = format!("{track_basename} ({t_extras})");
+
+                    zip_writer.add_directory(&extra_dirname, options).unwrap();
+
+                    // Write track cover
+                    if let Some(described_image) = &track.cover {
+                        let mut image_mut = described_image.borrow_mut();
+                        let source_path = &described_image.file_meta.path;
+
+                        // Technically we should only request/compute a
+                        // single asset specifically suitable for
+                        // inclusion in the download here, not all of
+                        // them as we use them for display on the
+                        // website. That should go hand in hand with
+                        // marking this single asset with
+                        // AssetIntent::Intermediate, i.e. immediately
+                        // beginning its decay in the cache for future
+                        // removal.
+                        let cover_assets = image_mut.cover_assets(context, source_path);
+
+                        let cover_filename = String::from("cover.jpg");
+                        let cover_path = format!("{extra_dirname}/{cover_filename}");
+
+                        zip_writer.start_file(cover_path, options).unwrap();
+                        used_filenames_track_level.insert(cover_filename);
+
+                        let mut zip_inner_file = File::open(
+                            context.cache_dir.join(&cover_assets.largest().filename)
+                        ).unwrap();
+
+                        zip_inner_file.read_to_end(&mut buffer).unwrap();
+                        zip_writer.write_all(&buffer).unwrap();
+                        buffer.clear();
+
+                        image_mut.persist_to_cache(&context.cache_dir);
+                    }
+
+                    // Write track extras
+                    if release.release_extra_downloads.resolved().bundled &&
+                        *track.extra_downloads.resolved()
+                    {
+                        for extra in &track.extras {
+                            let extra_filename = deduplicate_extra_filename(
+                                &extra.sanitized_filename,
+                                &used_filenames_track_level
+                            );
+
+                            let extra_path = format!("{extra_dirname}/{extra_filename}");
+
+                            zip_writer.start_file(extra_path, options).unwrap();
+                            used_filenames_track_level.insert(extra_filename);
+
+                            let mut zip_inner_file = File::open(
+                                context.catalog_dir.join(&extra.file_meta.path)
+                            ).unwrap();
+
+                            zip_inner_file.read_to_end(&mut buffer).unwrap();
+                            zip_writer.write_all(&buffer).unwrap();
+                            buffer.clear();
+                        }
+                    }
+                }
+            }
+
+            // Write release cover
+            if let Some(described_image) = &release.cover {
+                let mut image_mut = described_image.borrow_mut();
+                let source_path = &described_image.file_meta.path;
+
+                // Technically we should only request/compute a
+                // single asset specifically suitable for
+                // inclusion in the download here, not all of
+                // them as we use them for display on the
+                // website. That should go hand in hand with
+                // marking this single asset with
+                // AssetIntent::Intermediate, i.e. immediately
+                // beginning its decay in the cache for future
+                // removal.
+                let cover_assets = image_mut.cover_assets(context, source_path);
+
+                let cover_filename = String::from("cover.jpg");
+
+                zip_writer.start_file(&*cover_filename, options).unwrap();
+                used_filenames_release_level.insert(cover_filename);
+
+                let mut zip_inner_file = File::open(
+                    context.cache_dir.join(&cover_assets.largest().filename)
+                ).unwrap();
+
+                zip_inner_file.read_to_end(&mut buffer).unwrap();
+                zip_writer.write_all(&buffer).unwrap();
+                buffer.clear();
+
+                image_mut.persist_to_cache(&context.cache_dir);
+            }
+
+            // Write release extras
+            if release.release_extra_downloads.resolved().bundled {
+                for extra in &release.extras {
+                    let extra_filename = deduplicate_extra_filename(
+                        &extra.sanitized_filename,
+                        &used_filenames_release_level
+                    );
+
+                    zip_writer.start_file(&*extra_filename, options).unwrap();
+                    used_filenames_release_level.insert(extra_filename);
+
+                    let mut zip_inner_file = File::open(
+                        context.catalog_dir.join(&extra.file_meta.path)
+                    ).unwrap();
+
+                    zip_inner_file.read_to_end(&mut buffer).unwrap();
+                    zip_writer.write_all(&buffer).unwrap();
+                    buffer.clear();
+                }
+            }
+
+            match zip_writer.finish() {
+                Ok(_) => {
+                    let asset = Asset::new(
+                        AssetIntent::Deliverable,
+                        build_invocation_time,
+                        context,
+                        cached_archive_filename
+                    );
+
+                    let proc_archive = ProcArchive::from(
+                        &asset,
+                        audio_format,
+                        context,
+                        release
+                    );
+
+                    proc_archives.push(proc_archive);
+
+                    let archive = Archive::new(asset, audio_format);
+
+                    archives_mut.formats.push(archive);
+                }
+                Err(err) => panic!("{}", err)
+            }
+        }
+
+        archives_mut.persist_to_cache(&context.cache_dir);
+    }
+
+    proc_archives
+}
+
+pub fn preprocess_release<R: Reporter>(
+    build_invocation_time: DateTime<Utc>,
+    cache: &mut Cache,
+    catalog: &Catalog,
+    context: &Context,
+    processing: &Processing<R>,
+    release: &Release
+) -> ProcRelease {
+    // Preprocess release theme
+    let release_theme = preprocess_theme(
+        build_invocation_time,
+        context,
+        release.theme.resolved()
+    );
+
+    let mut feed_image = None;
+    let release_cover;
+
+    let release_tracks = release.tracks_ref();
+
+    // Write release cover image
+    if let Some(described_image) = &release.cover {
+        let mut image_mut = described_image.borrow_mut();
+        let source_path = &described_image.file_meta.path;
+
+        let content_hash = image_mut.hash.as_url_safe_base64();
+
+        let cover_assets = image_mut.cover_assets(context, source_path);
+
+        release_cover = Some(ProcCover::from(
+            content_hash.clone(),
+            context,
+            cover_assets,
+            described_image.description.clone()
+        ));
+
+        // Write cover image as feed image
+        if catalog.base_url.is_some() && release.feeds.resolved().any_requested() {
+            let source_path = &described_image.file_meta.path;
+
+            let feed_image_asset = image_mut.feed_asset(context, source_path);
+
+            feed_image = Some(ProcFeedImage::from(
+                content_hash,
+                context,
+                described_image.description.clone(),
+                feed_image_asset
+            ));
+        }
+
+        image_mut.persist_to_cache(&context.cache_dir);
+    } else {
+        let procedural_cover = cache.get_or_create_procedural_cover(
+            context,
+            release.theme.cover_generator.resolved(),
+            &release.title(),
+            &release_tracks
+        );
+
+        let content_hash = url_safe_hash_base64(&procedural_cover.borrow().signature);
+
+        release_cover = Some(ProcCover::from_procedural(
+            content_hash,
+            context,
+            &procedural_cover.borrow()
+        ));
+
+        // TODO: We don't get feed images from procedural covers right
+        // now? (could be trivial to re-use cover image(s) 1:1?)
+    }
+
+    let mut tracks = Vec::new();
+
+    for (track, track_number) in release_tracks
+        .iter()
+        .zip(TrackNumber(1))
+    {
+        let tag_mapping_option = if let Some(audio_view) = &track.audio_view {
+            let tag_mapping = TagMapping::for_multitrack_track(
+                audio_view,
+                catalog,
+                release,
+                track,
+                track_number,
+            );
+
+            Some(tag_mapping)
+        } else {
+            None
+        };
+
+        let proc_track = preprocess_track(
+            build_invocation_time,
+            cache,
+            catalog,
+            context,
+            processing,
+            Some(release),
+            &tag_mapping_option,
+            track,
+            track_number
+        );
+
+        tracks.push(proc_track);
+    }
+
+    let archives = preprocess_downloadable_files(
+        build_invocation_time,
+        cache,
+        catalog,
+        context,
+        processing,
+        release
+    );
+
+    let extras = release.extras
+        .iter()
+        .map(|extra| ProcExtra::from(context, extra))
+        .collect();
+
+    let download_access = DownloadAccessBundle::assemble(
+        release.release_download_access.resolved(),
+        release.download_codes.resolved(),
+        release.payment_info.resolved(),
+        release.release_price.resolved(),
+        release.unlock_info.resolved()
+    );
+
+    let more = release.more
+        .as_ref()
+        .map(|more| markdown::to_html_and_stripped(&catalog.base_url, more));
+
+    let (main_artists, support_artists) = release.artists(catalog);
+
+    let podcast = ProcPodcastMeta {
+        categories: release.podcast.categories.resolved().clone(),
+        explicit: *release.podcast.explicit.resolved()
+    };
+
+    let title = release.title();
+
+    let asset_basename = compute_release_asset_basename(
+        &main_artists,
+        ASSET_BASENAME_ON_FILESYSTEM_MAX_CHARS,
+        &title
+    );
+
+    ProcRelease {
+        archives,
+        asset_basename,
+        copy_link: *release.copy_link.resolved(),
+        cover: release_cover,
+        date: release.date,
+        download_access: download_access,
+        embedding: *release.embedding.resolved(),
+        extra_downloads: release.release_extra_downloads.resolved().clone(),
+        extras,
+        feed_image,
+        feeds: release.feeds.resolved().clone(),
+        index_page: release.index_page,
+        links: release.links.clone(),
+        m3u: *release.m3u.resolved(),
+        main_artists,
+        more,
+        more_label: release.more_label.resolved().clone(),
+        permalink: release.permalink().value,
+        podcast,
+        speed_controls: *release.speed_controls.resolved(),
+        support_artists,
+        synopsis: release.synopsis.clone(),
+        theme: release_theme,
+        title,
+        tracks,
+        unlisted: release.unlisted
+    }
+}

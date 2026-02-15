@@ -13,7 +13,7 @@ use crate::{
 };
 
 /// FFmpeg does not always copy tags, this depends on the combination of
-/// source and target format for a specific transcode. This function applies
+/// source and target format for a specific processing run. This function applies
 /// extra flags to ensure tag copying in as many format combinations as
 /// possible (it might not always be possible).
 fn apply_tag_copy_flags(
@@ -85,13 +85,13 @@ fn apply_tag_write_flags(
     }
 }
 
-pub fn transcode(
+pub fn process(
     cover_path: Option<&PathBuf>,
     input_file: &Path,
     output_file: &Path,
     source_format_family: AudioFormatFamily,
-    target_format: AudioFormat,
-    tag_mapping: &TagMapping
+    tag_mapping: &TagMapping,
+    target_format: AudioFormat
 ) -> Result<(), String> {
     let mut command = Command::new("ffmpeg");
 
@@ -100,12 +100,14 @@ pub fn transcode(
 
     match tag_mapping {
         TagMapping::Copy => {
-            let target_format_family = target_format.family();
+            let target_format_family = target_format.family(source_format_family);
 
             apply_tag_copy_flags(&mut command, source_format_family, target_format_family);
             apply_tag_write_flags(&mut command, target_format_family);
         }
         TagMapping::Custom { album, album_artist, artist, image, title, track } => {
+            let target_format_family = target_format.family(source_format_family);
+
             if let Some(ImageEmbed::Write(_))  = image {
                 command.arg("-i").arg(cover_path.unwrap());
             }
@@ -130,7 +132,7 @@ pub fn transcode(
                     command.arg("-disposition:v:0").arg("attached_pic");
                 }
                 Some(ImageEmbed::Write(_)) => {
-                    match target_format.family() {
+                    match target_format_family {
                         AudioFormatFamily::Aac => {
                             // Found no working example for adding cover art to AAC with ffmpeg so far.
                             command.arg("-vn");
@@ -190,10 +192,10 @@ pub fn transcode(
             }
 
             if let Some(track) = track {
-                command.arg("-metadata").arg(format!("track={}", track));
+                command.arg("-metadata").arg(format!("track={track}"));
             }
 
-            apply_tag_write_flags(&mut command, target_format.family());
+            apply_tag_write_flags(&mut command, target_format_family);
         }
         TagMapping::Remove => {
             command.arg("-map_metadata").arg("-1");
@@ -235,6 +237,9 @@ pub fn transcode(
             command.arg("-codec:a").arg("libopus");
             command.arg("-b:a").arg("128k");
         }
+        AudioFormat::Original => {
+            command.arg("-codec:a").arg("copy");
+        }
         AudioFormat::Wav => ()
     }
 
@@ -245,7 +250,7 @@ pub fn transcode(
             if output.status.success() {
                 Ok(())
             } else {
-                let ffmpeg_output = transcode_debug_output(output);
+                let ffmpeg_output = process_debug_output(output);
                 Err(format!("The ffmpeg child process returned an error exit code.\n\n{}", ffmpeg_output))
             }
         }
@@ -253,7 +258,7 @@ pub fn transcode(
     }
 }
 
-fn transcode_debug_output(output: Output) -> String {
+fn process_debug_output(output: Output) -> String {
     let stderr = String::from_utf8(output.stderr).unwrap();
     let stdout = String::from_utf8(output.stdout).unwrap();
 

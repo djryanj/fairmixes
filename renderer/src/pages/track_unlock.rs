@@ -6,30 +6,39 @@ use std::hash::Hash;
 use indoc::formatdoc;
 
 use faircamp_core::{
-    Build,
-    Catalog,
-    Release,
-    Track
+    ProcCatalog,
+    ProcRelease,
+    ProcTrack
 };
-use faircamp_util::html_escape_outside_attribute;
+use faircamp_util::{
+    hash_with_salt,
+    html_escape_outside_attribute
+};
 
-use crate::{AssetHashes, Layout};
+use crate::{
+    Build,
+    Layout,
+    Prefix,
+    RelatedFeeds,
+    RootPrefix,
+    TrackPrefix
+};
+use crate::paths::index_suffix;
 use crate::widgets::compact_track_identifier;
 
-/// Renders content for pages found under /[release_permalink]/[track_number]/[unlock_permalink]/[hash]/index.html
+/// Renders content for pages found under /[track_permalink]/[unlock_permalink]/[hash]/index.html
 pub fn track_unlock_html(
-    asset_hashes: &AssetHashes,
     build: &Build,
-    catalog: &Catalog,
-    release: &Release,
-    track: &Track,
-    track_number: usize,
+    catalog: &ProcCatalog,
+    release: Option<&ProcRelease>,
+    track: &ProcTrack,
     unlock_info: &Option<String>
 ) -> String {
-    let index_suffix = build.index_suffix();
-    let release_prefix = "../../../";
-    let root_prefix = "../../../../";
-    let track_prefix = "../../";
+    let index_suffix = index_suffix(catalog);
+    let root_prefix = RootPrefix("../../../");
+    let track_prefix = TrackPrefix("../../");
+
+    let translations = &build.locale.translations;
 
     let mut layout = Layout::new();
 
@@ -38,20 +47,19 @@ pub fn track_unlock_html(
     let custom_or_default_unlock_info = unlock_info
         .as_ref()
         .map(|text| text.to_string())
-        .unwrap_or(build.locale.translations.default_unlock_info.to_string());
+        .unwrap_or(translations.default_unlock_info.to_string());
 
-    let t_unlock_permalink = &build.locale.translations.unlock_permalink;
-    let page_hash = build.hash_with_salt(|hasher| {
-        release.permalink.slug.hash(hasher);
-        track_number.hash(hasher);
+    let t_unlock_permalink = &translations.unlock_permalink;
+    let page_hash = hash_with_salt(&catalog.url_salt, |hasher| {
+        track.permalink.hash(hasher);
         t_unlock_permalink.hash(hasher);
     });
 
-    let t_download_code_seems_incorrect = &build.locale.translations.download_code_seems_incorrect;
-    let t_downloads_permalink = &build.locale.translations.downloads_permalink;
-    let t_enter_code_here = &build.locale.translations.enter_code_here;
-    let t_unlock = &build.locale.translations.unlock;
-    let t_unlock_manual_instructions = &build.locale.translations.unlock_manual_instructions(&page_hash, index_suffix);
+    let t_download_code_seems_incorrect = &translations.download_code_seems_incorrect;
+    let t_downloads_permalink = &translations.downloads_permalink;
+    let t_enter_code_here = &translations.enter_code_here;
+    let t_unlock = &translations.unlock;
+    let t_unlock_manual_instructions = &translations.unlock_manual_instructions(&page_hash, index_suffix.as_str());
     let content = formatdoc!(r#"
         <div class="unlock_scripted">
             {custom_or_default_unlock_info}
@@ -94,14 +102,13 @@ pub fn track_unlock_html(
         catalog,
         index_suffix,
         release,
-        release_prefix,
         root_prefix,
         track,
         &track_link,
         track_prefix
     );
 
-    let t_unlock_downloads = &build.locale.translations.unlock_downloads;
+    let t_unlock_downloads = &translations.unlock_downloads;
     let body = formatdoc!(r#"
         <div class="page">
             <div class="page_center">
@@ -114,21 +121,38 @@ pub fn track_unlock_html(
         </div>
     "#);
 
-    let release_link = format!("../../..{index_suffix}");
-    let release_title_escaped = html_escape_outside_attribute(&release.title);
+    if let Some(release) = release {
+        let release_permalink = &release.permalink;
+        let release_link = format!("{root_prefix}{release_permalink}{index_suffix}");
+        let release_title_escaped = html_escape_outside_attribute(&release.title);
+        layout.add_breadcrumb(format!(r#"<a href="{release_link}">{release_title_escaped}</a>"#));
+    }
 
-    layout.add_breadcrumb(format!(r#"<a href="{release_link}">{release_title_escaped}</a>"#));
-
-    let track_title = track.title();
+    let track_title = &track.title;
     let page_title = format!("{t_unlock_downloads} – {track_title}");
 
-    layout.render(
-        asset_hashes,
-        &body,
-        build,
-        catalog,
-        root_prefix,
-        &track.theme,
-        &page_title
-    )
+    let render = |related_feeds| {
+        layout.render(
+            &body,
+            build,
+            catalog,
+            related_feeds,
+            root_prefix,
+            &track.theme,
+            &page_title
+        )
+    };
+
+    if let Some(release) = release {
+        let release_permalink = &release.permalink;
+        let release_prefix = format!("{root_prefix}{release_permalink}/");
+        let related_feeds = RelatedFeeds::available(
+            &release.feeds,
+            Prefix(&release_prefix)
+        );
+
+        render(related_feeds)
+    } else {
+        render(RelatedFeeds::NotAvailable)
+    }
 }

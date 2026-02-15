@@ -1,16 +1,16 @@
 // SPDX-FileCopyrightText: 2024-2025 Denys Nykula
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-use super::{Reviewed, Translations};
+use crate::{Reviewed, Translations};
 
 pub const UK: Translations = Translations {
     audio_format_alac: Reviewed("Стиснення без втрат. Якщо користуєтесь лише пристроями Apple, оберіть це замість FLAC"),
     audio_format_average: Reviewed("Середнє стиснення. Годиться, якщо ваш пристрій не підтримує кращих форматів"),
     audio_format_flac: Reviewed("Стиснення без втрат. Найкращий вибір для архівування"),
     audio_format_mp3: Reviewed("Слабке стиснення. Годиться, якщо треба сумісність зі старими пристроями"),
-    audio_format_opus_48: Reviewed("Чудове стиснення, ощадлива якість. Хороший вибір в умовах обмеженого простору"),
-    audio_format_opus_96: Reviewed("Чудове стиснення, звичайна якість. Хороший вибір для офлайн-прослуховування"),
-    audio_format_opus_128: Reviewed("Чудове стиснення, найвища якість. Найкращий вибір для офлайн-прослуховування"),
+    audio_format_opus_frugal: Reviewed("Чудове стиснення, ощадлива якість. Хороший вибір в умовах обмеженого простору"),
+    audio_format_opus_hifi: Reviewed("Чудове стиснення, найвища якість. Найкращий вибір для офлайн-прослуховування"),
+    audio_format_opus_standard: Reviewed("Чудове стиснення, звичайна якість. Хороший вибір для офлайн-прослуховування"),
     audio_format_uncompressed: Reviewed("Нестиснені важкі файли. Годиться лише для продюсування музики"),
     audio_player_widget_for_xxx: Reviewed("Звуковий програвач «{title}»"),
     auto_generated_cover: Reviewed("Автоматично згенерована обкладинка"),

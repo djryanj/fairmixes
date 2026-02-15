@@ -1,16 +1,16 @@
 // SPDX-FileCopyrightText: 2025 N4ta
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-use super::{Reviewed, Translations};
+use crate::{Reviewed, Translations};
 
 pub const PT_PT: Translations = Translations {
     audio_format_alac: Reviewed("Comprimido e sem perda de dados, se tú usas exclusivamente produtos da Apple, escolhe este em vez de FLAC"),
     audio_format_average: Reviewed("Compressão média, apropriada se o teu reprodutor de áudio não suporta formatos melhores"),
     audio_format_flac: Reviewed("Comprimido e sem perda de dados, melhor escolha para aquivos"),
     audio_format_mp3: Reviewed("Compressão não eficiente, apropriada se compatibilidade com reprodutores de áudio mais antigos é necessária"),
-    audio_format_opus_128: Reviewed("Compressão excelente, maior qualidade, melhor escolha para ouvir offline"),
-    audio_format_opus_48: Reviewed("Compressão excelente, qualidade frugal, boa escolha se o espaço é limitado"),
-    audio_format_opus_96: Reviewed("Compressão excelente, qualidade padrão, boa escolha para ouvir offline"),
+    audio_format_opus_frugal: Reviewed("Compressão excelente, qualidade frugal, boa escolha se o espaço é limitado"),
+    audio_format_opus_hifi: Reviewed("Compressão excelente, maior qualidade, melhor escolha para ouvir offline"),
+    audio_format_opus_standard: Reviewed("Compressão excelente, qualidade padrão, boa escolha para ouvir offline"),
     audio_format_uncompressed: Reviewed("Ficheiros grandes não comprimidos, apropriada apenas para produção de áudio"),
     audio_player_widget_for_xxx: Reviewed(r#"Widget de reprodução de áudio para "{title}""#),
     auto_generated_cover: Reviewed("Capa gerada automaticamente"),

@@ -3,12 +3,24 @@
 
 use indoc::formatdoc;
 
-use faircamp_core::{Build, Catalog};
+use faircamp_core::ProcCatalog;
 use faircamp_util::html_escape_outside_attribute;
 
 use crate::M3U_PLAYLIST_FILENAME;
-use crate::{AssetHashes, Layout, OpenGraphMeta};
+use crate::{
+    Build,
+    Layout,
+    OpenGraphMeta,
+    Prefix,
+    RelatedFeeds,
+    RootPrefix
+};
+use crate::artist_opengraph_image;
 use crate::icons;
+use crate::paths::{
+    index_suffix,
+    index_url
+};
 use crate::widgets::{
     artist_image,
     copy_button,
@@ -17,26 +29,22 @@ use crate::widgets::{
 };
 
 pub fn index_html(
-    asset_hashes: &AssetHashes,
     build: &Build,
-    catalog: &Catalog
+    catalog: &ProcCatalog,
+    subscribe_permalink: &Option<String>
 ) -> String {
-    let index_suffix = build.index_suffix();
-    let root_prefix = "";
+    let index_suffix = index_suffix(catalog);
+    let root_prefix = RootPrefix("");
     let translations = &build.locale.translations;
 
     let mut layout = Layout::new();
 
-    let catalog_title = catalog.title();
-
-    let title_escaped = html_escape_outside_attribute(&catalog_title);
+    let title_escaped = html_escape_outside_attribute(&catalog.title);
 
     let home_image = match &catalog.home_image {
         Some(home_image) => artist_image(
-            root_prefix,
-            build,
             home_image,
-            root_prefix
+            root_prefix.into_prefix()
         ),
         None => String::new()
     };
@@ -78,8 +86,8 @@ pub fn index_html(
     if catalog.copy_link {
         layout.add_clipboard_script();
 
-        let (content_key, content_value) = match &build.base_url {
-            Some(base_url) => ("content", base_url.index(build)),
+        let (content_key, content_value) = match &catalog.base_url {
+            Some(base_url) => ("content", index_url(base_url, catalog)),
             None => ("dynamic-url", String::new())
         };
 
@@ -88,35 +96,32 @@ pub fn index_html(
         actions.push(r_copy_link);
     }
 
-    if build.base_url.is_some() {
-        if catalog.feeds.any_requested() {
-            let t_subscribe = &translations.subscribe;
-            let feed_icon = icons::feed(&translations.feed);
-            let subscribe_slug = catalog.subscribe_permalink.as_ref().unwrap();
+    if let Some(subscribe_permalink) = subscribe_permalink {
+        let t_subscribe = &translations.subscribe;
+        let feed_icon = icons::feed(&translations.feed);
 
-            let subscribe_link = format!(r#"
-                <a href="{root_prefix}{subscribe_slug}{index_suffix}">
-                    {feed_icon}
-                    <span>{t_subscribe}</span>
-                </a>
-            "#);
+        let subscribe_link = format!(r#"
+            <a href="{root_prefix}{subscribe_permalink}{index_suffix}">
+                {feed_icon}
+                <span>{t_subscribe}</span>
+            </a>
+        "#);
 
-            actions.push(subscribe_link);
-        }
+        actions.push(subscribe_link);
+    }
 
-        if catalog.m3u  {
-            let t_m3u_playlist = &translations.m3u_playlist;
-            let stream_icon = icons::STREAM;
+    if catalog.base_url.is_some() && catalog.m3u {
+        let t_m3u_playlist = &translations.m3u_playlist;
+        let stream_icon = icons::STREAM;
 
-            let m3u_playlist_link = formatdoc!(r#"
-                <a href="{M3U_PLAYLIST_FILENAME}">
-                    {stream_icon}
-                    <span>{t_m3u_playlist}</span>
-                </a>
-            "#);
+        let m3u_playlist_link = formatdoc!(r#"
+            <a href="{M3U_PLAYLIST_FILENAME}">
+                {stream_icon}
+                <span>{t_m3u_playlist}</span>
+            </a>
+        "#);
 
-            actions.push(m3u_playlist_link);
-        }
+        actions.push(m3u_playlist_link);
     }
 
     for link in &catalog.links {
@@ -178,22 +183,20 @@ pub fn index_html(
     "#);
 
     if catalog.opengraph {
-        if let Some(base_url) = &build.base_url {
-            let catalog_url = base_url.index(build);
-            let mut meta = OpenGraphMeta::new(catalog.title(), catalog_url);
+        if let Some(base_url) = &catalog.base_url {
+            let catalog_url = index_url(base_url, catalog);
+            let mut meta = OpenGraphMeta::new(catalog.title.clone(), catalog_url);
 
             if let Some(synopsis) = &catalog.synopsis {
                 meta.description(synopsis);
             }
 
-            if let Some(described_image) = &catalog.home_image {
-                let opengraph_image = described_image
-                    .borrow()
-                    .artist_opengraph_image(base_url.prefix());
+            if let Some(artist_image) = &catalog.home_image {
+                let opengraph_image = artist_opengraph_image(artist_image, &base_url.with_trailing_slash);
 
                 meta.image(opengraph_image);
 
-                if let Some(description) = &described_image.description {
+                if let Some(description) = &artist_image.description {
                     meta.image_alt(description);
                 }
             }
@@ -202,13 +205,18 @@ pub fn index_html(
         }
     }
 
+    let related_feeds = RelatedFeeds::available(
+        &catalog.feeds,
+        Prefix("")
+    );
+
     layout.render(
-        asset_hashes,
         &body,
         build,
         catalog,
+        related_feeds,
         root_prefix,
         &catalog.theme,
-        &catalog_title
+        &catalog.title
     )
 }
