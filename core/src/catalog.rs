@@ -1154,7 +1154,7 @@ impl Catalog {
 
         let mut extras = Vec::new();
         for image in images {
-            if let Some(ref described_image) = &track.cover {
+            if let Some(described_image) = &track.cover {
                 // If the image we're iterating is the cover image for this release
                 // we don't include it as an extra (as it would be redundant).
                 if image.file_meta.path == described_image.file_meta.path {

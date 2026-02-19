@@ -5,7 +5,7 @@ use std::f32::consts::TAU;
 use std::path::Path;
 use std::slice::Iter;
 
-use rand::{Rng, SeedableRng};
+use rand::{RngExt, SeedableRng};
 use rand_chacha::ChaCha8Rng;
 use tiny_skia::{
     Color,
