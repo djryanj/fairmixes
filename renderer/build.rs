@@ -105,7 +105,7 @@ fn preprocess_css(
     #[cfg(feature = "minify")]
     let output = minify_css::minify(input);
 
-    let _ = fs::write(&target_path, &output);
+    fs::write(&target_path, &output).unwrap();
 
     println!("cargo:rustc-env={varname}={target_path}");
 
@@ -132,7 +132,7 @@ fn preprocess_js(
     #[cfg(feature = "minify")]
     let output = minify_js::minify(input);
 
-    let _ = fs::write(&target_path, &output);
+    fs::write(&target_path, &output).unwrap();
 
     println!("cargo:rustc-env={varname}={target_path}");
 

@@ -10,7 +10,7 @@ use crate::Translation::{Reviewed, Unreviewed, Untranslated};
 /// Translations whose fields are not public are instead accessed through
 /// a method of the same name - these are translations that need to be called
 /// as a function because they interpolate some parameter into the translation.
-#[derive(Debug)]
+#[derive(Clone, Debug)]
 pub struct Translations {
     pub audio_format_alac: Translation,
     pub audio_format_average: Translation,

@@ -1,30 +1,44 @@
 // SPDX-FileCopyrightText: 2021-2026 Simon Repp
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-use std::path::PathBuf;
+use std::io;
+use std::sync::{Arc, Mutex};
+
+use log::info;
 
 use crate::{
-    AudioRcView,
+    AudioView,
+    Cache,
     Catalog,
+    Context,
     DescribedImage,
     DownloadAccess,
     DownloadFormat,
     Extra,
+    FairDir,
+    FileMeta,
     HeuristicFilenameMeta,
     IdleSubdir,
+    ImageView,
     Link,
     Permalink,
     Price,
+    Processing,
     Propagation,
     PropagatingIn,
     Release,
+    Reporter,
+    SourceDir,
     StreamingQuality,
     TagAgenda,
     ThemePropagatingIn,
     TrackNumbering
 };
 
-#[derive(Debug)]
+use crate::manifest::read_track_manifest;
+use crate::pick_best_cover_image;
+
+#[derive(Clone, Debug)]
 pub struct Track {
     /// Names/aliases that should be mapped to this track, as specified as an
     /// override in the manifest
@@ -32,7 +46,7 @@ pub struct Track {
     /// A cache-backed handle on the actual audio file, which might be None if
     /// it's a track without audio file (e.g. an in progress or track preview
     /// page)
-    pub audio_view: Option<AudioRcView>,
+    pub audio_view: Option<AudioView>,
     pub copy_link: PropagatingIn<bool>,
     pub cover: Option<DescribedImage>,
     pub dir_errors: Vec<String>,
@@ -61,7 +75,7 @@ pub struct Track {
     /// Relative path of the track (or release) directory in the catalog
     /// directory (for instance used to augment permalink conflict errors with
     /// additional info for resolving the conflict).
-    pub source_dir: PathBuf,
+    pub source_dir: SourceDir,
     /// Whether players should offer speed controls for this track
     pub speed_controls: PropagatingIn<bool>,
     pub streaming_quality: PropagatingIn<StreamingQuality>,
@@ -95,8 +109,7 @@ impl Track {
         // If an audio file is available, use the artist tag(s) from it as
         // second choice
         if let Some(audio_view) = &self.audio_view {
-            let audio = audio_view.borrow();
-            let artists_from_tags = &audio.tag_meta.artists;
+            let artists_from_tags = audio_view.tag_meta.artists();
 
             let mut artists_from_tags_dealiased = Vec::new();
 
@@ -106,7 +119,7 @@ impl Track {
                 for artist in &catalog.artists_ref() {
                     for false_alias in &artist.false_aliases {
                         if artist_from_tag == false_alias {
-                            artists_from_tags_dealiased.push(artist.name.clone());
+                            artists_from_tags_dealiased.push(artist.name().to_string());
                             replace = true;
                         }
                     }
@@ -123,9 +136,13 @@ impl Track {
         Vec::new()
     }
 
+    pub fn dir_name(&self) -> &str {
+        self.source_dir.last_component_unchecked()
+    }
+
     pub fn new(
         propagation: Propagation,
-        source_dir: PathBuf
+        source_dir: SourceDir
     ) -> Track {
         Track {
             artists_from_manifest: Vec::new(),
@@ -183,6 +200,135 @@ impl Track {
         }
     }
 
+    pub fn read_track_dir<R: Reporter>(
+        cache: &Mutex<Cache>,
+        context: &Context,
+        fair_dir: FairDir,
+        processing: &Processing<R>,
+        propagation: Propagation
+    ) -> Result<Arc<Track>, io::Error> {
+        let source_dir = fair_dir.source_dir(context);
+
+        let mut track = Track::new(propagation, source_dir.clone());
+
+        if let Some(track_manifest) = &fair_dir.track_manifest {
+            info!("Reading track manifest {}", track_manifest.display());
+
+            read_track_manifest(
+                cache,
+                context,
+                &fair_dir.path,
+                track_manifest,
+                &mut track
+            );
+        }
+
+        if fair_dir.audio_files.len() > 1 {
+            let track_dir = source_dir.filesystem_relative();
+            let error = format!("Encountered multiple audio files in track directory '{track_dir}', but only one can be provided");
+
+            track.dir_errors.push(error);
+        } else if let Some(audio_path) = fair_dir.audio_files.first() {
+            let extension = audio_path
+                .extension()
+                .unwrap()
+                .to_str()
+                .unwrap()
+                .to_lowercase()
+                .as_str()
+                .to_string();
+
+            let path_relative_to_catalog = audio_path.strip_prefix(&context.catalog_dir).unwrap();
+
+            info!("Reading track {}", path_relative_to_catalog.display());
+
+            let audio_view = cache.lock().unwrap().get_or_create_audio_view(
+                context,
+                &extension,
+                processing,
+                path_relative_to_catalog
+            )?;
+
+            if let Some(err) = audio_view.tag_meta.error() {
+                let path_display = path_relative_to_catalog.display();
+                let error = format!("Encountered a tag extraction error for track '{path_display}' ({err})");
+
+                track.dir_errors.push(error);
+            }
+
+            for download_format in track.download_formats.resolved() {
+                if download_format.is_lossless(audio_view.format_family) &&
+                    !audio_view.format_family.is_lossless()
+                {
+                    let path_display = audio_view.file_meta.path.display();
+                    let error = format!("Track {path_display} comes from a lossy source format, offering it in a lossless download format is somewhat wasteful and misleading to those who will download it.");
+                    track.dir_errors.push(error);
+                }
+            }
+
+            track.audio_view = Some(audio_view);
+
+        }
+
+        // Process bare image paths into ImageRc representations
+        let images: Vec<ImageView> = fair_dir.image_files
+            .into_iter()
+            .map(|image_path| {
+                let path_relative_to_catalog = image_path.strip_prefix(&context.catalog_dir).unwrap();
+
+                // TODO: Here and elsewhere reconsider if we *really* need
+                // these log entries at all. These are very basic procedures
+                // in the whole process and logging at these points has been
+                // needed next to never (and can still be added on specific
+                // ocassions).
+                info!("Reading image {}", path_relative_to_catalog.display());
+
+                cache.lock().unwrap().get_or_create_image(context, path_relative_to_catalog)
+            })
+            .collect();
+
+        if track.cover.is_none() && !images.is_empty() {
+            track.cover = pick_best_cover_image(&images);
+        }
+
+        // TODO: This warning needs to happen elsewhere (build time/ui etc.)
+        // if cover.as_ref().is_some_and(|described_image| described_image.description.is_none()) {
+        //     warn_discouraged!("The cover image for track '{}' is missing an image description.", title);
+        // }
+
+        let mut extras = Vec::new();
+        for image in images {
+            if let Some(described_image) = &track.cover {
+                // If the image we're iterating is the cover image for this release
+                // we don't include it as an extra (as it would be redundant).
+                if image.file_meta.path == described_image.file_meta.path {
+                    continue
+                }
+            }
+
+            let extra = Extra::new(image.file_meta.clone());
+            extras.push(extra);
+        }
+
+        for extra_path in fair_dir.extra_files {
+            let path_relative_to_catalog = extra_path.strip_prefix(&context.catalog_dir).unwrap();
+            let file_meta = FileMeta::new(context, path_relative_to_catalog);
+            extras.push(Extra::new(file_meta));
+        }
+
+        for dir_path in &fair_dir.dirs {
+            let idle_subdir = IdleSubdir::read(
+                context,
+                dir_path,
+                processing
+            )?;
+
+            track.dirs.push(idle_subdir);
+        }
+
+        Ok(Arc::new(track))
+    }
+
     pub fn title(&self) -> String {
         match &self.title_from_manifest {
             Some(title) => title.clone(),
@@ -190,7 +336,7 @@ impl Track {
                 if let Some(title_from_tag) = self.audio_view
                     .as_ref()
                     .and_then(|audio_view| {
-                        audio_view.borrow().tag_meta.title.clone()
+                        audio_view.tag_meta.title().clone()
                     })
                 {
                     // Take the title from tag meta (first choice)
@@ -212,12 +358,7 @@ impl Track {
                     // release directory, but in that case an audio file must
                     // exist, and then we'd never enter in this branch
                     // because the audio file name is picked first.
-                    self.source_dir
-                        .file_name()
-                        .unwrap()
-                        .to_str()
-                        .unwrap()
-                        .to_string()
+                    self.source_dir.last_component_unchecked().to_string()
                 }
             }
         }
@@ -233,8 +374,8 @@ impl Track {
 
         // If the tags specify a track number, use that as second choice
         if let Some(audio_view) = &self.audio_view {
-            if let Some(track_number_from_tags) = audio_view.borrow().tag_meta.track_number {
-                return Some(track_number_from_tags);
+            if let Some(track_number_from_tags) = audio_view.tag_meta.track_number() {
+                return Some(*track_number_from_tags);
             }
         }
 
@@ -244,5 +385,48 @@ impl Track {
         }
 
         None
+    }
+
+    pub fn update_descendant_from_filesystem<R: Reporter>(
+        &mut self,
+        context: &Context,
+        processing: &Processing<R>,
+        source_dir: &SourceDir
+    )-> Result<(), io::Error> {
+        if source_dir.is_direct_descendant_of(&self.source_dir) {
+            // Add/replace a direct descendant of the track dir
+
+            let path = context.catalog_dir.join(source_dir.filesystem_relative());
+
+            let idle_subdir_new = IdleSubdir::read(
+                context,
+                &path,
+                processing
+            )?;
+
+            if let Some(idle_subdir) = self.dirs
+                .iter_mut()
+                .find(|idle_subdir| idle_subdir.source_dir() == source_dir)
+            {
+                *idle_subdir = idle_subdir_new;
+            } else {
+                self.dirs.push(idle_subdir_new);
+            }
+        } else {
+            // Update a deeper descendant of the track dir
+
+            if let Some(idle_subdir) = self.dirs
+                .iter_mut()
+                .find(|dir| source_dir.starts_with(dir.source_dir()))
+            {
+                idle_subdir.update_descendant_from_filesystem(
+                    context,
+                    processing,
+                    source_dir
+                );
+            }
+        }
+
+        Ok(())
     }
 }

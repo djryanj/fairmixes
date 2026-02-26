@@ -30,6 +30,7 @@ pacmog.workspace = true
 pulldown-cmark.workspace = true
 rand.workspace = true
 rand_chacha.workspace = true
+rayon.workspace = true
 rmp3.workspace = true
 sanitize-filename.workspace = true
 seahash.workspace = true

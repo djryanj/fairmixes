@@ -1,10 +1,10 @@
 // SPDX-FileCopyrightText: 2024-2026 Simon Repp
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-use std::cell::{Ref, RefCell, RefMut};
 use std::fs;
-use std::path::{Path, PathBuf};
-use std::rc::Rc;
+use std::io;
+use std::path::Path;
+use std::sync::Mutex;
 
 use chrono::{DateTime, Utc};
 use serde_derive::{Serialize, Deserialize};
@@ -12,22 +12,30 @@ use serde_derive::{Serialize, Deserialize};
 use faircamp_util::url_safe_base64;
 
 use crate::{
+    CacheOptimizer,
     Context,
     MutateStale,
-    ReadStale
+    Processing,
+    ProcessingMessageCategory,
+    ReadStale,
+    Reporter
 };
 
-#[derive(Clone, Debug, Deserialize, Serialize)]
+#[derive(Debug)]
 pub struct ProceduralCover {
+    pub mutable: Mutex<ProceduralCoverMutable>,
+    /// A hash computed from all aspects that are relevant for the generation
+    /// of the procedural cover
+    pub signature: u64
+}
+
+#[derive(Clone, Debug, Deserialize, Serialize)]
+pub struct ProceduralCoverMutable {
     pub asset_120: ProceduralCoverAsset,
     pub asset_240: ProceduralCoverAsset,
     pub asset_480: ProceduralCoverAsset,
     pub asset_720: ProceduralCoverAsset,
-    pub marked_stale: Option<DateTime<Utc>>,
-    /// This is a hash computed from all aspects that are relevant for the generation
-    /// of the procedural cover, allowing us to retrieve the right archives with only
-    /// 64 bits of space used.
-    pub signature: u64
+    pub marked_stale: Option<DateTime<Utc>>
 }
 
 /// A single, resized version of a procedural cover image.
@@ -37,62 +45,82 @@ pub struct ProceduralCoverAsset {
     pub filesize_bytes: u64
 }
 
-#[derive(Clone, Debug)]
-pub struct ProceduralCoverRc {
-    pub procedural_cover: Rc<RefCell<ProceduralCover>>,
+#[derive(Clone, Debug, Deserialize, Serialize)]
+pub struct ProceduralCoverSnapshot {
+    pub mutable: ProceduralCoverMutable,
+    /// A hash computed from all aspects that are relevant for the generation
+    /// of the procedural cover
+    pub signature: u64
 }
 
 impl ProceduralCover {
-    /// Increase version on each change to the data layout of [ProceduralCover].
-    /// This automatically informs the cache not to try to deserialize
-    /// manifests that hold old, incompatible data.
-    pub const CACHE_SERIALIZATION_KEY: &'static str = "procedural_cover1";
+    pub fn new(
+        mutable: ProceduralCoverMutable,
+        signature: u64
+    ) -> ProceduralCover {
+        let mutable = Mutex::new(mutable);
 
-    // pub fn new(filename: String) -> ProceduralCover {
-    //     ProceduralCover {
-    //         filename,
-    //         hash: "TODO"
-    //     }
-    // }
-
-    pub fn deserialize_cached(path: &Path) -> Option<ProceduralCover> {
-        match fs::read(path) {
-            Ok(bytes) => bincode::deserialize::<ProceduralCover>(&bytes).ok(),
-            Err(_) => None
+        ProceduralCover {
+            mutable,
+            signature
         }
     }
 
-    pub fn manifest_path(&self, cache_dir: &Path) -> PathBuf {
-        let manifest_filename = format!("{}.{}.bincode", url_safe_base64(self.signature), ProceduralCover::CACHE_SERIALIZATION_KEY);
-        cache_dir.join(manifest_filename)
+    pub fn optimize<R: Reporter>(
+        &self,
+        cache_dir: &Path,
+        optimizer: &CacheOptimizer,
+        processing: &Processing<R>
+    ) -> Result<(), io::Error> {
+        let mutable = self.mutable.lock().unwrap();
+
+        if optimizer.obsolete(&*mutable) {
+            let signature = self.signature;
+
+            let message = format!("Removed cached procedural cover assets with signature {signature}.");
+            processing.reporter.report(ProcessingMessageCategory::Cache, message);
+
+            fs::remove_file(cache_dir.join(&mutable.asset_120.filename))?;
+            fs::remove_file(cache_dir.join(&mutable.asset_240.filename))?;
+            fs::remove_file(cache_dir.join(&mutable.asset_480.filename))?;
+            fs::remove_file(cache_dir.join(&mutable.asset_720.filename))?;
+
+            let snapshot_filename = ProceduralCoverSnapshot::filename(self.signature);
+            let snapshot_path = cache_dir.join(snapshot_filename);
+
+            fs::remove_file(snapshot_path)?;
+        } else {
+            self
+                .to_snapshot(mutable.clone())
+                .persist(cache_dir)?;
+        }
+
+        Ok(())
     }
 
-    pub fn persist_to_cache(&self, cache_dir: &Path) {
-        let manifest_path = self.manifest_path(cache_dir);
-        let serialized = bincode::serialize(self).unwrap();
-        fs::write(manifest_path, serialized).unwrap();
-    }
-}
+    pub fn report_stale(
+        &self,
+        num_unused: &mut u32,
+        unused_bytesize: &mut u64
+    ) {
+        let mutable = self.mutable.lock().unwrap();
 
-impl MutateStale for ProceduralCover {
-    fn mark_stale(&mut self, timestamp: DateTime<Utc>) {
-        if self.marked_stale.is_none() {
-            self.marked_stale = Some(timestamp);
+        if (&*mutable).is_stale() {
+            *num_unused += 1;
+            *unused_bytesize += mutable.asset_120.filesize_bytes;
+            *unused_bytesize += mutable.asset_240.filesize_bytes;
+            *unused_bytesize += mutable.asset_480.filesize_bytes;
+            *unused_bytesize += mutable.asset_720.filesize_bytes;
         }
     }
 
-    fn unmark_stale(&mut self) {
-        self.marked_stale = None;
-    }
-}
+    pub fn to_snapshot(&self, mutable: ProceduralCoverMutable) -> ProceduralCoverSnapshot {
+        let signature = self.signature;
 
-impl ReadStale for &ProceduralCover {
-    fn marked_stale(&self) -> &Option<DateTime<Utc>> {
-        &self.marked_stale
-    }
-
-    fn is_stale(&self) -> bool {
-        self.marked_stale.is_some()
+        ProceduralCoverSnapshot {
+            mutable,
+            signature
+        }
     }
 }
 
@@ -107,18 +135,60 @@ impl ProceduralCoverAsset {
     }
 }
 
-impl ProceduralCoverRc {
-    pub fn borrow(&self) -> Ref<'_, ProceduralCover> {
-        self.procedural_cover.borrow()
-    }
-
-    pub fn borrow_mut(&self) -> RefMut<'_, ProceduralCover> {
-        self.procedural_cover.borrow_mut()
-    }
-
-    pub fn new(procedural_cover: ProceduralCover) -> ProceduralCoverRc {
-        ProceduralCoverRc {
-            procedural_cover: Rc::new(RefCell::new(procedural_cover))
+impl MutateStale for ProceduralCoverMutable {
+    fn mark_stale(&mut self, timestamp: DateTime<Utc>) {
+        if self.marked_stale.is_none() {
+            self.marked_stale = Some(timestamp);
         }
+    }
+
+    fn unmark_stale(&mut self) {
+        self.marked_stale = None;
+    }
+}
+
+impl ReadStale for &ProceduralCoverMutable {
+    fn marked_stale(&self) -> &Option<DateTime<Utc>> {
+        &self.marked_stale
+    }
+
+    fn is_stale(&self) -> bool {
+        self.marked_stale.is_some()
+    }
+}
+
+impl ProceduralCoverSnapshot {
+    /// Increase version on each change to the data layout of [ProceduralCover].
+    /// This automatically informs the cache not to try to deserialize
+    /// manifests that hold old, incompatible data.
+    pub const EXTENSION: &'static str = ".procedural_cover1";
+
+    pub fn deserialize(path: &Path) -> Option<ProceduralCoverSnapshot> {
+        match fs::read(path) {
+            Ok(bytes) => bincode::deserialize::<ProceduralCoverSnapshot>(&bytes).ok(),
+            Err(_) => None
+        }
+    }
+
+    pub fn filename(signature: u64) -> String {
+        let extension = ProceduralCoverSnapshot::EXTENSION;
+        let hash = url_safe_base64(signature);
+
+        format!("{hash}{extension}")
+    }
+
+    pub fn into_procedural_cover(self) -> ProceduralCover {
+        let mutable = self.mutable;
+        let signature = self.signature;
+
+        ProceduralCover::new(mutable, signature)
+    }
+
+    pub fn persist(&self, cache_dir: &Path) -> Result<(), io::Error> {
+        let snapshot_filename = ProceduralCoverSnapshot::filename(self.signature);
+        let snapshot_path = cache_dir.join(snapshot_filename);
+        let serialized = bincode::serialize(self).unwrap();
+
+        fs::write(snapshot_path, serialized)
     }
 }

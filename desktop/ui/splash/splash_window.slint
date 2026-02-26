@@ -1,0 +1,28 @@
+// SPDX-FileCopyrightText: 2026 Simon Repp
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+import { Button, ComboBox, HorizontalBox, VerticalBox } from "std-widgets.slint";
+
+export component SplashWindow inherits Window {
+    callback close;
+
+    icon: @image-url("../../../assets/favicon.svg");
+    no-frame: true;
+    preferred-height: 480px;
+    preferred-width: 720px;
+    title: "Faircamp";
+
+    TouchArea {
+        clicked => close();
+    }
+
+    VerticalLayout {
+        alignment: space-between;
+
+        Image {
+            accessible-role: none;
+            image-fit: cover;
+            source: @image-url("../images/header.svg");
+        }
+    }
+}

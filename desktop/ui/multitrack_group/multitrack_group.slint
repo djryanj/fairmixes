@@ -1,0 +1,35 @@
+// SPDX-FileCopyrightText: 2026 Simon Repp
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+import { VerticalBox } from "std-widgets.slint";
+
+import { Checkbox } from "../checkbox.slint";
+import { Field } from "../field.slint";
+
+export struct MultitrackGroupData {
+    title: string,
+    unlisted: bool
+}
+
+export component MultitrackGroup inherits VerticalBox {
+    callback persist(MultitrackGroupData);
+    in-out property <MultitrackGroupData> multitrack_group;
+
+    Text {
+        font-size: 20px;
+        font-weight: 500;
+        text: multitrack_group.title;
+    }
+
+    Field {
+        label: @tr("Title");
+        persist => persist(multitrack_group);
+        value <=> multitrack_group.title;
+    }
+
+    Checkbox {
+        checked <=> multitrack_group.unlisted;
+        label: @tr("Unlisted");
+        persist => persist(multitrack_group);
+    }
+}

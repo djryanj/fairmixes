@@ -8,7 +8,7 @@ use serde_derive::{Deserialize, Serialize};
 
 use crate::{
     AudioFormatFamily,
-    AudioRcView
+    AudioView
 };
 
 /// Most generic/low-level audio format representation we use,
@@ -35,7 +35,7 @@ pub enum AudioFormat {
 }
 
 impl AudioFormat {
-    pub fn extension<'a>(&'a self, audio: &'a AudioRcView) -> &'a str {
+    pub fn extension<'a>(&'a self, audio: &'a AudioView) -> &'a str {
         match self {
             AudioFormat::Aac => "aac",
             AudioFormat::Aiff => "aiff",

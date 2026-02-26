@@ -1,0 +1,14 @@
+# SPDX-FileCopyrightText: 2026 Simon Repp
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+msgid "Donate"
+msgstr "Spenden"
+
+msgid "Public site address"
+msgstr "Öffentliche Seitenadresse"
+
+msgid "Title"
+msgstr "Titel"
+
+msgid "Website"
+msgstr "Website"

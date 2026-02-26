@@ -2,31 +2,38 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 use std::hash::{DefaultHasher, Hash, Hasher};
-use std::path::PathBuf;
-use std::sync::Arc;
+use std::io;
+use std::sync::{Arc, Mutex};
 
 use chrono::NaiveDate;
+use log::info;
 use sanitize_filename::sanitize;
 
 use crate::{
-    ArchivesRc,
+    Archives,
     Cache,
     Catalog,
+    Context,
     DescribedImage,
     DownloadAccess,
     DownloadFormat,
     ExtraDownloads,
+    FairDir,
     Feeds,
     FileMeta,
+    ImageView,
     Link,
     NonPropagatingInOut,
     Origin,
     Permalink,
     PodcastPropagatingInOut,
     Price,
+    Processing,
     Propagation,
     PropagatingInOut,
     ReleaseSubdir,
+    Reporter,
+    SourceDir,
     StreamingQuality,
     TagAgenda,
     TagMapping,
@@ -35,6 +42,8 @@ use crate::{
     TrackNumber,
     TrackNumbering
 };
+use crate::manifest::read_release_manifest;
+use crate::pick_best_cover_image;
 
 #[derive(Clone, Debug)]
 pub struct Extra {
@@ -48,7 +57,7 @@ pub enum Presentation {
     Podcast
 }
 
-#[derive(Debug)]
+#[derive(Clone, Debug)]
 pub struct Release {
     /// Artist names/aliases that should be mapped to this release, as specified as
     /// an override in the manifest.
@@ -85,10 +94,7 @@ pub struct Release {
     pub release_download_formats: PropagatingInOut<Vec<DownloadFormat>>,
     pub release_extra_downloads: PropagatingInOut<ExtraDownloads>,
     pub release_price: PropagatingInOut<Price>,
-    /// Relative path of the release directory in the catalog directory
-    /// (for instance used to augment permalink conflict errors with
-    /// additional info for resolving the conflict).
-    pub source_dir: PathBuf,
+    pub source_dir: SourceDir,
     /// Whether players should offer speed controls for this release
     pub speed_controls: PropagatingInOut<bool>,
     pub streaming_quality: PropagatingInOut<StreamingQuality>,
@@ -167,7 +173,7 @@ impl Release {
             .iter()
             .any(|track| {
                 track.audio_view.as_ref().is_some_and(|audio_view|
-                    !audio_view.borrow().tag_meta.album_artists.is_empty()
+                    !audio_view.tag_meta.album_artists().is_empty()
                 )
             })
         {
@@ -175,9 +181,7 @@ impl Release {
 
             for track in &tracks {
                 if let Some(audio_view) = &track.audio_view {
-                    let audio = audio_view.borrow();
-
-                    for artist in &audio.tag_meta.album_artists {
+                    for artist in audio_view.tag_meta.album_artists() {
                         if !main_artists_from_album_artist_tags.contains(artist) {
                             main_artists_from_album_artist_tags.push(artist.clone());
                         }
@@ -255,11 +259,11 @@ impl Release {
     /// It is critical that every last detail of this hashing implementation
     /// stays the same - unless explicitly needed of course - because this signature
     /// makes or breaks finding cached archives.
-    pub fn get_or_create_release_archives(
+    pub fn get_or_create_archives(
         &self,
-        cache: &mut Cache,
+        cache: &Mutex<Cache>,
         catalog: &Catalog
-    ) -> ArchivesRc {
+    ) -> Arc<Archives> {
         let mut hasher = DefaultHasher::new();
 
         // TODO: Consider further if there are aspects of the dependency graph missing
@@ -299,7 +303,7 @@ impl Release {
                 );
 
                 tag_mapping.hash(&mut hasher);
-                audio_view.borrow().hash.hash(&mut hasher);
+                audio_view.hash.hash(&mut hasher);
             }
 
             if let Some(described_image) = &track.cover {
@@ -322,7 +326,11 @@ impl Release {
 
         let signature = hasher.finish();
 
-        cache.get_or_create_archives(signature)
+        cache.lock().unwrap().get_or_create_archives(signature)
+    }
+
+    pub fn dir_name(&self) -> &str {
+        self.source_dir.last_component_unchecked()
     }
 
     pub fn download_assets_available(&self) -> bool {
@@ -338,7 +346,7 @@ impl Release {
 
     pub fn new(
         propagation: Propagation,
-        source_dir: PathBuf
+        source_dir: SourceDir
     ) -> Release {
         Release {
             artists_from_manifest: Vec::new(),
@@ -462,6 +470,174 @@ impl Release {
         tracks
     }
 
+    pub fn read_dir<R: Reporter>(
+        cache: &Mutex<Cache>,
+        context: &Context,
+        fair_dir: FairDir,
+        processing: &Processing<R>,
+        propagation: Propagation
+    ) -> Result<Arc<Release>, io::Error> {
+        let source_dir = fair_dir.source_dir(context);
+
+        let origin = Origin::Release(source_dir.clone());
+
+        let mut release = Release::new(
+            propagation,
+            source_dir.clone()
+        );
+
+        if let Some(release_manifest) = &fair_dir.release_manifest {
+            info!("Reading release manifest {}", release_manifest.display());
+
+            read_release_manifest(
+                cache,
+                context,
+                &fair_dir.path,
+                release_manifest,
+                &mut release,
+            );
+        }
+
+        for dir_path in &fair_dir.dirs {
+            let release_subdir = ReleaseSubdir::read(
+                cache,
+                context,
+                dir_path,
+                processing,
+                release.propagate(&origin)
+            )?;
+
+            release.dirs.push(release_subdir);
+        }
+
+        for audio_path in &fair_dir.audio_files {
+            let mut track = Track::new(
+                release.propagate(&origin),
+                source_dir.clone()
+            );
+
+            let extension = audio_path.extension()
+                .unwrap()
+                .to_str()
+                .unwrap()
+                .to_lowercase()
+                .as_str()
+                .to_string();
+
+            let path_relative_to_catalog = audio_path.strip_prefix(&context.catalog_dir).unwrap();
+
+            info!("Reading track {}", path_relative_to_catalog.display());
+
+            let audio_view = cache.lock().unwrap().get_or_create_audio_view(
+                context,
+                &extension,
+                processing,
+                path_relative_to_catalog
+            )?;
+
+            if let Some(err) = audio_view.tag_meta.error() {
+                let path_display = path_relative_to_catalog.display();
+                let error = format!("Encountered a tag extraction error for track '{path_display}' ({err})");
+
+                // TODO: In this case there is no directory at all (maybe a
+                // more generic name for these other errors would be
+                // better?)
+                track.dir_errors.push(error);
+            }
+
+            track.audio_view = Some(audio_view);
+
+            release.dirless_tracks.push(Arc::new(track));
+        }
+
+        // Process bare image paths into ImageRc representations
+        let images: Vec<ImageView> = fair_dir.image_files
+            .into_iter()
+            .map(|image_path| {
+                let path_relative_to_catalog = image_path.strip_prefix(&context.catalog_dir).unwrap();
+
+                info!("Reading image {}", path_relative_to_catalog.display());
+
+                cache.lock().unwrap().get_or_create_image(context, path_relative_to_catalog)
+            })
+            .collect();
+
+        // TODO: Print warning if all tracks have track numbers as tags
+        // but they don't start at 0/1 and don't increase monotonically
+        // (must happen elsewhere though)
+
+        // TODO: Print warning if only some tracks have track numbers as
+        // tags (must happen elsewhere though)
+
+        // TODO: This has to happen elsewhere - dynamically at usage time
+        // (UI)/preprocess time, OR we have an interior mutable payload
+        // inside each Arc<Track> that allows to recompute this afterwards.
+        // The latter could be implemented using Mutex<HeuristicFilenameMeta>
+        // or OnceLock (https://doc.rust-lang.org/std/sync/struct.OnceLock.html)
+        // or (less likely) LazyLock (https://doc.rust-lang.org/std/sync/struct.LazyLock.html)
+        //
+        // HeuristicFilenameMeta::compute(&mut dirless_tracks);
+
+        // TODO: This has to happen at fetch/use time, we can't even sort
+        // them right now as the tracks are spread across dirless_tracks
+        // and nested within dirs
+        //
+        // release_tracks.sort_by(|track_a, track_b| {
+        //     let track_number_a = track_a.track_number();
+        //     let track_number_b = track_b.track_number();
+
+        //     match (track_number_a, track_number_b) {
+        //         (Some(a_track_number), Some(b_track_number)) => a_track_number.cmp(&b_track_number),
+        //         (Some(_), None) => Ordering::Less,
+        //         (None, Some(_)) => Ordering::Greater,
+        //         (None, None) => {
+        //             // If both tracks have no track number, sort by original
+        //             // source file name instead
+
+        //             let file_name_a = track_a.audio
+        //                 .as_ref()
+        //                 .map(|audio| audio.file_meta.path.file_name().unwrap());
+
+        //             let file_name_b = track_b.audio
+        //                 .as_ref()
+        //                 .map(|audio| audio.file_meta.path.file_name().unwrap());
+
+        //             file_name_a.cmp(&file_name_b)
+        //         }
+        //     }
+        // });
+
+        if release.cover.is_none() && !images.is_empty() {
+            release.cover = pick_best_cover_image(&images);
+        }
+
+        // TODO: This has to happen later (as a combined check/notice scanning the entire site tree)
+        // if cover.as_ref().is_some_and(|described_image| described_image.description.is_none()) {
+        //     warn_discouraged!("The cover image for release '{}' is missing an image description.", title);
+        // }
+
+        for image in images {
+            if let Some(described_image) = &release.cover {
+                // If the image we're iterating is the cover image for this release
+                // we don't include it as an extra (as it would be redundant).
+                if image.file_meta.path == described_image.file_meta.path {
+                    continue
+                }
+            }
+
+            let extra = Extra::new(image.file_meta.clone());
+            release.extras.push(extra);
+        }
+
+        for extra_path in fair_dir.extra_files {
+            let path_relative_to_catalog = extra_path.strip_prefix(&context.catalog_dir).unwrap();
+            let file_meta = FileMeta::new(context, path_relative_to_catalog);
+            release.extras.push(Extra::new(file_meta));
+        }
+
+        Ok(Arc::new(release))
+    }
+
     /// Determines the title either directly from the manifest, or by scanning
     /// the tags metadata on the tracks for the most often recurring 'album'
     /// tag.
@@ -486,7 +662,7 @@ impl Release {
 
         for track in &self.tracks_ref() {
             if let Some(audio_view) = &track.audio_view {
-                if let Some(title) = &audio_view.borrow().tag_meta.album {
+                if let Some(title) = audio_view.tag_meta.album() {
                     if let Some(appearances) = &mut album_tag_appearances
                         .iter_mut()
                         .find(|appearances| title == &appearances.title) {
@@ -509,12 +685,8 @@ impl Release {
         match album_tag_appearances.pop() {
             Some(appearances) => appearances.title,
             None => {
-                self.source_dir
-                    .file_name()
-                    .unwrap()
-                    .to_str()
-                    .unwrap()
-                    .to_string()
+                // Fall back to directory name
+                self.source_dir.last_component_unchecked().to_string()
             }
         }
     }
@@ -583,5 +755,50 @@ impl Release {
         }
 
         tracks
+    }
+
+    pub fn update_descendant_from_filesystem<R: Reporter>(
+        &mut self,
+        cache: &Mutex<Cache>,
+        context: &Context,
+        processing: &Processing<R>,
+        source_dir: &SourceDir
+    ) {
+        if source_dir.is_direct_descendant_of(&self.source_dir) {
+            // Add/replace a direct descendant of the release dir
+
+            let path = context.catalog_dir.join(source_dir.filesystem_relative());
+
+            let release_subdir_new = ReleaseSubdir::read(
+                cache,
+                context,
+                &path,
+                processing,
+                self.propagate(&Origin::Release(self.source_dir.clone()))
+            ).unwrap();
+
+            if let Some(release_subdir) = self.dirs
+                .iter_mut()
+                .find(|release_subdir| release_subdir.source_dir() == source_dir)
+            {
+                *release_subdir = release_subdir_new;
+            } else {
+                self.dirs.push(release_subdir_new);
+            }
+        } else {
+            // Update a deeper descendant of the release dir
+
+            if let Some(release_subdir) = self.dirs
+                .iter_mut()
+                .find(|release_subdir| source_dir.starts_with(release_subdir.source_dir()))
+            {
+                release_subdir.update_descendant_from_filesystem(
+                    cache,
+                    context,
+                    processing,
+                    source_dir
+                );
+            }
+        }
     }
 }

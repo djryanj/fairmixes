@@ -5,7 +5,7 @@
 members = [
     "app",
     "core",
-    "launcher",
+    "desktop",
     "manual",
     "renderer",
     "translations",
@@ -43,6 +43,7 @@ log = "0.4.29"
 metaflac = "0.2.8"
 mp4parse = "0.17.0"
 nanoid = "0.4.0"
+notify = "8.2.0"
 ogg = "0.9.2"
 opus = "0.3.1"
 opus_headers = "0.1.2"
@@ -57,6 +58,7 @@ pacmog = "0.6.0"
 pulldown-cmark = { default-features = false, features = ["html", "simd"], version = "0.13.0" }
 rand = "0.10.0"
 rand_chacha = "0.10.0"
+rayon = "1.11.0"
 rfd = "0.17.1"
 rmp3 = { features = ["float", "simd"], version = "0.3.1" }
 sanitize-filename = "0.6.0"

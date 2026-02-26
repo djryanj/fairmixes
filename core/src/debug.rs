@@ -12,9 +12,9 @@ use crate::{
 
 fn format_artist(artist: &Artist) -> String {
     if let Some(link) = &artist.external_page {
-        format!("{} (External page: {})", artist.name, link)
+        format!("{} (External page: {})", artist.name(), link)
     } else {
-        format!("{} (Permalink: {})", artist.name, artist.permalink.as_ref().map(|permalink| permalink.value.as_str()).unwrap_or("None"))
+        format!("{} (Permalink: {})", artist.name(), artist.permalink.as_ref().map(|permalink| permalink.value.as_str()).unwrap_or("None"))
     }
 }
 

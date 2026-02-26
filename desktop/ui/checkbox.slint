@@ -1,0 +1,59 @@
+// SPDX-FileCopyrightText: 2026 Simon Repp
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+import { CheckBox as StdCheckBox, HorizontalBox, VerticalBox } from "std-widgets.slint";
+
+export component Checkbox inherits VerticalBox {
+    callback persist;
+
+    in-out property <bool> checked;
+    in property <string> label;
+
+    feedback_timer := Timer {
+        interval: 3s;
+        running: false;
+        triggered => {
+            self.stop();
+            feedback.opacity = 0;
+        }
+    }
+
+    persist_timer := Timer {
+        interval: 100ms;
+        running: false;
+        triggered => {
+            persist();
+            self.stop();
+
+            feedback.opacity = 0.8;
+            if feedback_timer.running {
+                feedback_timer.restart();
+            } else {
+                feedback_timer.start();
+            }
+        }
+    }
+
+    HorizontalBox {
+        StdCheckBox {
+            toggled => {
+                if persist_timer.running {
+                    persist_timer.restart();
+                } else {
+                    persist_timer.start();
+                }
+            };
+            checked <=> checked;
+            text: label;
+        }
+
+        feedback := Text {
+            opacity: 0;
+            text: @tr("Saved");
+
+            animate opacity {
+                duration: 500ms;
+            }
+        }
+    }
+}

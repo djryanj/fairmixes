@@ -136,7 +136,7 @@ pub fn main() {
     };
 
     if website_out_dir.exists() {
-        let _ = fs::remove_dir_all(&website_out_dir);
+        fs::remove_dir_all(&website_out_dir).unwrap();
     }
 
     fs::create_dir(&website_out_dir).unwrap();

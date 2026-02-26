@@ -1,12 +1,12 @@
 // SPDX-FileCopyrightText: 2021-2026 Simon Repp
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-use std::cell::{Ref, RefCell, RefMut};
 use std::fs;
 use std::hash::{Hash, Hasher};
+use std::io;
 use std::ops::Deref;
-use std::path::{Path, PathBuf};
-use std::rc::Rc;
+use std::path::Path;
+use std::sync::{Arc, Mutex};
 
 use chrono::{DateTime, Utc};
 use image_crate::DynamicImage;
@@ -17,9 +17,14 @@ use faircamp_util::url_safe_base64;
 use crate::{
     Asset,
     AssetIntent,
+    CacheOptimizer,
     Context,
     FileMeta,
     MutateStale,
+    Processing,
+    ProcessingMessageCategory,
+    ReadStale,
+    Reporter,
     SourceHash,
     View
 };
@@ -48,11 +53,20 @@ const FEED_MAX_EDGE_SIZE: u32 = 920;
 /// but a 321 pixels wide image will only be resized to 320 pixels width.
 const MIN_OVERSHOOT: f32 = 1.2;
 
-/// Associates an [ImageRcView] with an image description
+/// Associates an [ImageView] with an image description
 #[derive(Clone, Debug)]
 pub struct DescribedImage {
     pub description: Option<String>,
-    pub image: ImageRcView
+    pub image_view: ImageView
+}
+
+#[derive(Debug)]
+pub struct Image {
+    /// Hash of the file content of the source image, with this we
+    /// can uniquely identify and re-associate the computed cache
+    /// data, no matter where the source file moves.
+    pub hash: SourceHash,
+    pub mutable: Mutex<ImageMutable>
 }
 
 /// Stores the interior (mutable) payload of an image, comprised
@@ -61,61 +75,266 @@ pub struct DescribedImage {
 /// (modified time, size) through which the somewhat virtual cache
 /// data is concretely requested.
 #[derive(Clone, Debug, Deserialize, Serialize)]
-pub struct Image {
+pub struct ImageMutable {
     pub artist_assets: Option<ArtistAssets>,
     pub background_asset: Option<Asset>,
     pub cover_assets: Option<CoverAssets>,
     pub feed_asset: Option<FeedImageAsset>,
+    pub views: Vec<View>
+}
+
+#[derive(Debug, Deserialize, Serialize)]
+pub struct ImageSnapshot {
     /// Hash of the file content of the source image, with this we
     /// can uniquely identify and re-associate the computed cache
     /// data, no matter where the source file moves.
     pub hash: SourceHash,
-    pub views: Vec<View>
+    pub mutable: ImageMutable
 }
 
 #[derive(Clone, Debug)]
-pub struct ImageRc {
-    pub image: Rc<RefCell<Image>>,
-}
-
-#[derive(Clone, Debug)]
-pub struct ImageRcView {
+pub struct ImageView {
     pub file_meta: FileMeta,
-    image: ImageRc
+    image: Arc<Image>
 }
 
 impl DescribedImage {
-    pub fn new(description: Option<String>, image: ImageRcView) -> DescribedImage {
+    pub fn new(
+        description: Option<String>,
+        image_view: ImageView
+    ) -> DescribedImage {
         DescribedImage {
             description,
-            image
+            image_view
         }
     }
 }
 
 impl Deref for DescribedImage {
-    type Target = ImageRcView;
+    type Target = ImageView;
 
-    fn deref(&self) -> &Self::Target {
-        &self.image
+    fn deref(&self) -> &ImageView {
+        &self.image_view
     }
 }
 
 impl Image {
-    /// Increase version on each change to the data layout of [Image].
-    /// This automatically informs the cache not to try to deserialize
-    /// manifests that hold old, incompatible data.
-    pub const CACHE_SERIALIZATION_KEY: &'static str = "image2";
+    pub fn add_view(&self, file_meta: &FileMeta) {
+        let mut mutable = self.mutable.lock().unwrap();
+        mutable.views.push(View::new(file_meta.clone()));
+    }
 
-    pub fn artist_assets(
+    pub fn mark_all_stale(&self, timestamp: DateTime<Utc>) {
+        let mut mutable = self.mutable.lock().unwrap();
+
+        if let Some(asset) = mutable.artist_assets.as_mut() { asset.mark_stale(timestamp); }
+        if let Some(asset) = mutable.background_asset.as_mut() { asset.mark_stale(timestamp); }
+        if let Some(asset) = mutable.cover_assets.as_mut() { asset.mark_stale(timestamp); }
+        if let Some(asset) = mutable.feed_asset.as_mut() { asset.mark_stale(timestamp); }
+
+        for view in mutable.views.iter_mut() {
+            view.mark_stale(timestamp);
+        }
+    }
+
+    pub fn new(file_meta: FileMeta, hash: SourceHash) -> Image {
+        let mutable = Mutex::new(ImageMutable::new(file_meta));
+
+        Image {
+            mutable,
+            hash
+        }
+    }
+
+    pub fn optimize<R: Reporter>(
+        &self,
+        cache_dir: &Path,
+        optimizer: &CacheOptimizer,
+        processing: &Processing<R>
+    ) -> Result<(), io::Error> {
+        let mut mutable = self.mutable.lock().unwrap();
+        let mut keep_container = false;
+
+        mutable.views.retain(|view| {
+            if optimizer.obsolete(view) {
+                let path_display = view.file_meta.path.display();
+                let message = format!("Removed expired cache view for {path_display}.");
+
+                processing.reporter.report(ProcessingMessageCategory::Cache, message);
+
+                false
+            } else {
+                true
+            }
+        });
+
+        let views_context = if mutable.views.is_empty() {
+            "without views".to_string()
+        } else {
+            let paths = mutable.views
+                .iter()
+                .map(|view| view.file_meta.path.display().to_string())
+                .collect::<Vec<String>>()
+                .join(", ");
+
+            format!("for {paths}")
+        };
+
+        match mutable.background_asset
+            .as_ref()
+            .map(|asset| optimizer.obsolete(asset)) {
+            Some(true) => {
+                fs::remove_file(cache_dir.join(mutable.background_asset.take().unwrap().filename))?;
+
+                let message = format!("Removed cached background image asset {views_context}.");
+                processing.reporter.report(ProcessingMessageCategory::Cache, message);
+            }
+            Some(false) => keep_container = true,
+            None => ()
+        }
+
+        match mutable.feed_asset
+            .as_ref()
+            .map(|asset| optimizer.obsolete(asset)) {
+            Some(true) => {
+                fs::remove_file(cache_dir.join(mutable.feed_asset.take().unwrap().filename))?;
+
+                let message = format!("Removed cached feed image asset {views_context}.");
+                processing.reporter.report(ProcessingMessageCategory::Cache, message);
+            }
+            Some(false) => keep_container = true,
+            None => ()
+        }
+
+        match mutable.artist_assets
+            .as_ref()
+            .map(|assets| optimizer.obsolete(assets)) {
+            Some(true) => {
+                for asset in mutable.artist_assets.take().unwrap().all() {
+                    fs::remove_file(cache_dir.join(&asset.filename))?;
+
+                    let height = asset.height;
+                    let width = asset.width;
+                    let message = format!("Removed cached artist image asset {views_context} {height}x{width}.");
+
+                    processing.reporter.report(ProcessingMessageCategory::Cache, message);
+                }
+            }
+            Some(false) => keep_container = true,
+            None => ()
+        }
+
+        match mutable.cover_assets
+            .as_ref()
+            .map(|assets| optimizer.obsolete(assets)) {
+            Some(true) => {
+                for asset in mutable.cover_assets.take().unwrap().all() {
+                    fs::remove_file(cache_dir.join(&asset.filename))?;
+
+                    let edge_size = asset.edge_size;
+                    let message = format!("Removed cached cover image asset {views_context} {edge_size}x{edge_size}.");
+
+                    processing.reporter.report(ProcessingMessageCategory::Cache, message);
+                }
+            }
+            Some(false) => keep_container = true,
+            None => ()
+        }
+
+        if keep_container {
+            self
+                .to_snapshot(mutable.clone())
+                .persist(cache_dir)?;
+        } else {
+            let snapshot_filename = ImageSnapshot::filename(&self.hash);
+            let snapshot_path = cache_dir.join(snapshot_filename);
+
+            fs::remove_file(snapshot_path)?;
+        }
+
+        Ok(())
+    }
+
+    pub fn report_stale(
+        &self,
+        num_unused: &mut u32,
+        unused_bytesize: &mut u64
+    ) {
+        let mutable = self.mutable.lock().unwrap();
+
+        let mut report = |asset_option: &Option<Asset>| {
+            if let Some(filesize_bytes) = asset_option
+                .as_ref()
+                .filter(|asset| asset.is_stale())
+                .map(|asset| asset.filesize_bytes)
+            {
+                *num_unused += 1;
+                *unused_bytesize += filesize_bytes;
+            }
+        };
+
+        report(&mutable.background_asset);
+
+        if let Some(filesize_bytes) = &mutable.feed_asset
+            .as_ref()
+            .filter(|asset| asset.is_stale())
+            .map(|asset| asset.filesize_bytes) {
+            *num_unused += 1;
+            *unused_bytesize += filesize_bytes;
+        }
+
+        if let Some(assets) = mutable.artist_assets
+            .as_ref()
+            .filter(|assets| assets.is_stale()) {
+            for asset in &assets.all() {
+                *num_unused += 1;
+                *unused_bytesize += asset.filesize_bytes;
+            }
+        }
+
+        if let Some(assets) = mutable.cover_assets
+            .as_ref()
+            .filter(|assets| assets.is_stale()) {
+            for asset in &assets.all() {
+                *num_unused += 1;
+                *unused_bytesize += asset.filesize_bytes;
+            }
+        }
+    }
+
+    pub fn revive_view(&self, file_meta: &FileMeta) -> bool {
+        for view_mut in self.mutable.lock().unwrap().views.iter_mut() {
+            if view_mut.file_meta == *file_meta {
+                view_mut.unmark_stale();
+                return true;
+            }
+        }
+
+        false
+    }
+
+    pub fn to_snapshot(&self, mutable: ImageMutable) -> ImageSnapshot {
+        let hash = self.hash.clone();
+
+        ImageSnapshot {
+            hash,
+            mutable
+        }
+    }
+}
+
+impl ImageMutable {
+    pub fn artist_assets<R: Reporter>(
         &mut self,
         context: &Context,
+        processing: &Processing<R>,
         source_path: &Path
     ) -> &ArtistAssets {
         if let Some(assets) = self.artist_assets.as_mut() {
             assets.unmark_stale();
         } else {
-            info_resizing!("{:?} for usage as an artist image", &source_path);
+            let message = format!("{:?} for usage as an artist image", &source_path);
+            processing.reporter.report(ProcessingMessageCategory::ImageProcessing, message);
 
             let absolute_source_path = context.catalog_dir.join(source_path);
             let dynamic_image = open_opaque(&absolute_source_path);
@@ -131,7 +350,7 @@ impl Image {
                 max_width: 320,
                 min_aspect: 2.25
             };
-            let fixed_max_320 = Image::compute_artist_asset(context, &dynamic_image, "fixed", resize_mode_fixed_320);
+            let fixed_max_320 = ImageMutable::compute_artist_asset(context, &dynamic_image, "fixed", resize_mode_fixed_320);
 
             let fixed_max_480 = if source_width > 320.0 * MIN_OVERSHOOT {
                 let resize_mode_fixed_480 = ResizeMode::CoverRectangle {
@@ -139,7 +358,7 @@ impl Image {
                     max_width: 480,
                     min_aspect: 2.25
                 };
-                Some(Image::compute_artist_asset(context, &dynamic_image, "fixed", resize_mode_fixed_480))
+                Some(ImageMutable::compute_artist_asset(context, &dynamic_image, "fixed", resize_mode_fixed_480))
             } else {
                 None
             };
@@ -150,7 +369,7 @@ impl Image {
                     max_width: 640,
                     min_aspect: 2.25
                 };
-                Some(Image::compute_artist_asset(context, &dynamic_image, "fixed", resize_mode_fixed_640))
+                Some(ImageMutable::compute_artist_asset(context, &dynamic_image, "fixed", resize_mode_fixed_640))
             } else {
                 None
             };
@@ -165,7 +384,7 @@ impl Image {
                 max_width: 640,
                 min_aspect: 2.5
             };
-            let fluid_max_640 = Image::compute_artist_asset(context, &dynamic_image, "fluid", resize_mode_fluid_640);
+            let fluid_max_640 = ImageMutable::compute_artist_asset(context, &dynamic_image, "fluid", resize_mode_fluid_640);
 
             let fluid_max_960 = if source_width > 640.0 * MIN_OVERSHOOT {
                 let resize_mode_fluid_960 = ResizeMode::CoverRectangle {
@@ -173,7 +392,7 @@ impl Image {
                     max_width: 960,
                     min_aspect: 2.5
                 };
-                Some(Image::compute_artist_asset(context, &dynamic_image, "fluid", resize_mode_fluid_960))
+                Some(ImageMutable::compute_artist_asset(context, &dynamic_image, "fluid", resize_mode_fluid_960))
             } else {
                 None
             };
@@ -184,7 +403,7 @@ impl Image {
                     max_width: 1280,
                     min_aspect: 2.5
                 };
-                Some(Image::compute_artist_asset(context, &dynamic_image, "fluid", resize_mode_fluid_1280))
+                Some(ImageMutable::compute_artist_asset(context, &dynamic_image, "fluid", resize_mode_fluid_1280))
             } else {
                 None
             };
@@ -205,16 +424,18 @@ impl Image {
         self.artist_assets.as_ref().unwrap()
     }
 
-    pub fn background_asset(
+    pub fn background_asset<R: Reporter>(
         &mut self,
         build_invocation_time: DateTime<Utc>,
         context: &Context,
+        processing: &Processing<R>,
         source_path: &Path
     ) -> &Asset {
         if let Some(asset) = self.background_asset.as_mut() {
             asset.unmark_stale();
         } else {
-            info_resizing!("{:?} for usage as a background image", &source_path);
+            let message = format!("{:?} for usage as a background image", &source_path);
+            processing.reporter.report(ProcessingMessageCategory::ImageProcessing, message);
 
             let absolute_source_path = context.catalog_dir.join(source_path);
             let dynamic_image = open_opaque(&absolute_source_path);
@@ -278,47 +499,49 @@ impl Image {
         }
     }
 
-    pub fn cover_assets(
+    pub fn cover_assets<R: Reporter>(
         &mut self,
         context: &Context,
+        processing: &Processing<R>,
         source_path: &Path
     ) -> &mut CoverAssets {
         if let Some(assets) = self.cover_assets.as_mut() {
             assets.unmark_stale();
         } else {
-            info_resizing!("{:?} for usage as a cover image", source_path);
+            let message = format!("{:?} for usage as a cover image", source_path);
+            processing.reporter.report(ProcessingMessageCategory::ImageProcessing, message);
 
             let absolute_source_path = context.catalog_dir.join(source_path);
             let dynamic_image = open_opaque(&absolute_source_path);
             let source_width = dynamic_image.width() as f32;
 
             let resize_mode_max_160 = ResizeMode::CoverSquare { edge_size: 160 };
-            let max_160 = Image::compute_cover_asset(context, &dynamic_image, resize_mode_max_160);
+            let max_160 = ImageMutable::compute_cover_asset(context, &dynamic_image, resize_mode_max_160);
 
             let max_320 = if source_width > 160.0 * MIN_OVERSHOOT {
                 let resize_mode_max_320 = ResizeMode::CoverSquare { edge_size: 320 };
-                Some(Image::compute_cover_asset(context, &dynamic_image, resize_mode_max_320))
+                Some(ImageMutable::compute_cover_asset(context, &dynamic_image, resize_mode_max_320))
             } else {
                 None
             };
 
             let max_480 = if source_width > 320.0 * MIN_OVERSHOOT {
                 let resize_mode_max_480 = ResizeMode::CoverSquare { edge_size: 480 };
-                Some(Image::compute_cover_asset(context, &dynamic_image, resize_mode_max_480))
+                Some(ImageMutable::compute_cover_asset(context, &dynamic_image, resize_mode_max_480))
             } else {
                 None
             };
 
             let max_800 = if source_width > 480.0 * MIN_OVERSHOOT {
                 let resize_mode_max_800 = ResizeMode::CoverSquare { edge_size: 800 };
-                Some(Image::compute_cover_asset(context, &dynamic_image, resize_mode_max_800))
+                Some(ImageMutable::compute_cover_asset(context, &dynamic_image, resize_mode_max_800))
             } else {
                 None
             };
 
             let max_1280 = if source_width > 800.0 * MIN_OVERSHOOT {
                 let resize_mode_max_1280 = ResizeMode::CoverSquare { edge_size: 1280 };
-                Some(Image::compute_cover_asset(context, &dynamic_image, resize_mode_max_1280))
+                Some(ImageMutable::compute_cover_asset(context, &dynamic_image, resize_mode_max_1280))
             } else {
                 None
             };
@@ -342,23 +565,18 @@ impl Image {
         self.cover_assets.as_ref().unwrap()
     }
 
-    pub fn deserialize_cached(path: &Path) -> Option<Image> {
-        match fs::read(path) {
-            Ok(bytes) => bincode::deserialize::<Image>(&bytes).ok(),
-            Err(_) => None
-        }
-    }
-
     /// Gets or computes a feed asset for this image
-    pub fn feed_asset(
+    pub fn feed_asset<R: Reporter>(
         &mut self,
         context: &Context,
+        processing: &Processing<R>,
         source_path: &Path
     ) -> &mut FeedImageAsset {
         if let Some(asset) = self.feed_asset.as_mut() {
             asset.unmark_stale();
         } else {
-            info_resizing!("{:?} for usage as a feed image", &source_path);
+            let message = format!("{:?} for usage as a feed image", &source_path);
+            processing.reporter.report(ProcessingMessageCategory::ImageProcessing, message);
 
             let absolute_source_path = context.catalog_dir.join(source_path);
             let dynamic_image = open_opaque(&absolute_source_path);
@@ -386,106 +604,75 @@ impl Image {
         self.feed_asset.as_ref().unwrap()
     }
 
-    pub fn manifest_path(&self, cache_dir: &Path) -> PathBuf {
-        let manifest_filename = format!("{}.{}.bincode", url_safe_base64(self.hash.value), Image::CACHE_SERIALIZATION_KEY);
-        cache_dir.join(manifest_filename)
-    }
-    
-    pub fn mark_all_stale(&mut self, timestamp: DateTime<Utc>) {
-        if let Some(asset) = self.artist_assets.as_mut() { asset.mark_stale(timestamp); }
-        if let Some(asset) = self.background_asset.as_mut() { asset.mark_stale(timestamp); }
-        if let Some(asset) = self.cover_assets.as_mut() { asset.mark_stale(timestamp); }
-        if let Some(asset) = self.feed_asset.as_mut() { asset.mark_stale(timestamp); }
-
-        for view in self.views.iter_mut() {
-            view.mark_stale(timestamp);
-        }
-    }
-
-    pub fn new(file_meta: FileMeta, hash: SourceHash) -> Image {
-        Image {
+    pub fn new(file_meta: FileMeta) -> ImageMutable {
+        ImageMutable {
             artist_assets: None,
             background_asset: None,
             cover_assets: None,
             feed_asset: None,
-            hash,
             views: vec![View::new(file_meta)]
         }
     }
+}
 
-    pub fn persist_to_cache(&self, cache_dir: &Path) {
-        let manifest_path = self.manifest_path(cache_dir);
+impl ImageSnapshot {
+    /// Increase version on each change to the data layout of [Image].
+    /// This automatically informs the cache not to try to deserialize
+    /// manifests that hold old, incompatible data.
+    pub const EXTENSION: &'static str = ".image1";
+
+    pub fn deserialize(path: &Path) -> Option<ImageSnapshot> {
+        match fs::read(path) {
+            Ok(bytes) => bincode::deserialize::<ImageSnapshot>(&bytes).ok(),
+            Err(_) => None
+        }
+    }
+
+    pub fn filename(hash: &SourceHash) -> String {
+        let extension = ImageSnapshot::EXTENSION;
+        let hash = url_safe_base64(hash.value);
+
+        format!("{hash}{extension}")
+    }
+
+    pub fn persist(&self, cache_dir: &Path) -> Result<(), io::Error> {
+        let filename = ImageSnapshot::filename(&self.hash);
         let serialized = bincode::serialize(self).unwrap();
-        fs::write(manifest_path, serialized).unwrap();
+
+        fs::write(cache_dir.join(filename), serialized)
+    }
+
+    pub fn to_image(self) -> Image {
+        Image {
+            hash: self.hash,
+            mutable: Mutex::new(self.mutable)
+        }
     }
 }
 
-impl ImageRc {
-    pub fn add_view(&self, file_meta: &FileMeta) {
-        self.image.borrow_mut().views.push(View::new(file_meta.clone()));
-    }
-
-    pub fn borrow(&self) -> Ref<'_, Image> {
-        self.image.borrow()
-    }
-
-    pub fn borrow_mut(&self) -> RefMut<'_, Image> {
-        self.image.borrow_mut()
-    }
-
-    pub fn matches_hash(&self, hash: &SourceHash) -> bool {
-        self.image.borrow().hash == *hash
-    }
-
-    pub fn new(file_meta: FileMeta, hash: SourceHash) -> ImageRc {
-        let image = Image::new(file_meta, hash);
-
-        ImageRc {
-            image: Rc::new(RefCell::new(image))
-        }
-    }
-
-    pub fn retrieved(image: Image) -> ImageRc {
-        ImageRc {
-            image: Rc::new(RefCell::new(image))
-        }
-    }
-
-    pub fn revive_view(&self, file_meta: &FileMeta) -> bool {
-        for view_mut in self.image.borrow_mut().views.iter_mut() {
-            if view_mut.file_meta == *file_meta {
-                view_mut.unmark_stale();
-                return true;
-            }
-        }
-
-        false
-    }
-}
-
-impl ImageRcView {
-    pub fn borrow(&self) -> Ref<'_, Image> {
-        self.image.borrow()
-    }
-
-    pub fn borrow_mut(&self) -> RefMut<'_, Image> {
-        self.image.borrow_mut()
-    }
-
-    pub fn new(file_meta: FileMeta, image: ImageRc) -> ImageRcView {
-        ImageRcView {
+impl ImageView {
+    pub fn new(file_meta: FileMeta, image: Arc<Image>) -> ImageView {
+        ImageView {
             file_meta,
             image
         }
     }
 }
 
-impl Hash for ImageRcView {
-    /// When we hash an ImageRcView we merely take into account
+impl Deref for ImageView {
+    type Target = Image;
+
+    fn deref(&self) -> &Image {
+        &self.image
+    }
+}
+
+impl Hash for ImageView {
+    /// When we hash an ImageView we merely take into account
     /// the source hash (based on the content of the file). This
     /// avoids hash fluctuation based on irrelevant factors like
     /// the source file name, location or modification date.
     fn hash<H: Hasher>(&self, state: &mut H) {
-        self.image.borrow().hash.hash(state);
+        self.image.hash.hash(state);
     }
 }

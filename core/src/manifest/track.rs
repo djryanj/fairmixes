@@ -2,7 +2,9 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 use std::fs;
+use std::io;
 use std::path::Path;
+use std::sync::Mutex;
 
 use indoc::{formatdoc, indoc};
 use url::Url;
@@ -63,27 +65,20 @@ const TRACK_OPTIONS: &[&str] = &[
 ];
 
 pub fn read_track_manifest(
-    cache: &mut Cache,
+    cache: &Mutex<Cache>,
     context: &Context,
     dir: &Path,
     manifest_path: &Path,
     track: &mut Track
-) {
-    let content = match fs::read_to_string(manifest_path) {
-        Ok(content) => content,
-        Err(err) => {
-            let error = format!("Could not read manifest {} ({})", manifest_path.display(), err);
-            track.manifest_errors.push(error);
-            return
-        }
-    };
+) -> Result<(), io::Error> {
+    let content = fs::read_to_string(manifest_path)?;
 
     let document = match enolib::parse_with_printer(&content, platform_printer()) {
         Ok(document) => document,
         Err(err) => {
             let error = format!("Syntax error in {}:{} ({})", manifest_path.display(), err.line, err);
             track.manifest_errors.push(error);
-            return
+            return Ok(());
         }
     };
 
@@ -148,7 +143,7 @@ pub fn read_track_manifest(
                         }
 
                         if let Some(path) = path_relative_to_catalog {
-                            let image = cache.get_or_create_image(context, &path);
+                            let image = cache.lock().unwrap().get_or_create_image(context, &path);
                             track.cover = Some(DescribedImage::new(description, image));
                         }
 
@@ -594,7 +589,7 @@ pub fn read_track_manifest(
                                         let absolute_path = manifest_path.parent().unwrap().join(&path_relative_to_manifest);
                                         if absolute_path.exists() {
                                             let path_relative_to_catalog = absolute_path.strip_prefix(&context.catalog_dir).unwrap();
-                                            let image = cache.get_or_create_image(context, path_relative_to_catalog);
+                                            let image = cache.lock().unwrap().get_or_create_image(context, path_relative_to_catalog);
                                             paint.background_image = Some(image);
                                         } else {
                                             let message = format!("Invalid background_image setting value '{path_relative_to_manifest}' (The referenced file was not found)");
@@ -724,7 +719,7 @@ pub fn read_track_manifest(
                                         let absolute_path = manifest_path.parent().unwrap().join(&path_relative_to_manifest);
                                         if absolute_path.exists() {
                                             let path_relative_to_catalog = absolute_path.strip_prefix(&context.catalog_dir).unwrap();
-                                            let image = cache.get_or_create_image(context, path_relative_to_catalog);
+                                            let image = cache.lock().unwrap().get_or_create_image(context, path_relative_to_catalog);
                                             paint.background_image = Some(image);
                                         } else {
                                             let message = format!("Invalid background_image setting value '{path_relative_to_manifest}' (The referenced file was not found)");
@@ -1156,4 +1151,6 @@ pub fn read_track_manifest(
             }
         }
     }
+
+    Ok(())
 }

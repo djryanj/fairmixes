@@ -1,0 +1,38 @@
+// SPDX-FileCopyrightText: 2026 Simon Repp
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+import { VerticalBox } from "std-widgets.slint";
+
+import { Checkbox } from "../checkbox.slint";
+import { Field } from "../field.slint";
+
+export struct ArtistData {
+    // The name that comes either from the manifest or from the dir name
+    display_name: string,
+    // The name that is directly in sync with the field from the manifest
+    name: string,
+    unlisted: bool
+}
+
+export component Artist inherits VerticalBox {
+    callback persist(ArtistData);
+    in-out property <ArtistData> artist;
+
+    Text {
+        font-size: 20px;
+        font-weight: 500;
+        text: artist.display_name;
+    }
+
+    Field {
+        label: @tr("Name");
+        persist => persist(artist);
+        value <=> artist.name;
+    }
+
+    Checkbox {
+        checked <=> artist.unlisted;
+        label: @tr("Unlisted");
+        persist => persist(artist);
+    }
+}

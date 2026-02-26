@@ -7,31 +7,26 @@ use id3::{Tag, TagLike};
 
 use super::{TagMeta, Id3Util};
 
-pub fn extract(path: &Path) -> Result<TagMeta, String> {
-    let audio_meta = if let Ok(tag) = Tag::read_from_path(path) {
-        let id3_util = Id3Util::new(&tag);
+pub fn extract(path: &Path) -> TagMeta {
+    match Tag::read_from_path(path) {
+        Ok(tag) => {
+            let id3_util = Id3Util::new(&tag);
 
-        let album = id3_util.album();
-        let album_artists = id3_util.album_artists();
-        let artists = id3_util.artists();
-        let title = id3_util.title();
+            let album = id3_util.album();
+            let album_artists = id3_util.album_artists();
+            let artists = id3_util.artists();
+            let title = id3_util.title();
 
-        TagMeta {
-            album,
-            album_artists,
-            artists,
-            title,
-            track_number: tag.track()
+            TagMeta::Valid {
+                album,
+                album_artists,
+                artists,
+                title,
+                track_number: tag.track()
+            }
         }
-    } else {
-        TagMeta {
-            album: None,
-            album_artists: Vec::new(),
-            artists: Vec::new(),
-            title: None,
-            track_number: None
+        Err(err) => {
+            TagMeta::Invalid(err.to_string())
         }
-    };
-
-    Ok(audio_meta)
+    }
 }

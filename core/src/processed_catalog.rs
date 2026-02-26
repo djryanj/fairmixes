@@ -30,8 +30,8 @@ use crate::{
     HtmlAndStripped,
     Link,
     PodcastCategory,
-    ProceduralCover,
     ProceduralCoverAsset,
+    ProceduralCoverMutable,
     Release,
     SiteAsset,
     SiteMetadata,
@@ -101,6 +101,13 @@ pub struct ProcArtistImageAsset {
     pub height: u32,
     pub size: u64,
     pub width: u32
+}
+
+#[derive(Clone, Debug, Deserialize, Serialize)]
+pub struct ProcAudio {
+    pub assets: Vec<ProcAudioAsset>,
+    pub duration: f32,
+    pub peaks: Vec<u8>
 }
 
 #[derive(Clone, Debug, Deserialize, Serialize)]
@@ -310,7 +317,7 @@ pub struct ProcThemePaint {
 pub struct ProcTrack {
     pub artists: Vec<String>,
     pub asset_basename: String,
-    pub audio: Option<ProcTrackAudio>,
+    pub audio: Option<ProcAudio>,
     pub copy_link: bool,
     pub cover: Option<ProcCover>,
     pub download_access: DownloadAccessBundle,
@@ -330,13 +337,6 @@ pub struct ProcTrack {
     pub theme: ProcTheme,
     pub title: String,
     pub unlisted: bool
-}
-
-#[derive(Clone, Debug, Deserialize, Serialize)]
-pub struct ProcTrackAudio {
-    pub assets: Vec<ProcAudioAsset>,
-    pub duration: f32,
-    pub peaks: Vec<u8>
 }
 
 /// When we return a "flattened" track listing for an artist or for the entire
@@ -390,8 +390,7 @@ impl ProcArchive {
 
         for track in release.tracks_ref() {
             if let Some(audio_view) = &track.audio_view {
-                let audio = audio_view.borrow();
-                let proc_audio_format = ProcAudioFormat::from(&audio, audio_format);
+                let proc_audio_format = ProcAudioFormat::from(&audio_view, audio_format);
 
                 if !formats
                     .iter_mut()
@@ -1035,13 +1034,33 @@ impl ProcCover {
     pub fn from_procedural(
         content_hash: String,
         context: &Context,
-        procedural_cover: &ProceduralCover
+        procedural_cover_mutable: &ProceduralCoverMutable
     ) -> ProcCover {
-            let max_160 = ProcCoverAsset::from_procedural(context, 120, &procedural_cover.asset_120);
-            let max_320 = Some(ProcCoverAsset::from_procedural(context, 240, &procedural_cover.asset_240));
-            let max_480 = Some(ProcCoverAsset::from_procedural(context, 480, &procedural_cover.asset_480));
-            let max_800 = Some(ProcCoverAsset::from_procedural(context, 720, &procedural_cover.asset_720));
-            let max_1280 = None;
+        let max_160 = ProcCoverAsset::from_procedural(
+            context,
+            120,
+            &procedural_cover_mutable.asset_120
+        );
+
+        let max_320 = Some(ProcCoverAsset::from_procedural(
+            context,
+            240,
+            &procedural_cover_mutable.asset_240
+        ));
+
+        let max_480 = Some(ProcCoverAsset::from_procedural(
+            context,
+            480,
+            &procedural_cover_mutable.asset_480
+        ));
+
+        let max_800 = Some(ProcCoverAsset::from_procedural(
+            context,
+            720,
+            &procedural_cover_mutable.asset_720
+        ));
+
+        let max_1280 = None;
 
         ProcCover {
             content_hash,

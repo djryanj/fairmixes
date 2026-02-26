@@ -6,7 +6,7 @@ use std::fmt::{Display, Formatter};
 use serde_derive::{Deserialize, Serialize};
 
 use crate::{
-    AudioRcView,
+    AudioView,
     Catalog,
     Release,
     SourceHash,
@@ -152,7 +152,7 @@ impl TagAgenda {
 
 impl TagMapping {
     pub fn for_multitrack_track(
-        audio_view: &AudioRcView,
+        audio_view: &AudioView,
         catalog: &Catalog,
         release: &Release,
         track: &Track,
@@ -168,21 +168,20 @@ impl TagMapping {
                 title: title_action,
                 track: track_action
             } => {
-                let audio = audio_view.borrow();
                 let (release_main_artists, _release_support_artists) = release.artists(catalog);
                 let track_artists = track.artists(catalog);
 
                 let album_mapped = match album_action {
-                    TagAction::Copy => audio.tag_meta.album.clone(),
+                    TagAction::Copy => audio_view.tag_meta.album().clone(),
                     TagAction::Remove => None,
                     TagAction::Rewrite => Some(release.title())
                 };
 
                 let album_artist_mapped = match album_artist_action {
                     TagAction::Copy => {
-                        match audio.tag_meta.album_artists.is_empty() {
+                        match audio_view.tag_meta.album_artists().is_empty() {
                             true => None,
-                            false => Some(audio.tag_meta.album_artists.join(", "))
+                            false => Some(audio_view.tag_meta.album_artists().join(", "))
                         }
                     }
                     TagAction::Remove => None,
@@ -231,9 +230,9 @@ impl TagMapping {
 
                 let artist_mapped = match artist_action {
                     TagAction::Copy => {
-                        match audio.tag_meta.artists.is_empty() {
+                        match audio_view.tag_meta.artists().is_empty() {
                             true => None,
-                            false => Some(audio.tag_meta.artists.join(", "))
+                            false => Some(audio_view.tag_meta.artists().join(", "))
                         }
                     }
                     TagAction::Remove => None,
@@ -257,9 +256,9 @@ impl TagMapping {
                     TagAction::Remove => None,
                     TagAction::Rewrite => {
                         if let Some(described_image) = &track.cover {
-                            Some(ImageEmbed::Write(described_image.borrow().hash.clone()))
+                            Some(ImageEmbed::Write(described_image.hash.clone()))
                         } else if let Some(described_image) = &release.cover {
-                            Some(ImageEmbed::Write(described_image.borrow().hash.clone()))
+                            Some(ImageEmbed::Write(described_image.hash.clone()))
                         } else {
                             None
                         }
@@ -267,14 +266,14 @@ impl TagMapping {
                 };
 
                 let title_mapped = match title_action {
-                    TagAction::Copy => audio.tag_meta.title.clone(),
+                    TagAction::Copy => audio_view.tag_meta.title().clone(),
                     TagAction::Remove => None,
                     TagAction::Rewrite => Some(track.title())
                 };
 
                 let track_mapped = match track_action {
                     TagAction::Copy => {
-                        audio.tag_meta.track_number
+                        audio_view.tag_meta.track_number()
                             .map(|track_number| TrackNumber(track_number as usize))
                     }
                     TagAction::Remove => None,
@@ -308,7 +307,7 @@ impl TagMapping {
     }
 
     pub fn for_standalone_track(
-        audio_view: &AudioRcView,
+        audio_view: &AudioView,
         catalog: &Catalog,
         track: &Track,
         track_number: TrackNumber
@@ -323,11 +322,10 @@ impl TagMapping {
                 title: title_action,
                 track: track_action
             } => {
-                let audio = audio_view.borrow();
                 let track_artists = track.artists(catalog);
 
                 let album_mapped = match album_action {
-                    TagAction::Copy => audio.tag_meta.album.clone(),
+                    TagAction::Copy => audio_view.tag_meta.album().clone(),
                     TagAction::Remove => None,
                     // TODO: We could think about a "multitrack.title"
                     // property in track manifests that provides an
@@ -338,9 +336,9 @@ impl TagMapping {
 
                 let album_artist_mapped = match album_artist_action {
                     TagAction::Copy => {
-                        match audio.tag_meta.album_artists.is_empty() {
+                        match audio_view.tag_meta.album_artists().is_empty() {
                             true => None,
-                            false => Some(audio.tag_meta.album_artists.join(", "))
+                            false => Some(audio_view.tag_meta.album_artists().join(", "))
                         }
                     }
                     TagAction::Remove => None,
@@ -349,9 +347,9 @@ impl TagMapping {
 
                 let artist_mapped = match artist_action {
                     TagAction::Copy => {
-                        match audio.tag_meta.artists.is_empty() {
+                        match audio_view.tag_meta.artists().is_empty() {
                             true => None,
-                            false => Some(audio.tag_meta.artists.join(", "))
+                            false => Some(audio_view.tag_meta.artists().join(", "))
                         }
                     }
                     TagAction::Remove => None,
@@ -370,7 +368,7 @@ impl TagMapping {
                     TagAction::Remove => None,
                     TagAction::Rewrite => {
                         if let Some(described_image) = &track.cover {
-                            Some(ImageEmbed::Write(described_image.borrow().hash.clone()))
+                            Some(ImageEmbed::Write(described_image.hash.clone()))
                         } else {
                             None
                         }
@@ -378,14 +376,14 @@ impl TagMapping {
                 };
 
                 let title_mapped = match title_action {
-                    TagAction::Copy => audio.tag_meta.title.clone(),
+                    TagAction::Copy => audio_view.tag_meta.title().clone(),
                     TagAction::Remove => None,
                     TagAction::Rewrite => Some(track.title())
                 };
 
                 let track_mapped = match track_action {
                     TagAction::Copy => {
-                        audio.tag_meta.track_number
+                        audio_view.tag_meta.track_number()
                             .map(|track_number| TrackNumber(track_number as usize))
                     }
                     TagAction::Remove => None,

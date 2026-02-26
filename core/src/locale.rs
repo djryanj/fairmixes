@@ -31,7 +31,7 @@ use faircamp_translations::{
 };
 use faircamp_translations::Translations;
 
-#[derive(Debug)]
+#[derive(Clone, Debug)]
 pub struct Locale {
     /// Language code such as "en", "de" etc.
     /// This is notably used in the lang attribute on the html tag on all
@@ -43,7 +43,7 @@ pub struct Locale {
     pub translations: Translations,
 }
 
-#[derive(Debug)]
+#[derive(Clone, Debug)]
 pub enum TextDirection {
     Ltr,
     Rtl

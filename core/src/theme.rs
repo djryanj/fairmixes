@@ -12,7 +12,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::{
     CoverGenerator,
-    ImageRcView,
+    ImageView,
     Origin,
     Propagating,
     PropagatingIn,
@@ -52,13 +52,13 @@ pub struct ThemePaint {
     pub accent_chroma: Option<u8>,
     pub accent_hue: Option<u16>,
     pub background_alpha: Option<u8>,
-    pub background_image: Option<ImageRcView>,
+    pub background_image: Option<ImageView>,
     pub base_chroma: Option<u8>,
     pub base_hue: Option<u16>,
     pub dynamic_range: Option<u8>,
 }
 
-#[derive(Debug)]
+#[derive(Clone, Debug)]
 pub struct ThemePropagating {
     pub cover_generator: Propagating<CoverGenerator>,
     pub dark: Propagating<ThemePaint>,
@@ -69,7 +69,7 @@ pub struct ThemePropagating {
     pub waveforms: Propagating<Waveforms>
 }
 
-#[derive(Debug)]
+#[derive(Clone, Debug)]
 pub struct ThemePropagatingIn {
     pub cover_generator: PropagatingIn<CoverGenerator>,
     pub dark: PropagatingIn<ThemePaint>,
@@ -80,7 +80,7 @@ pub struct ThemePropagatingIn {
     pub waveforms: PropagatingIn<Waveforms>
 }
 
-#[derive(Debug)]
+#[derive(Clone, Debug)]
 pub struct ThemePropagatingInOut {
     pub cover_generator: PropagatingInOut<CoverGenerator>,
     pub dark: PropagatingInOut<ThemePaint>,
@@ -91,7 +91,7 @@ pub struct ThemePropagatingInOut {
     pub waveforms: PropagatingInOut<Waveforms>
 }
 
-#[derive(Debug)]
+#[derive(Clone, Debug)]
 pub struct ThemePropagatingOut {
     pub cover_generator: PropagatingOut<CoverGenerator>,
     pub dark: PropagatingOut<ThemePaint>,
@@ -102,7 +102,7 @@ pub struct ThemePropagatingOut {
     pub waveforms: PropagatingOut<Waveforms>
 }
 
-#[derive(Debug)]
+#[derive(Clone, Debug)]
 pub struct ThemePropagatingThrough {
     pub cover_generator: PropagatingThrough<CoverGenerator>,
     pub dark: PropagatingThrough<ThemePaint>,
@@ -113,7 +113,7 @@ pub struct ThemePropagatingThrough {
     pub waveforms: PropagatingThrough<Waveforms>
 }
 
-#[derive(Debug)]
+#[derive(Clone, Debug)]
 pub struct ThemeResolved<'a> {
     pub cover_generator: &'a CoverGenerator,
     pub dark: &'a ThemePaint,

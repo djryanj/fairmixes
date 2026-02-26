@@ -5,16 +5,18 @@ pub struct Processing<R: Reporter> {
     pub reporter: R
 }
 
-pub struct ProcessingMessage {
-    pub category: ProcessingMessageCategory,
-    pub text: String
-}
-
+#[derive(Clone)]
 pub enum ProcessingMessageCategory {
-    AudioProcessing
+    ArchiveProcessing,
+    AudioAnalysis,
+    AudioProcessing,
+    Cache,
+    ImageGeneration,
+    ImageProcessing,
+    Warning
 }
 
-pub trait Reporter {
+pub trait Reporter: Send + Sync {
     fn report(
         &self,
         category: ProcessingMessageCategory,

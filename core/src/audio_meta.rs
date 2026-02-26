@@ -5,7 +5,14 @@ use std::path::Path;
 
 use serde_derive::{Serialize, Deserialize};
 
-use crate::{Context, DecodeResult};
+use crate::{
+    AudioFormatFamily,
+    Context,
+    DecodeResult,
+    Processing,
+    ProcessingMessageCategory,
+    Reporter
+};
 
 mod aiff;
 mod alac;
@@ -23,17 +30,19 @@ pub struct AudioMeta {
 }
 
 impl AudioMeta {
-    pub fn extract(
+    pub fn extract<R: Reporter>(
         context: &Context,
-        extension: &str,
+        format_family: AudioFormatFamily,
+        processing: &Processing<R>,
         relative_path: &Path
     ) -> Result<(AudioMeta, Vec<u8>), String> {
-        info_decoding!("{:?} (Reading audio metadata)", relative_path);
+        let message = format!("{:?} (Decoding and peak generation)", relative_path);
+        processing.reporter.report(ProcessingMessageCategory::AudioAnalysis, message);
 
         let absolute_path = context.catalog_dir.join(relative_path);
 
-        match extension {
-            "aac" => {
+        match format_family {
+            AudioFormatFamily::Aac => {
                 // AAC is not yet supported as an input file - there was
                 // previously no library available for this. We could use
                 // ffmpeg and ffprobe to work around this but given aac
@@ -41,16 +50,13 @@ impl AudioMeta {
                 // this has low to no priority.
                 unimplemented!()
             }
-            "aif" |
-            "aifc" |
-            "aiff" => aiff::extract(&absolute_path),
-            "alac" => alac::extract(&absolute_path),
-            "flac" => flac::extract(&absolute_path),
-            "mp3" => mp3::extract(&absolute_path),
-            "ogg" => ogg_vorbis::extract(&absolute_path),
-            "opus" => opus::extract(&absolute_path),
-            "wav" => wav::extract(&absolute_path),
-            _ => unimplemented!()
+            AudioFormatFamily::Aiff => aiff::extract(&absolute_path),
+            AudioFormatFamily::Alac => alac::extract(&absolute_path),
+            AudioFormatFamily::Flac => flac::extract(&absolute_path),
+            AudioFormatFamily::Mp3 => mp3::extract(&absolute_path),
+            AudioFormatFamily::OggVorbis => ogg_vorbis::extract(&absolute_path),
+            AudioFormatFamily::Opus => opus::extract(&absolute_path),
+            AudioFormatFamily::Wav => wav::extract(&absolute_path),
         }
     }
 }

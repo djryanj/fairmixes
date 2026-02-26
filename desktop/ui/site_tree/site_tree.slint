@@ -1,0 +1,100 @@
+// SPDX-FileCopyrightText: 2026 Simon Repp
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+import { Button, LineEdit, VerticalBox } from "std-widgets.slint";
+
+import { SiteTreeDir, SiteTreeDirData } from "./dir.slint";
+import { SiteTreeListItem, SiteTreeListItemData } from "./list_item.slint";
+import { Link } from "../link.slint";
+
+export struct SiteTreeData {
+    artists: [SiteTreeListItemData],
+    dirs: [SiteTreeDirData],
+    releases: [SiteTreeListItemData]
+}
+
+export component SiteTree inherits Rectangle {
+    callback filter(string);
+    callback view(string);
+
+    in property <SiteTreeData> site_tree;
+    property <bool> simple: false;
+
+    preferred-width: 160px;
+    max-width: 300px;
+
+    VerticalBox {
+        alignment: start;
+
+        HorizontalLayout {
+            Button {
+                primary: simple;
+                text: @tr("Simple");
+                clicked => { simple = true; };
+            }
+            Button {
+                primary: !simple;
+                text: @tr("Tree");
+                clicked => { simple = false; };
+            }
+        }
+
+        LineEdit {
+            placeholder-text: @tr("Filter");
+            edited(query) => filter(query);
+        }
+
+        if simple : VerticalLayout {
+            Text {
+                font-weight: 600;
+                text: @tr("Artists");
+            }
+
+            if site_tree.artists.length == 0 : Text {
+                text: @tr("No artists");
+            }
+
+            if site_tree.artists.length > 0 : VerticalLayout {
+                for list_item in site_tree.artists : SiteTreeListItem {
+                    list_item: list_item;
+                    view(source_dir) => view(source_dir);
+                }
+            }
+
+            Text {
+                font-weight: 600;
+                text: @tr("Releases");
+            }
+
+            if site_tree.releases.length == 0 : Text {
+                text: @tr("No releases");
+            }
+
+            if site_tree.releases.length > 0 : VerticalLayout {
+
+                for list_item in site_tree.releases : SiteTreeListItem {
+                    list_item: list_item;
+                    view(source_dir) => view(source_dir);
+                }
+            }
+        }
+
+        if !simple : VerticalLayout {
+            Text {
+                font-weight: 600;
+                text: @tr("Tree view");
+            }
+
+            if site_tree.dirs.length > 0 : VerticalLayout {
+                for dir in site_tree.dirs : SiteTreeDir {
+                    site_tree_dir: dir;
+                    view(source_dir) => view(source_dir);
+                }
+            }
+
+            if site_tree.dirs.length == 0 : Text {
+                text: @tr("Nothing yet");
+            }
+        }
+    }
+}

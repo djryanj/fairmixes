@@ -6,10 +6,10 @@ use std::fs;
 use std::net::IpAddr;
 use std::path::PathBuf;
 use std::process::ExitCode;
+use std::sync::Mutex;
 
 use chrono::{DateTime, Utc};
 use indoc::formatdoc;
-use log::error;
 
 use faircamp_core::{
     Cache,
@@ -174,20 +174,51 @@ fn main() -> ExitCode {
         PostBuildAction::None
     };
 
-    let mut cache = Cache::retrieve(&context);
+    let processing = Processing::new(CliReporter);
+
+    let mut cache = match Cache::retrieve(
+        &context,
+        &processing
+    ) {
+        Ok(cache) => cache,
+        Err(err) => {
+            let cache_dir = context.cache_dir.display();
+            let message = formatdoc!("
+                Cache retrieval failed due to an io error ({err}).
+                This means that a file or folder inside the cache, or even the cache folder itself, could not be deleted or written to.
+                Ensure that the cache directory {cache_dir} is accessible and writeable, then try again.
+            ");
+            eprintln!("{message}");
+            return ExitCode::FAILURE;
+        }
+    };
 
     if args.get_flag("analyze-cache") {
-        cache.report_stale();
+        cache.report_stale(&processing);
         return ExitCode::SUCCESS;
     }
 
     if args.get_flag("optimize-cache") {
-        cache.optimize(
-            &context,
+        match cache.optimize(
+            &context.cache_dir,
             invocation_time,
-            CacheOptimization::Immediate
-        );
-        return ExitCode::SUCCESS;
+            CacheOptimization::Immediate,
+            &processing
+        ) {
+            Ok(()) => {
+                return ExitCode::SUCCESS;
+            }
+            Err(err) => {
+                let cache_dir = context.cache_dir.display();
+                let message = formatdoc!("
+                    Cache optimization failed due to an io error ({err}).
+                    This means that a file or folder inside the cache, or even the cache folder itself, could not be deleted or written to.
+                    Ensure that the cache directory {cache_dir} is accessible and writeable, then try again.
+                ");
+                eprintln!("{message}");
+                return ExitCode::FAILURE;
+            }
+        }
     }
 
     if args.get_flag("wipe-all") || args.get_flag("wipe-build") || args.get_flag("wipe-cache") {
@@ -207,14 +238,38 @@ fn main() -> ExitCode {
 
     println!("You can safely terminate faircamp at any point (using Ctrl+C) - all progress is continuously saved and new builds always continue where the previous build left off.");
 
-    let catalog = match Catalog::read(&mut cache, &context) {
+    let cache = Mutex::new(cache);
+
+    let catalog = match Catalog::read(
+        &cache,
+        &context,
+        &processing
+    ) {
         Ok(catalog) => catalog,
-        Err(()) => return ExitCode::FAILURE
+        Err(err) => {
+            let catalog_dir = context.catalog_dir.display();
+            let message = formatdoc!("
+                Reading the catalog failed due to an io error ({err}).
+                This means that a file or folder inside the catalog, or even the catalog folder itself, could not be read.
+                Ensure that the catalog directory {catalog_dir} is accessible and readable, then try again.
+            ");
+            eprintln!("{message}");
+            return ExitCode::FAILURE;
+        }
     };
 
     if args.get_flag("debug") {
         debug_catalog(&catalog);
         return ExitCode::SUCCESS;
+    }
+
+    if !catalog.unrecoverable_errors.is_empty() {
+        for error in &catalog.unrecoverable_errors {
+            eprintln!("{error}");
+        }
+
+        eprintln!("The build has been aborted because unrecoverable errors were encountered, these must be resolved and cannot be ignored.");
+        return ExitCode::FAILURE;
     }
 
     let errors = catalog.errors();
@@ -230,22 +285,42 @@ fn main() -> ExitCode {
         return ExitCode::FAILURE;
     }
 
-    let processing = Processing::new(CliReporter);
-
     // Preprocess the catalog, writing all required and requested assets
     // (audio, zip archives, images) to the cache directory, producing
     // the "processed catalog tree" that references all preprocessed text and
     // assets with absolute paths, ready to be passed on to rendering.
-    let preprocessed_catalog = faircamp_core::preprocess(
+    let proc_catalog = match faircamp_core::preprocess(
         invocation_time,
-        &mut cache,
+        &cache,
         &catalog,
         &context,
         &processing
-    );
+    ) {
+        Ok(proc_catalog) => proc_catalog,
+        Err(err) => {
+            let build_dir = context.build_dir.display();
+            let cache_dir = context.cache_dir.display();
+            let catalog_dir = context.catalog_dir.display();
+
+            // TODO: io errors in preprocessing might come from different
+            // areas (cache, catalog, build dir), it would be great if we
+            // concretely pinpointed to the exact source
+            let message = formatdoc!("
+                Preprocessing the catalog failed due to an io error ({err}).
+                This means that a file or folder operation inside the catalog,  cache or build directory failed.
+                Ensure that all three are accessible and readable/writable, then try again:
+
+                Build directory: {build_dir}
+                Cache directory: {cache_dir}
+                Catalog directory: {catalog_dir}
+            ");
+            eprintln!("{message}");
+            return ExitCode::FAILURE;
+        }
+    };
 
     if let Some(tree_file_path) = args.get_one::<PathBuf>("export-tree") {
-        let json = serde_json::to_string_pretty(&preprocessed_catalog).unwrap();
+        let json = serde_json::to_string_pretty(&proc_catalog).unwrap();
         fs::write(tree_file_path, json).unwrap();
         return ExitCode::SUCCESS;
     }
@@ -254,23 +329,33 @@ fn main() -> ExitCode {
     // with assets used by faircamp.
     match faircamp_renderer::render(
         &context.build_dir,
-        &preprocessed_catalog,
+        &proc_catalog,
         debug_translations,
         invocation_time,
         theming_widget
     ) {
         Ok(stats) => print_stats(invocation_time, stats),
         Err(err) => {
-            error!("{err}");
+            eprintln!("{err}");
             return ExitCode::FAILURE;
         }
     }
 
-    cache.optimize(
-        &context,
+    if let Err(err) = cache.lock().unwrap().optimize(
+        &context.cache_dir,
         invocation_time,
-        catalog.cache_optimization
-    );
+        catalog.cache_optimization,
+        &processing
+    ) {
+        let cache_dir = context.cache_dir.display();
+        let message = formatdoc!("
+            Cache optimization failed due to an io error ({err}).
+            This means that a file or folder inside the cache, or even the cache folder itself, could not be deleted or written to.
+            Ensure that the cache directory {cache_dir} is accessible and writeable, then try again.
+        ");
+        eprintln!("{message}");
+        return ExitCode::FAILURE;
+    }
 
     match post_build_action {
         PostBuildAction::None => (),
@@ -279,7 +364,7 @@ fn main() -> ExitCode {
                 // TODO: But maybe someone *wants* to deploy it to a "live"
                 // page, e.g. to ask their bandmates for their color
                 // preferences? Follow up again!
-                error!("Aborting deploy because --theming-widget is enabled, we probably don't want that on the live page.");
+                eprintln!("Aborting deploy because --theming-widget is enabled, we probably don't want that on the live page.");
                 return ExitCode::FAILURE;
             } else {
                 deploy(&context, &deploy_destination);
@@ -287,20 +372,25 @@ fn main() -> ExitCode {
         }
         PostBuildAction::Preview { ip, port } => {
             if catalog.clean_urls || theming_widget {
+                // TODO: Handle error instead of unwrapping
                 // Here we serve the preview through an actual http server. In
                 // the case of clean urls, so that /foo/ gets resolved
                 // to /foo/index.html. In the case of the theming widget,
                 // because it can only retain its localStorage state across
                 // pages if the origin (in this case http://localhost:xxxx/) is
                 // stable (and not file://...).
-                server::serve_preview(&context.build_dir, ip, port);
+                server::serve_preview(
+                    &context.build_dir,
+                    ip,
+                    port
+                ).unwrap();
             } else {
                 // We don't need an actively running server to preview a build
                 // without clean urls, we can just open everything directly in
                 // a browser.
                 let local_file_url = context.build_dir.join("index.html");
                 if webbrowser::open(&local_file_url.to_string_lossy()).is_err() {
-                    error!("Could not open browser for previewing the site");
+                    eprintln!("Could not open browser for previewing the site");
                     return ExitCode::FAILURE
                 }
             }

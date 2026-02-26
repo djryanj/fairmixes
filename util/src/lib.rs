@@ -3,6 +3,7 @@
 
 use std::fs;
 use std::hash::{DefaultHasher, Hash, Hasher};
+use std::io;
 use std::path::Path;
 
 use indoc::formatdoc;
@@ -10,9 +11,12 @@ use indoc::formatdoc;
 use base64::Engine;
 use base64::engine::general_purpose::URL_SAFE_NO_PAD;
 
-pub fn ensure_empty_dir(dir: &Path) {
-    let _ = fs::remove_dir_all(dir);
-    fs::create_dir_all(dir).unwrap();
+pub fn ensure_empty_dir(dir: &Path) -> Result<(), io::Error> {
+    if dir.exists() {
+        fs::remove_dir_all(dir)?;
+    }
+
+    fs::create_dir_all(dir)
 }
 
 /// Takes a number of bytes and adaptively formats them as [n]B, [n]KB, [n]MB or [n]GB

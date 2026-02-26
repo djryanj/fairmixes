@@ -29,31 +29,31 @@ pub struct PodcastCategory {
     pub subcategory: Option<String>
 }
 
-#[derive(Debug)]
+#[derive(Clone, Debug)]
 pub struct PodcastPropagating {
     pub categories: Propagating<Vec<PodcastCategory>>,
     pub explicit: Propagating<Option<bool>>
 }
 
-#[derive(Debug)]
+#[derive(Clone, Debug)]
 pub struct PodcastPropagatingIn {
     pub categories: PropagatingIn<Vec<PodcastCategory>>,
     pub explicit: PropagatingIn<Option<bool>>
 }
 
-#[derive(Debug)]
+#[derive(Clone, Debug)]
 pub struct PodcastPropagatingInOut {
     pub categories: PropagatingInOut<Vec<PodcastCategory>>,
     pub explicit: PropagatingInOut<Option<bool>>
 }
 
-#[derive(Debug)]
+#[derive(Clone, Debug)]
 pub struct PodcastPropagatingOut {
     pub categories: PropagatingOut<Vec<PodcastCategory>>,
     pub explicit: PropagatingOut<Option<bool>>
 }
 
-#[derive(Debug)]
+#[derive(Clone, Debug)]
 pub struct PodcastPropagatingThrough {
     pub categories: PropagatingThrough<Vec<PodcastCategory>>,
     pub explicit: PropagatingThrough<Option<bool>>

@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: 2025-2026 Simon Repp
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+use std::fmt::{Display, Formatter};
+
 use serde::{Deserialize, Serialize};
 use url::Url;
 
@@ -39,5 +41,11 @@ impl SiteUrl {
             .split_once("://")
             .unwrap()
             .1
+    }
+}
+
+impl Display for SiteUrl {
+    fn fmt(&self, formatter: &mut Formatter) -> std::fmt::Result {
+        write!(formatter, "{}", self.with_trailing_slash)
     }
 }

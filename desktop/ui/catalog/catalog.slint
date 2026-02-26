@@ -1,0 +1,42 @@
+// SPDX-FileCopyrightText: 2026 Simon Repp
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+import { VerticalBox } from "std-widgets.slint";
+
+import { Checkbox } from "../checkbox.slint";
+import { Field } from "../field.slint";
+
+export struct CatalogData {
+    base_url: string,
+    clean_urls: bool,
+    title: string
+}
+
+export component Catalog inherits VerticalBox {
+    callback persist(CatalogData);
+    in-out property <CatalogData> catalog;
+
+    Text {
+        font-size: 20px;
+        font-weight: 500;
+        text: catalog.title;
+    }
+
+    Field {
+        label: @tr("Public site address");
+        persist => persist(catalog);
+        value <=> catalog.base_url;
+    }
+
+    Field {
+        label: @tr("Title");
+        persist => persist(catalog);
+        value <=> catalog.title;
+    }
+
+    Checkbox {
+        checked <=> catalog.clean_urls;
+        label: @tr("Clean URLs");
+        persist => persist(catalog);
+    }
+}

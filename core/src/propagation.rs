@@ -1,26 +1,21 @@
 // SPDX-FileCopyrightText: 2026 Simon Repp
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-use std::sync::Weak;
-
 use crate::{
-    CatalogGroup,
     DownloadAccess,
     DownloadFormat,
     ExtraDownloads,
     Feeds,
     PodcastPropagating,
     Price,
-    Release,
-    ReleaseGroup,
+    SourceDir,
     StreamingQuality,
     TagAgenda,
     ThemePropagating,
-    Track,
     TrackNumbering
 };
 
-#[derive(Debug)]
+#[derive(Clone, Debug)]
 pub struct NonPropagatingInOut<T> {
     incoming: T,
     incoming_origin: Origin,
@@ -28,7 +23,7 @@ pub struct NonPropagatingInOut<T> {
     outgoing: Option<T>
 }
 
-#[derive(Debug)]
+#[derive(Clone, Debug)]
 pub struct NonPropagatingOut<T> {
     default: T,
     local: Option<T>,
@@ -38,27 +33,34 @@ pub struct NonPropagatingOut<T> {
 #[derive(Clone, Debug)]
 pub enum Origin {
     Catalog,
-    CatalogGroup(Weak<CatalogGroup>),
-    Release(Weak<Release>),
-    ReleaseGroup(Weak<ReleaseGroup>),
+    CatalogGroup(SourceDir),
+    Release(SourceDir),
+    ReleaseGroup(SourceDir),
+    // TODO: Discard this and instead go for local defaults?
+    // (i.e. the "default" is basically None (no setting at all), and
+    // wherever we want to show the setting we pull the local default
+    // fallback (which could be different in different contexts like track
+    // vs. release vs. artist))
     SystemDefault,
-    Track(Weak<Track>)
+    // TODO: Irrelevant in practice? (because track can not propagate anything
+    // anywhere?)
+    Track(SourceDir)
 }
 
-#[derive(Debug)]
+#[derive(Clone, Debug)]
 pub struct Propagating<T> {
     incoming: T,
     incoming_origin: Origin,
 }
 
-#[derive(Debug)]
+#[derive(Clone, Debug)]
 pub struct PropagatingIn<T> {
     incoming: T,
     incoming_origin: Origin,
     local: Option<T>
 }
 
-#[derive(Debug)]
+#[derive(Clone, Debug)]
 pub struct PropagatingInOut<T> {
     incoming: T,
     incoming_origin: Origin,
@@ -66,20 +68,21 @@ pub struct PropagatingInOut<T> {
     outgoing: Option<T>
 }
 
-#[derive(Debug)]
+#[derive(Clone, Debug)]
 pub struct PropagatingOut<T> {
     default: T,
     local: Option<T>,
     outgoing: Option<T>
 }
 
-#[derive(Debug)]
+#[derive(Clone, Debug)]
 pub struct PropagatingThrough<T> {
     incoming: T,
     incoming_origin: Origin,
     outgoing: Option<T>
 }
 
+#[derive(Clone, Debug)]
 pub struct Propagation {
     pub copy_link: Propagating<bool>,
     pub download_codes: Propagating<Vec<String>>,

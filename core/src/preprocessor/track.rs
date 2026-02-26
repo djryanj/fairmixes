@@ -1,6 +1,9 @@
 // SPDX-FileCopyrightText: 2026 Simon Repp
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+use std::io;
+use std::sync::Mutex;
+
 use chrono::{DateTime, Utc};
 
 use faircamp_util::url_safe_hash_base64;
@@ -13,12 +16,12 @@ use crate::{
     Context,
     DownloadAccessBundle,
     Processing,
+    ProcAudio,
     ProcAudioAsset,
     ProcAudioFormat,
     ProcCover,
     ProcExtra,
     ProcTrack,
-    ProcTrackAudio,
     Release,
     Reporter,
     TagMapping,
@@ -35,7 +38,7 @@ use super::{
 
 pub fn preprocess_track<R: Reporter>(
     build_invocation_time: DateTime<Utc>,
-    cache: &mut Cache,
+    cache: &Mutex<Cache>,
     catalog: &Catalog,
     context: &Context,
     processing: &Processing<R>,
@@ -43,24 +46,29 @@ pub fn preprocess_track<R: Reporter>(
     tag_mapping_option: &Option<TagMapping>,
     track: &Track,
     track_number: TrackNumber
-) -> ProcTrack {
+) -> Result<ProcTrack, io::Error> {
     // Preprocess track theme
     let track_theme = preprocess_theme(
         build_invocation_time,
         context,
+        processing,
         track.theme.resolved()
-    );
+    )?;
 
     let mut track_cover = None;
 
     // Write track cover image
     if let Some(described_image) = &track.cover {
-        let mut image_mut = described_image.borrow_mut();
+        let content_hash = described_image.hash.as_url_safe_base64();
         let source_path = &described_image.file_meta.path;
 
-        let content_hash = image_mut.hash.as_url_safe_base64();
+        let mut image_mutable = described_image.mutable.lock().unwrap();
 
-        let cover_assets = image_mut.cover_assets(context, source_path);
+        let cover_assets = image_mutable.cover_assets(
+            context,
+            processing,
+            source_path
+        );
 
         track_cover = Some(ProcCover::from(
             content_hash,
@@ -69,25 +77,30 @@ pub fn preprocess_track<R: Reporter>(
             described_image.description.clone()
         ));
 
-        image_mut.persist_to_cache(&context.cache_dir);
+        described_image
+            .to_snapshot(image_mutable.clone())
+            .persist(&context.cache_dir)?;
     } if release.is_none() {
         // If this track exists outside a multitrack context we generate a
         // procedural cover for it when there is no user-set cover image for
         // it.
 
-        let procedural_cover = cache.get_or_create_procedural_cover(
+        let procedural_cover = cache.lock().unwrap().get_or_create_procedural_cover(
             context,
             track.theme.cover_generator.resolved(),
+            processing,
             &track.title(),
             &[track]
-        );
+        )?;
 
-        let content_hash = url_safe_hash_base64(&procedural_cover.borrow().signature);
+        let content_hash = url_safe_hash_base64(&procedural_cover.signature);
+
+        let procedural_cover_mutable = procedural_cover.mutable.lock().unwrap();
 
         track_cover = Some(ProcCover::from_procedural(
             content_hash,
             context,
-            &procedural_cover.borrow()
+            &procedural_cover_mutable
         ));
     }
 
@@ -173,10 +186,9 @@ pub fn preprocess_track<R: Reporter>(
                 cover_path.as_ref(),
                 processing,
                 tag_mapping
-            );
+            )?;
 
-            let audio = audio_view.borrow();
-            let format = ProcAudioFormat::from(&audio, audio_format);
+            let format = ProcAudioFormat::from(&audio_view, audio_format);
             let key = audio_format.key().to_string();
 
             let audio_asset = ProcAudioAsset {
@@ -191,16 +203,16 @@ pub fn preprocess_track<R: Reporter>(
             audio_assets.push(audio_asset);
         }
 
-        let audio = audio_view.borrow();
-        let audio_meta = audio.meta.as_ref().unwrap();
+        let audio_mutable = audio_view.mutable.lock().unwrap();
+        let audio_meta = audio_mutable.meta.as_ref().unwrap();
 
-        let audio = ProcTrackAudio {
+        let proc_audio = ProcAudio {
             assets: audio_assets,
             duration: audio_meta.duration_seconds,
-            peaks: audio.peaks.as_ref().unwrap().clone()
+            peaks: audio_mutable.peaks.as_ref().unwrap().clone()
         };
 
-        Some(audio)
+        Some(proc_audio)
     } else {
         None
     };
@@ -232,7 +244,7 @@ pub fn preprocess_track<R: Reporter>(
         track_number
     );
 
-    ProcTrack {
+    let proc_track = ProcTrack {
         artists,
         asset_basename,
         audio,
@@ -255,5 +267,7 @@ pub fn preprocess_track<R: Reporter>(
         theme: track_theme,
         title: track.title(),
         unlisted: track.unlisted
-    }
+    };
+
+    Ok(proc_track)
 }

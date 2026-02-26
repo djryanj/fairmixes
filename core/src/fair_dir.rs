@@ -1,11 +1,16 @@
 // SPDX-FileCopyrightText: 2025-2026 Simon Repp
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+use std::io;
 use std::path::{Path, PathBuf};
 
-use crate::Context;
-
-use log::info;
+use crate::{
+    Context,
+    Processing,
+    ProcessingMessageCategory,
+    Reporter,
+    SourceDir
+};
 
 const SUPPORTED_AUDIO_EXTENSIONS: &[&str] = &[
     "aif",
@@ -86,114 +91,157 @@ impl FairDir {
         count > 1
     }
 
-    pub fn read(context: &Context, path: &Path) -> FairDir {
+    pub fn read<R: Reporter>(
+        context: &Context,
+        path: &Path,
+        processing: &Processing<R>
+    ) -> Result<FairDir, io::Error> {
         let mut fair_dir = FairDir::new(path);
 
-        if let Ok(dir_entries) = path.read_dir() {
-            'dir_entry_iter: for dir_entry_result in dir_entries {
-                if let Ok(dir_entry) = dir_entry_result {
-                    if let Some(filename) = dir_entry.file_name().to_str() {
-                        if filename.starts_with('.') {
-                            info!("Ignoring hidden file '{}'", filename);
-                            continue
-                        }
-                    }
+        'dir_entry_iter: for dir_entry_result in path.read_dir()? {
+            let dir_entry = dir_entry_result?;
 
-                    if let Ok(file_type) = dir_entry.file_type() {
-                        let path = dir_entry.path();
+            let filename_os_string = dir_entry.file_name();
+            let filename = filename_os_string.to_string_lossy();
 
-                        if file_type.is_dir() {
-                            let dir_canonicalized = path.canonicalize().unwrap();
-                            for special_dir in &[&context.build_dir, &context.cache_dir] {
-                                if let Ok(special_dir_canonicalized) = special_dir.canonicalize() {
-                                    if dir_canonicalized == special_dir_canonicalized {
-                                        info!("Ignoring special directory {}", special_dir.display());
-                                        continue 'dir_entry_iter;
-                                    }
-                                }
-                            }
+            if filename.starts_with('.') {
+                let message = format!("Ignoring hidden file '{filename}'");
 
-                            for exclude_pattern in &context.exclude_patterns {
-                                if let Some(dir_str) = path.to_str() {
-                                    if dir_str.contains(exclude_pattern) {
-                                        info!("Ignoring directory {} and all below (excluded by pattern '{}')", path.display(), exclude_pattern);
-                                        continue 'dir_entry_iter;
-                                    }
-                                }
-                            }
+                processing.reporter.report(ProcessingMessageCategory::Warning, message);
 
-                            fair_dir.dirs.push(path);
-                        } else if file_type.is_file() {
-                            for exclude_pattern in &context.exclude_patterns {
-                                if let Some(dir_entry_str) = dir_entry.path().to_str() {
-                                    if dir_entry_str.contains(exclude_pattern) {
-                                        info!("Ignoring file {} (excluded by pattern '{}')", dir_entry.path().display(), exclude_pattern);
-                                        continue 'dir_entry_iter
-                                    }
-                                }
-                            }
+                continue
+            }
 
-                            if !context.include_patterns.is_empty() {
-                                let mut include = false;
+            let file_type = dir_entry.file_type()?;
+            let path = dir_entry.path();
 
-                                for include_pattern in &context.include_patterns {
-                                    if let Some(dir_entry_str) = dir_entry.path().to_str() {
-                                        if dir_entry_str.contains(include_pattern) {
-                                            include = true;
-                                            break
-                                        }
-                                    }
-                                }
+            if file_type.is_dir() {
+                let dir_canonicalized = path.canonicalize()?;
 
-                                if !include {
-                                    info!("Ignoring file {} (matches no include pattern)", dir_entry.path().display());
-                                    continue 'dir_entry_iter
-                                }
-                            }
+                for special_dir in &[&context.build_dir, &context.cache_dir] {
+                    if let Ok(special_dir_canonicalized) = special_dir.canonicalize() {
+                        if dir_canonicalized == special_dir_canonicalized {
+                            let path_display = special_dir.display();
+                            let message = format!("Ignoring special directory {path_display}");
 
-                            if path.ends_with("artist.eno") {
-                                fair_dir.artist_manifest = Some(path);
-                            } else if path.ends_with("catalog.eno") {
-                                fair_dir.catalog_manifest = Some(path);
-                            } else if path.ends_with("defaults.eno") {
-                                fair_dir.defaults_manifest = Some(path);
-                            } else if path.ends_with("release.eno") {
-                                fair_dir.release_manifest = Some(path);
-                            } else if path.ends_with("track.eno") {
-                                fair_dir.track_manifest = Some(path);
-                            } else if let Some(extension) = path
-                                .extension()
-                                .and_then(|osstr|
-                                    osstr.to_str().map(|str|
-                                        str.to_lowercase().as_str().to_string()
-                                    )
-                                ) {
-                                if extension == "eno" {
-                                    let error = format!("A manifest named '{}' was encountered at '{}', but this name is not recognized (allowed ones are 'artist.eno', 'catalog.eno', 'release.eno', and 'track.eno')", path.file_name().unwrap().to_string_lossy(), path.display());
-                                    fair_dir.errors.push(error);
-                                } else if SUPPORTED_AUDIO_EXTENSIONS.contains(&&extension[..]) {
-                                    fair_dir.audio_files.push(path);
-                                } else if SUPPORTED_IMAGE_EXTENSIONS.contains(&&extension[..]) {
-                                    fair_dir.image_files.push(path);
-                                } else if UNSUPPORTED_AUDIO_EXTENSIONS.contains(&&extension[..]) {
-                                    let error = format!("Support for reading audio files with the extension '{extension}' from the catalog is not yet supported - please get in touch if you need this");
-                                    fair_dir.errors.push(error);
-                                } else {
-                                    fair_dir.extra_files.push(path);
-                                }
-                            } else {
-                                fair_dir.extra_files.push(path);
-                            }
-                        } else if file_type.is_symlink() {
-                            warn!("Ignoring symlink '{}'", path.display());
-                        } else {
-                            warn!("Ignoring unsupported file '{}'", path.display());
+                            processing.reporter.report(ProcessingMessageCategory::Warning, message);
+
+                            continue 'dir_entry_iter;
                         }
                     }
                 }
+
+                for exclude_pattern in &context.exclude_patterns {
+                    if let Some(dir_str) = path.to_str() {
+                        if dir_str.contains(exclude_pattern) {
+                            let path_display = path.display();
+                            let message = format!("Ignoring directory {path_display} and all below (excluded by pattern '{exclude_pattern}')");
+
+                            processing.reporter.report(ProcessingMessageCategory::Warning, message);
+
+                            continue 'dir_entry_iter;
+                        }
+                    }
+                }
+
+                fair_dir.dirs.push(path);
+            } else if file_type.is_file() {
+                for exclude_pattern in &context.exclude_patterns {
+                    let dir_entry_path = dir_entry.path();
+                    let dir_entry_path_string = dir_entry_path.to_string_lossy();
+
+                    if dir_entry_path_string.contains(exclude_pattern) {
+                        let path_display = dir_entry_path.display();
+                        let message = format!("Ignoring file {path_display} (excluded by pattern '{exclude_pattern}')");
+
+                        processing.reporter.report(ProcessingMessageCategory::Warning, message);
+
+                        continue 'dir_entry_iter
+                    }
+                }
+
+                if !context.include_patterns.is_empty() {
+                    let mut include = false;
+
+                    for include_pattern in &context.include_patterns {
+                        let dir_entry_path = dir_entry.path();
+                        let dir_entry_path_string = dir_entry_path.to_string_lossy();
+
+                        if dir_entry_path_string.contains(include_pattern) {
+                            include = true;
+                            break
+                        }
+                    }
+
+                    if !include {
+                        let dir_entry_path = dir_entry.path();
+                        let path_display = dir_entry_path.display();
+                        let message = format!("Ignoring file {path_display} (matches no include pattern)");
+
+                        processing.reporter.report(ProcessingMessageCategory::Warning, message);
+
+                        continue 'dir_entry_iter
+                    }
+                }
+
+                if path.ends_with("artist.eno") {
+                    fair_dir.artist_manifest = Some(path);
+                } else if path.ends_with("catalog.eno") {
+                    fair_dir.catalog_manifest = Some(path);
+                } else if path.ends_with("defaults.eno") {
+                    fair_dir.defaults_manifest = Some(path);
+                } else if path.ends_with("release.eno") {
+                    fair_dir.release_manifest = Some(path);
+                } else if path.ends_with("track.eno") {
+                    fair_dir.track_manifest = Some(path);
+                } else if let Some(extension) = path.extension() {
+                    if extension.eq_ignore_ascii_case("eno") {
+                        let path_display = path.display();
+                        let error = format!("A manifest named '{filename}' was encountered at '{path_display}', but this name is not recognized (allowed ones are 'artist.eno', 'catalog.eno', 'release.eno', and 'track.eno')");
+                        fair_dir.errors.push(error);
+                    } else if SUPPORTED_AUDIO_EXTENSIONS
+                        .iter()
+                        .any(|supported_audio_extension| extension.eq_ignore_ascii_case(supported_audio_extension))
+                    {
+                        fair_dir.audio_files.push(path);
+                    } else if SUPPORTED_IMAGE_EXTENSIONS
+                        .iter()
+                        .any(|supported_video_extension| extension.eq_ignore_ascii_case(supported_video_extension))
+                    {
+                        fair_dir.image_files.push(path);
+                    } else if UNSUPPORTED_AUDIO_EXTENSIONS
+                        .iter()
+                        .any(|unsupported_audio_extension| extension.eq_ignore_ascii_case(unsupported_audio_extension))
+                    {
+                        let extension_display = extension.display();
+                        let error = format!("Support for reading audio files with the extension '{extension_display}' is not yet supported.");
+                        fair_dir.errors.push(error);
+                    } else {
+                        fair_dir.extra_files.push(path);
+                    }
+                } else {
+                    fair_dir.extra_files.push(path);
+                }
+            } else if file_type.is_symlink() {
+                let path_display = path.display();
+                let message = format!("Ignoring symlink '{path_display}'");
+
+                processing.reporter.report(ProcessingMessageCategory::Warning, message);
+            } else {
+                let path_display = path.display();
+                let message = format!("Ignoring unsupported file '{path_display}'");
+
+                processing.reporter.report(ProcessingMessageCategory::Warning, message);
             }
         }
 
-        fair_dir
+        Ok(fair_dir)
+    }
+
+    /// FairDir stores a platform-specific, absolute path internally. With
+    /// this method it instead returns the relative [SourceDir] inside the
+    /// site directory.
+    pub fn source_dir(&self, context: &Context) -> SourceDir {
+        SourceDir::from_absolute_path(context, &self.path)
     }
 }

@@ -9,11 +9,17 @@
 /// ID3 reference:
 /// - http://www.unixgods.org/Ruby/ID3/docs/ID3_comparison.html
 
+use std::io;
 use std::path::Path;
 
 use serde_derive::{Serialize, Deserialize};
 
-use crate::Context;
+use crate::{
+    Context,
+    Processing,
+    ProcessingMessageCategory,
+    Reporter
+};
 
 mod aiff;
 mod alac;
@@ -27,19 +33,22 @@ mod wav;
 use id3_util::Id3Util;
 
 #[derive(Clone, Debug, Deserialize, Serialize)]
-pub struct TagMeta {
-    /// The album name as provided by tags
-    pub album: Option<String>,
-    /// The album artists as provided by tags
-    /// (Vec because some tag standards support multiple artists)
-    pub album_artists: Vec<String>,
-    /// The track artists as provided by tags
-    /// (Vec because some tag standards support multiple artists)
-    pub artists: Vec<String>,
-    /// The track title as provided by tags
-    pub title: Option<String>,
-    /// The track number as provided by tags
-    pub track_number: Option<u32>
+pub enum TagMeta {
+    Invalid(String),
+    Valid {
+        /// The album name as provided by tags
+        album: Option<String>,
+        /// The album artists as provided by tags
+        /// (Vec because some tag standards support multiple artists)
+        album_artists: Vec<String>,
+        /// The track artists as provided by tags
+        /// (Vec because some tag standards support multiple artists)
+        artists: Vec<String>,
+        /// The track title as provided by tags
+        title: Option<String>,
+        /// The track number as provided by tags
+        track_number: Option<u32>
+    }
 }
 
 
@@ -72,16 +81,46 @@ fn trim_and_reject_empty(string: &str) -> Option<String> {
 }
 
 impl TagMeta {
-    pub fn extract(
+    pub fn album(&self) -> &Option<String> {
+        match self {
+            TagMeta::Invalid(_) => &None,
+            TagMeta::Valid { album, .. } => &album
+        }
+    }
+
+    pub fn album_artists(&self) -> &[String] {
+        match self {
+            TagMeta::Invalid(_) => &[],
+            TagMeta::Valid { album_artists, .. } => album_artists
+        }
+    }
+
+    pub fn artists(&self) -> &[String] {
+        match self {
+            TagMeta::Invalid(_) => &[],
+            TagMeta::Valid { artists, .. } => artists
+        }
+    }
+
+    pub fn error(&self) -> Option<&str> {
+        match self {
+            TagMeta::Invalid(error) => Some(error),
+            TagMeta::Valid { .. } => None
+        }
+    }
+
+    pub fn extract<R: Reporter>(
         context: &Context,
         extension: &str,
+        processing: &Processing<R>,
         relative_path: &Path
-    ) -> Result<TagMeta, String> {
-        info_decoding!("{:?} (Generating waveform/reading metadata)", relative_path);
+    ) -> Result<TagMeta, io::Error> {
+        let message = format!("{:?} (Reading tag metadata)", relative_path);
+        processing.reporter.report(ProcessingMessageCategory::AudioAnalysis, message);
 
         let absolute_path = context.catalog_dir.join(relative_path);
 
-        match extension {
+        let tag_meta = match extension {
             "aac" => {
                 // AAC is not yet supported as an input file - there was
                 // previously no library available for this. We could use
@@ -96,10 +135,26 @@ impl TagMeta {
             "alac" => alac::extract(&absolute_path),
             "flac" => flac::extract(&absolute_path),
             "mp3" => mp3::extract(&absolute_path),
-            "ogg" => ogg_vorbis::extract(&absolute_path),
+            "ogg" => ogg_vorbis::extract(&absolute_path)?,
             "opus" => opus::extract(&absolute_path),
             "wav" => wav::extract(&absolute_path),
             _ => unreachable!()
+        };
+
+        Ok(tag_meta)
+    }
+
+    pub fn title(&self) -> &Option<String> {
+        match self {
+            TagMeta::Invalid(_) => &None,
+            TagMeta::Valid { title, .. } => &title
+        }
+    }
+
+    pub fn track_number(&self) -> &Option<u32> {
+        match self {
+            TagMeta::Invalid(_) => &None,
+            TagMeta::Valid { track_number, .. } => &track_number
         }
     }
 }

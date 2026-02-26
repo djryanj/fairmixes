@@ -2,7 +2,9 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 use std::fs;
+use std::io;
 use std::path::Path;
+use std::sync::Mutex;
 
 use enolib::SectionElement;
 use indoc::{formatdoc, indoc};
@@ -103,20 +105,13 @@ const CATALOG_OPTIONS: &[&str] = &[
 ];
 
 pub fn read_catalog_manifest(
-    cache: &mut Cache,
+    cache: &Mutex<Cache>,
     catalog: &mut Catalog,
     context: &Context,
     dir: &Path,
     manifest_path: &Path
-) {
-    let content = match fs::read_to_string(manifest_path) {
-        Ok(content) => content,
-        Err(err) => {
-            let error = format!("Could not read catalog manifest {} ({err})", manifest_path.display());
-            catalog.manifest_errors.push(error);
-            return
-        }
-    };
+) -> Result<(), io::Error> {
+    let content = fs::read_to_string(manifest_path)?;
 
     let document = match enolib::parse_with_printer(&content, platform_printer()) {
         Ok(document) => document,
@@ -124,7 +119,7 @@ pub fn read_catalog_manifest(
             // TODO: enolib would benefit from snippet printing for parse errors - currently not supported
             let error = format!("Syntax error in {}:{} ({err})", manifest_path.display(), err.line);
             catalog.manifest_errors.push(error);
-            return
+            return Ok(());
         }
     };
 
@@ -211,6 +206,15 @@ pub fn read_catalog_manifest(
                     let message = "copy_link needs to be provided as a field with a value, e.g.: 'copy_link: disabled'";
                     let error = element_error_with_snippet(element, manifest_path, message);
                     catalog.manifest_errors.push(error);
+                }
+                "disable_clean_urls" => {
+                    if element.is_flag() {
+                        catalog.clean_urls = false;
+                    } else {
+                        let message = "disable_clean_urls needs to be provided as a flag, that is, exactly as 'disable_clean_urls' (without colon and without value)";
+                        let error = element_error_with_snippet(element, manifest_path, message);
+                        catalog.manifest_errors.push(error);
+                    }
                 }
                 "embedding" => 'embedding: {
                     if let Ok(field) = element.as_field() {
@@ -441,7 +445,7 @@ pub fn read_catalog_manifest(
                             }
 
                             if let Some(path) = path_relative_to_catalog {
-                                let image = cache.get_or_create_image(context, &path);
+                                let image = cache.lock().unwrap().get_or_create_image(context, &path);
                                 catalog.home_image = Some(DescribedImage::new(description, image));
                             }
 
@@ -839,7 +843,7 @@ pub fn read_catalog_manifest(
                                             let absolute_path = manifest_path.parent().unwrap().join(&path_relative_to_manifest);
                                             if absolute_path.exists() {
                                                 let path_relative_to_catalog = absolute_path.strip_prefix(&context.catalog_dir).unwrap();
-                                                let image = cache.get_or_create_image(context, path_relative_to_catalog);
+                                                let image = cache.lock().unwrap().get_or_create_image(context, path_relative_to_catalog);
                                                 paint.background_image = Some(image);
                                             } else {
                                                 let message = format!("Invalid background_image setting value '{path_relative_to_manifest}' (The referenced file was not found)");
@@ -969,7 +973,7 @@ pub fn read_catalog_manifest(
                                             let absolute_path = manifest_path.parent().unwrap().join(&path_relative_to_manifest);
                                             if absolute_path.exists() {
                                                 let path_relative_to_catalog = absolute_path.strip_prefix(&context.catalog_dir).unwrap();
-                                                let image = cache.get_or_create_image(context, path_relative_to_catalog);
+                                                let image = cache.lock().unwrap().get_or_create_image(context, path_relative_to_catalog);
                                                 paint.background_image = Some(image);
                                             } else {
                                                 let message = format!("Invalid background_image setting value '{path_relative_to_manifest}' (The referenced file was not found)");
@@ -1213,6 +1217,8 @@ pub fn read_catalog_manifest(
             }
         }
     }
+
+    Ok(())
 }
 
 fn read_scoped_prop(

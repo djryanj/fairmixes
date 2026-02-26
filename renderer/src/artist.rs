@@ -8,7 +8,6 @@ use std::path::Path;
 use faircamp_core::{
     PodcastCategory,
     ProcArtist,
-    ProcAudioFormat,
     ProcCatalog,
     ProcTrackWithReleaseContext,
     SiteUrl

@@ -15,21 +15,26 @@ export component Link inherits Rectangle {
     accessible-role: button;
     background: highlighted ? Palette.accent-background : Palette.background;
     horizontal-stretch: 0;
+    min-width: 0;
     opacity: touch_area.has-hover ? 0.8 : 1;
     vertical-stretch: 0;
 
     focus_scope := FocusScope { }
 
-    Text {
-        color: highlighted ? Palette.accent-foreground : Palette.foreground;
-        text: text;
-    }
+    HorizontalLayout {
+        alignment: start;
 
-    touch_area := TouchArea {
-        mouse-cursor: pointer;
+        Text {
+            color: highlighted ? Palette.accent-foreground : Palette.foreground;
+            text: text;
 
-        clicked => {
-            root.clicked();
+            touch_area := TouchArea {
+                mouse-cursor: pointer;
+
+                clicked => {
+                    root.clicked();
+                }
+            }
         }
     }
 }

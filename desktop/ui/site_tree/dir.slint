@@ -1,0 +1,35 @@
+// SPDX-FileCopyrightText: 2026 Simon Repp
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+import { Link } from "../link.slint";
+
+export enum SiteTreeDirType {
+    Artist,
+    CatalogGroup,
+    Invalid,
+    Multitrack,
+    MultitrackGroup,
+    Track,
+    Valid
+}
+
+export struct SiteTreeDirData {
+    depth: int,
+    filtered: bool,
+    label: string,
+    source_dir: string,
+    type: SiteTreeDirType
+}
+
+export component SiteTreeDir inherits HorizontalLayout {
+    callback view(string);
+
+    in property <SiteTreeDirData> site_tree_dir;
+
+    padding-left: site_tree_dir.depth * 10px;
+
+    if !site_tree_dir.filtered : Link {
+        text: site_tree_dir.label;
+        clicked => view(site_tree_dir.source_dir);
+    }
+}

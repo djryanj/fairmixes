@@ -1,10 +1,11 @@
 // SPDX-FileCopyrightText: 2024-2026 Simon Repp
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-use std::cell::{Ref, RefCell, RefMut};
 use std::fs;
+use std::io;
+use std::ops::Deref;
 use std::path::{Path, PathBuf};
-use std::rc::Rc;
+use std::sync::{Arc, Mutex};
 
 use chrono::{DateTime, Utc};
 use serde_derive::{Serialize, Deserialize};
@@ -17,11 +18,13 @@ use crate::{
     AudioFormat,
     AudioFormatFamily,
     AudioMeta,
+    CacheOptimizer,
     Context,
     FileMeta,
     MutateStale,
     Processing,
     ProcessingMessageCategory,
+    ReadStale,
     Reporter,
     SourceHash,
     TagMapping,
@@ -31,13 +34,21 @@ use crate::{
 use crate::ffmpeg;
 use crate::util::uid;
 
+#[derive(Debug, Deserialize, Serialize)]
+pub struct Audio {
+    pub format_family: AudioFormatFamily,
+    pub hash: SourceHash,
+    pub mutable: Mutex<AudioMutable>,
+    /// Tag metadata is always fetched when we initialize audio
+    /// (unlike audio metadata and peaks, which we compute lazily).
+    pub tag_meta: TagMeta
+}
+
 /// Holds the retrieved audio metadata (audio_meta), tag_metadata
 /// (tag_meta) and other datapoints of a uniquely identified (hash) audio
 /// source file and all its available processed versions.
 #[derive(Clone, Debug, Deserialize, Serialize)]
-pub struct Audio {
-    pub format_family: AudioFormatFamily,
-    pub hash: SourceHash,
+pub struct AudioMutable {
     pub meta: Option<AudioMeta>,
     /// A simplified, compressed sequence of peaks computed from the audio,
     /// which are used to compute waveform visualizations. Each peak is a u8
@@ -46,21 +57,21 @@ pub struct Audio {
     /// Alternate, processed versions of this audio (e.g. transcoded to a
     /// different format or just rewritten with different tags)
     pub processed: Vec<ProcessedAudio>,
-    /// Tag metadata is always fetched when we initialize audio
-    /// (unlike audio metadata and peaks, which we compute lazily).
-    pub tag_meta: TagMeta,
     pub views: Vec<View>
 }
 
 #[derive(Clone, Debug)]
-pub struct AudioRc {
-    audio: Rc<RefCell<Audio>>,
+pub struct AudioView {
+    audio: Arc<Audio>,
+    pub file_meta: FileMeta
 }
 
-#[derive(Clone, Debug)]
-pub struct AudioRcView {
-    audio: AudioRc,
-    pub file_meta: FileMeta
+#[derive(Clone, Debug, Deserialize, Serialize)]
+pub struct AudioSnapshot {
+    pub format_family: AudioFormatFamily,
+    pub hash: SourceHash,
+    pub mutable: AudioMutable,
+    pub tag_meta: TagMeta
 }
 
 #[derive(Clone, Debug, Deserialize, Serialize)]
@@ -74,67 +85,19 @@ pub struct ProcessedAudio {
 }
 
 impl Audio {
-    /// Increase version on each change to the data layout of [Audio]
-    /// (or underlying structs that are contained within). This automatically
-    /// informs the cache not to try to deserialize manifests that hold old,
-    /// incompatible data.
-    pub const CACHE_SERIALIZATION_KEY: &'static str = "audio1";
-
-    pub fn deserialize_cached(path: &Path) -> Option<Audio> {
-        match fs::read(path) {
-            Ok(bytes) => bincode::deserialize::<Audio>(&bytes).ok(),
-            Err(_) => None
-        }
+    pub fn add_view(&self, file_meta: &FileMeta) {
+        let view = View::new(file_meta.clone());
+        self.mutable.lock().unwrap().views.push(view);
     }
 
-    /// Only call this if you know the format must exist (e.g. right after requesting
-    /// it through [process]), because it will panic if it doesn't.
-    pub fn get_processed_unchecked(
-        &self,
-        format: AudioFormat,
-        tag_signature: u64
-    ) -> &ProcessedAudio {
-        self.processed
-            .iter()
-            .find(|processed_audio|
-                processed_audio.format == format &&
-                processed_audio.tag_signature == tag_signature
-            )
-            .unwrap()
-    }
+    pub fn mark_all_stale(&self, timestamp: DateTime<Utc>) {
+        let mut audio_mutable = self.mutable.lock().unwrap();
 
-    // TODO: Introduce a SomethingHash struct that holds an additional version
-    // identifer just like we do with SourceHash? (needs to happen all over
-    // the place)
-    fn get_processed_mut(
-        &mut self,
-        format: AudioFormat,
-        tag_signature: u64
-    ) -> Option<&mut Asset> {
-        self.processed
-            .iter_mut()
-            .find(|processed_audio|
-                processed_audio.format == format &&
-                processed_audio.tag_signature == tag_signature
-            )
-            .map(|processed_audio| &mut processed_audio.asset)
-    }
-
-    pub fn manifest_path(&self, cache_dir: &Path) -> PathBuf {
-        let hash = url_safe_base64(self.hash.value);
-        let key = Audio::CACHE_SERIALIZATION_KEY;
-
-        let manifest_filename = format!("{hash}.{key}.bincode");
-
-        cache_dir.join(manifest_filename)
-    }
-
-    pub fn mark_all_stale(&mut self, timestamp: DateTime<Utc>) {
-        for processed_audio in self.processed.iter_mut() {
+        for processed_audio in audio_mutable.processed.iter_mut() {
             processed_audio.asset.mark_stale(timestamp);
         }
 
-        for view in self.views.iter_mut() {
+        for view in audio_mutable.views.iter_mut() {
             view.mark_stale(timestamp);
         }
     }
@@ -145,49 +108,95 @@ impl Audio {
         hash: SourceHash,
         tag_meta: TagMeta
     ) -> Audio {
+        let mutable = Mutex::new(AudioMutable::new(file_meta));
 
         Audio {
             format_family: audio_format_family,
             hash,
-            meta: None,
-            peaks: None,
-            processed: Vec::new(),
-            tag_meta,
-            views: vec![View::new(file_meta)]
+            mutable,
+            tag_meta
         }
     }
 
-    pub fn persist_to_cache(&self, cache_dir: &Path) {
-        let serialized = bincode::serialize(self).unwrap();
-        fs::write(self.manifest_path(cache_dir), serialized).unwrap();
-    }
-}
+    pub fn optimize<R: Reporter>(
+        &self,
+        cache_dir: &Path,
+        optimizer: &CacheOptimizer,
+        processing: &Processing<R>
+    ) -> Result<(), io::Error> {
+        let mut audio_mutable = self.mutable.lock().unwrap();
 
-impl AudioRc {
-    pub fn add_view(&self, file_meta: &FileMeta) {
-        self.audio.borrow_mut().views.push(View::new(file_meta.clone()));
+        audio_mutable.views.retain(|view| {
+            if optimizer.obsolete(view) {
+                let path_display = view.file_meta.path.display();
+                let message = format!("Removed expired cache view for {path_display}.");
+
+                processing.reporter.report(ProcessingMessageCategory::Cache, message);
+
+                false
+            } else {
+                true
+            }
+        });
+
+        if audio_mutable.processed
+            .iter()
+            .any(|processed_audio| optimizer.obsolete(&processed_audio.asset))
+        {
+             let views_context = if audio_mutable.views.is_empty() {
+                "without views".to_string()
+            } else {
+                let paths = audio_mutable.views
+                    .iter()
+                    .map(|view| view.file_meta.path.display().to_string())
+                    .collect::<Vec<String>>()
+                    .join(", ");
+
+                format!("for {paths}")
+            };
+
+            let removed_processed_audio = audio_mutable.processed
+                .extract_if(.., |processed_audio| optimizer.obsolete(&processed_audio.asset))
+                .collect::<Vec<ProcessedAudio>>();
+
+            for processed_audio in removed_processed_audio {
+                fs::remove_file(cache_dir.join(&processed_audio.asset.filename))?;
+
+                let format = processed_audio.format;
+                let message = format!("Removed cached processed audio ({format}) {views_context}.");
+                processing.reporter.report(ProcessingMessageCategory::Cache, message);
+            }
+        }
+
+        if audio_mutable.processed.is_empty() && audio_mutable.views.is_empty() {
+            let snapshot_filename = AudioSnapshot::filename(&self.hash);
+            let snapshot_path = cache_dir.join(snapshot_filename);
+
+            fs::remove_file(snapshot_path)?;
+        } else {
+            self.to_snapshot(audio_mutable.clone()).persist(cache_dir)?;
+        }
+
+        Ok(())
     }
 
-    pub fn borrow(&self) -> Ref<'_, Audio> {
-        self.audio.borrow()
-    }
+    pub fn report_stale(
+        &self,
+        num_unused: &mut u32,
+        unused_bytesize: &mut u64
+    ) {
+        let audio_mutable = self.mutable.lock().unwrap();
 
-    pub fn borrow_mut(&self) -> RefMut<'_, Audio> {
-        self.audio.borrow_mut()
-    }
-
-    pub fn matches_hash(&self, hash: &SourceHash) -> bool {
-        self.audio.borrow().hash == *hash
-    }
-
-    pub fn new(audio: Audio) -> AudioRc {
-        AudioRc {
-            audio: Rc::new(RefCell::new(audio))
+        for processed in &audio_mutable.processed {
+            if processed.asset.is_stale() {
+                *num_unused += 1;
+                *unused_bytesize += processed.asset.filesize_bytes;
+            }
         }
     }
 
     pub fn revive_view(&self, file_meta: &FileMeta) -> bool {
-        for view_mut in self.audio.borrow_mut().views.iter_mut() {
+        for view_mut in self.mutable.lock().unwrap().views.iter_mut() {
             if view_mut.file_meta == *file_meta {
                 view_mut.unmark_stale();
                 return true;
@@ -196,17 +205,80 @@ impl AudioRc {
 
         false
     }
+
+    pub fn to_snapshot(&self, audio_mutable: AudioMutable) -> AudioSnapshot {
+        AudioSnapshot::new(self, audio_mutable)
+    }
 }
 
-impl AudioRcView {
-    pub fn borrow(&self) -> Ref<'_, Audio> {
-        self.audio.borrow()
+impl AudioMutable {
+    pub fn new(file_meta: FileMeta) -> AudioMutable {
+        let views = vec![View::new(file_meta)];
+
+        AudioMutable {
+            meta: None,
+            peaks: None,
+            processed: Vec::new(),
+            views
+        }
+    }
+}
+
+impl AudioSnapshot {
+    /// Increase version on each change to the data layout of [Audio]
+    /// (or underlying structs that are contained within). This automatically
+    /// informs the cache not to try to deserialize manifests that hold old,
+    /// incompatible data.
+    pub const EXTENSION: &'static str = ".audio1";
+
+    pub fn deserialize(path: &Path) -> Option<AudioSnapshot> {
+        match fs::read(path) {
+            Ok(bytes) => bincode::deserialize::<AudioSnapshot>(&bytes).ok(),
+            Err(_) => None
+        }
     }
 
-    pub fn borrow_mut(&self) -> RefMut<'_, Audio> {
-        self.audio.borrow_mut()
+    pub fn filename(hash: &SourceHash) -> String {
+        let extension = AudioSnapshot::EXTENSION;
+        let hash = url_safe_base64(hash.value);
+
+        format!("{hash}{extension}")
     }
 
+    pub fn into_audio(self) -> Audio {
+        Audio {
+            format_family: self.format_family,
+            hash: self.hash,
+            mutable: Mutex::new(self.mutable),
+            tag_meta: self.tag_meta
+        }
+    }
+
+    pub fn new(
+        audio: &Audio,
+        mutable: AudioMutable
+    ) -> AudioSnapshot {
+        let format_family = audio.format_family;
+        let hash = audio.hash.clone();
+        let tag_meta = audio.tag_meta.clone();
+
+        AudioSnapshot {
+            format_family,
+            hash,
+            mutable,
+            tag_meta
+        }
+    }
+
+    pub fn persist(&self, cache_dir: &Path) -> Result<(), io::Error> {
+        let filename = AudioSnapshot::filename(&self.hash);
+        let serialized = bincode::serialize(self).unwrap();
+
+        fs::write(cache_dir.join(filename), serialized)
+    }
+}
+
+impl AudioView {
     /// This implementation relies on two assumptions:
     /// 1. Our source audio files always have an extension (we don't ever
     /// register audio files without extension)
@@ -221,10 +293,13 @@ impl AudioRcView {
             .unwrap()
     }
 
-    pub fn new(file_meta: FileMeta, audio: AudioRc) -> AudioRcView {
-        AudioRcView {
-            file_meta,
-            audio
+    pub fn new(
+        audio: Arc<Audio>,
+        file_meta: FileMeta
+    ) -> AudioView {
+        AudioView {
+            audio,
+            file_meta
         }
     }
 
@@ -244,68 +319,99 @@ impl AudioRcView {
         cover_path: Option<&PathBuf>,
         processing: &Processing<R>,
         tag_mapping: &TagMapping
-    ) -> (PathBuf, u64) {
-        let mut audio_mut = self.audio.borrow_mut();
-
+    ) -> Result<(PathBuf, u64), io::Error> {
         if audio_format.requires_processing() || tag_mapping.requires_processing() {
             let tag_signature = generic_hash(tag_mapping);
 
-            let path;
-            let size;
+            // First, attempt to return already available, precomputed material
 
-            if let Some(asset) = audio_mut.get_processed_mut(audio_format, tag_signature) {
-                path = context.cache_dir.join(&asset.filename);
-                size = asset.filesize_bytes;
+            {
+                let mut audio_mutable = self.audio.mutable.lock().unwrap();
 
-                if asset_intent == AssetIntent::Deliverable {
-                    asset.unmark_stale();
-                    audio_mut.persist_to_cache(&context.cache_dir);
+                if let Some(processed_audio) = audio_mutable.processed
+                    .iter_mut()
+                    .find(|processed_audio|
+                        processed_audio.format == audio_format &&
+                        processed_audio.tag_signature == tag_signature
+                    )
+                {
+                    let asset = &mut processed_audio.asset;
+
+                    let path = context.cache_dir.join(&asset.filename);
+                    let size = asset.filesize_bytes;
+
+                    if asset_intent == AssetIntent::Deliverable {
+                        asset.unmark_stale();
+
+                        self.audio
+                            .to_snapshot(audio_mutable.clone())
+                            .persist(&context.cache_dir)?;
+                    }
+
+                    return Ok((path, size));
                 }
-            } else {
-                let target_extension = audio_format.extension(self);
-                let target_filestem = uid();
-                let target_filename = format!("{target_filestem}.{target_extension}");
-
-                let audio_file_path_display = self.file_meta.path.display();
-                let message = format!("{audio_file_path_display} ({audio_format}, {tag_mapping})");
-                processing.reporter.report(ProcessingMessageCategory::AudioProcessing, message);
-
-                ffmpeg::process(
-                    cover_path,
-                    &context.catalog_dir.join(&self.file_meta.path),
-                    &context.cache_dir.join(&target_filename),
-                    audio_mut.format_family,
-                    tag_mapping,
-                    audio_format
-                ).unwrap();
-
-                let asset = Asset::new(
-                    asset_intent,
-                    build_invocation_time,
-                    context,
-                    target_filename
-                );
-
-                path = context.cache_dir.join(&asset.filename);
-                size = asset.filesize_bytes;
-
-                let processed_audio = ProcessedAudio::new(
-                    asset,
-                    audio_format,
-                    tag_signature
-                );
-
-                audio_mut.processed.push(processed_audio);
-                audio_mut.persist_to_cache(&context.cache_dir);
             }
 
-            (path, size)
+            // Second, when necessary, compute the requested material
+
+            let target_extension = audio_format.extension(self);
+            let target_filestem = uid();
+            let target_filename = format!("{target_filestem}.{target_extension}");
+
+            let audio_file_path_display = self.file_meta.path.display();
+            let message = format!("{audio_file_path_display} ({audio_format}, {tag_mapping})");
+            processing.reporter.report(ProcessingMessageCategory::AudioProcessing, message);
+
+            ffmpeg::process(
+                cover_path,
+                &context.catalog_dir.join(&self.file_meta.path),
+                &context.cache_dir.join(&target_filename),
+                self.audio.format_family,
+                tag_mapping,
+                audio_format
+            ).unwrap();
+
+            let asset = Asset::new(
+                asset_intent,
+                build_invocation_time,
+                context,
+                target_filename
+            );
+
+            let path = context.cache_dir.join(&asset.filename);
+            let size = asset.filesize_bytes;
+
+            let processed_audio = ProcessedAudio::new(
+                asset,
+                audio_format,
+                tag_signature
+            );
+
+            {
+                let mut audio_mutable = self.audio.mutable.lock().unwrap();
+
+                audio_mutable.processed.push(processed_audio);
+
+                self.audio
+                    .to_snapshot(audio_mutable.clone())
+                    .persist(&context.cache_dir)?;
+            }
+
+            Ok((path, size))
         } else {
             let path = context.catalog_dir.join(&self.file_meta.path);
             let size = self.file_meta.size;
 
-            (path, size)
+            Ok((path, size))
         }
+    }
+}
+
+impl Deref for AudioView {
+    type Target = Audio;
+
+    fn deref(&self) -> &Audio {
+        &self.audio
     }
 }
 

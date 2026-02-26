@@ -60,8 +60,13 @@ fn not_supported_error(
 }
 
 #[cfg(not(target_os = "windows"))]
-fn platform_printer() -> Box<enolib::TerminalPrinter> {
-    Box::new(enolib::TerminalPrinter)
+fn platform_printer() -> Box<enolib::TextPrinter> {
+    // TODO: Temporarily hard-coded to text for GUI development/testing - eventually reconsider an elegant
+    // dynamically switched way (maybe using generics instead of dynamic dispatch via Box<...>?)
+    // Also, we probably should (will need to?) publicly expose the `Printer` trait in enolib so
+    // we can more easily pull this off.
+    // Box::new(enolib::TerminalPrinter)
+    Box::new(enolib::TextPrinter)
 }
 
 // TODO: Replace with terminal capability based approach, this is

@@ -6,23 +6,71 @@
 // platforms.
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
+mod build;
+mod gui_context;
+mod open_new_site;
+mod preprocess;
 mod reporter;
+mod site_tree;
+mod watcher;
 mod webview;
+
+use build::build;
+use gui_context::GuiContext;
+use open_new_site::open_new_site;
+use preprocess::preprocess;
+use reporter::GuiReporter;
+use site_tree::site_tree;
+use watcher::watch;
 
 use std::error::Error;
 use std::rc::Rc;
 
 use rfd::FileDialog;
-use slint::VecModel;
+use slint::{
+    ModelRc,
+    SharedString,
+    VecModel
+};
 use slint::platform::WindowEvent;
 
 slint::include_modules!();
 
-const DONATE_URL: &str = "https://simonrepp.com/faircamp/#donate";
-const WEBSITE_URL: &str = "https://simonrepp.com/faircamp";
+use faircamp_core::GetAny;
+
+// All of these need to have a correctly laid out directory in the
+// translations/desktop folder, otherwise when selecting a language without
+// that, there is a crash at runtime.
+const LANGUAGES: [(&str, &str); 2] = [
+    ("en", "English"),
+    ("de", "Deutsch")
+];
+
+pub fn languages() -> ModelRc<SharedString> {
+    let mut languages = Vec::new();
+
+    for language in LANGUAGES {
+        languages.push(SharedString::from(language.1));
+    }
+
+    Rc::new(VecModel::from(languages.clone())).into()
+}
 
 fn main() -> Result<(), Box<dyn Error>> {
-    let launcher_window = LauncherWindow::new()?;
+    let launcher_window = LauncherWindow::new().unwrap();
+
+    slint::select_bundled_translation("en").unwrap();
+
+    launcher_window.set_languages(languages());
+
+    launcher_window.on_switch_language(|language_label| {
+        let language = LANGUAGES
+            .iter()
+            .find(|language| language.1 == language_label.as_str())
+            .unwrap();
+
+        slint::select_bundled_translation(language.0).unwrap();
+    });
 
     let mut bookmarks: Vec<BookmarkData> = Vec::new();
 
@@ -39,14 +87,7 @@ fn main() -> Result<(), Box<dyn Error>> {
     let bookmarks_model = Rc::new(VecModel::from(bookmarks.clone()));
     launcher_window.set_bookmarks(bookmarks_model.into());
 
-    launcher_window.on_close({
-        let launcher_window_weak = launcher_window.as_weak();
-
-        move || {
-            let launcher_window = launcher_window_weak.unwrap();
-            launcher_window.window().dispatch_event(WindowEvent::CloseRequested);
-        }
-    });
+    launcher_window.on_close(|| slint::quit_event_loop().unwrap());
 
     launcher_window.on_open_in_editor({
         let launcher_window_weak = launcher_window.as_weak();
@@ -61,6 +102,20 @@ fn main() -> Result<(), Box<dyn Error>> {
     launcher_window.on_open_in_file_browser({
         move |bookmark| {
             println!("open_in_file_browser({}) [not yet implemented]", bookmark.path);
+        }
+    });
+
+    launcher_window.on_open_new_site({
+        let launcher_window_weak = launcher_window.as_weak();
+
+        move || {
+            let dir_option = FileDialog::new().pick_folder();
+
+            if let Some(dir) = dir_option {
+                let launcher_window = launcher_window_weak.unwrap();
+                launcher_window.hide().unwrap();
+                open_new_site(dir);
+            }
         }
     });
 
@@ -80,27 +135,19 @@ fn main() -> Result<(), Box<dyn Error>> {
         }
     });
 
-    launcher_window.on_visit_donate({
-        move || {
-            if webbrowser::open(DONATE_URL).is_err() {
-                eprintln!("Could not open donate url in browser");
-            }
+    launcher_window.on_open_url(move |url| {
+        if webbrowser::open(url.as_str()).is_err() {
+            // TODO: Show graphical popup
+            eprintln!("Could not open browser");
+            return;
         }
     });
 
-    launcher_window.on_visit_website({
-        move || {
-            if webbrowser::open(WEBSITE_URL).is_err() {
-                eprintln!("Could not open website in browser");
-            }
-        }
-    });
+    launcher_window.show().unwrap();
 
-    launcher_window.run()?;
+    slint::run_event_loop_until_quit().unwrap();
 
-    let _files = FileDialog::new().pick_file();
-
-    webview::webview().unwrap();
+    // webview::webview().unwrap();
 
     Ok(())
 }

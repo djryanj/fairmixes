@@ -7,7 +7,7 @@ use crate::{Reviewed, Unreviewed, Untranslated};
 
 /// These variants serve as markers for whether the translation has been
 /// checked by at least one native speaker or expert of a given language.
-#[derive(Debug)]
+#[derive(Clone, Debug)]
 pub enum Translation {
     Reviewed(&'static str),
     Unreviewed(&'static str),

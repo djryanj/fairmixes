@@ -66,14 +66,14 @@ impl PermalinkUsage {
         match self {
             PermalinkUsage::Artist { artist, permalink } => {
                 let generated_or_assigned = permalink.generated_or_assigned_str();
-                let name = &artist.name;
+                let name = artist.name();
                 let value = &permalink.value;
 
                 format!("The artist '{name}' also has the {generated_or_assigned} permalink '{value}'")
             }
             PermalinkUsage::Release { permalink, release } => {
                 let generated_or_assigned = permalink.generated_or_assigned_str();
-                let release_dir = release.source_dir.display();
+                let release_dir = release.source_dir.filesystem_relative();
                 let title = release.title();
                 let value = &permalink.value;
 
@@ -81,7 +81,7 @@ impl PermalinkUsage {
             }
             PermalinkUsage::Track { permalink, track } => {
                 let generated_or_assigned = permalink.generated_or_assigned_str();
-                let release_dir = track.source_dir.display();
+                let release_dir = track.source_dir.filesystem_relative();
                 let title = track.title();
                 let value = &permalink.value;
 

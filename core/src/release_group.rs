@@ -1,7 +1,11 @@
 // SPDX-FileCopyrightText: 2026 Simon Repp
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+use std::sync::Mutex;
+
 use crate::{
+    Cache,
+    Context,
     DownloadAccess,
     DownloadFormat,
     ExtraDownloads,
@@ -9,16 +13,19 @@ use crate::{
     Origin,
     PodcastPropagatingThrough,
     Price,
+    Processing,
     Propagation,
     PropagatingThrough,
     ReleaseSubdir,
+    Reporter,
+    SourceDir,
     StreamingQuality,
     TagAgenda,
     ThemePropagatingThrough,
     TrackNumbering
 };
 
-#[derive(Debug)]
+#[derive(Clone, Debug)]
 pub struct ReleaseGroup {
     pub copy_link: PropagatingThrough<bool>,
     pub dirs: Vec<ReleaseSubdir>,
@@ -42,6 +49,7 @@ pub struct ReleaseGroup {
     pub release_download_formats: PropagatingThrough<Vec<DownloadFormat>>,
     pub release_extra_downloads: PropagatingThrough<ExtraDownloads>,
     pub release_price: PropagatingThrough<Price>,
+    pub source_dir: SourceDir,
     pub speed_controls: PropagatingThrough<bool>,
     pub streaming_quality: PropagatingThrough<StreamingQuality>,
     pub tag_agenda: PropagatingThrough<TagAgenda>,
@@ -55,7 +63,14 @@ pub struct ReleaseGroup {
 }
 
 impl ReleaseGroup {
-    pub fn new(propagation: Propagation) -> ReleaseGroup {
+    pub fn dir_name(&self) -> &str {
+        self.source_dir.last_component_unchecked()
+    }
+
+    pub fn new(
+        propagation: Propagation,
+        source_dir: SourceDir,
+    ) -> ReleaseGroup {
         ReleaseGroup {
             copy_link: propagation.copy_link.into(),
             dirs: Vec::new(),
@@ -72,6 +87,7 @@ impl ReleaseGroup {
             release_download_formats: propagation.release_download_formats.into(),
             release_extra_downloads: propagation.release_extra_downloads.into(),
             release_price: propagation.release_price.into(),
+            source_dir,
             speed_controls: propagation.speed_controls.into(),
             streaming_quality: propagation.streaming_quality.into(),
             tag_agenda: propagation.tag_agenda.into(),
@@ -110,6 +126,51 @@ impl ReleaseGroup {
             track_price: self.track_price.propagate(origin),
             track_numbering: self.track_numbering.propagate(origin),
             unlock_info: self.unlock_info.propagate(origin)
+        }
+    }
+
+    pub fn update_descendant_from_filesystem<R: Reporter>(
+        &mut self,
+        cache: &Mutex<Cache>,
+        context: &Context,
+        processing: &Processing<R>,
+        source_dir: &SourceDir
+    ) {
+        if source_dir.is_direct_descendant_of(&self.source_dir) {
+            // Add/replace a direct descendant of the release group dir
+
+            let path = context.catalog_dir.join(source_dir.filesystem_relative());
+
+            let release_subdir_new = ReleaseSubdir::read(
+                cache,
+                context,
+                &path,
+                processing,
+                self.propagate(&Origin::ReleaseGroup(self.source_dir.clone()))
+            ).unwrap();
+
+            if let Some(release_subdir) = self.dirs
+                .iter_mut()
+                .find(|release_subdir| release_subdir.source_dir() == source_dir)
+            {
+                *release_subdir = release_subdir_new;
+            } else {
+                self.dirs.push(release_subdir_new);
+            }
+        } else {
+            // Update a deeper descendant of the release group dir
+
+            if let Some(release_subdir) = self.dirs
+                .iter_mut()
+                .find(|release_subdir| source_dir.starts_with(release_subdir.source_dir()))
+            {
+                release_subdir.update_descendant_from_filesystem(
+                    cache,
+                    context,
+                    processing,
+                    source_dir
+                );
+            }
         }
     }
 }

@@ -12,38 +12,33 @@ use super::{
     trim_and_reject_empty
 };
 
-pub fn extract(path: &Path) -> Result<TagMeta, String> {
-    let tag_meta = if let Ok(headers) = parse_from_path(path) {
-        let user_comments = headers.comments.user_comments;
+pub fn extract(path: &Path) -> TagMeta {
+    match parse_from_path(path) {
+        Ok(headers) => {
+            let user_comments = headers.comments.user_comments;
 
-        let album = extract_single("album", &user_comments);
-        let album_artists = extract_multiple_alternatives(&["albumartist", "album artist"], &user_comments);
-        let artists = extract_multiple("artist", &user_comments);
-        let title = extract_single("title", &user_comments);
+            let album = extract_single("album", &user_comments);
+            let album_artists = extract_multiple_alternatives(&["albumartist", "album artist"], &user_comments);
+            let artists = extract_multiple("artist", &user_comments);
+            let title = extract_single("title", &user_comments);
 
-        let track_number = match user_comments.get("tracknumber") {
-            Some(track_number) => parse_track_number_ignoring_total_tracks(track_number),
-            None => None
-        };
+            let track_number = match user_comments.get("tracknumber") {
+                Some(track_number) => parse_track_number_ignoring_total_tracks(track_number),
+                None => None
+            };
 
-        TagMeta {
-            album,
-            album_artists,
-            artists,
-            title,
-            track_number
+            TagMeta::Valid {
+                album,
+                album_artists,
+                artists,
+                title,
+                track_number
+            }
         }
-    } else {
-        TagMeta {
-            album: None,
-            album_artists: Vec::new(),
-            artists: Vec::new(),
-            title: None,
-            track_number: None
+        Err(err) => {
+            TagMeta::Invalid(err.to_string())
         }
-    };
-
-    Ok(tag_meta)
+    }
 }
 
 fn extract_multiple(key: &str, user_comments: &HashMap<String, String>) -> Vec<String> {

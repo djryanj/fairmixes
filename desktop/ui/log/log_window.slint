@@ -1,0 +1,58 @@
+// SPDX-FileCopyrightText: 2026 Simon Repp
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+import { ScrollView } from "std-widgets.slint";
+
+export struct LogLineData {
+    category: string,
+    text: string,
+    timestamp: string
+}
+
+component LogLine inherits HorizontalLayout {
+    in property <LogLineData> log_line;
+
+    alignment: start;
+    spacing: 2px;
+
+    Text {
+        opacity: 0.8;
+        text: log_line.timestamp;
+    }
+
+    Text {
+        text: "[" + log_line.category + "]";
+    }
+
+    Text {
+        text: log_line.text;
+    }
+}
+
+export component LogWindow inherits Window {
+    in-out property <[LogLineData]> log_lines;
+
+    preferred-height: 720px;
+    preferred-width: 1280px;
+
+    ScrollView {
+        // property <bool> autoscroll: true;
+        // property <length> manual_y: 0;
+
+        // viewport-y: autoscroll ? self.viewport-height - self.height : manual_y;
+
+        VerticalLayout {
+            alignment: start;
+            padding: 5px;
+            spacing: 2px;
+
+            for log_line in log_lines : LogLine {
+                log_line: log_line;
+            }
+        }
+
+        // scrolled => {
+        //     autoscroll = false;
+        // }
+    }
+}

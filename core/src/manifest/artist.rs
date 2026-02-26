@@ -2,7 +2,9 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 use std::fs;
+use std::io;
 use std::path::Path;
+use std::sync::Mutex;
 
 use indoc::{formatdoc, indoc};
 use url::Url;
@@ -54,26 +56,19 @@ const ARTIST_OPTIONS: &[&str] = &[
 
 pub fn read_artist_manifest(
     artist: &mut Artist,
-    cache: &mut Cache,
+    cache: &Mutex<Cache>,
     context: &Context,
     dir: &Path,
     manifest_path: &Path
-) {
-    let content = match fs::read_to_string(manifest_path) {
-        Ok(content) => content,
-        Err(err) => {
-            let error = format!("Could not read manifest {} ({})", manifest_path.display(), err);
-            artist.manifest_errors.push(error);
-            return
-        }
-    };
+) -> Result<(), io::Error> {
+    let content = fs::read_to_string(manifest_path)?;
 
     let document = match enolib::parse_with_printer(&content, platform_printer()) {
         Ok(document) => document,
         Err(err) => {
             let error = format!("Syntax error in {}:{} ({})", manifest_path.display(), err.line, err);
             artist.manifest_errors.push(error);
-            return
+            return Ok(());
         }
     };
 
@@ -304,7 +299,7 @@ pub fn read_artist_manifest(
                         }
 
                         if let Some(path) = path_relative_to_catalog {
-                            let obtained_image = cache.get_or_create_image(context, &path);
+                            let obtained_image = cache.lock().unwrap().get_or_create_image(context, &path);
                             artist.image = Some(DescribedImage::new(description, obtained_image));
                         }
 
@@ -516,7 +511,7 @@ pub fn read_artist_manifest(
                 if let Ok(field) = element.as_field() {
                     if let Ok(result) = field.value() {
                         if let Some(value) = result {
-                            artist.name = value.to_string();
+                            artist.name = Some(value.to_string());
                         }
 
                         break 'name;
@@ -630,7 +625,7 @@ pub fn read_artist_manifest(
                                         let absolute_path = manifest_path.parent().unwrap().join(&path_relative_to_manifest);
                                         if absolute_path.exists() {
                                             let path_relative_to_catalog = absolute_path.strip_prefix(&context.catalog_dir).unwrap();
-                                            let image = cache.get_or_create_image(context, path_relative_to_catalog);
+                                            let image = cache.lock().unwrap().get_or_create_image(context, path_relative_to_catalog);
                                             paint.background_image = Some(image);
                                         } else {
                                             let message = format!("Invalid background_image setting value '{path_relative_to_manifest}' (The referenced file was not found)");
@@ -760,7 +755,7 @@ pub fn read_artist_manifest(
                                         let absolute_path = manifest_path.parent().unwrap().join(&path_relative_to_manifest);
                                         if absolute_path.exists() {
                                             let path_relative_to_catalog = absolute_path.strip_prefix(&context.catalog_dir).unwrap();
-                                            let image = cache.get_or_create_image(context, path_relative_to_catalog);
+                                            let image = cache.lock().unwrap().get_or_create_image(context, path_relative_to_catalog);
                                             paint.background_image = Some(image);
                                         } else {
                                             let message = format!("Invalid background_image setting value '{path_relative_to_manifest}' (The referenced file was not found)");
@@ -988,4 +983,6 @@ pub fn read_artist_manifest(
             }
         }
     }
+
+    Ok(())
 }

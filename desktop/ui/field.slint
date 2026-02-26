@@ -1,0 +1,62 @@
+// SPDX-FileCopyrightText: 2026 Simon Repp
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+import { LineEdit, HorizontalBox, VerticalBox } from "std-widgets.slint";
+
+export component Field inherits VerticalBox {
+    callback persist;
+
+    in property <string> label;
+    in-out property <string> value;
+
+    feedback_timer := Timer {
+        interval: 3s;
+        running: false;
+        triggered => {
+            self.stop();
+            feedback.opacity = 0;
+        }
+    }
+
+    persist_timer := Timer {
+        interval: 500ms;
+        running: false;
+        triggered => {
+            persist();
+            self.stop();
+
+            feedback.opacity = 0.8;
+            if feedback_timer.running {
+                feedback_timer.restart();
+            } else {
+                feedback_timer.start();
+            }
+        }
+    }
+
+    Text {
+        text: label;
+    }
+
+    HorizontalBox {
+        LineEdit {
+            edited => {
+                if persist_timer.running {
+                    persist_timer.restart();
+                } else {
+                    persist_timer.start();
+                }
+            };
+            text <=> value;
+        }
+
+        feedback := Text {
+            opacity: 0;
+            text: @tr("Saved");
+
+            animate opacity {
+                duration: 500ms;
+            }
+        }
+    }
+}

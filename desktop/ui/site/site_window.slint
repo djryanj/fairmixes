@@ -1,0 +1,214 @@
+// SPDX-FileCopyrightText: 2026 Simon Repp
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+import { Button, ComboBox, HorizontalBox, VerticalBox } from "std-widgets.slint";
+
+import { Artist, ArtistData } from "../artist/artist.slint";
+import { Catalog, CatalogData } from "../catalog/catalog.slint";
+import { CatalogGroup, CatalogGroupData } from "../catalog_group/catalog_group.slint";
+import { Multitrack, MultitrackData } from "../multitrack/multitrack.slint";
+import { MultitrackGroup, MultitrackGroupData } from "../multitrack_group/multitrack_group.slint";
+import { SiteTree, SiteTreeData } from "../site_tree/site_tree.slint";
+import { Track, TrackData } from "../track/track.slint";
+
+export enum View {
+    Artist,
+    Catalog,
+    CatalogGroup,
+    Multitrack,
+    MultitrackGroup,
+    Track
+}
+
+export component SiteWindow inherits Window {
+    callback about;
+    callback build;
+    callback close;
+    callback filter_site_tree(string);
+    // callback open_in_editor(BookmarkData);
+    callback open_url(string);
+    callback persist_artist(ArtistData);
+    callback persist_catalog(CatalogData);
+    callback persist_catalog_group(CatalogGroupData);
+    callback persist_multitrack(MultitrackData);
+    callback persist_multitrack_group(MultitrackGroupData);
+    callback persist_track(TrackData);
+    callback preprocess;
+    callback view(string);
+    callback view_log;
+
+    in property <string> active_source_dir;
+    in property <View> active_view: View.Catalog;
+
+    // Only one of them is ever relevant, however in slint we currently
+    // don't have a way to represent them as an enum or union.
+    // (see https://github.com/slint-ui/slint/issues/1307)
+    in-out property <ArtistData> artist;
+    in-out property <CatalogData> catalog;
+    in-out property <CatalogGroupData> catalog_group;
+    in-out property <MultitrackData> multitrack;
+    in-out property <MultitrackGroupData> multitrack_group;
+    in-out property <TrackData> track;
+
+    in property <bool> build_enabled: false;
+    in property <[string]> errors;
+    in property <string> path;
+    in property <SiteTreeData> site_tree;
+
+    preferred-height: 480px;
+    icon: @image-url("../../../assets/favicon.svg");
+    title: path;
+    preferred-width: 720px;
+
+    MenuBar {
+        Menu {
+            title: @tr("Site");
+            MenuItem {
+                property <string> shortcut: "Ctrl P";
+                title: @tr("Preprocess ({})", shortcut);
+                activated => preprocess();
+            }
+            MenuItem {
+                property <string> shortcut: "Ctrl B";
+                title: @tr("Build ({})", shortcut);
+                activated => build();
+            }
+        }
+        Menu {
+            title: @tr("View");
+            MenuItem {
+                property <string> shortcut: "Ctrl L";
+                title: @tr("Log ({})", shortcut);
+                activated => view_log();
+            }
+        }
+        Menu {
+            title: @tr("Help");
+            MenuItem {
+                title: @tr("Manual");
+                activated => open_url("https://simonrepp.com/faircamp/manual");
+            }
+            MenuItem {
+                title: @tr("Video guides");
+                activated => open_url("https://simonrepp.com/video/faircamp");
+            }
+            MenuItem {
+                title: @tr("Website");
+                activated => open_url("https://simonrepp.com/faircamp");
+            }
+            MenuSeparator {}
+            MenuItem {
+                title: @tr("Donate on ko-fi");
+                activated => open_url("https://ko-fi.com/simonrepp");
+            }
+            MenuItem {
+                title: @tr("Donate on Liberapay");
+                activated => open_url("https://liberapay.com/simonrepp");
+            }
+            MenuSeparator {}
+            MenuItem {
+                title: @tr("About");
+                activated => about();
+            }
+        }
+    }
+
+    FocusScope {
+        capture-key-pressed(event) => {
+            if (event.modifiers.control) {
+                if (event.text == "b") {
+                    build();
+                    return accept;
+                } else if (event.text == "l") {
+                    view_log();
+                    return accept;
+                } else if (event.text == "q") {
+                    close();
+                    return accept;
+                } else if (event.text == "p") {
+                    preprocess();
+                    return accept;
+                }
+            }
+
+            reject
+        }
+    }
+
+    HorizontalLayout {
+        SiteTree {
+            site_tree: site_tree;
+
+            filter(query) => filter_site_tree(query);
+            view(source_dir) => view(source_dir);
+        }
+
+        VerticalLayout {
+            alignment: start;
+
+            if active_view == View.Artist : Artist {
+                artist <=> artist;
+                persist => {
+                    root.persist_artist(artist);
+                }
+            }
+
+            if active_view == View.Catalog : Catalog {
+                catalog <=> catalog;
+                persist => {
+                    root.persist_catalog(catalog);
+                }
+            }
+
+            if active_view == View.CatalogGroup : CatalogGroup {
+                catalog_group <=> catalog_group;
+                persist => {
+                    root.persist_catalog_group(catalog_group);
+                }
+            }
+
+            if active_view == View.Multitrack : Multitrack {
+                multitrack <=> multitrack;
+                persist => {
+                    root.persist_multitrack(multitrack);
+                }
+            }
+
+            if active_view == View.MultitrackGroup : MultitrackGroup {
+                multitrack_group <=> multitrack_group;
+                persist => {
+                    root.persist_multitrack_group(multitrack_group);
+                }
+            }
+
+            if active_view == View.Track : Track {
+                track <=> track;
+                persist => {
+                    root.persist_track(track);
+                }
+            }
+
+            for string[i] in errors : Text {
+                text: string;
+                wrap: word-wrap;
+                // open_in_editor => {
+                //     root.open_in_editor(string);
+                // }
+                // open_in_file_browser => {
+                //     root.open_in_file_browser(string);
+                // }
+                // remove => {
+                //     root.remove(string);
+                // }
+            }
+
+            Button {
+                enabled: build_enabled;
+                text: "Build";
+                clicked => {
+                    root.build();
+                }
+            }
+        }
+    }
+}

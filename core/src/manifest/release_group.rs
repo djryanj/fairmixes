@@ -2,7 +2,9 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 use std::fs;
+use std::io;
 use std::path::Path;
+use std::sync::Mutex;
 
 use crate::{
     Cache,
@@ -44,27 +46,20 @@ const RELEASE_GROUP_OPTIONS: &[&str] = &[
 ];
 
 pub fn read_release_group_manifest(
-    cache: &mut Cache,
+    cache: &Mutex<Cache>,
     context: &Context,
     dir: &Path,
     manifest_path: &Path,
     release_group: &mut ReleaseGroup
-) {
-    let content = match fs::read_to_string(manifest_path) {
-        Ok(content) => content,
-        Err(err) => {
-            let error = format!("Could not read manifest {} ({})", manifest_path.display(), err);
-            release_group.manifest_errors.push(error);
-            return
-        }
-    };
+) -> Result<(), io::Error> {
+    let content = fs::read_to_string(manifest_path)?;
 
     let document = match enolib::parse_with_printer(&content, platform_printer()) {
         Ok(document) => document,
         Err(err) => {
             let error = format!("Syntax error in {}:{} ({})", manifest_path.display(), err.line, err);
             release_group.manifest_errors.push(error);
-            return
+            return Ok(());
         }
     };
 
@@ -162,4 +157,6 @@ pub fn read_release_group_manifest(
             }
         }
     }
+
+    Ok(())
 }

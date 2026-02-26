@@ -1,0 +1,31 @@
+// SPDX-FileCopyrightText: 2026 Simon Repp
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+import { Group } from "./group.slint";
+import { Link } from "../link.slint";
+
+export struct SiteTreeListItemData {
+	filtered: bool,
+	groups: [string],
+	label: string,
+    source_dir: string
+}
+
+export component SiteTreeListItem inherits HorizontalLayout {
+    callback view(string);
+
+    in property <SiteTreeListItemData> list_item;
+
+    visible: !list_item.filtered;
+
+    Link {
+        text: list_item.label;
+        clicked => view(list_item.source_dir);
+    }
+
+    if list_item.groups.length > 0 : HorizontalLayout {
+        for group in list_item.groups : Group {
+            label: group;
+        }
+    }
+}

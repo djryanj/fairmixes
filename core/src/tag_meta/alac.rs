@@ -10,33 +10,28 @@ use crate::decode::alac;
 use super::TagMeta;
 
 /// Extract tags using mp4parse
-pub fn extract(path: &Path) -> Result<TagMeta, String> {
-    let tag_meta = if let Some(meta) = alac::decode_meta(path) {
-        let album = extract_single(meta.album); // '©alb'
-        let album_artists = extract_multiple(meta.album_artist); // 'aART'
-        let artists = extract_multiple(meta.artist); // '©art' or '©ART'
-        let title = extract_single(meta.title); // '©nam'
+pub fn extract(path: &Path) -> TagMeta {
+    match alac::decode_meta(path) {
+        Some(meta) => {
+            let album = extract_single(meta.album); // '©alb'
+            let album_artists = extract_multiple(meta.album_artist); // 'aART'
+            let artists = extract_multiple(meta.artist); // '©art' or '©ART'
+            let title = extract_single(meta.title); // '©nam'
 
-        let track_number = meta.track_number.map(|number| number as u32);
+            let track_number = meta.track_number.map(|number| number as u32);
 
-        TagMeta {
-            album,
-            album_artists,
-            artists,
-            title,
-            track_number
+            TagMeta::Valid {
+                album,
+                album_artists,
+                artists,
+                title,
+                track_number
+            }
         }
-    } else {
-        TagMeta {
-            album: None,
-            album_artists: Vec::new(),
-            artists: Vec::new(),
-            title: None,
-            track_number: None
+        None => {
+            TagMeta::Invalid(String::from("No tags found in source file"))
         }
-    };
-
-    Ok(tag_meta)
+    }
 }
 
 fn extract_multiple(metadata_option: Option<TryString>) -> Vec<String> {

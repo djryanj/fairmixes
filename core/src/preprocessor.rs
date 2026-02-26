@@ -1,17 +1,20 @@
 // SPDX-FileCopyrightText: 2026 Simon Repp
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+use std::io;
+use std::sync::Mutex;
 
 use chrono::{DateTime, Utc};
+use rayon::prelude::*;
 use sanitize_filename::sanitize;
 
 use crate::{
+    AudioMeta,
     Context,
     Cache,
     Catalog,
     FlatReleaseRef,
     Processing,
-    ProcArtist,
     ProcArtistImage,
     ProcBackgroundAsset,
     ProcCatalog,
@@ -91,6 +94,44 @@ pub fn compute_track_asset_basename(
     }
 }
 
+pub fn ensure_meta_and_peaks<R: Reporter>(
+    context: &Context,
+    processing: &Processing<R>,
+    track: &Track
+) -> Result<(), String> {
+    if let Some(audio_view) = &track.audio_view {
+        let needs_extraction = {
+            let audio_mutable = audio_view.mutable.lock().unwrap();
+            audio_mutable.meta.is_none() || audio_mutable.peaks.is_none()
+        };
+
+        if needs_extraction {
+            match AudioMeta::extract(
+                context,
+                audio_view.format_family,
+                processing,
+                &audio_view.file_meta.path
+            ) {
+                Ok((audio_meta, peaks)) => {
+                    let mut audio_mutable = audio_view.mutable.lock().unwrap();
+
+                    audio_mutable.meta = Some(audio_meta);
+                    audio_mutable.peaks = Some(peaks);
+
+                    let audio_mutable_snapshot = audio_mutable.clone();
+
+                    audio_view
+                        .to_snapshot(audio_mutable_snapshot)
+                        .persist(&context.cache_dir);
+                }
+                Err(err) => return Err(err)
+            }
+        }
+    }
+
+    Ok(())
+}
+
 /// Transforms the catalog from its original state (as read from the catalog
 /// source directory) into its preprocessed, renderable state, i.e. with all
 /// necessary audio, image and zip archive files generated. The resulting
@@ -99,29 +140,34 @@ pub fn compute_track_asset_basename(
 /// site without needing to access the [Cache] or [Catalog] any further.
 pub fn preprocess<R: Reporter>(
     build_invocation_time: DateTime<Utc>,
-    cache: &mut Cache,
+    cache: &Mutex<Cache>,
     catalog: &Catalog,
     context: &Context,
     processing: &Processing<R>
-) -> ProcCatalog {
+) -> Result<ProcCatalog, io::Error> {
     // Preprocess catalog theme
     let catalog_theme = preprocess_theme(
         build_invocation_time,
         context,
+        processing,
         catalog.theme.resolved()
-    );
+    )?;
 
     let mut feed_image = None;
     let mut home_image = None;
 
     if let Some(described_image) = &catalog.home_image {
-        let mut image_mut = described_image.borrow_mut();
+        let content_hash = described_image.hash.as_url_safe_base64();
         let source_path = &described_image.file_meta.path;
 
-        let content_hash = image_mut.hash.as_url_safe_base64();
+        let mut image_mutable = described_image.mutable.lock().unwrap();
 
         // Write home image as poster image for homepage
-        let artist_assets = image_mut.artist_assets(context, source_path);
+        let artist_assets = image_mutable.artist_assets(
+            context,
+            processing,
+            source_path
+        );
 
         home_image = Some(ProcArtistImage::from(
             artist_assets,
@@ -134,7 +180,11 @@ pub fn preprocess<R: Reporter>(
         if catalog.base_url.is_some() && catalog.feeds.resolved().any_requested() {
             let source_path = &described_image.file_meta.path;
 
-            let feed_image_asset = image_mut.feed_asset(context, source_path);
+            let feed_image_asset = image_mutable.feed_asset(
+                context,
+                processing,
+                source_path
+            );
 
             feed_image = Some(ProcFeedImage::from(
                 content_hash,
@@ -144,37 +194,61 @@ pub fn preprocess<R: Reporter>(
             ));
         }
 
-        image_mut.persist_to_cache(&context.cache_dir);
+        described_image
+            .to_snapshot(image_mutable.clone())
+            .persist(&context.cache_dir)?;
     }
 
-    let artists = catalog.published_artists_ref()
-        .iter()
-        .map(|artist| {
-            preprocess_artist(
-                artist,
-                build_invocation_time,
-                catalog,
-                context
-            )
-        })
-        .collect::<Vec<ProcArtist>>();
+    let mut artists = Vec::new();
+
+    for artist in catalog.published_artists_ref() {
+        let proc_artist = preprocess_artist(
+            artist,
+            build_invocation_time,
+            catalog,
+            context,
+            processing
+        )?;
+
+        artists.push(proc_artist);
+    }
 
     let mut releases = Vec::new();
     for flat_release in &catalog.releases_ref() {
         match flat_release {
             FlatReleaseRef::Multitrack(release) => {
+                // TODO: This always computes peaks, even if we don't need
+                // them - potentially optimize
+                release.tracks_ref()
+                    .par_iter()
+                    .for_each(|track| {
+                        ensure_meta_and_peaks(
+                            context,
+                            processing,
+                            track
+                        );
+                    });
+
                 let proc_release = preprocess_release(
                     build_invocation_time,
                     cache,
                     catalog,
                     context,
-                    &processing,
+                    processing,
                     release
-                );
+                )?;
 
                 releases.push(ProcFlatRelease::Multitrack(proc_release));
             }
             FlatReleaseRef::Track(track) => {
+                // TODO: This always computes peaks, even if we don't need
+                // them - potentially optimize
+                ensure_meta_and_peaks(
+                    context,
+                    processing,
+                    track
+                );
+
                 let track_number = TrackNumber(1);
 
                 let tag_mapping_option = if let Some(audio_view) = &track.audio_view {
@@ -195,12 +269,12 @@ pub fn preprocess<R: Reporter>(
                     cache,
                     catalog,
                     context,
-                    &processing,
+                    processing,
                     None,
                     &tag_mapping_option,
                     track,
                     track_number
-                );
+                )?;
 
                 releases.push(ProcFlatRelease::Track(proc_track));
             }
@@ -225,7 +299,7 @@ pub fn preprocess<R: Reporter>(
         .as_ref()
         .map(|site_metadata| ProcSiteMetadata::from(site_metadata));
 
-    ProcCatalog {
+    let proc_catalog = ProcCatalog {
         artists,
         base_url: catalog.base_url.clone(),
         clean_urls: catalog.clean_urls,
@@ -252,18 +326,27 @@ pub fn preprocess<R: Reporter>(
         theme: catalog_theme,
         title: catalog.title(context),
         url_salt: catalog.url_salt.clone()
-    }
+    };
+
+    Ok(proc_catalog)
 }
 
-fn preprocess_theme(
+fn preprocess_theme<R: Reporter>(
     build_invocation_time: DateTime<Utc>,
     context: &Context,
+    processing: &Processing<R>,
     theme: ThemeResolved
-) -> ProcTheme {
+) -> Result<ProcTheme, io::Error> {
     let dark = match theme.mode {
         ThemeMode::Adaptive |
         ThemeMode::Dark => {
-            let paint = preprocess_theme_paint(build_invocation_time, context, &theme.dark);
+            let paint = preprocess_theme_paint(
+                build_invocation_time,
+                context,
+                &theme.dark,
+                processing
+            )?;
+
             Some(paint)
         }
         ThemeMode::Light => None
@@ -272,38 +355,47 @@ fn preprocess_theme(
     let light = match theme.mode {
         ThemeMode::Adaptive |
         ThemeMode::Light => {
-            let paint = preprocess_theme_paint(build_invocation_time, context, &theme.light);
+            let paint = preprocess_theme_paint(
+                build_invocation_time,
+                context,
+                &theme.light,
+                processing
+            )?;
+
             Some(paint)
         }
         ThemeMode::Dark => None
     };
 
-    ProcTheme {
+    let proc_theme = ProcTheme {
         dark,
         font: theme.font.clone(),
         light,
         round_corners: *theme.round_corners,
         waveforms: *theme.waveforms
-    }
+    };
+
+    Ok(proc_theme)
 }
 
-fn preprocess_theme_paint(
+fn preprocess_theme_paint<R: Reporter>(
     build_invocation_time: DateTime<Utc>,
     context: &Context,
-    paint: &ThemePaint
-) -> ProcThemePaint {
+    paint: &ThemePaint,
+    processing: &Processing<R>
+) -> Result<ProcThemePaint, io::Error> {
     // Preprocess theme background image
-    let background_image = paint.background_image
-        .as_ref()
-        .map(|image| {
-            let mut image_mut = image.borrow_mut();
-            let source_path = &image.file_meta.path;
+    let background_image = match &paint.background_image {
+        Some(image_view) => {
+            let content_hash = image_view.hash.as_url_safe_base64();
+            let source_path = &image_view.file_meta.path;
 
-            let content_hash = image_mut.hash.as_url_safe_base64();
+            let mut image_mutable = image_view.mutable.lock().unwrap();
 
-            let asset = image_mut.background_asset(
+            let asset = image_mutable.background_asset(
                 build_invocation_time,
                 context,
+                processing,
                 source_path
             );
 
@@ -313,17 +405,23 @@ fn preprocess_theme_paint(
             // TODO: If the same background image is processed multiple times, we
             // somewhat needlessly persist it to cache on the second (and later)
             // passes. We could try to optimize that away somehow (also this should
-            // maybe be part of image_mut.background_asset(...) already?).
-            image_mut.persist_to_cache(&context.cache_dir);
+            // maybe be part of image_mutable.background_asset(...) already?).
+            image_view
+                .to_snapshot(image_mutable.clone())
+                .persist(&context.cache_dir)?;
 
-            ProcBackgroundAsset {
+            let proc_background_asset = ProcBackgroundAsset {
                 content_hash,
                 path,
                 size
-            }
-        });
+            };
 
-    ProcThemePaint {
+            Some(proc_background_asset)
+        }
+        None => None
+    };
+
+    let proc_theme_paint = ProcThemePaint {
         accent_brightening: paint.accent_brightening(),
         accent_chroma: paint.accent_chroma(),
         accent_hue: paint.accent_hue(),
@@ -332,5 +430,7 @@ fn preprocess_theme_paint(
         base_chroma: paint.base_chroma(),
         base_hue: paint.base_hue(),
         dynamic_range: paint.dynamic_range()
-    }
+    };
+
+    Ok(proc_theme_paint)
 }

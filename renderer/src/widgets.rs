@@ -391,7 +391,7 @@ pub fn list_release_artists(
 
     for artist in &main_artists_sorted {
         let name_length = artist.name().chars().count();
-        let name_escaped = html_escape_outside_attribute(&artist.name());
+        let name_escaped = html_escape_outside_attribute(artist.name());
 
         if !artist.unlisted() {
             if let Some(link) = &artist.external_page() {
@@ -452,7 +452,7 @@ pub fn list_release_artists(
             let artist = get_artist(catalog, artist);
 
             let name_length = artist.name().chars().count();
-            let name_escaped = html_escape_outside_attribute(&artist.name());
+            let name_escaped = html_escape_outside_attribute(artist.name());
 
             if let Some(link) = &artist.external_page() {
                 let external_artist_link = format!(r#"<a href="{link}" target="_blank">{name_escaped}</a>"#);
@@ -494,7 +494,7 @@ pub fn list_release_artists(
             let artist = get_artist(catalog, artist);
 
             let name_length = artist.name().chars().count();
-            let name_escaped = html_escape_outside_attribute(&artist.name());
+            let name_escaped = html_escape_outside_attribute(artist.name());
 
             if let Some(link) = &artist.external_page() {
                 let external_artist_link = format!(r#"<a href="{link}" target="_blank">{name_escaped}</a>"#);
@@ -562,7 +562,7 @@ pub fn list_track_artists(
 
     for artist in &track_artists_sorted {
         let name_length = artist.name().chars().count();
-        let name_escaped = html_escape_outside_attribute(&artist.name());
+        let name_escaped = html_escape_outside_attribute(artist.name());
 
         if !artist.unlisted() {
             if let Some(link) = &artist.external_page() {

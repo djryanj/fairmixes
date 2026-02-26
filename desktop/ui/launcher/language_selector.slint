@@ -1,0 +1,15 @@
+// SPDX-FileCopyrightText: 2026 Simon Repp
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+import { ComboBox } from "std-widgets.slint";
+
+export component LanguageSelector inherits Rectangle {
+	callback switch(string);
+
+	in property <[string]> languages;
+
+	ComboBox {
+		selected(language_code) => switch(language_code);
+		model: languages;
+	}
+}

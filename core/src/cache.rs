@@ -4,32 +4,34 @@
 use std::collections::HashMap;
 use std::fs;
 use std::hash::{DefaultHasher, Hash, Hasher};
+use std::io;
 use std::mem;
 use std::path::Path;
+use std::sync::Arc;
 
 use chrono::{DateTime, Duration, Utc};
-use log::info;
 use serde_derive::{Deserialize, Serialize};
 
 use faircamp_util::{ensure_empty_dir, format_bytes};
 
 use crate::{
     Archives,
-    ArchivesRc,
-    Asset,
     Audio,
     AudioFormatFamily,
-    AudioMeta,
-    AudioRc,
-    AudioRcView,
+    AudioSnapshot,
+    AudioView,
+    ArchivesSnapshot,
     Context,
     CoverGenerator,
     FileMeta,
     Image,
-    ImageRc,
-    ImageRcView,
+    ImageSnapshot,
+    ImageView,
     ProceduralCover,
-    ProceduralCoverRc,
+    ProceduralCoverSnapshot,
+    Processing,
+    ProcessingMessageCategory,
+    Reporter,
     SourceHash,
     TagMeta,
     Track
@@ -48,13 +50,13 @@ const CACHE_VERSION_MARKER: &str = "cache1.marker";
 
 #[derive(Debug)]
 pub struct Cache {
-    pub archives: Vec<ArchivesRc>,
+    pub archives: Vec<Arc<Archives>>,
     /// We register all assets found in the cache here. During cache retrieval
     /// those assets that are used are tagged as such. After cache retrieval
     /// all assets not tagged as used are considered orphaned and removed.
     assets: HashMap<String, bool>,
-    pub audio: Vec<AudioRc>,
-    pub images: Vec<ImageRc>,
+    pub audio: Vec<Arc<Audio>>,
+    pub images: Vec<Arc<Image>>,
     /// We register all manifests found in the cache here. Afterwards we iterate
     /// through all of them, using those with a known manifest extension
     /// (e.g. ".image1.bincode") as entry points for retrieving metadata for
@@ -67,7 +69,7 @@ pub struct Cache {
     /// files in the registry that haven't been tagged as used are orphaned
     /// and can therefore be removed.
     manifests: Vec<String>,
-    pub procedural_covers: Vec<ProceduralCoverRc>
+    pub procedural_covers: Vec<Arc<ProceduralCover>>
 }
 
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -79,7 +81,7 @@ pub enum CacheOptimization {
     Wipe
 }
 
-struct CacheOptimizer {
+pub struct CacheOptimizer {
     invocation_time: DateTime<Utc>,
     optimization: CacheOptimization
 }
@@ -100,126 +102,42 @@ pub struct View {
     marked_stale: Option<DateTime<Utc>>
 }
 
-fn recompute_hash(context: &Context, views: &[View]) -> Option<SourceHash> {
+fn recompute_hash<R: Reporter>(
+    context: &Context,
+    processing: &Processing<R>,
+    views: &[View]
+) -> Option<SourceHash> {
     for view in views {
         if view.exists(context) {
-            info!(
-                "Recomputing hash for {} with new algorithm.",
-                &view.file_meta.path.display()
-            );
-            return Some(SourceHash::new(&context.catalog_dir.join(&view.file_meta.path)));
+            let path_display = view.file_meta.path.display();
+            let message = format!("Recomputing hash for {path_display} with new algorithm.");
+            processing.reporter.report(ProcessingMessageCategory::Cache, message);
+
+            let source_hash = SourceHash::new(&context.catalog_dir.join(&view.file_meta.path));
+
+            return Some(source_hash);
         }
     }
 
     None
 }
 
-fn report_stale_archives(
-    archives: &ArchivesRc,
-    num_unused: &mut u32,
-    unused_bytesize: &mut u64
-) {
-    let archives_ref = archives.borrow();
-
-    for archive in &archives_ref.formats {
-        if archive.asset.is_stale() {
-            *num_unused += 1;
-            *unused_bytesize += archive.asset.filesize_bytes;
-        }
-    }
-}
-
-fn report_stale_audio(
-    audio: &AudioRc,
-    num_unused: &mut u32,
-    unused_bytesize: &mut u64
-) {
-    for processed in &audio.borrow().processed {
-        if processed.asset.is_stale() {
-            *num_unused += 1;
-            *unused_bytesize += processed.asset.filesize_bytes;
-        }
-    }
-}
-
-fn report_stale_images(
-    image: &ImageRc,
-    num_unused: &mut u32,
-    unused_bytesize: &mut u64
-) {
-    let image_ref = image.borrow();
-
-    let mut report = |asset_option: &Option<Asset>| {
-        if let Some(filesize_bytes) = asset_option
-            .as_ref()
-            .filter(|asset| asset.is_stale())
-            .map(|asset| asset.filesize_bytes) {
-            *num_unused += 1;
-            *unused_bytesize += filesize_bytes;
-        }
-    };
-
-    report(&image_ref.background_asset);
-
-    if let Some(filesize_bytes) = &image_ref.feed_asset
-        .as_ref()
-        .filter(|asset| asset.is_stale())
-        .map(|asset| asset.filesize_bytes) {
-        *num_unused += 1;
-        *unused_bytesize += filesize_bytes;
-    }
-
-    if let Some(assets) = image_ref.artist_assets
-        .as_ref()
-        .filter(|assets| assets.is_stale()) {
-        for asset in &assets.all() {
-            *num_unused += 1;
-            *unused_bytesize += asset.filesize_bytes;
-        }
-    }
-
-    if let Some(assets) = image_ref.cover_assets
-        .as_ref()
-        .filter(|assets| assets.is_stale()) {
-        for asset in &assets.all() {
-            *num_unused += 1;
-            *unused_bytesize += asset.filesize_bytes;
-        }
-    }
-}
-
-fn report_stale_procedural_cover(
-    procedural_cover: &ProceduralCoverRc,
-    num_unused: &mut u32,
-    unused_bytesize: &mut u64
-) {
-    let procedural_cover_ref = procedural_cover.borrow();
-
-    if (&*procedural_cover_ref).is_stale() {
-        *num_unused += 1;
-        *unused_bytesize += procedural_cover_ref.asset_120.filesize_bytes;
-        *unused_bytesize += procedural_cover_ref.asset_240.filesize_bytes;
-        *unused_bytesize += procedural_cover_ref.asset_480.filesize_bytes;
-        *unused_bytesize += procedural_cover_ref.asset_720.filesize_bytes;
-    }
-}
-
 impl Cache {
     pub fn mark_all_stale(&self, timestamp: DateTime<Utc>) {
         for archives in &self.archives {
-            archives.borrow_mut().mark_all_stale(timestamp);
+            archives.mark_all_stale(timestamp);
         }
 
         for audio in &self.audio {
-            audio.borrow_mut().mark_all_stale(timestamp);
+            audio.mark_all_stale(timestamp);
         }
 
         for image in &self.images {
-            image.borrow_mut().mark_all_stale(timestamp);
+            image.mark_all_stale(timestamp);
         }
 
         for procedural_cover in &self.procedural_covers {
-            procedural_cover.borrow_mut().mark_stale(timestamp);
+            procedural_cover.mutable.lock().unwrap().mark_stale(timestamp);
         }
     }
 
@@ -246,401 +164,203 @@ impl Cache {
     ///   unused and considered obsolete
     /// - Lastly, with manual cache optimization a report is printed about all
     ///   currently obsolete assets, so manual action can be taken if desired
-    pub fn optimize(
+    pub fn optimize<R: Reporter>(
         &mut self,
-        context: &Context,
+        cache_dir: &Path,
         invocation_time: DateTime<Utc>,
-        optimization: CacheOptimization
-    ) {
+        optimization: CacheOptimization,
+        processing: &Processing<R>
+    ) -> Result<(), io::Error> {
         if optimization == CacheOptimization::Wipe {
-            let _ = fs::remove_dir_all(&context.cache_dir);
-            info_cache!("Wiped cache");
-            return;
-        }
+            fs::remove_dir_all(cache_dir)?;
 
-        let optimizer = CacheOptimizer::new(invocation_time, optimization);
-
-        for archives in &self.archives {
-            self.optimize_archives(
-                archives,
-                context,
-                &optimizer
-            );
-        }
-
-        for audio in &self.audio {
-            self.optimize_audio(
-                audio,
-                context,
-                &optimizer
-            );
-        }
-
-        for image in &self.images {
-            self.optimize_image(
-                context,
-                image,
-                &optimizer
-            );
-        }
-
-        for procedural_cover in &self.procedural_covers {
-            self.optimize_procedural_cover(
-                context,
-                &optimizer,
-                procedural_cover
-            );
-        }
-
-        if optimization == CacheOptimization::Manual {
-            self.report_stale();
-        }
-    }
-
-    fn optimize_archives(
-        &self,
-        archives: &ArchivesRc,
-        context: &Context,
-        optimizer: &CacheOptimizer
-    ) {
-        let mut archives_mut = archives.borrow_mut();
-
-        let signature = archives_mut.signature;
-
-        if archives_mut.formats
-            .iter()
-            .any(|archive| optimizer.obsolete(&archive.asset))
-        {
-            archives_mut.formats.retain_mut(|archive| {
-                if optimizer.obsolete(&archive.asset) {
-                    let _ = fs::remove_file(context.cache_dir.join(&archive.asset.filename));
-                    info_cache!(
-                        "Removed cached archive ({}) with signature {}.",
-                        archive.format,
-                        signature
-                    );
-
-                    false
-                } else {
-                    true
-                }
-            });
-        }
-
-        if archives_mut.formats.is_empty() {
-            let _ = fs::remove_file(archives_mut.manifest_path(&context.cache_dir));
+            let message = String::from("Wiped cache");
+            processing.reporter.report(ProcessingMessageCategory::Cache, message);
         } else {
-            archives_mut.persist_to_cache(&context.cache_dir);
+            let optimizer = CacheOptimizer::new(invocation_time, optimization);
+
+            for archives in &self.archives {
+                // TODO: Here and below we need to remove the archives/audio/...
+                // from the cache if we delete them in optimize?* - we could e.g.
+                // do a retain() over the collection and use a return value from
+                // each optimize method to determine whether to keep the
+                // cache item (* Interesting edge case: What happens if the
+                // desktop runs for a long time, then optimizes away stuff at
+                // runtime that is still present in the site tree?)
+                archives.optimize(
+                    cache_dir,
+                    &optimizer,
+                    processing
+                )?;
+            }
+
+            for audio in &self.audio {
+                audio.optimize(
+                    cache_dir,
+                    &optimizer,
+                    processing
+                )?;
+            }
+
+            for image in &self.images {
+                image.optimize(
+                    cache_dir,
+                    &optimizer,
+                    processing
+                )?;
+            }
+
+            for procedural_cover in &self.procedural_covers {
+                procedural_cover.optimize(
+                    cache_dir,
+                    &optimizer,
+                    processing
+                )?;
+            }
+
+            if optimization == CacheOptimization::Manual {
+                self.report_stale(processing);
+            }
         }
+
+        Ok(())
     }
 
-    fn optimize_audio(
-        &self,
-        audio: &AudioRc,
-        context: &Context,
-        optimizer: &CacheOptimizer
-    ) {
-        let mut audio_mut = audio.borrow_mut();
+    fn register_files<R: Reporter>(
+        &mut self,
+        cache_dir: &Path,
+        processing: &Processing<R>
+    ) -> Result<(), io::Error> {
+        for dir_entry_result in cache_dir.read_dir()? {
+            let dir_entry = dir_entry_result?;
 
-        audio_mut.views.retain(|view| {
-            if optimizer.obsolete(view) {
-                info_cache!(
-                    "Removed expired cache view for {}.",
-                    view.file_meta.path.display()
-                );
-                false
-            } else {
-                true
-            }
-        });
+            if let Ok(file_type) = dir_entry.file_type() {
+                let file_name = string_from_os(dir_entry.file_name());
 
-        if audio_mut.processed
-            .iter()
-            .any(|processed_audio| optimizer.obsolete(&processed_audio.asset))
-        {
-             let views_context = if audio_mut.views.is_empty() {
-                "without views".to_string()
-            } else {
-                let paths = audio_mut.views
-                    .iter()
-                    .map(|view| view.file_meta.path.display().to_string())
-                    .collect::<Vec<String>>()
-                    .join(", ");
+                if file_type.is_dir() {
+                    let message = format!("Removing incompatible cache directory {file_name} - it was probably created with a different version of faircamp.");
+                    processing.reporter.report(ProcessingMessageCategory::Cache, message);
 
-                format!("for {paths}")
-            };
+                    fs::remove_dir_all(dir_entry.path())?;
+                } else if file_type.is_file() {
 
-            audio_mut.processed.retain_mut(|processed_audio| {
-                if optimizer.obsolete(&processed_audio.asset) {
-                    let _ = fs::remove_file(context.cache_dir.join(&processed_audio.asset.filename));
-                    info_cache!(
-                        "Removed cached processed audio ({}) {}.",
-                        processed_audio.format,
-                        views_context
-                    );
-
-                    false
-                } else {
-                    true
-                }
-            });
-        }
-
-        if audio_mut.processed.is_empty() && audio_mut.views.is_empty() {
-            let _ = fs::remove_file(audio_mut.manifest_path(&context.cache_dir));
-        } else {
-            audio_mut.persist_to_cache(&context.cache_dir);
-        }
-    }
-
-    fn optimize_image(
-        &self,
-        context: &Context,
-        image: &ImageRc,
-        optimizer: &CacheOptimizer
-    ) {
-        let mut image_mut = image.borrow_mut();
-        let mut keep_container = false;
-
-        image_mut.views.retain(|view| {
-            if optimizer.obsolete(view) {
-                info_cache!(
-                    "Removed expired cache view for {}.",
-                    view.file_meta.path.display()
-                );
-                false
-            } else {
-                true
-            }
-        });
-
-        let views_context = if image_mut.views.is_empty() {
-            "without views".to_string()
-        } else {
-            let paths = image_mut.views
-                .iter()
-                .map(|view| view.file_meta.path.display().to_string())
-                .collect::<Vec<String>>()
-                .join(", ");
-
-            format!("for {paths}")
-        };
-
-        match image_mut.background_asset
-            .as_ref()
-            .map(|asset| optimizer.obsolete(asset)) {
-            Some(true) => {
-                let _ = fs::remove_file(context.cache_dir.join(image_mut.background_asset.take().unwrap().filename));
-                info_cache!("Removed cached background image asset {}.", views_context);
-            }
-            Some(false) => keep_container = true,
-            None => ()
-        }
-
-        match image_mut.feed_asset
-            .as_ref()
-            .map(|asset| optimizer.obsolete(asset)) {
-            Some(true) => {
-                let _ = fs::remove_file(context.cache_dir.join(image_mut.feed_asset.take().unwrap().filename));
-                info_cache!("Removed cached feed image asset (feed) {}.", views_context);
-            }
-            Some(false) => keep_container = true,
-            None => ()
-        }
-
-        match image_mut.artist_assets
-            .as_ref()
-            .map(|assets| optimizer.obsolete(assets)) {
-            Some(true) => {
-                for asset in image_mut.artist_assets.take().unwrap().all() {
-                    let _ = fs::remove_file(context.cache_dir.join(&asset.filename));
-                    info_cache!(
-                        "Removed cached image asset ({}) {} {}x{}.",
-                        "artist",
-                        &views_context,
-                        asset.height,
-                        asset.width
-                    );
-                }
-            }
-            Some(false) => keep_container = true,
-            None => ()
-        }
-
-        match image_mut.cover_assets
-            .as_ref()
-            .map(|assets| optimizer.obsolete(assets)) {
-            Some(true) => {
-                for asset in image_mut.cover_assets.take().unwrap().all() {
-                    let _ = fs::remove_file(context.cache_dir.join(&asset.filename));
-                    info_cache!(
-                        "Removed cached image asset ({}) {} {}x{}.",
-                        "cover",
-                        &views_context,
-                        asset.edge_size,
-                        asset.edge_size
-                    );
-                }
-            }
-            Some(false) => keep_container = true,
-            None => ()
-        }
-
-        if keep_container {
-            image_mut.persist_to_cache(&context.cache_dir);
-        } else {
-            let _ = fs::remove_file(image_mut.manifest_path(&context.cache_dir));
-        }
-    }
-
-    fn optimize_procedural_cover(
-        &self,
-        context: &Context,
-        optimizer: &CacheOptimizer,
-        procedural_cover: &ProceduralCoverRc,
-    ) {
-        let procedural_cover_ref = procedural_cover.borrow();
-
-        if optimizer.obsolete(&*procedural_cover_ref) {
-            let signature = procedural_cover_ref.signature;
-
-            info_cache!("Removed cached procedural cover assets with signature {}.", signature);
-
-            let _ = fs::remove_file(context.cache_dir.join(&procedural_cover_ref.asset_120.filename));
-            let _ = fs::remove_file(context.cache_dir.join(&procedural_cover_ref.asset_240.filename));
-            let _ = fs::remove_file(context.cache_dir.join(&procedural_cover_ref.asset_480.filename));
-            let _ = fs::remove_file(context.cache_dir.join(&procedural_cover_ref.asset_720.filename));
-            let _ = fs::remove_file(procedural_cover_ref.manifest_path(&context.cache_dir));
-        } else {
-            procedural_cover_ref.persist_to_cache(&context.cache_dir);
-        }
-    }
-
-    fn process_manifests(&mut self, context: &Context) {
-        for file_name in mem::take(&mut self.manifests) {
-            if file_name.ends_with(&format!(".{}.bincode", Archives::CACHE_SERIALIZATION_KEY)) {
-                self.retrieve_archives(context, &file_name);
-            } else if file_name.ends_with(&format!(".{}.bincode", Audio::CACHE_SERIALIZATION_KEY)) {
-                self.retrieve_audio(context, &file_name);
-            } else if file_name.ends_with(&format!(".{}.bincode", Image::CACHE_SERIALIZATION_KEY)) {
-                self.retrieve_image(context, &file_name);
-            } else if file_name.ends_with(&format!(".{}.bincode", ProceduralCover::CACHE_SERIALIZATION_KEY)) {
-                self.retrieve_procedural_cover(context, &file_name);
-            } else {
-                info!(
-                    "Removing incompatible cache manifest {} - it was probably created with a different version of faircamp.",
-                    file_name
-                );
-                let _ = fs::remove_file(context.cache_dir.join(&file_name));
-            }
-        }
-    }
-
-    fn register_files(&mut self, cache_dir: &Path) {
-        let dir_entries = match cache_dir.read_dir() {
-            Ok(dir_entries) => dir_entries,
-            Err(err) => panic!("Could not read cache_dir ({err})")
-        };
-
-        for dir_entry_result in dir_entries {
-            if let Ok(dir_entry) = dir_entry_result {
-                if let Ok(file_type) = dir_entry.file_type() {
-                    let file_name = string_from_os(dir_entry.file_name());
-
-                    if file_type.is_dir() {
-                        info!(
-                            "Removing incompatible cache directory {} - it was probably created with a different version of faircamp.",
-                            file_name
-                        );
-                        let _ = fs::remove_dir_all(dir_entry.path());
-                    } else if file_type.is_file() {
-
-                        if file_name.ends_with(".bincode") {
-                            self.manifests.push(file_name);
-                        } else if file_name != CACHE_VERSION_MARKER {
-                            self.assets.insert(file_name, false);
-                        }
-                    } else {
-                        info!("Ignoring unsupported cache file {} of type {:?}", file_name, file_type);
+                    if file_name.ends_with(".bincode") {
+                        self.manifests.push(file_name);
+                    } else if file_name != CACHE_VERSION_MARKER {
+                        self.assets.insert(file_name, false);
                     }
+                } else {
+                    let message = format!("Ignoring unsupported cache file {file_name} of type {file_type:?}");
+                    processing.reporter.report(ProcessingMessageCategory::Cache, message);
                 }
             }
         }
+
+        Ok(())
     }
 
-    fn remove_orphaned_assets(&mut self, cache_dir: &Path) {
+    fn remove_orphaned_assets<R: Reporter>(
+        &mut self,
+        cache_dir: &Path,
+        processing: &Processing<R>
+    ) -> Result<(), io::Error> {
         for (file_name, used) in self.assets.drain() {
             if !used {
-                info!(
-                    "Removing orphaned cache asset ({}).",
-                    file_name
-                );
-                let _ = fs::remove_file(cache_dir.join(file_name));
+                let message = format!("Removing orphaned cache asset ({file_name}).");
+                processing.reporter.report(ProcessingMessageCategory::Cache, message);
+
+                fs::remove_file(cache_dir.join(file_name))?;
             }
         }
+
+        Ok(())
     }
 
-    pub fn report_stale(&self) {
+    pub fn report_stale<R: Reporter>(
+        &self,
+        processing: &Processing<R>
+    ) {
         let mut num_unused = 0;
         let mut unused_bytesize = 0;
 
         for archives in &self.archives {
-            report_stale_archives(archives, &mut num_unused, &mut unused_bytesize);
+            archives.report_stale(&mut num_unused, &mut unused_bytesize);
         }
 
         for audio in &self.audio {
-            report_stale_audio(audio, &mut num_unused, &mut unused_bytesize);
+            audio.report_stale(&mut num_unused, &mut unused_bytesize);
         }
 
         for image in &self.images {
-            report_stale_images(image, &mut num_unused, &mut unused_bytesize);
+            image.report_stale(&mut num_unused, &mut unused_bytesize);
         }
 
         for procedural_cover in &self.procedural_covers {
-            report_stale_procedural_cover(procedural_cover, &mut num_unused, &mut unused_bytesize);
+            procedural_cover.report_stale(&mut num_unused, &mut unused_bytesize);
         }
 
-        if num_unused > 0 {
-            info_cache!(
-                "{} cached assets were identified as obsolete - you can run 'faircamp --optimize-cache' to remove them and reclaim {} of disk space.",
-                num_unused,
-                format_bytes(unused_bytesize)
-            );
+        let message = if num_unused > 0 {
+            let unused_bytesize_formatted = format_bytes(unused_bytesize);
+            // TODO: Hint at GUI option for optimizing the cache (and implement that)
+            format!("{num_unused} cached assets were identified as obsolete - you can run 'faircamp --optimize-cache' to remove them and reclaim {unused_bytesize_formatted} of disk space.")
         } else {
-            info_cache!("No cached assets identified as obsolete.");
-        }
+            String::from("No cached assets identified as obsolete.")
+        };
+
+        processing.reporter.report(ProcessingMessageCategory::Cache, message);
     }
 
-    pub fn retrieve(context: &Context) -> Cache {
+    pub fn retrieve<R: Reporter>(
+        context: &Context,
+        processing: &Processing<R>
+    ) -> Result<Cache, io::Error> {
         let mut cache = Cache::new();
 
         let version_marker_file = context.cache_dir.join(CACHE_VERSION_MARKER);
 
         if version_marker_file.exists() {
-            cache.register_files(&context.cache_dir);
-            cache.process_manifests(context);
-            cache.remove_orphaned_assets(&context.cache_dir);
+            cache.register_files(
+                &context.cache_dir,
+                processing
+            )?;
+
+            cache.retrieve_snapshots(
+                context,
+                processing
+            )?;
+
+            cache.remove_orphaned_assets(
+                &context.cache_dir,
+                processing
+            )?;
         } else {
             if context.cache_dir.exists() {
-                info!("Existing cache data is in an incompatible format (from a different faircamp version), the cache will be purged and regenerated.");
-                ensure_empty_dir(&context.cache_dir);
+                let message = String::from("Existing cache data is in an incompatible format (from a different faircamp version), the cache will be purged and regenerated.");
+                processing.reporter.report(ProcessingMessageCategory::Cache, message);
+
+                ensure_empty_dir(&context.cache_dir)?;
             } else {
-                fs::create_dir_all(&context.cache_dir).unwrap();
+                fs::create_dir_all(&context.cache_dir)?;
             }
 
-            fs::write(version_marker_file, "").unwrap();
+            fs::write(version_marker_file, "")?;
         }
 
-        cache
+        Ok(cache)
     }
 
-    fn retrieve_archives(&mut self, context: &Context, file_name: &str) {
+    fn retrieve_archives<R: Reporter>(
+        &mut self,
+        context: &Context,
+        file_name: &str,
+        processing: &Processing<R>
+    ) -> Result<(), io::Error> {
         let manifest_path = context.cache_dir.join(file_name);
 
-        if let Some(mut archives_mut) = Archives::deserialize_cached(&manifest_path) {
+        if let Some(mut archives_snapshot) = ArchivesSnapshot::deserialize(&manifest_path) {
             let mut dead_references_removed = false;
 
-            archives_mut.formats.retain(|archive| {
+            archives_snapshot.formats.retain(|archive| {
                 if let Some(used) = self.assets.get_mut(&archive.asset.filename) {
                     *used = true;
                     true
@@ -650,53 +370,60 @@ impl Cache {
                 }
             });
 
-            if !archives_mut.formats.is_empty() {
+            if !archives_snapshot.formats.is_empty() {
                 if dead_references_removed {
-                    // Persist corrections so we don't have to re-apply them next time around
-                    archives_mut.persist_to_cache(&context.cache_dir);
+                    // Persist corrections so we don't have to re-apply them
+                    // next time around
+                    archives_snapshot.persist(&context.cache_dir)?;
                 }
 
-                self.archives.push(ArchivesRc::new(archives_mut));
+                self.archives.push(Arc::new(archives_snapshot.into_archives()));
             } else {
                 // No single cached asset present, we throw away the manifest
-                let _ = fs::remove_file(&manifest_path);
+                fs::remove_file(&manifest_path)?;
             }
         } else {
-            info!(
-                "Removing incompatible archives cache manifest ({}) - it was probably created with a different version of faircamp.",
-                file_name
-            );
-            let _ = fs::remove_file(&manifest_path);
+            let message = format!("Removing incompatible archives cache manifest ({file_name}) - it was probably created with a different version of faircamp.");
+            processing.reporter.report(ProcessingMessageCategory::Cache, message);
+
+            fs::remove_file(&manifest_path)?;
         }
+
+        Ok(())
     }
 
-    fn retrieve_audio(
+    fn retrieve_audio<R: Reporter>(
         &mut self,
         context: &Context,
-        file_name: &str
-    ) {
+        file_name: &str,
+        processing: &Processing<R>
+    ) -> Result<(), io::Error> {
         let manifest_path = context.cache_dir.join(file_name);
 
-        if let Some(mut audio_mut) = Audio::deserialize_cached(&manifest_path) {
-            if audio_mut.hash.incompatible_version() {
-                match recompute_hash(context, &audio_mut.views) {
+        if let Some(mut audio_snapshot) = AudioSnapshot::deserialize(&manifest_path) {
+            if audio_snapshot.hash.incompatible_version() {
+                match recompute_hash(
+                    context,
+                    processing,
+                    &audio_snapshot.mutable.views
+                ) {
                     Some(hash) => {
-                        audio_mut.hash = hash;
+                        audio_snapshot.hash = hash;
                     }
                     None => {
-                        info!(
-                            "Removing cache manifest {} because its hash was incompatible (from a different version of faircamp) and no files were available to recompute it.",
-                            file_name
-                        );
-                        let _ = fs::remove_file(manifest_path);
-                        return;
+                        let message = format!("Removing audio cache snapshot {file_name} because its hash was incompatible (from a different version of faircamp) and no files were available to recompute it.");
+                        processing.reporter.report(ProcessingMessageCategory::Cache, message);
+
+                        fs::remove_file(manifest_path)?;
+
+                        return Ok(());
                     }
                 }
             }
 
             let mut dead_references_removed = false;
 
-            audio_mut.processed.retain(|processed_audio| {
+            audio_snapshot.mutable.processed.retain(|processed_audio| {
                 if let Some(used) = self.assets.get_mut(&processed_audio.asset.filename) {
                     *used = true;
                     true
@@ -708,49 +435,52 @@ impl Cache {
 
             if dead_references_removed {
                 // Persist corrections so we don't have to re-apply them next time around
-                audio_mut.persist_to_cache(&context.cache_dir);
+                audio_snapshot.persist(&context.cache_dir)?;
             }
 
-            // With archives and images we would throw away
-            // the manifest here if no actual cached assets are
-            // present. However for a track the cached metadata
-            // contains AudioMeta, which is expensively computed,
-            // therefore we always retain the manifest and only
-            // remove it if cache optimization calls for it.
-
-            self.audio.push(AudioRc::new(audio_mut));
+            self.audio.push(Arc::new(audio_snapshot.into_audio()));
         } else {
-            info!(
-                "Removing incompatible audio cache manifest ({}) - it was probably created with a different version of faircamp.",
-                file_name
-            );
-            let _ = fs::remove_file(&manifest_path);
+            let message = format!("Removing incompatible audio cache snapshot ({file_name}) - it was probably created with a different version of faircamp.");
+            processing.reporter.report(ProcessingMessageCategory::Cache, message);
+
+            fs::remove_file(&manifest_path)?;
         }
+
+        Ok(())
     }
 
-    fn retrieve_image(&mut self, context: &Context, file_name: &str) {
+    fn retrieve_image<R: Reporter>(
+        &mut self,
+        context: &Context,
+        file_name: &str,
+        processing: &Processing<R>
+    ) -> Result<(), io::Error> {
         let manifest_path = &context.cache_dir.join(file_name);
 
-        if let Some(mut image_mut) = Image::deserialize_cached(manifest_path) {
-            if image_mut.hash.incompatible_version() {
-                match recompute_hash(context, &image_mut.views) {
+        if let Some(mut image_snapshot) = ImageSnapshot::deserialize(manifest_path) {
+            if image_snapshot.hash.incompatible_version() {
+                match recompute_hash(
+                    context,
+                    processing,
+                    &image_snapshot.mutable.views
+                ) {
                     Some(hash) => {
-                        image_mut.hash = hash;
+                        image_snapshot.hash = hash;
                     }
                     None => {
-                        info!(
-                            "Removing cache manifest {} because its hash was incompatible (from a different version of faircamp) and no files were available to recompute it.",
-                            file_name
-                        );
-                        let _ = fs::remove_file(manifest_path);
-                        return;
+                        let message = format!("Removing image cache snapshot {file_name} because its hash was incompatible (from a different version of faircamp) and no files were available to recompute it.");
+                        processing.reporter.report(ProcessingMessageCategory::Cache, message);
+
+                        fs::remove_file(manifest_path)?;
+
+                        return Ok(());
                     }
                 }
             }
 
             let mut dead_references_removed = false;
 
-            if let Some(artist_assets) = image_mut.artist_assets.as_mut() {
+            if let Some(artist_assets) = image_snapshot.mutable.artist_assets.as_mut() {
                 let all_assets = artist_assets.all();
 
                 if all_assets.iter().all(|asset| self.assets.contains_key(&asset.filename)) {
@@ -762,21 +492,21 @@ impl Cache {
                     // If a single artist asset is in a corrupt state (cached file missing)
                     // we drop all artist assets, letting them become orphaned so the cache
                     // removes them afterwards.
-                    image_mut.artist_assets = None;
+                    image_snapshot.mutable.artist_assets = None;
                     dead_references_removed = true;
                 }
             }
 
-            if let Some(background_asset) = &image_mut.background_asset {
+            if let Some(background_asset) = &image_snapshot.mutable.background_asset {
                 if let Some(used) = self.assets.get_mut(&background_asset.filename) {
                     *used = true;
                 } else {
-                    image_mut.background_asset = None;
+                    image_snapshot.mutable.background_asset = None;
                     dead_references_removed = true;
                 }
             }
 
-            if let Some(cover_assets) = image_mut.cover_assets.as_mut() {
+            if let Some(cover_assets) = image_snapshot.mutable.cover_assets.as_mut() {
                 let all_assets = cover_assets.all();
 
                 if all_assets.iter().all(|asset| self.assets.contains_key(&asset.filename)) {
@@ -788,63 +518,65 @@ impl Cache {
                     // If a single cover asset is in a corrupt state (cached file missing)
                     // we drop all cover assets, letting them become orphaned so the cache
                     // removes them afterwards.
-                    image_mut.artist_assets = None;
+                    image_snapshot.mutable.artist_assets = None;
                     dead_references_removed = true;
                 }
             }
 
-            if let Some(feed_asset) = &image_mut.feed_asset {
+            if let Some(feed_asset) = &image_snapshot.mutable.feed_asset {
                 if let Some(used) = self.assets.get_mut(&feed_asset.filename) {
                     *used = true;
                 } else {
-                    image_mut.feed_asset = None;
+                    image_snapshot.mutable.feed_asset = None;
                     dead_references_removed = true;
                 }
             }
 
-            if image_mut.artist_assets.is_some() ||
-                image_mut.background_asset.is_some() ||
-                image_mut.cover_assets.is_some() ||
-                image_mut.feed_asset.is_some() {
+            if image_snapshot.mutable.artist_assets.is_some() ||
+                image_snapshot.mutable.background_asset.is_some() ||
+                image_snapshot.mutable.cover_assets.is_some() ||
+                image_snapshot.mutable.feed_asset.is_some() {
                 if dead_references_removed {
                     // Persist corrections so we don't have to re-apply them next time around
-                    image_mut.persist_to_cache(&context.cache_dir);
+                    image_snapshot.persist(&context.cache_dir)?;
                 }
 
-                self.images.push(ImageRc::retrieved(image_mut));
+                self.images.push(Arc::new(image_snapshot.to_image()));
             } else {
                 // No single cached asset present, we throw away the manifest
-                let _ = fs::remove_file(manifest_path);
+                fs::remove_file(manifest_path)?;
             }
         } else {
-            info!(
-                "Removing incompatible image cache manifest ({}) - it was probably created with a different version of faircamp.",
-                file_name
-            );
-            let _ = fs::remove_file(manifest_path);
+            let message = format!("Removing incompatible image cache manifest ({file_name}) - it was probably created with a different version of faircamp.");
+            processing.reporter.report(ProcessingMessageCategory::Cache, message);
+
+            fs::remove_file(manifest_path)?;
         }
+
+        Ok(())
     }
 
-    fn retrieve_procedural_cover(
+    fn retrieve_procedural_cover<R: Reporter>(
         &mut self,
         context: &Context,
-        file_name: &str
-    ) {
+        file_name: &str,
+        processing: &Processing<R>
+    ) -> Result<(), io::Error> {
         let manifest_path = context.cache_dir.join(file_name);
 
-        if let Some(procedural_cover) = ProceduralCover::deserialize_cached(&manifest_path) {
-            if self.assets.contains_key(&procedural_cover.asset_120.filename) &&
-                self.assets.contains_key(&procedural_cover.asset_240.filename) &&
-                self.assets.contains_key(&procedural_cover.asset_480.filename) &&
-                self.assets.contains_key(&procedural_cover.asset_720.filename) {
-
+        if let Some(procedural_cover_snapshot) = ProceduralCoverSnapshot::deserialize(&manifest_path) {
+            if self.assets.contains_key(&procedural_cover_snapshot.mutable.asset_120.filename) &&
+                self.assets.contains_key(&procedural_cover_snapshot.mutable.asset_240.filename) &&
+                self.assets.contains_key(&procedural_cover_snapshot.mutable.asset_480.filename) &&
+                self.assets.contains_key(&procedural_cover_snapshot.mutable.asset_720.filename)
+            {
                 // All asset references have been verified, mark all as used
-                *self.assets.get_mut(&procedural_cover.asset_120.filename).unwrap() = true;
-                *self.assets.get_mut(&procedural_cover.asset_240.filename).unwrap() = true;
-                *self.assets.get_mut(&procedural_cover.asset_480.filename).unwrap() = true;
-                *self.assets.get_mut(&procedural_cover.asset_720.filename).unwrap() = true;
+                *self.assets.get_mut(&procedural_cover_snapshot.mutable.asset_120.filename).unwrap() = true;
+                *self.assets.get_mut(&procedural_cover_snapshot.mutable.asset_240.filename).unwrap() = true;
+                *self.assets.get_mut(&procedural_cover_snapshot.mutable.asset_480.filename).unwrap() = true;
+                *self.assets.get_mut(&procedural_cover_snapshot.mutable.asset_720.filename).unwrap() = true;
 
-                self.procedural_covers.push(ProceduralCoverRc::new(procedural_cover));
+                self.procedural_covers.push(Arc::new(procedural_cover_snapshot.into_procedural_cover()));
             } else {
                 // If a single procedural cover asset is in a corrupt state
                 // (cached file missing) we drop the entire procedural cover
@@ -852,15 +584,57 @@ impl Cache {
                 // them afterwards.
 
                 // Throw away the manifest
-                let _ = fs::remove_file(&manifest_path);
+                fs::remove_file(&manifest_path)?;
             }
         } else {
-            info!(
-                "Removing incompatible procedural cover cache manifest ({}) - it was probably created with a different version of faircamp.",
-                file_name
-            );
-            let _ = fs::remove_file(&manifest_path);
+            let message = format!("Removing incompatible archives cache manifest ({file_name}) - it was probably created with a different version of faircamp.");
+            processing.reporter.report(ProcessingMessageCategory::Cache, message);
+
+            fs::remove_file(&manifest_path)?;
         }
+
+        Ok(())
+    }
+
+    fn retrieve_snapshots<R: Reporter>(
+        &mut self,
+        context: &Context,
+        processing: &Processing<R>
+    ) -> Result<(), io::Error> {
+        for file_name in mem::take(&mut self.manifests) {
+            if file_name.ends_with(ArchivesSnapshot::EXTENSION) {
+                self.retrieve_archives(
+                    context,
+                    &file_name,
+                    processing
+                )?;
+            } else if file_name.ends_with(AudioSnapshot::EXTENSION) {
+                self.retrieve_audio(
+                    context,
+                    &file_name,
+                    processing
+                )?;
+            } else if file_name.ends_with(ImageSnapshot::EXTENSION) {
+                self.retrieve_image(
+                    context,
+                    &file_name,
+                    processing
+                )?;
+            } else if file_name.ends_with(ProceduralCoverSnapshot::EXTENSION) {
+                self.retrieve_procedural_cover(
+                    context,
+                    &file_name,
+                    processing
+                )?;
+            } else {
+                let message = format!("Removing incompatible cache snapshot {file_name} - it was probably created with a different version of faircamp.");
+                processing.reporter.report(ProcessingMessageCategory::Cache, message);
+
+                fs::remove_file(context.cache_dir.join(&file_name))?;
+            }
+        }
+
+        Ok(())
     }
 
     /// This basically checks "Do we have cached download archives with the
@@ -868,27 +642,33 @@ impl Cache {
     /// of of the release?" (whether we have the image and audio in all
     /// required formats is not yet relevant at this point). If yes they are
     /// returned, otherwise created (but not yet computed).
-    pub fn get_or_create_archives(&mut self, signature: u64) -> ArchivesRc {
-        for archive in &self.archives {
-            if archive.borrow().signature == signature {
-                return archive.clone();
+    pub fn get_or_create_archives(
+        &mut self,
+        signature: u64
+    ) -> Arc<Archives> {
+        for archives in &self.archives {
+            if archives.signature == signature {
+                return Arc::clone(&archives);
             }
         }
 
-        let archive = ArchivesRc::new(Archives::new(signature));
-        self.archives.push(archive.clone());
-        archive
+        let archives = Arc::new(Archives::new(signature));
+
+        self.archives.push(Arc::clone(&archives));
+
+        archives
     }
 
     /// Obtain audio by either reviving a view or computing a new
     /// audio instance from scratch. This may fail when we create
     /// a new instance and the decoding fails somehow.
-    pub fn get_or_create_audio_view(
+    pub fn get_or_create_audio_view<R: Reporter>(
         &mut self,
         context: &Context,
+        extension: &str,
+        processing: &Processing<R>,
         source_path: &Path,
-        extension: &str
-    ) -> Result<AudioRcView, String> {
+    ) -> Result<AudioView, io::Error> {
         // First attempt to get existing audio by matching against multiple
         // superficial markers (same relative path in catalog, same filesize,
         // same modified date)
@@ -897,7 +677,9 @@ impl Cache {
 
         for audio in &self.audio {
             if audio.revive_view(&file_meta) {
-                return Ok(AudioRcView::new(file_meta, audio.clone()));
+                let audio_view = AudioView::new(Arc::clone(audio), file_meta);
+
+                return Ok(audio_view);
             }
         }
 
@@ -906,89 +688,88 @@ impl Cache {
         let hash = SourceHash::new(&context.catalog_dir.join(source_path));
 
         for audio in &self.audio {
-            if audio.matches_hash(&hash) {
+            if audio.hash == hash {
                 audio.add_view(&file_meta);
-                return Ok(AudioRcView::new(file_meta, audio.clone()));
+
+                let audio_view = AudioView::new(Arc::clone(audio), file_meta);
+
+                return Ok(audio_view);
             }
         }
 
         // Lastly, if no existing audio was found, create and compute a
         // new audio instance
 
-        let tag_meta = match TagMeta::extract(context, extension, source_path) {
-            Ok(tag_meta) => tag_meta,
-            Err(err) => return Err(err)
-        };
+        let tag_meta = TagMeta::extract(
+            context,
+            extension,
+            processing,
+            source_path
+        )?;
 
         let audio_format_family = AudioFormatFamily::from_extension_unchecked(extension);
 
-        let mut audio = Audio::new(
+        let audio = Audio::new(
             audio_format_family,
             file_meta.clone(),
             hash,
             tag_meta
         );
 
-        // TODO: We only have an instant need for tag_meta when we establish
-        // new audio (aquired above), but can acquire audio_meta and peaks
-        // at any later time. Audio has already been altered to only optionally
-        // store audio_meta and peaks – implement the delayed computation. (i.e.
-        // do not extract this stuff here, but elsewhere and potentially in two steps:
-        // audio_meta (always, potentially quick), then - if we even need them - the
-        // peaks (slowest computation).
-        match AudioMeta::extract(context, extension, source_path) {
-            Ok((audio_meta, peaks)) => {
-                audio.meta = Some(audio_meta);
-                audio.peaks = Some(peaks);
-            }
-            Err(err) => return Err(err)
-        }
+        let mutable_audio_snapshot = audio.mutable.lock().unwrap().clone();
 
-        audio.persist_to_cache(&context.cache_dir);
+        audio
+            .to_snapshot(mutable_audio_snapshot)
+            .persist(&context.cache_dir)?;
 
-        let audio_ref = AudioRc::new(audio);
+        let audio = Arc::new(audio);
 
-        self.audio.push(audio_ref.clone());
+        self.audio.push(Arc::clone(&audio));
 
-        Ok(AudioRcView::new(file_meta, audio_ref))
+        let audio_view = AudioView::new(audio, file_meta);
+
+        Ok(audio_view)
     }
 
     pub fn get_or_create_image(
         &mut self,
         context: &Context,
         source_path: &Path
-    ) -> ImageRcView {
+    ) -> ImageView {
         let file_meta = FileMeta::new(context, source_path);
 
         for image in &self.images {
             if image.revive_view(&file_meta) {
-                return ImageRcView::new(file_meta, image.clone());
+                return ImageView::new(file_meta, image.clone());
             }
         }
 
         let hash = SourceHash::new(&context.catalog_dir.join(source_path));
 
         for image in &self.images {
-            if image.matches_hash(&hash) {
+            if image.hash == hash {
                 image.add_view(&file_meta);
-                return ImageRcView::new(file_meta, image.clone());
+                return ImageView::new(file_meta, image.clone());
             }
         }
 
-        let image = ImageRc::new(file_meta.clone(), hash);
-        self.images.push(image.clone());
-        ImageRcView::new(file_meta, image)
+        let image = Arc::new(Image::new(file_meta.clone(), hash));
+
+        self.images.push(Arc::clone(&image));
+
+        ImageView::new(file_meta, image)
     }
 
     /// This basically checks "Do we have a cached procedural cover with the
     /// hash signature that uniquely identifies the procedural cover?"
-    pub fn get_or_create_procedural_cover(
+    pub fn get_or_create_procedural_cover<R: Reporter>(
         &mut self,
         context: &Context,
         cover_generator: &CoverGenerator,
+        processing: &Processing<R>,
         title: &str,
         tracks: &[&Track]
-    ) -> ProceduralCoverRc {
+    ) -> Result<Arc<ProceduralCover>, io::Error> {
         // Compute a signature for the needed cover, factoring in all data
         // that is used in the generation of the cover (cover generator and
         // tracks).
@@ -1003,34 +784,42 @@ impl Cache {
 
         for track in tracks {
             if let Some(audio_view) = &track.audio_view {
-                audio_view.borrow().hash.hash(&mut hasher);
+                audio_view.hash.hash(&mut hasher);
             }
         }
 
         let signature = hasher.finish();
 
         // If we already have a cached procedural cover matching the signature, return it
+
         for procedural_cover in &self.procedural_covers {
-            if procedural_cover.borrow().signature == signature {
-                procedural_cover.borrow_mut().unmark_stale();
-                return procedural_cover.clone();
+            if procedural_cover.signature == signature {
+                procedural_cover.mutable.lock().unwrap().unmark_stale();
+                return Ok(procedural_cover.clone());
             }
         }
 
         // Otherwise generate the cover, persist it to cache and return it
-        let procedural_cover = cover_generator.generate(
+
+        let procedural_cover_mutable = cover_generator.generate(
             context,
+            processing,
             signature,
             title,
             tracks
         );
 
-        let procedural_cover_rc = ProceduralCoverRc::new(procedural_cover);
+        let procedural_cover_mutable_snapshot = procedural_cover_mutable.clone();
 
-        procedural_cover_rc.borrow().persist_to_cache(&context.cache_dir);
+        let procedural_cover = Arc::new(ProceduralCover::new(procedural_cover_mutable, signature));
 
-        self.procedural_covers.push(procedural_cover_rc.clone());
-        procedural_cover_rc
+        procedural_cover
+            .to_snapshot(procedural_cover_mutable_snapshot)
+            .persist(&context.cache_dir)?;
+
+        self.procedural_covers.push(Arc::clone(&procedural_cover));
+
+        Ok(procedural_cover)
     }
 }
 

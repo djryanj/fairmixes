@@ -16,12 +16,12 @@ pub struct SiteAsset {
 /// Represents site metadata - mostly arbitrary html that is injected into the
 /// <head>…</head> of the page, which may contain dynamically interpolatable
 /// references to filenames - in a parsed, tokenized form.
-#[derive(Debug)]
+#[derive(Clone, Debug)]
 pub struct SiteMetadata {
     pub tokens: Vec<SiteMetadataToken>
 }
 
-#[derive(Debug)]
+#[derive(Clone, Debug)]
 pub enum SiteMetadataToken {
     Markup(String),
     ResolvedSiteAsset {

@@ -14,7 +14,7 @@ use crate::{
     Price
 };
 
-#[derive(Debug)]
+#[derive(Clone, Debug)]
 pub struct MultitrackPropagation {
     presentation: SitePropagatingProp<Presentation>
 }
@@ -26,7 +26,7 @@ pub enum Scope {
     Track
 }
 
-#[derive(Debug)]
+#[derive(Clone, Debug)]
 pub struct SitePropagatingProp<T> {
     pub artist: Option<SiteTracedValue<T>>,
     pub global: Option<SiteTracedValue<T>>,
@@ -34,13 +34,13 @@ pub struct SitePropagatingProp<T> {
     pub track: Option<SiteTracedValue<T>>
 }
 
-#[derive(Debug)]
+#[derive(Clone, Debug)]
 pub struct SitePropagatingProps {
     pub multitrack_price: SitePropagatingProp<Price>,
     pub presentation: SitePropagatingProp<Presentation>
 }
 
-#[derive(Debug)]
+#[derive(Clone, Debug)]
 pub struct SiteTracedValue<T> {
     pub origin: Origin,
     pub value: T

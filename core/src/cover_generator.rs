@@ -20,8 +20,11 @@ use tiny_skia::{
 
 use crate::{
     Context,
-    ProceduralCover,
+    Processing,
+    ProcessingMessageCategory,
     ProceduralCoverAsset,
+    ProceduralCoverMutable,
+    Reporter,
     Track
 };
 use crate::util::uid;
@@ -50,8 +53,10 @@ pub fn longest_track_duration_unchecked(tracks: &[&Track]) -> f32 {
 
     for track in tracks {
         if let Some(audio_view) = &track.audio_view {
-            let audio = audio_view.borrow();
-            let duration_seconds = audio.meta.as_ref().unwrap().duration_seconds;
+            let duration_seconds = {
+                let audio_mutable = audio_view.mutable.lock().unwrap();
+                audio_mutable.meta.as_ref().unwrap().duration_seconds
+            };
 
             if duration_seconds > longest_track_duration {
                 longest_track_duration = duration_seconds;
@@ -70,8 +75,10 @@ pub fn shortest_track_duration_unchecked(tracks: &[&Track]) -> f32 {
 
     for track in tracks {
         if let Some(audio_view) = &track.audio_view {
-            let audio = audio_view.borrow();
-            let duration_seconds = audio.meta.as_ref().unwrap().duration_seconds;
+            let duration_seconds = {
+                let audio_mutable = audio_view.mutable.lock().unwrap();
+                audio_mutable.meta.as_ref().unwrap().duration_seconds
+            };
 
             if duration_seconds < shortest_track_duration {
                 shortest_track_duration = duration_seconds;
@@ -106,18 +113,19 @@ impl CoverGenerator {
 
     // TODO: We need to ensure our covers have no alpha and are baked
     // against a background color derived from the theme (e.g.).
-    pub fn generate(
+    pub fn generate<R: Reporter>(
         &self,
         context: &Context,
+        processing: &Processing<R>,
         signature: u64,
         title: &str,
         tracks: &[&Track]
-    ) -> ProceduralCover {
+    ) -> ProceduralCoverMutable {
         let generator_name = self.name();
 
         let generate_for_size = |edge_size: u32| -> ProceduralCoverAsset {
             let message = format!("Procedural Cover for {title} in the style '{generator_name}' at {edge_size} pixel edge size");
-            info_generating!("{}", message);
+            processing.reporter.report(ProcessingMessageCategory::ImageGeneration, message);
 
             let filename = format!("{}.png", uid());
             let output_path = context.cache_dir.join(&filename);
@@ -139,13 +147,12 @@ impl CoverGenerator {
         let asset_240 = generate_for_size(240);
         let asset_120 = generate_for_size(120);
 
-        ProceduralCover {
+        ProceduralCoverMutable {
             asset_120,
             asset_240,
             asset_480,
             asset_720,
-            marked_stale: None,
-            signature
+            marked_stale: None
         }
     }
 
@@ -178,9 +185,9 @@ impl CoverGenerator {
 
         for (track_index, track) in tracks.iter().enumerate() {
             if let Some(audio_view) = &track.audio_view {
-                let audio = audio_view.borrow();
-                let audio_meta = audio.meta.as_ref().unwrap();
-                let peaks = audio.peaks.as_ref().unwrap();
+                let audio_mutable = audio_view.mutable.lock().unwrap();
+                let audio_meta = audio_mutable.meta.as_ref().unwrap();
+                let peaks = audio_mutable.peaks.as_ref().unwrap();
 
                 let amplitude_width = radius / tracks.len() as f32;
                 let track_arc_range = audio_meta.duration_seconds / longest_track_duration;
@@ -303,7 +310,8 @@ impl CoverGenerator {
             .iter()
             .map(|track| {
                 if let Some(audio_view) = &track.audio_view {
-                    audio_view.borrow().meta.as_ref().unwrap().duration_seconds
+                    let audio_mutable = audio_view.mutable.lock().unwrap();
+                    audio_mutable.meta.as_ref().unwrap().duration_seconds
                 } else {
                     0.0
                 }
@@ -322,9 +330,9 @@ impl CoverGenerator {
         let mut track_offset = 0.0;
         for track in tracks {
             if let Some(audio_view) = &track.audio_view {
-                let audio = audio_view.borrow();
-                let audio_meta = audio.meta.as_ref().unwrap();
-                let peaks = audio.peaks.as_ref().unwrap();
+                let audio_mutable = audio_view.mutable.lock().unwrap();
+                let audio_meta = audio_mutable.meta.as_ref().unwrap();
+                let peaks = audio_mutable.peaks.as_ref().unwrap();
 
                 let mut path_builder = PathBuilder::new();
 
@@ -389,9 +397,9 @@ impl CoverGenerator {
 
         for (track_index, track) in tracks.iter().enumerate() {
             if let Some(audio_view) = &track.audio_view {
-                let audio = audio_view.borrow();
-                let audio_meta = audio.meta.as_ref().unwrap();
-                let peaks = audio.peaks.as_ref().unwrap();
+                let audio_mutable = audio_view.mutable.lock().unwrap();
+                let audio_meta = audio_mutable.meta.as_ref().unwrap();
+                let peaks = audio_mutable.peaks.as_ref().unwrap();
 
                 let amplitude_range = 0.75;
                 let amplitude_width = radius * amplitude_range / tracks.len() as f32;
@@ -467,9 +475,9 @@ impl CoverGenerator {
 
         for (track_index, track) in tracks.iter().enumerate() {
             if let Some(audio_view) = &track.audio_view {
-                let audio = audio_view.borrow();
-                let audio_meta = audio.meta.as_ref().unwrap();
-                let peaks = audio.peaks.as_ref().unwrap();
+                let audio_mutable = audio_view.mutable.lock().unwrap();
+                let audio_meta = audio_mutable.meta.as_ref().unwrap();
+                let peaks = audio_mutable.peaks.as_ref().unwrap();
 
                 let mut path_builder = PathBuilder::new();
 
@@ -534,7 +542,8 @@ impl CoverGenerator {
             .iter()
             .map(|track| {
                 if let Some(audio_view) = &track.audio_view {
-                    audio_view.borrow().meta.as_ref().unwrap().duration_seconds
+                    let audio_mutable = audio_view.mutable.lock().unwrap();
+                    audio_mutable.meta.as_ref().unwrap().duration_seconds
                 } else {
                     0.0
                 }
@@ -548,9 +557,9 @@ impl CoverGenerator {
         let mut track_offset = 0.0;
         for track in tracks {
             if let Some(audio_view) = &track.audio_view {
-                let audio = audio_view.borrow();
-                let audio_meta = audio.meta.as_ref().unwrap();
-                let peaks = audio.peaks.as_ref().unwrap();
+                let audio_mutable = audio_view.mutable.lock().unwrap();
+                let audio_meta = audio_mutable.meta.as_ref().unwrap();
+                let peaks = audio_mutable.peaks.as_ref().unwrap();
 
                 let mut path_builder = PathBuilder::new();
 

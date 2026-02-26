@@ -16,10 +16,10 @@ use faircamp_core::{
     Feeds,
     PodcastCategory,
     ProcAudioAsset,
+    ProcAudio,
     ProcAudioFormat,
     ProcCatalog,
     ProcFeedImage,
-    ProcTrackAudio,
     SiteUrl
 };
 use faircamp_util::{
@@ -255,7 +255,7 @@ pub fn render_rss(
 
 /// Right now this selects an MP3 asset that is closest to an average bitrate
 /// of 135Kbps, if any is present.
-pub fn select_suitable_audio_asset(track_audio: &ProcTrackAudio) -> Option<&ProcAudioAsset> {
+pub fn select_suitable_audio_asset(track_audio: &ProcAudio) -> Option<&ProcAudioAsset> {
     pub const PREFERRED_AVERAGE_MP3_BITRATE: u16 = 135;
 
     struct Selection<'a> {

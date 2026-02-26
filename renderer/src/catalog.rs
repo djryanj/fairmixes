@@ -8,7 +8,6 @@ use indoc::formatdoc;
 
 use faircamp_core::{
     PodcastCategory,
-    ProcAudioFormat,
     ProcCatalog,
     ProcFlatRelease,
     ProcTrackWithReleaseContext,
