@@ -71,6 +71,7 @@ Janina Hofmann<br>
 [Kari Smolander](https://karismolander.net/)<br>
 [keef](https://key13.uk)<br>
 [kel](https://mastodon.online/@kel)<br>
+[Khawla A.G.](https://lingo.lol/@khawla)<br>
 [Kristoffer Lislegaard](https://lisleg.com/)<br>
 [Lee Tusman](https://leetusman.com/)<br>
 [Léon van Kammen](https://2wa.isvery.ninja)<br>

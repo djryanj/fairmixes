@@ -1,3 +1,4 @@
+// SPDX-FileCopyrightText: 2026 Khawla A.G.
 // SPDX-FileCopyrightText: 2025 Élie Khalil
 // SPDX-FileCopyrightText: 2024 sknob
 // SPDX-FileCopyrightText: 2023 Florian Antoine
@@ -29,7 +30,7 @@ pub const FR: Translations = Translations {
     cover_image: Reviewed("Image de couverture"),
     default_unlock_info: Reviewed("Vous devez entrer un code pour déverrouiller ces téléchargements. Demandez au gestionnaire du site comment en obtenir un."),
     download: Reviewed("Télécharger"),
-    download_code_seems_incorrect: Unreviewed("Le code de déverrouillage semble être incorrect, veuillez vérifier les fautes de frappe."),
+    download_code_seems_incorrect: Reviewed("Le code de téléchargement semble être incorrect, veuillez vérifier les fautes de frappe."),
     downloads: Reviewed("Téléchargements"),
     downloads_permalink: Reviewed("telechargements"),
     embed: Reviewed("Intégrer"),
