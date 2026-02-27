@@ -13,6 +13,7 @@ export struct TrackData {
 }
 
 export component Track inherits VerticalBox {
+    callback open_url(string);
     callback persist(TrackData);
     in-out property <TrackData> track;
 
@@ -23,14 +24,21 @@ export component Track inherits VerticalBox {
     }
 
     Field {
+        docs_label: "title";
+        docs_url: "https://simonrepp.com/faircamp/manual/tracks-track-eno.html#title";
         label: @tr("Title");
+
+        open_url(url) => open_url(url);
         persist => persist(track);
         value <=> track.title;
     }
 
     Checkbox {
-        checked <=> track.unlisted;
+        docs_label: "unlisted";
         label: @tr("Unlisted");
+
+        checked <=> track.unlisted;
+        open_url(url) => open_url(url);
         persist => persist(track);
     }
 }

@@ -148,44 +148,38 @@ export component SiteWindow inherits Window {
 
             if active_view == View.Artist : Artist {
                 artist <=> artist;
-                persist => {
-                    root.persist_artist(artist);
-                }
+                open_url(url) => open_url(url);
+                persist => persist_artist(artist);
             }
 
             if active_view == View.Catalog : Catalog {
                 catalog <=> catalog;
-                persist => {
-                    root.persist_catalog(catalog);
-                }
+                open_url(url) => open_url(url);
+                persist => persist_catalog(catalog);
             }
 
             if active_view == View.CatalogGroup : CatalogGroup {
                 catalog_group <=> catalog_group;
-                persist => {
-                    root.persist_catalog_group(catalog_group);
-                }
+                open_url(url) => open_url(url);
+                persist => persist_catalog_group(catalog_group);
             }
 
             if active_view == View.Multitrack : Multitrack {
                 multitrack <=> multitrack;
-                persist => {
-                    root.persist_multitrack(multitrack);
-                }
+                open_url(url) => open_url(url);
+                persist => persist_multitrack(multitrack);
             }
 
             if active_view == View.MultitrackGroup : MultitrackGroup {
                 multitrack_group <=> multitrack_group;
-                persist => {
-                    root.persist_multitrack_group(multitrack_group);
-                }
+                open_url(url) => open_url(url);
+                persist => persist_multitrack_group(multitrack_group);
             }
 
             if active_view == View.Track : Track {
+                open_url(url) => open_url(url);
+                persist => persist_track(track);
                 track <=> track;
-                persist => {
-                    root.persist_track(track);
-                }
             }
 
             for string[i] in errors : Text {

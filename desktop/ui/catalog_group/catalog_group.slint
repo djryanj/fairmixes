@@ -12,6 +12,7 @@ export struct CatalogGroupData {
 }
 
 export component CatalogGroup inherits VerticalBox {
+    callback open_url(string);
     callback persist(CatalogGroupData);
     in-out property <CatalogGroupData> catalog_group;
 
@@ -23,13 +24,15 @@ export component CatalogGroup inherits VerticalBox {
 
     Field {
         label: @tr("Title");
+
         persist => persist(catalog_group);
         value <=> catalog_group.title;
     }
 
     Checkbox {
-        checked <=> catalog_group.unlisted;
         label: @tr("Unlisted");
+
+        checked <=> catalog_group.unlisted;
         persist => persist(catalog_group);
     }
 }

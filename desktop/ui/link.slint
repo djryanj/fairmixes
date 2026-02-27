@@ -7,6 +7,7 @@ export component Link inherits Rectangle {
     callback clicked();
 
     property <bool> highlighted: focus_scope.has-focus;
+    in property <bool> icon: false;
     in property <string> text;
 
     accessible-action-default => {
@@ -23,6 +24,11 @@ export component Link inherits Rectangle {
 
     HorizontalLayout {
         alignment: start;
+
+        if icon : Image {
+            colorize: Palette.foreground;
+            source: @image-url("images/external.svg");
+        }
 
         Text {
             color: highlighted ? Palette.accent-foreground : Palette.foreground;

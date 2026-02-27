@@ -3,10 +3,15 @@
 
 import { CheckBox as StdCheckBox, HorizontalBox, VerticalBox } from "std-widgets.slint";
 
+import { Link } from "./link.slint";
+
 export component Checkbox inherits VerticalBox {
+    callback open_url(string);
     callback persist;
 
     in-out property <bool> checked;
+    in property <string> docs_label;
+    in property <string> docs_url;
     in property <string> label;
 
     feedback_timer := Timer {
@@ -34,26 +39,36 @@ export component Checkbox inherits VerticalBox {
         }
     }
 
-    HorizontalBox {
-        StdCheckBox {
-            toggled => {
-                if persist_timer.running {
-                    persist_timer.restart();
-                } else {
-                    persist_timer.start();
+    HorizontalLayout {
+        alignment: space-between;
+
+        HorizontalBox {
+            StdCheckBox {
+                toggled => {
+                    if persist_timer.running {
+                        persist_timer.restart();
+                    } else {
+                        persist_timer.start();
+                    }
+                };
+                checked <=> checked;
+                text: label;
+            }
+
+            feedback := Text {
+                opacity: 0;
+                text: @tr("Saved");
+
+                animate opacity {
+                    duration: 500ms;
                 }
-            };
-            checked <=> checked;
-            text: label;
+            }
         }
 
-        feedback := Text {
-            opacity: 0;
-            text: @tr("Saved");
-
-            animate opacity {
-                duration: 500ms;
-            }
+        if !docs_url.is_empty : Link {
+            icon: true;
+            text: docs_label.is_empty ? "Docs" : "Docs:" + docs_label;
+            clicked => open_url(docs_url);
         }
     }
 }

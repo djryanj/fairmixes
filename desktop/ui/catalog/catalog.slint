@@ -13,6 +13,7 @@ export struct CatalogData {
 }
 
 export component Catalog inherits VerticalBox {
+    callback open_url(string);
     callback persist(CatalogData);
     in-out property <CatalogData> catalog;
 
@@ -23,20 +24,31 @@ export component Catalog inherits VerticalBox {
     }
 
     Field {
+        docs_label: "base_url";
+        docs_url: "https://simonrepp.com/faircamp/manual/catalog-catalog-eno.html#base_url";
         label: @tr("Public site address");
+
+        open_url(url) => open_url(url);
         persist => persist(catalog);
         value <=> catalog.base_url;
     }
 
     Field {
+        docs_label: "title";
+        docs_url: "https://simonrepp.com/faircamp/manual/catalog-catalog-eno.html#title";
         label: @tr("Title");
+
+        open_url(url) => open_url(url);
         persist => persist(catalog);
         value <=> catalog.title;
     }
 
     Checkbox {
-        checked <=> catalog.clean_urls;
+        docs_label: "disable_clean_urls";
         label: @tr("Clean URLs");
+
+        checked <=> catalog.clean_urls;
+        open_url(url) => open_url(url);
         persist => persist(catalog);
     }
 }

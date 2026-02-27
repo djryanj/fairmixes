@@ -12,6 +12,7 @@ export struct MultitrackGroupData {
 }
 
 export component MultitrackGroup inherits VerticalBox {
+    callback open_url(string);
     callback persist(MultitrackGroupData);
     in-out property <MultitrackGroupData> multitrack_group;
 
@@ -23,13 +24,15 @@ export component MultitrackGroup inherits VerticalBox {
 
     Field {
         label: @tr("Title");
+
         persist => persist(multitrack_group);
         value <=> multitrack_group.title;
     }
 
     Checkbox {
-        checked <=> multitrack_group.unlisted;
         label: @tr("Unlisted");
+
+        checked <=> multitrack_group.unlisted;
         persist => persist(multitrack_group);
     }
 }

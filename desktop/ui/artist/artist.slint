@@ -15,6 +15,7 @@ export struct ArtistData {
 }
 
 export component Artist inherits VerticalBox {
+    callback open_url(string);
     callback persist(ArtistData);
     in-out property <ArtistData> artist;
 
@@ -25,14 +26,21 @@ export component Artist inherits VerticalBox {
     }
 
     Field {
+        docs_label: "name";
+        docs_url: "https://simonrepp.com/faircamp/manual/artists-artist-eno.html#name";
         label: @tr("Name");
+
+        open_url(url) => open_url(url);
         persist => persist(artist);
         value <=> artist.name;
     }
 
     Checkbox {
-        checked <=> artist.unlisted;
+        docs_label: "unlisted";
         label: @tr("Unlisted");
+
+        checked <=> artist.unlisted;
+        open_url(url) => open_url(url);
         persist => persist(artist);
     }
 }

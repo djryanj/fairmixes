@@ -13,6 +13,7 @@ export struct MultitrackData {
 }
 
 export component Multitrack inherits VerticalBox {
+    callback open_url(string);
     callback persist(MultitrackData);
     in-out property <MultitrackData> multitrack;
 
@@ -23,14 +24,21 @@ export component Multitrack inherits VerticalBox {
     }
 
     Field {
+        docs_label: "title";
+        docs_url: "https://simonrepp.com/faircamp/manual/releases-release-eno.html#title";
         label: @tr("Title");
+
+        open_url(url) => open_url(url);
         persist => persist(multitrack);
         value <=> multitrack.title;
     }
 
     Checkbox {
-        checked <=> multitrack.unlisted;
+        docs_label: "unlisted";
         label: @tr("Unlisted");
+
+        checked <=> multitrack.unlisted;
+        open_url(url) => open_url(url);
         persist => persist(multitrack);
     }
 }
