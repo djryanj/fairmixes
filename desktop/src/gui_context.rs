@@ -1,20 +1,25 @@
 // SPDX-FileCopyrightText: 2026 Simon Repp
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+use std::io;
 use std::path::PathBuf;
 use std::sync::{Arc, Mutex};
 
 use slint::Weak;
 
 use faircamp_core::{
+    Artist,
     Cache,
     Catalog,
     CatalogSubdir,
     Context,
     GetAny,
     Processing,
+    Release,
     Reporter,
-    SourceDir
+    SourceDir,
+    Track,
+    UpdateError
 };
 
 use crate::{
@@ -78,6 +83,23 @@ impl<R: Reporter> GuiContext<R> {
     /// version.
     pub fn replace_catalog(&self, catalog_new: Catalog) {
         *self.catalog.lock().unwrap() = Arc::new(catalog_new);
+    }
+
+    pub fn update_artist(
+        &self,
+        mutation: &mut impl FnMut(&mut Artist) -> Result<(), UpdateError>,
+        source_dir: &SourceDir
+    ) -> Result<(), UpdateError> {
+        let mut catalog_mut = self.get_catalog_mut();
+
+        for catalog_subdir in catalog_mut.dirs.iter_mut() {
+            if let Some(update) = catalog_subdir.update_artist(mutation, source_dir) {
+                self.replace_catalog(catalog_mut);
+                return update;
+            }
+        }
+
+        Err(UpdateError::NotFound)
     }
 
     // We expect a folder here always (as passed path).
@@ -148,6 +170,40 @@ impl<R: Reporter> GuiContext<R> {
         };
 
         self.replace_catalog(catalog_new);
+    }
+
+    pub fn update_release(
+        &self,
+        mutation: &mut impl FnMut(&mut Release) -> Result<(), UpdateError>,
+        source_dir: &SourceDir
+    ) -> Result<(), UpdateError> {
+        let mut catalog_mut = self.get_catalog_mut();
+
+        for catalog_subdir in catalog_mut.dirs.iter_mut() {
+            if let Some(update) = catalog_subdir.update_release(mutation, source_dir) {
+                self.replace_catalog(catalog_mut);
+                return update;
+            }
+        }
+
+        Err(UpdateError::NotFound)
+    }
+
+    pub fn update_track(
+        &self,
+        mutation: &mut impl FnMut(&mut Track) -> Result<(), UpdateError>,
+        source_dir: &SourceDir
+    ) -> Result<(), UpdateError> {
+        let mut catalog_mut = self.get_catalog_mut();
+
+        for catalog_subdir in catalog_mut.dirs.iter_mut() {
+            if let Some(update) = catalog_subdir.update_track(mutation, source_dir) {
+                self.replace_catalog(catalog_mut);
+                return update;
+            }
+        }
+
+        Err(UpdateError::NotFound)
     }
 
     pub fn update_ui(&self) {

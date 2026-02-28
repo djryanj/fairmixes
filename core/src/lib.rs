@@ -123,7 +123,8 @@ pub use catalog::{
     Catalog,
     FlatReleaseArc,
     FlatReleaseRef,
-    GetAny
+    GetAny,
+    UpdateError
 };
 pub use catalog_group::CatalogGroup;
 pub use catalog_subdir::CatalogSubdir;

@@ -19,7 +19,8 @@ use crate::{
     ReleaseGroup,
     Reporter,
     SourceDir,
-    Track
+    Track,
+    UpdateError
 };
 use crate::manifest::read_release_group_manifest;
 
@@ -167,5 +168,61 @@ impl ReleaseSubdir {
                 *track = Arc::new(track_mut);
             }
         }
+    }
+
+    /// Returns None if the source dir points to somewhere else entirely,
+    /// otherwise Some(result) where the result indicates success of the
+    /// update
+    pub fn update_track(
+        &mut self,
+        mutation: &mut impl FnMut(&mut Track) -> Result<(), UpdateError>,
+        source_dir: &SourceDir
+    ) -> Option<Result<(), UpdateError>> {
+        match self {
+            ReleaseSubdir::Group(release_group) => {
+                if release_group.source_dir == *source_dir {
+                    return Some(Err(UpdateError::NotFound));
+                } else if source_dir.starts_with(&release_group.source_dir) {
+                    let mut release_group_mut = (**release_group).clone();
+
+                    for release_subdir in release_group_mut.dirs.iter_mut() {
+                        if let Some(update) = release_subdir.update_track(mutation, source_dir) {
+                            if update.is_ok() {
+                                *release_group = Arc::new(release_group_mut);
+                            }
+
+                            return Some(update);
+                        }
+                    }
+
+                    return Some(Err(UpdateError::NotFound));
+                }
+            }
+            ReleaseSubdir::Invalid(invalid_dir) => {
+                // This also covers a direct match - both cases are a dead end
+                if source_dir.starts_with(&invalid_dir.source_dir) {
+                    return Some(Err(UpdateError::NotFound));
+                }
+            }
+            ReleaseSubdir::Track(track) => {
+                if track.source_dir == *source_dir {
+                    if track.manifest_errors.is_empty() {
+                        let mut track_mut = (**track).clone();
+                        mutation(&mut track_mut);
+                        *track = Arc::new(track_mut);
+
+                        return Some(Ok(()));
+                    } else {
+                        return Some(Err(UpdateError::InvalidManifest));
+                    }
+                } else if source_dir.starts_with(&track.source_dir) {
+                    // A track can not be nested in a track, therefore this is
+                    // a dead end
+                    return Some(Err(UpdateError::NotFound));
+                }
+            }
+        }
+
+        None
     }
 }

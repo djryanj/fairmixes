@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2021-2026 Simon Repp
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+use std::fs;
 use std::hash::{DefaultHasher, Hash, Hasher};
 use std::io;
 use std::sync::{Arc, Mutex};
@@ -40,7 +41,8 @@ use crate::{
     ThemePropagatingInOut,
     Track,
     TrackNumber,
-    TrackNumbering
+    TrackNumbering,
+    UpdateError
 };
 use crate::manifest::read_release_manifest;
 use crate::pick_best_cover_image;
@@ -85,6 +87,7 @@ pub struct Release {
     /// Optional custom label for the button that (by default) says "More" on the
     /// release page and points to additional long-form content for the release.
     pub more_label: NonPropagatingInOut<Option<String>>,
+    pub offline: bool,
     pub opengraph: NonPropagatingInOut<bool>,
     pub payment_info: PropagatingInOut<Option<String>>,
     pub permalink: Option<Permalink>,
@@ -367,6 +370,7 @@ impl Release {
             manifest_errors: Vec::new(),
             more: None,
             more_label: propagation.more_label.into(),
+            offline: false,
             opengraph: propagation.opengraph.into(),
             payment_info: propagation.payment_info.into(),
             permalink: None,
@@ -800,5 +804,35 @@ impl Release {
                 );
             }
         }
+    }
+
+    pub fn write_manifest(&self, context: &Context) -> Result<(), UpdateError> {
+        if !self.manifest_errors.is_empty() {
+            return Err(UpdateError::InvalidManifest);
+        }
+
+        let mut eno = String::new();
+
+        if self.offline {
+            eno.push_str("offline\n");
+        }
+
+        if let Some(title) = &self.title_from_manifest {
+            eno.push_str(&format!("title: {title}\n"));
+        }
+
+        if self.unlisted {
+            eno.push_str("unlisted\n");
+        }
+
+        // TODO: Add other fields
+
+        let manifest_path = context.catalog_dir
+            .join(self.source_dir.filesystem_relative())
+            .join("release.eno");
+
+        fs::write(manifest_path, eno)?;
+
+        Ok(())
     }
 }

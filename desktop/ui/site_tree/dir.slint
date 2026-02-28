@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Simon Repp
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+import { OfflineIcon, UnlistedIcon } from "../icons.slint";
 import { Link } from "../link.slint";
 
 export enum SiteTreeDirType {
@@ -17,8 +18,10 @@ export struct SiteTreeDirData {
     depth: int,
     filtered: bool,
     label: string,
+    offline: bool,
     source_dir: string,
-    type: SiteTreeDirType
+    type: SiteTreeDirType,
+    unlisted: bool
 }
 
 export component SiteTreeDir inherits HorizontalLayout {
@@ -32,4 +35,7 @@ export component SiteTreeDir inherits HorizontalLayout {
         text: site_tree_dir.label;
         clicked => view(site_tree_dir.source_dir);
     }
+
+    if site_tree_dir.offline : OfflineIcon { }
+    if site_tree_dir.unlisted : UnlistedIcon { }
 }

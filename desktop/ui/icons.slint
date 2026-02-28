@@ -1,0 +1,22 @@
+// SPDX-FileCopyrightText: 2026 Simon Repp
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+import { Palette } from "std-widgets.slint";
+
+export component ExternalIcon inherits Image {
+    accessible-description: @tr("External");
+    colorize: Palette.foreground;
+    source: @image-url("icons/external.svg");
+}
+
+export component OfflineIcon inherits Image {
+    accessible-description: @tr("Offline");
+    colorize: Palette.foreground;
+    source: @image-url("icons/offline.svg");
+}
+
+export component UnlistedIcon inherits Image {
+    accessible-description: @tr("Unlisted");
+    colorize: Palette.foreground;
+    source: @image-url("icons/unlisted.svg");
+}

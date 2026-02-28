@@ -5,7 +5,7 @@
 // SPDX-FileCopyrightText: 2023 Deborah Pickett
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-use super::{Reviewed, Translations, Unreviewed};
+use super::{Reviewed, Translations};
 
 pub const FR: Translations = Translations {
     audio_format_alac: Reviewed("Sans perte et compressé. Si vous nous n'utilisez que des produits Apple, utilisez ce format plutôt que FLAC"),

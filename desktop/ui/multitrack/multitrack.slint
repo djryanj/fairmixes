@@ -8,6 +8,8 @@ import { Field } from "../field.slint";
 
 export struct MultitrackData {
     display_title: string,
+    offline: bool,
+    source_dir: string,
     title: string,
     unlisted: bool
 }
@@ -31,6 +33,15 @@ export component Multitrack inherits VerticalBox {
         open_url(url) => open_url(url);
         persist => persist(multitrack);
         value <=> multitrack.title;
+    }
+
+    Checkbox {
+        docs_label: "offline";
+        label: @tr("Offline");
+
+        checked <=> multitrack.offline;
+        open_url(url) => open_url(url);
+        persist => persist(multitrack);
     }
 
     Checkbox {

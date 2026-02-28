@@ -49,9 +49,11 @@ const ARTIST_OPTIONS: &[&str] = &[
     "more",
     "more_label",
     "name",
+    "offline",
     "permalink",
     "synopsis",
-    "theme"
+    "theme",
+    "unlisted"
 ];
 
 pub fn read_artist_manifest(
@@ -521,6 +523,15 @@ pub fn read_artist_manifest(
                 let error = element_error_with_snippet(element, manifest_path, message);
                 artist.manifest_errors.push(error);
             }
+            "offline" => {
+                if element.is_flag() {
+                    artist.offline = true;
+                } else {
+                    let message = "offline needs to be provided as a flag, that is, exactly as 'offline' (without colon and without value)";
+                    let error = element_error_with_snippet(element, manifest_path, message);
+                    artist.manifest_errors.push(error);
+                }
+            }
             "permalink" => 'permalink: {
                 if let Ok(field) = element.as_field() {
                     if let Ok(result) = field.value() {
@@ -975,6 +986,15 @@ pub fn read_artist_manifest(
                 ");
                 let error = element_error_with_snippet(element, manifest_path, &message);
                 artist.manifest_errors.push(error);
+            }
+            "unlisted" => {
+                if element.is_flag() {
+                    artist.unlisted = true;
+                } else {
+                    let message = "unlisted needs to be provided as a flag, that is, exactly as 'unlisted' (without colon and without value)";
+                    let error = element_error_with_snippet(element, manifest_path, message);
+                    artist.manifest_errors.push(error);
+                }
             }
             other => {
                 let message = not_supported_error("artist.eno", other, ARTIST_OPTIONS);

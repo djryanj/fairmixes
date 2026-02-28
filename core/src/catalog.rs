@@ -148,6 +148,18 @@ pub enum GetAny {
     Track(Arc<Track>)
 }
 
+pub enum UpdateError {
+    IoError(io::Error),
+    InvalidManifest,
+    NotFound
+}
+
+impl From<io::Error> for UpdateError {
+    fn from(item: io::Error) -> UpdateError {
+        UpdateError::IoError(item)
+    }
+}
+
 /// Gets passed the images found in a release directory. Checks against a few
 /// hardcoded filenames (the usual suspects) to determine which image is most
 /// likely to be the intended release cover image.
@@ -1065,10 +1077,9 @@ impl Catalog {
         }
     }
 
-    pub fn write_manifest(&self, context: &Context) -> Result<(), String> {
+    pub fn write_manifest(&self, context: &Context) -> Result<(), UpdateError> {
         if !self.manifest_errors.is_empty() {
-            let error = String::from("Writing to the manifest rejected as there are pending manifest errors");
-            return Err(error);
+            return Err(UpdateError::InvalidManifest);
         }
 
         let mut eno = String::new();
@@ -1089,6 +1100,8 @@ impl Catalog {
 
         let manifest_path = context.catalog_dir.join("catalog.eno");
 
-        fs::write(manifest_path, eno).map_err(|err| err.to_string())
+        fs::write(manifest_path, eno)?;
+
+        Ok(())
     }
 }

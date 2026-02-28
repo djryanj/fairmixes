@@ -8,6 +8,8 @@ import { Field } from "../field.slint";
 
 export struct TrackData {
     display_title: string,
+    offline: bool,
+    source_dir: string,
     title: string,
     unlisted: bool
 }
@@ -31,6 +33,15 @@ export component Track inherits VerticalBox {
         open_url(url) => open_url(url);
         persist => persist(track);
         value <=> track.title;
+    }
+
+    Checkbox {
+        docs_label: "offline";
+        label: @tr("Offline");
+
+        checked <=> track.offline;
+        open_url(url) => open_url(url);
+        persist => persist(track);
     }
 
     Checkbox {

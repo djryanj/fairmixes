@@ -3,6 +3,8 @@
 
 import { Palette } from "std-widgets.slint";
 
+import { ExternalIcon } from "./icons.slint";
+
 export component Link inherits Rectangle {
     callback clicked();
 
@@ -25,10 +27,7 @@ export component Link inherits Rectangle {
     HorizontalLayout {
         alignment: start;
 
-        if icon : Image {
-            colorize: Palette.foreground;
-            source: @image-url("images/external.svg");
-        }
+        if icon : ExternalIcon { }
 
         Text {
             color: highlighted ? Palette.accent-foreground : Palette.foreground;

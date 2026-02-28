@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2021-2026 Simon Repp
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+use std::fs;
 use std::io;
 use std::sync::{Arc, Mutex};
 
@@ -32,7 +33,8 @@ use crate::{
     StreamingQuality,
     TagAgenda,
     ThemePropagatingIn,
-    TrackNumbering
+    TrackNumbering,
+    UpdateError
 };
 
 use crate::manifest::read_track_manifest;
@@ -68,6 +70,7 @@ pub struct Track {
     /// track page and points to additional long-form content for the track.
     /// For tracks this label is also displayed in the track list on a release page.
     pub more_label: PropagatingIn<Option<String>>,
+    pub offline: bool,
     pub payment_info: PropagatingIn<Option<String>>,
     pub permalink: Option<Permalink>,
     pub podcast_explicit: PropagatingIn<Option<bool>>,
@@ -164,6 +167,7 @@ impl Track {
             manifest_errors: Vec::new(),
             more: None,
             more_label: propagation.more_label.into(),
+            offline: false,
             payment_info: propagation.payment_info.into(),
             permalink: None,
             podcast_explicit: propagation.podcast.explicit.into(),
@@ -426,6 +430,36 @@ impl Track {
                 );
             }
         }
+
+        Ok(())
+    }
+
+    pub fn write_manifest(&self, context: &Context) -> Result<(), UpdateError> {
+        if !self.manifest_errors.is_empty() {
+            return Err(UpdateError::InvalidManifest);
+        }
+
+        let mut eno = String::new();
+
+        if self.offline {
+            eno.push_str("offline\n");
+        }
+
+        if let Some(title) = &self.title_from_manifest {
+            eno.push_str(&format!("title: {title}\n"));
+        }
+
+        if self.unlisted {
+            eno.push_str("unlisted\n");
+        }
+
+        // TODO: Add other fields
+
+        let manifest_path = context.catalog_dir
+            .join(self.source_dir.filesystem_relative())
+            .join("track.eno");
+
+        fs::write(manifest_path, eno)?;
 
         Ok(())
     }

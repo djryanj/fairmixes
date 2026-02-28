@@ -58,6 +58,7 @@ const RELEASE_OPTIONS: &[&str] = &[
     "m3u",
     "more",
     "more_label",
+    "offline",
     "payment_info",
     "permalink",
     "presentation",
@@ -565,6 +566,15 @@ pub fn read_release_manifest(
                 let message = "more_label needs to be provided as a field with a value, e.g.: 'more_label: About'";
                 let error = element_error_with_snippet(element, manifest_path, message);
                 release.manifest_errors.push(error);
+            }
+            "offline" => {
+                if element.is_flag() {
+                    release.offline = true;
+                } else {
+                    let message = "offline needs to be provided as a flag, that is, exactly as 'offline' (without colon and without value)";
+                    let error = element_error_with_snippet(element, manifest_path, message);
+                    release.manifest_errors.push(error);
+                }
             }
             "payment_info" => {
                 if let Ok(embed) = element.as_embed() {

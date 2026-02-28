@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2021-2026 Simon Repp
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+use std::fs;
 use std::io;
 use std::sync::{Arc, Mutex};
 
@@ -22,7 +23,8 @@ use crate::{
     Propagation,
     Reporter,
     SourceDir,
-    ThemePropagatingIn
+    ThemePropagatingIn,
+    UpdateError
 };
 
 use crate::manifest::read_artist_manifest;
@@ -240,6 +242,37 @@ impl Artist {
                 )?;
             }
         }
+
+        Ok(())
+    }
+
+    pub fn write_manifest(&self, context: &Context) -> Result<(), UpdateError> {
+        if !self.manifest_errors.is_empty() {
+            return Err(UpdateError::InvalidManifest);
+        }
+
+        let mut eno = String::new();
+
+        if let Some(name) = &self.name {
+            eno.push_str(&format!("name: {name}\n"));
+        }
+
+        if self.offline {
+            eno.push_str("offline\n");
+        }
+
+        if self.unlisted {
+            eno.push_str("unlisted\n");
+        }
+
+
+        // TODO: Add other fields
+
+        let manifest_path = context.catalog_dir
+            .join(self.source_dir.filesystem_relative())
+            .join("artist.eno");
+
+        fs::write(manifest_path, eno)?;
 
         Ok(())
     }

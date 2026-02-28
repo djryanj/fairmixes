@@ -87,12 +87,6 @@ impl SourceDir {
         }
     }
 
-    /// This returns the internally stored, with_trailing_slash representation, so
-    /// something like "", "foo/", "foo/bar/", etc.
-    pub fn with_trailing_slash(&self) -> &str {
-        &self.with_trailing_slash
-    }
-
     // Calling this on a root node returns the same source dir again
     pub fn parent_site_path_unchecked(&self) -> SourceDir {
         if self.with_trailing_slash.is_empty() {
@@ -115,5 +109,11 @@ impl SourceDir {
 
     pub fn starts_with(&self, other: &SourceDir) -> bool {
         self.with_trailing_slash.starts_with(&other.with_trailing_slash)
+    }
+
+    /// This returns the internally stored, with_trailing_slash representation, so
+    /// something like "", "foo/", "foo/bar/", etc.
+    pub fn with_trailing_slash(&self) -> &str {
+        &self.with_trailing_slash
     }
 }

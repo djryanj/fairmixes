@@ -18,7 +18,8 @@ use crate::{
     Release,
     Reporter,
     SourceDir,
-    Track
+    Track,
+    UpdateError
 };
 
 /// Represents a directory on the file system inside the catalog directory.
@@ -203,6 +204,74 @@ impl CatalogSubdir {
         }
     }
 
+    /// Returns None if the source dir points to somewhere else entirely,
+    /// otherwise Some(result) where the result indicates success of the
+    /// update
+    pub fn update_artist(
+        &mut self,
+        mutation: &mut impl FnMut(&mut Artist) -> Result<(), UpdateError>,
+        source_dir: &SourceDir
+    ) -> Option<Result<(), UpdateError>> {
+        match self {
+            CatalogSubdir::Artist(artist) => {
+                if artist.source_dir == *source_dir {
+                    if artist.manifest_errors.is_empty() {
+                        let mut artist_mut = (**artist).clone();
+                        mutation(&mut artist_mut);
+                        *artist = Arc::new(artist_mut);
+
+                        return Some(Ok(()));
+                    } else {
+                        return Some(Err(UpdateError::InvalidManifest));
+                    }
+                } else if source_dir.starts_with(&artist.source_dir) {
+                    // An artist can not be nested in an artist, therefore this is
+                    // a dead end
+                    return Some(Err(UpdateError::NotFound));
+                }
+            }
+            CatalogSubdir::Group(catalog_group) => {
+                if catalog_group.source_dir == *source_dir {
+                    return Some(Err(UpdateError::NotFound));
+                } else if source_dir.starts_with(&catalog_group.source_dir) {
+                    let mut catalog_group_mut = (**catalog_group).clone();
+
+                    for catalog_subdir in catalog_group_mut.dirs.iter_mut() {
+                        if let Some(update) = catalog_subdir.update_artist(mutation, source_dir) {
+                            if update.is_ok() {
+                                *catalog_group = Arc::new(catalog_group_mut);
+                            }
+
+                            return Some(update);
+                        }
+                    }
+
+                    return Some(Err(UpdateError::NotFound));
+                }
+            }
+            CatalogSubdir::Invalid(invalid_dir) => {
+                // This also covers a direct match - both cases are a dead end
+                if source_dir.starts_with(&invalid_dir.source_dir) {
+                    return Some(Err(UpdateError::NotFound));
+                }
+            }
+            CatalogSubdir::Release(release) => {
+                // This also covers a direct match - both cases are a dead end
+                if source_dir.starts_with(&release.source_dir) {
+                    return Some(Err(UpdateError::NotFound));
+                }
+            }
+            CatalogSubdir::Track(track) => {
+                // This also covers a direct match - both cases are a dead end
+                if source_dir.starts_with(&track.source_dir) {
+                    return Some(Err(UpdateError::NotFound));
+                }
+            }
+        }
+
+        None
+    }
+
     pub fn update_descendant_from_filesystem<R: Reporter>(
         &mut self,
         cache: &Mutex<Cache>,
@@ -264,5 +333,154 @@ impl CatalogSubdir {
         }
 
         Ok(())
+    }
+
+    /// Returns None if the source dir points to somewhere else entirely,
+    /// otherwise Some(result) where the result indicates success of the
+    /// update
+    pub fn update_release(
+        &mut self,
+        mutation: &mut impl FnMut(&mut Release) -> Result<(), UpdateError>,
+        source_dir: &SourceDir
+    ) -> Option<Result<(), UpdateError>> {
+        match self {
+            CatalogSubdir::Artist(artist) => {
+                // This also covers a direct match - both cases are a dead end
+                if source_dir.starts_with(&artist.source_dir) {
+                    return Some(Err(UpdateError::NotFound));
+                }
+            }
+            CatalogSubdir::Group(catalog_group) => {
+                if catalog_group.source_dir == *source_dir {
+                    return Some(Err(UpdateError::NotFound));
+                } else if source_dir.starts_with(&catalog_group.source_dir) {
+                    let mut catalog_group_mut = (**catalog_group).clone();
+
+                    for catalog_subdir in catalog_group_mut.dirs.iter_mut() {
+                        if let Some(update) = catalog_subdir.update_release(mutation, source_dir) {
+                            if update.is_ok() {
+                                *catalog_group = Arc::new(catalog_group_mut);
+                            }
+
+                            return Some(update);
+                        }
+                    }
+
+                    return Some(Err(UpdateError::NotFound));
+                }
+            }
+            CatalogSubdir::Invalid(invalid_dir) => {
+                // This also covers a direct match - both cases are a dead end
+                if source_dir.starts_with(&invalid_dir.source_dir) {
+                    return Some(Err(UpdateError::NotFound));
+                }
+            }
+            CatalogSubdir::Release(release) => {
+                if release.source_dir == *source_dir {
+                    if release.manifest_errors.is_empty() {
+                        let mut release_mut = (**release).clone();
+                        mutation(&mut release_mut);
+                        *release = Arc::new(release_mut);
+
+                        return Some(Ok(()));
+                    } else {
+                        return Some(Err(UpdateError::InvalidManifest));
+                    }
+                } else if source_dir.starts_with(&release.source_dir) {
+                    // An release can not be nested in an release, therefore this is
+                    // a dead end
+                    return Some(Err(UpdateError::NotFound));
+                }
+            }
+            CatalogSubdir::Track(track) => {
+                // This also covers a direct match - both cases are a dead end
+                if source_dir.starts_with(&track.source_dir) {
+                    return Some(Err(UpdateError::NotFound));
+                }
+            }
+        }
+
+        None
+    }
+
+    /// Returns None if the source dir points to somewhere else entirely,
+    /// otherwise Some(result) where the result indicates success of the
+    /// update
+    pub fn update_track(
+        &mut self,
+        mutation: &mut impl FnMut(&mut Track) -> Result<(), UpdateError>,
+        source_dir: &SourceDir
+    ) -> Option<Result<(), UpdateError>> {
+        match self {
+            CatalogSubdir::Artist(artist) => {
+                // This also covers a direct match - both cases are a dead end
+                if source_dir.starts_with(&artist.source_dir) {
+                    return Some(Err(UpdateError::NotFound));
+                }
+            }
+            CatalogSubdir::Group(catalog_group) => {
+                if catalog_group.source_dir == *source_dir {
+                    return Some(Err(UpdateError::NotFound));
+                } else if source_dir.starts_with(&catalog_group.source_dir) {
+                    let mut catalog_group_mut = (**catalog_group).clone();
+
+                    for catalog_subdir in catalog_group_mut.dirs.iter_mut() {
+                        if let Some(update) = catalog_subdir.update_track(mutation, source_dir) {
+                            if update.is_ok() {
+                                *catalog_group = Arc::new(catalog_group_mut);
+                            }
+
+                            return Some(update);
+                        }
+                    }
+
+                    return Some(Err(UpdateError::NotFound));
+                }
+            }
+            CatalogSubdir::Invalid(invalid_dir) => {
+                // This also covers a direct match - both cases are a dead end
+                if source_dir.starts_with(&invalid_dir.source_dir) {
+                    return Some(Err(UpdateError::NotFound));
+                }
+            }
+            CatalogSubdir::Release(release) => {
+                if release.source_dir == *source_dir {
+                    return Some(Err(UpdateError::NotFound));
+                } else if source_dir.starts_with(&release.source_dir) {
+                    let mut release_mut = (**release).clone();
+
+                    for release_subdir in release_mut.dirs.iter_mut() {
+                        if let Some(update) = release_subdir.update_track(mutation, source_dir) {
+                            if update.is_ok() {
+                                *release = Arc::new(release_mut);
+                            }
+
+                            return Some(update);
+                        }
+                    }
+
+                    return Some(Err(UpdateError::NotFound));
+                }
+            }
+            CatalogSubdir::Track(track) => {
+                if track.source_dir == *source_dir {
+                    if track.manifest_errors.is_empty() {
+                        let mut track_mut = (**track).clone();
+                        mutation(&mut track_mut);
+                        *track = Arc::new(track_mut);
+
+                        return Some(Ok(()));
+                    } else {
+                        return Some(Err(UpdateError::InvalidManifest));
+                    }
+                } else if source_dir.starts_with(&track.source_dir) {
+                    // A track can not be nested in a track, therefore this is
+                    // a dead end
+                    return Some(Err(UpdateError::NotFound));
+                }
+            }
+        }
+
+        None
     }
 }

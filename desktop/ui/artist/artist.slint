@@ -11,6 +11,8 @@ export struct ArtistData {
     display_name: string,
     // The name that is directly in sync with the field from the manifest
     name: string,
+    offline: bool,
+    source_dir: string,
     unlisted: bool
 }
 
@@ -33,6 +35,15 @@ export component Artist inherits VerticalBox {
         open_url(url) => open_url(url);
         persist => persist(artist);
         value <=> artist.name;
+    }
+
+    Checkbox {
+        docs_label: "offline";
+        label: @tr("Offline");
+
+        checked <=> artist.offline;
+        open_url(url) => open_url(url);
+        persist => persist(artist);
     }
 
     Checkbox {

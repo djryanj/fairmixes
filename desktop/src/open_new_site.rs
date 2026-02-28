@@ -15,11 +15,14 @@ use slint::{
 };
 
 use faircamp_core::{
+    Artist,
     Cache,
     Catalog,
     Context,
     Processing,
-    SourceDir
+    Release,
+    SourceDir,
+    Track
 };
 
 use crate::{
@@ -204,19 +207,27 @@ fn show_site_window(
 
     site_window.set_catalog(catalog_data_outer);
 
+    site_window.on_persist_artist({
+        let gui_context_moving = Arc::clone(&gui_context);
+
+        move |artist_data| {
+            let mut mutation = |artist_mut: &mut Artist| {
+                artist_mut.offline = artist_data.offline;
+                artist_mut.name = to_string_option(&artist_data.name);
+                artist_mut.unlisted = artist_data.unlisted;
+
+                artist_mut.write_manifest(&gui_context_moving.context)
+            };
+
+            let source_dir = SourceDir::new(artist_data.source_dir.to_string());
+            gui_context_moving.update_artist(&mut mutation, &source_dir);
+        }
+    });
+
     site_window.on_persist_catalog({
         let gui_context_moving = Arc::clone(&gui_context);
 
         move |catalog_data| {
-            fn to_string_option(shared_string: &SharedString) -> Option<String> {
-                let trimmed_str = shared_string.as_str().trim();
-
-                match trimmed_str.is_empty() {
-                    true => None,
-                    false => Some(trimmed_str.to_string())
-                }
-            }
-
             let mut catalog_mut = gui_context_moving.get_catalog_mut();
 
             catalog_mut.clean_urls = catalog_data.clean_urls;
@@ -226,9 +237,43 @@ fn show_site_window(
 
             catalog_mut.title = to_string_option(&catalog_data.title);
 
-            let _ = catalog_mut.write_manifest(&gui_context_moving.context);
+            catalog_mut.write_manifest(&gui_context_moving.context);
 
             gui_context_moving.replace_catalog(catalog_mut);
+        }
+    });
+
+    site_window.on_persist_multitrack({
+        let gui_context_moving = Arc::clone(&gui_context);
+
+        move |release_data| {
+            let mut mutation = |release_mut: &mut Release| {
+                release_mut.offline = release_data.offline;
+                release_mut.title_from_manifest = to_string_option(&release_data.title);
+                release_mut.unlisted = release_data.unlisted;
+
+                release_mut.write_manifest(&gui_context_moving.context)
+            };
+
+            let source_dir = SourceDir::new(release_data.source_dir.to_string());
+            gui_context_moving.update_release(&mut mutation, &source_dir);
+        }
+    });
+
+    site_window.on_persist_track({
+        let gui_context_moving = Arc::clone(&gui_context);
+
+        move |track_data| {
+            let mut mutation = |track_mut: &mut Track| {
+                track_mut.offline = track_data.offline;
+                track_mut.title_from_manifest = to_string_option(&track_data.title);
+                track_mut.unlisted = track_data.unlisted;
+
+                track_mut.write_manifest(&gui_context_moving.context)
+            };
+
+            let source_dir = SourceDir::new(track_data.source_dir.to_string());
+            gui_context_moving.update_track(&mut mutation, &source_dir);
         }
     });
 
@@ -244,18 +289,16 @@ fn show_site_window(
                 Some(GetAny::Artist(artist)) => {
                     let artist_data = {
                         let display_name = artist.name().into();
-
-                        let name = artist.name
-                            .as_ref()
-                            .map(|name| name.as_str())
-                            .unwrap_or("")
-                            .into();
-
+                        let name = to_shared_string(&artist.name);
+                        let offline = artist.offline;
+                        let source_dir = SharedString::from(artist.source_dir.filesystem_relative());
                         let unlisted = artist.unlisted;
 
                         ArtistData {
                             display_name,
                             name,
+                            offline,
+                            source_dir,
                             unlisted
                         }
                     };
@@ -273,17 +316,15 @@ fn show_site_window(
                 Some(GetAny::Multitrack(release)) => {
                     let multitrack_data = {
                         let display_title = release.title().into();
-
-                        let title = release.title_from_manifest
-                            .as_ref()
-                            .map(|title| title.as_str())
-                            .unwrap_or("")
-                            .into();
-
+                        let offline = release.offline;
+                        let source_dir = SharedString::from(release.source_dir.filesystem_relative());
+                        let title = to_shared_string(&release.title_from_manifest);
                         let unlisted = release.unlisted;
 
                         MultitrackData {
                             display_title,
+                            offline,
+                            source_dir,
                             title,
                             unlisted
                         }
@@ -298,17 +339,16 @@ fn show_site_window(
                 Some(GetAny::Track(track)) => {
                     let track_data = {
                         let display_title = track.title().into();
-
-                        let title = track.title_from_manifest
-                            .as_ref()
-                            .map(|title| title.as_str())
-                            .unwrap_or("")
-                            .into();
+                        let offline = track.offline;
+                        let source_dir = SharedString::from(track.source_dir.filesystem_relative());
+                        let title = to_shared_string(&track.title_from_manifest);
 
                         let unlisted = track.unlisted;
 
                         TrackData {
                             display_title,
+                            offline,
+                            source_dir,
                             title,
                             unlisted
                         }
@@ -376,4 +416,22 @@ fn show_site_window(
     });
 
     site_window.set_build_enabled(true);
+}
+
+fn to_shared_string(string_option: &Option<String>) -> SharedString {
+    match string_option {
+        Some(string) => SharedString::from(string.as_str()),
+        None => SharedString::new()
+    }
+}
+
+/// Takes a SharedString (from slint) and turns it into a None (if empty) or a
+/// Some(String).
+fn to_string_option(shared_string: &SharedString) -> Option<String> {
+    let trimmed_str = shared_string.as_str().trim();
+
+    match trimmed_str.is_empty() {
+        true => None,
+        false => Some(trimmed_str.to_string())
+    }
 }
