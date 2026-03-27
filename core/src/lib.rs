@@ -30,7 +30,6 @@ mod locale;
 mod manifest;
 mod markdown;
 mod multitrack;
-mod multitrack_group;
 mod multitrack_subdir;
 mod origin;
 mod permalink;
@@ -56,6 +55,7 @@ mod tag_meta;
 mod tags;
 mod theme;
 mod track;
+mod track_group;
 mod track_numbering;
 mod util;
 
@@ -177,7 +177,6 @@ pub use multitrack::{
     MultitrackOptions,
     Presentation
 };
-pub use multitrack_group::MultitrackGroup;
 pub use multitrack_subdir::MultitrackSubdir;
 pub use origin::Origin;
 pub use permalink::Permalink;
@@ -257,4 +256,5 @@ pub use track::{
     TrackDefaults,
     TrackOptions
 };
+pub use track_group::TrackGroup;
 pub use track_numbering::{TrackNumber, TrackNumbering};

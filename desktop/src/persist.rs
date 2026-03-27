@@ -12,14 +12,14 @@ use faircamp_core::{
     Artist,
     Catalog,
     Multitrack,
-    MultitrackGroup,
     Reporter,
     Scoping,
     Setting,
     Site,
     SiteGroup,
     SourcePath,
-    Track
+    Track,
+    TrackGroup
 };
 
 use crate::{
@@ -31,13 +31,13 @@ use crate::{
     GuiContext,
     Id,
     MultitrackData,
-    MultitrackGroupData,
     ObjectId,
     SettingId,
     SiteData,
     SiteGroupData,
     SiteWindow,
-    TrackData
+    TrackData,
+    TrackGroupData
 };
 
 // TODO: At some point find out why we need the 'static lifetime here
@@ -134,9 +134,9 @@ pub fn bind_persist_manifest<R: Reporter + 'static>(
                     }
                 }
             }
-            ObjectId::MultitrackGroup => {
-                let mut mutation = |multitrack_group_mut: &mut MultitrackGroup| {
-                    multitrack_group_mut.update_manifest_in_memory(
+            ObjectId::TrackGroup => {
+                let mut mutation = |track_group_mut: &mut TrackGroup| {
+                    track_group_mut.update_manifest_in_memory(
                         &gui_context.cache,
                         content.to_string(),
                         &gui_context.context
@@ -145,12 +145,12 @@ pub fn bind_persist_manifest<R: Reporter + 'static>(
                     Ok(())
                 };
 
-                match gui_context.update_multitrack_group(&mut mutation, &source_path) {
-                    Ok(multitrack_group) => {
-                        let multitrack_group_data = MultitrackGroupData::from(&*multitrack_group);
-                        site_window.set_multitrack_group(multitrack_group_data);
+                match gui_context.update_track_group(&mut mutation, &source_path) {
+                    Ok(track_group) => {
+                        let track_group_data = TrackGroupData::from(&*track_group);
+                        site_window.set_track_group(track_group_data);
 
-                        multitrack_group.write_manifest_to_disk(&gui_context.context);
+                        track_group.write_manifest_to_disk(&gui_context.context);
                     }
                     Err(err) => {
                         // TODO: Handle (popup?)
@@ -280,7 +280,7 @@ pub fn bind_persist_set<R: Reporter + 'static>(
                     value
                 )
             }
-            ObjectId::MultitrackGroup => unimplemented!(),
+            ObjectId::TrackGroup => unimplemented!(),
             ObjectId::Site => {
                 persist_site(
                     &gui_context_clone,

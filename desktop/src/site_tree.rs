@@ -70,21 +70,21 @@ pub fn recurse_multitrack_subdirs(
 ) {
     for dir in dirs {
         match dir {
-            MultitrackSubdir::Group(multitrack_group) => {
-                let site_tree_dir = SiteTreeDirData::from_multitrack_group(
+            MultitrackSubdir::Group(track_group) => {
+                let site_tree_dir = SiteTreeDirData::from_track_group(
                     depth,
-                    &multitrack_group
+                    &track_group
                 );
 
                 site_tree_dirs.push(site_tree_dir);
 
                 let mut descendant_groups = groups.clone();
-                let group = GroupData::from(multitrack_group.dir_name(), &multitrack_group.source_path);
+                let group = GroupData::from(track_group.dir_name(), &track_group.source_path);
                 descendant_groups.push(group);
 
                 recurse_multitrack_subdirs(
                     depth + 1,
-                    &multitrack_group.dirs,
+                    &track_group.dirs,
                     descendant_groups,
                     invalid_dirs,
                     releases,

@@ -29,7 +29,7 @@ use crate::{
 };
 
 #[derive(Clone, Debug)]
-pub struct MultitrackGroup {
+pub struct TrackGroup {
     pub dirs: Vec<MultitrackSubdir>,
     pub manifest: Manifest<TrackDefaults, NoLocals>,
     pub source_path: SourcePath,
@@ -46,7 +46,7 @@ pub struct MultitrackGroup {
     pub track_defaults: TrackDefaultChains
 }
 
-impl MultitrackGroup {
+impl TrackGroup {
     fn apply_manifest(
         &mut self,
         cache: &Mutex<Cache>,
@@ -117,10 +117,10 @@ impl MultitrackGroup {
     pub fn new(
         source_path: SourcePath,
         track_defaults: TrackDefaultChains
-    ) -> MultitrackGroup {
+    ) -> TrackGroup {
         let manifest = Manifest::new(TrackDefaults::new(), NoLocals);
 
-        MultitrackGroup {
+        TrackGroup {
             dirs: Vec::new(),
             manifest,
             source_path,
@@ -131,7 +131,7 @@ impl MultitrackGroup {
     pub fn propagate_defaults(&self) -> TrackDefaultChains {
         self.track_defaults.merge(
             &self.manifest.defaults,
-            &Origin::MultitrackGroup(self.source_path.clone())
+            &Origin::TrackGroup(self.source_path.clone())
         )
     }
 
@@ -141,10 +141,10 @@ impl MultitrackGroup {
         defaults: TrackDefaultChains,
         fair_dir: FairDir,
         processing: &Processing<R>
-    ) -> Result<Arc<MultitrackGroup>, io::Error> {
+    ) -> Result<Arc<TrackGroup>, io::Error> {
         let source_path = fair_dir.source_path(context);
 
-        let mut multitrack_group = MultitrackGroup::new(
+        let mut track_group = TrackGroup::new(
             source_path,
             defaults
         );
@@ -154,7 +154,7 @@ impl MultitrackGroup {
 
             let manifest_content = fs::read_to_string(defaults_manifest)?;
 
-            multitrack_group.apply_manifest(
+            track_group.apply_manifest(
                 cache,
                 manifest_content,
                 context
@@ -167,13 +167,13 @@ impl MultitrackGroup {
                 context,
                 dir_path,
                 processing,
-                multitrack_group.propagate_defaults()
+                track_group.propagate_defaults()
             )?;
 
-            multitrack_group.dirs.push(multitrack_subdir);
+            track_group.dirs.push(multitrack_subdir);
         }
 
-        Ok(Arc::new(multitrack_group))
+        Ok(Arc::new(track_group))
     }
 
     /// Regenerates the in-memory content (= stored eno markup) of the

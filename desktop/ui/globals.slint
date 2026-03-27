@@ -73,7 +73,9 @@ export global Globals  {
             ActivePane.CatalogDefaults
         } else if id.object_id == ObjectId.Multitrack {
             ActivePane.MultitrackDefaults
-        } else if id.object_id == ObjectId.MultitrackGroup {
+        } else if id.object_id == ObjectId.Track {
+            ActivePane.TrackDefaults
+        } else if id.object_id == ObjectId.TrackGroup {
             if id.context_id == ContextId.TrackDefaults {
                 ActivePane.TrackDefaults
             } else /* if id.context_id == ArtistDefaults|CatalogDefaults|Locals|MultitrackDefaults */ {
@@ -97,8 +99,6 @@ export global Globals  {
                 // technically unused/unreachable).
                 ActivePane.Locals
             }
-        } else if id.object_id == ObjectId.Track {
-            ActivePane.TrackDefaults
         } else /* if id.object_id == ObjectId.Site */ {
             // Defaults can not be set for the site itself, we return an
             // arbitrary value to satisfy the return type requirement. In

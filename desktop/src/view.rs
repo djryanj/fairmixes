@@ -22,11 +22,11 @@ use crate::{
     GuiContext,
     InvalidDirData,
     MultitrackData,
-    MultitrackGroupData,
     SiteData,
     SiteGroupData,
     SiteWindow,
     TrackData,
+    TrackGroupData,
     ValidDirData
 };
 
@@ -66,12 +66,6 @@ pub fn bind_view<R: Reporter + 'static>(
                 site_window.set_multitrack(multitrack_data);
                 site_window.set_active_view(ActiveView::Multitrack);
             }
-            Some(GetAny::MultitrackGroup(multitrack_group)) => {
-                let multitrack_group_data = MultitrackGroupData::from(&*multitrack_group);
-
-                site_window.set_multitrack_group(multitrack_group_data);
-                site_window.set_active_view(ActiveView::MultitrackGroup);
-            }
             Some(GetAny::Site(site)) => {
                 let site_data = SiteData::from(&gui_context.context, &*site);
                 site_window.set_site(site_data);
@@ -88,6 +82,12 @@ pub fn bind_view<R: Reporter + 'static>(
 
                 site_window.set_track(track_data);
                 site_window.set_active_view(ActiveView::Track);
+            }
+            Some(GetAny::TrackGroup(track_group)) => {
+                let track_group_data = TrackGroupData::from(&*track_group);
+
+                site_window.set_track_group(track_group_data);
+                site_window.set_active_view(ActiveView::TrackGroup);
             }
             Some(GetAny::ValidDir(valid_dir)) => {
                 let valid_dir_data = {

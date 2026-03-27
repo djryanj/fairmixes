@@ -15,11 +15,11 @@ use faircamp_core::{
     Catalog,
     Context,
     Multitrack,
-    MultitrackGroup,
     InvalidDir,
     Site,
     SiteGroup,
     Track,
+    TrackGroup,
     ValidDir
 };
 
@@ -281,28 +281,6 @@ impl SiteTreeDirData {
         }
     }
 
-    pub fn from_multitrack_group(
-        depth: i32,
-        multitrack_group: &MultitrackGroup
-    ) -> SiteTreeDirData {
-        let errors = multitrack_group.local_error_count() as i32;
-        let label = SharedString::from(multitrack_group.dir_name());
-        let source_path = SharedString::from(multitrack_group.source_path.filesystem_relative());
-
-        SiteTreeDirData {
-            depth,
-            errors,
-            filtered: true,
-            folding: Folding::Folded,
-            index_page: false,
-            label,
-            offline: false,
-            source_path,
-            r#type: SiteTreeDirType::MultitrackGroup,
-            unlisted: false
-        }
-    }
-
     pub fn from_site(context: &Context, site: &Site) -> SiteTreeDirData {
         let errors = site.local_error_count() as i32;
         let label = SharedString::from(site.title(context));
@@ -365,6 +343,28 @@ impl SiteTreeDirData {
             source_path,
             r#type: SiteTreeDirType::Track,
             unlisted
+        }
+    }
+
+    pub fn from_track_group(
+        depth: i32,
+        track_group: &TrackGroup
+    ) -> SiteTreeDirData {
+        let errors = track_group.local_error_count() as i32;
+        let label = SharedString::from(track_group.dir_name());
+        let source_path = SharedString::from(track_group.source_path.filesystem_relative());
+
+        SiteTreeDirData {
+            depth,
+            errors,
+            filtered: true,
+            folding: Folding::Folded,
+            index_page: false,
+            label,
+            offline: false,
+            source_path,
+            r#type: SiteTreeDirType::TrackGroup,
+            unlisted: false
         }
     }
 

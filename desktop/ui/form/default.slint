@@ -34,16 +34,16 @@ component DefaultChainLink inherits HorizontalLayout {
     function origin_text(origin_type: OriginType) -> string {
         if origin_type == OriginType.Multitrack {
             @tr("Source: Multitrack")
-        } else if origin_type == OriginType.MultitrackGroup {
-            @tr("Source: Multitrack Group")
         } else if origin_type == OriginType.Site {
             @tr("Source: Site")
         } else if origin_type == OriginType.SiteGroup {
             @tr("Source: Site Group")
         } else if origin_type == OriginType.SystemDefault {
             @tr("System Default")
-        } else /* if origin_type == OriginType.TagMeta */ {
+        } else if origin_type == OriginType.TagMeta {
             @tr("Source: Tags")
+        } else /* if origin_type == OriginType.TrackGroup */ {
+            @tr("Source: Track Group")
         }
     }
 

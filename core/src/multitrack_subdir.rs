@@ -11,18 +11,18 @@ use crate::{
     FairDir,
     GetAny,
     InvalidDir,
-    MultitrackGroup,
     Processing,
     Reporter,
     SourcePath,
     Track,
     TrackDefaultChains,
+    TrackGroup,
     UpdateError
 };
 
 #[derive(Clone, Debug)]
 pub enum MultitrackSubdir {
-    Group(Arc<MultitrackGroup>),
+    Group(Arc<TrackGroup>),
     Invalid(Arc<InvalidDir>),
     Track(Arc<Track>)
 }
@@ -30,11 +30,11 @@ pub enum MultitrackSubdir {
 impl MultitrackSubdir {
     pub fn get_any(&self, source_path: &SourcePath) -> Option<GetAny> {
         match self {
-            MultitrackSubdir::Group(multitrack_group) => {
-                if multitrack_group.source_path == *source_path {
-                    return Some(GetAny::MultitrackGroup(Arc::clone(&multitrack_group)));
-                } else if source_path.starts_with(&multitrack_group.source_path) {
-                    return multitrack_group.dirs
+            MultitrackSubdir::Group(track_group) => {
+                if track_group.source_path == *source_path {
+                    return Some(GetAny::TrackGroup(Arc::clone(&track_group)));
+                } else if source_path.starts_with(&track_group.source_path) {
+                    return track_group.dirs
                         .iter()
                         .find_map(|multitrack_subdir| {
                             multitrack_subdir.get_any(source_path)
@@ -119,7 +119,7 @@ impl MultitrackSubdir {
 
             Ok(MultitrackSubdir::Track(track))
         } else {
-            let multitrack_group = MultitrackGroup::read_dir(
+            let track_group = TrackGroup::read_dir(
                 cache,
                 context,
                 track_defaults,
@@ -127,7 +127,7 @@ impl MultitrackSubdir {
                 processing
             )?;
 
-            Ok(MultitrackSubdir::Group(multitrack_group))
+            Ok(MultitrackSubdir::Group(track_group))
         }
     }
 
@@ -182,75 +182,22 @@ impl MultitrackSubdir {
     /// Returns None if the source dir points to somewhere else entirely,
     /// otherwise Some(result) where the result indicates success of the
     /// update
-    pub fn update_multitrack_group(
-        &mut self,
-        mutation: &mut impl FnMut(&mut MultitrackGroup) -> Result<(), UpdateError>,
-        source_path: &SourcePath
-    ) -> Option<Result<Arc<MultitrackGroup>, UpdateError>> {
-        match self {
-            MultitrackSubdir::Group(multitrack_group) => {
-                if multitrack_group.source_path == *source_path {
-                    let mut multitrack_group_mut = (**multitrack_group).clone();
-
-                    let result = mutation(&mut multitrack_group_mut)
-                        .map(|()| {
-                            *multitrack_group = Arc::new(multitrack_group_mut);
-                            Arc::clone(&multitrack_group)
-                        });
-
-                    return Some(result);
-                } else if source_path.starts_with(&multitrack_group.source_path) {
-                    let mut multitrack_group_mut = (**multitrack_group).clone();
-
-                    for multitrack_group_subdir in multitrack_group_mut.dirs.iter_mut() {
-                        if let Some(update) = multitrack_group_subdir.update_multitrack_group(mutation, source_path) {
-                            if update.is_ok() {
-                                *multitrack_group = Arc::new(multitrack_group_mut);
-                            }
-
-                            return Some(update);
-                        }
-                    }
-
-                    return Some(Err(UpdateError::NotFound));
-                }
-            }
-            MultitrackSubdir::Invalid(invalid_dir) => {
-                // This also covers a direct match - both cases are a dead end
-                if source_path.starts_with(&invalid_dir.source_path) {
-                    return Some(Err(UpdateError::NotFound));
-                }
-            }
-            MultitrackSubdir::Track(track) => {
-                // This also covers a direct match - both cases are a dead end
-                if source_path.starts_with(&track.source_path) {
-                    return Some(Err(UpdateError::NotFound));
-                }
-            }
-        }
-
-        None
-    }
-
-    /// Returns None if the source dir points to somewhere else entirely,
-    /// otherwise Some(result) where the result indicates success of the
-    /// update
     pub fn update_track(
         &mut self,
         mutation: &mut impl FnMut(&mut Track) -> Result<(), UpdateError>,
         source_path: &SourcePath
     ) -> Option<Result<Arc<Track>, UpdateError>> {
         match self {
-            MultitrackSubdir::Group(multitrack_group) => {
-                if multitrack_group.source_path == *source_path {
+            MultitrackSubdir::Group(track_group) => {
+                if track_group.source_path == *source_path {
                     return Some(Err(UpdateError::NotFound));
-                } else if source_path.starts_with(&multitrack_group.source_path) {
-                    let mut multitrack_group_mut = (**multitrack_group).clone();
+                } else if source_path.starts_with(&track_group.source_path) {
+                    let mut track_group_mut = (**track_group).clone();
 
-                    for multitrack_subdir in multitrack_group_mut.dirs.iter_mut() {
+                    for multitrack_subdir in track_group_mut.dirs.iter_mut() {
                         if let Some(update) = multitrack_subdir.update_track(mutation, source_path) {
                             if update.is_ok() {
-                                *multitrack_group = Arc::new(multitrack_group_mut);
+                                *track_group = Arc::new(track_group_mut);
                             }
 
                             return Some(update);
@@ -280,6 +227,59 @@ impl MultitrackSubdir {
                 } else if source_path.starts_with(&track.source_path) {
                     // A track can not be nested in a track, therefore this is
                     // a dead end
+                    return Some(Err(UpdateError::NotFound));
+                }
+            }
+        }
+
+        None
+    }
+
+    /// Returns None if the source dir points to somewhere else entirely,
+    /// otherwise Some(result) where the result indicates success of the
+    /// update
+    pub fn update_track_group(
+        &mut self,
+        mutation: &mut impl FnMut(&mut TrackGroup) -> Result<(), UpdateError>,
+        source_path: &SourcePath
+    ) -> Option<Result<Arc<TrackGroup>, UpdateError>> {
+        match self {
+            MultitrackSubdir::Group(track_group) => {
+                if track_group.source_path == *source_path {
+                    let mut track_group_mut = (**track_group).clone();
+
+                    let result = mutation(&mut track_group_mut)
+                        .map(|()| {
+                            *track_group = Arc::new(track_group_mut);
+                            Arc::clone(&track_group)
+                        });
+
+                    return Some(result);
+                } else if source_path.starts_with(&track_group.source_path) {
+                    let mut track_group_mut = (**track_group).clone();
+
+                    for track_group_subdir in track_group_mut.dirs.iter_mut() {
+                        if let Some(update) = track_group_subdir.update_track_group(mutation, source_path) {
+                            if update.is_ok() {
+                                *track_group = Arc::new(track_group_mut);
+                            }
+
+                            return Some(update);
+                        }
+                    }
+
+                    return Some(Err(UpdateError::NotFound));
+                }
+            }
+            MultitrackSubdir::Invalid(invalid_dir) => {
+                // This also covers a direct match - both cases are a dead end
+                if source_path.starts_with(&invalid_dir.source_path) {
+                    return Some(Err(UpdateError::NotFound));
+                }
+            }
+            MultitrackSubdir::Track(track) => {
+                // This also covers a direct match - both cases are a dead end
+                if source_path.starts_with(&track.source_path) {
                     return Some(Err(UpdateError::NotFound));
                 }
             }

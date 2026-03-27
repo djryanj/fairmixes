@@ -6,7 +6,7 @@ use crate::SourcePath;
 #[derive(Clone, Debug)]
 pub enum Origin {
     Multitrack(SourcePath),
-    MultitrackGroup(SourcePath),
     Site,
-    SiteGroup(SourcePath)
+    SiteGroup(SourcePath),
+    TrackGroup(SourcePath)
 }

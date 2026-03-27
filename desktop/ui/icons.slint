@@ -25,10 +25,10 @@ export component DirIcon inherits Image {
         if type == SiteTreeDirType.Artist { return #264653; }
         if type == SiteTreeDirType.Catalog { return #2a9d8f; }
         if type == SiteTreeDirType.Multitrack { return #e9c46a; }
-        if type == SiteTreeDirType.MultitrackGroup { return #f4a261; }
         if type == SiteTreeDirType.Site { return #e76f51; }
         if type == SiteTreeDirType.SiteGroup { return #e76f51; }
         if type == SiteTreeDirType.Track { return #f4a261; }
+        if type == SiteTreeDirType.TrackGroup { return #f4a261; }
 
         Palette.foreground
     }
@@ -37,10 +37,10 @@ export component DirIcon inherits Image {
         if type == SiteTreeDirType.Artist { @tr("Artist"); }
         if type == SiteTreeDirType.Catalog { @tr("Catalog"); }
         if type == SiteTreeDirType.Multitrack { return @tr("Multitrack"); }
-        if type == SiteTreeDirType.MultitrackGroup { return @tr("Multitrack Group"); }
         if type == SiteTreeDirType.Site { return @tr("Site"); }
         if type == SiteTreeDirType.SiteGroup { return @tr("SiteGroup"); }
         if type == SiteTreeDirType.Track { return @tr("Track"); }
+        if type == SiteTreeDirType.TrackGroup { return @tr("Track Group"); }
 
         ""
     }

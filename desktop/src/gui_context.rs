@@ -15,7 +15,6 @@ use faircamp_core::{
     Context,
     GetAny,
     Multitrack,
-    MultitrackGroup,
     Origin,
     Processing,
     Reporter,
@@ -24,6 +23,7 @@ use faircamp_core::{
     SiteSubdir,
     SourcePath,
     Track,
+    TrackGroup,
     UpdateError
 };
 
@@ -32,11 +32,11 @@ use crate::{
     ArtistData,
     CatalogData,
     MultitrackData,
-    MultitrackGroupData,
     SiteData,
     SiteGroupData,
     SiteWindow,
     TrackData,
+    TrackGroupData,
     WatcherBypass
 };
 
@@ -240,23 +240,6 @@ impl<R: Reporter> GuiContext<R> {
         Err(UpdateError::NotFound)
     }
 
-    pub fn update_multitrack_group(
-        &self,
-        mutation: &mut impl FnMut(&mut MultitrackGroup) -> Result<(), UpdateError>,
-        source_path: &SourcePath
-    ) -> Result<Arc<MultitrackGroup>, UpdateError> {
-        let mut site_mut = self.get_site_mut();
-
-        for site_subdir in site_mut.dirs.iter_mut() {
-            if let Some(update) = site_subdir.update_multitrack_group(mutation, source_path) {
-                self.replace_site(site_mut);
-                return update;
-            }
-        }
-
-        Err(UpdateError::NotFound)
-    }
-
     pub fn update_site(
         &self,
         mutation: &mut impl FnMut(&mut Site) -> Result<(), UpdateError>
@@ -302,6 +285,23 @@ impl<R: Reporter> GuiContext<R> {
                 mutation,
                 source_path
             ) {
+                self.replace_site(site_mut);
+                return update;
+            }
+        }
+
+        Err(UpdateError::NotFound)
+    }
+
+    pub fn update_track_group(
+        &self,
+        mutation: &mut impl FnMut(&mut TrackGroup) -> Result<(), UpdateError>,
+        source_path: &SourcePath
+    ) -> Result<Arc<TrackGroup>, UpdateError> {
+        let mut site_mut = self.get_site_mut();
+
+        for site_subdir in site_mut.dirs.iter_mut() {
+            if let Some(update) = site_subdir.update_track_group(mutation, source_path) {
                 self.replace_site(site_mut);
                 return update;
             }

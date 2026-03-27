@@ -18,10 +18,10 @@ use crate::{
     Globals,
     GuiContext,
     MultitrackData,
-    MultitrackGroupData,
     SiteData,
     SiteGroupData,
-    TrackData
+    TrackData,
+    TrackGroupData
 };
 use crate::site_tree;
 
@@ -73,12 +73,6 @@ pub fn update<R: Reporter + 'static>(
                     site_window.set_multitrack(multitrack_data);
                 }
             }
-            ActiveView::MultitrackGroup => {
-                if let Some(GetAny::MultitrackGroup(multitrack_group)) = site.get_any(&source_path) {
-                    let multitrack_group_data = MultitrackGroupData::from(&*multitrack_group);
-                    site_window.set_multitrack_group(multitrack_group_data);
-                }
-            }
             ActiveView::Site => {
                 let site_data = SiteData::from(&gui_context.context, &*site);
                 site_window.set_site(site_data);
@@ -93,6 +87,12 @@ pub fn update<R: Reporter + 'static>(
                 if let Some(GetAny::Track(track)) = site.get_any(&source_path) {
                     let track_data = TrackData::from(&*track);
                     site_window.set_track(track_data);
+                }
+            }
+            ActiveView::TrackGroup => {
+                if let Some(GetAny::TrackGroup(track_group)) = site.get_any(&source_path) {
+                    let track_group_data = TrackGroupData::from(&*track_group);
+                    site_window.set_track_group(track_group_data);
                 }
             }
             ActiveView::ValidDir => {

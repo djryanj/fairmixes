@@ -25,7 +25,6 @@ use crate::{
     Locale,
     Manifest,
     Multitrack,
-    MultitrackGroup,
     MultitrackSubdir,
     Origin,
     PermalinkUsage,
@@ -40,6 +39,7 @@ use crate::{
     SiteUrl,
     SourcePath,
     Track,
+    TrackGroup,
     ValidDir
 };
 
@@ -107,10 +107,10 @@ pub enum GetAny {
     Catalog(Arc<Catalog>),
     InvalidDir(Arc<InvalidDir>),
     Multitrack(Arc<Multitrack>),
-    MultitrackGroup(Arc<MultitrackGroup>),
     Site(Arc<Site>),
     SiteGroup(Arc<SiteGroup>),
     Track(Arc<Track>),
+    TrackGroup(Arc<TrackGroup>),
     ValidDir(Arc<ValidDir>)
 }
 
@@ -473,10 +473,10 @@ impl Site {
                         multitrack_subdir: &MultitrackSubdir
                     ) {
                         match multitrack_subdir {
-                            MultitrackSubdir::Group(multitrack_group) => {
-                                multitrack_group.collect_errors(&mut errors);
+                            MultitrackSubdir::Group(track_group) => {
+                                track_group.collect_errors(&mut errors);
 
-                                for multitrack_subdir in &multitrack_group.dirs {
+                                for multitrack_subdir in &track_group.dirs {
                                     recursively_append(errors, multitrack_subdir);
                                 }
                             }

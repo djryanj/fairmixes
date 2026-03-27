@@ -36,10 +36,6 @@ impl From<&Origin> for OriginData {
                 source_path_string = source_path.filesystem_relative().into();
                 r#type = OriginType::Multitrack;
             }
-            Origin::MultitrackGroup(source_path) => {
-                source_path_string = source_path.filesystem_relative().into();
-                r#type = OriginType::MultitrackGroup;
-            }
             Origin::Site => {
                 source_path_string = SharedString::new();
                 r#type = OriginType::Site;
@@ -47,6 +43,10 @@ impl From<&Origin> for OriginData {
             Origin::SiteGroup(source_path) => {
                 source_path_string = source_path.filesystem_relative().into();
                 r#type = OriginType::SiteGroup;
+            }
+            Origin::TrackGroup(source_path) => {
+                source_path_string = source_path.filesystem_relative().into();
+                r#type = OriginType::TrackGroup;
             }
         }
 

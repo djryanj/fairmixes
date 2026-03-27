@@ -122,15 +122,6 @@ fn manifest_noop<R: Reporter + 'static>(
                     }
                 }
             }
-            Some(GetAny::MultitrackGroup(multitrack_group)) => {
-                if matches!(updated_manifest_type, ManifestType::Defaults) {
-                    if let Ok(content) = fs::read_to_string(path) {
-                        if multitrack_group.manifest.content == content {
-                            return true;
-                        }
-                    }
-                }
-            }
             Some(GetAny::Site(site)) => {
                 if matches!(updated_manifest_type, ManifestType::Site) {
                     if let Ok(content) = fs::read_to_string(path) {
@@ -153,6 +144,15 @@ fn manifest_noop<R: Reporter + 'static>(
                 if matches!(updated_manifest_type, ManifestType::Track) {
                     if let Ok(content) = fs::read_to_string(path) {
                         if track.manifest.content == content {
+                            return true;
+                        }
+                    }
+                }
+            }
+            Some(GetAny::TrackGroup(track_group)) => {
+                if matches!(updated_manifest_type, ManifestType::Defaults) {
+                    if let Ok(content) = fs::read_to_string(path) {
+                        if track_group.manifest.content == content {
                             return true;
                         }
                     }

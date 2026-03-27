@@ -622,8 +622,8 @@ impl Multitrack {
             tracks: &mut Vec<&'a Track>
         ) {
             match multitrack_subdir {
-                MultitrackSubdir::Group(multitrack_group) => {
-                    for dir in &multitrack_group.dirs {
+                MultitrackSubdir::Group(track_group) => {
+                    for dir in &track_group.dirs {
                         recursively_append(dir, tracks);
                     }
                 }
@@ -971,8 +971,8 @@ impl Multitrack {
             tracks: &mut Vec<Arc<Track>>
         ) {
             match multitrack_subdir {
-                MultitrackSubdir::Group(multitrack_group) => {
-                    for dir in &multitrack_group.dirs {
+                MultitrackSubdir::Group(track_group) => {
+                    for dir in &track_group.dirs {
                         recursively_append(dir, tracks);
                     }
                 }
@@ -1004,8 +1004,8 @@ impl Multitrack {
             tracks: &mut Vec<&'a Track>
         ) {
             match multitrack_subdir {
-                MultitrackSubdir::Group(multitrack_group) => {
-                    for dir in &multitrack_group.dirs {
+                MultitrackSubdir::Group(track_group) => {
+                    for dir in &track_group.dirs {
                         recursively_append(dir, tracks);
                     }
                 }

@@ -17,13 +17,13 @@ use crate::{
     GetAny,
     InvalidDir,
     Multitrack,
-    MultitrackGroup,
     Processing,
     Reporter,
     SiteDefaultChains,
     SiteGroup,
     SourcePath,
     Track,
+    TrackGroup,
     UpdateError
 };
 
@@ -516,7 +516,7 @@ impl SiteSubdir {
                     // If we update the multitrack, new *defaults* must be propagated to its
                     // children (!), but right now we don't do that at all.
                     // TODO: Also needs to be solved for all other object that propagate
-                    // (Site, SiteGroup, MultitrackGroup, ... anything else?)
+                    // (Site, SiteGroup, TrackGroup, ... anything else?)
 
                     let mut multitrack_mut = (**multitrack).clone();
 
@@ -530,82 +530,6 @@ impl SiteSubdir {
                 } else if source_path.starts_with(&multitrack.source_path) {
                     // An multitrack can not be nested in an multitrack, therefore this is
                     // a dead end
-                    return Some(Err(UpdateError::NotFound));
-                }
-            }
-            SiteSubdir::Track(track) => {
-                // This also covers a direct match - both cases are a dead end
-                if source_path.starts_with(&track.source_path) {
-                    return Some(Err(UpdateError::NotFound));
-                }
-            }
-        }
-
-        None
-    }
-
-    /// Returns None if the source dir points to somewhere else entirely,
-    /// otherwise Some(result) where the result indicates success of the
-    /// update
-    pub fn update_multitrack_group(
-        &mut self,
-        mutation: &mut impl FnMut(&mut MultitrackGroup) -> Result<(), UpdateError>,
-        source_path: &SourcePath
-    ) -> Option<Result<Arc<MultitrackGroup>, UpdateError>> {
-        match self {
-            SiteSubdir::Artist(artist) => {
-                // This also covers a direct match - both cases are a dead end
-                if source_path.starts_with(&artist.source_path) {
-                    return Some(Err(UpdateError::NotFound));
-                }
-            }
-            SiteSubdir::Catalog(catalog) => {
-                // This also covers a direct match - both cases are a dead end
-                if source_path.starts_with(&catalog.source_path) {
-                    return Some(Err(UpdateError::NotFound));
-                }
-            }
-            SiteSubdir::Group(site_group) => {
-                if site_group.source_path == *source_path {
-                    return Some(Err(UpdateError::NotFound));
-                } else if source_path.starts_with(&site_group.source_path) {
-                    let mut site_group_mut = (**site_group).clone();
-
-                    for site_subdir in site_group_mut.dirs.iter_mut() {
-                        if let Some(update) = site_subdir.update_multitrack_group(mutation, source_path) {
-                            if update.is_ok() {
-                                *site_group = Arc::new(site_group_mut);
-                            }
-
-                            return Some(update);
-                        }
-                    }
-
-                    return Some(Err(UpdateError::NotFound));
-                }
-            }
-            SiteSubdir::Invalid(invalid_dir) => {
-                // This also covers a direct match - both cases are a dead end
-                if source_path.starts_with(&invalid_dir.source_path) {
-                    return Some(Err(UpdateError::NotFound));
-                }
-            }
-            SiteSubdir::Multitrack(multitrack) => {
-                if multitrack.source_path == *source_path {
-                    return Some(Err(UpdateError::NotFound));
-                } else if source_path.starts_with(&multitrack.source_path) {
-                    let mut multitrack_mut = (**multitrack).clone();
-
-                    for multitrack_subdir in multitrack_mut.dirs.iter_mut() {
-                        if let Some(update) = multitrack_subdir.update_multitrack_group(mutation, source_path) {
-                            if update.is_ok() {
-                                *multitrack = Arc::new(multitrack_mut);
-                            }
-
-                            return Some(update);
-                        }
-                    }
-
                     return Some(Err(UpdateError::NotFound));
                 }
             }
@@ -845,6 +769,82 @@ impl SiteSubdir {
                 } else if source_path.starts_with(&track.source_path) {
                     // A track can not be nested in a track, therefore this is
                     // a dead end
+                    return Some(Err(UpdateError::NotFound));
+                }
+            }
+        }
+
+        None
+    }
+
+    /// Returns None if the source dir points to somewhere else entirely,
+    /// otherwise Some(result) where the result indicates success of the
+    /// update
+    pub fn update_track_group(
+        &mut self,
+        mutation: &mut impl FnMut(&mut TrackGroup) -> Result<(), UpdateError>,
+        source_path: &SourcePath
+    ) -> Option<Result<Arc<TrackGroup>, UpdateError>> {
+        match self {
+            SiteSubdir::Artist(artist) => {
+                // This also covers a direct match - both cases are a dead end
+                if source_path.starts_with(&artist.source_path) {
+                    return Some(Err(UpdateError::NotFound));
+                }
+            }
+            SiteSubdir::Catalog(catalog) => {
+                // This also covers a direct match - both cases are a dead end
+                if source_path.starts_with(&catalog.source_path) {
+                    return Some(Err(UpdateError::NotFound));
+                }
+            }
+            SiteSubdir::Group(site_group) => {
+                if site_group.source_path == *source_path {
+                    return Some(Err(UpdateError::NotFound));
+                } else if source_path.starts_with(&site_group.source_path) {
+                    let mut site_group_mut = (**site_group).clone();
+
+                    for site_subdir in site_group_mut.dirs.iter_mut() {
+                        if let Some(update) = site_subdir.update_track_group(mutation, source_path) {
+                            if update.is_ok() {
+                                *site_group = Arc::new(site_group_mut);
+                            }
+
+                            return Some(update);
+                        }
+                    }
+
+                    return Some(Err(UpdateError::NotFound));
+                }
+            }
+            SiteSubdir::Invalid(invalid_dir) => {
+                // This also covers a direct match - both cases are a dead end
+                if source_path.starts_with(&invalid_dir.source_path) {
+                    return Some(Err(UpdateError::NotFound));
+                }
+            }
+            SiteSubdir::Multitrack(multitrack) => {
+                if multitrack.source_path == *source_path {
+                    return Some(Err(UpdateError::NotFound));
+                } else if source_path.starts_with(&multitrack.source_path) {
+                    let mut multitrack_mut = (**multitrack).clone();
+
+                    for multitrack_subdir in multitrack_mut.dirs.iter_mut() {
+                        if let Some(update) = multitrack_subdir.update_track_group(mutation, source_path) {
+                            if update.is_ok() {
+                                *multitrack = Arc::new(multitrack_mut);
+                            }
+
+                            return Some(update);
+                        }
+                    }
+
+                    return Some(Err(UpdateError::NotFound));
+                }
+            }
+            SiteSubdir::Track(track) => {
+                // This also covers a direct match - both cases are a dead end
+                if source_path.starts_with(&track.source_path) {
                     return Some(Err(UpdateError::NotFound));
                 }
             }
