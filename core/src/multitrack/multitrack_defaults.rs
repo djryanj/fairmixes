@@ -1,0 +1,315 @@
+// SPDX-FileCopyrightText: 2026 Simon Repp
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+use std::path::Path;
+use std::sync::Mutex;
+
+use enolib::RootElement;
+
+use crate::{
+    Cache,
+    Context,
+    DefaultChain,
+    DownloadAccess,
+    DownloadCodes,
+    DownloadFormat,
+    Emitter,
+    ErrorCollector,
+    ExtraDownloads,
+    Feeds,
+    MultilineString,
+    Origin,
+    PodcastDefaultChains,
+    PodcastDefaults,
+    Presentation,
+    Price,
+    Scope,
+    ScopedSetting,
+    Setting,
+    SiteDefaultChains,
+    StreamingQuality,
+    ThemeDefaultChains,
+    ThemeDefaults,
+    TrackDefaultChains,
+    TrackNumbering,
+    UnrecognizedOptionError
+};
+
+#[derive(Clone, Debug)]
+pub struct MultitrackAndTrackDefaultChains {
+    pub multitrack: MultitrackDefaultChains,
+    pub track: TrackDefaultChains
+}
+
+#[derive(Clone, Debug)]
+pub struct MultitrackDefaultChains {
+    pub copy_link: DefaultChain<bool>,
+    pub download_access: DefaultChain<DownloadAccess>,
+    pub download_codes: DefaultChain<DownloadCodes>,
+    pub download_formats: DefaultChain<Vec<DownloadFormat>>,
+    pub embedding: DefaultChain<bool>,
+    pub extra_downloads: DefaultChain<ExtraDownloads>,
+    pub feeds: DefaultChain<Feeds>,
+    pub m3u: DefaultChain<bool>,
+    pub more_label: DefaultChain<String>,
+    pub opengraph: DefaultChain<bool>,
+    pub payment_info: DefaultChain<MultilineString>,
+    pub podcast: PodcastDefaultChains,
+    pub presentation: DefaultChain<Presentation>,
+    pub price: DefaultChain<Price>,
+    pub speed_controls: DefaultChain<bool>,
+    pub streaming_quality: DefaultChain<StreamingQuality>,
+    pub theme: ThemeDefaultChains,
+    pub track_numbering: DefaultChain<TrackNumbering>,
+    pub unlock_info: DefaultChain<MultilineString>
+}
+
+#[derive(Clone, Debug)]
+pub struct MultitrackDefaults {
+    pub copy_link: Setting<ScopedSetting, bool>,
+    pub download_access: Setting<ScopedSetting, DownloadAccess>,
+    pub download_codes: Setting<ScopedSetting, DownloadCodes>,
+    pub download_formats: Setting<ScopedSetting, Vec<DownloadFormat>>,
+    pub embedding: Setting<ScopedSetting, bool>,
+    pub extra_downloads: Setting<ScopedSetting, ExtraDownloads>,
+    pub feeds: Setting<ScopedSetting, Feeds>,
+    pub m3u: Setting<ScopedSetting, bool>,
+    pub more_label: Setting<ScopedSetting, String>,
+    pub opengraph: Setting<ScopedSetting, bool>,
+    pub payment_info: Setting<ScopedSetting, MultilineString>,
+    pub podcast: PodcastDefaults,
+    pub presentation: Setting<ScopedSetting, Presentation>,
+    pub price: Setting<ScopedSetting, Price>,
+    pub speed_controls: Setting<ScopedSetting, bool>,
+    pub streaming_quality: Setting<ScopedSetting, StreamingQuality>,
+    pub theme: ThemeDefaults,
+    pub track_numbering: Setting<ScopedSetting, TrackNumbering>,
+    pub unlock_info: Setting<ScopedSetting, MultilineString>
+}
+
+impl MultitrackAndTrackDefaultChains {
+    pub fn new(site_defaults: SiteDefaultChains) -> MultitrackAndTrackDefaultChains {
+        MultitrackAndTrackDefaultChains {
+            multitrack: site_defaults.multitrack,
+            track: site_defaults.track
+        }
+    }
+}
+
+impl MultitrackDefaultChains {
+    pub fn merge(
+        &self,
+        defaults: &MultitrackDefaults,
+        origin: &Origin
+    ) -> MultitrackDefaultChains {
+        MultitrackDefaultChains {
+            copy_link: self.copy_link.merge(&defaults.copy_link, origin),
+            download_access: self.download_access.merge(&defaults.download_access, origin),
+            download_codes: self.download_codes.merge(&defaults.download_codes, origin),
+            download_formats: self.download_formats.merge(&defaults.download_formats, origin),
+            embedding: self.embedding.merge(&defaults.embedding, origin),
+            extra_downloads: self.extra_downloads.merge(&defaults.extra_downloads, origin),
+            feeds: self.feeds.merge(&defaults.feeds, origin),
+            m3u: self.m3u.merge(&defaults.m3u, origin),
+            more_label: self.more_label.merge(&defaults.more_label, origin),
+            opengraph: self.opengraph.merge(&defaults.opengraph, origin),
+            payment_info: self.payment_info.merge(&defaults.payment_info, origin),
+            podcast: self.podcast.merge(&defaults.podcast, origin),
+            presentation: self.presentation.merge(&defaults.presentation, origin),
+            price: self.price.merge(&defaults.price, origin),
+            speed_controls: self.speed_controls.merge(&defaults.speed_controls, origin),
+            streaming_quality: self.streaming_quality.merge(&defaults.streaming_quality, origin),
+            theme: self.theme.merge(&defaults.theme, origin),
+            track_numbering: self.track_numbering.merge(&defaults.track_numbering, origin),
+            unlock_info: self.unlock_info.merge(&defaults.unlock_info, origin)
+        }
+    }
+}
+
+impl MultitrackDefaults {
+    pub const ALLOWED_KEYS: &[&str] = &[
+        "copy_link",
+        "download_access",
+        "download_codes",
+        "download_formats",
+        "embedding",
+        "extra_downloads",
+        "feeds",
+        "m3u",
+        "more_label",
+        "opengraph",
+        "payment_info",
+        "podcast",
+        "presentation",
+        "price",
+        "speed_controls",
+        "streaming_quality",
+        "theme",
+        "track_numbering",
+        "unlock_info"
+    ];
+
+    pub fn emit(&self, emitter: &mut Emitter) {
+        self.copy_link.emit(emitter);
+        self.download_access.emit(emitter);
+        self.download_codes.emit(emitter);
+        self.download_formats.emit(emitter);
+        self.embedding.emit(emitter);
+        self.extra_downloads.emit(emitter);
+        self.feeds.emit(emitter);
+        self.m3u.emit(emitter);
+        self.more_label.emit(emitter);
+        self.opengraph.emit(emitter);
+        self.payment_info.emit(emitter);
+        self.podcast.emit(emitter);
+        self.presentation.emit(emitter);
+        self.price.emit(emitter);
+        self.speed_controls.emit(emitter);
+        self.streaming_quality.emit(emitter);
+        self.theme.emit(emitter);
+        self.track_numbering.emit(emitter);
+        self.unlock_info.emit(emitter);
+    }
+
+    pub fn new() -> MultitrackDefaults {
+        let scope = Scope::Multitrack;
+
+        MultitrackDefaults {
+            copy_link: Setting::new("copy_link", scope),
+            download_access: Setting::new("download_access", scope),
+            download_codes: Setting::new("download_codes", scope),
+            download_formats: Setting::new("download_formats", scope),
+            embedding: Setting::new("embedding", scope),
+            extra_downloads: Setting::new("extra_downloads", scope),
+            feeds: Setting::new("feeds", scope),
+            m3u: Setting::new("m3u", scope),
+            more_label: Setting::new("more_label", scope),
+            opengraph: Setting::new("opengraph", scope),
+            payment_info: Setting::new("payment_info", scope),
+            podcast: PodcastDefaults::new(scope),
+            presentation: Setting::new("presentation", scope),
+            price: Setting::new("price", scope),
+            speed_controls: Setting::new("speed_controls", scope),
+            streaming_quality: Setting::new("streaming_quality", scope),
+            theme: ThemeDefaults::new(scope),
+            track_numbering: Setting::new("track_numbering", scope),
+            unlock_info: Setting::new("unlock_info", scope),
+        }
+    }
+
+    pub fn propagate(&self, origin: &Origin) -> MultitrackDefaultChains {
+        MultitrackDefaultChains {
+            copy_link: self.copy_link.propagate(origin),
+            download_access: self.download_access.propagate(origin),
+            download_codes: self.download_codes.propagate(origin),
+            download_formats: self.download_formats.propagate(origin),
+            embedding: self.embedding.propagate(origin),
+            extra_downloads: self.extra_downloads.propagate(origin),
+            feeds: self.feeds.propagate(origin),
+            m3u: self.m3u.propagate(origin),
+            more_label: self.more_label.propagate(origin),
+            opengraph: self.opengraph.propagate(origin),
+            payment_info: self.payment_info.propagate(origin),
+            podcast: self.podcast.propagate(origin),
+            presentation: self.presentation.propagate(origin),
+            price: self.price.propagate(origin),
+            speed_controls: self.speed_controls.propagate(origin),
+            streaming_quality: self.streaming_quality.propagate(origin),
+            theme: self.theme.propagate(origin),
+            track_numbering: self.track_numbering.propagate(origin),
+            unlock_info: self.unlock_info.propagate(origin),
+        }
+    }
+
+    pub fn read(
+        &mut self,
+        cache: &Mutex<Cache>,
+        context: &Context,
+        dir: &Path,
+        element: &dyn RootElement,
+        key: &str
+    ) -> Result<(), UnrecognizedOptionError> {
+        match key {
+            "copy_link" => self.copy_link.from_manifest(element),
+            "download_access" => self.download_access.from_manifest(element),
+            "download_codes" => self.download_codes.from_manifest(element),
+            "download_formats" => self.download_formats.from_manifest(element),
+            "embedding" => self.embedding.from_manifest(element),
+            "extra_downloads" => self.extra_downloads.from_manifest(element),
+            "feeds" => self.feeds.from_manifest(element),
+            "m3u" => self.m3u.from_manifest(element),
+            "more_label" => self.more_label.from_manifest(element),
+            "opengraph" => self.opengraph.from_manifest(element),
+            "payment_info" => self.payment_info.from_manifest(element),
+            "presentation" => self.presentation.from_manifest(element),
+            "price" => self.price.from_manifest(element),
+            "speed_controls" => self.speed_controls.from_manifest(element),
+            "streaming_quality" => self.streaming_quality.from_manifest(element),
+            "track_numbering" => self.track_numbering.from_manifest(element),
+            "unlock_info" => self.unlock_info.from_manifest(element),
+            _ if key.starts_with("podcast.") => self.podcast.from_manifest(element, key)?,
+            _ if key.starts_with("theme.") => {
+                self.theme.from_manifest_extended(
+                    cache,
+                    context,
+                    dir,
+                    element,
+                    key
+                )?
+            }
+            _ => {
+                let error = UnrecognizedOptionError::bad_key(MultitrackDefaults::ALLOWED_KEYS);
+
+                return Err(error);
+            }
+        }
+
+        Ok(())
+    }
+}
+
+impl ErrorCollector for MultitrackDefaults {
+    fn collect_errors(&self, errors: &mut Vec<String>) {
+        self.copy_link.collect_errors(errors);
+        self.download_access.collect_errors(errors);
+        self.download_codes.collect_errors(errors);
+        self.download_formats.collect_errors(errors);
+        self.embedding.collect_errors(errors);
+        self.extra_downloads.collect_errors(errors);
+        self.feeds.collect_errors(errors);
+        self.m3u.collect_errors(errors);
+        self.more_label.collect_errors(errors);
+        self.opengraph.collect_errors(errors);
+        self.payment_info.collect_errors(errors);
+        self.podcast.collect_errors(errors);
+        self.presentation.collect_errors(errors);
+        self.price.collect_errors(errors);
+        self.speed_controls.collect_errors(errors);
+        self.streaming_quality.collect_errors(errors);
+        self.track_numbering.collect_errors(errors);
+        self.theme.collect_errors(errors);
+        self.unlock_info.collect_errors(errors);
+    }
+
+    fn count_errors(&self, count: &mut usize) {
+        self.copy_link.count_errors(count);
+        self.download_access.count_errors(count);
+        self.download_codes.count_errors(count);
+        self.download_formats.count_errors(count);
+        self.embedding.count_errors(count);
+        self.extra_downloads.count_errors(count);
+        self.feeds.count_errors(count);
+        self.m3u.count_errors(count);
+        self.more_label.count_errors(count);
+        self.opengraph.count_errors(count);
+        self.payment_info.count_errors(count);
+        self.podcast.count_errors(count);
+        self.presentation.count_errors(count);
+        self.price.count_errors(count);
+        self.speed_controls.count_errors(count);
+        self.streaming_quality.count_errors(count);
+        self.track_numbering.count_errors(count);
+        self.theme.count_errors(count);
+        self.unlock_info.count_errors(count);
+    }
+}

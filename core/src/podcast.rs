@@ -3,15 +3,19 @@
 
 use std::sync::LazyLock;
 
+use enolib::RootElement;
 use serde_derive::{Deserialize, Serialize};
 
 use crate::{
+    DefaultChain,
+    Emitter,
+    MaybeScopedSetting,
+    MultiDefaultChain,
     Origin,
-    Propagating,
-    PropagatingIn,
-    PropagatingInOut,
-    PropagatingOut,
-    PropagatingThrough
+    Scope,
+    ScopedSetting,
+    Setting,
+    UnrecognizedOptionError
 };
 
 // We expect(unused) because rustc does not factor in construction in
@@ -30,33 +34,21 @@ pub struct PodcastCategory {
 }
 
 #[derive(Clone, Debug)]
-pub struct PodcastPropagating {
-    pub categories: Propagating<Vec<PodcastCategory>>,
-    pub explicit: Propagating<Option<bool>>
+pub struct PodcastDefaults {
+    pub categories: Setting<ScopedSetting, PodcastCategory>,
+    pub explicit: Setting<ScopedSetting, bool>
 }
 
 #[derive(Clone, Debug)]
-pub struct PodcastPropagatingIn {
-    pub categories: PropagatingIn<Vec<PodcastCategory>>,
-    pub explicit: PropagatingIn<Option<bool>>
+pub struct PodcastDefaultChains {
+    pub categories: MultiDefaultChain<PodcastCategory>,
+    pub explicit: DefaultChain<bool>
 }
 
 #[derive(Clone, Debug)]
-pub struct PodcastPropagatingInOut {
-    pub categories: PropagatingInOut<Vec<PodcastCategory>>,
-    pub explicit: PropagatingInOut<Option<bool>>
-}
-
-#[derive(Clone, Debug)]
-pub struct PodcastPropagatingOut {
-    pub categories: PropagatingOut<Vec<PodcastCategory>>,
-    pub explicit: PropagatingOut<Option<bool>>
-}
-
-#[derive(Clone, Debug)]
-pub struct PodcastPropagatingThrough {
-    pub categories: PropagatingThrough<Vec<PodcastCategory>>,
-    pub explicit: PropagatingThrough<Option<bool>>
+pub struct PodcastOptions {
+    pub categories: Setting<MaybeScopedSetting, PodcastCategory>,
+    pub explicit: Setting<MaybeScopedSetting, bool>
 }
 
 impl PodcastCategory {
@@ -71,63 +63,118 @@ impl PodcastCategory {
     }
 }
 
-impl Into<PodcastPropagatingIn> for PodcastPropagating {
-    fn into(self) -> PodcastPropagatingIn {
-        PodcastPropagatingIn {
-            categories: self.categories.into(),
-            explicit: self.explicit.into()
+impl PodcastDefaultChains {
+    pub fn merge(
+        &self,
+        defaults: &PodcastDefaults,
+        origin: &Origin
+    ) -> PodcastDefaultChains {
+        PodcastDefaultChains {
+            categories: self.categories.merge(&defaults.categories, origin),
+            explicit: self.explicit.merge(&defaults.explicit, origin)
         }
     }
 }
 
-impl Into<PodcastPropagatingInOut> for PodcastPropagating {
-    fn into(self) -> PodcastPropagatingInOut {
-        PodcastPropagatingInOut {
-            categories: self.categories.into(),
-            explicit: self.explicit.into()
+impl PodcastDefaults {
+    pub const ALLOWED_KEYS: &[&str] = &[
+        "podcast.category",
+        "podcast.explicit"
+    ];
+
+    pub fn collect_errors(&self, errors: &mut Vec<String>) {
+        self.categories.collect_errors(errors);
+        self.explicit.collect_errors(errors);
+    }
+
+    pub fn count_errors(&self, count: &mut usize) {
+        self.categories.count_errors(count);
+        self.explicit.count_errors(count);
+    }
+
+    pub fn emit(&self, emitter: &mut Emitter) {
+        self.categories.emit(emitter);
+        self.explicit.emit(emitter);
+    }
+
+    pub fn from_manifest(
+        &mut self,
+        element: &dyn RootElement,
+        key: &str
+    ) -> Result<(), UnrecognizedOptionError> {
+        match key {
+            "podcast.category" => self.categories.from_manifest(element),
+            "podcast.explicit" => self.explicit.from_manifest(element),
+            _ => {
+                let error = UnrecognizedOptionError::bad_key(PodcastDefaults::ALLOWED_KEYS);
+                return Err(error);
+            }
+        }
+
+        Ok(())
+    }
+
+    pub fn new(scope: Scope) -> PodcastDefaults {
+        PodcastDefaults {
+            categories: Setting::new("podcast.category", scope),
+            explicit: Setting::new("podcast.explicit", scope)
         }
     }
-}
 
-impl Into<PodcastPropagatingThrough> for PodcastPropagating {
-    fn into(self) -> PodcastPropagatingThrough {
-        PodcastPropagatingThrough {
-            categories: self.categories.into(),
-            explicit: self.explicit.into()
-        }
-    }
-}
-
-impl PodcastPropagatingInOut {
-    pub fn propagate(&self, origin: &Origin) -> PodcastPropagating {
-        PodcastPropagating {
-            categories: self.categories.propagate(origin),
+    pub fn propagate(&self, origin: &Origin) -> PodcastDefaultChains {
+        PodcastDefaultChains {
+            categories: self.categories.multi_propagate(origin),
             explicit: self.explicit.propagate(origin)
         }
     }
 }
 
-impl PodcastPropagatingOut {
-    pub fn new() -> PodcastPropagatingOut {
-        PodcastPropagatingOut {
-            categories: PropagatingOut::new(Vec::new()),
-            explicit: PropagatingOut::new(None)
-        }
+impl PodcastOptions {
+    pub const ALLOWED_KEYS: &[&str] = &[
+        "podcast.categories",
+        "podcast.explicit"
+    ];
+
+    pub fn collect_errors(&self, errors: &mut Vec<String>) {
+        self.categories.collect_errors(errors);
+        self.explicit.collect_errors(errors);
     }
 
-    pub fn propagate(&self) -> PodcastPropagating {
-        PodcastPropagating {
-            categories: self.categories.propagate(),
-            explicit: self.explicit.propagate()
-        }
+    pub fn count_errors(&self, count: &mut usize) {
+        self.categories.count_errors(count);
+        self.explicit.count_errors(count);
     }
-}
 
-impl PodcastPropagatingThrough {
-    pub fn propagate(&self, origin: &Origin) -> PodcastPropagating {
-        PodcastPropagating {
-            categories: self.categories.propagate(origin),
-            explicit: self.explicit.propagate(origin)
+    pub fn emit(
+        &self,
+        emitter: &mut Emitter
+    ) {
+        self.categories.emit(emitter);
+        self.explicit.emit(emitter);
+    }
+
+    pub fn from_manifest(
+        &mut self,
+        element: &dyn RootElement,
+        explicit_scope: bool,
+        key: &str
+    ) -> Result<(), UnrecognizedOptionError> {
+        match key {
+            "podcast.categories" => self.categories.from_manifest(element, explicit_scope),
+            "podcast.explicit" => self.explicit.from_manifest(element, explicit_scope),
+            _ => {
+                let error = UnrecognizedOptionError::bad_key(PodcastOptions::ALLOWED_KEYS);
+                return Err(error);
+            }
+        }
+
+        Ok(())
+    }
+
+    pub fn new(scope: Scope) -> PodcastOptions {
+        PodcastOptions {
+            categories: Setting::new("podcast.category", scope),
+            explicit: Setting::new("podcast.explicit", scope)
         }
     }
 }

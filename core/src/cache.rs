@@ -81,6 +81,35 @@ pub enum CacheOptimization {
     Wipe
 }
 
+impl CacheOptimization {
+    pub fn key(&self) -> &'static str {
+        match self {
+            CacheOptimization::Default => "default",
+            CacheOptimization::Delayed => "delayed",
+            CacheOptimization::Immediate => "immediate",
+            CacheOptimization::Manual => "manual",
+            CacheOptimization::Wipe => "wipe"
+        }
+    }
+}
+
+impl TryFrom<&str> for CacheOptimization {
+    type Error = ();
+
+    fn try_from(key: &str) -> Result<CacheOptimization, ()> {
+        match key {
+            "default" => Ok(CacheOptimization::Default),
+            "delayed" => Ok(CacheOptimization::Delayed),
+            // TODO: Problematic/unusable in graphical editor context - follow up
+            "immediate" => Ok(CacheOptimization::Immediate),
+            "manual" => Ok(CacheOptimization::Manual),
+            // TODO: Problematic/unusable in graphical editor context - follow up
+            "wipe" => Ok(CacheOptimization::Wipe),
+            _ => Err(())
+        }
+    }
+}
+
 pub struct CacheOptimizer {
     invocation_time: DateTime<Utc>,
     optimization: CacheOptimization
@@ -113,7 +142,7 @@ fn recompute_hash<R: Reporter>(
             let message = format!("Recomputing hash for {path_display} with new algorithm.");
             processing.reporter.report(ProcessingMessageCategory::Cache, message);
 
-            let source_hash = SourceHash::new(&context.catalog_dir.join(&view.file_meta.path));
+            let source_hash = SourceHash::new(&context.site_dir.join(&view.file_meta.path));
 
             return Some(source_hash);
         }
@@ -685,7 +714,7 @@ impl Cache {
 
         // Second, attempt to get existing audio by file content hash matching
 
-        let hash = SourceHash::new(&context.catalog_dir.join(source_path));
+        let hash = SourceHash::new(&context.site_dir.join(source_path));
 
         for audio in &self.audio {
             if audio.hash == hash {
@@ -731,7 +760,7 @@ impl Cache {
         Ok(audio_view)
     }
 
-    pub fn get_or_create_image(
+    pub fn get_or_create_image_view(
         &mut self,
         context: &Context,
         source_path: &Path
@@ -744,7 +773,7 @@ impl Cache {
             }
         }
 
-        let hash = SourceHash::new(&context.catalog_dir.join(source_path));
+        let hash = SourceHash::new(&context.site_dir.join(source_path));
 
         for image in &self.images {
             if image.hash == hash {
@@ -906,7 +935,7 @@ impl View {
     /// Check whether the file path in the view still exists and the file's
     /// metadata still 1:1 matches what is stored in the view.
     pub fn exists(&self, context: &Context) -> bool {
-        if context.catalog_dir.join(&self.file_meta.path).exists() {
+        if context.site_dir.join(&self.file_meta.path).exists() {
             let file_meta_now = FileMeta::new(context, &self.file_meta.path);
 
             if file_meta_now == self.file_meta {

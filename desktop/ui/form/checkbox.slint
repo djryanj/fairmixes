@@ -1,0 +1,113 @@
+// SPDX-FileCopyrightText: 2026 Simon Repp
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+import { Button, CheckBox as StdCheckBox } from "std-widgets.slint";
+
+import { Debounced } from "debounced.slint";
+import { DocsLink } from "docs_link.slint";
+import { Globals } from "globals.slint";
+import { Link } from "link.slint";
+import { DocsData, OptionData } from "model.slint";
+import { SavedHint } from "saved_hint.slint";
+
+export component Checkbox inherits VerticalLayout {
+    in property <DocsData> docs;
+    in property <string> label;
+    in property <OptionData> option;
+
+    property <string> active_valid: option.valid.length > 0 ? option.valid[option.valid.length - 1] : "";
+    property <int> active_valid_index: option.valid.length > 0 ? option.valid.length - 1 : 0;
+
+    debounced_save_hint := Debounced {
+        triggered => saved_hint.trigger();
+    }
+
+    // TODO: Do we even ever want a default chain for a bool (as in: Flag (!)) type?
+    for default_chain_link in option.default_chain: Text {
+        color: blue;
+        text: "\{default_chain_link.value} (\{default_chain_link.origin.source_path})";
+    }
+
+    HorizontalLayout {
+        alignment: space-between;
+
+        HorizontalLayout {
+            spacing: 1rem;
+
+            StdCheckBox {
+                checked: !active_valid.is-empty;
+                text: label;
+
+                toggled => {
+                    if self.checked {
+                        Globals.persist_set(
+                            option.id,
+                            active_valid_index,
+                            "checked"
+                        );
+                    } else {
+                        Globals.persist_set(
+                            option.id,
+                            active_valid_index,
+                            ""
+                        );
+                    }
+
+                    debounced_save_hint.trigger();
+                };
+            }
+
+            saved_hint := SavedHint { }
+        }
+
+        DocsLink {
+            docs: docs;
+        }
+    }
+
+    // Showing valid options (essentially: "Checked, Checked, Checked, ...")
+    // is a bit questionable here, but maybe it's still informative in some way ...
+    // (but maybe it should be communicated in another/combined way at least)
+    for valid_option[index] in option.valid : HorizontalLayout {
+        if index != active_valid_index: HorizontalLayout {
+            spacing: 1rem;
+
+            Text {
+                text: valid_option;
+            }
+
+            Button {
+                text: @tr("Discard");
+
+                clicked => {
+                    Globals.persist_set(
+                        option.id,
+                        index,
+                        ""
+                    );
+                }
+            }
+        }
+    }
+
+    for invalid_option[index] in option.invalid: HorizontalLayout {
+        spacing: 1rem;
+
+        Text {
+            color: red;
+            text: "\{invalid_option.content} +++ (\{invalid_option.error})";
+        }
+
+        Button {
+            text: @tr("Discard");
+
+            clicked => {
+                Globals.persist_set(
+                    option.id,
+                    -1 - index,
+                    ""
+                );
+            }
+        }
+    }
+}

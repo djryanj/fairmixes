@@ -29,10 +29,10 @@ use crate::{
     Feeds,
     HtmlAndStripped,
     Link,
+    Multitrack,
     PodcastCategory,
     ProceduralCoverAsset,
     ProceduralCoverMutable,
-    Release,
     SiteAsset,
     SiteMetadata,
     SiteMetadataToken,
@@ -74,6 +74,7 @@ pub struct ProcArtist {
     pub more: Option<HtmlAndStripped>,
     pub more_label: Option<String>,
     pub name: String,
+    pub opengraph: bool,
     pub permalink: String,
     pub podcast: ProcPodcastMeta,
     pub searchable: bool,
@@ -147,44 +148,20 @@ pub struct ProcBackgroundAsset {
 
 #[derive(Debug, Deserialize, Serialize)]
 pub struct ProcCatalog {
-    pub artists: Vec<ProcArtist>,
-    /// Regardless of how the user supplied it, we are storing the base_url in
-    /// a normalized form that ensures a trailing slash is always present
-    /// (https://example.com/).
-    pub base_url: Option<SiteUrl>,
-    pub clean_urls: bool,
     pub copy_link: bool,
-    pub faircamp_signature: bool,
-    pub favicon: Favicon,
-    pub feature_support_artists: bool,
     pub feed_image: Option<ProcFeedImage>,
     pub feeds: Feeds,
-    pub home_image: Option<ProcArtistImage>,
-    pub label_mode: bool,
-    pub language_code: String,
+    pub image: Option<ProcArtistImage>,
     pub links: Vec<Link>,
-    /// Whether an m3u playlist should be generated and provided for the entire catalog
     pub m3u: bool,
     pub more: Option<HtmlAndStripped>,
     pub more_label: Option<String>,
     pub opengraph: bool,
+    pub permalink: String,
     pub podcast: ProcPodcastMeta,
-    pub releases: Vec<ProcFlatRelease>,
-    pub show_support_artists: bool,
-    pub site_assets: Vec<ProcSiteAsset>,
-    pub site_metadata: Option<ProcSiteMetadata>,
     pub synopsis: Option<String>,
     pub theme: ProcTheme,
     pub title: String,
-    /// Most asset urls contain a deterministically random (=hashed) path
-    /// segment. Out of the box, a static default string is used as a salt
-    /// for hashing, which means that initially all urls remain stable
-    /// between deployments. Faircamp's configuration allows to either
-    /// override the salt manually (thereby keeping urls valid until a
-    /// different salt is set), or let it be automatically randomized on each
-    /// deployment, thereby invalidating all download asset urls on each
-    /// deployment.
-    pub url_salt: String
 }
 
 #[derive(Clone, Debug, Deserialize, Serialize)]
@@ -222,25 +199,7 @@ pub struct ProcFeedImage {
 }
 
 #[derive(Clone, Debug, Deserialize, Serialize)]
-pub enum ProcFlatRelease {
-    Multitrack(ProcRelease),
-    Track(ProcTrack)
-}
-
-#[derive(Clone)]
-pub enum ProcFlatReleaseRef<'a> {
-    Multitrack(&'a ProcRelease),
-    Track(&'a ProcTrack)
-}
-
-#[derive(Clone, Debug, Deserialize, Serialize)]
-pub struct ProcPodcastMeta {
-    pub categories: Vec<PodcastCategory>,
-    pub explicit: Option<bool>
-}
-
-#[derive(Clone, Debug, Deserialize, Serialize)]
-pub struct ProcRelease {
+pub struct ProcMultitrack {
     pub archives: Vec<ProcArchive>,
     pub asset_basename: String,
     pub copy_link: bool,
@@ -260,6 +219,8 @@ pub struct ProcRelease {
     pub main_artists: Vec<String>,
     pub more: Option<HtmlAndStripped>,
     pub more_label: Option<String>,
+    pub offline: bool,
+    pub opengraph: bool,
     pub permalink: String,
     pub podcast: ProcPodcastMeta,
     pub speed_controls: bool,
@@ -269,6 +230,54 @@ pub struct ProcRelease {
     pub title: String,
     pub tracks: Vec<ProcTrack>,
     pub unlisted: bool
+}
+
+#[derive(Clone, Debug, Deserialize, Serialize)]
+pub struct ProcPodcastMeta {
+    pub categories: Vec<PodcastCategory>,
+    pub explicit: Option<bool>
+}
+
+#[derive(Clone, Debug, Deserialize, Serialize)]
+pub enum ProcRelease {
+    Multitrack(ProcMultitrack),
+    Track(ProcTrack)
+}
+
+#[derive(Clone)]
+pub enum ProcReleaseRef<'a> {
+    Multitrack(&'a ProcMultitrack),
+    Track(&'a ProcTrack)
+}
+
+#[derive(Debug, Deserialize, Serialize)]
+pub struct ProcSite {
+    pub artists: Vec<ProcArtist>,
+    /// Regardless of how the user supplied it, we are storing the base_url in
+    /// a normalized form that ensures a trailing slash is always present
+    /// (https://example.com/).
+    pub base_url: Option<SiteUrl>,
+    pub catalogs: Vec<ProcCatalog>,
+    pub clean_urls: bool,
+    pub faircamp_signature: bool,
+    pub favicon: Favicon,
+    pub feature_support_artists: bool,
+    pub label_mode: bool,
+    pub language_code: String,
+    pub releases: Vec<ProcRelease>,
+    pub show_support_artists: bool,
+    pub site_assets: Vec<ProcSiteAsset>,
+    pub site_metadata: Option<ProcSiteMetadata>,
+    pub title: String,
+    /// Most asset urls contain a deterministically random (=hashed) path
+    /// segment. Out of the box, a static default string is used as a salt
+    /// for hashing, which means that initially all urls remain stable
+    /// between deployments. Faircamp's configuration allows to either
+    /// override the salt manually (thereby keeping urls valid until a
+    /// different salt is set), or let it be automatically randomized on each
+    /// deployment, thereby invalidating all download asset urls on each
+    /// deployment.
+    pub url_salt: String
 }
 
 #[derive(Debug, Deserialize, Serialize)]
@@ -330,6 +339,7 @@ pub struct ProcTrack {
     pub more_label: Option<String>,
     pub number: TrackNumber,
     pub number_formatted: String,
+    pub opengraph: bool,
     pub permalink: String,
     pub podcast_explicit: Option<bool>,
     pub speed_controls: bool,
@@ -339,11 +349,11 @@ pub struct ProcTrack {
     pub unlisted: bool
 }
 
-/// When we return a "flattened" track listing for an artist or for the entire
-/// catalog, we sometimes need to know/access the release for those tracks
-/// that were taken from a release, and this utility struct is used for it.
-pub struct ProcTrackWithReleaseContext<'a> {
-    pub release: Option<&'a ProcRelease>,
+/// When we return a "flattened" track listing for an artist or for a catalog,
+/// we sometimes need to know/access the multitrack for those tracks that were
+/// taken from a multitrack, and this utility struct is used for it.
+pub struct ProcTrackWithMultitrackContext<'a> {
+    pub multitrack: Option<&'a ProcMultitrack>,
     pub track: &'a ProcTrack
 }
 
@@ -384,11 +394,11 @@ impl ProcArchive {
         asset: &Asset,
         audio_format: AudioFormat,
         context: &Context,
-        release: &Release
+        multitrack: &Multitrack
     ) -> ProcArchive {
         let mut formats: Vec<ProcAudioFormat> = Vec::new();
 
-        for track in release.tracks_ref() {
+        for track in multitrack.tracks_ref() {
             if let Some(audio_view) = &track.audio_view {
                 let proc_audio_format = ProcAudioFormat::from(&audio_view, audio_format);
 
@@ -782,7 +792,7 @@ impl ProcAudioFormat {
     }
 }
 
-impl ProcCatalog {
+impl ProcSite {
     /// By using this we signal that in the respective location in the code we
     /// expect base_url to be present (because we made sure of it). Panics if
     /// base_url is not available.
@@ -797,29 +807,58 @@ impl ProcCatalog {
     pub fn embeds_requested(&self) -> bool {
         self.releases
             .iter()
-            .any(|flat_release| {
-                match flat_release {
-                    ProcFlatRelease::Multitrack(release) => {
-                        release.embedding ||
-                        release.tracks.iter().any(|track| track.embedding)
+            .any(|release| {
+                match release {
+                    ProcRelease::Multitrack(multitrack) => {
+                        multitrack.embedding ||
+                        multitrack.tracks.iter().any(|track| track.embedding)
                     }
-                    ProcFlatRelease::Track(track) => {
+                    ProcRelease::Track(track) => {
                         track.embedding
                     }
                 }
             })
     }
 
-    /// Whether at least one m3u playlist was requested to be generated somewhere.
-    pub fn m3u_requested(&self) -> bool {
-        self.m3u ||
-        self.artists.iter().any(|artist| artist.m3u) ||
+    pub fn feeds_requested(&self) -> bool {
+        self.artists.iter().any(|artist| artist.feeds.any_requested()) ||
+        self.catalogs.iter().any(|catalog| catalog.feeds.any_requested()) ||
         self.releases
             .iter()
-            .any(|flat_release| {
-                match flat_release {
-                    ProcFlatRelease::Multitrack(release) => release.m3u,
-                    ProcFlatRelease::Track(_) => false
+            .any(|release| {
+                match release {
+                    ProcRelease::Multitrack(multitrack) => {
+                        multitrack.feeds.any_requested()
+                    }
+                    ProcRelease::Track(_) => false
+                }
+            })
+    }
+
+    /// Whether at least one m3u playlist was requested to be generated somewhere.
+    pub fn m3u_requested(&self) -> bool {
+        self.artists.iter().any(|artist| artist.m3u) ||
+        self.catalogs.iter().any(|catalog| catalog.m3u) ||
+        self.releases
+            .iter()
+            .any(|release| {
+                match release {
+                    ProcRelease::Multitrack(multitrack) => multitrack.m3u,
+                    ProcRelease::Track(_) => false
+                }
+            })
+    }
+
+    /// Whether at least one opengraph tag set was requested to be generated somewhere.
+    pub fn opengraph_requested(&self) -> bool {
+        self.artists.iter().any(|artist| artist.opengraph) ||
+        self.catalogs.iter().any(|catalog| catalog.opengraph) ||
+        self.releases
+            .iter()
+            .any(|release| {
+                match release {
+                    ProcRelease::Multitrack(multitrack) => multitrack.opengraph,
+                    ProcRelease::Track(_) => false
                 }
             })
     }
@@ -837,92 +876,92 @@ impl ProcCatalog {
             .collect()
     }
 
-    pub fn public_releases<'a>(&'a self) -> Vec<ProcFlatReleaseRef<'a>> {
-        let mut flat_releases = Vec::new();
+    pub fn public_releases<'a>(&'a self) -> Vec<ProcReleaseRef<'a>> {
+        let mut releases = Vec::new();
 
-        for flat_release in &self.releases {
-            match flat_release {
-                ProcFlatRelease::Multitrack(release) => {
-                    if !release.unlisted {
-                        let flat_release = ProcFlatReleaseRef::Multitrack(release);
-                        flat_releases.push(flat_release);
+        for release in &self.releases {
+            match release {
+                ProcRelease::Multitrack(multitrack) => {
+                    if !multitrack.unlisted {
+                        let release = ProcReleaseRef::Multitrack(multitrack);
+                        releases.push(release);
                     }
                 }
-                ProcFlatRelease::Track(track) => {
+                ProcRelease::Track(track) => {
                     if !track.unlisted {
-                        let flat_release = ProcFlatReleaseRef::Track(track);
-                        flat_releases.push(flat_release);
+                        let release = ProcReleaseRef::Track(track);
+                        releases.push(release);
                     }
                 }
             }
         }
 
-        flat_releases
+        releases
     }
 
     pub fn public_releases_for_artist<'a>(
         &'a self,
         artist: &str
-    ) -> Vec<ProcFlatReleaseRef<'a>> {
-        let mut flat_releases = Vec::new();
+    ) -> Vec<ProcReleaseRef<'a>> {
+        let mut releases = Vec::new();
 
-        for flat_release in &self.releases {
-            match flat_release {
-                ProcFlatRelease::Multitrack(release) => {
-                    if !release.unlisted &&
-                        release.main_artists
+        for release in &self.releases {
+            match release {
+                ProcRelease::Multitrack(multitrack) => {
+                    if !multitrack.unlisted &&
+                        multitrack.main_artists
                             .iter()
                             .any(|main_artist| *main_artist == artist)
                     {
-                        let flat_release = ProcFlatReleaseRef::Multitrack(release);
-                        flat_releases.push(flat_release);
+                        let release = ProcReleaseRef::Multitrack(multitrack);
+                        releases.push(release);
                     }
                 }
-                ProcFlatRelease::Track(track) => {
+                ProcRelease::Track(track) => {
                     if !track.unlisted &&
                         track.artists
                             .iter()
                             .any(|track_artist| *track_artist == artist)
                     {
-                        let flat_release = ProcFlatReleaseRef::Track(track);
-                        flat_releases.push(flat_release);
+                        let release = ProcReleaseRef::Track(track);
+                        releases.push(release);
                     }
                 }
             }
         }
 
-        flat_releases
+        releases
     }
 
     /// Returns a "flattened" list of all tracks in the catalog,
     /// in no particular order.
-    pub fn public_tracks<'a>(&'a self) -> Vec<ProcTrackWithReleaseContext<'a>> {
+    pub fn public_tracks<'a>(&'a self) -> Vec<ProcTrackWithMultitrackContext<'a>> {
         let mut tracks = Vec::new();
 
-        for flat_release in &self.releases {
-            match flat_release {
-                ProcFlatRelease::Multitrack(release) => {
-                    if !release.unlisted {
-                        for track in &release.tracks {
+        for release in &self.releases {
+            match release {
+                ProcRelease::Multitrack(multitrack) => {
+                    if !multitrack.unlisted {
+                        for track in &multitrack.tracks {
                             if !track.unlisted {
-                                let track_with_release_context = ProcTrackWithReleaseContext {
-                                    release: Some(release),
+                                let track_with_multitrack_context = ProcTrackWithMultitrackContext {
+                                    multitrack: Some(multitrack),
                                     track
                                 };
 
-                                tracks.push(track_with_release_context);
+                                tracks.push(track_with_multitrack_context);
                             }
                         }
                     }
                 }
-                ProcFlatRelease::Track(track) => {
+                ProcRelease::Track(track) => {
                     if !track.unlisted {
-                        let track_with_release_context = ProcTrackWithReleaseContext {
-                            release: None,
+                        let track_with_multitrack_context = ProcTrackWithMultitrackContext {
+                            multitrack: None,
                             track
                         };
 
-                        tracks.push(track_with_release_context);
+                        tracks.push(track_with_multitrack_context);
                     }
                 }
             }
@@ -931,18 +970,18 @@ impl ProcCatalog {
         tracks
     }
 
-    pub fn public_tracks_for_artist<'a>(&'a self, artist: &str) -> Vec<ProcTrackWithReleaseContext<'a>> {
+    pub fn public_tracks_for_artist<'a>(&'a self, artist: &str) -> Vec<ProcTrackWithMultitrackContext<'a>> {
         let mut tracks = Vec::new();
 
-        for flat_release in &self.releases {
-            match flat_release {
-                ProcFlatRelease::Multitrack(release) => {
-                    if !release.unlisted {
-                        let is_release_main_artist = release.main_artists
+        for release in &self.releases {
+            match release {
+                ProcRelease::Multitrack(multitrack) => {
+                    if !multitrack.unlisted {
+                        let is_release_main_artist = multitrack.main_artists
                             .iter()
                             .any(|main_artist| *main_artist == artist);
 
-                        for track in &release.tracks {
+                        for track in &multitrack.tracks {
                             if !track.unlisted &&
                                 (
                                     is_release_main_artist ||
@@ -951,28 +990,28 @@ impl ProcCatalog {
                                         .any(|track_artist| *track_artist == artist)
                                 )
                             {
-                                let track_with_release_context = ProcTrackWithReleaseContext {
-                                    release: Some(release),
+                                let track_with_multitrack_context = ProcTrackWithMultitrackContext {
+                                    multitrack: Some(multitrack),
                                     track
                                 };
 
-                                tracks.push(track_with_release_context);
+                                tracks.push(track_with_multitrack_context);
                             }
                         }
                     }
                 }
-                ProcFlatRelease::Track(track) => {
+                ProcRelease::Track(track) => {
                     if !track.unlisted &&
                         track.artists
                             .iter()
                             .any(|track_artist| *track_artist == artist)
                     {
-                        let track_with_release_context = ProcTrackWithReleaseContext {
-                            release: None,
+                        let track_with_multitrack_context = ProcTrackWithMultitrackContext {
+                            multitrack: None,
                             track
                         };
 
-                        tracks.push(track_with_release_context);
+                        tracks.push(track_with_multitrack_context);
                     }
                 }
             }
@@ -1116,7 +1155,7 @@ impl ProcExtra {
         extra: &Extra
     ) -> ProcExtra {
         ProcExtra {
-            path: context.catalog_dir.join(&extra.file_meta.path),
+            path: context.site_dir.join(&extra.file_meta.path),
             sanitized_filename: extra.sanitized_filename.clone(),
             size: extra.file_meta.size
         }
@@ -1140,32 +1179,7 @@ impl ProcFeedImage {
     }
 }
 
-impl<'a> ProcFlatReleaseRef<'a> {
-    pub fn cmp_latest_release_date(
-        a: &ProcFlatReleaseRef,
-        b: &ProcFlatReleaseRef,
-        direction: SortDirection
-    ) -> Ordering {
-        let ordering = a.latest_release_date().cmp(&b.latest_release_date());
-        direction.orient(ordering)
-    }
-
-    // TODO: We don't have proper release_date (or publish_date) fields on
-    // both release and track yet - this is just to sketch out possibilities
-    pub fn latest_release_date(&self) -> Option<NaiveDate> {
-        match self {
-            ProcFlatReleaseRef::Multitrack(release) => {
-                // TODO: Technically the sort date only for now, follow up
-                release.date
-            }
-            ProcFlatReleaseRef::Track(release) => {
-                None
-            }
-        }
-    }
-}
-
-impl ProcRelease {
+impl ProcMultitrack {
     pub fn download_assets_available(&self) -> bool {
         !self.archives.is_empty() ||
         ((self.extra_downloads.bundled || self.extra_downloads.separate) && !self.extras.is_empty())
@@ -1229,6 +1243,31 @@ impl ProcRelease {
         }
 
         false
+    }
+}
+
+impl<'a> ProcReleaseRef<'a> {
+    pub fn cmp_latest_release_date(
+        a: &ProcReleaseRef,
+        b: &ProcReleaseRef,
+        direction: SortDirection
+    ) -> Ordering {
+        let ordering = a.latest_release_date().cmp(&b.latest_release_date());
+        direction.orient(ordering)
+    }
+
+    // TODO: We don't have proper release_date (or publish_date) fields on
+    // both release and track yet - this is just to sketch out possibilities
+    pub fn latest_release_date(&self) -> Option<NaiveDate> {
+        match self {
+            ProcReleaseRef::Multitrack(multitrack) => {
+                // TODO: Technically the sort date only for now, follow up
+                multitrack.date
+            }
+            ProcReleaseRef::Track(_) => {
+                None
+            }
+        }
     }
 }
 

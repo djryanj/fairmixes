@@ -1,54 +1,51 @@
 // SPDX-FileCopyrightText: 2026 Simon Repp
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { VerticalBox } from "std-widgets.slint";
+import { Globals } from "globals.slint";
+import { Manifest } from "manifest.slint";
+import { ActivePane, CatalogData, ObjectId } from "model.slint";
+import { PaneSwitcher } from "pane_switcher.slint";
+import { UnrecognizedOptions } from "unrecognized_options.slint";
 
-import { Checkbox } from "../checkbox.slint";
-import { Field } from "../field.slint";
+import { CatalogDocs } from "./catalog_docs.slint";
+import { CatalogOptions } from "./catalog_options.slint";
 
-export struct CatalogData {
-    base_url: string,
-    clean_urls: bool,
-    title: string
-}
+export component Catalog inherits Rectangle {
+    in property <CatalogData> catalog;
 
-export component Catalog inherits VerticalBox {
-    callback open_url(string);
-    callback persist(CatalogData);
-    in-out property <CatalogData> catalog;
-
-    Text {
-        font-size: 20px;
-        font-weight: 500;
-        text: catalog.title;
+    if Globals.active_pane == ActivePane.Locals : CatalogOptions {
+        catalog_options: catalog.locals;
     }
 
-    Field {
-        docs_label: "base_url";
-        docs_url: "https://simonrepp.com/faircamp/manual/catalog-catalog-eno.html#base_url";
-        label: @tr("Public site address");
-
-        open_url(url) => open_url(url);
-        persist => persist(catalog);
-        value <=> catalog.base_url;
+    // Manifest
+    if Globals.active_pane == ActivePane.Manifest : Manifest {
+        content: catalog.manifest;
+        docs: CatalogDocs.manifest;
+        label: @tr("Catalog manifest");
+        object_id: ObjectId.Catalog;
+        source_path: catalog.source_path;
     }
 
-    Field {
-        docs_label: "title";
-        docs_url: "https://simonrepp.com/faircamp/manual/catalog-catalog-eno.html#title";
-        label: @tr("Title");
-
-        open_url(url) => open_url(url);
-        persist => persist(catalog);
-        value <=> catalog.title;
+    UnrecognizedOptions {
+        unrecognized_options: catalog.unrecognized_options;
     }
 
-    Checkbox {
-        docs_label: "disable_clean_urls";
-        label: @tr("Clean URLs");
+    PaneSwitcher {
+        heading: @tr("Catalog: {}", catalog.display_title);
+        parent_width: parent.width;
+        source_path: catalog.source_path;
 
-        checked <=> catalog.clean_urls;
-        open_url(url) => open_url(url);
-        persist => persist(catalog);
+        panes: [
+            @tr("Catalog Options"),
+            @tr("Catalog Manifest (artist.eno)")
+        ];
+
+        switched(pane) => {
+            if pane == @tr("Catalog Options") {
+                Globals.active_pane = ActivePane.Locals;
+            } else if pane == @tr("Catalog Manifest (artist.eno)") {
+                Globals.active_pane = ActivePane.Manifest;
+            }
+        }
     }
 }

@@ -1,0 +1,110 @@
+// SPDX-FileCopyrightText: 2026 Simon Repp
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+use faircamp_core::{
+    CatalogDefaultChains,
+    CatalogOptions
+};
+
+use crate::{
+    CatalogOptionsData,
+    ContextId,
+    IdBuilder,
+    OptionData,
+    PodcastOptionsData,
+    SettingId,
+    ThemeOptionsData
+};
+
+impl CatalogOptionsData {
+    pub fn from(
+        catalog_default_chains: &CatalogDefaultChains,
+        catalog_options: &CatalogOptions,
+        id: &IdBuilder
+    ) -> CatalogOptionsData {
+        let id = id.with_context(ContextId::Locals);
+
+        let copy_link = OptionData::with_default_chain2(
+            &catalog_default_chains.copy_link,
+            id.for_setting(SettingId::CopyLink),
+            &catalog_options.copy_link,
+            Some(true)
+        );
+
+        let index_page = OptionData::without_default_chain(
+            id.for_setting(SettingId::IndexPage),
+            &catalog_options.index_page
+        );
+
+        let m3u = OptionData::with_default_chain2(
+            &catalog_default_chains.m3u,
+            id.for_setting(SettingId::M3u),
+            &catalog_options.m3u,
+            Some(false)
+        );
+
+        let more = OptionData::without_default_chain(
+            id.for_setting(SettingId::More),
+            &catalog_options.more
+        );
+
+        let more_label = OptionData::with_default_chain2(
+            &catalog_default_chains.more_label,
+            id.for_setting(SettingId::MoreLabel),
+            &catalog_options.more_label,
+            None
+        );
+
+        let offline = OptionData::without_default_chain(
+            id.for_setting(SettingId::Offline),
+            &catalog_options.offline
+        );
+
+        let permalink = OptionData::without_default_chain(
+            id.for_setting(SettingId::Permalink),
+            &catalog_options.permalink
+        );
+
+        let synopsis = OptionData::without_default_chain(
+            id.for_setting(SettingId::Synopsis),
+            &catalog_options.synopsis
+        );
+
+        let title = OptionData::without_default_chain(
+            id.for_setting(SettingId::Title),
+            &catalog_options.title
+        );
+
+        let unlisted = OptionData::without_default_chain(
+            id.for_setting(SettingId::Unlisted),
+            &catalog_options.unlisted
+        );
+
+        let podcast = PodcastOptionsData::from_options(
+            &id,
+            &catalog_default_chains.podcast,
+            &catalog_options.podcast
+        );
+
+        let theme = ThemeOptionsData::from_options(
+            &id,
+            &catalog_default_chains.theme,
+            &catalog_options.theme
+        );
+
+        CatalogOptionsData {
+            copy_link,
+            index_page,
+            m3u,
+            more,
+            more_label,
+            offline,
+            permalink,
+            podcast,
+            synopsis,
+            theme,
+            title,
+            unlisted
+        }
+    }
+}

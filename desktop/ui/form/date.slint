@@ -1,0 +1,131 @@
+// SPDX-FileCopyrightText: 2026 Simon Repp
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+import { Button, DatePickerPopup, LineEdit } from "std-widgets.slint";
+
+import { DocsLink } from "docs_link.slint";
+import { Globals } from "globals.slint";
+import { DocsData, OptionData } from "model.slint";
+import { SavedHint } from "saved_hint.slint";
+
+import { Default } from "./default.slint";
+
+export component Date inherits VerticalLayout {
+    in property <DocsData> docs;
+    in property <string> label;
+
+    in property <OptionData> option;
+
+    property <string> active_valid: option.valid.length > 0 ? option.valid[option.valid.length - 1] : "";
+    property <bool> editable: !active_valid.is_empty;
+
+    function queue_persist() {
+        if persist_timer.running {
+            persist_timer.restart();
+        } else {
+            persist_timer.start();
+        }
+    }
+
+    spacing: 1rem;
+
+    persist_timer := Timer {
+        interval: 500ms;
+        running: false;
+        triggered => {
+            // persist(option);
+
+            // TODO: Eventually we can probably just call this from the rust
+            // backend, we anyhow are doing the persisting there, so we know
+            // it happens just the same
+            Globals.notify_saved();
+
+            self.stop();
+
+            saved_hint.trigger();
+        }
+    }
+
+    HorizontalLayout {
+        alignment: space-between;
+
+        HorizontalLayout {
+            spacing: 1rem;
+
+            Text {
+                font-size: 1rem;
+                font-weight: 600;
+                text: label;
+            }
+
+            saved_hint := SavedHint { }
+        }
+
+        DocsLink {
+            docs: docs;
+        }
+    }
+
+    if !editable : VerticalLayout {
+        HorizontalLayout {
+            spacing: 1rem;
+
+            Text {
+                text: @tr("No date set");
+            }
+
+            Button {
+                text: @tr("Set date");
+
+                clicked => {
+                    editable = true;
+                }
+            }
+        }
+    }
+
+    if editable : HorizontalLayout {
+        spacing: 1rem;
+
+        date-picker-button := Button {
+            text: @tr("Open Date Picker");
+
+            clicked => {
+                date-picker.show();
+            }
+        }
+
+        if option.default_chain.length > 0 : Button {
+            text: @tr("Unset");
+
+            clicked => {
+                active_valid = "";
+                editable = false;
+            }
+        }
+    }
+
+    date-picker := DatePickerPopup {
+        x: (root.width - self.width) / 2;
+        y: (root.height - self.height ) / 2;
+        close-policy: PopupClosePolicy.no-auto-close;
+
+        accepted(date) => {
+            date-picker.close();
+        }
+        canceled => {
+            date-picker.close();
+        }
+    }
+
+    for valid_option in option.valid : HorizontalLayout {
+        Text {
+            text: valid_option;
+        }
+    }
+
+    for invalid_option in option.invalid: Text {
+        color: red;
+        text: "\{invalid_option.content} +++ (\{invalid_option.error})";
+    }
+}

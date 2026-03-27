@@ -1,0 +1,276 @@
+// SPDX-FileCopyrightText: 2026 Simon Repp
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+import { Button, TextEdit } from "std-widgets.slint";
+
+import { Debounced } from "debounced.slint";
+import { DocsLink } from "docs_link.slint";
+import { Globals } from "globals.slint";
+import {
+    DocsData,
+    SettingVecStringData,
+    ValidVecStringData
+} from "model.slint";
+import { SavedHint } from "saved_hint.slint";
+
+import { Default } from "./default.slint";
+
+export component DownloadCodes inherits VerticalLayout {
+    in property <DocsData> docs;
+    in property <string> label;
+    in property <SettingVecStringData> setting;
+
+    property <ValidVecStringData> active_valid: setting.valid.length > 0 ? setting.valid[setting.valid.length - 1] : {};
+    property <int> active_valid_index: setting.valid.length > 0 ? setting.valid.length - 1 : 0;
+
+    // User-side edit state: If the user clicks "Edit" to request edit mode or
+    // actively begins editing when already provided with edit mode (when the
+    // setting is empty to begin with), we register that the user intends to
+    // edit, from which we derive that both edit mode and save/cancel
+    // controls need to be provided.
+    property <bool> edit_intent: false;
+
+    // Internal, derived state: Whether to provide edit controls based on if
+    // the user declared an intent to edit (through the edit button), or the
+    // setting is empty and we therefore want to proactively offer edit mode
+    // to the user, regardless of prior interaction.
+    property <bool> edit_mode: edit_intent || (active_valid.values.length == 0 && setting.default_chain.length == 0);
+
+    // If the field is requested to be validated we track the validation state
+    // of the current input through the error message itself. I.e. on input
+    // we validate the input and set/unset the validation error accordingly,
+    // displaying it and also using it to enable/disable save functionality.
+    property <string> validation_error;
+
+    function save(value: string) {
+        if !(value.is-empty && active_valid.values.length == 0) {
+            Globals.persist_set(
+                setting.id,
+                active_valid_index,
+                value
+            );
+
+            debounced_save_hint.trigger();
+        }
+
+        edit_intent = false;
+    }
+
+    spacing: 1rem;
+
+    // TODO: Maybe we don't want to debounce this stuff at all anymore (with
+    // clear confirm/cancel flows in place) - snappier without!? (or is it too much then?)
+    debounced_save_hint := Debounced {
+        delay: 1ms;
+        triggered => saved_hint.trigger();
+    }
+
+    HorizontalLayout {
+        alignment: space-between;
+
+        HorizontalLayout {
+            spacing: 1rem;
+
+            Text {
+                font-size: 1rem;
+                font-weight: 600;
+                text: label;
+            }
+
+            saved_hint := SavedHint { }
+        }
+
+        DocsLink {
+            docs: docs;
+        }
+    }
+
+    for valid[index] in setting.valid : HorizontalLayout {
+        if index != active_valid_index: HorizontalLayout {
+            alignment: start;
+            spacing: 1rem;
+
+            Text {
+                text: @tr("Unused setting (overridden by a subsequent re-declaration):");
+            }
+
+            for value in valid.values: Text {
+                text: value;
+            }
+
+            Button {
+                text: @tr("Discard");
+
+                clicked => {
+                    Globals.persist_set(
+                        setting.id,
+                        index,
+                        ""
+                    );
+                }
+            }
+        }
+    }
+
+    if !edit_mode : VerticalLayout {
+        if active_valid.values.length > 0 : HorizontalLayout {
+            spacing: 1rem;
+
+            for value in active_valid.values: Text {
+                text: value;
+            }
+
+            Button {
+                text: @tr("Edit");
+
+                clicked => {
+                    edit_intent = true;
+                }
+            }
+        }
+
+        if active_valid.values.length == 0 && setting.default_chain.length > 0 : HorizontalLayout {
+            spacing: 1rem;
+
+            Default {
+                default_chain: setting.default_chain;
+                horizontal-stretch: 1;
+                id: setting.id;
+
+                override => {
+                    edit_intent = true;
+                }
+            }
+
+            Button {
+                text: @tr("Override");
+
+                clicked => {
+                    edit_intent = true;
+                }
+            }
+        }
+    }
+
+    if edit_mode : VerticalLayout {
+        spacing: 1rem;
+
+        Text {
+            font-size: 0.8rem;
+            text: @tr("Put each code on its own line, use only the characters A-z, a-z, 0-9, dashes (-) and underscores (_).");
+        }
+
+        text_edit := TextEdit {
+            opacity: edit_intent ? 1 : 0.5;
+            min-height: 5rem;
+            text: Globals.split_lines(active_valid.values);
+
+            edited(text) => {
+                edit_intent = true;
+
+                let valid = Globals.validate_download_codes(text);
+
+                if valid {
+                    validation_error = "";
+                } else {
+                    validation_error = @tr("Invalid characters encountered, please check your input conforms to the requirements stated above.");
+                }
+            }
+
+            key-pressed(event) => {
+                if event.modifiers.control && event.text == Key.Return {
+                    if validation_error.is-empty {
+                        edit_intent = false;
+                        save(text_edit.text);
+                    }
+
+                    accept
+                } else if event.text == Key.Escape {
+                    edit_intent = false;
+                    validation_error = "";
+
+                    accept
+                } else {
+                    reject
+                }
+            }
+        }
+
+        HorizontalLayout {
+            spacing: 1rem;
+
+            if edit_intent : Button {
+                enabled: validation_error.is-empty;
+                text: @tr("Save");
+
+                clicked => {
+                    save(text_edit.text);
+                }
+            }
+
+            if edit_intent : Button {
+                text: @tr("Cancel");
+
+                clicked => {
+                    edit_intent = false;
+                    text_edit.text = Globals.split_lines(active_valid.values);
+                    validation_error = "";
+                }
+            }
+
+            if edit_intent : Button {
+                text: setting.default_chain.length > 0 ? @tr("Revert"): @tr("Discard");
+
+                clicked => {
+                    if active_valid.values.length > 0 {
+                        Globals.persist_set(
+                            setting.id,
+                            active_valid_index,
+                            ""
+                        );
+
+                        debounced_save_hint.trigger();
+                    }
+
+                    edit_intent = false;
+                }
+            }
+        }
+
+        Timer {
+            interval: 1ms;
+            triggered => {
+                // TODO: Should not happen when we just cleared/discarded it -
+                // then we definitely don't want it focused actually
+                text_edit.focus();
+                self.stop();
+            }
+        }
+    }
+
+    if !validation_error.is-empty: Text {
+        color: red;
+        text: validation_error;
+    }
+
+    for invalid[index] in setting.invalid: HorizontalLayout {
+        spacing: 1rem;
+
+        Text {
+            color: red;
+            text: "\{invalid.content} +++ (\{invalid.error})";
+        }
+
+        Button {
+            text: @tr("Discard");
+
+            clicked => {
+                Globals.persist_set(
+                    setting.id,
+                    -1 - index,
+                    ""
+                );
+            }
+        }
+    }
+}

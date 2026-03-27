@@ -12,35 +12,35 @@ use crate::{
     AudioMeta,
     Context,
     Cache,
-    Catalog,
-    FlatReleaseRef,
+    ReleaseRef,
     Processing,
-    ProcArtistImage,
+    ProcArtist,
     ProcBackgroundAsset,
     ProcCatalog,
-    ProcFeedImage,
-    ProcFlatRelease,
-    ProcPodcastMeta,
+    ProcRelease,
+    ProcSite,
     ProcSiteAsset,
     ProcSiteMetadata,
     ProcTheme,
     ProcThemePaint,
     Reporter,
+    Site,
     TagMapping,
+    Theme,
     ThemeMode,
     ThemePaint,
-    ThemeResolved,
     Track,
     TrackNumber
 };
-use crate::markdown;
 
 mod artist;
-mod release;
+mod catalog;
+mod multitrack;
 mod track;
 
 use artist::preprocess_artist;
-use release::preprocess_release;
+use catalog::preprocess_catalog;
+use multitrack::preprocess_multitrack;
 use track::preprocess_track;
 
 /// For assets written directly to the filesystem we use a stricter max
@@ -50,10 +50,10 @@ const ASSET_BASENAME_ON_FILESYSTEM_MAX_CHARS: usize = 64;
 
 /// Use the gathered manifest data and tag metadata for the track to compute
 /// the basename for audio files and folders we are writing in our build
-/// directory and in release archives.
+/// directory and in multitrack archives.
 pub fn compute_track_asset_basename(
-    catalog: &Catalog,
     max_chars: usize,
+    site: &Site,
     track: &Track,
     track_number: TrackNumber
 ) -> String {
@@ -71,7 +71,7 @@ pub fn compute_track_asset_basename(
         return format!("{track_number_double_digit_zero_padded} {truncated_track_title}...");
     }
 
-    let track_artists = track.artists(catalog);
+    let track_artists = track.artists(site);
 
     if track_artists.is_empty() {
         return format!("{track_number_double_digit_zero_padded} {track_title}");
@@ -132,210 +132,149 @@ pub fn ensure_meta_and_peaks<R: Reporter>(
     Ok(())
 }
 
-/// Transforms the catalog from its original state (as read from the catalog
+/// Transforms the site from its original state (as read from the site
 /// source directory) into its preprocessed, renderable state, i.e. with all
 /// necessary audio, image and zip archive files generated. The resulting
-/// [ProcCatalog] tree contains only "baked" and fully processed data and
+/// [ProcSite] tree contains only "baked" and fully processed data and
 /// absolute file references to disk, meaning, it can be used to render the
 /// site without needing to access the [Cache] or [Catalog] any further.
 pub fn preprocess<R: Reporter>(
     build_invocation_time: DateTime<Utc>,
     cache: &Mutex<Cache>,
-    catalog: &Catalog,
     context: &Context,
-    processing: &Processing<R>
-) -> Result<ProcCatalog, io::Error> {
-    // Preprocess catalog theme
-    let catalog_theme = preprocess_theme(
-        build_invocation_time,
-        context,
-        processing,
-        catalog.theme.resolved()
-    )?;
-
-    let mut feed_image = None;
-    let mut home_image = None;
-
-    if let Some(described_image) = &catalog.home_image {
-        let content_hash = described_image.hash.as_url_safe_base64();
-        let source_path = &described_image.file_meta.path;
-
-        let mut image_mutable = described_image.mutable.lock().unwrap();
-
-        // Write home image as poster image for homepage
-        let artist_assets = image_mutable.artist_assets(
-            context,
-            processing,
-            source_path
-        );
-
-        home_image = Some(ProcArtistImage::from(
-            artist_assets,
-            content_hash.clone(),
-            context,
-            described_image.description.clone()
-        ));
-
-        // Write home image as feed image
-        if catalog.base_url.is_some() && catalog.feeds.resolved().any_requested() {
-            let source_path = &described_image.file_meta.path;
-
-            let feed_image_asset = image_mutable.feed_asset(
+    processing: &Processing<R>,
+    site: &Site
+) -> Result<ProcSite, io::Error> {
+    let catalogs = site.catalogs_ref()
+        .iter()
+        .map(|catalog| {
+            preprocess_catalog(
+                build_invocation_time,
+                catalog,
                 context,
                 processing,
-                source_path
-            );
+                site
+            )
+        })
+        .collect::<Result<Vec<ProcCatalog>, io::Error>>()?;
 
-            feed_image = Some(ProcFeedImage::from(
-                content_hash,
+    let artists = site.published_artists_ref()
+        .iter()
+        .map(|artist| {
+            preprocess_artist(
+                artist,
+                build_invocation_time,
                 context,
-                described_image.description.clone(),
-                feed_image_asset
-            ));
-        }
+                processing,
+                site
+            )
+        })
+        .collect::<Result<Vec<ProcArtist>, io::Error>>()?;
 
-        described_image
-            .to_snapshot(image_mutable.clone())
-            .persist(&context.cache_dir)?;
-    }
+    let releases = site.releases_ref()
+        .iter()
+        .map(|release| {
+            match release {
+                ReleaseRef::Multitrack(multitrack) => {
+                    // TODO: This always computes peaks, even if we don't need
+                    // them - potentially optimize
+                    multitrack.tracks_ref()
+                        .par_iter()
+                        .for_each(|track| {
+                            ensure_meta_and_peaks(
+                                context,
+                                processing,
+                                track
+                            );
+                        });
 
-    let mut artists = Vec::new();
+                    let proc_multitrack = preprocess_multitrack(
+                        build_invocation_time,
+                        cache,
+                        context,
+                        multitrack,
+                        processing,
+                        site
+                    )?;
 
-    for artist in catalog.published_artists_ref() {
-        let proc_artist = preprocess_artist(
-            artist,
-            build_invocation_time,
-            catalog,
-            context,
-            processing
-        )?;
-
-        artists.push(proc_artist);
-    }
-
-    let mut releases = Vec::new();
-    for flat_release in &catalog.releases_ref() {
-        match flat_release {
-            FlatReleaseRef::Multitrack(release) => {
-                // TODO: This always computes peaks, even if we don't need
-                // them - potentially optimize
-                release.tracks_ref()
-                    .par_iter()
-                    .for_each(|track| {
-                        ensure_meta_and_peaks(
-                            context,
-                            processing,
-                            track
-                        );
-                    });
-
-                let proc_release = preprocess_release(
-                    build_invocation_time,
-                    cache,
-                    catalog,
-                    context,
-                    processing,
-                    release
-                )?;
-
-                releases.push(ProcFlatRelease::Multitrack(proc_release));
-            }
-            FlatReleaseRef::Track(track) => {
-                // TODO: This always computes peaks, even if we don't need
-                // them - potentially optimize
-                ensure_meta_and_peaks(
-                    context,
-                    processing,
-                    track
-                );
-
-                let track_number = TrackNumber(1);
-
-                let tag_mapping_option = if let Some(audio_view) = &track.audio_view {
-                    let tag_mapping = TagMapping::for_standalone_track(
-                        audio_view,
-                        catalog,
-                        track,
-                        track_number
+                    Ok(ProcRelease::Multitrack(proc_multitrack))
+                }
+                ReleaseRef::Track(track) => {
+                    // TODO: This always computes peaks, even if we don't need
+                    // them - potentially optimize
+                    ensure_meta_and_peaks(
+                        context,
+                        processing,
+                        track
                     );
 
-                    Some(tag_mapping)
-                } else {
-                    None
-                };
+                    let track_number = TrackNumber(1);
 
-                let proc_track = preprocess_track(
-                    build_invocation_time,
-                    cache,
-                    catalog,
-                    context,
-                    processing,
-                    None,
-                    &tag_mapping_option,
-                    track,
-                    track_number
-                )?;
+                    let tag_mapping_option = if let Some(audio_view) = &track.audio_view {
+                        let tag_mapping = TagMapping::for_standalone_track(
+                            audio_view,
+                            site,
+                            track,
+                            track_number
+                        );
 
-                releases.push(ProcFlatRelease::Track(proc_track));
+                        Some(tag_mapping)
+                    } else {
+                        None
+                    };
+
+                    let proc_track = preprocess_track(
+                        build_invocation_time,
+                        cache,
+                        context,
+                        None,
+                        processing,
+                        site,
+                        &tag_mapping_option,
+                        track,
+                        track_number
+                    )?;
+
+                    Ok(ProcRelease::Track(proc_track))
+                }
             }
-        }
-    }
+        })
+        .collect::<Result<Vec<ProcRelease>, io::Error>>()?;
 
-    let more = catalog.more
-        .as_ref()
-        .map(|more| markdown::to_html_and_stripped(&catalog.base_url, more));
-
-    let podcast = ProcPodcastMeta {
-        categories: catalog.podcast.categories.resolved().clone(),
-        explicit: *catalog.podcast.explicit.resolved()
-    };
-
-    let site_assets = catalog.site_assets
+    let site_assets = site.assets()
         .iter()
         .map(|site_asset| ProcSiteAsset::from(site_asset))
         .collect();
 
-    let site_metadata = catalog.site_metadata
-        .as_ref()
+    let site_metadata = site.metadata()
         .map(|site_metadata| ProcSiteMetadata::from(site_metadata));
 
-    let proc_catalog = ProcCatalog {
+    let proc_site = ProcSite {
         artists,
-        base_url: catalog.base_url.clone(),
-        clean_urls: catalog.clean_urls,
-        copy_link: *catalog.copy_link.resolved(),
-        faircamp_signature: catalog.faircamp_signature,
-        feature_support_artists: catalog.feature_support_artists,
-        favicon: catalog.favicon.clone(),
-        feed_image,
-        feeds: catalog.feeds.resolved().clone(),
-        home_image,
-        label_mode: catalog.label_mode,
-        language_code: catalog.locale.language_code.clone(),
-        links: catalog.links.clone(),
-        m3u: *catalog.m3u.resolved(),
-        more,
-        more_label: catalog.more_label.resolved().clone(),
-        opengraph: *catalog.opengraph.resolved(),
-        podcast,
+        base_url: site.base_url().cloned(),
+        catalogs,
+        clean_urls: site.clean_urls(),
+        faircamp_signature: site.faircamp_signature(),
+        feature_support_artists: site.feature_support_artists,
+        favicon: site.favicon().clone(),
+        label_mode: site.label_mode,
+        language_code: site.locale.language_code.clone(),
         releases,
-        show_support_artists: catalog.show_support_artists,
+        show_support_artists: site.show_support_artists,
         site_assets,
         site_metadata,
-        synopsis: catalog.synopsis.clone(),
-        theme: catalog_theme,
-        title: catalog.title(context),
-        url_salt: catalog.url_salt.clone()
+        title: site.title(context),
+        url_salt: site.url_salt.clone()
     };
 
-    Ok(proc_catalog)
+    Ok(proc_site)
 }
 
 fn preprocess_theme<R: Reporter>(
     build_invocation_time: DateTime<Utc>,
     context: &Context,
     processing: &Processing<R>,
-    theme: ThemeResolved
+    theme: Theme
 ) -> Result<ProcTheme, io::Error> {
     let dark = match theme.mode {
         ThemeMode::Adaptive |
@@ -371,8 +310,8 @@ fn preprocess_theme<R: Reporter>(
         dark,
         font: theme.font.clone(),
         light,
-        round_corners: *theme.round_corners,
-        waveforms: *theme.waveforms
+        round_corners: theme.round_corners,
+        waveforms: theme.waveforms
     };
 
     Ok(proc_theme)

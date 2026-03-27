@@ -10,10 +10,10 @@ use indoc::{formatdoc, indoc};
 use faircamp_core::{
     Link,
     ProcArtistImage,
-    ProcCatalog,
     ProcCover,
-    ProcFlatReleaseRef,
-    ProcRelease,
+    ProcMultitrack,
+    ProcReleaseRef,
+    ProcSite,
     ProcTrack,
     SortDirection
 };
@@ -31,7 +31,7 @@ use crate::{
     ImgAttributes,
     IndexSuffix,
     Prefix,
-    ReleasePrefix,
+    MultitrackPrefix,
     RootPrefix,
     TrackPrefix
 };
@@ -126,32 +126,32 @@ pub fn artist_image(
 
 pub fn compact_release_identifier(
     build: &Build,
-    catalog: &ProcCatalog,
     index_suffix: IndexSuffix,
-    release: &ProcRelease,
-    release_link: &str,
-    release_prefix: ReleasePrefix,
-    root_prefix: RootPrefix
+    multitrack: &ProcMultitrack,
+    multitrack_link: &str,
+    multitrack_prefix: MultitrackPrefix,
+    root_prefix: RootPrefix,
+    site: &ProcSite
 ) -> String {
-    let index_html_suffix = index_html_suffix(catalog);
+    let index_html_suffix = index_html_suffix(site);
 
     let artists_truncation = Truncation::Truncate {
         max_chars: 40,
-        others_link: format!("{release_prefix}{index_html_suffix}#more")
+        others_link: format!("{multitrack_prefix}{index_html_suffix}#more")
     };
-    let artists = list_release_artists(
+    let artists = list_multitrack_artists(
         build,
         index_suffix,
+        multitrack,
         root_prefix,
-        catalog,
-        artists_truncation,
-        release
+        site,
+        artists_truncation
     );
-    let release_title_escaped = html_escape_outside_attribute(&release.title);
-    let cover = release_cover_image_tiny_decorative(
-        release,
-        release_link,
-        release_prefix
+    let multitrack_title_escaped = html_escape_outside_attribute(&multitrack.title);
+    let cover = multitrack_cover_image_tiny_decorative(
+        multitrack,
+        multitrack_link,
+        multitrack_prefix
     );
 
     format!(r#"
@@ -159,8 +159,8 @@ pub fn compact_release_identifier(
             {cover}
             <div>
                 <div style="font-size: 1.17rem;">
-                    <a href="{release_link}">
-                        {release_title_escaped}
+                    <a href="{multitrack_link}">
+                        {multitrack_title_escaped}
                     </a>
                 </div>
                 <div class="artists" style="font-size: 1.14rem;">
@@ -173,15 +173,15 @@ pub fn compact_release_identifier(
 
 pub fn compact_track_identifier(
     build: &Build,
-    catalog: &ProcCatalog,
     index_suffix: IndexSuffix,
-    release: Option<&ProcRelease>,
+    multitrack: Option<&ProcMultitrack>,
     root_prefix: RootPrefix,
+    site: &ProcSite,
     track: &ProcTrack,
     track_link: &str,
     track_prefix: TrackPrefix
 ) -> String {
-    let index_html_suffix = index_html_suffix(catalog);
+    let index_html_suffix = index_html_suffix(site);
 
     let artists_truncation = Truncation::Truncate {
         max_chars: 40,
@@ -192,14 +192,14 @@ pub fn compact_track_identifier(
         build,
         index_suffix,
         root_prefix,
-        catalog,
+        site,
         artists_truncation,
         track
     );
 
     let track_title_escaped = html_escape_outside_attribute(&track.title);
     let cover = track_cover_image_tiny_decorative(
-        release,
+        multitrack,
         root_prefix,
         track,
         track_link,
@@ -338,7 +338,7 @@ pub fn link_action(link: &Link, translations: &Translations) -> String {
             let e_label = html_escape_outside_attribute(label);
             format!(r#"<a href="{id}">{more_icon} {e_label}</a>"#)
         }
-        Link::Full { hidden, label, rel_me, url } => {
+        Link::Full { hidden, rel_me, url, .. } => {
             // TODO: Technically the label "External link" is not 100% accurate, as this
             //       might also be a full link pointing to _this_ site itself.
             let external_icon = icons::external(&translations.external_link);
@@ -347,7 +347,7 @@ pub fn link_action(link: &Link, translations: &Translations) -> String {
             if *hidden {
                 format!(r#"<a href="{url}" {rel_me} style="display: none;">hidden</a>"#)
             } else {
-                let e_label = html_escape_outside_attribute(label);
+                let e_label = html_escape_outside_attribute(&link.label());
                 formatdoc!(r#"
                     <a href="{url}" {rel_me} target="_blank">{external_icon} <span>{e_label}</span></a>
                 "#)
@@ -363,17 +363,17 @@ pub fn link_action(link: &Link, translations: &Translations) -> String {
 /// linked (to the site's homepage in this case). Whether support artists are
 /// listed depends on the catalog settings, by default they are not. The
 /// catalog artist and main artists are always sorted first, in that order.
-pub fn list_release_artists(
+pub fn list_multitrack_artists(
     build: &Build,
     index_suffix: IndexSuffix,
+    multitrack: &ProcMultitrack,
     root_prefix: RootPrefix,
-    catalog: &ProcCatalog,
-    truncation: Truncation,
-    release: &ProcRelease
+    site: &ProcSite,
+    truncation: Truncation
 ) -> TruncatedList {
-    let mut main_artists_sorted = release.main_artists
+    let mut main_artists_sorted = multitrack.main_artists
         .iter()
-        .map(|artist| get_artist(catalog, artist))
+        .map(|artist| get_artist(site, artist))
         .collect::<Vec<ArtistLookup>>();
 
     // Sort so a potential artist associated with the index page comes first
@@ -447,9 +447,9 @@ pub fn list_release_artists(
         truncatable_items.push(truncatable_markup);
     }
 
-    if catalog.label_mode && catalog.feature_support_artists {
-        for artist in &release.support_artists {
-            let artist = get_artist(catalog, artist);
+    if site.label_mode && site.feature_support_artists {
+        for artist in &multitrack.support_artists {
+            let artist = get_artist(site, artist);
 
             let name_length = artist.name().chars().count();
             let name_escaped = html_escape_outside_attribute(artist.name());
@@ -489,9 +489,9 @@ pub fn list_release_artists(
 
             truncatable_items.push(truncatable_markup);
         }
-    } else if catalog.show_support_artists {
-        for artist in &release.support_artists {
-            let artist = get_artist(catalog, artist);
+    } else if site.show_support_artists {
+        for artist in &multitrack.support_artists {
+            let artist = get_artist(site, artist);
 
             let name_length = artist.name().chars().count();
             let name_escaped = html_escape_outside_attribute(artist.name());
@@ -522,7 +522,7 @@ pub fn list_release_artists(
 
     truncate_artist_list(
         build,
-        catalog,
+        site,
         truncatable_items,
         truncation
     )
@@ -538,13 +538,13 @@ pub fn list_track_artists(
     build: &Build,
     index_suffix: IndexSuffix,
     root_prefix: RootPrefix,
-    catalog: &ProcCatalog,
+    site: &ProcSite,
     truncation: Truncation,
     track: &ProcTrack
 ) -> TruncatedList {
     let mut track_artists_sorted = track.artists
         .iter()
-        .map(|artist| get_artist(catalog, artist))
+        .map(|artist| get_artist(site, artist))
         .collect::<Vec<ArtistLookup>>();
 
     // Sort so a potential artist with the singular index page association comes first
@@ -620,39 +620,19 @@ pub fn list_track_artists(
 
     truncate_artist_list(
         build,
-        catalog,
+        site,
         truncatable_items,
         truncation
     )
 }
 
-/// These are rendered alongside the release player and provide prepared and translated
-/// icons for the client side script to use.
-pub fn player_icon_templates(translations: &Translations) -> String {
-    let pause_icon = icons::pause(&translations.pause);
-    let play_icon = icons::play(&translations.play);
-    let loading_icon = icons::loading(&translations.loading);
-
-    formatdoc!(r#"
-        <template id="pause_icon">
-            {pause_icon}
-        </template>
-        <template id="play_icon">
-            {play_icon}
-        </template>
-        <template id="loading_icon">
-            {loading_icon}
-        </template>
-    "#)
-}
-
-/// Used on release/tracks pages to display a large-size cover for the release
-pub fn release_cover_image(
-    release: &ProcRelease,
-    release_prefix: ReleasePrefix,
+/// Used on multitrack/tracks pages to display a large-size cover for the release
+pub fn multitrack_cover_image(
+    multitrack: &ProcMultitrack,
+    multitrack_prefix: MultitrackPrefix,
     translations: &Translations
 ) -> String {
-    match &release.cover {
+    match &multitrack.cover {
         Some(cover_image) => {
             let alt;
             let aria_hidden;
@@ -671,7 +651,7 @@ pub fn release_cover_image(
                 srcset: thumb_srcset
             } = ImgAttributes::for_cover_up_to_480(
                 cover_image,
-                release_prefix.into_prefix()
+                multitrack_prefix.into_prefix()
             );
 
             let ImgAttributes {
@@ -679,7 +659,7 @@ pub fn release_cover_image(
                 srcset: overlay_srcset
             } = ImgAttributes::for_cover_up_to_1280(
                 cover_image,
-                release_prefix.into_prefix()
+                multitrack_prefix.into_prefix()
             );
 
             let largest_edge_size = cover_image.largest().edge_size;
@@ -722,32 +702,52 @@ pub fn release_cover_image(
             "#)
         }
         None => {
-            // TODO: Implement cover-less tracks/releases (= css only cover "frame" or such)
+            // TODO: Implement cover-less tracks/multitracks (= css only cover "frame" or such)
             String::new()
         }
     }
 }
 
-pub fn release_cover_image_tiny_decorative(
-    release: &ProcRelease,
-    release_link: &str,
-    release_prefix: ReleasePrefix
+pub fn multitrack_cover_image_tiny_decorative(
+    multitrack: &ProcMultitrack,
+    multitrack_link: &str,
+    multitrack_prefix: MultitrackPrefix
 ) -> String {
-    let image = match &release.cover {
+    let image = match &multitrack.cover {
         Some(cover_image) => {
             let target_filename = cover_image_160_target_filename(cover_image);
-            format!(r#"<img loading="lazy" src="{release_prefix}{target_filename}">"#)
+            format!(r#"<img loading="lazy" src="{multitrack_prefix}{target_filename}">"#)
         }
         None => {
-            // TODO: Implement cover-less tracks/releases (= css only cover "frame" or such)
+            // TODO: Implement cover-less tracks/multitracks (= css only cover "frame" or such)
             String::new()
         }
     };
 
     formatdoc!(r#"
-        <a aria-hidden="true" href="{release_link}" tabindex="-1">
+        <a aria-hidden="true" href="{multitrack_link}" tabindex="-1">
             {image}
         </a>
+    "#)
+}
+
+/// These are rendered alongside the release player and provide prepared and translated
+/// icons for the client side script to use.
+pub fn player_icon_templates(translations: &Translations) -> String {
+    let pause_icon = icons::pause(&translations.pause);
+    let play_icon = icons::play(&translations.play);
+    let loading_icon = icons::loading(&translations.loading);
+
+    formatdoc!(r#"
+        <template id="pause_icon">
+            {pause_icon}
+        </template>
+        <template id="play_icon">
+            {play_icon}
+        </template>
+        <template id="loading_icon">
+            {loading_icon}
+        </template>
     "#)
 }
 
@@ -755,15 +755,15 @@ pub fn releases(
     build: &Build,
     index_suffix: IndexSuffix,
     root_prefix: RootPrefix,
-    catalog: &ProcCatalog,
-    releases: &[ProcFlatReleaseRef]
+    releases: &[ProcReleaseRef],
+    site: &ProcSite
 ) -> String {
     let mut releases_desc_by_date = releases.to_vec();
 
-    releases_desc_by_date.sort_by(|flat_release_a, flat_release_b| {
-        ProcFlatReleaseRef::cmp_latest_release_date(
-            flat_release_a,
-            flat_release_b,
+    releases_desc_by_date.sort_by(|release_a, release_b| {
+        ProcReleaseRef::cmp_latest_release_date(
+            release_a,
+            release_b,
             SortDirection::Desc
         )
     });
@@ -771,26 +771,26 @@ pub fn releases(
     releases_desc_by_date
         .iter()
         .rev()
-        .map(|flat_release| {
-            match flat_release {
-                ProcFlatReleaseRef::Multitrack(release) => {
-                    let release_permalink = &release.permalink;
+        .map(|release| {
+            match release {
+                ProcReleaseRef::Multitrack(multitrack) => {
+                    let multitrack_permalink = &multitrack.permalink;
 
-                    let href = format!("{root_prefix}{release_permalink}{index_suffix}");
+                    let href = format!("{root_prefix}{multitrack_permalink}{index_suffix}");
 
-                    let artists = if catalog.label_mode {
+                    let artists = if site.label_mode {
                         let artists_truncation = Truncation::Truncate {
                             max_chars: 40,
                             others_link: format!("{href}#more")
                         };
 
-                        let list = list_release_artists(
+                        let list = list_multitrack_artists(
                             build,
                             index_suffix,
+                            multitrack,
                             root_prefix,
-                            catalog,
-                            artists_truncation,
-                            &release
+                            site,
+                            artists_truncation
                         );
 
                         format!(r#"<div class="release_artists">{list}</div>"#)
@@ -798,31 +798,31 @@ pub fn releases(
                         String::new()
                     };
 
-                    let release_prefix = format!("{root_prefix}{release_permalink}/");
+                    let multitrack_prefix = format!("{root_prefix}{multitrack_permalink}/");
 
                     let cover = cover_tile_image(
-                        &release.cover,
+                        &multitrack.cover,
                         &href,
-                        Prefix(&release_prefix)
+                        Prefix(&multitrack_prefix)
                     );
-                    let release_title_escaped = html_escape_outside_attribute(&release.title);
+                    let multitrack_title_escaped = html_escape_outside_attribute(&multitrack.title);
 
                     formatdoc!(r#"
                         <div class="release">
                             {cover}
                             <a href="{href}">
-                                {release_title_escaped}
+                                {multitrack_title_escaped}
                             </a>
                             {artists}
                         </div>
                     "#)
                 }
-                ProcFlatReleaseRef::Track(track) => {
+                ProcReleaseRef::Track(track) => {
                     let track_permalink = &track.permalink;
 
                     let href = format!("{root_prefix}{track_permalink}{index_suffix}");
 
-                    let artists = if catalog.label_mode {
+                    let artists = if site.label_mode {
                         let artists_truncation = Truncation::Truncate {
                             max_chars: 40,
                             others_link: format!("{href}#more")
@@ -832,7 +832,7 @@ pub fn releases(
                             build,
                             index_suffix,
                             root_prefix,
-                            catalog,
+                            site,
                             artists_truncation,
                             &track
                         );
@@ -944,7 +944,7 @@ pub fn track_cover_image(
 }
 
 pub fn track_cover_image_tiny_decorative(
-    release: Option<&ProcRelease>,
+    multitrack: Option<&ProcMultitrack>,
     root_prefix: RootPrefix,
     track: &ProcTrack,
     track_link: &str,
@@ -953,11 +953,11 @@ pub fn track_cover_image_tiny_decorative(
     let image = if let Some(cover_image) = &track.cover {
         let target_filename = cover_image_160_target_filename(cover_image);
         format!(r#"<img loading="lazy" src="{track_prefix}{target_filename}">"#)
-    } else if let Some(release) = release {
-        if let Some(cover_image) = &release.cover {
-            let release_permalink = &release.permalink;
+    } else if let Some(multitrack) = multitrack {
+        if let Some(cover_image) = &multitrack.cover {
+            let multitrack_permalink = &multitrack.permalink;
             let target_filename = cover_image_160_target_filename(cover_image);
-            let src = format!("{root_prefix}{release_permalink}/{target_filename}");
+            let src = format!("{root_prefix}{multitrack_permalink}/{target_filename}");
 
             format!(r#"<img loading="lazy" src="{src}">"#)
         } else {
@@ -965,7 +965,7 @@ pub fn track_cover_image_tiny_decorative(
         }
     } else {
         // TODO: Do we want procedural track covers? (would be used here e.g.)
-        // TODO: Implement cover-less tracks/releases (= css only cover "frame" or such)
+        // TODO: Implement cover-less tracks/multitracks (= css only cover "frame" or such)
         String::new()
     };
 
@@ -981,7 +981,7 @@ pub fn track_cover_image_tiny_decorative(
 /// truncated (if needed) and joined with ", ".
 pub fn truncate_artist_list(
     build: &Build,
-    catalog: &ProcCatalog,
+    site: &ProcSite,
     truncatable_items: Vec<TruncatableMarkup>,
     truncation: Truncation
 ) -> TruncatedList {
@@ -995,7 +995,7 @@ pub fn truncate_artist_list(
                 // and we cannot fit all artists within the limit, thus
                 // we truncate the list.
 
-                if catalog.label_mode {
+                if site.label_mode {
                     // In label mode we show at least one artist, then as many
                     // additional ones as fit, e.g. "[artist],[artist] and
                     // more"

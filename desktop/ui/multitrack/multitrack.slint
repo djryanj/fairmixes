@@ -1,55 +1,60 @@
 // SPDX-FileCopyrightText: 2026 Simon Repp
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { VerticalBox } from "std-widgets.slint";
+import { Globals } from "globals.slint";
+import { Manifest } from "manifest.slint";
+import { ActivePane, MultitrackData, ObjectId } from "model.slint";
+import { PaneSwitcher } from "pane_switcher.slint";
+import { TrackDefaults } from "track/track_defaults.slint";
+import { UnrecognizedOptions } from "unrecognized_options.slint";
 
-import { Checkbox } from "../checkbox.slint";
-import { Field } from "../field.slint";
+import { MultitrackDocs } from "./multitrack_docs.slint";
+import { MultitrackOptions } from "./multitrack_options.slint";
 
-export struct MultitrackData {
-    display_title: string,
-    offline: bool,
-    source_dir: string,
-    title: string,
-    unlisted: bool
-}
+export component Multitrack inherits Rectangle {
+    in property <MultitrackData> multitrack;
 
-export component Multitrack inherits VerticalBox {
-    callback open_url(string);
-    callback persist(MultitrackData);
-    in-out property <MultitrackData> multitrack;
-
-    Text {
-        font-size: 20px;
-        font-weight: 500;
-        text: multitrack.display_title;
+    if Globals.active_pane == ActivePane.Locals : MultitrackOptions {
+        multitrack_options: multitrack.locals;
     }
 
-    Field {
-        docs_label: "title";
-        docs_url: "https://simonrepp.com/faircamp/manual/releases-release-eno.html#title";
-        label: @tr("Title");
-
-        open_url(url) => open_url(url);
-        persist => persist(multitrack);
-        value <=> multitrack.title;
+    if Globals.active_pane == ActivePane.TrackDefaults : TrackDefaults {
+        track_defaults: multitrack.track_defaults;
     }
 
-    Checkbox {
-        docs_label: "offline";
-        label: @tr("Offline");
-
-        checked <=> multitrack.offline;
-        open_url(url) => open_url(url);
-        persist => persist(multitrack);
+    // Manifest
+    if Globals.active_pane == ActivePane.Manifest : Manifest {
+        content: multitrack.manifest;
+        docs: MultitrackDocs.manifest;
+        label: @tr("Multitrack manifest");
+        object_id: ObjectId.Multitrack;
+        source_path: multitrack.source_path;
     }
 
-    Checkbox {
-        docs_label: "unlisted";
-        label: @tr("Unlisted");
+    // Unrecognized options
+    UnrecognizedOptions {
+        unrecognized_options: multitrack.unrecognized_options;
+    }
 
-        checked <=> multitrack.unlisted;
-        open_url(url) => open_url(url);
-        persist => persist(multitrack);
+    PaneSwitcher {
+        heading: @tr("Multitrack: {}", multitrack.display_title);
+        parent_width: parent.width;
+        source_path: multitrack.source_path;
+
+        panes: [
+            @tr("Multitrack Options"),
+            @tr("Track Defaults"),
+            @tr("Multitrack Manifest (multitrack.eno)")
+        ];
+
+        switched(pane) => {
+            if pane == @tr("Multitrack Options") {
+                Globals.active_pane = ActivePane.Locals;
+            } else if pane == @tr("Track Defaults") {
+                Globals.active_pane = ActivePane.TrackDefaults;
+            } else if pane == @tr("Multitrack Manifest (multitrack.eno)") {
+                Globals.active_pane = ActivePane.Manifest;
+            }
+        }
     }
 }

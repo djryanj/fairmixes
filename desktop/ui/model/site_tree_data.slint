@@ -1,0 +1,63 @@
+// SPDX-FileCopyrightText: 2026 Simon Repp
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+import { GroupData } from "./group_data.slint";
+
+export enum Folding {
+    Folded,
+    Unfolded,
+    Unfoldable
+}
+
+export enum NavigationMode {
+    Flat,
+    Tree
+}
+
+export enum SiteTreeDirType {
+    Artist,
+    Catalog,
+    Invalid,
+    Multitrack,
+    MultitrackGroup,
+    Site,
+    SiteGroup,
+    Track,
+    Valid
+}
+
+export struct SiteTreeDirData {
+    depth: int,
+    errors: int,
+    filtered: bool,
+    folding: Folding,
+    index_page: bool,
+    label: string,
+    offline: bool,
+    source_path: string,
+    type: SiteTreeDirType,
+    unlisted: bool
+}
+
+export struct SiteTreeListItemData {
+    depth: int,
+    errors: int,
+    filtered: bool,
+    folding: Folding,
+    groups: [GroupData],
+    index_page: bool,
+    label: string,
+    offline: bool,
+    source_path: string,
+    type: SiteTreeDirType,
+    unlisted: bool
+}
+
+export struct SiteTreeData {
+    artists: [SiteTreeListItemData],
+    catalogs: [SiteTreeListItemData],
+    dirs: [SiteTreeDirData],
+    invalid_dirs: [SiteTreeListItemData],
+    releases: [SiteTreeListItemData],
+    site: SiteTreeListItemData
+}

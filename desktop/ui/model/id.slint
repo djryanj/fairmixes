@@ -1,0 +1,66 @@
+// SPDX-FileCopyrightText: 2026 Simon Repp
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+export enum ContextId {
+    ArtistDefaults,
+    CatalogDefaults,
+    Locals,
+    MultitrackDefaults,
+    TrackDefaults
+}
+
+export enum ObjectId {
+    Artist,
+    Catalog,
+    Multitrack,
+    MultitrackGroup,
+    Site,
+    SiteGroup,
+    Track
+}
+
+export enum SettingId {
+    Aliases,
+    Assets,
+    BaseUrl,
+    CacheOptimization,
+    CleanUrls,
+    CopyLink,
+    Date,
+    DownloadAccess,
+    DownloadCodes,
+    DownloadFormats,
+    FaircampSignature,
+    FalseAliases,
+    Favicon,
+    IndexPage,
+    M3u,
+    Metadata,
+    More,
+    MoreLabel,
+    Name,
+    Offline,
+    Permalink,
+    PodcastCategory,
+    PodcastExplicit,
+    Price,
+    StreamingQuality,
+    Synopsis,
+    Tags,
+    ThemeFont,
+    ThemeMode,
+    ThemePaint,
+    ThemeRoundCorners,
+    ThemeWaveforms,
+    Title,
+    TrackNumber,
+    TrackNumbering,
+    Unlisted
+}
+
+export struct Id {
+    context_id: ContextId,
+    object_id: ObjectId,
+    setting_id: SettingId,
+    source_path: string
+}

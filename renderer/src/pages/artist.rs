@@ -5,7 +5,7 @@ use indoc::formatdoc;
 
 use faircamp_core::{
     ProcArtist,
-    ProcCatalog
+    ProcSite
 };
 use faircamp_util::html_escape_outside_attribute;
 
@@ -36,10 +36,10 @@ pub fn artist_html(
     artist: &ProcArtist,
     artist_prefix: ArtistPrefix,
     build: &Build,
-    catalog: &ProcCatalog,
-    root_prefix: RootPrefix
+    root_prefix: RootPrefix,
+    site: &ProcSite
 ) -> String {
-    let index_suffix = index_suffix(catalog);
+    let index_suffix = index_suffix(site);
     let translations = &build.locale.translations;
 
     let mut layout = Layout::new();
@@ -82,12 +82,12 @@ pub fn artist_html(
     if artist.copy_link {
         layout.add_clipboard_script();
 
-        let (content_key, content_value) = match &catalog.base_url {
+        let (content_key, content_value) = match &site.base_url {
             Some(base_url) => {
                 let url = page_index_adaptive_url(
                     base_url,
-                    catalog,
-                    artist_prefix.into_prefix()
+                    artist_prefix.into_prefix(),
+                    site
                 );
 
                 ("content", url)
@@ -152,14 +152,14 @@ pub fn artist_html(
         artist_name_escaped.clone()
     };
 
-    let public_releases = catalog.public_releases_for_artist(&artist.name);
+    let public_releases = site.public_releases_for_artist(&artist.name);
 
     let r_releases = releases(
         build,
         index_suffix,
         root_prefix,
-        catalog,
-        &public_releases
+        &public_releases,
+        site
     );
 
     let synopsis = match &artist.synopsis {
@@ -198,12 +198,12 @@ pub fn artist_html(
         layout.no_indexing();
     }
 
-    if catalog.opengraph {
-        if let Some(base_url) = &catalog.base_url {
+    if artist.opengraph {
+        if let Some(base_url) = &site.base_url {
             let artist_url = page_index_adaptive_url(
                 base_url,
-                catalog,
-                artist_prefix.into_prefix()
+                artist_prefix.into_prefix(),
+                site
             );
 
             let mut meta = OpenGraphMeta::new(artist.name.clone(), artist_url);
@@ -239,9 +239,9 @@ pub fn artist_html(
     layout.render(
         &body,
         build,
-        catalog,
         related_feeds,
         root_prefix,
+        site,
         &artist.theme,
         &artist.name
     )

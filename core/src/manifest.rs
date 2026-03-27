@@ -1,66 +1,494 @@
 // SPDX-FileCopyrightText: 2021-2026 Simon Repp
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+use std::fs;
+use std::io;
+use std::ops::{Deref, RangeInclusive};
 use std::path::Path;
 
-use enolib::prelude::*;
-use enolib::{Attribute, Item};
+use enolib::RootElement;
+use indoc::formatdoc;
 
-const MAX_SYNOPSIS_CHARS: usize = 256;
+use crate::DerivedScope;
 
-mod artist;
-mod catalog;
-mod catalog_group;
-mod release;
-mod release_group;
-mod track;
+mod default_chain;
+mod emitter;
+mod from_manifest;
+mod from_manifest_extended;
+mod setting;
+mod to_manifest;
 
-pub use artist::read_artist_manifest;
-pub use catalog::read_catalog_manifest;
-pub use catalog_group::read_catalog_group_manifest;
-pub use release::read_release_manifest;
-pub use release_group::read_release_group_manifest;
-pub use track::read_track_manifest;
+pub use default_chain::{
+    DefaultChain,
+    DefaultChainLink,
+    MultiDefaultChain,
+    MultiDefaultChainLink
+};
+pub use emitter::Emitter;
+pub use from_manifest::FromManifest;
+pub use from_manifest_extended::FromManifestExtended;
+pub use setting::{
+    InvalidTypeTrait,
+    MaybeScoped,
+    MaybeScopedInvalid,
+    MaybeScopedSetting,
+    ScopedSetting,
+    Scoping,
+    Setting
+};
+pub use to_manifest::ToManifest;
 
-fn attribute_error_with_snippet(
-    attribute: &Attribute,
-    manifest_path: &Path,
-    error: &str
-) -> String {
-    let snippet = attribute.snippet();
-    format!("Error in {}:{}:\n\n{}\n\n{}", manifest_path.display(), attribute.line_number, snippet, error)
+#[derive(Clone, Debug)]
+pub struct Comment {
+    pub line: String,
+    pub line_number: u32
 }
 
-fn element_error_with_snippet(
-    element: &Box<dyn SectionElement>,
-    manifest_path: &Path,
-    error: &str
-) -> String {
-    let snippet = element.snippet();
-    format!("Error in {}:{}:\n\n{}\n\n{}", manifest_path.display(), element.line_number(), snippet, error)
+#[derive(Clone, Debug)]
+pub enum CustomMessageData {
+    DoubleString((String, String)),
+    None,
+    String(String),
+    Usize(usize),
 }
 
-fn item_error_with_snippet(
-    item: &Item,
-    manifest_path: &Path,
-    error: &str
-) -> String {
-    let snippet = item.snippet();
-    format!("Error in {}:{}:\n\n{}\n\n{}", manifest_path.display(), item.line_number, snippet, error)
+#[derive(Clone, Debug)]
+pub struct DownloadCodes(pub Vec<String>);
+
+pub trait ErrorCollector {
+    fn collect_errors(&self, errors: &mut Vec<String>);
+    fn count_errors(&self, count: &mut usize);
 }
 
-fn not_supported_error(
-    manifest_name: &str,
-    option_key: &str,
-    supported_options: &[&str]
-) -> String {
-    let r_supported_options = supported_options.join(", ");
+/// This is a marker/unit type we use for flags in the manifests, that is,
+/// settings that have no differentiated value asides their absence/presence.
+/// For instance the option "offline" in a manifest provides information
+/// solely through being present/absent.
+#[derive(Clone, Debug)]
+pub struct Flag;
 
-    format!("This '{option_key}' option was not recognized (check for typos and that the option is supported inside a(n) {manifest_name} manifest).\n\nInside this manifest ({manifest_name}) the following keys are supported:\n{r_supported_options}")
+#[derive(Clone, Debug)]
+pub enum InvalidOptionError {
+    BadValue {
+        allowed_values: &'static [&'static str]
+    },
+    CustomMessage {
+        data: CustomMessageData,
+        message: fn(&CustomMessageData, &str, &DerivedScope) -> String
+    },
+    NoEmbed {
+        // A closure that generates (an) example(s) when passed key and scope
+        examples: fn(&str, &DerivedScope) -> String
+    },
+    NoFlag,
+    NoFieldWithAttributes {
+        // A closure that generates (an) example(s) when passed key and scope
+        examples: fn(&str, &DerivedScope) -> String
+    },
+    NoFieldWithItems {
+        // A closure that generates (an) example(s) when passed key and scope
+        examples: fn(&str, &DerivedScope) -> String
+    },
+    NoFieldWithValue {
+        // A closure that generates (an) example(s) when passed key and scope
+        examples: fn(&str, &DerivedScope) -> String
+    }
+}
+
+#[derive(Clone, Debug)]
+pub struct Manifest<D, L> {
+    pub comments: Vec<Comment>,
+    pub content: String,
+    pub defaults: D,
+    pub invalid_options: Vec<UnrecognizedOption>,
+    pub locals: L,
+    pub syntax_error: Option<String>
+}
+
+#[derive(Clone, Debug)]
+pub struct MultilineString {
+    pub content: String
+}
+
+#[derive(Clone, Debug)]
+pub struct NoDefaults;
+
+#[derive(Clone, Debug)]
+pub struct NoLocals;
+
+/// Type-wise just a string, but constrained by the maximum length for a synopsis
+#[derive(Clone, Debug)]
+pub struct Synopsis {
+    pub content: String
+}
+
+#[derive(Clone, Debug)]
+pub struct UnrecognizedOption {
+    pub content: String,
+    pub error: UnrecognizedOptionError,
+    pub key: String,
+    pub line_range: RangeInclusive<u32>,
+    pub scope: DerivedScope
+}
+
+#[derive(Clone, Debug)]
+pub enum UnrecognizedOptionError {
+    BadKey {
+        allowed_keys: &'static [&'static str]
+    },
+    BadScope {
+        allowed_scopes: Vec<DerivedScope>
+    }
+}
+
+impl Comment {
+    pub fn new(line: String, line_number: u32) -> Comment {
+        Comment {
+            line,
+            line_number
+        }
+    }
+}
+
+impl CustomMessageData {
+    pub fn double_string(&self) -> &(String, String) {
+        if let CustomMessageData::DoubleString(double_string_tuple) = self {
+            double_string_tuple
+        } else {
+            panic!("Double String requested from CustomMessageData, but it was not stored with that type");
+        }
+    }
+
+    pub fn string(&self) -> &str {
+        if let CustomMessageData::String(string) = self {
+            string
+        } else {
+            panic!("String requested from CustomMessageData, but it was not stored with that type");
+        }
+    }
+
+    pub fn usize(&self) -> usize {
+        if let CustomMessageData::Usize(number) = self {
+            *number
+        } else {
+            panic!("usize requested from CustomMessageData, but it was not stored with that type");
+        }
+    }
+}
+
+impl DownloadCodes {
+    // Make sure the input is validated for allowed/prohibited characters
+    pub fn from_multiline_unchecked(string: &str) -> DownloadCodes {
+        let values = string
+            .lines()
+            .filter_map(|line| {
+                let line_trimmed = line.trim();
+
+                if line_trimmed.is_empty() {
+                    None
+                } else {
+                    Some(line_trimmed.to_string())
+                }
+            })
+            .collect::<Vec<_>>();
+
+        DownloadCodes(values)
+    }
+
+    // The characters A-Za-z0-9_- are allowed
+    pub fn validate_single(value: &str) -> bool {
+        value
+            .chars()
+            .all(|c: char| c.is_ascii_alphanumeric() || c == '-' || c == '_')
+    }
+}
+
+impl Deref for DownloadCodes {
+    type Target = Vec<String>;
+
+    fn deref(&self) -> &Vec<String> {
+        &self.0
+    }
+}
+
+impl InvalidOptionError {
+    // TODO: PoC passing and using language/translations here (sometime, not first priority)
+    pub fn render(&self, key: &str, scope: &DerivedScope) -> String {
+        // TODO: Further flesh out message generation, just very rough
+        // prototyping so far
+        match self {
+            InvalidOptionError::BadValue { allowed_values } => {
+                let allowed_values = allowed_values.join(", ");
+                format!("Bad value, allowed are {allowed_values}")
+            }
+            InvalidOptionError::CustomMessage { data, message } => {
+                message(data, key, scope)
+            }
+            InvalidOptionError::NoEmbed { examples } => {
+                examples(key, scope)
+            }
+            InvalidOptionError::NoFlag => {
+                format!("Should be a flag")
+            }
+            InvalidOptionError::NoFieldWithAttributes { examples } => {
+                examples(key, scope)
+            }
+            InvalidOptionError::NoFieldWithItems { examples } => {
+                examples(key, scope)
+            }
+            InvalidOptionError::NoFieldWithValue { examples } => {
+                examples(key, scope)
+            }
+        }
+    }
+}
+
+impl<D, L> Manifest<D, L> {
+    pub fn emit_comments(&self, emitter: &mut Emitter) {
+        for comment in &self.comments {
+            let line = comment.line.clone();
+            let line_number = comment.line_number;
+
+            emitter.register(line, Some(line_number..=line_number));
+        }
+    }
+
+    pub fn emit_invalid_options(&self, emitter: &mut Emitter) {
+        for invalid_option in &self.invalid_options {
+            let line = invalid_option.content.clone();
+            let line_range = invalid_option.line_range.clone();
+
+            emitter.register(line, Some(line_range));
+        }
+    }
+
+    // TODO: There is a somewhat obvious design issue (not critical but
+    // something we should look into and improve) around how we always
+    // initialize a manifest for artist/catalog/..., even if there is no
+    // manifest at all present (!). It should probably be wrapped in an
+    // Option, or be an enum (the latter might be simpler for handling
+    // because we don't have to account for Some/None everywhere but let the
+    // enum itself delegate to its optional content through its interface)
+    pub fn new(
+        defaults: D,
+        locals: L
+    ) -> Manifest<D, L> {
+        Manifest {
+            comments: Vec::new(),
+            content: String::new(),
+            defaults,
+            invalid_options: Vec::new(),
+            locals,
+            syntax_error: None
+        }
+    }
+
+    pub fn read(
+        &mut self,
+        content: String
+    ) -> Result<enolib::Document, ()> {
+        self.content = content;
+
+        match enolib::parse_with_printer(&self.content, platform_printer()) {
+            Ok(document) => {
+                self.register_comments(&document);
+
+                Ok(document)
+            }
+            Err(err) => {
+                // TODO: The manifest_path needs to be interpolated into the
+                // error at a later point now (we know it of course, it is
+                // inherently tied to the object that the manifest lives in)
+                let line_number = err.line;
+                let error = format!("Syntax error in {line_number} ({err})");
+                self.syntax_error = Some(error);
+
+                Err(())
+            }
+        }
+    }
+
+    pub fn register_comments(&mut self, document: &enolib::Document) {
+        for comment in document.comments().iter() {
+            let comment = Comment::new(
+                comment.line().to_string(),
+                comment.line_number
+            );
+
+            self.comments.push(comment)
+        }
+    }
+
+    pub fn register_invalid(
+        &mut self,
+        element: &dyn RootElement,
+        error: UnrecognizedOptionError,
+        key: &str,
+        scope: DerivedScope
+    ) {
+        let invalid_option = UnrecognizedOption::new(
+            element,
+            error,
+            key,
+            scope
+        );
+
+        self.invalid_options.push(invalid_option)
+    }
+
+    pub fn write_to_disk(
+        &self,
+        manifest_path: &Path
+    ) -> Result<(), io::Error> {
+        fs::write(manifest_path, &self.content)
+    }
+}
+
+impl<D: ErrorCollector, L: ErrorCollector> Manifest<D, L> {
+    pub fn collect_errors(&self, errors: &mut Vec<String>) {
+        if let Some(syntax_error) = &self.syntax_error {
+            errors.push(syntax_error.clone());
+        } else {
+            for unrecognized_option in &self.invalid_options {
+                errors.push(unrecognized_option.render_error());
+            }
+
+            self.defaults.collect_errors(errors);
+            self.locals.collect_errors(errors);
+        }
+    }
+
+    pub fn count_errors(&self, count: &mut usize) {
+        if self.syntax_error.is_some() {
+            *count += 1;
+        } else {
+            *count += self.invalid_options.len();
+
+            self.defaults.count_errors(count);
+            self.locals.count_errors(count);
+        }
+    }
+}
+
+impl MultilineString {
+    pub fn new(content: impl Into<String>) -> MultilineString {
+        MultilineString {
+            content: content.into()
+        }
+    }
+}
+
+impl ErrorCollector for NoDefaults {
+    // No defaults at all, no errors to register/count
+    fn collect_errors(&self, _errors: &mut Vec<String>) { }
+    fn count_errors(&self, _count: &mut usize) { }
+}
+
+impl ErrorCollector for NoLocals {
+    // No local options at all, no errors to register/count
+    fn collect_errors(&self, _errors: &mut Vec<String>) { }
+    fn count_errors(&self, _count: &mut usize) { }
+}
+
+impl Synopsis {
+    pub const MAX_CHARS: usize = 256;
+}
+
+impl TryFrom<&str> for Synopsis {
+    type Error = usize;
+
+    /// In case of failure returns the amount of characters in the string so
+    /// the caller can build a localized error message using that and
+    /// `Synopsis::MAX_CHARS`
+    fn try_from(content: &str) -> Result<Synopsis, usize> {
+        let chars_count = content.chars().count();
+
+        if chars_count <= Synopsis::MAX_CHARS {
+            let synopsis = Synopsis {
+                content: content.into()
+            };
+
+            Ok(synopsis)
+        } else {
+            Err(chars_count)
+        }
+    }
+}
+
+impl UnrecognizedOption {
+    pub fn new(
+        element: &dyn RootElement,
+        error: UnrecognizedOptionError,
+        key: impl Into<String>,
+        scope: DerivedScope
+    ) -> UnrecognizedOption {
+        let content = element.snippet_with_options(&enolib::TextPrinter, false);
+        let key = key.into();
+        let line_range = element.line_range();
+
+        UnrecognizedOption {
+            content,
+            error,
+            key,
+            line_range,
+            scope
+        }
+    }
+
+    // TODO: Pass and use translations eventually
+    pub fn render_error(&self) -> String {
+        let scope = self.scope.to_string();
+
+        match &self.error {
+            UnrecognizedOptionError::BadKey { allowed_keys } => {
+                let allowed_keys = allowed_keys.join(", ");
+
+                formatdoc!("
+                    This key was not recognized (inside this context and the scope {scope}).
+
+                    Allowed keys in this context and scope are: {allowed_keys}
+
+                    Also check if you are using the right scope, in case your key does
+                    not appear in the list above.
+                ")
+            }
+            UnrecognizedOptionError::BadScope { allowed_scopes } => {
+                let allowed_scopes = allowed_scopes
+                    .iter()
+                    .map(|scope| scope.to_string())
+                    .collect::<Vec<_>>()
+                    .join(", ");
+
+                formatdoc!("
+                    This scope in not available in this manifest at all.
+
+                    Allowed scopes in this manifest are: {allowed_scopes}
+                ")
+            }
+        }
+    }
+}
+
+impl UnrecognizedOptionError {
+    pub fn bad_key(
+        allowed_keys: &'static [&'static str]
+    ) -> UnrecognizedOptionError {
+        UnrecognizedOptionError::BadKey {
+            allowed_keys
+        }
+    }
+
+    pub fn bad_scope(
+        allowed_scopes: Vec<DerivedScope>
+    ) -> UnrecognizedOptionError {
+        UnrecognizedOptionError::BadScope {
+            allowed_scopes
+        }
+    }
 }
 
 #[cfg(not(target_os = "windows"))]
-fn platform_printer() -> Box<enolib::TextPrinter> {
+pub fn platform_printer() -> Box<enolib::TextPrinter> {
     // TODO: Temporarily hard-coded to text for GUI development/testing - eventually reconsider an elegant
     // dynamically switched way (maybe using generics instead of dynamic dispatch via Box<...>?)
     // Also, we probably should (will need to?) publicly expose the `Printer` trait in enolib so
@@ -72,6 +500,6 @@ fn platform_printer() -> Box<enolib::TextPrinter> {
 // TODO: Replace with terminal capability based approach, this is
 //       just to temporarily fix the situation in Windows command prompt.
 #[cfg(target_os = "windows")]
-fn platform_printer() -> Box<enolib::TextPrinter> {
+pub fn platform_printer() -> Box<enolib::TextPrinter> {
     Box::new(enolib::TextPrinter)
 }

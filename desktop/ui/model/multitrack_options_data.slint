@@ -1,0 +1,28 @@
+// SPDX-FileCopyrightText: 2026 Simon Repp
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+import { OptionData, SettingVecStringData } from "./option_data.slint";
+import { PodcastOptionsData } from "./podcast_options_data.slint";
+import { ThemeOptionsData } from "./theme_options_data.slint";
+
+export struct MultitrackOptionsData {
+    copy_link: OptionData,
+    date: OptionData,
+    download_access: OptionData,
+    download_codes: SettingVecStringData,
+    download_formats: OptionData,
+    index_page: OptionData,
+    m3u: OptionData,
+    more: OptionData,
+    more_label: OptionData,
+    offline: OptionData,
+    permalink: OptionData,
+    podcast: PodcastOptionsData,
+    price: OptionData,
+    streaming_quality: OptionData,
+    synopsis: OptionData,
+    theme: ThemeOptionsData,
+    title: OptionData,
+    track_numbering: OptionData,
+    unlisted: OptionData
+}

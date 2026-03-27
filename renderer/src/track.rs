@@ -7,8 +7,8 @@ use std::path::Path;
 
 use faircamp_core::{
     DownloadAccessBundle,
-    ProcCatalog,
-    ProcRelease,
+    ProcMultitrack,
+    ProcSite,
     ProcTrack
 };
 use faircamp_util::{hard_link_or_copy, hash_with_salt};
@@ -33,8 +33,8 @@ use crate::pages::{
 
 pub fn render_track(
     build: &mut Build,
-    catalog: &ProcCatalog,
-    release: Option<&ProcRelease>,
+    multitrack: Option<&ProcMultitrack>,
+    site: &ProcSite,
     track: &ProcTrack
 ) {
     let track_permalink = &track.permalink;
@@ -88,7 +88,7 @@ pub fn render_track(
             let extension = audio_asset.extension();
             let track_filename = format!("{asset_basename}{extension}");
 
-            let hash = hash_with_salt(&catalog.url_salt, |hasher| {
+            let hash = hash_with_salt(&site.url_salt, |hasher| {
                 track_permalink.hash(hasher);
                 audio_asset.key.hash(hasher);
                 track_filename.hash(hasher);
@@ -107,7 +107,7 @@ pub fn render_track(
     // Write track extras
     if track.extra_downloads {
         for extra in &track.extras {
-            let hash = hash_with_salt(&catalog.url_salt, |hasher| {
+            let hash = hash_with_salt(&site.url_salt, |hasher| {
                 track_permalink.hash(hasher);
                 "extras".hash(hasher);
                 extra.sanitized_filename.hash(hasher);
@@ -136,9 +136,9 @@ pub fn render_track(
     | {
         let track_html = track_html(
             build,
-            catalog,
-            release,
+            multitrack,
             root_prefix,
+            site,
             track,
             track_prefix
         );
@@ -164,7 +164,7 @@ pub fn render_track(
     }
 
     // Render track embed pages
-    if let Some(base_url) = &catalog.base_url {
+    if let Some(base_url) = &site.base_url {
         if track.embedding {
             // Render embed codes page (where people copy the iframe code)
 
@@ -175,8 +175,8 @@ pub fn render_track(
             let embed_codes_html = track_embed_codes_html(
                 base_url,
                 build,
-                catalog,
-                release,
+                multitrack,
+                site,
                 track
             );
 
@@ -192,8 +192,8 @@ pub fn render_track(
             let embed_html = track_embed_html(
                 base_url,
                 build,
-                catalog,
-                release,
+                multitrack,
+                site,
                 track
             );
 
@@ -207,7 +207,7 @@ pub fn render_track(
             DownloadAccessBundle::Code { download_codes, unlock_info } => {
                 let t_unlock_permalink = *build.locale.translations.unlock_permalink;
 
-                let unlock_page_hash = hash_with_salt(&catalog.url_salt, |hasher| {
+                let unlock_page_hash = hash_with_salt(&site.url_salt, |hasher| {
                     track.permalink.hash(hasher);
                     t_unlock_permalink.hash(hasher);
                 });
@@ -220,8 +220,8 @@ pub fn render_track(
 
                 let unlock_html = track_unlock_html(
                     build,
-                    catalog,
-                    release,
+                    multitrack,
+                    site,
                     track,
                     unlock_info
                 );
@@ -230,8 +230,8 @@ pub fn render_track(
 
                 let download_html = track_download_html(
                     build,
-                    catalog,
-                    release,
+                    multitrack,
+                    site,
                     track
                 );
                 let t_downloads_permalink = *build.locale.translations.downloads_permalink;
@@ -251,7 +251,7 @@ pub fn render_track(
             DownloadAccessBundle::Free  => {
                 let t_downloads_permalink = *build.locale.translations.downloads_permalink;
 
-                let download_page_hash = hash_with_salt(&catalog.url_salt, |hasher| {
+                let download_page_hash = hash_with_salt(&site.url_salt, |hasher| {
                     track.permalink.hash(hasher);
                     t_downloads_permalink.hash(hasher);
                 });
@@ -264,8 +264,8 @@ pub fn render_track(
 
                 let download_html = track_download_html(
                     build,
-                    catalog,
-                    release,
+                    multitrack,
+                    site,
                     track
                 );
 
@@ -274,7 +274,7 @@ pub fn render_track(
             DownloadAccessBundle::Paycurtain { payment_info, price } => {
                 if let Some(payment_info) = payment_info {
                     let t_purchase_permalink = *build.locale.translations.purchase_permalink;
-                    let purchase_page_hash = hash_with_salt(&catalog.url_salt, |hasher| {
+                    let purchase_page_hash = hash_with_salt(&site.url_salt, |hasher| {
                         track.permalink.hash(hasher);
                         t_purchase_permalink.hash(hasher);
                     });
@@ -287,10 +287,10 @@ pub fn render_track(
 
                     let purchase_html = track_purchase_html(
                         build,
-                        catalog,
                         payment_info,
                         price,
-                        release,
+                        multitrack,
+                        site,
                         track
                     );
 
@@ -298,7 +298,7 @@ pub fn render_track(
 
                     let t_downloads_permalink = *build.locale.translations.downloads_permalink;
 
-                    let download_page_hash = hash_with_salt(&catalog.url_salt, |hasher| {
+                    let download_page_hash = hash_with_salt(&site.url_salt, |hasher| {
                         track.permalink.hash(hasher);
                         t_downloads_permalink.hash(hasher);
                     });
@@ -311,8 +311,8 @@ pub fn render_track(
 
                     let download_html = track_download_html(
                         build,
-                        catalog,
-                        release,
+                        multitrack,
+                        site,
                         track
                     );
 

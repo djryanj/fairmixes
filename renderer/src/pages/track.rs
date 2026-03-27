@@ -7,8 +7,8 @@ use indoc::formatdoc;
 
 use faircamp_core::{
     DownloadAccessBundle,
-    ProcCatalog,
-    ProcRelease,
+    ProcMultitrack,
+    ProcSite,
     ProcTrack
 };
 use faircamp_util::{
@@ -19,10 +19,10 @@ use faircamp_util::{
 use crate::{
     Build,
     Layout,
+    MultitrackPrefix,
     OpenGraphMeta,
     Prefix,
     RelatedFeeds,
-    ReleasePrefix,
     RootPrefix,
     TrackPrefix,
     Truncation
@@ -42,7 +42,7 @@ use crate::widgets::{
     copy_button,
     link_action,
     list_track_artists,
-    release_cover_image,
+    multitrack_cover_image,
     track_cover_image,
     unlisted_badge,
     volume_controls,
@@ -51,13 +51,13 @@ use crate::widgets::{
 
 pub fn track_html(
     build: &Build,
-    catalog: &ProcCatalog,
-    release: Option<&ProcRelease>,
+    multitrack: Option<&ProcMultitrack>,
     root_prefix: RootPrefix,
+    site: &ProcSite,
     track: &ProcTrack,
     track_prefix: TrackPrefix
 ) -> String {
-    let index_suffix = index_suffix(catalog);
+    let index_suffix = index_suffix(site);
     let translations = &build.locale.translations;
 
     let mut layout = Layout::new();
@@ -68,7 +68,7 @@ pub fn track_html(
         DownloadAccessBundle::Code { .. } => {
             if track.download_assets_available() {
                 let t_unlock_permalink = &translations.unlock_permalink;
-                let page_hash = hash_with_salt(&catalog.url_salt, |hasher| {
+                let page_hash = hash_with_salt(&site.url_salt, |hasher| {
                     track.permalink.hash(hasher);
                     t_unlock_permalink.hash(hasher);
                 });
@@ -101,7 +101,7 @@ pub fn track_html(
         DownloadAccessBundle::Free => {
             if track.download_assets_available() {
                 let t_downloads_permalink = &translations.downloads_permalink;
-                let page_hash = hash_with_salt(&catalog.url_salt, |hasher| {
+                let page_hash = hash_with_salt(&site.url_salt, |hasher| {
                     track.permalink.hash(hasher);
                     t_downloads_permalink.hash(hasher);
                 });
@@ -122,7 +122,7 @@ pub fn track_html(
         DownloadAccessBundle::Paycurtain { payment_info, .. } => {
             if track.download_assets_available() && payment_info.is_some() {
                 let t_purchase_permalink = &translations.purchase_permalink;
-                let page_hash = hash_with_salt(&catalog.url_salt, |hasher| {
+                let page_hash = hash_with_salt(&site.url_salt, |hasher| {
                     track.permalink.hash(hasher);
                     t_purchase_permalink.hash(hasher);
                 });
@@ -150,16 +150,16 @@ pub fn track_html(
     let r_cover_micro = if let Some(track_cover) = &track.cover {
         let target_filename = cover_image_160_target_filename(track_cover);
         format!(r#"<img aria-hidden="true" src="{track_prefix}{target_filename}">"#)
-    } else if let Some(release) = release {
-        if let Some(release_cover) = &release.cover {
-            let release_permalink = &release.permalink;
-            let target_filename = cover_image_160_target_filename(release_cover);
-            format!(r#"<img aria-hidden="true" src="{root_prefix}{release_permalink}/{target_filename}">"#)
+    } else if let Some(multitrack) = multitrack {
+        if let Some(multitrack_cover) = &multitrack.cover {
+            let multitrack_permalink = &multitrack.permalink;
+            let target_filename = cover_image_160_target_filename(multitrack_cover);
+            format!(r#"<img aria-hidden="true" src="{root_prefix}{multitrack_permalink}/{target_filename}">"#)
         } else {
             String::new()
         }
     } else {
-        // TODO: Implement cover-less tracks/releases (= css only cover "frame" or such)
+        // TODO: Implement cover-less tracks/multitracks (= css only cover "frame" or such)
         String::new()
     };
 
@@ -182,7 +182,7 @@ pub fn track_html(
                 let asset_basename = &track.asset_basename;
                 let track_filename = format!("{asset_basename}{format_extension}");
 
-                let track_hash = hash_with_salt(&catalog.url_salt, |hasher| {
+                let track_hash = hash_with_salt(&site.url_salt, |hasher| {
                     track.permalink.hash(hasher);
                     format_dir.hash(hasher);
                     track_filename.hash(hasher);
@@ -290,7 +290,7 @@ pub fn track_html(
         build,
         index_suffix,
         root_prefix,
-        catalog,
+        site,
         Truncation::Pass,
         track
     );
@@ -304,7 +304,7 @@ pub fn track_html(
         build,
         index_suffix,
         root_prefix,
-        catalog,
+        site,
         artists_truncation,
         track
     );
@@ -365,12 +365,12 @@ pub fn track_html(
     if track.copy_link {
         layout.add_clipboard_script();
 
-        let (content_key, content_value) = match &catalog.base_url {
+        let (content_key, content_value) = match &site.base_url {
             Some(base_url) => {
                 let url = page_index_adaptive_url(
                     base_url,
-                    catalog,
-                    track_prefix.into_prefix()
+                    track_prefix.into_prefix(),
+                    site
                 );
 
                 ("content", url)
@@ -387,7 +387,7 @@ pub fn track_html(
         secondary_actions.push(r_copy_link);
     }
 
-    if track.embedding && catalog.base_url.is_some() {
+    if track.embedding && site.base_url.is_some() {
         let embed_icon = icons::embed(&translations.embed);
         let t_embed = &translations.embed;
         // TODO: /embed/ uses no embed_permalink translation? Should(n't) it?
@@ -439,13 +439,13 @@ pub fn track_html(
             track_prefix,
             translations
         )
-    } else if let Some(release) = release {
-        let release_permalink = &release.permalink;
-        let release_prefix = format!("{root_prefix}{release_permalink}/");
+    } else if let Some(multitrack) = multitrack {
+        let multitrack_permalink = &multitrack.permalink;
+        let multitrack_prefix = format!("{root_prefix}{multitrack_permalink}/");
 
-        release_cover_image(
-            release,
-            ReleasePrefix(&release_prefix),
+        multitrack_cover_image(
+            multitrack,
+            MultitrackPrefix(&multitrack_prefix),
             translations
         )
     } else {
@@ -519,22 +519,22 @@ pub fn track_html(
         <div aria-label="" class="docked_player_status" role="status"></div>
     "##);
 
-    if let Some(release) = release {
-        let release_permalink = &release.permalink;
-        let release_title_escaped = html_escape_outside_attribute(&release.title);
-        layout.add_breadcrumb(format!(r#"<a href="{root_prefix}{release_permalink}{index_suffix}">{release_title_escaped}</a>"#));
+    if let Some(multitrack) = multitrack {
+        let multitrack_permalink = &multitrack.permalink;
+        let multitrack_title_escaped = html_escape_outside_attribute(&multitrack.title);
+        layout.add_breadcrumb(format!(r#"<a href="{root_prefix}{multitrack_permalink}{index_suffix}">{multitrack_title_escaped}</a>"#));
     }
 
     if track.unlisted {
         layout.no_indexing();
     }
 
-    if catalog.opengraph {
-        if let Some(base_url) = &catalog.base_url {
+    if track.opengraph {
+        if let Some(base_url) = &site.base_url {
             let track_url = page_index_adaptive_url(
                 base_url,
-                catalog,
-                track_prefix.into_prefix()
+                track_prefix.into_prefix(),
+                site
             );
 
             let mut meta = OpenGraphMeta::new(track.title.clone(), track_url);
@@ -556,10 +556,10 @@ pub fn track_html(
                 if let Some(description) = &cover_image.description {
                     meta.image_alt(description);
                 }
-            } else if let Some(release) = release {
-                if let Some(cover_image) = &release.cover {
-                    let absolute_release_prefix = page_prefix(base_url, &release.permalink);
-                    let opengraph_image = cover_opengraph_image(cover_image, &absolute_release_prefix);
+            } else if let Some(multitrack) = multitrack {
+                if let Some(cover_image) = &multitrack.cover {
+                    let absolute_multitrack_prefix = page_prefix(base_url, &multitrack.permalink);
+                    let opengraph_image = cover_opengraph_image(cover_image, &absolute_multitrack_prefix);
 
                     meta.image(opengraph_image);
 
@@ -577,20 +577,20 @@ pub fn track_html(
         layout.render(
             &body,
             build,
-            catalog,
             related_feeds,
             root_prefix,
+            site,
             &track.theme,
             &track_title
         )
     };
 
-    if let Some(release) = release {
-        let release_permalink = &release.permalink;
-        let release_prefix = format!("{root_prefix}{release_permalink}/");
+    if let Some(multitrack) = multitrack {
+        let multitrack_permalink = &multitrack.permalink;
+        let multitrack_prefix = format!("{root_prefix}{multitrack_permalink}/");
         let related_feeds = RelatedFeeds::available(
-            &release.feeds,
-            Prefix(&release_prefix)
+            &multitrack.feeds,
+            Prefix(&multitrack_prefix)
         );
 
         render(related_feeds)

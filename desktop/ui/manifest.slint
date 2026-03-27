@@ -1,0 +1,68 @@
+// SPDX-FileCopyrightText: 2026 Simon Repp
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+import { Button, TextEdit } from "std-widgets.slint";
+
+import { DocsLink } from "docs_link.slint";
+import { Globals } from "globals.slint";
+import { Link } from "link.slint";
+import { DocsData, ObjectId } from "model.slint";
+import { Pane } from "pane.slint";
+
+export component Manifest inherits Pane {
+    in property <string> content;
+    in property <DocsData> docs;
+    in property <string> label;
+    in property <ObjectId> object_id;
+    in property <string> source_path;
+
+    HorizontalLayout {
+        alignment: space-between;
+
+        Text {
+            font-size: 1.2rem;
+            font-weight: 600;
+            text: label;
+        }
+
+        DocsLink {
+            docs: docs;
+        }
+    }
+
+    Text {
+        text: @tr("All settings you make through faircamp's graphical editor are saved in so called manifests (plain text files with the file extension '.eno' that are saved alongside your releases, tracks, etc. You can directly edit these manifests yourself as well, either using the respective manifests tab in the graphical editor, or editing these files directly with your text editor. All updates you externally make to these manifests will be automatically pulled in by the graphical editor too.");
+        wrap: word-wrap;
+    }
+
+    text_edit := TextEdit {
+        min-height: 480px;
+        text: content;
+
+        key-pressed(event) => {
+            if event.modifiers.control && event.text == Key.Return {
+                Globals.persist_manifest(
+                    text_edit.text,
+                    object_id,
+                    source_path
+                );
+
+                accept
+            } else {
+                reject
+            }
+        }
+    }
+
+    Button {
+        text: @tr("Update");
+
+        clicked => {
+            Globals.persist_manifest(
+                text_edit.text,
+                object_id,
+                source_path
+            );
+        }
+    }
+}

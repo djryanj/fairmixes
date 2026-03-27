@@ -39,7 +39,7 @@ impl AudioMeta {
         let message = format!("{:?} (Decoding and peak generation)", relative_path);
         processing.reporter.report(ProcessingMessageCategory::AudioAnalysis, message);
 
-        let absolute_path = context.catalog_dir.join(relative_path);
+        let absolute_path = context.site_dir.join(relative_path);
 
         match format_family {
             AudioFormatFamily::Aac => {

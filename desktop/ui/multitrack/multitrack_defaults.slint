@@ -1,0 +1,112 @@
+// SPDX-FileCopyrightText: 2026 Simon Repp
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+import {
+    Checkbox,
+    DownloadCodes,
+    DownloadFormats,
+    Field,
+    Price,
+    Select
+} from "form.slint";
+import { MultitrackDefaultsData } from "model.slint";
+import { Pane } from "pane.slint";
+import { ThemeDefaults } from "theme/theme_defaults.slint";
+
+import { MultitrackDocs } from "./multitrack_docs.slint";
+
+export component MultitrackDefaults inherits Pane {
+    in property <MultitrackDefaultsData> multitrack_defaults;
+
+    Select {
+        docs: MultitrackDocs.m3u;
+        label: @tr("M3U Playlist");
+        option: multitrack_defaults.m3u;
+        option_labels: ["Enabled", "Disabled"];
+        option_values: ["true", "false"];
+    }
+
+    Select {
+        docs: MultitrackDocs.copy_link;
+        label: @tr("Copy Link (Dedicated button to let users copy the URL)");
+        option: multitrack_defaults.copy_link;
+        option_labels: ["Enabled", "Disabled"];
+        option_values: ["true", "false"];
+    }
+
+    Field {
+        docs: MultitrackDocs.more_label;
+        label: @tr("'More'-Label (Label for additional content)");
+        option: multitrack_defaults.more_label;
+    }
+
+    DownloadFormats {
+        docs: MultitrackDocs.download_formats;
+        label: @tr("Download Formats (for all tracks as an archive)");
+        option: multitrack_defaults.download_formats;
+    }
+
+    Field {
+        docs: MultitrackDocs.download_access;
+        label: @tr("Download Access");
+        option: multitrack_defaults.download_access;
+    }
+
+    DownloadCodes {
+        docs: MultitrackDocs.download_codes;
+        label: @tr("Download codes (for all tracks as an archive)");
+        setting: multitrack_defaults.download_codes;
+    }
+
+    Price {
+        docs: MultitrackDocs.price;
+        label: @tr("Price (for an archive with all tracks)");
+        option: multitrack_defaults.price;
+    }
+
+    Select {
+        docs: MultitrackDocs.streaming_quality;
+        label: @tr("Streaming Quality");
+        option: multitrack_defaults.streaming_quality;
+        option_labels: [
+            "Standard (higher fidelity, slower loading)",
+            "Frugal (lower fidelity, faster loading)",
+            "Original (use source audio as provided)"
+        ];
+        option_values: [
+            "standard",
+            "frugal",
+            "original"
+        ];
+    }
+
+    Select {
+        docs: MultitrackDocs.track_numbering;
+        label: @tr("Track Numbering");
+        option: multitrack_defaults.track_numbering;
+        option_labels: [
+            @tr("Arabic (1, 2, 3)"),
+            @tr("Arabic Dotted (1., 2., 3.)"),
+            @tr("Arabic Padded (01, 02, 03)"),
+            @tr("Disabled (Hide track numbers)"),
+            @tr("Hexadecimal (0x1, 0x2, 0x3)"),
+            @tr("Hexadecimal Padded (0x01, 0x02, 0x03)"),
+            @tr("Roman (I, II, III)"),
+            @tr("Roman Dotted (I., II., III.)")
+        ];
+        option_values: [
+            "arabic",
+            "arabic-dotted",
+            "arabic-padded",
+            "disabled",
+            "hexadecimal",
+            "hexadecimal-padded",
+            "roman",
+            "roman-dotted"
+        ];
+    }
+
+    ThemeDefaults {
+        theme_defaults: multitrack_defaults.theme;
+    }
+}

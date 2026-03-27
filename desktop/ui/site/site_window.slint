@@ -1,64 +1,79 @@
 // SPDX-FileCopyrightText: 2026 Simon Repp
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { Button, ComboBox, HorizontalBox, VerticalBox } from "std-widgets.slint";
+import {
+    Button,
+    ComboBox,
+    HorizontalBox,
+    Palette,
+    VerticalBox
+} from "std-widgets.slint";
 
-import { Artist, ArtistData } from "../artist/artist.slint";
-import { Catalog, CatalogData } from "../catalog/catalog.slint";
-import { CatalogGroup, CatalogGroupData } from "../catalog_group/catalog_group.slint";
-import { Multitrack, MultitrackData } from "../multitrack/multitrack.slint";
-import { MultitrackGroup, MultitrackGroupData } from "../multitrack_group/multitrack_group.slint";
-import { SiteTree, SiteTreeData } from "../site_tree/site_tree.slint";
-import { Track, TrackData } from "../track/track.slint";
+import { Artist } from "artist/artist.slint";
+import { Catalog } from "catalog/catalog.slint";
+import { InvalidDir } from "invalid_dir/invalid_dir.slint";
+import { Multitrack } from "multitrack/multitrack.slint";
+import { MultitrackGroup } from "multitrack_group/multitrack_group.slint";
+import { Notifications } from "notifications.slint";
+import { SiteGroup } from "site_group/site_group.slint";
+import { Navigation } from "site_tree/navigation.slint";
+import { Track } from "track/track.slint";
+import { ValidDir } from "valid_dir/valid_dir.slint";
+import { Globals } from "globals.slint";
+import {
+    ActiveView,
+    ArtistData,
+    CatalogData,
+    InvalidDirData,
+    MultitrackData,
+    MultitrackGroupData,
+    NavigationMode,
+    SiteData,
+    SiteGroupData,
+    SiteTreeData,
+    TrackData,
+    ValidDirData
+} from "model.slint";
 
-export enum View {
-    Artist,
-    Catalog,
-    CatalogGroup,
-    Multitrack,
-    MultitrackGroup,
-    Track
-}
+import { Site } from "./site.slint";
 
 export component SiteWindow inherits Window {
     callback about;
     callback build;
     callback close;
+    callback create_artist;
+    callback create_catalog;
     callback filter_site_tree(string);
+    callback notify_saved <=> notifications.notify_saved;
+    callback notify_updated <=> notifications.notify_updated;
     // callback open_in_editor(BookmarkData);
-    callback open_url(string);
-    callback persist_artist(ArtistData);
-    callback persist_catalog(CatalogData);
-    callback persist_catalog_group(CatalogGroupData);
-    callback persist_multitrack(MultitrackData);
-    callback persist_multitrack_group(MultitrackGroupData);
-    callback persist_track(TrackData);
     callback preprocess;
-    callback view(string);
     callback view_log;
 
-    in property <string> active_source_dir;
-    in property <View> active_view: View.Catalog;
+    in property <ActiveView> active_view: ActiveView.Site;
 
     // Only one of them is ever relevant, however in slint we currently
     // don't have a way to represent them as an enum or union.
     // (see https://github.com/slint-ui/slint/issues/1307)
-    in-out property <ArtistData> artist;
-    in-out property <CatalogData> catalog;
-    in-out property <CatalogGroupData> catalog_group;
-    in-out property <MultitrackData> multitrack;
-    in-out property <MultitrackGroupData> multitrack_group;
-    in-out property <TrackData> track;
+    in property <ArtistData> artist;
+    in property <CatalogData> catalog;
+    in property <InvalidDirData> invalid_dir;
+    in property <MultitrackData> multitrack;
+    in property <MultitrackGroupData> multitrack_group;
+    in property <SiteData> site;
+    in property <SiteGroupData> site_group;
+    in property <TrackData> track;
+    in property <ValidDirData> valid_dir;
 
     in property <bool> build_enabled: false;
     in property <[string]> errors;
     in property <string> path;
     in property <SiteTreeData> site_tree;
 
-    preferred-height: 480px;
+    preferred-height: 720px;
     icon: @image-url("../../../assets/favicon.svg");
     title: path;
-    preferred-width: 720px;
+    preferred-width: 1280px;
 
     MenuBar {
         Menu {
@@ -81,29 +96,50 @@ export component SiteWindow inherits Window {
                 title: @tr("Log ({})", shortcut);
                 activated => view_log();
             }
+            MenuSeparator {}
+            MenuItem {
+                checked: Globals.navigation_mode == NavigationMode.Flat;
+                title: @tr("Flat Navigation");
+
+                activated => {
+                    if Globals.navigation_mode != NavigationMode.Flat {
+                        Globals.navigation_mode = NavigationMode.Flat;
+                    }
+                }
+            }
+            MenuItem {
+                checked: Globals.navigation_mode == NavigationMode.Tree;
+                title: @tr("Tree Navigation");
+
+                activated => {
+                    if Globals.navigation_mode != NavigationMode.Tree {
+                        Globals.navigation_mode = NavigationMode.Tree;
+                    }
+                }
+            }
         }
         Menu {
             title: @tr("Help");
             MenuItem {
                 title: @tr("Manual");
-                activated => open_url("https://simonrepp.com/faircamp/manual");
+                activated => Globals.open_url("https://simonrepp.com/faircamp/manual");
             }
             MenuItem {
                 title: @tr("Video guides");
-                activated => open_url("https://simonrepp.com/video/faircamp");
+                activated => Globals.open_url("https://simonrepp.com/video/faircamp");
             }
             MenuItem {
                 title: @tr("Website");
-                activated => open_url("https://simonrepp.com/faircamp");
+                activated => Globals.open_url("https://simonrepp.com/faircamp");
             }
             MenuSeparator {}
             MenuItem {
                 title: @tr("Donate on ko-fi");
-                activated => open_url("https://ko-fi.com/simonrepp");
+                activated => Globals.open_url("https://ko-fi.com/simonrepp");
             }
             MenuItem {
                 title: @tr("Donate on Liberapay");
-                activated => open_url("https://liberapay.com/simonrepp");
+                activated => Globals.open_url("https://liberapay.com/simonrepp");
             }
             MenuSeparator {}
             MenuItem {
@@ -136,73 +172,55 @@ export component SiteWindow inherits Window {
     }
 
     HorizontalLayout {
-        SiteTree {
+        spacing: 1rem;
+
+        Navigation {
+            build_enabled: build_enabled;
             site_tree: site_tree;
 
+            build => build();
+            create_artist => create_artist();
+            create_catalog => create_catalog();
             filter(query) => filter_site_tree(query);
-            view(source_dir) => view(source_dir);
         }
 
-        VerticalLayout {
-            alignment: start;
+        if active_view == ActiveView.Artist : Artist {
+            artist: artist;
+        }
 
-            if active_view == View.Artist : Artist {
-                artist <=> artist;
-                open_url(url) => open_url(url);
-                persist => persist_artist(artist);
-            }
+        if active_view == ActiveView.Catalog : Catalog {
+            catalog: catalog;
+        }
 
-            if active_view == View.Catalog : Catalog {
-                catalog <=> catalog;
-                open_url(url) => open_url(url);
-                persist => persist_catalog(catalog);
-            }
+        if active_view == ActiveView.InvalidDir : InvalidDir {
+            invalid_dir: invalid_dir;
+        }
 
-            if active_view == View.CatalogGroup : CatalogGroup {
-                catalog_group <=> catalog_group;
-                open_url(url) => open_url(url);
-                persist => persist_catalog_group(catalog_group);
-            }
+        if active_view == ActiveView.Multitrack : Multitrack {
+            multitrack: multitrack;
+        }
 
-            if active_view == View.Multitrack : Multitrack {
-                multitrack <=> multitrack;
-                open_url(url) => open_url(url);
-                persist => persist_multitrack(multitrack);
-            }
+        if active_view == ActiveView.MultitrackGroup : MultitrackGroup {
+            multitrack_group: multitrack_group;
+        }
 
-            if active_view == View.MultitrackGroup : MultitrackGroup {
-                multitrack_group <=> multitrack_group;
-                open_url(url) => open_url(url);
-                persist => persist_multitrack_group(multitrack_group);
-            }
+        if active_view == ActiveView.Site : Site {
+            site: site;
+        }
 
-            if active_view == View.Track : Track {
-                open_url(url) => open_url(url);
-                persist => persist_track(track);
-                track <=> track;
-            }
+        if active_view == ActiveView.SiteGroup : SiteGroup {
+            site_group: site_group;
+        }
 
-            for string[i] in errors : Text {
-                text: string;
-                wrap: word-wrap;
-                // open_in_editor => {
-                //     root.open_in_editor(string);
-                // }
-                // open_in_file_browser => {
-                //     root.open_in_file_browser(string);
-                // }
-                // remove => {
-                //     root.remove(string);
-                // }
-            }
+        if active_view == ActiveView.Track : Track {
+            track: track;
+        }
 
-            Button {
-                enabled: build_enabled;
-                text: "Build";
-                clicked => {
-                    root.build();
-                }
-            }
+        if active_view == ActiveView.ValidDir : ValidDir {
+            valid_dir: valid_dir;
         }
     }
+
+
+    notifications := Notifications { }
 }

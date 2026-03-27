@@ -1,0 +1,63 @@
+// SPDX-FileCopyrightText: 2026 Simon Repp
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+import { EditorColors } from "colors.slint";
+import { SizableIcon } from "icons.slint";
+
+export component SavedHint inherits HorizontalLayout {
+    callback trigger;
+
+    alignment: end;
+    z: 1.0;
+
+    trigger => {
+        saved.opacity = 1;
+
+        if saved_fade_timer.running {
+            saved_fade_timer.restart();
+        } else {
+            saved_fade_timer.start();
+        }
+    }
+
+    saved_fade_timer := Timer {
+        interval: 3s;
+        running: false;
+        triggered => {
+            self.stop();
+            saved.opacity = 0;
+        }
+    }
+
+    saved := HorizontalLayout {
+        opacity: 0;
+
+        animate opacity {
+            duration: 500ms;
+        }
+
+        HorizontalLayout {
+            spacing: 0.5rem;
+
+            VerticalLayout {
+                alignment: center;
+
+                SizableIcon {
+                    accessible-role: none;
+                    colorize: EditorColors.success_foreground;
+                    size: 1;
+                    source: @image-url("icons/success.svg");
+                }
+            }
+
+            VerticalLayout {
+                alignment: center;
+
+                Text {
+                    color: EditorColors.success_foreground;
+                    text: @tr("Saved");
+                }
+            }
+        }
+    }
+}

@@ -2,14 +2,15 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 use std::fs;
+use std::io;
 use std::hash::Hash;
 use std::path::Path;
 
 use faircamp_core::{
     PodcastCategory,
     ProcArtist,
-    ProcCatalog,
-    ProcTrackWithReleaseContext,
+    ProcSite,
+    ProcTrackWithMultitrackContext,
     SiteUrl
 };
 use faircamp_util::{
@@ -50,8 +51,8 @@ use crate::write_background_image;
 pub fn render_artist(
     artist: &ProcArtist,
     build: &mut Build,
-    catalog: &ProcCatalog,
-) {
+    site: &ProcSite,
+) -> Result<(), io::Error> {
     let artist_dir = build.dir.join(&artist.permalink);
 
     build.reserve_filename(artist.permalink.clone());
@@ -66,22 +67,22 @@ pub fn render_artist(
         eprintln!("The image for artist '{}' is missing an image description.", artist.name);
     }
 
-    if let Some(base_url) = &catalog.base_url {
+    if let Some(base_url) = &site.base_url {
         // Render artist m3u playlist
         if artist.m3u {
-            let r_m3u = m3u::generate_for_artist(&artist, base_url, catalog);
+            let r_m3u = m3u::generate_for_artist(&artist, base_url, site);
             fs::write(artist_dir.join(M3U_PLAYLIST_FILENAME), r_m3u).unwrap();
         }
 
-        // Render feeds
+        // Render artist feeds
         if artist.feeds.any_requested() {
             render_artist_feeds(
                 artist,
                 &artist_dir,
                 base_url,
                 build,
-                catalog
-            );
+                site
+            )?;
         }
     }
 
@@ -126,16 +127,16 @@ pub fn render_artist(
             artist_prefix: ArtistPrefix,
             index_dir: &Path,
             root_prefix: RootPrefix
-        | {
+        | -> Result<(), io::Error> {
             let artist_html = artist_html(
                 artist,
                 artist_prefix,
                 build,
-                catalog,
-                root_prefix
+                root_prefix,
+                site
             );
 
-            fs::write(index_dir.join("index.html"), artist_html).unwrap();
+            fs::write(index_dir.join("index.html"), artist_html)
         };
 
         if artist.index_page {
@@ -146,15 +147,17 @@ pub fn render_artist(
                 ArtistPrefix(&artist_prefix),
                 build.dir,
                 RootPrefix("")
-            );
+            )?;
         } else {
             render(
                 ArtistPrefix(""),
                 &artist_dir,
                 RootPrefix("../")
-            );
+            )?;
         }
     }
+
+    Ok(())
 }
 
 fn render_artist_feeds(
@@ -162,8 +165,8 @@ fn render_artist_feeds(
     artist_dir: &Path,
     base_url: &SiteUrl,
     build: &mut Build,
-    catalog: &ProcCatalog
-) {
+    site: &ProcSite
+) -> Result<(), io::Error> {
     let prefix = Some(Prefix(&artist.permalink));
 
     // Write feed image
@@ -176,21 +179,21 @@ fn render_artist_feeds(
         build.stats.add_image(feed_image.size);
     }
 
-    let public_tracks = catalog.public_tracks_for_artist(&artist.name);
+    let public_tracks = site.public_tracks_for_artist(&artist.name);
 
     if artist.feeds.atom {
-        let authors = vec![AtomAuthor::from_artist(artist, base_url, catalog)];
+        let authors = vec![AtomAuthor::from_artist(artist, base_url, site)];
         let feed_image = &artist.feed_image;
 
         // TODO: Sort by relevant criteria?
         let entries = public_tracks
             .iter()
-            .map(|track_with_release_context| {
-                let track = &track_with_release_context.track;
+            .map(|track_with_multitrack_context| {
+                let track = &track_with_multitrack_context.track;
 
                 let authors = track.artists
                     .iter()
-                    .map(|artist| AtomAuthor::from_lookup(artist, base_url, catalog))
+                    .map(|artist| AtomAuthor::from_lookup(artist, base_url, site))
                     .collect::<Vec<AtomAuthor>>();
 
                 let summary = if let Some(synopsis) = &track.synopsis {
@@ -234,8 +237,8 @@ fn render_artist_feeds(
             &atom_feed,
             base_url,
             build,
-            catalog,
-            prefix
+            prefix,
+            site
         );
     }
 
@@ -260,8 +263,8 @@ fn render_artist_feeds(
 
         let items = public_tracks
             .iter()
-            .map(|track_with_release_context| {
-                let ProcTrackWithReleaseContext { release, track } = &track_with_release_context;
+            .map(|track_with_multitrack_context| {
+                let ProcTrackWithMultitrackContext { multitrack, track } = &track_with_multitrack_context;
 
                 let audio = if let Some(track_audio) = &track.audio {
                     if let Some(rss_audio_asset) = rss::select_suitable_audio_asset(&track_audio) {
@@ -274,7 +277,7 @@ fn render_artist_feeds(
                         let asset_basename = &track.asset_basename;
                         let track_filename = format!("{asset_basename}{format_extension}");
 
-                        let track_hash = hash_with_salt(&catalog.url_salt, |hasher| {
+                        let track_hash = hash_with_salt(&site.url_salt, |hasher| {
                             track.permalink.hash(hasher);
                             format_dir.hash(hasher);
                             track_filename.hash(hasher);
@@ -320,8 +323,8 @@ fn render_artist_feeds(
                     let image_url = file_url(base_url, format!("{track_permalink}/{target_filename}"));
 
                     Some(image_url)
-                } else if let Some(release) = release {
-                    if let Some(cover) = &release.cover {
+                } else if let Some(multitrack) = multitrack {
+                    if let Some(cover) = &multitrack.cover {
                         // According to apple's specification "Artwork must be a minimum size
                         // of 1400 x 1400 pixels and a maximum size of 3000 x 3000 pixels, in
                         // JPEG or PNG format".
@@ -330,9 +333,9 @@ fn render_artist_feeds(
                         let asset = cover.largest();
                         let target_filename = cover_image_target_filename(asset, &cover.content_hash);
 
-                        let release_permalink = &release.permalink;
+                        let multitrack_permalink = &multitrack.permalink;
 
-                        let image_url = file_url(base_url, format!("{release_permalink}/{target_filename}"));
+                        let image_url = file_url(base_url, format!("{multitrack_permalink}/{target_filename}"));
 
                         Some(image_url)
                     } else {
@@ -359,7 +362,7 @@ fn render_artist_feeds(
                     format!("{artists} – {title}")
                 };
 
-                let url = page_index_url(base_url, catalog, &track.permalink);
+                let url = page_index_url(base_url, &track.permalink, site);
 
                 RssItem {
                     audio,
@@ -388,10 +391,10 @@ fn render_artist_feeds(
         rss::render_feeds(
             base_url,
             build,
-            catalog,
             &artist.feeds,
             prefix,
-            &rss_channel
+            &rss_channel,
+            site
         );
     }
 
@@ -399,16 +402,20 @@ fn render_artist_feeds(
 
     let subscribe_dir = artist_dir.join(*build.locale.translations.subscribe_permalink);
 
-    fs::create_dir_all(&subscribe_dir).unwrap();
+    fs::create_dir_all(&subscribe_dir)?;
 
     let subscribe_html = subscribe_html(
         base_url,
         build,
-        catalog,
+        &artist.feeds,
         prefix,
         RootPrefix("../../"),
+        site,
+        &artist.theme,
         &artist.name
     );
 
-    fs::write(subscribe_dir.join("index.html"), subscribe_html).unwrap();
+    fs::write(subscribe_dir.join("index.html"), subscribe_html)?;
+
+    Ok(())
 }

@@ -14,12 +14,12 @@ use crate::Track;
 /// different separator patterns found), no separator pattern is assumed
 /// and consequently no heuristic audio meta gathered from the filenames.
 struct CommonSeparatorPattern {
-    colon_space: usize,
-    dot_space: usize,
-    space: usize,
-    space_dash_space: usize,
-    total: usize,
-    unseparated: usize
+    colon_space: u16,
+    dot_space: u16,
+    space: u16,
+    space_dash_space: u16,
+    total: u16,
+    unseparated: u16
 }
 
 /// Describes a certain pattern for separating track number and filename.
@@ -66,7 +66,7 @@ impl HeuristicFilenameMeta {
 
         struct SplitFilestem {
             remainder: String,
-            track_number: usize
+            track_number: u16
         }
 
         let mut split_filestems = Vec::new();
@@ -79,7 +79,7 @@ impl HeuristicFilenameMeta {
                     Some(split_index) => {
                         if split_index == 0 { return; } // No track number
 
-                        let track_number = file_stem[..split_index].parse::<usize>().unwrap();
+                        let track_number = file_stem[..split_index].parse::<u16>().unwrap();
                         let remainder = file_stem[split_index..].to_string();
 
                         let split_filename = SplitFilestem {
@@ -172,7 +172,7 @@ impl CommonSeparatorPattern {
     }
 
     pub fn determine(&self) -> Option<SeparatorPattern> {
-        let pattern_threshold = |threshold: usize| -> Option<SeparatorPattern> {
+        let pattern_threshold = |threshold: u16| -> Option<SeparatorPattern> {
             if self.colon_space >= threshold {
                 Some(SeparatorPattern::ColonSpace)
             } else if self.dot_space >= threshold {

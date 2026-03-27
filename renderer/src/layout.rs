@@ -5,7 +5,7 @@ use indoc::formatdoc;
 
 use faircamp_core::{
     Feeds,
-    ProcCatalog,
+    ProcSite,
     ProcSiteMetadata,
     ProcSiteMetadataToken,
     ProcTheme
@@ -72,7 +72,7 @@ pub fn render_site_metadata(
 
 fn theming_widget(
     build: &Build,
-    catalog: &ProcCatalog
+    site: &ProcSite
 ) -> String {
     // TODO: Restore and follow up
     // let accent_brightening = &catalog.theme.accent_brightening;
@@ -251,13 +251,13 @@ impl Layout {
         &self,
         body: &str,
         build: &Build,
-        catalog: &ProcCatalog,
         related_feeds: RelatedFeeds,
         root_prefix: RootPrefix,
+        site: &ProcSite,
         theme: &ProcTheme,
         title: &str
     ) -> String {
-        let index_suffix = index_suffix(catalog);
+        let index_suffix = index_suffix(site);
         let mut templates = String::new();
 
         let locale = &build.locale;
@@ -271,7 +271,7 @@ impl Layout {
             extra_meta.push('\n');
         };
 
-        if catalog.base_url.is_some() {
+        if site.base_url.is_some() {
             if let RelatedFeeds::Available { feeds, prefix } = related_feeds {
                 if feeds.any_requested() {
                     let feed_tags = feeds::meta_link_tags(
@@ -287,7 +287,7 @@ impl Layout {
 
         let dir_attribute = if locale.text_direction.is_rtl() { r#"dir="rtl""# } else { "" };
 
-        let faircamp_signature = if catalog.faircamp_signature {
+        let faircamp_signature = if site.faircamp_signature {
             let faircamp_icon = icons::faircamp(None);
 
             formatdoc!(r#"
@@ -301,7 +301,7 @@ impl Layout {
         };
 
         let r_theming_widget = if build.theming_widget {
-            theming_widget(build, catalog)
+            theming_widget(build, site)
         } else {
             String::new()
         };
@@ -345,20 +345,20 @@ impl Layout {
 
         let browse_icon = icons::BROWSE;
         let browser_js_hash = build.asset_hashes.browser_js.as_ref().unwrap();
-        let catalog_title = html_escape_outside_attribute(&catalog.title);
+        let site_title = html_escape_outside_attribute(&site.title);
 
         if self.no_indexing {
             add_extra_meta(r#"<meta name="robots" content="noindex, nofollow">"#);
         }
 
-        if let Some(favicon_tags) = favicon::header_tags(build, &catalog.favicon, root_prefix) {
+        if let Some(favicon_tags) = favicon::header_tags(build, &site.favicon, root_prefix) {
             add_extra_meta(&favicon_tags);
         }
 
         let faircamp_icon = icons::faircamp(Some("Faircamp"));
 
         if let Some(meta) = &self.opengraph_meta {
-            let opengraph_tags = meta.tags(catalog, language_code);
+            let opengraph_tags = meta.tags(site, language_code);
             add_extra_meta(&opengraph_tags);
         }
 
@@ -383,7 +383,7 @@ impl Layout {
 
         // User-supplied site metadata is appended last in order to guarantee
         // its precendence when overriding (e.g.) native styles.
-        if let Some(site_metadata) = &catalog.site_metadata {
+        if let Some(site_metadata) = &site.site_metadata {
             let meta_tags = render_site_metadata(root_prefix, &site_metadata);
             add_extra_meta(&meta_tags);
         }
@@ -410,7 +410,7 @@ impl Layout {
                             <div>
                                 <a id="logo" href="{root_prefix}.{index_suffix}">
                                     {faircamp_icon}
-                                    <span>{catalog_title}</span>
+                                    <span>{site_title}</span>
                                 </a>
                                 {breadcrumb}
                             </div>
@@ -424,7 +424,7 @@ impl Layout {
                         </main>
                         <footer>
                             <span>
-                                <a href="{root_prefix}">{catalog_title}</a>
+                                <a href="{root_prefix}">{site_title}</a>
                                 <button class="browse">{browse_icon} {t_browse}</button>
                             </span>
                             {faircamp_signature}

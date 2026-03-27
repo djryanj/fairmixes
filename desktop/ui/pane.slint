@@ -1,0 +1,29 @@
+// SPDX-FileCopyrightText: 2026 Simon Repp
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+import { Palette, ScrollView } from "std-widgets.slint";
+
+export component Pane inherits ScrollView {
+    horizontal-scrollbar-policy: always-off;
+
+    VerticalLayout {
+        padding-bottom: 5rem;
+        padding-top: 8rem; // 5 + 3 (to offset the floating PaneSwitcher)
+        HorizontalLayout {
+            alignment: center;
+            vertical-stretch: 0;
+
+            VerticalLayout {
+                alignment: start;
+                max-width: 50rem;
+                preferred-width: 50rem;
+                spacing: 3rem;
+
+                @children
+            }
+        }
+        VerticalLayout {
+            // DO NOT REMOVE (consumes remaining vertical space)
+        }
+    }
+}

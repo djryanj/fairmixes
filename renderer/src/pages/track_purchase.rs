@@ -10,8 +10,8 @@ use faircamp_core::{
     Price,
     ProcAudioAsset,
     ProcAudioFormat,
-    ProcCatalog,
-    ProcRelease,
+    ProcMultitrack,
+    ProcSite,
     ProcTrack,
     SortDirection
 };
@@ -34,13 +34,13 @@ use crate::widgets::compact_track_identifier;
 /// Renders content for pages found under /[track_permalink]/[purchase_permalink]/[hash]/index.html
 pub fn track_purchase_html(
     build: &Build,
-    catalog: &ProcCatalog,
     payment_info: &str,
     price: &Price,
-    release: Option<&ProcRelease>,
+    multitrack: Option<&ProcMultitrack>,
+    site: &ProcSite,
     track: &ProcTrack
 ) -> String {
-    let index_suffix = index_suffix(catalog);
+    let index_suffix = index_suffix(site);
     let root_prefix = RootPrefix("../../../");
     let track_prefix = TrackPrefix("../../");
 
@@ -112,7 +112,7 @@ pub fn track_purchase_html(
     }
 
     let t_downloads_permalink = &translations.downloads_permalink;
-    let download_page_hash = hash_with_salt(&catalog.url_salt, |hasher| {
+    let download_page_hash = hash_with_salt(&site.url_salt, |hasher| {
         track.permalink.hash(hasher);
         t_downloads_permalink.hash(hasher);
     });
@@ -231,10 +231,10 @@ pub fn track_purchase_html(
 
     let r_compact_track_identifier = compact_track_identifier(
         build,
-        catalog,
         index_suffix,
-        release,
+        multitrack,
         root_prefix,
+        site,
         track,
         &track_link,
         track_prefix
@@ -253,10 +253,10 @@ pub fn track_purchase_html(
         </div>
     "#);
 
-    if let Some(release) = release {
-        let release_permalink = &release.permalink;
+    if let Some(multitrack) = multitrack {
+        let release_permalink = &multitrack.permalink;
         let release_link = format!("{root_prefix}{release_permalink}{index_suffix}");
-        let release_title_escaped = html_escape_outside_attribute(&release.title);
+        let release_title_escaped = html_escape_outside_attribute(&multitrack.title);
         layout.add_breadcrumb(format!(r#"<a href="{release_link}">{release_title_escaped}</a>"#));
     }
 
@@ -267,19 +267,19 @@ pub fn track_purchase_html(
         layout.render(
             &body,
             build,
-            catalog,
             related_feeds,
             root_prefix,
+            site,
             &track.theme,
             &page_title
         )
     };
 
-    if let Some(release) = release {
-        let release_permalink = &release.permalink;
+    if let Some(multitrack) = multitrack {
+        let release_permalink = &multitrack.permalink;
         let release_prefix = format!("{root_prefix}{release_permalink}/");
         let related_feeds = RelatedFeeds::available(
-            &release.feeds,
+            &multitrack.feeds,
             Prefix(&release_prefix)
         );
 

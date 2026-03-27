@@ -7,8 +7,8 @@ use serde_derive::{Deserialize, Serialize};
 
 use crate::{
     AudioView,
-    Catalog,
-    Release,
+    Multitrack,
+    Site,
     SourceHash,
     Track,
     TrackNumber,
@@ -16,7 +16,7 @@ use crate::{
 
 /// This is the final mapping of a cover image to be embedded into an output audio file.
 /// It only stores a source hash without any path information because faircamp anyway
-/// knows from where to get the cover image (= from the release struct).
+/// knows from where to get the cover image (= from the multitrack struct).
 #[derive(Clone, Debug, Deserialize, Hash, PartialEq, Serialize)]
 pub enum ImageEmbed {
     Copy,
@@ -84,7 +84,21 @@ impl TagAction {
     }
 }
 
+impl Into<&str> for &TagAction {
+    fn into(self) -> &'static str {
+        match self {
+            TagAction::Copy => "copy",
+            TagAction::Remove => "remove",
+            TagAction::Rewrite => "rewrite",
+        }
+    }
+}
+
 impl TagAgenda {
+    pub fn default() -> TagAgenda {
+        TagAgenda::normalize()
+    }
+
     pub fn normalize() -> TagAgenda {
         TagAgenda::Custom {
             album: TagAction::Rewrite,
@@ -153,12 +167,12 @@ impl TagAgenda {
 impl TagMapping {
     pub fn for_multitrack_track(
         audio_view: &AudioView,
-        catalog: &Catalog,
-        release: &Release,
+        multitrack: &Multitrack,
+        site: &Site,
         track: &Track,
         track_number: TrackNumber
     ) -> TagMapping {
-        match track.tag_agenda.resolved() {
+        match track.tags() {
             TagAgenda::Copy => TagMapping::Copy,
             TagAgenda::Custom {
                 album: album_action,
@@ -168,13 +182,13 @@ impl TagMapping {
                 title: title_action,
                 track: track_action
             } => {
-                let (release_main_artists, _release_support_artists) = release.artists(catalog);
-                let track_artists = track.artists(catalog);
+                let (multitrack_main_artists, _multitrack_support_artists) = multitrack.artists(site);
+                let track_artists = track.artists(site);
 
                 let album_mapped = match album_action {
                     TagAction::Copy => audio_view.tag_meta.album().clone(),
                     TagAction::Remove => None,
-                    TagAction::Rewrite => Some(release.title())
+                    TagAction::Rewrite => Some(multitrack.title())
                 };
 
                 let album_artist_mapped = match album_artist_action {
@@ -186,26 +200,26 @@ impl TagMapping {
                     }
                     TagAction::Remove => None,
                     TagAction::Rewrite => {
-                        if release_main_artists.is_empty() ||
-                            release.tracks_ref().iter().all(|track| {
-                                let iterated_track_artists = track.artists(catalog);
+                        if multitrack_main_artists.is_empty() ||
+                            multitrack.tracks_ref().iter().all(|track| {
+                                let iterated_track_artists = track.artists(site);
 
-                                // Does any of the release main artists NOT
+                                // Does any of the multitrack main artists NOT
                                 // appear on this iterated track?
-                                for release_main_artist in &release_main_artists {
+                                for multitrack_main_artist in &multitrack_main_artists {
                                     if !iterated_track_artists
                                         .iter()
-                                        .any(|iterated_track_artist| iterated_track_artist != release_main_artist) {
+                                        .any(|iterated_track_artist| iterated_track_artist != multitrack_main_artist) {
                                         return false;
                                     }
                                 }
 
                                 // Does any of the artists on this iterated track
-                                // NOT appear as a release main artist? (inverse of above)
+                                // NOT appear as a multitrack main artist? (inverse of above)
                                 for iterated_track_artist in &iterated_track_artists {
-                                    if !release_main_artists
+                                    if !multitrack_main_artists
                                         .iter()
-                                        .any(|release_main_artist| release_main_artist != iterated_track_artist) {
+                                        .any(|multitrack_main_artist| multitrack_main_artist != iterated_track_artist) {
                                         return false;
                                     }
                                 }
@@ -213,11 +227,11 @@ impl TagMapping {
                                 true
                             }) {
                             // The album artist tag is not needed when ...
-                            // - We don't know the release's main artist(s) (not sure if that can even be the case, but for correctness sake)
-                            // - Each track is by the same artist(s), which are at the same time also the release's main artist(s)
+                            // - We don't know the multitrack's main artist(s) (not sure if that can even be the case, but for correctness sake)
+                            // - Each track is by the same artist(s), which are at the same time also the multitrack's main artist(s)
                             None
                         } else {
-                            let album_artists = release_main_artists
+                            let album_artists = multitrack_main_artists
                                 .iter()
                                 .map(|artist| artist.clone())
                                 .collect::<Vec<String>>()
@@ -237,7 +251,7 @@ impl TagMapping {
                     }
                     TagAction::Remove => None,
                     TagAction::Rewrite => {
-                        // TODO: If there are no track artists, should we use release_main_artists instead?
+                        // TODO: If there are no track artists, should we use multitrack_main_artists instead?
                         match track_artists.is_empty() {
                             true => None,
                             false => Some(
@@ -255,10 +269,10 @@ impl TagMapping {
                     TagAction::Copy => Some(ImageEmbed::Copy),
                     TagAction::Remove => None,
                     TagAction::Rewrite => {
-                        if let Some(described_image) = &track.cover {
-                            Some(ImageEmbed::Write(described_image.hash.clone()))
-                        } else if let Some(described_image) = &release.cover {
-                            Some(ImageEmbed::Write(described_image.hash.clone()))
+                        if let Some(designated_image) = track.cover() {
+                            Some(ImageEmbed::Write(designated_image.hash.clone()))
+                        } else if let Some(designated_image) = multitrack.cover() {
+                            Some(ImageEmbed::Write(designated_image.hash.clone()))
                         } else {
                             None
                         }
@@ -274,7 +288,7 @@ impl TagMapping {
                 let track_mapped = match track_action {
                     TagAction::Copy => {
                         audio_view.tag_meta.track_number()
-                            .map(|track_number| TrackNumber(track_number as usize))
+                            .map(|track_number| TrackNumber(track_number))
                     }
                     TagAction::Remove => None,
                     // TODO: Maybe rethink this one (also with new additions of heuristic audio meta)
@@ -284,12 +298,12 @@ impl TagMapping {
                     //   been sorted by it, and hence we arrive at the same result anyway (except
                     //   if someone supplied track number metadata that didn't regularly go from
                     //   1 to [n] in steps of 1, which is however quite an edge case and raises
-                    //   questions also regarding presentation on the release page itself.)
+                    //   questions also regarding presentation on the multitrack page itself.)
                     // - If no track metadata was supplied, we here use the same order as has
-                    //   been determined when the Release is built (alphabetical)
+                    //   been determined when the Multitrack is built (alphabetical)
                     // - If there was a mix of tracks with track numbers and tracks without, it's
                     //   going to be a bit of a mess (hard to do anything about it), but this will
-                    //   also show on the release page itself already
+                    //   also show on the multitrack page itself already
                     TagAction::Rewrite => Some(track_number)
                 };
 
@@ -308,11 +322,11 @@ impl TagMapping {
 
     pub fn for_standalone_track(
         audio_view: &AudioView,
-        catalog: &Catalog,
+        site: &Site,
         track: &Track,
         track_number: TrackNumber
     ) -> TagMapping {
-        match track.tag_agenda.resolved() {
+        match track.tags() {
             TagAgenda::Copy => TagMapping::Copy,
             TagAgenda::Custom {
                 album: album_action,
@@ -322,7 +336,7 @@ impl TagMapping {
                 title: title_action,
                 track: track_action
             } => {
-                let track_artists = track.artists(catalog);
+                let track_artists = track.artists(site);
 
                 let album_mapped = match album_action {
                     TagAction::Copy => audio_view.tag_meta.album().clone(),
@@ -367,8 +381,8 @@ impl TagMapping {
                     TagAction::Copy => Some(ImageEmbed::Copy),
                     TagAction::Remove => None,
                     TagAction::Rewrite => {
-                        if let Some(described_image) = &track.cover {
-                            Some(ImageEmbed::Write(described_image.hash.clone()))
+                        if let Some(designated_image) = track.cover() {
+                            Some(ImageEmbed::Write(designated_image.hash.clone()))
                         } else {
                             None
                         }
@@ -384,7 +398,7 @@ impl TagMapping {
                 let track_mapped = match track_action {
                     TagAction::Copy => {
                         audio_view.tag_meta.track_number()
-                            .map(|track_number| TrackNumber(track_number as usize))
+                            .map(|track_number| TrackNumber(track_number))
                     }
                     TagAction::Remove => None,
                     // TODO: Maybe rethink this one (also with new additions of heuristic audio meta)
@@ -394,12 +408,12 @@ impl TagMapping {
                     //   been sorted by it, and hence we arrive at the same result anyway (except
                     //   if someone supplied track number metadata that didn't regularly go from
                     //   1 to [n] in steps of 1, which is however quite an edge case and raises
-                    //   questions also regarding presentation on the release page itself.)
+                    //   questions also regarding presentation on the multitrack page itself.)
                     // - If no track metadata was supplied, we here use the same order as has
-                    //   been determined when the Release is built (alphabetical)
+                    //   been determined when the Multitrack is built (alphabetical)
                     // - If there was a mix of tracks with track numbers and tracks without, it's
                     //   going to be a bit of a mess (hard to do anything about it), but this will
-                    //   also show on the release page itself already
+                    //   also show on the multitrack page itself already
                     TagAction::Rewrite => Some(track_number)
                 };
 

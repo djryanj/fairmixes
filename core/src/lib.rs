@@ -10,8 +10,6 @@ mod audio_format_family;
 mod audio_meta;
 mod cache;
 mod catalog;
-mod catalog_group;
-mod catalog_subdir;
 mod context;
 mod cover_generator;
 mod debug;
@@ -31,6 +29,10 @@ mod link;
 mod locale;
 mod manifest;
 mod markdown;
+mod multitrack;
+mod multitrack_group;
+mod multitrack_subdir;
+mod origin;
 mod permalink;
 mod podcast;
 mod preprocessor;
@@ -38,17 +40,17 @@ mod price;
 mod procedural_cover;
 mod processed_catalog;
 mod processing;
-mod propagation;
-mod release;
-mod release_group;
-mod release_subdir;
 mod rsync;
+mod scope;
+mod site;
+mod site_defaults;
+mod site_group;
 mod site_metadata;
-mod site_propagation;
+mod site_subdir;
 mod site_url;
 mod sort;
-mod source_dir;
 mod source_file_signature;
+mod source_path;
 mod streaming_quality;
 mod tag_meta;
 mod tags;
@@ -78,10 +80,8 @@ use cache::{
     ReadStale,
     View
 };
-use catalog::pick_best_cover_image;
 use cover_generator::CoverGenerator;
 use decode::DecodeResult;
-use downloads::{DownloadAccess, ExtraDownloads};
 use fair_dir::FairDir;
 use heuristic_filename_meta::HeuristicFilenameMeta;
 use image::{
@@ -93,57 +93,100 @@ use image::{
     ImageSnapshot,
     ImageView
 };
-use markdown::HtmlAndStripped;
-use permalink::{Permalink, PermalinkUsage};
-use podcast::{
-    PodcastPropagating,
-    PodcastPropagatingIn,
-    PodcastPropagatingInOut,
-    PodcastPropagatingOut,
-    PodcastPropagatingThrough
+use manifest::{
+    Emitter,
+    ErrorCollector,
+    Manifest,
+    NoDefaults,
+    NoLocals,
+    UnrecognizedOptionError
 };
+use markdown::HtmlAndStripped;
+use multitrack::Extra;
+use permalink::PermalinkUsage;
 use procedural_cover::{
     ProceduralCover,
     ProceduralCoverAsset,
     ProceduralCoverMutable,
     ProceduralCoverSnapshot
 };
-use release::Extra;
+use site_defaults::{SiteDefaultChains, SiteDefaults};
 use site_metadata::{SiteAsset, SiteMetadata, SiteMetadataToken};
 use source_file_signature::{FileMeta, SourceHash};
-use streaming_quality::StreamingQuality;
-use tag_meta::TagMeta;
-use tags::{ImageEmbed, TagAgenda};
-use track_numbering::TrackNumbering;
+use tags::ImageEmbed;
 
-pub use artist::Artist;
+pub use artist::{
+    Artist,
+    ArtistDefaultChains,
+    ArtistDefaults,
+    ArtistOptions
+};
 pub use audio_format_family::AudioFormatFamily;
 pub use cache::{Cache, CacheOptimization};
 pub use catalog::{
     Catalog,
-    FlatReleaseArc,
-    FlatReleaseRef,
-    GetAny,
-    UpdateError
+    CatalogDefaultChains,
+    CatalogDefaults,
+    CatalogOptions
 };
-pub use catalog_group::CatalogGroup;
-pub use catalog_subdir::CatalogSubdir;
 pub use context::Context;
-pub use debug::debug_catalog;
+pub use debug::debug_site;
 pub use deploy::deploy;
 pub use directory::{
     InvalidDir,
     ValidDir
 };
 pub use download_format::DownloadFormat;
-pub use downloads::DownloadAccessBundle;
+pub use downloads::{
+    DownloadAccess,
+    DownloadAccessBundle,
+    ExtraDownloads
+};
 pub use favicon::Favicon;
 pub use feeds::Feeds;
 pub use idle_subdir::IdleSubdir;
-pub use image::{DescribedImage, FeedImageAsset};
+pub use image::{
+    DescribedImage,
+    DesignatedImage,
+    FeedImageAsset
+};
 pub use link::Link;
 pub use locale::Locale;
-pub use podcast::PodcastCategory;
+pub use manifest::{
+    DefaultChain,
+    DefaultChainLink,
+    DownloadCodes,
+    Flag,
+    InvalidTypeTrait,
+    MaybeScoped,
+    MaybeScopedInvalid,
+    MaybeScopedSetting,
+    MultiDefaultChain,
+    MultiDefaultChainLink,
+    MultilineString,
+    ScopedSetting,
+    Scoping,
+    Setting,
+    Synopsis,
+    UnrecognizedOption
+};
+pub use multitrack::{
+    Multitrack,
+    MultitrackDefaultChains,
+    MultitrackDefaults,
+    MultitrackOptions,
+    Presentation
+};
+pub use multitrack_group::MultitrackGroup;
+pub use multitrack_subdir::MultitrackSubdir;
+pub use origin::Origin;
+pub use permalink::Permalink;
+pub use podcast::{
+    PodcastCategory,
+    PodcastDefaultChains,
+    PodcastDefaults,
+    PodcastOptions
+};
 pub use preprocessor::preprocess;
 pub use price::Price;
 pub use processed_catalog::{
@@ -160,61 +203,58 @@ pub use processed_catalog::{
     ProcCoverAsset,
     ProcExtra,
     ProcFeedImage,
-    ProcFlatRelease,
-    ProcFlatReleaseRef,
     ProcPodcastMeta,
+    ProcMultitrack,
     ProcRelease,
+    ProcReleaseRef,
+    ProcSite,
     ProcSiteAsset,
     ProcSiteMetadata,
     ProcSiteMetadataToken,
     ProcTheme,
     ProcThemePaint,
     ProcTrack,
-    ProcTrackWithReleaseContext
+    ProcTrackWithMultitrackContext
 };
 pub use processing::{
     Processing,
     ProcessingMessageCategory,
     Reporter
 };
-pub use propagation::{
-    NonPropagatingInOut,
-    NonPropagatingOut,
-    Origin,
-    Propagating,
-    PropagatingIn,
-    PropagatingInOut,
-    PropagatingOut,
-    PropagatingThrough,
-    Propagation
+pub use site::{
+    GetAny,
+    ReleaseArc,
+    ReleaseRef,
+    Site,
+    SiteOptions,
+    UpdateError
 };
-pub use release::{Presentation, Release};
-pub use release_group::ReleaseGroup;
-pub use release_subdir::ReleaseSubdir;
-pub use site_propagation::{
-    Scope,
-    SitePropagatingProp,
-    SitePropagatingProps,
-    SiteTracedValue
-};
+pub use site_group::SiteGroup;
+pub use scope::{DerivedScope, Scope};
+pub use site_subdir::SiteSubdir;
 pub use site_url::SiteUrl;
 pub use sort::SortDirection;
-pub use source_dir::SourceDir;
-pub use tags::TagMapping;
+pub use source_path::SourcePath;
+pub use streaming_quality::StreamingQuality;
+pub use tag_meta::TagMeta;
+pub use tags::{TagAgenda, TagMapping};
 pub use theme::{
+    Theme,
     ThemeBase,
+    ThemeDefaultChains,
+    ThemeDefaults,
     ThemeFont,
     ThemeMode,
+    ThemeOptions,
     ThemePaint,
-    ThemePropagating,
-    ThemePropagatingIn,
-    ThemePropagatingInOut,
-    ThemePropagatingOut,
-    ThemePropagatingThrough,
-    ThemeResolved,
     ThemeVarsHsl,
     ThemeVarsOklch,
     Waveforms
 };
-pub use track::Track;
-pub use track_numbering::TrackNumber;
+pub use track::{
+    Track,
+    TrackDefaultChains,
+    TrackDefaults,
+    TrackOptions
+};
+pub use track_numbering::{TrackNumber, TrackNumbering};

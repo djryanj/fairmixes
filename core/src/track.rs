@@ -3,6 +3,7 @@
 
 use std::fs;
 use std::io;
+use std::path::PathBuf;
 use std::sync::{Arc, Mutex};
 
 use log::info;
@@ -10,11 +11,13 @@ use log::info;
 use crate::{
     AudioView,
     Cache,
-    Catalog,
     Context,
-    DescribedImage,
+    CoverGenerator,
+    DerivedScope,
+    DesignatedImage,
     DownloadAccess,
     DownloadFormat,
+    Emitter,
     Extra,
     FairDir,
     FileMeta,
@@ -22,91 +25,116 @@ use crate::{
     IdleSubdir,
     ImageView,
     Link,
+    Manifest,
+    Multitrack,
+    NoDefaults,
     Permalink,
     Price,
     Processing,
-    Propagation,
-    PropagatingIn,
-    Release,
     Reporter,
-    SourceDir,
+    Scope,
+    Site,
+    SourcePath,
     StreamingQuality,
     TagAgenda,
-    ThemePropagatingIn,
+    Theme,
+    ThemeFont,
+    ThemeMode,
+    ThemePaint,
     TrackNumbering,
-    UpdateError
+    UnrecognizedOptionError,
+    UpdateError,
+    Waveforms
 };
 
-use crate::manifest::read_track_manifest;
-use crate::pick_best_cover_image;
+mod track_defaults;
+mod track_options;
+
+pub use track_defaults::{TrackDefaultChains, TrackDefaults};
+pub use track_options::TrackOptions;
 
 #[derive(Clone, Debug)]
 pub struct Track {
-    /// Names/aliases that should be mapped to this track, as specified as an
-    /// override in the manifest
-    pub artists_from_manifest: Vec<String>,
     /// A cache-backed handle on the actual audio file, which might be None if
     /// it's a track without audio file (e.g. an in progress or track preview
     /// page)
     pub audio_view: Option<AudioView>,
-    pub copy_link: PropagatingIn<bool>,
-    pub cover: Option<DescribedImage>,
+    pub automatic_cover: Option<ImageView>,
+    pub default_chains: TrackDefaultChains,
     pub dir_errors: Vec<String>,
     pub dirs: Vec<IdleSubdir>,
-    pub download_access: PropagatingIn<DownloadAccess>,
-    pub download_codes: PropagatingIn<Vec<String>>,
-    pub download_formats: PropagatingIn<Vec<DownloadFormat>>,
-    pub embedding: PropagatingIn<bool>,
-    pub extra_downloads: PropagatingIn<bool>,
     pub extras: Vec<Extra>,
-    pub extras_label: Option<String>,
     // TODO: Re-check if we need this post-creation (if not we don't need to store it on Track)
     pub heuristic_filename_meta: Option<HeuristicFilenameMeta>,
-    pub index_page: bool,
-    pub links: Vec<Link>,
-    pub manifest_errors: Vec<String>,
-    pub more: Option<String>,
-    /// Optional custom label for the button that (by default) says "More" on the
-    /// track page and points to additional long-form content for the track.
-    /// For tracks this label is also displayed in the track list on a release page.
-    pub more_label: PropagatingIn<Option<String>>,
-    pub offline: bool,
-    pub payment_info: PropagatingIn<Option<String>>,
-    pub permalink: Option<Permalink>,
-    pub podcast_explicit: PropagatingIn<Option<bool>>,
-    pub price: PropagatingIn<Price>,
-    /// Relative path of the track (or release) directory in the catalog
-    /// directory (for instance used to augment permalink conflict errors with
-    /// additional info for resolving the conflict).
-    pub source_dir: SourceDir,
-    /// Whether players should offer speed controls for this track
-    pub speed_controls: PropagatingIn<bool>,
-    pub streaming_quality: PropagatingIn<StreamingQuality>,
-    pub synopsis: Option<String>,
-    /// Describes if/how audio file tags (metadata) should be written to the
-    /// processed audio assets (e.g. copying original tags, removing all tags,
-    /// or some other specified behavior).
-    pub tag_agenda: PropagatingIn<TagAgenda>,
-    pub theme: ThemePropagatingIn,
-    /// An explicit title coming from the manifest, but this can also be
-    /// missing and instead be given by audio file metadata, or the audio
-    /// file name itself (either as heuristic audio meta or taking the raw
-    /// file name).
-    pub title_from_manifest: Option<String>,
-    pub track_numbering: PropagatingIn<TrackNumbering>,
-    pub track_number_from_manifest: Option<u32>,
-    pub unlisted: bool,
-    pub unlock_info: PropagatingIn<Option<String>>
+    pub manifest: Manifest<NoDefaults, TrackOptions>,
+    /// Relative path of the track audio file (for "dirless" tracks that
+    /// reside directly in the multitrack directory), or otherwise the track
+    /// directory in the site directory (for instance used to augment
+    /// permalink conflict errors with additional info for resolving the
+    /// conflict).
+    pub source_path: SourcePath
 }
 
 impl Track {
+    fn apply_manifest(
+        &mut self,
+        cache: &Mutex<Cache>,
+        content: String,
+        context: &Context,
+    ) {
+        if let Ok(document) = self.manifest.read(content) {
+            let allowed_scopes = [
+                DerivedScope::explicit(Scope::Track),
+                DerivedScope::implicit(Scope::Track)
+            ];
+
+            let dir = context.site_dir.join(self.source_path.filesystem_relative());
+
+            for element in document.elements() {
+                let scoped_key = element.key();
+
+                let (key, scope) = DerivedScope::extract(scoped_key, Scope::Track);
+
+                let result = match *scope {
+                    Scope::Artist |
+                    Scope::Catalog |
+                    Scope::Global |
+                    Scope::Site |
+                    Scope::Multitrack => {
+                        let error = UnrecognizedOptionError::bad_scope(allowed_scopes.to_vec());
+                        Err(error)
+                    }
+                    Scope::Track => {
+                        self.manifest.locals.read(
+                            cache,
+                            context,
+                            &dir,
+                            &**element,
+                            scope.explicit,
+                            key
+                        )
+                    }
+                };
+
+                if let Err(error) = result {
+                    self.manifest.register_invalid(
+                        &**element,
+                        error,
+                        key,
+                        scope
+                    );
+                }
+            }
+        }
+    }
+
     /// Returns the artists for this track, factoring in false aliases
     /// specified for artists at the catalog level.
-    pub fn artists(&self, catalog: &Catalog) -> Vec<String> {
+    pub fn artists(&self, site: &Site) -> Vec<String> {
         // If the artists were overridden in the manifest,
         // use this as first choice
-        if !self.artists_from_manifest.is_empty() {
-            return self.artists_from_manifest.clone();
+        if let Some(artists) = self.manifest.locals.artists.value() {
+            return artists.clone();
         }
 
         // If an audio file is available, use the artist tag(s) from it as
@@ -119,8 +147,8 @@ impl Track {
             for artist_from_tag in artists_from_tags {
                 let mut replace = false;
 
-                for artist in &catalog.artists_ref() {
-                    for false_alias in &artist.false_aliases {
+                for artist in &site.artists_ref() {
+                    for false_alias in artist.false_aliases_ref() {
                         if artist_from_tag == false_alias {
                             artists_from_tags_dealiased.push(artist.name().to_string());
                             replace = true;
@@ -139,96 +167,205 @@ impl Track {
         Vec::new()
     }
 
+    pub fn collect_errors(&self, errors: &mut Vec<String>) {
+        errors.append(&mut self.dir_errors.clone());
+        self.manifest.collect_errors(errors);
+    }
+
+    pub fn copy_link(&self) -> bool {
+        self.manifest.locals.copy_link
+            .value()
+            .or(self.default_chains.copy_link.closest())
+            .copied()
+            .unwrap_or(true)
+    }
+
+    pub fn cover<'a>(&'a self) -> Option<DesignatedImage<'a>> {
+        self.manifest.locals.cover.value()
+            .map(|described_image| described_image.into())
+            .or_else(|| {
+                self.automatic_cover
+                    .as_ref()
+                    .map(|image_view| image_view.into())
+            })
+    }
+
     pub fn dir_name(&self) -> &str {
-        self.source_dir.last_component_unchecked()
+        self.source_path.final_dir_unchecked()
+    }
+
+    pub fn download_access(&self) -> &DownloadAccess {
+        self.manifest.locals.download_access
+            .value()
+            .or(self.default_chains.download_access.closest())
+            .unwrap_or(&DownloadAccess::Free)
+    }
+
+    pub fn download_codes(&self) -> &[String] {
+        self.manifest.locals.download_codes
+            .value()
+            .or(self.default_chains.download_codes.closest())
+            .map(|vec| vec.as_slice())
+            .unwrap_or(&[])
+    }
+
+    pub fn download_formats(&self) -> &[DownloadFormat] {
+        self.manifest.locals.download_formats
+            .value()
+            .or(self.default_chains.download_formats.closest())
+            .map(|vec| vec.as_slice())
+            .unwrap_or(&[])
+    }
+
+    pub fn embedding(&self) -> bool {
+        self.manifest.locals.embedding
+            .value()
+            .or(self.default_chains.embedding.closest())
+            .copied()
+            .unwrap_or(false)
+    }
+
+    pub fn extra_downloads(&self) -> bool {
+        self.manifest.locals.extra_downloads
+            .value()
+            .or(self.default_chains.extra_downloads.closest())
+            .copied()
+            .unwrap_or(true)
+    }
+
+    pub fn local_error_count(&self) -> usize {
+        let mut count = 0;
+        count += self.dir_errors.len();
+        self.manifest.count_errors(&mut count);
+        count
+    }
+
+    pub fn index_page(&self) -> bool {
+        self.manifest.locals.index_page.is_set() || false
+    }
+
+    pub fn links(&self) -> Vec<Link> {
+        self.manifest.locals.links.values_cloned()
+    }
+
+    pub fn manifest_path(&self, context: &Context) -> PathBuf {
+        context.site_dir
+            .join(self.source_path.filesystem_relative())
+            .join("track.eno")
+    }
+
+    pub fn more(&self) -> Option<&String> {
+        self.manifest.locals.more.value()
+            .map(|multiline_string| &multiline_string.content)
+    }
+
+    /// Optional custom label for the button that (by default) says "More" on the
+    /// track page and points to additional long-form content for the track.
+    /// For tracks this label is also displayed in the track list on a multitrack page.
+    pub fn more_label(&self) -> Option<&String> {
+        self.manifest.locals.more_label
+            .value()
+            .or(self.default_chains.more_label.closest())
     }
 
     pub fn new(
-        propagation: Propagation,
-        source_dir: SourceDir
+        default_chains: TrackDefaultChains,
+        source_path: SourcePath
     ) -> Track {
+        let manifest = Manifest::new(NoDefaults, TrackOptions::new());
+
         Track {
-            artists_from_manifest: Vec::new(),
             audio_view: None,
-            copy_link: propagation.copy_link.into(),
-            cover: None,
+            automatic_cover: None,
+            default_chains,
             dir_errors: Vec::new(),
             dirs: Vec::new(),
-            download_access: propagation.track_download_access.into(),
-            download_codes: propagation.download_codes.into(),
-            download_formats: propagation.track_download_formats.into(),
-            embedding: propagation.embedding.into(),
-            extra_downloads: propagation.track_extra_downloads.into(),
             extras: Vec::new(),
-            extras_label: None,
             heuristic_filename_meta: None,
-            index_page: false,
-            links: Vec::new(),
-            manifest_errors: Vec::new(),
-            more: None,
-            more_label: propagation.more_label.into(),
-            offline: false,
-            payment_info: propagation.payment_info.into(),
-            permalink: None,
-            podcast_explicit: propagation.podcast.explicit.into(),
-            price: propagation.track_price.into(),
-            source_dir,
-            speed_controls: propagation.speed_controls.into(),
-            streaming_quality: propagation.streaming_quality.into(),
-            synopsis: None,
-            tag_agenda: propagation.tag_agenda.into(),
-            title_from_manifest: None,
-            track_number_from_manifest: None,
-            track_numbering: propagation.track_numbering.into(),
-            theme: propagation.theme.into(),
-            unlisted: false,
-            unlock_info: propagation.unlock_info.into()
+            manifest,
+            source_path
         }
+    }
+
+    pub fn offline(&self) -> bool {
+        self.manifest.locals.offline.is_set() || false
+    }
+
+    pub fn opengraph(&self) -> bool {
+        self.manifest.locals.opengraph
+            .value()
+            .or(self.default_chains.opengraph.closest())
+            .copied()
+            .unwrap_or(true)
+    }
+
+    pub fn payment_info(&self) -> Option<&String> {
+        self.manifest.locals.payment_info
+            .value()
+            .or(self.default_chains.payment_info.closest())
+            .map(|multiline_string| &multiline_string.content)
     }
 
     /// Returns either the manually specified permalink from the manifest, or
     /// a permalink dynamically generated from the track title and, if
-    /// available, release permalink (the latter serving to greatly decrease
+    /// available, multitrack permalink (the latter serving to greatly decrease
     /// the potential for conflicts in generated permalinks).
-    pub fn permalink(&self, release: Option<&Release>) -> Permalink {
-        match &self.permalink {
-            Some(permalink) => permalink.clone(),
-            None => {
-                let track_permalink = Permalink::generate(&self.title());
-
-                match release {
-                    Some(release) => release.permalink().extend(track_permalink),
-                    None => track_permalink
-                }
-            }
+    pub fn permalink(&self, multitrack: Option<&Multitrack>) -> Permalink {
+        if let Some(permalink) = self.manifest.locals.permalink.value() {
+            return permalink.clone();
         }
+
+        let track_permalink = Permalink::generate(&self.title());
+
+        match multitrack {
+            Some(multitrack) => multitrack.permalink().extend(track_permalink),
+            None => track_permalink
+        }
+    }
+
+    pub fn podcast_explicit(&self) -> Option<bool> {
+        self.manifest.locals.podcast_explicit
+            .value()
+            .or(self.default_chains.podcast_explicit.closest())
+            .copied()
+    }
+
+    pub fn price(&self) -> Price {
+        self.manifest.locals.price
+            .value()
+            .or(self.default_chains.price.closest())
+            .cloned()
+            .unwrap_or(Price::default())
     }
 
     pub fn read_track_dir<R: Reporter>(
         cache: &Mutex<Cache>,
         context: &Context,
+        default_chains: TrackDefaultChains,
         fair_dir: FairDir,
-        processing: &Processing<R>,
-        propagation: Propagation
+        processing: &Processing<R>
     ) -> Result<Arc<Track>, io::Error> {
-        let source_dir = fair_dir.source_dir(context);
+        let source_path = fair_dir.source_path(context);
 
-        let mut track = Track::new(propagation, source_dir.clone());
+        let mut track = Track::new(
+            default_chains,
+            source_path.clone()
+        );
 
         if let Some(track_manifest) = &fair_dir.track_manifest {
             info!("Reading track manifest {}", track_manifest.display());
 
-            read_track_manifest(
+            let manifest_content = fs::read_to_string(track_manifest)?;
+
+            track.apply_manifest(
                 cache,
-                context,
-                &fair_dir.path,
-                track_manifest,
-                &mut track
+                manifest_content,
+                context
             );
         }
 
         if fair_dir.audio_files.len() > 1 {
-            let track_dir = source_dir.filesystem_relative();
+            let track_dir = source_path.filesystem_relative();
             let error = format!("Encountered multiple audio files in track directory '{track_dir}', but only one can be provided");
 
             track.dir_errors.push(error);
@@ -242,32 +379,38 @@ impl Track {
                 .as_str()
                 .to_string();
 
-            let path_relative_to_catalog = audio_path.strip_prefix(&context.catalog_dir).unwrap();
+            let path_relative_to_site_dir = audio_path.strip_prefix(&context.site_dir).unwrap();
 
-            info!("Reading track {}", path_relative_to_catalog.display());
+            info!("Reading track {}", path_relative_to_site_dir.display());
 
             let audio_view = cache.lock().unwrap().get_or_create_audio_view(
                 context,
                 &extension,
                 processing,
-                path_relative_to_catalog
+                path_relative_to_site_dir
             )?;
 
             if let Some(err) = audio_view.tag_meta.error() {
-                let path_display = path_relative_to_catalog.display();
+                let path_display = path_relative_to_site_dir.display();
                 let error = format!("Encountered a tag extraction error for track '{path_display}' ({err})");
 
                 track.dir_errors.push(error);
             }
 
-            for download_format in track.download_formats.resolved() {
+            let mut lossless_errors = Vec::new();
+
+            for download_format in track.download_formats() {
                 if download_format.is_lossless(audio_view.format_family) &&
                     !audio_view.format_family.is_lossless()
                 {
                     let path_display = audio_view.file_meta.path.display();
                     let error = format!("Track {path_display} comes from a lossy source format, offering it in a lossless download format is somewhat wasteful and misleading to those who will download it.");
-                    track.dir_errors.push(error);
+                    lossless_errors.push(error);
                 }
+            }
+
+            if !lossless_errors.is_empty() {
+                track.dir_errors.append(&mut lossless_errors);
             }
 
             track.audio_view = Some(audio_view);
@@ -276,23 +419,33 @@ impl Track {
 
         // Process bare image paths into ImageRc representations
         let images: Vec<ImageView> = fair_dir.image_files
-            .into_iter()
+            .iter()
             .map(|image_path| {
-                let path_relative_to_catalog = image_path.strip_prefix(&context.catalog_dir).unwrap();
+                let path_relative_to_site_dir = image_path.strip_prefix(&context.site_dir).unwrap();
 
                 // TODO: Here and elsewhere reconsider if we *really* need
                 // these log entries at all. These are very basic procedures
                 // in the whole process and logging at these points has been
                 // needed next to never (and can still be added on specific
                 // ocassions).
-                info!("Reading image {}", path_relative_to_catalog.display());
+                info!("Reading image {}", path_relative_to_site_dir.display());
 
-                cache.lock().unwrap().get_or_create_image(context, path_relative_to_catalog)
+                cache.lock().unwrap().get_or_create_image_view(context, path_relative_to_site_dir)
             })
             .collect();
 
-        if track.cover.is_none() && !images.is_empty() {
-            track.cover = pick_best_cover_image(&images);
+        if !track.manifest.locals.cover.is_set() && !fair_dir.image_files.is_empty() {
+            if let Some(image_path) = Multitrack::pick_automatic_cover(&fair_dir.image_files) {
+                let path_relative_to_site_dir = PathBuf::from(source_path.filesystem_relative())
+                    .join(image_path);
+
+                info!("Reading cover {}", path_relative_to_site_dir.display());
+
+                let image_view = cache.lock().unwrap()
+                    .get_or_create_image_view(context, &path_relative_to_site_dir);
+
+                track.automatic_cover = Some(image_view);
+            }
         }
 
         // TODO: This warning needs to happen elsewhere (build time/ui etc.)
@@ -302,10 +455,14 @@ impl Track {
 
         let mut extras = Vec::new();
         for image in images {
-            if let Some(described_image) = &track.cover {
-                // If the image we're iterating is the cover image for this release
-                // we don't include it as an extra (as it would be redundant).
+            // If the image we're iterating is the cover image for this track
+            // we don't include it as an extra (as it would be redundant).
+            if let Some(described_image) = track.manifest.locals.cover.value() {
                 if image.file_meta.path == described_image.file_meta.path {
+                    continue
+                }
+            } else if let Some(automatic_image) = &track.automatic_cover {
+                if image.file_meta.path == automatic_image.file_meta.path {
                     continue
                 }
             }
@@ -315,8 +472,8 @@ impl Track {
         }
 
         for extra_path in fair_dir.extra_files {
-            let path_relative_to_catalog = extra_path.strip_prefix(&context.catalog_dir).unwrap();
-            let file_meta = FileMeta::new(context, path_relative_to_catalog);
+            let path_relative_to_site_dir = extra_path.strip_prefix(&context.site_dir).unwrap();
+            let file_meta = FileMeta::new(context, path_relative_to_site_dir);
             extras.push(Extra::new(file_meta));
         }
 
@@ -333,9 +490,139 @@ impl Track {
         Ok(Arc::new(track))
     }
 
+    /// Regenerates the in-memory content (= stored eno markup) of the
+    /// manifest, but notably does not write the manifest file to disk.
+    pub fn regenerate_manifest_in_memory(
+        &mut self,
+        context: &Context
+    ) -> Result<(), UpdateError> {
+        if self.manifest.syntax_error.is_some() {
+            return Err(UpdateError::InvalidManifest);
+        }
+
+        let mut emitter = Emitter::new();
+
+        self.manifest.locals.emit(&mut emitter);
+        self.manifest.emit_comments(&mut emitter);
+        self.manifest.emit_invalid_options(&mut emitter);
+
+        self.manifest.content = emitter.emit();
+
+        Ok(())
+    }
+
+    pub fn speed_controls(&self) -> bool {
+        self.manifest.locals.speed_controls
+            .value()
+            .or(self.default_chains.speed_controls.closest())
+            .copied()
+            .unwrap_or(true)
+    }
+
+    // TODO: Follow up with this question:
+    // Currently both multitrack and track have a streaming quality local/default setting.
+    // Technically we could say only tracks contain audio and therefore they are the final
+    // target of "streaming quality" and multitrack shouldn't even have that setting.
+    // But, from a human perspective, it seems fine to loosely say "I'm setting the streaming
+    // quality for the (multitrack) release", expecting that it will affect all tracks, so
+    // maybe it would make sense to allow customization from both sides? (and then we need
+    // to use the setting from multitrack here as a fallback, probably by passing multitrack
+    // default_chains on to Track (which has favorable side benefits anyway, as there is another
+    // question around that which would then be easier to answer))
+    pub fn streaming_quality(&self) -> StreamingQuality {
+        self.manifest.locals.streaming_quality
+            .value()
+            .or(self.default_chains.streaming_quality.closest())
+            .copied()
+            .unwrap_or(StreamingQuality::Standard)
+    }
+
+    pub fn synopsis(&self) -> Option<&String> {
+        self.manifest.locals.synopsis.value()
+            .map(|multiline_string| &multiline_string.content)
+    }
+
+    // TODO: Pass MultitrackDefaults to tracks as well (and include both
+    // tags and track_number in it, and use that as a fallback here)
+    /// Describes if/how audio file tags (metadata) should be written to the
+    /// processed audio assets (e.g. copying original tags, removing all tags,
+    /// or some other specified behavior).
+    pub fn tags(&self) -> TagAgenda {
+        self.manifest.locals.tags
+            .value()
+            .or(self.default_chains.tags.closest())
+            .cloned()
+            .unwrap_or(TagAgenda::normalize())
+    }
+
+    pub fn theme(&self) -> Theme {
+        let cover_generator = self.manifest.locals.theme.cover_generator
+            .value()
+            .or(self.default_chains.theme.cover_generator.closest())
+            .copied()
+            .unwrap_or(CoverGenerator::LooneyTunes);
+
+        let dark = self.manifest.locals.theme.dark
+            .value()
+            .or(self.default_chains.theme.dark.closest())
+            .cloned()
+            .unwrap_or(ThemePaint::new());
+
+        let font = self.manifest.locals.theme.font
+            .value()
+            .or(self.default_chains.theme.font.closest())
+            .copied()
+            .unwrap_or(ThemeFont::Default);
+
+        let light = self.manifest.locals.theme.light
+            .value()
+            .or(self.default_chains.theme.light.closest())
+            .cloned()
+            .unwrap_or(ThemePaint::new());
+
+        let mode = self.manifest.locals.theme.mode
+            .value()
+            .or(self.default_chains.theme.mode.closest())
+            .copied()
+            .unwrap_or(ThemeMode::Adaptive);
+
+        let round_corners = self.manifest.locals.theme.round_corners
+            .value()
+            .or(self.default_chains.theme.round_corners.closest())
+            .copied()
+            .unwrap_or(false);
+
+        let waveforms = self.manifest.locals.theme.waveforms
+            .value()
+            .or(self.default_chains.theme.waveforms.closest())
+            .copied()
+            .unwrap_or(Waveforms::Relative);
+
+        Theme {
+            cover_generator,
+            dark,
+            font,
+            mode,
+            light,
+            round_corners,
+            waveforms
+        }
+    }
+
+    pub fn theme_cover_generator(&self) -> &CoverGenerator {
+        self.manifest.locals.theme.cover_generator
+            .value()
+            .or(self.default_chains.theme.cover_generator.closest())
+            .unwrap_or(&CoverGenerator::LooneyTunes)
+    }
+
+    /// An explicit title coming from the manifest, but this can also be
+    /// missing and instead be given by audio file metadata, or the audio
+    /// file name itself (either as heuristic audio meta or taking the raw
+    /// file name).
     pub fn title(&self) -> String {
-        match &self.title_from_manifest {
-            Some(title) => title.clone(),
+        match &self.manifest.locals.title.value() {
+            Some(title) => title.as_str().to_string(),
             None => {
                 if let Some(title_from_tag) = self.audio_view
                     .as_ref()
@@ -362,7 +649,7 @@ impl Track {
                     // release directory, but in that case an audio file must
                     // exist, and then we'd never enter in this branch
                     // because the audio file name is picked first.
-                    self.source_dir.last_component_unchecked().to_string()
+                    self.source_path.final_dir_unchecked().to_string()
                 }
             }
         }
@@ -372,8 +659,8 @@ impl Track {
     /// order (manifest, audio file tags, audio filename).
     pub fn track_number(&self) -> Option<u32> {
         // If the manifest specifies/overrides the track number, use that first
-        if let Some(track_number_from_manifest) = self.track_number_from_manifest {
-            return Some(track_number_from_manifest);
+        if let Some(track_number) = self.manifest.locals.track_number.value() {
+            return Some(*track_number);
         }
 
         // If the tags specify a track number, use that as second choice
@@ -391,16 +678,42 @@ impl Track {
         None
     }
 
+    // TODO: Pass MultitrackDefaults to tracks as well (and include both
+    // tag_agenda and track_number in it, and use that as a fallback here)
+    pub fn track_numbering(&self) -> TrackNumbering {
+        self.manifest.locals.track_numbering
+            .value()
+            .or(self.default_chains.track_numbering.closest())
+            .copied()
+            .unwrap_or(TrackNumbering::default())
+    }
+
+    pub fn unlisted(&self) -> bool {
+        self.manifest.locals.unlisted.is_set() || false
+    }
+
+    pub fn unlock_info(&self) -> Option<&String> {
+        self.manifest.locals.unlock_info
+            .value()
+            .or(self.default_chains.unlock_info.closest())
+            .map(|multiline_string| &multiline_string.content)
+    }
+
     pub fn update_descendant_from_filesystem<R: Reporter>(
         &mut self,
         context: &Context,
         processing: &Processing<R>,
-        source_dir: &SourceDir
+        source_path: &SourcePath
     )-> Result<(), io::Error> {
-        if source_dir.is_direct_descendant_of(&self.source_dir) {
+        // Tracks can reside in the multitrack directory or in their own
+        // directory, but in the case of this being called, we can assume
+        // that the caller made sure this is a track that can have
+        // descendants, that is, it is one with its own track directory.
+
+        if source_path.is_direct_descendant_of(&self.source_path) {
             // Add/replace a direct descendant of the track dir
 
-            let path = context.catalog_dir.join(source_dir.filesystem_relative());
+            let path = context.site_dir.join(source_path.filesystem_relative());
 
             let idle_subdir_new = IdleSubdir::read(
                 context,
@@ -410,7 +723,7 @@ impl Track {
 
             if let Some(idle_subdir) = self.dirs
                 .iter_mut()
-                .find(|idle_subdir| idle_subdir.source_dir() == source_dir)
+                .find(|idle_subdir| idle_subdir.source_path() == source_path)
             {
                 *idle_subdir = idle_subdir_new;
             } else {
@@ -421,45 +734,52 @@ impl Track {
 
             if let Some(idle_subdir) = self.dirs
                 .iter_mut()
-                .find(|dir| source_dir.starts_with(dir.source_dir()))
+                .find(|dir| source_path.starts_with(dir.source_path()))
             {
                 idle_subdir.update_descendant_from_filesystem(
                     context,
                     processing,
-                    source_dir
-                );
+                    source_path
+                )?;
             }
         }
 
         Ok(())
     }
 
-    pub fn write_manifest(&self, context: &Context) -> Result<(), UpdateError> {
-        if !self.manifest_errors.is_empty() {
+    /// Resets and reloads the manifest from the passed content string in
+    /// memory only - this notably does not write the manifest file to disk.
+    pub fn update_manifest_in_memory(
+        &mut self,
+        cache: &Mutex<Cache>,
+        content: String,
+        context: &Context,
+    ) {
+        self.manifest = Manifest::new(NoDefaults, TrackOptions::new());
+
+        self.apply_manifest(
+            cache,
+            content,
+            context
+        );
+    }
+
+    /// Writes the manifest to disk using the latest loaded (or re-generated)
+    /// content of the manifest
+    pub fn write_manifest_to_disk(
+        &self,
+        context: &Context
+    ) -> Result<(), UpdateError> {
+        // TODO: Redundant check as we do not even permit regeneration of the
+        // manifest in this case (which precedes this step), but maybe we can
+        // change our modeling/abstraction to avoid this question altogether?
+        if self.manifest.syntax_error.is_some() {
             return Err(UpdateError::InvalidManifest);
         }
 
-        let mut eno = String::new();
+        let manifest_path = self.manifest_path(context);
 
-        if self.offline {
-            eno.push_str("offline\n");
-        }
-
-        if let Some(title) = &self.title_from_manifest {
-            eno.push_str(&format!("title: {title}\n"));
-        }
-
-        if self.unlisted {
-            eno.push_str("unlisted\n");
-        }
-
-        // TODO: Add other fields
-
-        let manifest_path = context.catalog_dir
-            .join(self.source_dir.filesystem_relative())
-            .join("track.eno");
-
-        fs::write(manifest_path, eno)?;
+        self.manifest.write_to_disk(&manifest_path)?;
 
         Ok(())
     }

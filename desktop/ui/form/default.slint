@@ -1,0 +1,171 @@
+// SPDX-FileCopyrightText: 2026 Simon Repp
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+import { Palette } from "std-widgets.slint";
+
+import { EditorColors } from "colors.slint";
+import { Globals } from "globals.slint";
+import { DefaultIcon } from "icons.slint";
+import { DefaultChainLinkData, Id, OriginType } from "model.slint";
+
+component DefaultChainLink inherits HorizontalLayout {
+    in property <bool> active;
+    in property <Id> id;
+    in property <DefaultChainLinkData> default_chain_link;
+
+    pure function origin_background(origin_type: OriginType) -> color {
+        if origin_type == OriginType.SystemDefault {
+            EditorColors.system_default_background
+        } else if origin_type == OriginType.TagMeta {
+            EditorColors.tags_background
+        } else {
+            EditorColors.defaults_background
+        }
+    }
+
+    pure function origin_clickable(origin_type: OriginType) -> bool {
+        if origin_type == OriginType.SystemDefault || origin_type == OriginType.TagMeta {
+            false
+        } else {
+            true
+        }
+    }
+
+    function origin_text(origin_type: OriginType) -> string {
+        if origin_type == OriginType.Multitrack {
+            @tr("Source: Multitrack")
+        } else if origin_type == OriginType.MultitrackGroup {
+            @tr("Source: Multitrack Group")
+        } else if origin_type == OriginType.Site {
+            @tr("Source: Site")
+        } else if origin_type == OriginType.SiteGroup {
+            @tr("Source: Site Group")
+        } else if origin_type == OriginType.SystemDefault {
+            @tr("System Default")
+        } else /* if origin_type == OriginType.TagMeta */ {
+            @tr("Source: Tags")
+        }
+    }
+
+    Rectangle {
+        background: origin_background(default_chain_link.origin.type).with_alpha(touch_area.has-hover ? 0.8 : 1);
+        border-radius: 3px;
+        opacity: active ? 1 : 0.5;
+
+        HorizontalLayout {
+            padding-left: 0.5rem;
+            padding-right: 0.5rem;
+
+            Rectangle {
+                if !active : Path {
+                    height: 100%;
+                    stroke: Palette.foreground;
+                    stroke-width: 1px;
+                    width: 100%;
+
+                    MoveTo {
+                        x: 0;
+                        y: 50;
+                    }
+                    LineTo {
+                        x: 100;
+                        y: 50;
+                    }
+                }
+            }
+        }
+
+        HorizontalLayout {
+            VerticalLayout {
+                alignment: center;
+                padding-left: 0.5rem;
+                padding-right: 0.5rem;
+
+                Text {
+                    font-size: 0.8rem;
+                    text: origin_text(default_chain_link.origin.type);
+                }
+            }
+        }
+
+        touch_area := TouchArea {
+            enabled: origin_clickable(default_chain_link.origin.type);
+            mouse-cursor: pointer;
+
+            clicked => {
+                Globals.view(
+                    Globals.settingDefaultsPane(id),
+                    default_chain_link.origin.source_path
+                );
+            }
+        }
+    }
+}
+
+export component Default inherits HorizontalLayout {
+    callback override;
+
+    in property <Id> id;
+    in property <[DefaultChainLinkData]> default_chain;
+
+    Rectangle {
+        border-color: Palette.foreground.with_alpha(0.1);
+        border-radius: 3px;
+        border-width: 1px;
+
+        HorizontalLayout {
+            padding: 0.4rem;
+
+            HorizontalLayout {
+                horizontal-stretch: 1;
+
+                Rectangle {
+                    VerticalLayout {
+                        alignment: center;
+
+                        HorizontalLayout {
+                            alignment: start;
+                            spacing: 0.4rem;
+
+                            DefaultIcon {
+                                opacity: 0.5;
+                                size: 0.8;
+                            }
+
+                            Text {
+                                horizontal-alignment: left;
+                                opacity: 0.8;
+                                text: default_chain[default_chain.length - 1].value;
+                            }
+
+                            Text {
+                                horizontal-alignment: left;
+                                opacity: 0.5;
+                                text: @tr("(Default, double-click to override)");
+                            }
+                        }
+                    }
+
+                    TouchArea {
+                        double-clicked => override();
+                    }
+                }
+            }
+
+            HorizontalLayout {
+                spacing: 0.4rem;
+
+                for index in default_chain.length : DefaultChainLink {
+                    active: index == 0;
+                    id: id;
+                    default_chain_link: default_chain[default_chain.length - 1 - index];
+                }
+
+                // for default_chain_link[index] in default_chain : DefaultChainLink {
+                //     active: index == default_chain.length - 1;
+                //     default_chain_link: default_chain_link;
+                // }
+            }
+        }
+    }
+}

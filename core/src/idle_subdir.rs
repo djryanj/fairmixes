@@ -8,10 +8,11 @@ use std::sync::Arc;
 use crate::{
     Context,
     FairDir,
+    GetAny,
     InvalidDir,
     Processing,
     Reporter,
-    SourceDir,
+    SourcePath,
     ValidDir
 };
 
@@ -29,6 +30,25 @@ pub enum IdleSubdir {
 }
 
 impl IdleSubdir {
+    pub fn get_any(&self, source_path: &SourcePath) -> Option<GetAny> {
+        match self {
+            IdleSubdir::Invalid(invalid_dir) => {
+                return Some(GetAny::InvalidDir(Arc::clone(&invalid_dir)));
+            }
+            IdleSubdir::Valid(valid_dir) => {
+                if valid_dir.source_path == *source_path {
+                    return Some(GetAny::ValidDir(Arc::clone(&valid_dir)));
+                } else if source_path.starts_with(&valid_dir.source_path) {
+                    return valid_dir.dirs
+                        .iter()
+                        .find_map(|idle_subdir| idle_subdir.get_any(source_path));
+                }
+            }
+        }
+
+        None
+    }
+
     pub fn read<R: Reporter>(
         context: &Context,
         path: &Path,
@@ -40,21 +60,21 @@ impl IdleSubdir {
             processing
         )?;
 
-        let source_dir = fair_dir.source_dir(context);
+        let source_path = fair_dir.source_path(context);
 
         if fair_dir.any_manifest() {
-            let error = format!("A directory nested inside an artist or track directory may not contain any manifest.");
-            let invalid_dir = InvalidDir::new(error, source_dir);
+            let error = format!("A directory nested inside an artist or track directory may not contain any manifest. Please move the manifest to its own directory, adjacent to its parent directory.");
+            let invalid_dir = InvalidDir::new(error, source_path);
             return Ok(IdleSubdir::Invalid(Arc::new(invalid_dir)));
         }
 
         if !fair_dir.audio_files.is_empty() {
             let error = format!("A directory nested inside an artist or track directory may not contain audio files.");
-            let invalid_dir = InvalidDir::new(error, source_dir);
+            let invalid_dir = InvalidDir::new(error, source_path);
             return Ok(IdleSubdir::Invalid(Arc::new(invalid_dir)));
         }
 
-        let mut valid_dir = ValidDir::new(source_dir);
+        let mut valid_dir = ValidDir::new(source_path);
 
         for dir_path in &fair_dir.dirs {
             let idle_subdir = IdleSubdir::read(
@@ -69,10 +89,10 @@ impl IdleSubdir {
         Ok(IdleSubdir::Valid(Arc::new(valid_dir)))
     }
 
-    pub fn source_dir(&self) -> &SourceDir {
+    pub fn source_path(&self) -> &SourcePath {
         match self {
-            IdleSubdir::Invalid(invalid_dir) => &invalid_dir.source_dir,
-            IdleSubdir::Valid(valid_dir) => &valid_dir.source_dir
+            IdleSubdir::Invalid(invalid_dir) => &invalid_dir.source_path,
+            IdleSubdir::Valid(valid_dir) => &valid_dir.source_path
         }
     }
 
@@ -80,7 +100,7 @@ impl IdleSubdir {
         &mut self,
         context: &Context,
         processing: &Processing<R>,
-        source_dir: &SourceDir
+        source_path: &SourcePath
     ) -> Result<(), io::Error> {
         match self {
             IdleSubdir::Invalid(_) => {
@@ -90,10 +110,10 @@ impl IdleSubdir {
             IdleSubdir::Valid(valid_dir) => {
                 let mut valid_dir_mut = (**valid_dir).clone();
 
-                if source_dir.is_direct_descendant_of(&valid_dir_mut.source_dir) {
+                if source_path.is_direct_descendant_of(&valid_dir_mut.source_path) {
                     // Add/replace a direct descendant of the idle subdir
 
-                    let path = context.catalog_dir.join(source_dir.filesystem_relative());
+                    let path = context.site_dir.join(source_path.filesystem_relative());
 
                     let idle_subdir_new = IdleSubdir::read(
                         context,
@@ -103,7 +123,7 @@ impl IdleSubdir {
 
                     if let Some(idle_subdir) = valid_dir_mut.dirs
                         .iter_mut()
-                        .find(|idle_subdir| idle_subdir.source_dir() == source_dir)
+                        .find(|idle_subdir| idle_subdir.source_path() == source_path)
                     {
                         *idle_subdir = idle_subdir_new;
                     } else {
@@ -114,12 +134,12 @@ impl IdleSubdir {
 
                     if let Some(idle_subdir) = valid_dir_mut.dirs
                         .iter_mut()
-                        .find(|dir| source_dir.starts_with(dir.source_dir()))
+                        .find(|dir| source_path.starts_with(dir.source_path()))
                     {
                         idle_subdir.update_descendant_from_filesystem(
                             context,
                             processing,
-                            source_dir
+                            source_path
                         )?;
                     }
                 }

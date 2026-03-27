@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2024-2026 Simon Repp
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-use faircamp_core::ProcCatalog;
+use faircamp_core::ProcSite;
 
 use crate::Build;
 
@@ -17,15 +17,15 @@ use player::generate_player_js;
 
 pub fn generate(
     build: &mut Build,
-    catalog: &ProcCatalog
+    site: &ProcSite
 ) {
-    generate_browser_js(build, catalog);
+    generate_browser_js(build, site);
 
     generate_clipboard_js(build);
 
     generate_player_js(build);
 
-    if catalog.embeds_requested() {
+    if site.embeds_requested() {
         generate_embeds_js(build);
     }
 }

@@ -1,0 +1,113 @@
+// SPDX-FileCopyrightText: 2026 Simon Repp
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+use faircamp_core::{
+    ArtistDefaultChains,
+    ArtistOptions
+};
+
+use crate::{
+    ArtistOptionsData,
+    ContextId,
+    IdBuilder,
+    OptionData,
+    PodcastOptionsData,
+    SettingId,
+    ThemeOptionsData
+};
+
+impl ArtistOptionsData {
+    pub fn from(
+        artist_default_chains: &ArtistDefaultChains,
+        artist_options: &ArtistOptions,
+        id: &IdBuilder
+    ) -> ArtistOptionsData {
+        let id = id.with_context(ContextId::Locals);
+
+        let copy_link = OptionData::with_default_chain2(
+            &artist_default_chains.copy_link,
+            id.for_setting(SettingId::CopyLink),
+            &artist_options.copy_link,
+            Some(true)
+        );
+
+        let index_page = OptionData::without_default_chain(
+            id.for_setting(SettingId::IndexPage),
+            &artist_options.index_page
+        );
+
+        let m3u = OptionData::with_default_chain2(
+            &artist_default_chains.m3u,
+            id.for_setting(SettingId::M3u),
+            &artist_options.m3u,
+            Some(false)
+        );
+
+        let more = OptionData::without_default_chain(
+            id.for_setting(SettingId::More),
+            &artist_options.more
+        );
+
+        let more_label = OptionData::with_default_chain2(
+            &artist_default_chains.more_label,
+            id.for_setting(SettingId::MoreLabel),
+            &artist_options.more_label,
+            None
+        );
+
+        let name = OptionData::without_default_chain(
+            id.for_setting(SettingId::Name),
+            &artist_options.name
+        );
+
+        let offline = OptionData::without_default_chain(
+            id.for_setting(SettingId::Offline),
+            &artist_options.offline
+        );
+
+        // TODO: On the one hand permalinks do have a default
+        // (generated) value, then again we would like to nudge
+        // users to provide them (for link stability). Follow up ...
+        let permalink = OptionData::without_default_chain(
+            id.for_setting(SettingId::Permalink),
+            &artist_options.permalink
+        );
+
+        let synopsis = OptionData::without_default_chain(
+            id.for_setting(SettingId::Synopsis),
+            &artist_options.synopsis
+        );
+
+        let unlisted = OptionData::without_default_chain(
+            id.for_setting(SettingId::Unlisted),
+            &artist_options.unlisted
+        );
+
+        let podcast = PodcastOptionsData::from_options(
+            &id,
+            &artist_default_chains.podcast,
+            &artist_options.podcast
+        );
+
+        let theme = ThemeOptionsData::from_options(
+            &id,
+            &artist_default_chains.theme,
+            &artist_options.theme
+        );
+
+        ArtistOptionsData {
+            copy_link,
+            index_page,
+            m3u,
+            more,
+            more_label,
+            name,
+            offline,
+            permalink,
+            podcast,
+            synopsis,
+            theme,
+            unlisted
+        }
+    }
+}

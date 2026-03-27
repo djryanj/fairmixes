@@ -1,0 +1,110 @@
+// SPDX-FileCopyrightText: 2026 Simon Repp
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+use std::io;
+
+use chrono::{DateTime, Utc};
+
+use crate::{
+    Catalog,
+    Context,
+    Processing,
+    ProcArtistImage,
+    ProcCatalog,
+    ProcFeedImage,
+    ProcPodcastMeta,
+    Reporter,
+    Site
+};
+use crate::markdown;
+
+use super::preprocess_theme;
+
+pub fn preprocess_catalog<R: Reporter>(
+    build_invocation_time: DateTime<Utc>,
+    catalog: &Catalog,
+    context: &Context,
+    processing: &Processing<R>,
+    site: &Site
+) -> Result<ProcCatalog, io::Error> {
+    // Preprocess catalog theme
+    let catalog_theme = preprocess_theme(
+        build_invocation_time,
+        context,
+        processing,
+        catalog.theme()
+    )?;
+
+    let mut feed_image = None;
+    let mut image = None;
+
+    if let Some(designated_image) = catalog.image() {
+        let content_hash = designated_image.hash.as_url_safe_base64();
+        let source_path = &designated_image.file_meta.path;
+
+        let mut image_mutable = designated_image.mutable.lock().unwrap();
+
+        // Write home image as poster image for homepage
+        let artist_assets = image_mutable.artist_assets(
+            context,
+            processing,
+            source_path
+        );
+
+        image = Some(ProcArtistImage::from(
+            artist_assets,
+            content_hash.clone(),
+            context,
+            designated_image.description.cloned()
+        ));
+
+        // Write home image as feed image
+        if site.base_url().is_some() && catalog.feeds().any_requested() {
+            let source_path = &designated_image.file_meta.path;
+
+            let feed_image_asset = image_mutable.feed_asset(
+                context,
+                processing,
+                source_path
+            );
+
+            feed_image = Some(ProcFeedImage::from(
+                content_hash,
+                context,
+                designated_image.description.cloned(),
+                feed_image_asset
+            ));
+        }
+
+        designated_image
+            .to_snapshot(image_mutable.clone())
+            .persist(&context.cache_dir)?;
+    }
+
+    let more = catalog.more()
+        .map(|more| markdown::to_html_and_stripped(site.base_url(), more));
+
+    let podcast = ProcPodcastMeta {
+        categories: catalog.podcast_categories().to_vec(),
+        explicit: catalog.podcast_explicit()
+    };
+
+    let proc_catalog = ProcCatalog {
+        copy_link: catalog.copy_link(),
+        feed_image,
+        feeds: catalog.feeds().clone(),
+        image,
+        links: catalog.links(),
+        m3u: catalog.m3u(),
+        more,
+        more_label: catalog.more_label().cloned(),
+        opengraph: catalog.opengraph(),
+        permalink: catalog.permalink().value,
+        podcast,
+        synopsis: catalog.synopsis().cloned(),
+        theme: catalog_theme,
+        title: catalog.title().to_string(),
+    };
+
+    Ok(proc_catalog)
+}

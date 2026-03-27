@@ -1,0 +1,61 @@
+// SPDX-FileCopyrightText: 2026 Simon Repp
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+import { Palette } from "std-widgets.slint";
+
+struct EditorColorsData {
+    defaults_background: color,
+    defaults_foreground: color,
+    docs_background: color,
+    docs_foreground: color,
+    success_foreground: color,
+    system_default_background: color,
+    system_default_foreground: color,
+    tags_background: color,
+    tags_foreground: color
+}
+
+export global EditorColors {
+    out property <color> defaults_background: adaptive().defaults_background;
+    out property <color> defaults_foreground: adaptive().defaults_foreground;
+    out property <color> docs_background: adaptive().docs_background;
+    out property <color> docs_foreground: adaptive().docs_foreground;
+    out property <color> success_foreground: adaptive().success_foreground;
+    out property <color> system_default_background: adaptive().system_default_background;
+    out property <color> system_default_foreground: adaptive().system_default_foreground;
+    out property <color> tags_background: adaptive().tags_background;
+    out property <color> tags_foreground: adaptive().tags_foreground;
+
+    function adaptive() -> EditorColorsData {
+        if Palette.color-scheme == ColorScheme.dark {
+            dark_colors
+        } else {
+            light_colors
+        }
+    }
+
+    property <EditorColorsData> dark_colors: {
+        defaults_background: #4c253c,
+        defaults_foreground: #ffffff,
+        docs_background: #253d61,
+        docs_foreground: #ffffff,
+        success_foreground: #9ec738,
+        system_default_background: #14444e,
+        system_default_foreground: #000000,
+        tags_background: #38254c,
+        tags_foreground: #ffffff
+    };
+
+    property <EditorColorsData> light_colors: {
+        // #dac29e nice beige, potentially use for something
+        defaults_background: #cbdab3,
+        defaults_foreground: #000000,
+        docs_background: #d2dcfc,
+        docs_foreground: #000000,
+        success_foreground: #88a40c,
+        system_default_background: #e1c0bb,
+        system_default_foreground: #000000,
+        tags_background: #b3ceda,
+        tags_foreground: #000000
+    };
+}

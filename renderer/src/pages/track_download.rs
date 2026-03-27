@@ -8,8 +8,8 @@ use indoc::formatdoc;
 use faircamp_core::{
     ProcAudioAsset,
     ProcAudioFormat,
-    ProcCatalog,
-    ProcRelease,
+    ProcMultitrack,
+    ProcSite,
     ProcTrack,
     SortDirection
 };
@@ -34,11 +34,11 @@ use crate::widgets::{compact_track_identifier, download_entry};
 /// files and/or individual tracks download links.
 pub fn track_download_html(
     build: &Build,
-    catalog: &ProcCatalog,
-    release: Option<&ProcRelease>,
+    multitrack: Option<&ProcMultitrack>,
+    site: &ProcSite,
     track: &ProcTrack
 ) -> String {
-    let index_suffix = index_suffix(catalog);
+    let index_suffix = index_suffix(site);
 
     // The nesting depth is constant, although the path might be different, e.g.:
     // - example.com/track/download/code/ (for download code protected downloads)
@@ -107,7 +107,7 @@ pub fn track_download_html(
                     let extension = audio_asset.extension();
                     let track_filename = format!("{asset_basename}{extension}");
 
-                    let track_hash = hash_with_salt(&catalog.url_salt, |hasher| {
+                    let track_hash = hash_with_salt(&site.url_salt, |hasher| {
                         track.permalink.hash(hasher);
                         audio_asset.key.hash(hasher);
                         track_filename.hash(hasher);
@@ -147,17 +147,17 @@ pub fn track_download_html(
 
     let r_compact_track_identifier = compact_track_identifier(
         build,
-        catalog,
         index_suffix,
-        release,
+        multitrack,
         root_prefix,
+        site,
         track,
         &track_link,
         track_prefix
     );
 
     let extra_downloads = if track.cover.is_some() ||
-        release.is_some_and(|release| release.cover.is_some()) ||
+        multitrack.is_some_and(|multitrack| multitrack.cover.is_some()) ||
         (track.extra_downloads && !track.extras.is_empty())
     {
         let cover_entry = if let Some(cover) = &track.cover {
@@ -169,14 +169,14 @@ pub fn track_download_html(
                 &translations.cover_image,
                 largest_cover_asset.size
             )
-        } else if let Some(release) = release {
-            if let Some(cover) = &release.cover {
-                let release_permalink = &release.permalink;
+        } else if let Some(multitrack) = multitrack {
+            if let Some(cover) = &multitrack.cover {
+                let multitrack_permalink = &multitrack.permalink;
                 let largest_cover_asset = cover.largest();
                 let filename = cover_image_target_filename(largest_cover_asset, &cover.content_hash);
 
                 download_entry(
-                    format!("{root_prefix}{release_permalink}/{filename}"),
+                    format!("{root_prefix}{multitrack_permalink}/{filename}"),
                     &translations.cover_image,
                     largest_cover_asset.size
                 )
@@ -191,7 +191,7 @@ pub fn track_download_html(
             track.extras
                 .iter()
                 .map(|extra| {
-                    let extra_hash = hash_with_salt(&catalog.url_salt, |hasher| {
+                    let extra_hash = hash_with_salt(&site.url_salt, |hasher| {
                         track.permalink.hash(hasher);
                         "extras".hash(hasher);
                         extra.sanitized_filename.hash(hasher);
@@ -245,11 +245,11 @@ pub fn track_download_html(
         </div>
     "##);
 
-    if let Some(release) = release {
-        let release_permalink = &release.permalink;
-        let release_link = format!("{root_prefix}{release_permalink}{index_suffix}");
-        let release_title_escaped = html_escape_outside_attribute(&release.title);
-        layout.add_breadcrumb(format!(r#"<a href="{release_link}">{release_title_escaped}</a>"#));
+    if let Some(multitrack) = multitrack {
+        let multitrack_permalink = &multitrack.permalink;
+        let multitrack_link = format!("{root_prefix}{multitrack_permalink}{index_suffix}");
+        let multitrack_title_escaped = html_escape_outside_attribute(&multitrack.title);
+        layout.add_breadcrumb(format!(r#"<a href="{multitrack_link}">{multitrack_title_escaped}</a>"#));
     }
 
     let track_title = &track.title;
@@ -259,20 +259,20 @@ pub fn track_download_html(
         layout.render(
             &body,
             build,
-            catalog,
             related_feeds,
             root_prefix,
+            site,
             &track.theme,
             &page_title
         )
     };
 
-    if let Some(release) = release {
-        let release_permalink = &release.permalink;
-        let release_prefix = format!("{root_prefix}{release_permalink}/");
+    if let Some(multitrack) = multitrack {
+        let multitrack_permalink = &multitrack.permalink;
+        let multitrack_prefix = format!("{root_prefix}{multitrack_permalink}/");
         let related_feeds = RelatedFeeds::available(
-            &release.feeds,
-            Prefix(&release_prefix)
+            &multitrack.feeds,
+            Prefix(&multitrack_prefix)
         );
 
         render(related_feeds)

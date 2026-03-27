@@ -6,8 +6,8 @@ use indoc::formatdoc;
 use std::fs;
 
 use faircamp_core::{
-    ProcCatalog,
-    ProcFlatRelease,
+    ProcRelease,
+    ProcSite,
     ProcTheme,
     ThemeBase,
     ThemeFont
@@ -15,7 +15,6 @@ use faircamp_core::{
 use faircamp_util::url_safe_hash_base64;
 
 use crate::Build;
-use crate::background_image_target_filename;
 
 const BARLOW_FONT_FILENAME: &str = "barlow-v12-latin-regular.woff2";
 
@@ -32,17 +31,15 @@ const FONT_ELEMENTS_SELECTOR: &str = "body, button, input";
 
 pub fn generate(
     build: &mut Build,
-    catalog: &ProcCatalog
+    site: &ProcSite
 ) {
-    if catalog.embeds_requested() {
+    if site.embeds_requested() {
         generate_embeds_css(build);
     }
 
     generate_site_css(build);
 
-    generate_theme_css(build, &catalog.theme);
-
-    for artist in &catalog.artists {
+    for artist in &site.artists {
         // TODO: Should this condition be `artist.internal_page && !artist.external_page` ?
         // (If so potentially implement this by merging internal_page and external_page into
         // a single `page: Page::Internal|External(url)` property?)
@@ -54,22 +51,26 @@ pub fn generate(
         }
     }
 
-    for flat_release in &catalog.releases {
-        match flat_release {
-            ProcFlatRelease::Multitrack(release) => {
+    for catalog in &site.catalogs {
+        generate_theme_css(build, &catalog.theme);
+    }
+
+    for release in &site.releases {
+        match release {
+            ProcRelease::Multitrack(multitrack) => {
                 generate_theme_css(
                     build,
-                    &release.theme
+                    &multitrack.theme
                 );
 
-                for track in &release.tracks {
+                for track in &multitrack.tracks {
                     generate_theme_css(
                         build,
                         &track.theme
                     );
                 }
             }
-            ProcFlatRelease::Track(track) => {
+            ProcRelease::Track(track) => {
                 generate_theme_css(
                     build,
                     &track.theme

@@ -10,60 +10,60 @@ use slint::{
     CloseRequestResponse,
     ComponentHandle,
     Model,
+    ModelRc,
     SharedString,
     VecModel
 };
+use url::Url;
 
 use faircamp_core::{
-    Artist,
     Cache,
-    Catalog,
     Context,
+    Permalink,
     Processing,
-    Release,
-    SourceDir,
-    Track
+    Site,
+    Synopsis
 };
 
 use crate::{
-    ArtistData,
-    CatalogData,
-    CatalogGroupData,
-    GetAny,
+    Globals,
     GuiContext,
     GuiReporter,
     LogWindow,
-    MultitrackData,
-    MultitrackGroupData,
-    SiteWindow,
-    SplashWindow,
-    TrackData,
-    View
+    SiteData,
+    SiteWindow
 };
+use crate::about;
 use crate::build;
+use crate::create_artist;
+use crate::create_catalog;
+use crate::fold;
+use crate::open_url;
+use crate::persist;
 use crate::preprocess;
 use crate::site_tree;
+use crate::view;
 use crate::watch;
 
-pub fn open_new_site(catalog_dir: PathBuf) {
+pub fn open_new_site(site_dir: PathBuf) {
     let log_window = LogWindow::new().unwrap();
 
-    log_window.show();
+    log_window.show().unwrap();
 
     let log_window_weak = log_window.as_weak();
 
     thread::spawn(move || {
-        let build_dir = catalog_dir.join(".faircamp_build");
-        let cache_dir = catalog_dir.join(".faircamp_cache");
+        let build_dir = site_dir.join(".faircamp_build");
+        let cache_dir = site_dir.join(".faircamp_cache");
         let exclude_patterns = Vec::new();
         let include_patterns = Vec::new();
 
         let context = Context {
             build_dir,
             cache_dir,
-            catalog_dir,
             exclude_patterns,
-            include_patterns
+            include_patterns,
+            site_dir
         };
 
         let reporter = GuiReporter::new();
@@ -81,68 +81,74 @@ pub fn open_new_site(catalog_dir: PathBuf) {
 
         // TODO: Handle error instead of unwrap-ing (probably popup
         // with recommendation to restart)
-        let catalog = Catalog::read(
+        let site = Site::read(
             &cache,
             &context,
             &processing
         ).unwrap();
 
-        if !catalog.unrecoverable_errors.is_empty() {
+        if !site.unrecoverable_errors.is_empty() {
             // TODO: Show these in the interface, do not enable build button,
             // allow possibility to fix these!
         }
 
-        let catalog = Arc::new(catalog);
+        let site = Arc::new(site);
 
-        slint::invoke_from_event_loop({
-            let log_window_weak_moving = log_window_weak.clone();
+        let log_window_weak_moving = log_window_weak.clone();
+        let event_loop_closure = move || {
+            let log_window = log_window_weak_moving.unwrap();
+            log_window.hide().unwrap();
 
-            move || {
-                let log_window = log_window_weak_moving.unwrap();
-                log_window.hide();
+            show_site_window(
+                cache,
+                context,
+                processing,
+                site
+            );
+        };
 
-                show_site_window(
-                    cache,
-                    catalog,
-                    context,
-                    processing
-                );
-            }
-        });
+        slint::invoke_from_event_loop(event_loop_closure).unwrap();
     });
 }
 
 fn show_site_window(
     cache: Mutex<Cache>,
-    catalog: Arc<Catalog>,
     context: Context,
-    processing: Processing<GuiReporter>
+    processing: Processing<GuiReporter>,
+    site: Arc<Site>
 ) {
     let site_window = SiteWindow::new().unwrap();
 
     let site_window_weak = site_window.as_weak();
 
-    let gui_context = GuiContext::new(
+    let (gui_context, watcher_bypass_receiver) = GuiContext::new(
         cache,
-        catalog.clone(),
         context,
         processing,
+        site.clone(),
         site_window_weak
     );
 
     let gui_context = Arc::new(gui_context);
 
-    watch(Arc::clone(&gui_context));
+    watch(Arc::clone(&gui_context), watcher_bypass_receiver);
 
     site_window.window().on_close_requested(|| {
         slint::quit_event_loop().unwrap();
         CloseRequestResponse::HideWindow
     });
 
-    site_window.set_path(catalog.title(&gui_context.context).into());
+    let site_title = site.title(&gui_context.context);
+
+    site_window.set_path(site_title.into());
     site_window.show().unwrap();
 
-    let errors: Vec<SharedString> = catalog.errors()
+    // TODO: These errors are actually already granularly shown for each object (?)
+    // We can probably move away from this and replace this with only the global
+    // errors in the sense of permalink conflicts and such (currently missing)
+    // TODO: Maybe some kind of "dashboard" would be great to accomodate all of that,
+    // plus recommendations, stats etc.
+    let errors: Vec<SharedString> = site.global_errors()
         .iter()
         .map(|error| error.into())
         .collect::<Vec<SharedString>>();
@@ -153,7 +159,7 @@ fn show_site_window(
 
     // Register site tree
 
-    let site_tree_data = site_tree(&catalog);
+    let site_tree_data = site_tree(&gui_context.context, &site);
 
     site_window.set_site_tree(site_tree_data);
 
@@ -181,200 +187,124 @@ fn show_site_window(
         }
     });
 
-    // Register catalog settings
+    // Register site settings
 
-    let catalog_data_outer = {
-        let base_url = catalog.base_url
-            .as_ref()
-            .map(|base_url| base_url.with_trailing_slash.as_str())
-            .unwrap_or("")
-            .into();
+    let site_data = SiteData::from(&gui_context.context, &*site);
+    site_window.set_site(site_data);
 
-        let clean_urls = catalog.clean_urls;
+    persist::bind_persist_manifest(&gui_context, &site_window);
+    persist::bind_persist_set(&gui_context, &site_window);
 
-        let title = catalog.title
-            .as_ref()
-            .map(|title| title.as_str())
-            .unwrap_or("")
-            .into();
-
-        CatalogData {
-            base_url,
-            clean_urls,
-            title
-        }
-    };
-
-    site_window.set_catalog(catalog_data_outer);
-
-    site_window.on_persist_artist({
+    site_window.global::<Globals>().on_open_in_file_browser({
         let gui_context_moving = Arc::clone(&gui_context);
 
-        move |artist_data| {
-            let mut mutation = |artist_mut: &mut Artist| {
-                artist_mut.offline = artist_data.offline;
-                artist_mut.name = to_string_option(&artist_data.name);
-                artist_mut.unlisted = artist_data.unlisted;
+        move |source_path| {
+            let path = gui_context_moving.context.site_dir.join(source_path);
 
-                artist_mut.write_manifest(&gui_context_moving.context)
-            };
-
-            let source_dir = SourceDir::new(artist_data.source_dir.to_string());
-            gui_context_moving.update_artist(&mut mutation, &source_dir);
-        }
-    });
-
-    site_window.on_persist_catalog({
-        let gui_context_moving = Arc::clone(&gui_context);
-
-        move |catalog_data| {
-            let mut catalog_mut = gui_context_moving.get_catalog_mut();
-
-            catalog_mut.clean_urls = catalog_data.clean_urls;
-
-            // TODO: Needs to be checked for correct URL value (already in the UI)
-            // catalog_mut.base_url = to_string_option(&catalog_data.base_url);
-
-            catalog_mut.title = to_string_option(&catalog_data.title);
-
-            catalog_mut.write_manifest(&gui_context_moving.context);
-
-            gui_context_moving.replace_catalog(catalog_mut);
-        }
-    });
-
-    site_window.on_persist_multitrack({
-        let gui_context_moving = Arc::clone(&gui_context);
-
-        move |release_data| {
-            let mut mutation = |release_mut: &mut Release| {
-                release_mut.offline = release_data.offline;
-                release_mut.title_from_manifest = to_string_option(&release_data.title);
-                release_mut.unlisted = release_data.unlisted;
-
-                release_mut.write_manifest(&gui_context_moving.context)
-            };
-
-            let source_dir = SourceDir::new(release_data.source_dir.to_string());
-            gui_context_moving.update_release(&mut mutation, &source_dir);
-        }
-    });
-
-    site_window.on_persist_track({
-        let gui_context_moving = Arc::clone(&gui_context);
-
-        move |track_data| {
-            let mut mutation = |track_mut: &mut Track| {
-                track_mut.offline = track_data.offline;
-                track_mut.title_from_manifest = to_string_option(&track_data.title);
-                track_mut.unlisted = track_data.unlisted;
-
-                track_mut.write_manifest(&gui_context_moving.context)
-            };
-
-            let source_dir = SourceDir::new(track_data.source_dir.to_string());
-            gui_context_moving.update_track(&mut mutation, &source_dir);
-        }
-    });
-
-    site_window.on_view({
-        let gui_context_moving = Arc::clone(&gui_context);
-        let site_window_weak = site_window.as_weak();
-
-        move |source_dir_str| {
-            let site_window = site_window_weak.unwrap();
-            let source_dir = SourceDir::new(source_dir_str.as_str().to_string());
-
-            match gui_context_moving.get_any(&source_dir) {
-                Some(GetAny::Artist(artist)) => {
-                    let artist_data = {
-                        let display_name = artist.name().into();
-                        let name = to_shared_string(&artist.name);
-                        let offline = artist.offline;
-                        let source_dir = SharedString::from(artist.source_dir.filesystem_relative());
-                        let unlisted = artist.unlisted;
-
-                        ArtistData {
-                            display_name,
-                            name,
-                            offline,
-                            source_dir,
-                            unlisted
-                        }
-                    };
-
-                    site_window.set_artist(artist_data);
-                    site_window.set_active_view(View::Artist);
-                }
-                Some(GetAny::Catalog(catalog)) => {
-                    site_window.set_active_view(View::Catalog);
-                    // TODO: set_catalog?
-                }
-                Some(GetAny::CatalogGroup(catalog_group)) => {
-                    // TODO
-                }
-                Some(GetAny::Multitrack(release)) => {
-                    let multitrack_data = {
-                        let display_title = release.title().into();
-                        let offline = release.offline;
-                        let source_dir = SharedString::from(release.source_dir.filesystem_relative());
-                        let title = to_shared_string(&release.title_from_manifest);
-                        let unlisted = release.unlisted;
-
-                        MultitrackData {
-                            display_title,
-                            offline,
-                            source_dir,
-                            title,
-                            unlisted
-                        }
-                    };
-
-                    site_window.set_multitrack(multitrack_data);
-                    site_window.set_active_view(View::Multitrack);
-                }
-                Some(GetAny::MultitrackGroup(multitrack_group)) => {
-                    // TODO
-                }
-                Some(GetAny::Track(track)) => {
-                    let track_data = {
-                        let display_title = track.title().into();
-                        let offline = track.offline;
-                        let source_dir = SharedString::from(track.source_dir.filesystem_relative());
-                        let title = to_shared_string(&track.title_from_manifest);
-
-                        let unlisted = track.unlisted;
-
-                        TrackData {
-                            display_title,
-                            offline,
-                            source_dir,
-                            title,
-                            unlisted
-                        }
-                    };
-
-                    site_window.set_track(track_data);
-                    site_window.set_active_view(View::Track);
-                }
-                None => {
-                    // TODO: Popup/warning?
-                }
+            if let Err(err) = opener::open(&path) {
+                // TODO: Error pop-up or such
+                eprintln!("{err}");
             }
         }
     });
 
+    site_window.global::<Globals>().on_open_url(open_url);
+
+    site_window.global::<Globals>().on_get_index(move |value, values| {
+        for (index, iterated_value) in values.iter().enumerate() {
+            if value == iterated_value {
+                return index as i32;
+            }
+        }
+
+        -1
+    });
+
+    site_window.global::<Globals>().on_split_lines(move |values| {
+        values
+            .iter()
+            .map(|shared_string| shared_string.to_string())
+            .collect::<Vec<_>>()
+            .join("\n")
+            .into()
+    });
+
+    site_window.global::<Globals>().on_unsplit_lines(move |value| {
+        let values = value
+            .lines()
+            .filter_map(|line| {
+                let line_trimmed = line.trim();
+
+                if line_trimmed.is_empty() {
+                    None
+                } else {
+                    Some(SharedString::from(line_trimmed))
+                }
+            })
+            .collect::<Vec<_>>();
+
+        ModelRc::from(Rc::new(VecModel::from(values)))
+    });
+
+    site_window.global::<Globals>().on_validate_download_codes(move |value| {
+        value
+            .chars()
+            .all(|c: char|
+                c.is_ascii_alphanumeric() ||
+                c == '-' ||
+                c == '_' ||
+                c == '\n' ||
+                c == '\r'
+            )
+    });
+
+    site_window.global::<Globals>().set_max_synopsis_chars(Synopsis::MAX_CHARS as i32);
+
+    site_window.global::<Globals>().on_validate_permalink(move |permalink| {
+        // TODO: Cross-validation against all other permalinks?! (Will require
+        // more complex error return semantics, potentially using a struct?)
+        // Also: This is currently a pure callback (context does not matter),
+        // but as soon as we validate against the entire site it becomes
+        // somewhat impure .. consider possible implications
+        match Permalink::validate(permalink.as_str()) {
+            Ok(()) => SharedString::new(),
+            Err(valid_suggestion) => SharedString::from(valid_suggestion)
+        }
+    });
+
+    site_window.global::<Globals>().on_validate_synopsis(move |synopsis| {
+        match Synopsis::try_from(synopsis.as_str()) {
+            Ok(_) => 0,
+            Err(chars_count) => chars_count as i32
+        }
+    });
+
+    site_window.global::<Globals>().on_validate_url(move |url| {
+        match Url::parse(url.as_str()) {
+            Ok(_) => SharedString::new(),
+            Err(err) => SharedString::from(err.to_string())
+        }
+    });
+
+    // Bind on_toggle_folded handler that is called when the user
+    // folds/unfolds things in the navigation sidebar
+
+    fold::bind_fold(&gui_context, &site_window);
+
+    // Bind on_view handler that is called when we navigate (e.g.) through the
+    // site tree
+
+    view::bind_view(&gui_context, &site_window);
+
     // Set up various handlers
 
-    site_window.on_about(move || {
-        let splash_window = SplashWindow::new().unwrap();
+    about::bind_about(&site_window);
 
-        let splash_window_weak = splash_window.as_weak();
-        splash_window.on_close(move || {
-            splash_window_weak.unwrap().window().hide();
-        });
-
-        splash_window.show();
+    // Bind save notification callback
+    let site_window_weak = site_window.as_weak();
+    site_window.global::<Globals>().on_notify_saved(move || {
+        let site_window = site_window_weak.unwrap();
+        site_window.invoke_notify_saved();
     });
 
     site_window.on_build({
@@ -385,19 +315,14 @@ fn show_site_window(
         }
     });
 
+    create_artist::bind_create_artist(&gui_context, &site_window);
+    create_catalog::bind_create_catalog(&gui_context, &site_window);
+
     site_window.on_preprocess({
         let gui_context_moving = Arc::clone(&gui_context);
 
         move || {
             preprocess(&gui_context_moving);
-        }
-    });
-
-    site_window.on_open_url(move |url| {
-        if webbrowser::open(url.as_str()).is_err() {
-            // TODO: Show graphical popup
-            eprintln!("Could not open browser");
-            return;
         }
     });
 
@@ -416,22 +341,4 @@ fn show_site_window(
     });
 
     site_window.set_build_enabled(true);
-}
-
-fn to_shared_string(string_option: &Option<String>) -> SharedString {
-    match string_option {
-        Some(string) => SharedString::from(string.as_str()),
-        None => SharedString::new()
-    }
-}
-
-/// Takes a SharedString (from slint) and turns it into a None (if empty) or a
-/// Some(String).
-fn to_string_option(shared_string: &SharedString) -> Option<String> {
-    let trimmed_str = shared_string.as_str().trim();
-
-    match trimmed_str.is_empty() {
-        true => None,
-        false => Some(trimmed_str.to_string())
-    }
 }

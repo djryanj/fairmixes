@@ -1,0 +1,632 @@
+// SPDX-FileCopyrightText: 2026 Simon Repp
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+use std::fs;
+use std::hash::Hash;
+use std::path::Path;
+
+use faircamp_core::{
+    DownloadAccessBundle,
+    PodcastCategory,
+    ProcMultitrack,
+    ProcSite,
+    SiteUrl
+};
+use faircamp_util::{hard_link_or_copy, hash_with_salt};
+
+use crate::{
+    Build,
+    MultitrackPrefix,
+    Prefix,
+    RootPrefix
+};
+use crate::M3U_PLAYLIST_FILENAME;
+use crate::feeds::{
+    AtomAuthor,
+    AtomEntry,
+    AtomEntrySummary,
+    AtomFeed,
+    RssChannel,
+    RssDescription,
+    RssItem,
+    RssItemAudio
+};
+use crate::feeds::atom;
+use crate::feeds::rss;
+use crate::m3u;
+use crate::paths::{
+    cover_image_target_filename,
+    feed_image_target_filename,
+    file_url,
+    page_index_url
+};
+use crate::pages::{
+    multitrack_html,
+    multitrack_embed_codes_html,
+    multitrack_embed_html,
+    multitrack_download_html,
+    multitrack_purchase_html,
+    multitrack_unlock_html,
+    subscribe_html
+};
+use crate::write_background_image;
+
+pub fn render_multitrack(
+    build: &mut Build,
+    multitrack: &ProcMultitrack,
+    site: &ProcSite
+) {
+    let multitrack_dir = build.dir.join(&multitrack.permalink);
+
+    build.reserve_filename(multitrack.permalink.clone());
+
+    // Write multitrack dir
+    fs::create_dir_all(&multitrack_dir).unwrap();
+
+    // Write multitrack theme background image (dark)
+    if let Some(dark) = &multitrack.theme.dark {
+        if let Some(asset) = &dark.background_image {
+            write_background_image(
+                asset,
+                build
+            );
+        }
+    }
+
+    // Write multitrack theme background image (light)
+    if let Some(light) = &multitrack.theme.light {
+        if let Some(asset) = &light.background_image {
+            write_background_image(
+                asset,
+                build
+            );
+        }
+    }
+
+    // Write multitrack cover image
+    if let Some(cover) = &multitrack.cover {
+        for asset in &cover.all_assets() {
+            let target_filename = cover_image_target_filename(asset, &cover.content_hash);
+            let target_path = multitrack_dir.join(&target_filename);
+
+            hard_link_or_copy(&asset.path, target_path);
+
+            build.stats.add_image(asset.size);
+        }
+    }
+
+    // Render multitrack page
+
+    let render = |
+        index_dir: &Path,
+        multitrack_prefix: MultitrackPrefix,
+        root_prefix: RootPrefix
+    | {
+        let multitrack_html = multitrack_html(
+            build,
+            multitrack,
+            multitrack_prefix,
+            root_prefix,
+            site
+        );
+
+        fs::write(index_dir.join("index.html"), multitrack_html).unwrap();
+    };
+
+    if multitrack.index_page {
+        let multitrack_permalink = &multitrack.permalink;
+        let multitrack_prefix = format!("{multitrack_permalink}/");
+
+        render(
+            &build.dir,
+            MultitrackPrefix(&multitrack_prefix),
+            RootPrefix("")
+        );
+    } else {
+        render(
+            &multitrack_dir,
+            MultitrackPrefix(""),
+            RootPrefix("../")
+        );
+    }
+
+    if let Some(base_url) = &site.base_url {
+        // Render m3u playlist
+        if multitrack.m3u {
+            let r_m3u = m3u::generate_for_multitrack(
+                base_url,
+                multitrack,
+                site
+            );
+
+            fs::write(multitrack_dir.join(M3U_PLAYLIST_FILENAME), r_m3u).unwrap();
+        }
+
+        // Render feeds
+        if multitrack.feeds.any_requested() {
+            render_multitrack_feeds(
+                base_url,
+                build,
+                multitrack,
+                &multitrack_dir,
+                site
+            );
+        }
+
+        // Render multitrack embed pages
+        if multitrack.embedding {
+            let root_prefix = if multitrack.index_page { RootPrefix("") } else { RootPrefix("../") };
+
+            // Render embed codes page (where people copy the iframe code)
+
+            let embed_codes_dir = multitrack_dir.join("embed_codes");
+
+            fs::create_dir_all(&embed_codes_dir).unwrap();
+
+            let embed_codes_html = multitrack_embed_codes_html(
+                base_url,
+                build,
+                multitrack,
+                root_prefix,
+                site
+            );
+
+            fs::write(embed_codes_dir.join("index.html"), &embed_codes_html).unwrap();
+
+            // Render embed page (which contains the actual embedded player)
+
+            let embed_dir = multitrack_dir.join("embed");
+
+            fs::create_dir_all(&embed_dir).unwrap();
+
+            let embed_html = multitrack_embed_html(
+                base_url,
+                build,
+                multitrack,
+                root_prefix,
+                site
+            );
+
+            fs::write(embed_dir.join("index.html"), &embed_html).unwrap();
+        }
+    }
+
+    // Write zip archives and multitrack extras
+    match multitrack.download_access {
+        DownloadAccessBundle::Code { .. } |
+        DownloadAccessBundle::Free |
+        DownloadAccessBundle::Paycurtain { .. } => {
+            for asset in &multitrack.archives {
+                // Copy the zip archive (from cache) to the build
+                let asset_basename = &multitrack.asset_basename;
+                let archive_filename = format!("{asset_basename}.zip");
+
+                let hash = hash_with_salt(&site.url_salt, |hasher| {
+                    multitrack.permalink.hash(hasher);
+                    asset.key.hash(hasher);
+                    archive_filename.hash(hasher);
+                });
+
+                let hash_dir = multitrack_dir
+                    .join(&asset.key)
+                    .join(hash);
+
+                fs::create_dir_all(&hash_dir).unwrap();
+
+                let target_path = hash_dir.join(&archive_filename);
+
+                hard_link_or_copy(&asset.path, target_path);
+
+                build.stats.add_archive(asset.size);
+            }
+
+            // Write multitrack extras for discrete download access (outside of archives/zips)
+            if multitrack.extra_downloads.separate {
+                for extra in &multitrack.extras {
+                    let hash = hash_with_salt(&site.url_salt, |hasher| {
+                        multitrack.permalink.hash(hasher);
+                        "extras".hash(hasher);
+                        extra.sanitized_filename.hash(hasher);
+                    });
+
+                    let hash_dir = multitrack_dir
+                        .join("extras")
+                        .join(hash);
+
+                    fs::create_dir_all(&hash_dir).unwrap();
+
+                    let target_path = hash_dir.join(&extra.sanitized_filename);
+
+                    hard_link_or_copy(&extra.path, target_path);
+
+                    build.stats.add_extra(extra.size);
+                }
+            }
+        }
+        DownloadAccessBundle::Disabled |
+        DownloadAccessBundle::External { .. } => ()
+    }
+
+    // Render multitrack download/purchase/unlock page
+    if multitrack.download_assets_available() {
+        match &multitrack.download_access {
+            DownloadAccessBundle::Code { download_codes, unlock_info } => {
+                let t_unlock_permalink = *build.locale.translations.unlock_permalink;
+                let unlock_page_hash = hash_with_salt(&site.url_salt, |hasher| {
+                    multitrack.permalink.hash(hasher);
+                    t_unlock_permalink.hash(hasher);
+                });
+
+                let unlock_page_dir = multitrack_dir
+                    .join(t_unlock_permalink)
+                    .join(unlock_page_hash);
+
+                let unlock_html = multitrack_unlock_html(
+                    build,
+                    multitrack,
+                    site,
+                    unlock_info
+                );
+
+                fs::create_dir_all(&unlock_page_dir).unwrap();
+
+                fs::write(unlock_page_dir.join("index.html"), unlock_html).unwrap();
+
+                let download_html = multitrack_download_html(
+                    build,
+                    multitrack,
+                    site
+                );
+                let t_downloads_permalink = *build.locale.translations.downloads_permalink;
+
+                let download_dir = multitrack_dir
+                    .join(t_downloads_permalink);
+
+                for code in download_codes {
+                    let code_dir = download_dir.join(code);
+
+                    fs::create_dir_all(&code_dir).unwrap();
+
+                    fs::write(code_dir.join("index.html"), &download_html).unwrap();
+                }
+            }
+            DownloadAccessBundle::Disabled => (),
+            DownloadAccessBundle::External { .. } => (),
+            DownloadAccessBundle::Free  => {
+                let download_html = multitrack_download_html(
+                    build,
+                    multitrack,
+                    site
+                );
+                let t_downloads_permalink = *build.locale.translations.downloads_permalink;
+
+                let download_page_hash = hash_with_salt(&site.url_salt, |hasher| {
+                    multitrack.permalink.hash(hasher);
+                    t_downloads_permalink.hash(hasher);
+                });
+
+                let download_page_dir = multitrack_dir
+                    .join(t_downloads_permalink)
+                    .join(download_page_hash);
+
+                fs::create_dir_all(&download_page_dir).unwrap();
+
+                fs::write(download_page_dir.join("index.html"), download_html).unwrap();
+            }
+            DownloadAccessBundle::Paycurtain { payment_info, price } => {
+                if let Some(payment_info) = payment_info {
+                    let t_purchase_permalink = *build.locale.translations.purchase_permalink;
+                    let purchase_page_hash = hash_with_salt(&site.url_salt, |hasher| {
+                        multitrack.permalink.hash(hasher);
+                        t_purchase_permalink.hash(hasher);
+                    });
+
+                    let purchase_page_dir = multitrack_dir
+                        .join(t_purchase_permalink)
+                        .join(purchase_page_hash);
+
+                    let purchase_html = multitrack_purchase_html(
+                        build,
+                        multitrack,
+                        payment_info,
+                        price,
+                        site
+                    );
+
+                    fs::create_dir_all(&purchase_page_dir).unwrap();
+
+                    fs::write(purchase_page_dir.join("index.html"), purchase_html).unwrap();
+
+                    let download_html = multitrack_download_html(
+                        build,
+                        multitrack,
+                        site
+                    );
+                    let t_downloads_permalink = *build.locale.translations.downloads_permalink;
+
+                    let download_page_hash = hash_with_salt(&site.url_salt, |hasher| {
+                        multitrack.permalink.hash(hasher);
+                        t_downloads_permalink.hash(hasher);
+                    });
+
+                    let download_page_dir = multitrack_dir
+                        .join(t_downloads_permalink)
+                        .join(download_page_hash);
+
+                    fs::create_dir_all(&download_page_dir).unwrap();
+
+                    fs::write(download_page_dir.join("index.html"), download_html).unwrap();
+                } else {
+                    let multitrack_title = &multitrack.title;
+                    let message = format!("No payment info specified for multitrack '{multitrack_title}', no purchase/download option will be displayed for this release.");
+                    build.warning(message);
+                }
+            }
+        }
+    }
+}
+
+fn render_multitrack_feeds(
+    base_url: &SiteUrl,
+    build: &mut Build,
+    multitrack: &ProcMultitrack,
+    multitrack_dir: &Path,
+    site: &ProcSite
+) {
+    let prefix = Some(Prefix(&multitrack.permalink));
+
+    // Write feed image
+    if let Some(feed_image) = &multitrack.feed_image {
+        let target_filename = feed_image_target_filename(feed_image);
+        let target_path = multitrack_dir.join(&target_filename);
+
+        hard_link_or_copy(&feed_image.path, target_path);
+
+        build.stats.add_image(feed_image.size);
+    }
+
+    let public_tracks = multitrack.public_tracks();
+
+    // Render atom feed
+    if multitrack.feeds.atom {
+        // Assemble Atom feed data
+
+        let mut authors = Vec::new();
+
+        for artist in &multitrack.main_artists {
+            let author = AtomAuthor::from_lookup(artist, base_url, site);
+            authors.push(author);
+        }
+
+        if site.show_support_artists {
+            for artist in &multitrack.support_artists {
+                let author = AtomAuthor::from_lookup(artist, base_url, site);
+                authors.push(author);
+            }
+        }
+
+        let entries = public_tracks
+            .iter()
+            .map(|track| {
+                let authors = track.artists
+                    .iter()
+                    .map(|artist| AtomAuthor::from_lookup(artist, base_url, site))
+                    .collect::<Vec<AtomAuthor>>();
+
+                let summary = if let Some(synopsis) = &track.synopsis {
+                    AtomEntrySummary::Plain(synopsis)
+                } else if let Some(html_and_stripped) = &track.more {
+                    AtomEntrySummary::Html(&html_and_stripped.html)
+                } else {
+                    AtomEntrySummary::None
+                };
+
+                let title = {
+                    let artists = track.artists.join(", ");
+                    let title = &track.title;
+
+                    format!("{artists} – {title}")
+                };
+
+                AtomEntry {
+                    authors,
+                    permalink: track.permalink.clone(),
+                    summary,
+                    title
+                }
+            })
+            .collect::<Vec<AtomEntry>>();
+
+        let feed_image = &multitrack.feed_image;
+        let subtitle = &multitrack.synopsis;
+        let title = &multitrack.title;
+
+        let atom_feed = AtomFeed {
+            authors,
+            entries,
+            feed_image,
+            subtitle,
+            title
+        };
+
+        // Perform actual rendering
+
+        atom::render_feed(
+            &atom_feed,
+            base_url,
+            build,
+            prefix,
+            site
+        );
+    }
+
+    // Render RSS feeds
+    if multitrack.feeds.any_rss_requested() {
+        // Assemble RSS feed data
+
+        let categories = multitrack.podcast.categories
+            .iter()
+            .collect::<Vec<&PodcastCategory>>();
+
+        let description = if let Some(synopsis) = &multitrack.synopsis {
+            RssDescription::Plain(synopsis)
+        } else if let Some(html_and_stripped) = &multitrack.more {
+            RssDescription::Html(&html_and_stripped.html)
+        } else {
+            RssDescription::None
+        };
+
+        let explicit = multitrack.podcast.explicit;
+
+        let feed_image = &multitrack.feed_image;
+
+        let items = public_tracks
+            .iter()
+            .map(|track| {
+                let audio = if let Some(track_audio) = &track.audio {
+                    if let Some(rss_audio_asset) = rss::select_suitable_audio_asset(&track_audio) {
+                        let duration = track_audio.duration;
+                        let size = rss_audio_asset.size;
+                        let source_type = rss_audio_asset.format.source_type();
+
+                        let format_dir = &rss_audio_asset.key;
+                        let format_extension = rss_audio_asset.extension();
+                        let asset_basename = &track.asset_basename;
+                        let track_filename = format!("{asset_basename}{format_extension}");
+
+                        let track_hash = hash_with_salt(&site.url_salt, |hasher| {
+                            track.permalink.hash(hasher);
+                            format_dir.hash(hasher);
+                            track_filename.hash(hasher);
+                        });
+
+                        // TODO: track path (as written in the build dir) should be provided by a
+                        // shared generic helper everywhere?
+                        let track_permalink = &track.permalink;
+                        let track_filename_urlencoded = urlencoding::encode(&track_filename);
+                        let filepath = format!("{track_permalink}/{format_dir}/{track_hash}/{track_filename_urlencoded}");
+                        let url = file_url(base_url, filepath);
+
+                        let rss_item_audio = RssItemAudio {
+                            duration,
+                            size,
+                            source_type,
+                            url
+                        };
+
+                        Some(rss_item_audio)
+                    } else {
+                        // TODO: We should probably register an error here in case the streaming
+                        // format is not podcast compatible (e.g. if the user requests as-is
+                        // streaming formats, but does not provide mp3).
+
+                        None
+                    }
+                } else {
+                    None
+                };
+
+                let cover_url = if let Some(cover) = &track.cover {
+                    // According to apple's specification "Artwork must be a minimum size
+                    // of 1400 x 1400 pixels and a maximum size of 3000 x 3000 pixels, in
+                    // JPEG or PNG format".
+                    // Also "Confirm your art does not contain an Alpha Channel."
+                    // (https://help.apple.com/itc/podcasts_connect/#/itcb54353390)
+                    let asset = cover.largest();
+                    let target_filename = cover_image_target_filename(asset, &cover.content_hash);
+
+                    let track_permalink = &track.permalink;
+
+                    let image_url = file_url(base_url, format!("{track_permalink}/{target_filename}"));
+
+                    Some(image_url)
+                } else if let Some(cover) = &multitrack.cover {
+                    // According to apple's specification "Artwork must be a minimum size
+                    // of 1400 x 1400 pixels and a maximum size of 3000 x 3000 pixels, in
+                    // JPEG or PNG format".
+                    // Also "Confirm your art does not contain an Alpha Channel."
+                    // (https://help.apple.com/itc/podcasts_connect/#/itcb54353390)
+                    let asset = cover.largest();
+                    let target_filename = cover_image_target_filename(asset, &cover.content_hash);
+
+                    let multitrack_permalink = &multitrack.permalink;
+
+                    let image_url = file_url(base_url, format!("{multitrack_permalink}/{target_filename}"));
+
+                    Some(image_url)
+                } else {
+                    None
+                };
+
+                let description = if let Some(synopsis) = &track.synopsis {
+                    RssDescription::Plain(synopsis)
+                } else if let Some(html_and_stripped) = &track.more {
+                    RssDescription::Html(&html_and_stripped.html)
+                } else {
+                    RssDescription::None
+                };
+
+                let explicit = track.podcast_explicit;
+
+                let title = {
+                    let artists = track.artists.join(", ");
+                    let title = &track.title;
+
+                    format!("{artists} – {title}")
+                };
+
+                let url = page_index_url(base_url, &track.permalink, site);
+
+                RssItem {
+                    audio,
+                    cover_url,
+                    description,
+                    explicit,
+                    title,
+                    url
+                }
+            })
+            .collect::<Vec<RssItem>>();
+
+        let title = &multitrack.title;
+
+        let rss_channel = RssChannel {
+            categories,
+            description,
+            explicit,
+            feed_image,
+            items,
+            title
+        };
+
+        // Perform actual rendering
+
+        rss::render_feeds(
+            base_url,
+            build,
+            &multitrack.feeds,
+            prefix,
+            &rss_channel,
+            site
+        );
+    }
+
+    // Render subscription choices page
+
+    let subscribe_dir = multitrack_dir.join(*build.locale.translations.subscribe_permalink);
+
+    fs::create_dir_all(&subscribe_dir).unwrap();
+
+    let subscribe_html = subscribe_html(
+        base_url,
+        build,
+        &multitrack.feeds,
+        prefix,
+        RootPrefix("../../"),
+        site,
+        &multitrack.theme,
+        &multitrack.title
+    );
+
+    fs::write(subscribe_dir.join("index.html"), subscribe_html).unwrap();
+}

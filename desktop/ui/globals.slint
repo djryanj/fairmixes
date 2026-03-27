@@ -1,0 +1,116 @@
+// SPDX-FileCopyrightText: 2026 Simon Repp
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+import {
+    ActivePane,
+    ContextId,
+    Id,
+    NavigationMode,
+    ObjectId,
+    OptionData
+} from "model.slint";
+
+export global Globals  {
+    pure callback get_index(value: string, values: [string]) -> int;
+
+    callback open_in_file_browser(source_path: string);
+
+    /// Primarily used by components to open documentation links
+    /// in the browser
+    callback open_url(url: string);
+
+    // Briefly fades in and out a (global, window-wide) notification
+    // communicating that the last made changes have been saved.
+    callback notify_saved;
+
+    callback persist_manifest(
+        content: string,
+        object_id: ObjectId,
+        source_path: string
+    );
+
+    callback persist_set(
+        id: Id,
+        index: int,
+        value: string
+    );
+
+    callback persist_set_vec(
+        id: Id,
+        index: int,
+        values: [string]
+    );
+
+    pure callback split_lines(values: [string]) -> string;
+    pure callback unsplit_lines(value: string) -> [string];
+
+    /// Used by the sidebar list/tree view to request folding/unfolding for
+    /// a specific entry
+    callback toggle_folded(source_path: string);
+
+    // TODO: Return line number (and potentially additonal context) regarding
+    // why it didn't validate
+    pure callback validate_download_codes(permalink: string) -> bool;
+
+    /// Used by Permalink components to validate the input (returns
+    /// an empty string for valid permalinks, otherwise a possible
+    /// valid alternative to the invalid input)
+    pure callback validate_permalink(permalink: string) -> string;
+
+    /// In case of error returns the count of characters
+    pure callback validate_synopsis(synopsis: string) -> int;
+
+    /// Used by Url components to validate the input (returns
+    /// an error message, or an empty string if it's a valid url)
+    pure callback validate_url(url: string) -> string;
+
+    callback view(pane: ActivePane, source_path: string);
+
+    pure public function settingDefaultsPane(id: Id) -> ActivePane {
+        if id.object_id == ObjectId.Artist {
+            ActivePane.ArtistDefaults
+        } else if id.object_id == ObjectId.Catalog {
+            ActivePane.CatalogDefaults
+        } else if id.object_id == ObjectId.Multitrack {
+            ActivePane.MultitrackDefaults
+        } else if id.object_id == ObjectId.MultitrackGroup {
+            if id.context_id == ContextId.TrackDefaults {
+                ActivePane.TrackDefaults
+            } else /* if id.context_id == ArtistDefaults|CatalogDefaults|Locals|MultitrackDefaults */ {
+                // Only track defaults can be set in a multitrack group,
+                // therefore we return a dummy value here (this branch is
+                // technically unused/unreachable).
+                ActivePane.Locals
+            }
+        } else if id.object_id == ObjectId.SiteGroup {
+            if id.context_id == ContextId.ArtistDefaults {
+                ActivePane.ArtistDefaults
+            } else if id.context_id == ContextId.CatalogDefaults {
+                ActivePane.CatalogDefaults
+            } else if id.context_id == ContextId.MultitrackDefaults {
+                ActivePane.MultitrackDefaults
+            } else if id.context_id == ContextId.TrackDefaults {
+                ActivePane.TrackDefaults
+            } else /* if id.context_id == ContextId.Locals */ {
+                // There are no local settings on a site group,
+                // therefore we return a dummy value here (this branch is
+                // technically unused/unreachable).
+                ActivePane.Locals
+            }
+        } else if id.object_id == ObjectId.Track {
+            ActivePane.TrackDefaults
+        } else /* if id.object_id == ObjectId.Site */ {
+            // Defaults can not be set for the site itself, we return an
+            // arbitrary value to satisfy the return type requirement. In
+            // other words this branch is technically unused/unreachable.
+            ActivePane.Locals
+        }
+    }
+
+    in-out property <ActivePane> active_pane: ActivePane.Locals;
+    in-out property <string> active_source_path;
+
+    in-out property <int> max_synopsis_chars;
+
+    in-out property <NavigationMode> navigation_mode: NavigationMode.Flat;
+}

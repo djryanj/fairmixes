@@ -1,0 +1,222 @@
+// SPDX-FileCopyrightText: 2026 Simon Repp
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+import { Button, ComboBox, LineEdit } from "std-widgets.slint";
+
+import { Debounced } from "debounced.slint";
+import { DocsLink } from "docs_link.slint";
+import { Globals } from "globals.slint";
+import { DocsData, OptionData } from "model.slint";
+import { Link } from "link.slint";
+import { SavedHint } from "saved_hint.slint";
+
+import { Default } from "./default.slint";
+
+export component Select inherits VerticalLayout {
+    in property <DocsData> docs;
+    in property <string> label;
+    in property <OptionData> option;
+    in property <[string]> option_labels;
+    in property <[string]> option_values;
+
+    property <string> active_valid: option.valid.length > 0 ? option.valid[option.valid.length - 1] : "";
+    property <int> active_valid_index: option.valid.length > 0 ? option.valid.length - 1 : 0;
+    property <bool> edit_intent: false;
+    property <bool> edit_mode: edit_intent || (active_valid.is-empty && option.default_chain.length == 0);
+
+    function save(index: int) {
+        let value = option_values[index];
+
+        Globals.persist_set(
+            option.id,
+            active_valid_index,
+            value
+        );
+
+        debounced_save_hint.trigger();
+        edit_intent = false;
+    }
+
+    spacing: 1rem;
+
+    debounced_save_hint := Debounced {
+        delay: 1ms;
+        triggered => saved_hint.trigger();
+    }
+
+    HorizontalLayout {
+        alignment: space-between;
+
+        HorizontalLayout {
+            spacing: 1rem;
+
+            Text {
+                font-size: 1rem;
+                font-weight: 600;
+                text: label;
+            }
+
+            saved_hint := SavedHint { }
+        }
+
+        DocsLink {
+            docs: docs;
+        }
+    }
+
+    for valid[index] in option.valid : HorizontalLayout {
+        if index != active_valid_index: HorizontalLayout {
+            alignment: start;
+            spacing: 1rem;
+
+            Text {
+                text: @tr("Unused setting (overridden by a subsequent re-declaration):");
+            }
+
+            Text {
+                text: valid;
+            }
+
+            Button {
+                text: @tr("Discard");
+
+                clicked => {
+                    Globals.persist_set(
+                        option.id,
+                        index,
+                        ""
+                    );
+                }
+            }
+        }
+    }
+
+    if !edit_mode : VerticalLayout {
+        if !active_valid.is-empty : HorizontalLayout {
+            spacing: 1rem;
+
+            LineEdit {
+                enabled: false;
+                read-only: true;
+                text: active_valid;
+            }
+
+            Button {
+                text: @tr("Edit");
+
+                clicked => {
+                    edit_intent = true;
+                }
+            }
+        }
+
+        if active_valid.is-empty && option.default_chain.length > 0 : HorizontalLayout {
+            spacing: 1rem;
+
+            Default {
+                default_chain: option.default_chain;
+                horizontal-stretch: 1;
+                id: option.id;
+
+                override => {
+                    edit_intent = true;
+                }
+            }
+
+            Button {
+                text: @tr("Override");
+
+                clicked => {
+                    edit_intent = true;
+                }
+            }
+        }
+    }
+
+    if edit_mode : HorizontalLayout {
+        spacing: 1rem;
+
+        combo_box := ComboBox {
+            current-index: Globals.get_index(active_valid, option_values);
+            model: option_labels;
+
+            opacity: edit_intent ? 1 : 0.5;
+
+            selected => {
+                edit_intent = true;
+            }
+        }
+
+        if edit_intent : Button {
+            text: @tr("Save");
+
+            clicked => save(combo_box.current-index);
+        }
+
+        if edit_intent : Button {
+            text: @tr("Cancel");
+
+            clicked => {
+                edit_intent = false;
+                combo_box.current-index = Globals.get_index(active_valid, option_values);
+            }
+        }
+
+        if edit_intent : Button {
+            text: option.default_chain.length > 0 ? @tr("Revert"): @tr("Discard");
+
+            clicked => {
+                if !active_valid.is-empty {
+                    Globals.persist_set(
+                        option.id,
+                        active_valid_index,
+                        ""
+                    );
+
+                    debounced_save_hint.trigger();
+                }
+
+                edit_intent = false;
+            }
+        }
+
+        Timer {
+            interval: 1ms;
+            triggered => {
+                // TODO: Should not happen when we just cleared/discarded it - then we definitely don't want
+                // it focused actually
+                combo_box.focus();
+                self.stop();
+            }
+        }
+    }
+
+    for invalid[index] in option.invalid: HorizontalLayout {
+        spacing: 1rem;
+
+        VerticalLayout {
+            spacing: 0.5rem;
+
+            Text {
+                color: red;
+                text: invalid.error;
+            }
+
+            Text {
+                text: invalid.content;
+            }
+        }
+
+        Button {
+            text: @tr("Discard");
+
+            clicked => {
+                Globals.persist_set(
+                    option.id,
+                    -1 - index,
+                    ""
+                );
+            }
+        }
+    }
+}

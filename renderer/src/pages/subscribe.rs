@@ -4,7 +4,9 @@
 use indoc::formatdoc;
 
 use faircamp_core::{
-    ProcCatalog,
+    Feeds,
+    ProcSite,
+    ProcTheme,
     SiteUrl
 };
 use faircamp_translations::Translations;
@@ -60,9 +62,11 @@ pub fn feed_choice(
 pub fn subscribe_html(
     base_url: &SiteUrl,
     build: &Build,
-    catalog: &ProcCatalog,
+    feeds: &Feeds,
     prefix: Option<Prefix>,
     root_prefix: RootPrefix,
+    site: &ProcSite,
+    theme: &ProcTheme,
     title: &str
 ) -> String {
     let translations = &build.locale.translations;
@@ -74,7 +78,7 @@ pub fn subscribe_html(
 
     let mut feed_choices = Vec::new();
 
-    if catalog.feeds.atom {
+    if feeds.atom {
         let r_feed_choice = feed_choice(
             base_url,
             feeds::ATOM_FILENAME,
@@ -87,7 +91,7 @@ pub fn subscribe_html(
         feed_choices.push(r_feed_choice);
     }
 
-    if catalog.feeds.generic_rss {
+    if feeds.generic_rss {
         let r_feed_choice = feed_choice(
             base_url,
             feeds::GENERIC_RSS_FILENAME,
@@ -100,7 +104,7 @@ pub fn subscribe_html(
         feed_choices.push(r_feed_choice);
     }
 
-    if catalog.feeds.media_rss {
+    if feeds.media_rss {
         let r_feed_choice = feed_choice(
             base_url,
             feeds::MEDIA_RSS_FILENAME,
@@ -113,7 +117,7 @@ pub fn subscribe_html(
         feed_choices.push(r_feed_choice);
     }
 
-    if catalog.feeds.podcast_rss {
+    if feeds.podcast_rss {
         let r_feed_choice = feed_choice(
             base_url,
             feeds::PODCAST_RSS_FILENAME,
@@ -149,10 +153,10 @@ pub fn subscribe_html(
     layout.render(
         &body,
         build,
-        catalog,
         RelatedFeeds::NotAvailable,
         root_prefix,
-        &catalog.theme,
+        site,
+        theme,
         &page_title
     )
 }

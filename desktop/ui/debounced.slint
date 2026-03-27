@@ -1,0 +1,28 @@
+// SPDX-FileCopyrightText: 2026 Simon Repp
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+/// A generic component to debounce actions (e.g. persisting changes).
+///  Debounce delay can be adjusted with the `delay` property.
+export component Debounced inherits Rectangle {
+	callback triggered;
+
+	in property <duration> delay: 100ms;
+
+    public function trigger() {
+        if timer.running {
+            timer.restart();
+        } else {
+            timer.start();
+        }
+    }
+
+    timer := Timer {
+        interval: delay;
+        running: false;
+
+        triggered => {
+            self.stop();
+            triggered();
+        }
+    }
+}

@@ -1,0 +1,45 @@
+// SPDX-FileCopyrightText: 2026 Simon Repp
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+import { DocsData } from "model.slint";
+
+// TODO: As we update the docs for 2.0, make the final decision whether theme gets
+// its own ("singleton") documentation url (probably yes), or whether the documentation
+// is duplicated/locally repeated (or if applies customized) for artist/catalog/...
+
+export global ThemeDocs {
+    out property <DocsData> cover_generator: {
+        label: "theme.cover_generator",
+        url: "https://simonrepp.com/faircamp/manual/artists-artist-eno.html#theme"
+    };
+
+    out property <DocsData> dark: {
+        label: "theme.dark",
+        url: "https://simonrepp.com/faircamp/manual/artists-artist-eno.html#theme"
+    };
+
+    out property <DocsData> font: {
+        label: "theme.font",
+        url: "https://simonrepp.com/faircamp/manual/artists-artist-eno.html#theme"
+    };
+
+    out property <DocsData> mode: {
+        label: "theme.mode",
+        url: "https://simonrepp.com/faircamp/manual/artists-artist-eno.html#theme"
+    };
+
+    out property <DocsData> light: {
+        label: "theme.light",
+        url: "https://simonrepp.com/faircamp/manual/artists-artist-eno.html#theme"
+    };
+
+    out property <DocsData> round_corners: {
+        label: "theme.round_corners",
+        url: "https://simonrepp.com/faircamp/manual/artists-artist-eno.html#theme"
+    };
+
+    out property <DocsData> waveforms: {
+        label: "theme.waveforms",
+        url: "https://simonrepp.com/faircamp/manual/artists-artist-eno.html#theme"
+    };
+}

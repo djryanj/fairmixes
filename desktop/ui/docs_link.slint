@@ -1,0 +1,75 @@
+// SPDX-FileCopyrightText: 2026 Simon Repp
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+import { Palette } from "std-widgets.slint";
+
+import { EditorColors } from "colors.slint";
+import { Globals } from "globals.slint";
+import { ExternalIcon } from "icons.slint";
+import { DocsData } from "model.slint";
+
+export component DocsLink inherits VerticalLayout {
+    in property <DocsData> docs;
+
+    alignment: start;
+
+    // TODO: Also display just the label if there is no url?
+
+    if !docs.url.is_empty : Rectangle {
+        focus_scope := FocusScope { }
+
+        touch_area := TouchArea {
+            mouse-cursor: pointer;
+
+            clicked => Globals.open_url(docs.url);
+        }
+
+        HorizontalLayout {
+            opacity: focus_scope.has-focus || touch_area.has-hover ? 1 : 0.8;
+
+            Rectangle {
+                border-bottom-left-radius: 3px;
+                border-top-left-radius: 3px;
+                border-color: Palette.foreground.with_alpha(0.2);
+                border-width: 0.5px;
+
+
+                HorizontalLayout {
+                    padding-bottom: 0.2rem;
+                    padding-left: 0.5rem;
+                    padding-right: 0.5rem;
+                    padding-top: 0.2rem;
+
+                    Text {
+                        font-size: 0.9rem;
+                        text: docs.label;
+                    }
+                }
+            }
+            Rectangle {
+                background: EditorColors.docs_background;
+                border-bottom-right-radius: 3px;
+                border-top-right-radius: 3px;
+
+                HorizontalLayout {
+                    padding-bottom: 0.2rem;
+                    padding-left: 0.5rem;
+                    padding-right: 0.5rem;
+                    padding-top: 0.2rem;
+                    spacing: 2px;
+
+                    Text {
+                        font-size: 0.8rem;
+                        color: EditorColors.docs_foreground;
+                        text: "Docs";
+                    }
+
+                    ExternalIcon {
+                        colorize: EditorColors.docs_foreground;
+                        size: 0.7;
+                    }
+                }
+            }
+        }
+    }
+}

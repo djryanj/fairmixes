@@ -1,0 +1,96 @@
+// SPDX-FileCopyrightText: 2026 Simon Repp
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+import {
+    Checkbox,
+    Field,
+    MultilineField,
+    Select,
+    Validation
+} from "form.slint";
+import { ArtistOptionsData, UnrecognizedOptionData } from "model.slint";
+import { Pane } from "pane.slint";
+import { Theme } from "theme/theme.slint";
+import { UnrecognizedOptions } from "unrecognized_options.slint";
+
+import { ArtistDocs } from "./artist_docs.slint";
+
+export component ArtistOptions inherits Pane {
+    in property <ArtistOptionsData> artist_options;
+    in property <[UnrecognizedOptionData]> unrecognized_options;
+
+    // TODO: Currently introduces extra padding that we do not want!
+    UnrecognizedOptions {
+        unrecognized_options: unrecognized_options;
+    }
+
+    Field {
+        docs: ArtistDocs.name;
+        label: @tr("Name");
+        option: artist_options.name;
+    }
+
+    Field {
+        docs: ArtistDocs.permalink;
+        label: @tr("Permalink");
+        option: artist_options.permalink;
+        validation: Validation.Permalink;
+    }
+
+    MultilineField {
+        docs: ArtistDocs.synopsis;
+        label: @tr("Synopsis");
+        option: artist_options.synopsis;
+        validation: Validation.Synopsis;
+    }
+
+    MultilineField {
+        docs: ArtistDocs.more;
+        label: @tr("More");
+        option: artist_options.more;
+    }
+
+    Field {
+        docs: ArtistDocs.more_label;
+        label: @tr("'More'-Label (Label for additional content)");
+        option: artist_options.more_label;
+    }
+
+    Select {
+        docs: ArtistDocs.m3u;
+        label: @tr("M3U Playlist");
+        option: artist_options.m3u;
+        option_labels: ["Enabled", "Disabled"];
+        option_values: ["true", "false"];
+    }
+
+    Select {
+        docs: ArtistDocs.copy_link;
+        label: @tr("Copy Link (Dedicated button to let users copy the URL)");
+        option: artist_options.copy_link;
+        option_labels: ["Enabled", "Disabled"];
+        option_values: ["true", "false"];
+    }
+
+    Checkbox {
+        docs: ArtistDocs.offline;
+        label: @tr("Offline");
+        option: artist_options.offline;
+    }
+
+    Checkbox {
+        docs: ArtistDocs.unlisted;
+        label: @tr("Unlisted");
+        option: artist_options.unlisted;
+    }
+
+    Checkbox {
+        docs: ArtistDocs.index_page;
+        label: @tr("Homepage");
+        option: artist_options.index_page;
+    }
+
+    Theme {
+        theme: artist_options.theme;
+    }
+}

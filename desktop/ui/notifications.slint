@@ -1,0 +1,132 @@
+// SPDX-FileCopyrightText: 2026 Simon Repp
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+import { Palette } from "std-widgets.slint";
+
+import { SizableIcon } from "icons.slint";
+
+component Notification inherits HorizontalLayout {
+    in property <color> accent_color;
+    in property <image> icon;
+    in property <string> text;
+
+    opacity: 0;
+
+    animate opacity {
+        duration: 500ms;
+    }
+
+    Rectangle {
+        background: accent_color;
+        border-bottom-left-radius: 4px;
+        border-top-left-radius: 4px;
+        height: 2.5rem;
+        width: 2.5rem;
+
+        HorizontalLayout {
+            alignment: center;
+
+            VerticalLayout {
+                alignment: center;
+
+                SizableIcon {
+                    accessible-role: none;
+                    colorize: black;
+                    size: 1;
+                    source: icon;
+                }
+            }
+        }
+    }
+
+    Rectangle {
+        background: Palette.background;
+        border-bottom-right-radius: 4px;
+        border-top-right-radius: 4px;
+
+        Rectangle {
+            background: Palette.foreground.with_alpha(0.05);
+            border-bottom-right-radius: 4px;
+            border-top-right-radius: 4px;
+
+            VerticalLayout {
+                alignment: center;
+                padding-left: 1rem;
+                padding-right: 1rem;
+
+                Text {
+                    color: Palette.foreground;
+                    text: text;
+                }
+            }
+        }
+    }
+}
+
+export component Notifications inherits HorizontalLayout {
+    callback notify_saved;
+    callback notify_updated;
+
+    alignment: end;
+    z: 1.0;
+
+    notify_saved => {
+        saved.opacity = 1;
+
+        if saved_fade_timer.running {
+            saved_fade_timer.restart();
+        } else {
+            saved_fade_timer.start();
+        }
+    }
+
+    notify_updated => {
+        updated.opacity = 1;
+
+        if updated_fade_timer.running {
+            updated_fade_timer.restart();
+        } else {
+            updated_fade_timer.start();
+        }
+    }
+
+    saved_fade_timer := Timer {
+        interval: 3s;
+        running: false;
+        triggered => {
+            self.stop();
+            saved.opacity = 0;
+        }
+    }
+
+    updated_fade_timer := Timer {
+        interval: 3s;
+        running: false;
+        triggered => {
+            self.stop();
+            updated.opacity = 0;
+        }
+    }
+
+    VerticalLayout {
+        alignment: end;
+        padding-bottom: 2rem;
+        padding-right: 2rem;
+        spacing: 1rem;
+
+        Rectangle {
+            saved := Notification {
+                accent_color: #fabd00;
+                icon: @image-url("icons/success.svg");
+                text: @tr("Saved changes to manifest");
+                y: updated.opacity > 0 ? -(updated.height + 1rem) : 0;
+            }
+
+            updated := Notification {
+                accent_color: #c90976;
+                icon: @image-url("icons/refresh.svg");
+                text: @tr("Updated data from manifest");
+            }
+        }
+    }
+}

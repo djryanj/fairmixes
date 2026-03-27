@@ -1,0 +1,169 @@
+// SPDX-FileCopyrightText: 2026 Simon Repp
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+use std::path::Path;
+use std::sync::Mutex;
+
+use enolib::RootElement;
+
+use crate::{
+    Cache,
+    Context,
+    DefaultChain,
+    Emitter,
+    ErrorCollector,
+    Feeds,
+    Origin,
+    PodcastDefaults,
+    PodcastDefaultChains,
+    Scope,
+    ScopedSetting,
+    Setting,
+    ThemeDefaultChains,
+    ThemeDefaults,
+    UnrecognizedOptionError
+};
+
+#[derive(Clone, Debug)]
+pub struct ArtistDefaultChains {
+    pub copy_link: DefaultChain<bool>,
+    pub feeds: DefaultChain<Feeds>,
+    pub m3u: DefaultChain<bool>,
+    pub more_label: DefaultChain<String>,
+    pub opengraph: DefaultChain<bool>,
+    pub podcast: PodcastDefaultChains,
+    pub theme: ThemeDefaultChains
+}
+
+#[derive(Clone, Debug)]
+pub struct ArtistDefaults {
+    pub copy_link: Setting<ScopedSetting, bool>,
+    pub feeds: Setting<ScopedSetting, Feeds>,
+    pub m3u: Setting<ScopedSetting, bool>,
+    pub more_label: Setting<ScopedSetting, String>,
+    pub opengraph: Setting<ScopedSetting, bool>,
+    pub podcast: PodcastDefaults,
+    pub theme: ThemeDefaults
+}
+
+impl ArtistDefaultChains {
+    pub fn merge(
+        &self,
+        defaults: &ArtistDefaults,
+        origin: &Origin
+    ) -> ArtistDefaultChains {
+        ArtistDefaultChains {
+            copy_link: self.copy_link.merge(&defaults.copy_link, origin),
+            feeds: self.feeds.merge(&defaults.feeds, origin),
+            m3u: self.m3u.merge(&defaults.m3u, origin),
+            more_label: self.more_label.merge(&defaults.more_label, origin),
+            opengraph: self.opengraph.merge(&defaults.opengraph, origin),
+            podcast: self.podcast.merge(&defaults.podcast, origin),
+            theme: self.theme.merge(&defaults.theme, origin)
+        }
+    }
+}
+
+impl ArtistDefaults {
+    pub const ALLOWED_KEYS: &[&str] = &[
+        "copy_link",
+        "feeds",
+        "m3u",
+        "more_label",
+        "opengraph",
+        "podcast",
+        "theme"
+    ];
+
+    pub fn emit(&self, emitter: &mut Emitter) {
+        self.copy_link.emit(emitter);
+        self.feeds.emit(emitter);
+        self.m3u.emit(emitter);
+        self.more_label.emit(emitter);
+        self.opengraph.emit(emitter);
+        self.podcast.emit(emitter);
+        self.theme.emit(emitter);
+    }
+
+    pub fn new() -> ArtistDefaults {
+        let scope = Scope::Artist;
+
+        ArtistDefaults {
+            copy_link: Setting::new("copy_link", scope),
+            feeds: Setting::new("feeds", scope),
+            m3u: Setting::new("m3u", scope),
+            more_label: Setting::new("more_label", scope),
+            opengraph: Setting::new("opengraph", scope),
+            podcast: PodcastDefaults::new(scope),
+            theme: ThemeDefaults::new(scope)
+        }
+    }
+
+    pub fn propagate(&self, origin: &Origin) -> ArtistDefaultChains {
+        ArtistDefaultChains {
+            copy_link: self.copy_link.propagate(origin),
+            feeds: self.feeds.propagate(origin),
+            m3u: self.m3u.propagate(origin),
+            more_label: self.more_label.propagate(origin),
+            opengraph: self.opengraph.propagate(origin),
+            podcast: self.podcast.propagate(origin),
+            theme: self.theme.propagate(origin)
+        }
+    }
+
+    pub fn read(
+        &mut self,
+        cache: &Mutex<Cache>,
+        context: &Context,
+        dir: &Path,
+        element: &dyn RootElement,
+        key: &str
+    ) -> Result<(), UnrecognizedOptionError> {
+        match key {
+            "copy_link" => self.copy_link.from_manifest(element),
+            "feeds" => self.feeds.from_manifest(element),
+            "m3u" => self.m3u.from_manifest(element),
+            "more_label" => self.more_label.from_manifest(element),
+            "opengraph" => self.opengraph.from_manifest(element),
+            _ if key.starts_with("podcast.") => self.podcast.from_manifest(element, key)?,
+            _ if key.starts_with("theme.") => {
+                self.theme.from_manifest_extended(
+                    cache,
+                    context,
+                    dir,
+                    element,
+                    key
+                )?
+            }
+            _ => {
+                let error = UnrecognizedOptionError::bad_key(ArtistDefaults::ALLOWED_KEYS);
+
+                return Err(error);
+            }
+        }
+
+        Ok(())
+    }
+}
+
+impl ErrorCollector for ArtistDefaults {
+    fn collect_errors(&self, errors: &mut Vec<String>) {
+        self.copy_link.collect_errors(errors);
+        self.feeds.collect_errors(errors);
+        self.m3u.collect_errors(errors);
+        self.more_label.collect_errors(errors);
+        self.opengraph.collect_errors(errors);
+        self.podcast.collect_errors(errors);
+        self.theme.collect_errors(errors);
+    }
+
+    fn count_errors(&self, count: &mut usize) {
+        self.copy_link.count_errors(count);
+        self.feeds.count_errors(count);
+        self.m3u.count_errors(count);
+        self.more_label.count_errors(count);
+        self.opengraph.count_errors(count);
+        self.podcast.count_errors(count);
+        self.theme.count_errors(count);
+    }
+}

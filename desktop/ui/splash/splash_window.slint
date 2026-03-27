@@ -1,7 +1,10 @@
 // SPDX-FileCopyrightText: 2026 Simon Repp
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { Button, ComboBox, HorizontalBox, VerticalBox } from "std-widgets.slint";
+import { Button } from "std-widgets.slint";
+
+import { Link } from "link.slint";
+import { Globals } from "globals.slint";
 
 export component SplashWindow inherits Window {
     callback close;
@@ -17,12 +20,42 @@ export component SplashWindow inherits Window {
     }
 
     VerticalLayout {
-        alignment: space-between;
+        spacing: 10px;
 
         Image {
             accessible-role: none;
             image-fit: cover;
             source: @image-url("../images/header.svg");
+        }
+
+        HorizontalLayout {
+            alignment: space-between;
+
+            HorizontalLayout {
+                spacing: 10px;
+
+                Link {
+                    text: "Website";
+
+                    clicked => Globals.open_url("https://simonrepp.com/faircamp");
+                }
+
+                Link {
+                    text: "Donate on ko-fi";
+
+                    clicked => Globals.open_url("https://ko-fi.com/simonrepp");
+                }
+
+                Link {
+                    text: "Donate on Liberapay";
+
+                    clicked => Globals.open_url("https://liberapay.com/simonrepp");
+                }
+            }
+
+            Text {
+                text: "Faircamp 2.0 Alpha Preview";
+            }
         }
     }
 }

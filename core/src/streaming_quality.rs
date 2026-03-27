@@ -14,6 +14,10 @@ pub enum StreamingQuality {
 }
 
 impl StreamingQuality {
+    pub fn default() -> StreamingQuality {
+        StreamingQuality::Standard
+    }
+
     /// Returns both streaming formats (we always render two) for iteration.
     /// [0] is the primary format (opus) which we preferentially offer for
     /// streaming through the website. [1] is the secondary format(mp3) which
@@ -45,6 +49,14 @@ impl StreamingQuality {
                 let message = format!("Unknown key '{key}' (available keys: frugal, original, standard)");
                 Err(message)
             }
+        }
+    }
+
+    pub fn key(&self) -> &'static str {
+        match self {
+            StreamingQuality::Frugal => "frugal",
+            StreamingQuality::Original => "original",
+            StreamingQuality::Standard => "standard"
         }
     }
 }

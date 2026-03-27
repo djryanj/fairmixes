@@ -7,8 +7,8 @@ use indoc::formatdoc;
 
 use faircamp_core::{
     SiteUrl,
-    ProcCatalog,
-    ProcRelease,
+    ProcMultitrack,
+    ProcSite,
     ProcTrack
 };
 use faircamp_util::{
@@ -31,8 +31,8 @@ use crate::widgets::volume_controls;
 pub fn track_embed_html(
     base_url: &SiteUrl,
     build: &Build,
-    catalog: &ProcCatalog,
-    release: Option<&ProcRelease>,
+    multitrack: Option<&ProcMultitrack>,
+    site: &ProcSite,
     track: &ProcTrack
 ) -> String {
     let root_prefix = RootPrefix("../../");
@@ -49,7 +49,7 @@ pub fn track_embed_html(
             let asset_basename = &track.asset_basename;
             let track_filename = format!("{asset_basename}{format_extension}");
 
-            let track_hash = hash_with_salt(&catalog.url_salt, |hasher| {
+            let track_hash = hash_with_salt(&site.url_salt, |hasher| {
                 track.permalink.hash(hasher);
                 format_dir.hash(hasher);
                 track_filename.hash(hasher);
@@ -111,7 +111,7 @@ pub fn track_embed_html(
         </div>
     "##);
 
-    let link_url = page_index_url(base_url, catalog, &track.permalink);
+    let link_url = page_index_url(base_url, &track.permalink, site);
 
     EmbedLayout::render(
         &body,

@@ -4,9 +4,9 @@
 use faircamp_core::{
     ProcArtistImage,
     ProcArtistImageAsset,
-    ProcCatalog,
     ProcCover,
-    ProcCoverAsset
+    ProcCoverAsset,
+    ProcSite
 };
 use faircamp_util::html_escape_inside_attribute;
 
@@ -121,7 +121,7 @@ impl OpenGraphMeta {
 
     pub fn tags(
         &self,
-        catalog: &ProcCatalog,
+        site: &ProcSite,
         language_code: &str
     ) -> String {
         let mut tags = Vec::new();
@@ -148,7 +148,7 @@ impl OpenGraphMeta {
 
         tags.push(format!(r#"<meta property="og:locale" content="{language_code}"/>"#));
 
-        let site_name_escaped = html_escape_inside_attribute(&catalog.title);
+        let site_name_escaped = html_escape_inside_attribute(&site.title);
         tags.push(format!(r#"<meta property="og:site_name" content="{site_name_escaped}"/>"#));
 
         let title_escaped = html_escape_inside_attribute(&self.title);

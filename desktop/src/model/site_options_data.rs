@@ -1,0 +1,48 @@
+// SPDX-FileCopyrightText: 2026 Simon Repp
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+use faircamp_core::SiteOptions;
+
+use crate::{
+    ContextId,
+    IdBuilder,
+    OptionData,
+    SettingId,
+    SiteOptionsData
+};
+
+impl SiteOptionsData {
+    pub fn from(
+        id: &IdBuilder,
+        site_options: &SiteOptions
+    ) -> SiteOptionsData {
+        let id = id.with_context(ContextId::Locals);
+
+        let base_url = OptionData::without_default_chain(
+            id.for_setting(SettingId::BaseUrl),
+            &site_options.base_url
+        );
+
+        let clean_urls = OptionData::without_default_chain(
+            id.for_setting(SettingId::CleanUrls),
+            &site_options.clean_urls
+        );
+
+        let faircamp_signature = OptionData::without_default_chain(
+            id.for_setting(SettingId::FaircampSignature),
+            &site_options.faircamp_signature
+        );
+
+        let title = OptionData::without_default_chain(
+            id.for_setting(SettingId::Title),
+            &site_options.title
+        );
+
+        SiteOptionsData {
+            base_url,
+            clean_urls,
+            faircamp_signature,
+            title
+        }
+    }
+}

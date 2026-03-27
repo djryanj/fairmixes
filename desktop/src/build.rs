@@ -30,18 +30,18 @@ pub fn build(gui_context: &Arc<GuiContext<GuiReporter>>) {
     let log_window_weak = log_window.as_weak();
     gui_context.processing.reporter.set_log_window(Some(log_window_weak));
 
-    let catalog = gui_context.catalog_ref();
+    let site = gui_context.site_ref();
 
     thread::spawn(move || {
-        let preprocessed_catalog = {
+        let proc_site = {
             // TODO: This bubbles up a potential io::Error now. We should specifically
             // handle this condition instead of just .unwrap()-ing it.
             faircamp_core::preprocess(
                 invocation_time,
                 &gui_context.cache,
-                &catalog,
                 &gui_context.context,
-                &gui_context.processing
+                &gui_context.processing,
+                &site
             ).unwrap()
         };
 
@@ -52,9 +52,9 @@ pub fn build(gui_context: &Arc<GuiContext<GuiReporter>>) {
         // with assets used by faircamp.
         match faircamp_renderer::render(
             &gui_context.context.build_dir,
-            &preprocessed_catalog,
             debug_translations,
             invocation_time,
+            &proc_site,
             theming_widget
         ) {
             Ok(stats) => print_stats(invocation_time, stats),
@@ -68,12 +68,12 @@ pub fn build(gui_context: &Arc<GuiContext<GuiReporter>>) {
             gui_context.cache.lock().unwrap().optimize(
                 &gui_context.context.cache_dir,
                 invocation_time,
-                catalog.cache_optimization,
+                site.cache_optimization(),
                 &gui_context.processing
             );
         }
 
-        if catalog.clean_urls || theming_widget {
+        if site.clean_urls() || theming_widget {
             let ip = None;
             let port = None;
 

@@ -1,0 +1,273 @@
+// SPDX-FileCopyrightText: 2026 Simon Repp
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+import {
+    Button,
+    LineEdit,
+    ScrollView
+} from "std-widgets.slint";
+
+import { SizableIcon } from "icons.slint";
+import { Globals } from "globals.slint";
+import { Link } from "link.slint";
+import {
+    NavigationMode,
+    SiteTreeData,
+    SiteTreeDirData,
+    SiteTreeListItemData
+} from "model.slint";
+
+import { SiteTreeDir } from "./site_tree_dir.slint";
+import { SiteTreeListItem  } from "./site_tree_list_item.slint";
+
+component Header inherits HorizontalLayout {
+    in property <string> label;
+
+    alignment: space-between;
+    padding-bottom: 0.5rem;
+    padding-left: 0.2rem;
+    padding-top: 0.2rem;
+
+    Text {
+        font-weight: 600;
+        text: label;
+    }
+
+    @children
+}
+
+component HeaderAction inherits Rectangle {
+    callback clicked <=> touch_area.clicked;
+
+    in property <image> icon;
+    in property <bool> icon_only: false;
+    in property <string> label;
+
+    focus_scope := FocusScope { }
+
+    touch_area := TouchArea {
+        mouse-cursor: pointer;
+    }
+
+    HorizontalLayout {
+        opacity: focus_scope.has-focus || touch_area.has-hover ? 1 : 0.8;
+        spacing: 0.2rem;
+
+        if icon_only : SizableIcon {
+            accessible-role: button;
+            accessible-description: label;
+            source: icon;
+        }
+
+        if !icon_only : SizableIcon {
+            accessible-role: none;
+            source: icon;
+        }
+
+        if !icon_only : VerticalLayout {
+            alignment: center;
+
+            Text {
+                text: label;
+            }
+        }
+    }
+}
+
+component FlatNavigation inherits VerticalLayout {
+    callback create_artist;
+    callback create_catalog;
+    callback create_release;
+
+    in property <SiteTreeData> site_tree;
+
+    ScrollView {
+        horizontal-scrollbar-policy: always-off;
+
+        VerticalLayout {
+            alignment: start;
+            spacing: 0.6rem;
+
+            VerticalLayout {
+                Header {
+                    label: @tr("Site");
+
+                    HeaderAction {
+                        icon: @image-url("icons/index.svg");
+                        label: @tr("Flat view");
+
+                        clicked => {
+                            Globals.navigation_mode = NavigationMode.Tree;
+                        }
+                    }
+                }
+
+                SiteTreeListItem {
+                    active: Globals.active_source_path.is_empty;
+                    list_item: site_tree.site;
+                }
+            }
+
+            if site_tree.catalogs.length > 0 : VerticalLayout {
+                Header {
+                    label: @tr("Catalogs");
+
+                    HeaderAction {
+                        icon: @image-url("icons/create.svg");
+                        icon_only: true;
+                        label: @tr("Create catalog");
+
+                        clicked => {
+                            create_catalog();
+                        }
+                    }
+                }
+
+                for list_item in site_tree.catalogs : SiteTreeListItem {
+                    active: Globals.active_source_path == list_item.source_path;
+                    list_item: list_item;
+                }
+            }
+
+            if site_tree.artists.length > 0 : VerticalLayout {
+                Header {
+                    label: @tr("Artists");
+
+                    HeaderAction {
+                        icon: @image-url("icons/create.svg");
+                        icon_only: true;
+                        label: @tr("Create artist");
+
+                        clicked => {
+                            create_artist();
+                        }
+                    }
+                }
+
+                for list_item in site_tree.artists : SiteTreeListItem {
+                    active: Globals.active_source_path == list_item.source_path;
+                    list_item: list_item;
+                }
+            }
+
+            if site_tree.releases.length > 0 : VerticalLayout {
+                Header {
+                    label: @tr("Releases");
+
+                    HeaderAction {
+                        icon: @image-url("icons/create.svg");
+                        icon_only: true;
+                        label: @tr("Add release");
+
+                        clicked => {
+                            create_release();
+                        }
+                    }
+                }
+
+                for list_item in site_tree.releases : SiteTreeListItem {
+                    active: Globals.active_source_path == list_item.source_path;
+                    list_item: list_item;
+                }
+            }
+
+            if site_tree.invalid_dirs.length > 0 : VerticalLayout {
+                Header {
+                    label: @tr("Invalid directories");
+                }
+
+                for list_item in site_tree.invalid_dirs : SiteTreeListItem {
+                    active: Globals.active_source_path == list_item.source_path;
+                    list_item: list_item;
+                }
+            }
+        }
+    }
+}
+
+component TreeNavigation inherits VerticalLayout {
+    in property <SiteTreeData> site_tree;
+
+    ScrollView {
+        VerticalLayout {
+            alignment: start;
+
+            Header {
+                label: @tr("Site");
+
+                    HeaderAction {
+                        icon: @image-url("icons/index.svg");
+                        label: @tr("Tree view");
+
+                        clicked => {
+                            Globals.navigation_mode = NavigationMode.Flat;
+                        }
+                    }
+            }
+
+            if site_tree.dirs.length > 0 : VerticalLayout {
+                for site_tree_dir in site_tree.dirs : SiteTreeDir {
+                    active: Globals.active_source_path == site_tree_dir.source_path;
+                    site_tree_dir: site_tree_dir;
+                }
+            }
+
+            if site_tree.dirs.length == 0 : Header {
+                label: @tr("Nothing yet");
+            }
+        }
+    }
+}
+
+export component Navigation inherits Rectangle {
+    callback build;
+    callback create_artist;
+    callback create_catalog;
+    callback create_release;
+    callback filter(string);
+
+    in property <bool> build_enabled;
+    in property <SiteTreeData> site_tree;
+
+    max-width: 32rem;
+    min-width: 24rem;
+    preferred-width: 28rem;
+
+    VerticalLayout {
+        padding: 10px;
+
+        VerticalLayout {
+            spacing: 0.5rem;
+
+            // Button {
+            //     primary: simple;
+            //     text: simple ? @tr("Tree view") : @tr("List view");
+            //     clicked => { simple = !simple; };
+            // }
+
+            // LineEdit {
+            //     placeholder-text: @tr("Filter");
+            //     edited(query) => filter(query);
+            // }
+
+            if Globals.navigation_mode == NavigationMode.Flat : FlatNavigation {
+                site_tree: site_tree;
+
+                create_artist => create_artist();
+                create_catalog => create_catalog();
+                create_release => create_release();
+            }
+
+            if Globals.navigation_mode == NavigationMode.Tree : TreeNavigation {
+                site_tree: site_tree;
+            }
+        }
+
+        Button {
+            enabled: build_enabled;
+            text: "Build";
+
+            clicked => build();
+        }
+    }
+}

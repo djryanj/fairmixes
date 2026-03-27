@@ -25,7 +25,7 @@ pub struct HtmlAndStripped {
     pub stripped: String
 }
 
-pub fn to_html(base_url: &Option<SiteUrl>, markdown_text: &str) -> String {
+pub fn to_html(base_url: Option<&SiteUrl>, markdown_text: &str) -> String {
     let parser = Parser::new(markdown_text);
 
     let parser = parser.map(|event| match &event {
@@ -71,7 +71,7 @@ pub fn to_html(base_url: &Option<SiteUrl>, markdown_text: &str) -> String {
 }
 
 pub fn to_html_and_stripped(
-    base_url: &Option<SiteUrl>,
+    base_url: Option<&SiteUrl>,
     markdown_text: &str
 ) -> HtmlAndStripped {
     HtmlAndStripped {

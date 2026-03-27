@@ -1,0 +1,185 @@
+// SPDX-FileCopyrightText: 2026 Simon Repp
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+use faircamp_core::{
+    DownloadAccess,
+    Price,
+    StreamingQuality,
+    TagAgenda,
+    TagMeta,
+    TrackDefaultChains,
+    TrackNumbering,
+    TrackOptions
+};
+
+use crate::{
+    ContextId,
+    IdBuilder,
+    OptionData,
+    SettingId,
+    SettingVecStringData,
+    ThemeOptionsData,
+    TrackOptionsData
+};
+
+impl TrackOptionsData {
+    pub fn from_options(
+        id: &IdBuilder,
+        tag_meta: Option<&TagMeta>,
+        track_default_chains: &TrackDefaultChains,
+        track_options: &TrackOptions
+    ) -> TrackOptionsData {
+        let id = id.with_context(ContextId::Locals);
+
+        let copy_link = OptionData::with_default_chain2(
+            &track_default_chains.copy_link,
+            id.for_setting(SettingId::CopyLink),
+            &track_options.copy_link,
+            Some(true)
+        );
+
+        let download_access = OptionData::with_default_chain2(
+            &track_default_chains.download_access,
+            id.for_setting(SettingId::DownloadAccess),
+            &track_options.download_access,
+            Some(DownloadAccess::Free)
+        );
+
+        let download_codes = SettingVecStringData::with_default_chain2(
+            &track_default_chains.download_codes,
+            id.for_setting(SettingId::DownloadCodes),
+            &track_options.download_codes,
+            None
+        );
+
+        let download_formats = OptionData::with_default_chain2(
+            &track_default_chains.download_formats,
+            id.for_setting(SettingId::DownloadFormats),
+            &track_options.download_formats,
+            None
+        );
+
+        let index_page = OptionData::without_default_chain(
+            id.for_setting(SettingId::IndexPage),
+            &track_options.index_page
+        );
+
+        let more = OptionData::without_default_chain(
+            id.for_setting(SettingId::More),
+            &track_options.more
+        );
+
+        let more_label = OptionData::with_default_chain2(
+            &track_default_chains.more_label,
+            id.for_setting(SettingId::MoreLabel),
+            &track_options.more_label,
+            // TODO: Would be great to have "More" here as the system default,
+            // but for this we need to access translations, which might be a
+            // whole lot of work.
+            None
+        );
+
+        let offline = OptionData::without_default_chain(
+            id.for_setting(SettingId::Offline),
+            &track_options.offline
+        );
+
+        let permalink = OptionData::without_default_chain(
+            id.for_setting(SettingId::Permalink),
+            &track_options.permalink
+        );
+
+        let podcast_explicit = OptionData::with_default_chain2(
+            &track_default_chains.podcast_explicit,
+            id.for_setting(SettingId::PodcastExplicit),
+            &track_options.podcast_explicit,
+            None
+        );
+
+        let price = OptionData::with_default_chain2(
+            &track_default_chains.price,
+            id.for_setting(SettingId::Price),
+            &track_options.price,
+            Some(Price::default())
+        );
+
+        let streaming_quality = OptionData::with_default_chain2(
+            &track_default_chains.streaming_quality,
+            id.for_setting(SettingId::StreamingQuality),
+            &track_options.streaming_quality,
+            Some(StreamingQuality::default())
+        );
+
+        let synopsis = OptionData::without_default_chain(
+            id.for_setting(SettingId::Synopsis),
+            &track_options.synopsis
+        );
+
+        let tags = OptionData::with_default_chain2(
+            &track_default_chains.tags,
+            id.for_setting(SettingId::Tags),
+            &track_options.tags,
+            Some(TagAgenda::default())
+        );
+
+        let theme = ThemeOptionsData::from_options(
+            &id,
+            &track_default_chains.theme,
+            &track_options.theme
+        );
+
+        let title_tag_default = tag_meta
+            .as_ref()
+            .and_then(|tag_meta| tag_meta.title().as_ref());
+
+        let title = OptionData::with_tag_default(
+            title_tag_default,
+            id.for_setting(SettingId::Title),
+            &track_options.title
+        );
+
+        let track_number_tag_default = tag_meta
+            .as_ref()
+            .and_then(|tag_meta| tag_meta.track_number().as_ref());
+
+        let track_number = OptionData::with_tag_default(
+            track_number_tag_default,
+            id.for_setting(SettingId::TrackNumber),
+            &track_options.track_number
+        );
+
+        let track_numbering = OptionData::with_default_chain2(
+            &track_default_chains.track_numbering,
+            id.for_setting(SettingId::TrackNumbering),
+            &track_options.track_numbering,
+            Some(TrackNumbering::default())
+        );
+
+        let unlisted = OptionData::without_default_chain(
+            id.for_setting(SettingId::Unlisted),
+            &track_options.unlisted
+        );
+
+        TrackOptionsData {
+            copy_link,
+            download_access,
+            download_codes,
+            download_formats,
+            index_page,
+            more,
+            more_label,
+            offline,
+            permalink,
+            podcast_explicit,
+            price,
+            streaming_quality,
+            synopsis,
+            tags,
+            theme,
+            title,
+            track_number,
+            track_numbering,
+            unlisted
+        }
+    }
+}

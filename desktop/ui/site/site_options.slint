@@ -1,0 +1,42 @@
+// SPDX-FileCopyrightText: 2026 Simon Repp
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+import {
+    Checkbox,
+    Field,
+    MultilineField,
+    Validation
+} from "form.slint";
+import { SiteOptionsData } from "model.slint";
+import { Pane } from "pane.slint";
+
+import { SiteDocs } from "./site_docs.slint";
+
+export component SiteOptions inherits Pane {
+	in property <SiteOptionsData> site_options;
+
+    Field {
+        docs: SiteDocs.base_url;
+        label: @tr("Public site address");
+        option: site_options.base_url;
+        validation: Validation.Url;
+    }
+
+    Field {
+        docs: SiteDocs.title;
+        label: @tr("Title");
+        option: site_options.title;
+    }
+
+    Checkbox {
+        docs: SiteDocs.faircamp_signature;
+        label: @tr("Faircamp signature");
+        option: site_options.faircamp_signature;
+    }
+
+    Checkbox {
+        docs: SiteDocs.clean_urls;
+        label: @tr("Clean URLs");
+        option: site_options.clean_urls;
+    }
+}

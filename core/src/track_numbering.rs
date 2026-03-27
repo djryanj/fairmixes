@@ -14,7 +14,7 @@ use serde_derive::{Deserialize, Serialize};
 /// the track number might be used to compute hashes, and unstable types
 /// would mean unstable hashes.
 #[derive(Clone, Copy, Debug, Deserialize, Hash, PartialEq, Serialize)]
-pub struct TrackNumber(pub usize);
+pub struct TrackNumber(pub u32);
 
 #[derive(Clone, Copy, Debug)]
 pub enum TrackNumbering {
@@ -33,7 +33,7 @@ impl TrackNumber {
         format!("{:02}", self.0)
     }
 
-    pub fn format(&self, track_numbering: &TrackNumbering) -> String {
+    pub fn format(&self, track_numbering: TrackNumbering) -> String {
         let number = self.0;
 
         match track_numbering {
@@ -51,7 +51,7 @@ impl TrackNumber {
     // Converts a number to a roman numeral, using standard "modern" style
     // roman numerals (i.e. with subtractive notation and in the range
     // 1-3999).
-    fn to_roman(number: usize) -> String {
+    fn to_roman(number: u32) -> String {
         let thousands = match number / 1000 {
             0 => "",
             1 => "M",
@@ -112,7 +112,19 @@ impl Display for TrackNumber {
     }
 }
 
+impl Iterator for TrackNumber {
+    type Item = TrackNumber;
+
+    fn next(&mut self) -> Option<TrackNumber> {
+        Some(TrackNumber(self.0 + 1))
+    }
+}
+
 impl TrackNumbering {
+    pub fn default() -> TrackNumbering {
+        TrackNumbering::ArabicDotted
+    }
+
     pub fn from_key(key: &str) -> Option<TrackNumbering> {
         match key {
             "arabic" => Some(TrackNumbering::Arabic),
@@ -126,12 +138,17 @@ impl TrackNumbering {
             _ =>  None
         }
     }
-}
 
-impl Iterator for TrackNumber {
-    type Item = TrackNumber;
-
-    fn next(&mut self) -> Option<TrackNumber> {
-        Some(TrackNumber(self.0 + 1))
+    pub fn key(&self) -> &'static str {
+        match self {
+            TrackNumbering::Arabic => "arabic",
+            TrackNumbering::ArabicDotted => "arabic-dotted",
+            TrackNumbering::ArabicPadded => "arabic-padded",
+            TrackNumbering::Disabled => "disabled",
+            TrackNumbering::Hexadecimal => "hexadecimal",
+            TrackNumbering::HexadecimalPadded => "hexadecimal-padded",
+            TrackNumbering::Roman => "roman",
+            TrackNumbering::RomanDotted => "roman-dotted"
+        }
     }
 }

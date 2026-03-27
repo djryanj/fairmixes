@@ -364,7 +364,7 @@ impl AudioView {
 
             ffmpeg::process(
                 cover_path,
-                &context.catalog_dir.join(&self.file_meta.path),
+                &context.site_dir.join(&self.file_meta.path),
                 &context.cache_dir.join(&target_filename),
                 self.audio.format_family,
                 tag_mapping,
@@ -399,7 +399,7 @@ impl AudioView {
 
             Ok((path, size))
         } else {
-            let path = context.catalog_dir.join(&self.file_meta.path);
+            let path = context.site_dir.join(&self.file_meta.path);
             let size = self.file_meta.size;
 
             Ok((path, size))

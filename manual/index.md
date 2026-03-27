@@ -25,7 +25,7 @@ definitely check out the reference to get the full picture.
 A faircamp site is tweaked, configured, extended, themed, etc. through
 so called manifests. There are four different types of manifest files,
 clearly identified by their respective filename ([artist.eno](artists-artist-eno.html),
-[catalog.eno](catalog-catalog-eno.html), [release.eno](releases-release-eno.html),
+[catalog.eno](catalog-catalog-eno.html), [multitrack.eno](multitrack-multitrack-eno.html),
 [track.eno](tracks-track-eno.html)). The reference provides a detailed
 list of all available options for each type of manifest.
 

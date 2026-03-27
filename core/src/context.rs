@@ -6,25 +6,25 @@ use std::path::PathBuf;
 pub struct Context {
     pub build_dir: PathBuf,
     pub cache_dir: PathBuf,
-    pub catalog_dir: PathBuf,
     pub exclude_patterns: Vec<String>,
-    pub include_patterns: Vec<String>
+    pub include_patterns: Vec<String>,
+    pub site_dir: PathBuf
 }
 
 impl Context {
        pub fn new(
         build_dir: PathBuf,
         cache_dir: PathBuf,
-        catalog_dir: PathBuf,
         exclude_patterns: Vec<String>,
-        include_patterns: Vec<String>
+        include_patterns: Vec<String>,
+        site_dir: PathBuf
     ) -> Context {
         Context {
             build_dir,
             cache_dir,
-            catalog_dir,
             exclude_patterns,
-            include_patterns
+            include_patterns,
+            site_dir
         }
     }
 }

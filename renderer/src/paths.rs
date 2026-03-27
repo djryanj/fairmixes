@@ -6,11 +6,11 @@ use std::fmt::{Display, Formatter};
 use faircamp_core::{
     ProcArtistImageAsset,
     ProcBackgroundAsset,
-    ProcCatalog,
     ProcCover,
     ProcCoverAsset,
     ProcFeedImage,
-    ProcRelease,
+    ProcMultitrack,
+    ProcSite,
     ProcTrack,
     SiteUrl
 };
@@ -32,15 +32,15 @@ pub struct IndexHtmlSuffix(pub &'static str);
 #[derive(Clone, Copy)]
 pub struct IndexSuffix(pub &'static str);
 
+/// A prefix typed for releases only. A prefix is either empty ("") or
+/// guaranteed to end on a trailing slash (e.g. "../" or "../foo/").
+#[derive(Clone, Copy)]
+pub struct MultitrackPrefix<'a>(pub &'a str);
+
 /// A prefix is either empty ("") or guaranteed to end on a trailing slash
 /// (e.g. "../" or "../foo/").
 #[derive(Clone, Copy)]
 pub struct Prefix<'a>(pub &'a str);
-
-/// A prefix typed for releases only. A prefix is either empty ("") or
-/// guaranteed to end on a trailing slash (e.g. "../" or "../foo/").
-#[derive(Clone, Copy)]
-pub struct ReleasePrefix<'a>(pub &'a str);
 
 // Can't this use static lifetime as well?
 #[derive(Clone, Copy)]
@@ -102,15 +102,15 @@ pub fn file_url(
 /// root_prefix ("../") + permalink ("foo") + index_suffix ("/") = "../foo/"
 /// If clean_urls is disabled however, we always append an index_suffix "/index.html",
 /// so that above example would result in "../foo/index.html".
-pub fn index_suffix(catalog: &ProcCatalog) -> IndexSuffix {
-    match catalog.clean_urls {
+pub fn index_suffix(site: &ProcSite) -> IndexSuffix {
+    match site.clean_urls {
         true => IndexSuffix("/"),
         false => IndexSuffix("/index.html")
     }
 }
 
-pub fn index_html_suffix(catalog: &ProcCatalog) -> IndexHtmlSuffix {
-    match catalog.clean_urls {
+pub fn index_html_suffix(site: &ProcSite) -> IndexHtmlSuffix {
+    match site.clean_urls {
         true => IndexHtmlSuffix(""),
         false => IndexHtmlSuffix("index.html")
     }
@@ -120,9 +120,9 @@ pub fn index_html_suffix(catalog: &ProcCatalog) -> IndexHtmlSuffix {
 /// appended based on the catalog.clean_urls setting.
 pub fn index_url(
     base_url: &SiteUrl,
-    catalog: &ProcCatalog
+    site: &ProcSite
 ) -> String {
-    match catalog.clean_urls {
+    match site.clean_urls {
         true => base_url.with_trailing_slash.clone(),
         false => base_url.with_trailing_slash.clone() + "index.html"
     }
@@ -131,10 +131,10 @@ pub fn index_url(
 /// The passed prefix must be empty or with trailing slash
 pub fn page_index_adaptive_url(
     base_url: &SiteUrl,
-    catalog: &ProcCatalog,
-    prefix: Prefix
+    prefix: Prefix,
+    site: &ProcSite
 ) -> String {
-    match catalog.clean_urls {
+    match site.clean_urls {
         true => base_url.with_trailing_slash.clone() + prefix.as_str(),
         false => base_url.with_trailing_slash.clone() + prefix.as_str() + "index.html"
     }
@@ -143,10 +143,10 @@ pub fn page_index_adaptive_url(
 /// The passed path must be without leading and trailing slash
 pub fn page_index_url(
     base_url: &SiteUrl,
-    catalog: &ProcCatalog,
-    path: impl AsRef<str>
+    path: impl AsRef<str>,
+    site: &ProcSite
 ) -> String {
-    match catalog.clean_urls {
+    match site.clean_urls {
         true => base_url.with_trailing_slash.clone() + path.as_ref() + "/",
         false => base_url.with_trailing_slash.clone() + path.as_ref() + "/index.html"
     }
@@ -169,11 +169,11 @@ pub fn page_prefix(
     base_url.with_trailing_slash.clone() + path.as_ref() + "/"
 }
 
-pub fn release_page_prefix(release: &ProcRelease) -> String {
-    if release.index_page {
+pub fn multitrack_page_prefix(multitrack: &ProcMultitrack) -> String {
+    if multitrack.index_page {
         String::new()
     } else {
-        format!("{}/", release.permalink)
+        format!("{}/", multitrack.permalink)
     }
 }
 
@@ -215,6 +215,18 @@ impl Display for IndexSuffix {
     }
 }
 
+impl<'a> MultitrackPrefix<'a> {
+    pub fn into_prefix(self) -> Prefix<'a> {
+        Prefix(self.0)
+    }
+}
+
+impl<'a> Display for MultitrackPrefix<'a> {
+    fn fmt(&self, formatter: &mut Formatter) -> std::fmt::Result {
+        write!(formatter, "{}", self.0)
+    }
+}
+
 impl<'a> Prefix<'a> {
     pub fn as_str(&self) -> &str {
         &self.0
@@ -222,18 +234,6 @@ impl<'a> Prefix<'a> {
 }
 
 impl<'a> Display for Prefix<'a> {
-    fn fmt(&self, formatter: &mut Formatter) -> std::fmt::Result {
-        write!(formatter, "{}", self.0)
-    }
-}
-
-impl<'a> ReleasePrefix<'a> {
-    pub fn into_prefix(self) -> Prefix<'a> {
-        Prefix(self.0)
-    }
-}
-
-impl<'a> Display for ReleasePrefix<'a> {
     fn fmt(&self, formatter: &mut Formatter) -> std::fmt::Result {
         write!(formatter, "{}", self.0)
     }

@@ -1,0 +1,15 @@
+// SPDX-FileCopyrightText: 2026 Simon Repp
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+import { OriginData } from "./propagation.slint";
+
+export struct GroupData {
+    // TODO: Potentially use this to indicate (e.g. in the tree view) whether
+    // the group supplies defaults for its children (either based on is_empty
+    // or displaying the actual number of defaults - in the future we could
+    // even think about showing a pop-over that lists the defaults that have
+    // been set)
+    defaults_count: int,
+    dir_name: string,
+    source_path: string
+}

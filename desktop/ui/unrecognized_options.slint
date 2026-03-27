@@ -1,0 +1,41 @@
+// SPDX-FileCopyrightText: 2026 Simon Repp
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+import { Button, TextEdit } from "std-widgets.slint";
+
+import { UnrecognizedOptionData } from "model.slint";
+
+export component UnrecognizedOption inherits VerticalLayout {
+    in property <UnrecognizedOptionData> unrecognized_option;
+
+    spacing: 0.5rem;
+
+    Text {
+        text: @tr("The option below has not been recognized. You can make corrections here and update it.");
+        wrap: word-wrap;
+    }
+
+    Text {
+        text: unrecognized_option.error;
+        wrap: word-wrap;
+    }
+
+    TextEdit {
+        min-height: 3rem;
+        text: unrecognized_option.content;
+    }
+
+    Button {
+        text: @tr("Update");
+    }
+}
+
+export component UnrecognizedOptions inherits VerticalLayout {
+    in property <[UnrecognizedOptionData]> unrecognized_options;
+
+    spacing: 1rem;
+
+    for unrecognized_option in unrecognized_options : UnrecognizedOption {
+        unrecognized_option: unrecognized_option;
+    }
+}

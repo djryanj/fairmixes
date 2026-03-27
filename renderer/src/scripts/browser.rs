@@ -7,9 +7,9 @@ use indoc::formatdoc;
 
 use faircamp_core::{
     ProcArtist,
-    ProcCatalog,
-    ProcFlatReleaseRef,
-    ProcRelease,
+    ProcMultitrack,
+    ProcReleaseRef,
+    ProcSite,
     ProcTrack,
     SortDirection
 };
@@ -19,7 +19,7 @@ use crate::Build;
 use crate::paths::{
     artist_image_target_filename,
     cover_image_160_target_filename,
-    release_page_prefix,
+    multitrack_page_prefix,
     track_page_prefix
 };
 
@@ -73,27 +73,27 @@ fn artist_js_object(artist: &ProcArtist) -> String {
 
 pub fn generate_browser_js(
     build: &mut Build,
-    catalog: &ProcCatalog,
+    site: &ProcSite,
 ) {
-    let mut releases_asc_by_date = catalog.public_releases();
+    let mut releases_asc_by_date = site.public_releases();
 
-    releases_asc_by_date.sort_by(|flat_release_a, flat_release_b| {
-        ProcFlatReleaseRef::cmp_latest_release_date(
-            flat_release_a,
-            flat_release_b,
+    releases_asc_by_date.sort_by(|release_a, release_b| {
+        ProcReleaseRef::cmp_latest_release_date(
+            release_a,
+            release_b,
             SortDirection::Asc
         )
     });
 
     let r_releases = releases_asc_by_date
         .iter()
-        .map(|flat_release| {
-            match flat_release {
-                ProcFlatReleaseRef::Multitrack(release) => {
-                    multitrack_js_object(catalog, release)
+        .map(|release| {
+            match release {
+                ProcReleaseRef::Multitrack(multitrack) => {
+                    multitrack_js_object(multitrack, site)
                 }
-                ProcFlatReleaseRef::Track(track) => {
-                    track_js_object(catalog, track, TrackContext::Standalone)
+                ProcReleaseRef::Track(track) => {
+                    track_js_object(site, track, TrackContext::Standalone)
                 }
             }
         })
@@ -103,7 +103,7 @@ pub fn generate_browser_js(
     let artists = {
         let mut artists = Vec::new();
 
-        let mut public_artists_asc_by_name = catalog.public_artists();
+        let mut public_artists_asc_by_name = site.public_artists();
 
         public_artists_asc_by_name.sort_by(|artist_a, artist_b| {
             // TODO: Use proper icu/unicode-based collation, (or for instance
@@ -152,59 +152,59 @@ pub fn generate_browser_js(
 }
 
 fn multitrack_js_object(
-    catalog: &ProcCatalog,
-    release: &ProcRelease
+    multitrack: &ProcMultitrack,
+    site: &ProcSite
 ) -> String {
-    let mut release_props = Vec::new();
+    let mut multitrack_props = Vec::new();
 
     // TODO: Transition to replacement property for label mode (`search.show_artists`?)
-    if catalog.label_mode {
-        let artists_joined = release.main_artists
+    if site.label_mode {
+        let artists_joined = multitrack.main_artists
             .iter()
             .map(|artist| format!("'{artist}'"))
             .collect::<Vec<String>>()
             .join(",");
 
-        release_props.push(format!("artists:[{artists_joined}]"));
+        multitrack_props.push(format!("artists:[{artists_joined}]"));
     }
 
-    if let Some(cover_image) = &release.cover {
-        let release_permalink = &release.permalink;
+    if let Some(cover_image) = &multitrack.cover {
+        let multitrack_permalink = &multitrack.permalink;
         let target_filename = cover_image_160_target_filename(cover_image);
-        release_props.push(format!("coverPath:'{release_permalink}/{target_filename}'"));
+        multitrack_props.push(format!("coverPath:'{multitrack_permalink}/{target_filename}'"));
     }
 
-    release_props.push(format!("multitrack:true"));
+    multitrack_props.push(format!("multitrack:true"));
 
-    let release_page_prefix = release_page_prefix(release);
-    release_props.push(format!("pagePrefix:'{release_page_prefix}'"));
+    let multitrack_page_prefix = multitrack_page_prefix(multitrack);
+    multitrack_props.push(format!("pagePrefix:'{multitrack_page_prefix}'"));
 
-    let release_title_escaped = js_escape_inside_single_quoted_string(&release.title);
-    release_props.push(format!("title:'{release_title_escaped}'"));
+    let multitrack_title_escaped = js_escape_inside_single_quoted_string(&multitrack.title);
+    multitrack_props.push(format!("title:'{multitrack_title_escaped}'"));
 
-    let tracks = release.tracks
+    let tracks = multitrack.tracks
         .iter()
         .map(|track| {
-            track_js_object(catalog, track, TrackContext::Multitrack)
+            track_js_object(site, track, TrackContext::Multitrack)
         })
         .collect::<Vec<String>>()
         .join(",");
 
-    release_props.push(format!("tracks:[{tracks}]"));
+    multitrack_props.push(format!("tracks:[{tracks}]"));
 
-    let release_props_joined = release_props.join(",");
-    format!("{{{release_props_joined}}}")
+    let multitrack_props_joined = multitrack_props.join(",");
+    format!("{{{multitrack_props_joined}}}")
 }
 
 fn track_js_object(
-    catalog: &ProcCatalog,
+    site: &ProcSite,
     track: &ProcTrack,
     track_context: TrackContext
 ) -> String {
     let mut track_props = Vec::new();
 
     // TODO: Transition to replacement property for label mode (`search.show_artists`?)
-    if catalog.label_mode {
+    if site.label_mode {
         let artists_joined = track.artists
             .iter()
             .map(|artist| format!("'{artist}'"))

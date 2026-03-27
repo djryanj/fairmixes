@@ -11,7 +11,7 @@ use faircamp_core::{
     ProcArtistImage,
     ProcAudioFormat,
     ProcBackgroundAsset,
-    ProcCatalog
+    ProcSite
 };
 use faircamp_translations::Translations;
 use faircamp_util::{ensure_empty_dir, hard_link_or_copy};
@@ -30,8 +30,9 @@ mod m3u;
 mod opengraph;
 mod pages;
 mod paths;
-mod release;
+mod multitrack;
 mod scripts;
+mod site;
 mod styles;
 mod track;
 mod widgets;
@@ -44,6 +45,7 @@ use embed_layout::EmbedLayout;
 use img_attributes::ImgAttributes;
 use layout::{Layout, RelatedFeeds};
 use m3u::M3U_PLAYLIST_FILENAME;
+use multitrack::render_multitrack;
 use opengraph::OpenGraphMeta;
 use opengraph::{
     artist_opengraph_image,
@@ -52,13 +54,13 @@ use opengraph::{
 use paths::{
     ArtistPrefix,
     IndexSuffix,
+    MultitrackPrefix,
     Prefix,
-    ReleasePrefix,
     RootPrefix,
     TrackPrefix
 };
 use paths::background_image_target_filename;
-use release::render_release;
+use site::render_site;
 use track::render_track;
 use widgets::Truncation;
 
@@ -181,8 +183,12 @@ fn download_format_description(
     }
 }
 
-fn get_artist<'a>(catalog: &'a ProcCatalog, name: &'a str) -> ArtistLookup<'a> {
-    if let Some(artist) = catalog.artists
+// TODO: Check this does not bypass public/published
+fn get_artist<'a>(
+    site: &'a ProcSite,
+    name: &'a str
+) -> ArtistLookup<'a> {
+    if let Some(artist) = site.artists
         .iter()
         .find(|artist| {
             artist.name == name || artist.aliases.iter().any(|alias| alias == name)
@@ -196,15 +202,15 @@ fn get_artist<'a>(catalog: &'a ProcCatalog, name: &'a str) -> ArtistLookup<'a> {
 
 pub fn render(
     build_dir: &Path,
-    catalog: &ProcCatalog,
     debug_translations: bool,
     invocation_time: DateTime<Utc>,
+    site: &ProcSite,
     theming_widget: bool
 ) -> Result<Stats, String> {
     let locale = if debug_translations {
         Locale::keys()
     } else {
-        Locale::from_code(&catalog.language_code)
+        Locale::from_code(&site.language_code)
     };
 
     let mut build = Build::new(
@@ -216,7 +222,7 @@ pub fn render(
 
     ensure_empty_dir(&build.dir);
 
-    if let Err(err) = render_catalog(&mut build, catalog) {
+    if let Err(err) = render_site(&mut build, site) {
         return Err(err);
     }
 

@@ -17,7 +17,7 @@ use crate::Context;
 #[derive(Clone, Debug, Deserialize, Hash, PartialEq, Serialize)]
 pub struct FileMeta {
     pub modified: SystemTime,
-    /// The path is relative to the catalog_dir root. This ensures
+    /// The path is relative to the site_dir root. This ensures
     /// that we can correctly re-associate files on each build, even
     /// if the catalog directory moves around on disk.
     pub path: PathBuf,
@@ -35,7 +35,7 @@ pub struct SourceHash {
 
 impl FileMeta {
     pub fn new(context: &Context, path: &Path) -> FileMeta {
-        let metadata = fs::metadata(context.catalog_dir.join(path))
+        let metadata = fs::metadata(context.site_dir.join(path))
             .expect("Could not access source file");
 
         FileMeta {

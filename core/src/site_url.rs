@@ -8,6 +8,8 @@ use url::Url;
 
 #[derive(Clone, Debug, Deserialize, Serialize)]
 pub struct SiteUrl {
+    /// With or without trailing slash, as provided by the user.
+    pub user_representation: String,
     /// Always stored normalized to end on trailing slash
     pub with_trailing_slash: String
 }
@@ -23,7 +25,10 @@ impl SiteUrl {
 
         match Url::parse(&with_trailing_slash) {
             Ok(_) => {
-                let site_url = SiteUrl { with_trailing_slash };
+                let site_url = SiteUrl {
+                    user_representation: input.to_string(),
+                    with_trailing_slash
+                };
 
                 Ok(site_url)
             }
@@ -46,6 +51,6 @@ impl SiteUrl {
 
 impl Display for SiteUrl {
     fn fmt(&self, formatter: &mut Formatter) -> std::fmt::Result {
-        write!(formatter, "{}", self.with_trailing_slash)
+        write!(formatter, "{}", self.user_representation)
     }
 }

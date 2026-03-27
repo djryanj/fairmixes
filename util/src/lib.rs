@@ -11,6 +11,37 @@ use indoc::formatdoc;
 use base64::Engine;
 use base64::engine::general_purpose::URL_SAFE_NO_PAD;
 
+/// Takes an existing filename (that has elsewhere been identified to collide
+/// with another file with the same filename) and returns the filename,
+/// systematically altered as to resolve the existing collision and ideally
+/// avoid further ones.
+///
+/// Some examples:
+/// - "foo"            -> "foo(1)"
+/// - "foo.bar"        -> "foo(1).bar"
+/// - "foo.bar.baz"    -> "foo(1).bar.baz"
+/// - "foo(1)"         -> "foo(2)"
+/// - "foo(1).bar"     -> "foo(2).bar"
+/// - "foo(1).bar.baz" -> "foo(2).bar.baz"
+pub fn deduplicate_filename(filename: &str) -> String {
+    match filename.split_once('.') {
+        Some((filestem, extension)) => deduplicate_filestem(filestem) + "." + extension,
+        None => deduplicate_filestem(filename)
+    }
+}
+
+pub fn deduplicate_filestem(filestem: &str) -> String {
+    if filestem.ends_with(')') {
+        if let Some(index) = filestem.rfind('(') {
+            if let Ok(number) = &filestem[(index + 1)..(filestem.len() - 1)].parse::<usize>() {
+                return format!("{}({})", &filestem[..index], number + 1);
+            }
+        }
+    }
+
+    return format!("{filestem}(1)");
+}
+
 pub fn ensure_empty_dir(dir: &Path) -> Result<(), io::Error> {
     if dir.exists() {
         fs::remove_dir_all(dir)?;

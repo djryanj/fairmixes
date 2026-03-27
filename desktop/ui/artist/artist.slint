@@ -1,57 +1,48 @@
 // SPDX-FileCopyrightText: 2026 Simon Repp
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { VerticalBox } from "std-widgets.slint";
+import { Globals } from "globals.slint";
+import { Manifest } from "manifest.slint";
+import { ArtistData, ActivePane, ObjectId } from "model.slint";
+import { PaneSwitcher } from "pane_switcher.slint";
+import { Theme } from "theme/theme.slint";
 
-import { Checkbox } from "../checkbox.slint";
-import { Field } from "../field.slint";
+import { ArtistDocs } from "./artist_docs.slint";
+import { ArtistOptions } from "./artist_options.slint";
 
-export struct ArtistData {
-    // The name that comes either from the manifest or from the dir name
-    display_name: string,
-    // The name that is directly in sync with the field from the manifest
-    name: string,
-    offline: bool,
-    source_dir: string,
-    unlisted: bool
-}
+export component Artist inherits Rectangle {
+    in property <ArtistData> artist;
 
-export component Artist inherits VerticalBox {
-    callback open_url(string);
-    callback persist(ArtistData);
-    in-out property <ArtistData> artist;
-
-    Text {
-        font-size: 20px;
-        font-weight: 500;
-        text: artist.display_name;
+    if Globals.active_pane == ActivePane.Locals : ArtistOptions {
+        artist_options: artist.locals;
+        unrecognized_options: artist.unrecognized_options;
     }
 
-    Field {
-        docs_label: "name";
-        docs_url: "https://simonrepp.com/faircamp/manual/artists-artist-eno.html#name";
-        label: @tr("Name");
-
-        open_url(url) => open_url(url);
-        persist => persist(artist);
-        value <=> artist.name;
+    // Manifest
+    if Globals.active_pane == ActivePane.Manifest : Manifest {
+        content: artist.manifest;
+        docs: ArtistDocs.manifest;
+        label: @tr("Artist manifest");
+        object_id: ObjectId.Artist;
+        source_path: artist.source_path;
     }
 
-    Checkbox {
-        docs_label: "offline";
-        label: @tr("Offline");
+    PaneSwitcher {
+        heading: @tr("Artist: {}", artist.display_name);
+        parent_width: parent.width;
+        source_path: artist.source_path;
 
-        checked <=> artist.offline;
-        open_url(url) => open_url(url);
-        persist => persist(artist);
-    }
+        panes: [
+            @tr("Artist Options"),
+            @tr("Artist Manifest (artist.eno)")
+        ];
 
-    Checkbox {
-        docs_label: "unlisted";
-        label: @tr("Unlisted");
-
-        checked <=> artist.unlisted;
-        open_url(url) => open_url(url);
-        persist => persist(artist);
+        switched(pane) => {
+            if pane == @tr("Artist Options") {
+                Globals.active_pane = ActivePane.Locals;
+            } else if pane == @tr("Artist Manifest (artist.eno)") {
+                Globals.active_pane = ActivePane.Manifest;
+            }
+        }
     }
 }

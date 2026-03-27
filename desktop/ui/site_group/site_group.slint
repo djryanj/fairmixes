@@ -1,0 +1,89 @@
+// SPDX-FileCopyrightText: 2026 Simon Repp
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+import { ArtistDefaults } from "artist/artist_defaults.slint";
+import { CatalogDefaults } from "catalog/catalog_defaults.slint";
+import { Checkbox, Field } from "form.slint";
+import { Globals } from "globals.slint";
+import { Manifest } from "manifest.slint";
+import { MultitrackDefaults } from "multitrack/multitrack_defaults.slint";
+import { ActivePane, ObjectId, SiteGroupData } from "model.slint";
+import { PaneSwitcher } from "pane_switcher.slint";
+import { TrackDefaults } from "track/track_defaults.slint";
+import { UnrecognizedOptions } from "unrecognized_options.slint";
+
+import { SiteGroupDocs } from "./site_group_docs.slint";
+
+export component SiteGroup inherits Rectangle {
+    in property <SiteGroupData> site_group;
+
+    // Artist defaults
+    if Globals.active_pane == ActivePane.Locals : ArtistDefaults {
+        artist_defaults: site_group.artist_defaults;
+    }
+
+    // Catalog defaults
+    if Globals.active_pane == ActivePane.CatalogDefaults : CatalogDefaults {
+        catalog_defaults: site_group.catalog_defaults;
+    }
+
+    // Manifest
+    if Globals.active_pane == ActivePane.Manifest : Manifest {
+        content: site_group.manifest;
+        docs: SiteGroupDocs.manifest;
+        label: @tr("Site group manifest");
+        object_id: ObjectId.SiteGroup;
+        source_path: site_group.source_path;
+    }
+
+    // Multitrack defaults
+    if Globals.active_pane == ActivePane.MultitrackDefaults : MultitrackDefaults {
+        multitrack_defaults: site_group.multitrack_defaults;
+    }
+
+    // Site group directory overview?
+    if Globals.active_pane == ActivePane.Locals : VerticalLayout {
+        // tbd
+    }
+
+    // Track defaults
+    if Globals.active_pane == ActivePane.TrackDefaults : TrackDefaults {
+        track_defaults: site_group.track_defaults;
+    }
+
+    // Unrecognized options
+    UnrecognizedOptions {
+        unrecognized_options: site_group.unrecognized_options;
+    }
+
+    PaneSwitcher {
+        heading: @tr("Site Group: {}", site_group.dir_name);
+        parent_width: parent.width;
+        source_path: site_group.source_path;
+
+        panes: [
+            @tr("Site Group"),
+            @tr("Artist Defaults"),
+            @tr("Catalog Defaults"),
+            @tr("Multitrack Defaults"),
+            @tr("Track Defaults"),
+            @tr("Defaults Manifest (defaults.eno)")
+        ];
+
+        switched(pane) => {
+            if pane == @tr("Site Group") {
+                Globals.active_pane = ActivePane.Locals;
+            } else if pane == @tr("Artist Defaults") {
+                Globals.active_pane = ActivePane.ArtistDefaults;
+            } else if pane == @tr("Catalog Defaults") {
+                Globals.active_pane = ActivePane.CatalogDefaults;
+            } else if pane == @tr("Multitrack Defaults") {
+                Globals.active_pane = ActivePane.MultitrackDefaults;
+            } else if pane == @tr("Track Defaults") {
+                Globals.active_pane = ActivePane.TrackDefaults;
+            } else if pane == @tr("Defaults Manifest (defaults.eno)") {
+                Globals.active_pane = ActivePane.Manifest;
+            }
+        }
+    }
+}

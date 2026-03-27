@@ -118,7 +118,7 @@ impl TagMeta {
         let message = format!("{:?} (Reading tag metadata)", relative_path);
         processing.reporter.report(ProcessingMessageCategory::AudioAnalysis, message);
 
-        let absolute_path = context.catalog_dir.join(relative_path);
+        let absolute_path = context.site_dir.join(relative_path);
 
         let tag_meta = match extension {
             "aac" => {

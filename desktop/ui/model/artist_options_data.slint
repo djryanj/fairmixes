@@ -1,0 +1,26 @@
+// SPDX-FileCopyrightText: 2026 Simon Repp
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+import { OptionData } from "./option_data.slint";
+import { PodcastOptionsData } from "./podcast_options_data.slint";
+import { ThemeOptionsData } from "./theme_options_data.slint";
+
+/// Options that are directly set when viewing the artist itself.
+/// Differs from ArtistDefaultsData in that it has more options
+/// (that can not be propagated as defaults), otherwise uses the same
+/// data types and fields. In other words, ArtistDefaultsData is a smaller
+/// subset of ArtistOptionsData.
+export struct ArtistOptionsData {
+    copy_link: OptionData,
+    index_page: OptionData,
+    m3u: OptionData,
+    more: OptionData,
+    more_label: OptionData,
+    name: OptionData,
+    offline: OptionData,
+    permalink: OptionData,
+    podcast: PodcastOptionsData,
+    synopsis: OptionData,
+    theme: ThemeOptionsData,
+    unlisted: OptionData
+}

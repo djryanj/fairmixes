@@ -3,11 +3,7 @@
 
 import { ScrollView } from "std-widgets.slint";
 
-export struct LogLineData {
-    category: string,
-    text: string,
-    timestamp: string
-}
+import { LogLineData } from "model.slint";
 
 component LogLine inherits HorizontalLayout {
     in property <LogLineData> log_line;

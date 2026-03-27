@@ -1,38 +1,63 @@
 // SPDX-FileCopyrightText: 2026 Simon Repp
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { VerticalBox } from "std-widgets.slint";
+import { Globals } from "globals.slint";
+import { Manifest } from "manifest.slint";
+import { ActivePane, MultitrackGroupData, ObjectId } from "model.slint";
+import { PaneSwitcher } from "pane_switcher.slint";
+import { TrackDefaults } from "track/track_defaults.slint";
+import { UnrecognizedOptions } from "unrecognized_options.slint";
 
-import { Checkbox } from "../checkbox.slint";
-import { Field } from "../field.slint";
+import { MultitrackGroupDocs } from "./multitrack_group_docs.slint";
 
-export struct MultitrackGroupData {
-    title: string,
-    unlisted: bool
-}
+export component MultitrackGroup inherits Rectangle {
+    in property <MultitrackGroupData> multitrack_group;
 
-export component MultitrackGroup inherits VerticalBox {
-    callback open_url(string);
-    callback persist(MultitrackGroupData);
-    in-out property <MultitrackGroupData> multitrack_group;
-
-    Text {
-        font-size: 20px;
-        font-weight: 500;
-        text: multitrack_group.title;
+    // Manifest
+    if Globals.active_pane == ActivePane.Manifest : Manifest {
+        content: multitrack_group.manifest;
+        docs: MultitrackGroupDocs.manifest;
+        label: @tr("Multitrack group manifest");
+        object_id: ObjectId.MultitrackGroup;
+        source_path: multitrack_group.source_path;
     }
 
-    Field {
-        label: @tr("Title");
-
-        persist => persist(multitrack_group);
-        value <=> multitrack_group.title;
+    // Multitrack group directory overview?
+    if Globals.active_pane == ActivePane.Locals : VerticalLayout {
+        // tbd
     }
 
-    Checkbox {
-        label: @tr("Unlisted");
+    // Track defaults
+    if Globals.active_pane == ActivePane.TrackDefaults : VerticalLayout {
+        TrackDefaults {
+            track_defaults: multitrack_group.track_defaults;
+        }
+    }
 
-        checked <=> multitrack_group.unlisted;
-        persist => persist(multitrack_group);
+    // Unrecognized options
+    UnrecognizedOptions {
+        unrecognized_options: multitrack_group.unrecognized_options;
+    }
+
+    PaneSwitcher {
+        heading: @tr("Multitrack Group: {}", multitrack_group.dir_name);
+        parent_width: parent.width;
+        source_path: multitrack_group.source_path;
+
+        panes: [
+            @tr("Multitrack Group"),
+            @tr("Track Defaults"),
+            @tr("Defaults Manifest (defaults.eno)")
+        ];
+
+        switched(pane) => {
+            if pane == @tr("Multitrack Group") {
+                Globals.active_pane = ActivePane.Locals;
+            } else if pane == @tr("Track Defaults") {
+                Globals.active_pane = ActivePane.TrackDefaults;
+            } else if pane == @tr("Defaults Manifest (defaults.eno)") {
+                Globals.active_pane = ActivePane.Manifest;
+            }
+        }
     }
 }

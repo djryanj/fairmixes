@@ -18,8 +18,8 @@ use faircamp_core::{
     ProcAudioAsset,
     ProcAudio,
     ProcAudioFormat,
-    ProcCatalog,
     ProcFeedImage,
+    ProcSite,
     SiteUrl
 };
 use faircamp_util::{
@@ -76,18 +76,18 @@ pub struct RssItemAudio<'a> {
 pub fn render_feeds(
     base_url: &SiteUrl,
     build: &Build,
-    catalog: &ProcCatalog,
     feeds: &Feeds,
     prefix: Option<Prefix>,
-    rss_channel: &RssChannel
+    rss_channel: &RssChannel,
+    site: &ProcSite
 ) {
     if feeds.generic_rss {
         generic_rss::render_generic_rss(
             base_url,
             build,
-            catalog,
             prefix,
-            rss_channel
+            rss_channel,
+            site
         );
     }
 
@@ -95,9 +95,9 @@ pub fn render_feeds(
         media_rss::render_media_rss(
             base_url,
             build,
-            catalog,
             prefix,
-            rss_channel
+            rss_channel,
+            site
         );
     }
 
@@ -105,9 +105,9 @@ pub fn render_feeds(
         podcast_rss::render_podcast_rss(
             base_url,
             build,
-            catalog,
             prefix,
-            rss_channel
+            rss_channel,
+            site
         );
     }
 }
@@ -157,7 +157,6 @@ fn render_item(
 pub fn render_rss(
     base_url: &SiteUrl,
     build: &Build,
-    catalog: &ProcCatalog,
     // Specific channel-level extension markup added by the caller (e.g. media
     // rss or podcast rss specific markup).
     channel_extensions: &str,
@@ -168,7 +167,8 @@ pub fn render_rss(
     // rss or podcast rss specific markup).
     item_extensions: &mut impl FnMut(&RssItem) -> Result<String, ()>,
     prefix: Option<Prefix>,
-    rss_channel: &RssChannel
+    rss_channel: &RssChannel,
+    site: &ProcSite
 ) -> String {
     let description = if let RssDescription::Plain(description) = &rss_channel.description {
         html_double_escape_outside_attribute(description)
@@ -192,9 +192,9 @@ pub fn render_rss(
         .join("\n");
 
     let page_url = if let Some(prefix) = prefix {
-        page_index_url(base_url, catalog, prefix.as_str())
+        page_index_url(base_url, prefix.as_str(), site)
     } else {
-        index_url(base_url, catalog)
+        index_url(base_url, site)
     };
 
     let title_escaped = html_double_escape_outside_attribute(rss_channel.title);

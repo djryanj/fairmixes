@@ -7,14 +7,14 @@ use chrono::{DateTime, Utc};
 
 use crate::{
     Artist,
-    Catalog,
     Context,
     Processing,
     ProcArtist,
     ProcArtistImage,
     ProcFeedImage,
     ProcPodcastMeta,
-    Reporter
+    Reporter,
+    Site
 };
 use crate::markdown;
 
@@ -23,20 +23,20 @@ use super::preprocess_theme;
 pub fn preprocess_artist<R: Reporter>(
     artist: &Artist,
     build_invocation_time: DateTime<Utc>,
-    catalog: &Catalog,
     context: &Context,
-    processing: &Processing<R>
+    processing: &Processing<R>,
+    site: &Site
 ) -> Result<ProcArtist, io::Error> {
     let mut feed_image = None;
     let mut image = None;
 
-    if let Some(described_image) = &artist.image {
-        let content_hash = described_image.hash.as_url_safe_base64();
-        let source_path = &described_image.file_meta.path;
+    if let Some(designated_image) = artist.image() {
+        let content_hash = designated_image.hash.as_url_safe_base64();
+        let source_path = &designated_image.file_meta.path;
 
         // Write artist image as poster image
 
-        let mut image_mutable = described_image.mutable.lock().unwrap();
+        let mut image_mutable = designated_image.mutable.lock().unwrap();
 
         let artist_assets = image_mutable.artist_assets(
             context,
@@ -48,12 +48,12 @@ pub fn preprocess_artist<R: Reporter>(
             artist_assets,
             content_hash.clone(),
             context,
-            described_image.description.clone()
+            designated_image.description.cloned()
         ));
 
         // Write artist image as feed image
-        if catalog.base_url.is_some() && artist.feeds.resolved().any_requested() {
-            let source_path = &described_image.file_meta.path;
+        if site.base_url().is_some() && artist.feeds().any_requested() {
+            let source_path = &designated_image.file_meta.path;
 
             let feed_image_asset = image_mutable.feed_asset(
                 context,
@@ -64,23 +64,22 @@ pub fn preprocess_artist<R: Reporter>(
             feed_image = Some(ProcFeedImage::from(
                 content_hash,
                 context,
-                described_image.description.clone(),
+                designated_image.description.cloned(),
                 feed_image_asset
             ));
         }
 
-        described_image
+        designated_image
             .to_snapshot(image_mutable.clone())
             .persist(&context.cache_dir)?;
     }
 
-    let more = artist.more
-        .as_ref()
-        .map(|more| markdown::to_html_and_stripped(&catalog.base_url, more));
+    let more = artist.more()
+        .map(|more| markdown::to_html_and_stripped(site.base_url(), more));
 
     let podcast = ProcPodcastMeta {
-        categories: artist.podcast.categories.resolved().clone(),
-        explicit: *artist.podcast.explicit.resolved()
+        categories: artist.podcast_categories(),
+        explicit: artist.podcast_explicit()
     };
 
     // Preprocess artist theme
@@ -88,29 +87,30 @@ pub fn preprocess_artist<R: Reporter>(
         build_invocation_time,
         context,
         processing,
-        artist.theme.resolved()
+        artist.theme()
     )?;
 
     let proc_artist = ProcArtist {
-        aliases: artist.aliases.clone(),
-        copy_link: *artist.copy_link.resolved(),
-        external_page: artist.external_page.clone(),
+        aliases: artist.aliases(),
+        copy_link: artist.copy_link(),
+        external_page: artist.external_page().cloned(),
         feed_image,
-        feeds: artist.feeds.resolved().clone(),
+        feeds: artist.feeds().clone(),
         image,
-        index_page: artist.index_page,
-        internal_page: artist.internal_page,
-        links: artist.links.clone(),
-        m3u: *artist.m3u.resolved(),
+        index_page: artist.index_page(),
+        internal_page: artist.internal_page(),
+        links: artist.links(),
+        m3u: artist.m3u(),
         more,
-        more_label: artist.more_label.resolved().clone(),
+        more_label: artist.more_label().cloned(),
         name: artist.name().to_string(),
+        opengraph: artist.opengraph(),
         permalink: artist.permalink().value,
         podcast,
-        searchable: artist.searchable,
-        synopsis: artist.synopsis.clone(),
+        searchable: artist.searchable(),
+        synopsis: artist.synopsis().cloned(),
         theme,
-        unlisted: artist.unlisted
+        unlisted: artist.unlisted()
     };
 
     Ok(proc_artist)

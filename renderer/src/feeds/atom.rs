@@ -17,8 +17,8 @@ use faircamp_version::{
 
 use faircamp_core::{
     ProcArtist,
-    ProcCatalog,
     ProcFeedImage,
+    ProcSite,
     SiteUrl
 };
 
@@ -65,17 +65,17 @@ impl AtomAuthor {
     pub fn from_artist(
         artist: &ProcArtist,
         base_url: &SiteUrl,
-        catalog: &ProcCatalog
+        site: &ProcSite
     ) -> AtomAuthor {
         let name = artist.name.clone();
 
         let uri = if artist.internal_page {
-            let page_url = page_index_url(base_url, catalog, &artist.permalink);
+            let page_url = page_index_url(base_url, &artist.permalink, site);
             Some(page_url)
         } else if let Some(external_url) = &artist.external_page {
             Some(external_url.to_string())
         } else if artist.index_page {
-            let index_url = index_url(base_url, catalog);
+            let index_url = index_url(base_url, site);
             Some(index_url)
         } else {
             None
@@ -90,19 +90,19 @@ impl AtomAuthor {
     pub fn from_lookup(
         artist_name: &str,
         base_url: &SiteUrl,
-        catalog: &ProcCatalog
+        site: &ProcSite
     ) -> AtomAuthor {
-        let artist = get_artist(catalog, artist_name);
+        let artist = get_artist(site, artist_name);
 
         let name = artist_name.to_string();
 
         let uri = if artist.internal_page() {
-            let page_url = page_index_url(base_url, catalog, &artist.permalink().unwrap());
+            let page_url = page_index_url(base_url, &artist.permalink().unwrap(), site);
             Some(page_url)
         } else if let Some(external_url) = artist.external_page() {
             Some(external_url.to_string())
         } else if artist.index_page() {
-            let index_url = index_url(base_url, catalog);
+            let index_url = index_url(base_url, site);
             Some(index_url)
         } else {
             None
@@ -136,8 +136,8 @@ pub fn render_feed(
     atom_feed: &AtomFeed,
     base_url: &SiteUrl,
     build: &Build,
-    catalog: &ProcCatalog,
-    prefix: Option<Prefix>
+    prefix: Option<Prefix>,
+    site: &ProcSite,
 ) {
     let atom_feed_path = if let Some(prefix) = prefix {
         format!("{prefix}{ATOM_FILENAME}")
@@ -170,7 +170,7 @@ pub fn render_feed(
                 atom_entry,
                 base_url,
                 build,
-                catalog
+                site
             )
         })
         .collect::<Vec<String>>()
@@ -191,9 +191,9 @@ pub fn render_feed(
     };
 
     let id = if let Some(prefix) = prefix {
-        page_index_url(base_url, catalog, prefix.as_str())
+        page_index_url(base_url, prefix.as_str(), site)
     } else {
-        index_url(base_url, catalog)
+        index_url(base_url, site)
     };
 
     let subtitle = if let Some(subtitle) = atom_feed.subtitle {
@@ -235,7 +235,7 @@ fn render_entry(
     atom_entry: &AtomEntry,
     base_url: &SiteUrl,
     build: &Build,
-    catalog: &ProcCatalog
+    site: &ProcSite
 ) -> String {
     let authors = atom_entry.authors
         .iter()
@@ -258,7 +258,7 @@ fn render_entry(
     // <published>2003-12-13T09:17:51-08:00</published>
     // (see https://validator.w3.org/feed/docs/atom.html#optionalEntryElements)
 
-    let page_url = page_index_url(base_url, catalog, &atom_entry.permalink);
+    let page_url = page_index_url(base_url, &atom_entry.permalink, site);
 
     let summary = match &atom_entry.summary {
         AtomEntrySummary::Plain(plain) => {

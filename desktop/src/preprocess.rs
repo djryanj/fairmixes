@@ -29,7 +29,7 @@ pub fn preprocess(gui_context: &Arc<GuiContext<GuiReporter>>) {
     // TODO: Log window should probably be singleton (or multiple being registered)
     gui_context.processing.reporter.set_log_window(Some(log_window_weak));
 
-    let catalog = gui_context.catalog_ref();
+    let site = gui_context.site_ref();
 
     thread::spawn(move || {
         // TODO: This bubbles up a potential io::Error now. We should specifically
@@ -37,15 +37,15 @@ pub fn preprocess(gui_context: &Arc<GuiContext<GuiReporter>>) {
         faircamp_core::preprocess(
             invocation_time,
             &gui_context.cache,
-            &catalog,
             &gui_context.context,
-            &gui_context.processing
+            &gui_context.processing,
+            &site
         ).unwrap();
 
         gui_context.cache.lock().unwrap().optimize(
             &gui_context.context.cache_dir,
             invocation_time,
-            catalog.cache_optimization,
+            site.cache_optimization(),
             &gui_context.processing
         );
     });

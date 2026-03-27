@@ -5,23 +5,30 @@ use indoc::formatdoc;
 
 use crate::{
     Artist,
-    Catalog,
     DownloadAccess,
-    FlatReleaseRef
+    ReleaseRef,
+    Site
 };
 
 fn format_artist(artist: &Artist) -> String {
-    if let Some(link) = &artist.external_page {
+    if let Some(link) = artist.external_page() {
         format!("{} (External page: {})", artist.name(), link)
     } else {
-        format!("{} (Permalink: {})", artist.name(), artist.permalink.as_ref().map(|permalink| permalink.value.as_str()).unwrap_or("None"))
+        let name = artist.name();
+        let permalink  = artist.manifest.locals.permalink
+            .value()
+            .map(|fallible_permalink| fallible_permalink.value.as_str())
+            .unwrap_or("None");
+
+        format!("{name} (Permalink: {permalink})")
     }
 }
 
-/// Prints debug information, e.g. to gain an understanding of how the catalog
-/// files map to faircamp's internally generated data model.
-pub fn debug_catalog(catalog: &Catalog) {
-    let artists = catalog.artists_ref();
+/// Prints debug information, e.g. to gain an understanding of how the files
+/// and folders in the site directory map to faircamp's internally generated
+/// data model.
+pub fn debug_site(site: &Site) {
+    let artists = site.artists_ref();
 
     let r_artists = match artists.is_empty() {
         true => String::from("Empty"),
@@ -32,28 +39,28 @@ pub fn debug_catalog(catalog: &Catalog) {
             .join("")
     };
 
-    let r_feature_support_artists = if catalog.feature_support_artists {
+    let r_feature_support_artists = if site.feature_support_artists {
         "Enabled"
     } else {
         "Disabled"
     };
 
-    let r_label_mode = if catalog.label_mode{
+    let r_label_mode = if site.label_mode{
         "Enabled"
     } else {
         "Disabled"
     };
 
-    let releases_ref = catalog.releases_ref();
+    let releases_ref = site.releases_ref();
 
     let r_releases = match releases_ref.is_empty() {
         true => String::from("Empty"),
         false => releases_ref
             .iter()
-            .map(|flat_release| {
-                match flat_release {
-                    FlatReleaseRef::Multitrack(release) => {
-                        let r_download_access = match &release.release_download_access.resolved() {
+            .map(|release| {
+                match release {
+                    ReleaseRef::Multitrack(multitrack) => {
+                        let r_download_access = match &multitrack.download_access() {
                             DownloadAccess::Code => String::from("Code"),
                             DownloadAccess::Disabled => String::from("Disabled"),
                             DownloadAccess::External { link } => format!("External ({link})"),
@@ -61,10 +68,10 @@ pub fn debug_catalog(catalog: &Catalog) {
                             DownloadAccess::Paycurtain => String::from("Paycurtain")
                         };
 
-                        let r_release_formats = format!("({} release formats)", release.release_download_formats.resolved().len());
+                        let r_multitrack_formats = format!("({} multitrack formats)", multitrack.download_formats().len());
                         // TODO: Somewhere restore "{} track formats" track.download_formats.len() information (Enumerate tracks probably!)
 
-                        let (main_artists, support_artists) = release.artists(catalog);
+                        let (main_artists, support_artists) = multitrack.artists(site);
 
                         let r_main_artists = match main_artists.is_empty() {
                             true => String::from("Empty"),
@@ -75,12 +82,12 @@ pub fn debug_catalog(catalog: &Catalog) {
                             false => support_artists.join(", ")
                         };
 
-                        let title = release.title();
+                        let title = multitrack.title();
 
-                        format!("\n- Title: {title}\n  Main Artists: {r_main_artists}\n  Support Artists: {r_support_artists}\n  Downloads: {r_download_access}\n Download Formats: {r_release_formats}", )
+                        format!("\n- Title: {title}\n  Main Artists: {r_main_artists}\n  Support Artists: {r_support_artists}\n  Downloads: {r_download_access}\n Download Formats: {r_multitrack_formats}", )
                     }
-                    FlatReleaseRef::Track(track) => {
-                        let r_download_access = match &track.download_access.resolved() {
+                    ReleaseRef::Track(track) => {
+                        let r_download_access = match track.download_access() {
                             DownloadAccess::Code => String::from("Code"),
                             DownloadAccess::Disabled => String::from("Disabled"),
                             DownloadAccess::External { link } => format!("External ({link})"),
@@ -88,9 +95,9 @@ pub fn debug_catalog(catalog: &Catalog) {
                             DownloadAccess::Paycurtain => String::from("Paycurtain")
                         };
 
-                        let r_track_formats = format!("({} track formats)", track.download_formats.resolved().len());
+                        let r_track_formats = format!("({} track formats)", track.download_formats().len());
 
-                        let artists = track.artists(catalog);
+                        let artists = track.artists(site);
 
                         let r_artists = match artists.is_empty() {
                             true => String::from("Empty"),

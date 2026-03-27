@@ -12,20 +12,33 @@ use serde::{Deserialize, Serialize};
 
 use crate::{
     CoverGenerator,
-    ImageView,
-    Origin,
-    Propagating,
-    PropagatingIn,
-    PropagatingInOut,
-    PropagatingOut,
-    PropagatingThrough
+    ImageView
 };
 
 mod dark;
 mod light;
+mod theme_defaults;
+mod theme_options;
+
+pub use theme_defaults::{
+    ThemeDefaultChains,
+    ThemeDefaults
+};
+pub use theme_options::ThemeOptions;
 
 use dark::DARK;
 use light::LIGHT;
+
+#[derive(Clone, Debug)]
+pub struct Theme {
+    pub cover_generator: CoverGenerator,
+    pub dark: ThemePaint,
+    pub font: ThemeFont,
+    pub mode: ThemeMode,
+    pub light: ThemePaint,
+    pub round_corners: bool,
+    pub waveforms: Waveforms
+}
 
 pub enum ThemeBase {
     Dark,
@@ -56,72 +69,6 @@ pub struct ThemePaint {
     pub base_chroma: Option<u8>,
     pub base_hue: Option<u16>,
     pub dynamic_range: Option<u8>,
-}
-
-#[derive(Clone, Debug)]
-pub struct ThemePropagating {
-    pub cover_generator: Propagating<CoverGenerator>,
-    pub dark: Propagating<ThemePaint>,
-    pub font: Propagating<ThemeFont>,
-    pub mode: Propagating<ThemeMode>,
-    pub light: Propagating<ThemePaint>,
-    pub round_corners: Propagating<bool>,
-    pub waveforms: Propagating<Waveforms>
-}
-
-#[derive(Clone, Debug)]
-pub struct ThemePropagatingIn {
-    pub cover_generator: PropagatingIn<CoverGenerator>,
-    pub dark: PropagatingIn<ThemePaint>,
-    pub font: PropagatingIn<ThemeFont>,
-    pub mode: PropagatingIn<ThemeMode>,
-    pub light: PropagatingIn<ThemePaint>,
-    pub round_corners: PropagatingIn<bool>,
-    pub waveforms: PropagatingIn<Waveforms>
-}
-
-#[derive(Clone, Debug)]
-pub struct ThemePropagatingInOut {
-    pub cover_generator: PropagatingInOut<CoverGenerator>,
-    pub dark: PropagatingInOut<ThemePaint>,
-    pub font: PropagatingInOut<ThemeFont>,
-    pub mode: PropagatingInOut<ThemeMode>,
-    pub light: PropagatingInOut<ThemePaint>,
-    pub round_corners: PropagatingInOut<bool>,
-    pub waveforms: PropagatingInOut<Waveforms>
-}
-
-#[derive(Clone, Debug)]
-pub struct ThemePropagatingOut {
-    pub cover_generator: PropagatingOut<CoverGenerator>,
-    pub dark: PropagatingOut<ThemePaint>,
-    pub font: PropagatingOut<ThemeFont>,
-    pub mode: PropagatingOut<ThemeMode>,
-    pub light: PropagatingOut<ThemePaint>,
-    pub round_corners: PropagatingOut<bool>,
-    pub waveforms: PropagatingOut<Waveforms>
-}
-
-#[derive(Clone, Debug)]
-pub struct ThemePropagatingThrough {
-    pub cover_generator: PropagatingThrough<CoverGenerator>,
-    pub dark: PropagatingThrough<ThemePaint>,
-    pub font: PropagatingThrough<ThemeFont>,
-    pub mode: PropagatingThrough<ThemeMode>,
-    pub light: PropagatingThrough<ThemePaint>,
-    pub round_corners: PropagatingThrough<bool>,
-    pub waveforms: PropagatingThrough<Waveforms>
-}
-
-#[derive(Clone, Debug)]
-pub struct ThemeResolved<'a> {
-    pub cover_generator: &'a CoverGenerator,
-    pub dark: &'a ThemePaint,
-    pub font: &'a ThemeFont,
-    pub mode: &'a ThemeMode,
-    pub light: &'a ThemePaint,
-    pub round_corners: &'a bool,
-    pub waveforms: &'a Waveforms
 }
 
 /// A set of static hsl fallback values for the theme, provided for when oklch
@@ -177,21 +124,54 @@ impl ThemeBase {
     }
 }
 
-impl ThemeMode {
-    pub fn from_key(key: &str) -> Option<ThemeMode> {
-        match key {
-            "adaptive" => Some(ThemeMode::Adaptive),
-            "dark" => Some(ThemeMode::Dark),
-            "light" => Some(ThemeMode::Light),
-            _ => None
+impl ThemeFont {
+    pub fn key(&self) -> &'static str {
+        // TODO: Default variant probably not supported in de/serialization
+        // cycle (update modeling for this)
+        match self {
+            ThemeFont::Default => "default",
+            ThemeFont::SystemMono => "mono",
+            ThemeFont::SystemSans => "sans"
         }
     }
+}
 
-    pub fn to_key(&self) -> &'static str {
+impl TryFrom<&str> for ThemeFont {
+    type Error = ();
+
+    fn try_from(key: &str) -> Result<ThemeFont, ()> {
+        match key {
+            "default" => Ok(ThemeFont::Default),
+            "mono" => Ok(ThemeFont::SystemMono),
+            "sans" => Ok(ThemeFont::SystemSans),
+            _ => Err(())
+        }
+    }
+}
+
+impl ThemeMode {
+    pub fn default() -> ThemeMode {
+        ThemeMode::Adaptive
+    }
+
+    pub fn key(&self) -> &'static str {
         match self {
             ThemeMode::Adaptive => "adaptive",
             ThemeMode::Dark => "dark",
             ThemeMode::Light => "light"
+        }
+    }
+}
+
+impl TryFrom<&str> for ThemeMode {
+    type Error = ();
+
+    fn try_from(key: &str) -> Result<ThemeMode, ()> {
+        match key {
+            "adaptive" => Ok(ThemeMode::Adaptive),
+            "dark" => Ok(ThemeMode::Dark),
+            "light" => Ok(ThemeMode::Light),
+            _ => Err(())
         }
     }
 }
@@ -235,154 +215,6 @@ impl ThemePaint {
             base_chroma: None,
             base_hue: None,
             dynamic_range: None
-        }
-    }
-}
-
-impl From<&ThemePropagatingThrough> for ThemePropagating {
-    fn from(item: &ThemePropagatingThrough) -> ThemePropagating {
-        ThemePropagating {
-            cover_generator: Propagating::from(&item.cover_generator),
-            dark: Propagating::from(&item.dark),
-            font: Propagating::from(&item.font),
-            mode: Propagating::from(&item.mode),
-            light: Propagating::from(&item.light),
-            round_corners: Propagating::from(&item.round_corners),
-            waveforms: Propagating::from(&item.waveforms)
-        }
-    }
-}
-
-impl Into<ThemePropagatingIn> for ThemePropagating {
-    fn into(self) -> ThemePropagatingIn {
-        ThemePropagatingIn {
-            cover_generator: self.cover_generator.into(),
-            dark: self.dark.into(),
-            font: self.font.into(),
-            mode: self.mode.into(),
-            light: self.light.into(),
-            round_corners: self.round_corners.into(),
-            waveforms: self.waveforms.into()
-        }
-    }
-}
-
-impl Into<ThemePropagatingInOut> for ThemePropagating {
-    fn into(self) -> ThemePropagatingInOut {
-        ThemePropagatingInOut {
-            cover_generator: self.cover_generator.into(),
-            dark: self.dark.into(),
-            font: self.font.into(),
-            mode: self.mode.into(),
-            light: self.light.into(),
-            round_corners: self.round_corners.into(),
-            waveforms: self.waveforms.into()
-        }
-    }
-}
-
-impl Into<ThemePropagatingThrough> for ThemePropagating {
-    fn into(self) -> ThemePropagatingThrough {
-        ThemePropagatingThrough {
-            cover_generator: self.cover_generator.into(),
-            dark: self.dark.into(),
-            font: self.font.into(),
-            mode: self.mode.into(),
-            light: self.light.into(),
-            round_corners: self.round_corners.into(),
-            waveforms: self.waveforms.into()
-        }
-    }
-}
-
-impl ThemePropagatingIn {
-    pub fn resolved(&self) -> ThemeResolved<'_> {
-        ThemeResolved {
-            cover_generator: self.cover_generator.resolved(),
-            dark: self.dark.resolved(),
-            font: self.font.resolved(),
-            light: self.light.resolved(),
-            mode: self.mode.resolved(),
-            round_corners: self.round_corners.resolved(),
-            waveforms: self.waveforms.resolved()
-        }
-    }
-}
-
-impl ThemePropagatingInOut {
-    pub fn propagate(&self, origin: &Origin) -> ThemePropagating {
-        ThemePropagating {
-            cover_generator: self.cover_generator.propagate(origin),
-            dark: self.dark.propagate(origin),
-            font: self.font.propagate(origin),
-            mode: self.mode.propagate(origin),
-            light: self.light.propagate(origin),
-            round_corners: self.round_corners.propagate(origin),
-            waveforms: self.waveforms.propagate(origin)
-        }
-    }
-
-    pub fn resolved(&self) -> ThemeResolved<'_> {
-        ThemeResolved {
-            cover_generator: self.cover_generator.resolved(),
-            dark: self.dark.resolved(),
-            font: self.font.resolved(),
-            light: self.light.resolved(),
-            mode: self.mode.resolved(),
-            round_corners: self.round_corners.resolved(),
-            waveforms: self.waveforms.resolved()
-        }
-    }
-}
-
-impl ThemePropagatingOut {
-    pub fn new() -> ThemePropagatingOut {
-        ThemePropagatingOut {
-            cover_generator: PropagatingOut::new(CoverGenerator::LooneyTunes),
-            dark: PropagatingOut::new(ThemePaint::new()),
-            font: PropagatingOut::new(ThemeFont::Default),
-            light: PropagatingOut::new(ThemePaint::new()),
-            mode: PropagatingOut::new(ThemeMode::Adaptive),
-            round_corners: PropagatingOut::new(false),
-            waveforms: PropagatingOut::new(Waveforms::Relative)
-        }
-    }
-
-    pub fn propagate(&self) -> ThemePropagating {
-        ThemePropagating {
-            cover_generator: self.cover_generator.propagate(),
-            dark: self.dark.propagate(),
-            font: self.font.propagate(),
-            light: self.light.propagate(),
-            mode: self.mode.propagate(),
-            round_corners: self.round_corners.propagate(),
-            waveforms: self.waveforms.propagate()
-        }
-    }
-
-    pub fn resolved(&self) -> ThemeResolved<'_> {
-        ThemeResolved {
-            cover_generator: self.cover_generator.resolved(),
-            dark: self.dark.resolved(),
-            font: self.font.resolved(),
-            light: self.light.resolved(),
-            mode: self.mode.resolved(),
-            round_corners: self.round_corners.resolved(),
-            waveforms: self.waveforms.resolved()
-        }
-    }
-}
-
-impl ThemePropagatingThrough {
-    pub fn propagate(&self, origin: &Origin) -> ThemePropagating {
-        ThemePropagating {
-            cover_generator: self.cover_generator.propagate(origin),
-            dark: self.dark.propagate(origin),
-            font: self.font.propagate(origin),
-            mode: self.mode.propagate(origin),
-            light: self.light.propagate(origin),
-            round_corners: self.round_corners.propagate(origin),
-            waveforms: self.waveforms.propagate(origin)
         }
     }
 }
@@ -474,6 +306,10 @@ impl ThemeVarsOklch {
 }
 
 impl Waveforms {
+    pub fn default() -> Waveforms {
+        Waveforms::Relative
+    }
+
     pub fn disabled(&self) -> bool {
         match self {
             Waveforms::Absolute => false,
@@ -490,12 +326,11 @@ impl Waveforms {
         }
     }
 
-    pub fn from_key(key: &str) -> Option<Waveforms> {
-        match key {
-            "absolute" => Some(Waveforms::Absolute),
-            "disabled" => Some(Waveforms::Disabled),
-            "relative" => Some(Waveforms::Relative),
-            _ => None
+    pub fn key(&self) -> &'static str {
+        match self {
+            Waveforms::Absolute => "absolute",
+            Waveforms::Disabled => "disabled",
+            Waveforms::Relative => "relative"
         }
     }
 
@@ -506,12 +341,17 @@ impl Waveforms {
             Waveforms::Relative => true
         }
     }
+}
 
-    pub fn to_key(&self) -> &'static str {
-        match self {
-            Waveforms::Absolute => "absolute",
-            Waveforms::Disabled => "disabled",
-            Waveforms::Relative => "relative"
+impl TryFrom<&str> for Waveforms {
+    type Error = ();
+
+    fn try_from(key: &str) -> Result<Waveforms, ()> {
+        match key {
+            "absolute" => Ok(Waveforms::Absolute),
+            "disabled" => Ok(Waveforms::Disabled),
+            "relative" => Ok(Waveforms::Relative),
+            _ => Err(())
         }
     }
 }

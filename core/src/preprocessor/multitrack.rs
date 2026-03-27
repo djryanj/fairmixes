@@ -1,0 +1,618 @@
+// SPDX-FileCopyrightText: 2026 Simon Repp
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+use std::collections::HashSet;
+use std::fs::File;
+use std::io;
+use std::io::prelude::*;
+use std::sync::Mutex;
+
+use chrono::{DateTime, Utc};
+use rayon::prelude::*;
+use sanitize_filename::sanitize;
+use zip::{CompressionMethod, ZipWriter};
+use zip::write::SimpleFileOptions;
+
+use faircamp_util::{
+    deduplicate_filename,
+    url_safe_hash_base64
+};
+
+use crate::{
+    Archive,
+    Asset,
+    AssetIntent,
+    Cache,
+    Context,
+    DownloadAccessBundle,
+    Multitrack,
+    MutateStale,
+    Processing,
+    ProcessingMessageCategory,
+    ProcArchive,
+    ProcCover,
+    ProcExtra,
+    ProcFeedImage,
+    ProcMultitrack,
+    ProcPodcastMeta,
+    ProcTrack,
+    Reporter,
+    Site,
+    TagMapping,
+    Track,
+    TrackNumber
+};
+use crate::markdown;
+use crate::util::uid;
+
+use super::ASSET_BASENAME_ON_FILESYSTEM_MAX_CHARS;
+use super::{
+    compute_track_asset_basename,
+    preprocess_theme,
+    preprocess_track
+};
+
+/// For assets written into archives we use a more relaxed max character
+/// limit, as we control the length of the path prefix inside the archive.
+const ASSET_BASENAME_IN_ARCHIVE_MAX_CHARS: usize = 128;
+
+/// Use the gathered manifest data and tag metadata for the multitrack to compute
+/// the basename for multitrack archives we are writing in our build directory.
+pub fn compute_multitrack_asset_basename(
+    main_artists: &[String],
+    max_chars: usize,
+    title: &str
+) -> String {
+    let sanitized_title = sanitize(title);
+
+    if sanitized_title.chars().count() > max_chars {
+        let truncated_sanitized_title = String::from_iter(
+            sanitized_title
+                .chars()
+                .take(max_chars - 3)
+                .collect::<Vec<char>>()
+        );
+
+        return format!("{truncated_sanitized_title}...");
+    }
+
+    if main_artists.is_empty() {
+        return sanitized_title;
+    }
+
+    let sanitized_main_artists = main_artists
+        .iter()
+        .map(|artist| sanitize(&artist))
+        .collect::<Vec<String>>()
+        .join(", ");
+
+    let sanitized_main_artists_and_title = format!("{sanitized_main_artists} - {sanitized_title}");
+
+    if sanitized_main_artists_and_title.chars().count() > max_chars {
+        sanitized_title
+    } else {
+        sanitized_main_artists_and_title
+    }
+}
+
+/// If candidate_filename is not among used_filenames, simply returns candidate_filename.
+/// Otherwise makes modifications to candidate_filename until it does not anymore collide
+/// with an already used filename.
+fn deduplicate_extra_filename(
+    candidate_filename: &str,
+    used_filenames: &HashSet<String>
+) -> String {
+    let mut filename = candidate_filename.to_string();
+
+    while used_filenames.contains(&filename) {
+        filename = deduplicate_filename(&filename);
+    }
+
+    filename
+}
+
+/// Writes multitrack downloads (zip archives including track audio files, covers
+/// and extras, as well as multitrack cover and extras) to the cache directory.
+pub fn preprocess_downloadable_files<R: Reporter>(
+    build_invocation_time: DateTime<Utc>,
+    cache: &Mutex<Cache>,
+    context: &Context,
+    multitrack: &Multitrack,
+    processing: &Processing<R>,
+    site: &Site
+) -> Result<Vec<ProcArchive>, io::Error> {
+    if multitrack.download_access().disabled_or_external() {
+        return Ok(Vec::new());
+    }
+
+    let mut proc_archives = Vec::new();
+
+    let archives = multitrack.get_or_create_archives(
+        cache,
+        site
+    );
+
+    // Write multitrack archives (includes transcoding of tracks where required)
+    for download_format in multitrack.download_formats() {
+        let audio_format = download_format.as_audio_format();
+
+        // First, attempt to directly use an existing archive from the cache.
+
+        {
+            let mut formats = archives.formats.lock().unwrap();
+
+            if let Some(format) = formats
+                .iter_mut()
+                .find(|archive| archive.format == audio_format)
+            {
+                format.asset.unmark_stale();
+
+                let proc_archive = ProcArchive::from(
+                    &format.asset,
+                    audio_format,
+                    context,
+                    multitrack
+                );
+
+                archives
+                    .to_snapshot(formats.clone())
+                    .persist(&context.cache_dir)?;
+
+                proc_archives.push(proc_archive);
+
+                continue;
+            }
+        }
+
+        // Second, compute and write zip archive for required format (to cache)
+        // if not yet available
+
+        let cached_archive_filename = format!("{}.zip", uid());
+
+        let title = multitrack.title();
+        let message = format!("Creating download archive for multitrack '{title}' ({audio_format})");
+        processing.reporter.report(ProcessingMessageCategory::ArchiveProcessing, message);
+
+        let zip_file = File::create(context.cache_dir.join(&cached_archive_filename)).unwrap();
+        let mut zip_writer = ZipWriter::new(zip_file);
+        let options = SimpleFileOptions::default()
+            .compression_method(CompressionMethod::Deflated)
+            .unix_permissions(0o755);
+
+        let mut buffer = Vec::new();
+
+        let mut used_filenames_multitrack_level = HashSet::new();
+
+        for (track, track_number) in multitrack
+            .tracks_ref()
+            .iter()
+            .zip(TrackNumber(1))
+        {
+            let track_basename = compute_track_asset_basename(
+                ASSET_BASENAME_IN_ARCHIVE_MAX_CHARS,
+                site,
+                track,
+                track_number
+            );
+
+            if let Some(audio_view) = &track.audio_view {
+                let tag_mapping = TagMapping::for_multitrack_track(
+                    audio_view,
+                    multitrack,
+                    site,
+                    track,
+                    track_number
+                );
+
+                let cover_path = track.manifest.locals.cover
+                    .value()
+                    .or(multitrack.manifest.locals.cover.value())
+                    .map(|described_image|
+                        context.site_dir.join(&described_image.file_meta.path)
+                    );
+
+                // Process track towards target download format and
+                // tag mapping (to cache) if not yet available
+                let (source_path, _size) = audio_view.procure_asset(
+                    AssetIntent::Intermediate,
+                    audio_format,
+                    build_invocation_time,
+                    context,
+                    cover_path.as_ref(),
+                    processing,
+                    &tag_mapping
+                )?;
+
+                let target_extension = audio_format.extension(audio_view).to_string();
+
+                let target_filename = format!("{track_basename}.{target_extension}");
+
+                zip_writer.start_file(&*target_filename, options).unwrap();
+                used_filenames_multitrack_level.insert(target_filename);
+
+                let mut zip_inner_file = File::open(source_path).unwrap();
+
+                zip_inner_file.read_to_end(&mut buffer).unwrap();
+                zip_writer.write_all(&buffer).unwrap();
+                buffer.clear();
+            }
+
+            // Write track cover and/or extras to a subdirectory named like the track
+            if track.manifest.locals.cover.is_set() ||
+                (
+                    multitrack.extra_downloads().bundled &&
+                    track.extra_downloads() &&
+                    !track.extras.is_empty()
+                )
+            {
+                let mut used_filenames_track_level = HashSet::new();
+
+                let t_extras = &site.locale.translations.extras;
+
+                // TODO: The translation of "Extras" inside the multitrack
+                // download archive depending on the site.locale
+                // implies that the locale (or more correct/efficient
+                // yet, the resolved translation itself) needs to be factored
+                // into the dependency graph (i.e. signature) of the archive.
+                let extra_dirname = format!("{track_basename} ({t_extras})");
+
+                zip_writer.add_directory(&extra_dirname, options).unwrap();
+
+                // Write track cover
+                if let Some(described_image) = track.manifest.locals.cover.value() {
+                    let source_path = &described_image.file_meta.path;
+
+                    let mut image_mutable = described_image.mutable.lock().unwrap();
+
+                    // Technically we should only request/compute a
+                    // single asset specifically suitable for
+                    // inclusion in the download here, not all of
+                    // them as we use them for display on the
+                    // website. That should go hand in hand with
+                    // marking this single asset with
+                    // AssetIntent::Intermediate, i.e. immediately
+                    // beginning its decay in the cache for future
+                    // removal.
+                    let cover_assets = image_mutable.cover_assets(
+                        context,
+                        processing,
+                        source_path
+                    );
+
+                    let cover_filename = String::from("cover.jpg");
+                    let cover_path = format!("{extra_dirname}/{cover_filename}");
+
+                    zip_writer.start_file(cover_path, options).unwrap();
+                    used_filenames_track_level.insert(cover_filename);
+
+                    let mut zip_inner_file = File::open(
+                        context.cache_dir.join(&cover_assets.largest().filename)
+                    ).unwrap();
+
+                    zip_inner_file.read_to_end(&mut buffer).unwrap();
+                    zip_writer.write_all(&buffer).unwrap();
+                    buffer.clear();
+
+                    described_image
+                        .to_snapshot(image_mutable.clone())
+                        .persist(&context.cache_dir)?;
+                }
+
+                // Write track extras
+                if multitrack.extra_downloads().bundled &&
+                    track.extra_downloads()
+                {
+                    for extra in &track.extras {
+                        let extra_filename = deduplicate_extra_filename(
+                            &extra.sanitized_filename,
+                            &used_filenames_track_level
+                        );
+
+                        let extra_path = format!("{extra_dirname}/{extra_filename}");
+
+                        zip_writer.start_file(extra_path, options).unwrap();
+                        used_filenames_track_level.insert(extra_filename);
+
+                        let mut zip_inner_file = File::open(
+                            context.site_dir.join(&extra.file_meta.path)
+                        ).unwrap();
+
+                        zip_inner_file.read_to_end(&mut buffer).unwrap();
+                        zip_writer.write_all(&buffer).unwrap();
+                        buffer.clear();
+                    }
+                }
+            }
+        }
+
+        // Write multitrack cover
+        if let Some(described_image) = multitrack.manifest.locals.cover.value() {
+            let source_path = &described_image.file_meta.path;
+
+            let mut image_mutable = described_image.mutable.lock().unwrap();
+
+            // Technically we should only request/compute a
+            // single asset specifically suitable for
+            // inclusion in the download here, not all of
+            // them as we use them for display on the
+            // website. That should go hand in hand with
+            // marking this single asset with
+            // AssetIntent::Intermediate, i.e. immediately
+            // beginning its decay in the cache for future
+            // removal.
+            let cover_assets = image_mutable.cover_assets(
+                context,
+                processing,
+                source_path
+            );
+
+            let cover_filename = String::from("cover.jpg");
+
+            zip_writer.start_file(&*cover_filename, options).unwrap();
+            used_filenames_multitrack_level.insert(cover_filename);
+
+            let mut zip_inner_file = File::open(
+                context.cache_dir.join(&cover_assets.largest().filename)
+            ).unwrap();
+
+            zip_inner_file.read_to_end(&mut buffer).unwrap();
+            zip_writer.write_all(&buffer).unwrap();
+            buffer.clear();
+
+            described_image
+                .to_snapshot(image_mutable.clone())
+                .persist(&context.cache_dir)?;
+        }
+
+        // Write multitrack extras
+        if multitrack.extra_downloads().bundled {
+            for extra in &multitrack.extras {
+                let extra_filename = deduplicate_extra_filename(
+                    &extra.sanitized_filename,
+                    &used_filenames_multitrack_level
+                );
+
+                zip_writer.start_file(&*extra_filename, options).unwrap();
+                used_filenames_multitrack_level.insert(extra_filename);
+
+                let mut zip_inner_file = File::open(
+                    context.site_dir.join(&extra.file_meta.path)
+                ).unwrap();
+
+                zip_inner_file.read_to_end(&mut buffer).unwrap();
+                zip_writer.write_all(&buffer).unwrap();
+                buffer.clear();
+            }
+        }
+
+        match zip_writer.finish() {
+            Ok(_) => {
+                let asset = Asset::new(
+                    AssetIntent::Deliverable,
+                    build_invocation_time,
+                    context,
+                    cached_archive_filename
+                );
+
+                let proc_archive = ProcArchive::from(
+                    &asset,
+                    audio_format,
+                    context,
+                    multitrack
+                );
+
+                proc_archives.push(proc_archive);
+
+                let archive = Archive::new(asset, audio_format);
+
+                let formats_snapshot = {
+                    let mut formats = archives.formats.lock().unwrap();
+                    formats.push(archive);
+                    formats.clone()
+                };
+
+                archives
+                    .to_snapshot(formats_snapshot)
+                    .persist(&context.cache_dir)?;
+            }
+            Err(err) => panic!("{}", err)
+        }
+    }
+
+    Ok(proc_archives)
+}
+
+pub fn preprocess_multitrack<R: Reporter>(
+    build_invocation_time: DateTime<Utc>,
+    cache: &Mutex<Cache>,
+    context: &Context,
+    multitrack: &Multitrack,
+    processing: &Processing<R>,
+    site: &Site
+) -> Result<ProcMultitrack, io::Error> {
+    // Preprocess multitrack theme
+    let multitrack_theme = preprocess_theme(
+        build_invocation_time,
+        context,
+        processing,
+        multitrack.theme()
+    )?;
+
+    let mut feed_image = None;
+    let multitrack_cover;
+
+    let multitrack_tracks = multitrack.tracks_ref();
+
+    // Write multitrack cover image
+    if let Some(designated_image) = multitrack.cover() {
+        let content_hash = designated_image.hash.as_url_safe_base64();
+        let source_path = &designated_image.file_meta.path;
+
+        let mut image_mutable = designated_image.mutable.lock().unwrap();
+
+        let cover_assets = image_mutable.cover_assets(
+            context,
+            processing,
+            source_path
+        );
+
+        multitrack_cover = Some(ProcCover::from(
+            content_hash.clone(),
+            context,
+            cover_assets,
+            designated_image.description.cloned()
+        ));
+
+        // Write cover image as feed image
+        if site.base_url().is_some() && multitrack.feeds().any_requested() {
+            let source_path = &designated_image.file_meta.path;
+
+            let feed_image_asset = image_mutable.feed_asset(
+                context,
+                processing,
+                source_path
+            );
+
+            feed_image = Some(ProcFeedImage::from(
+                content_hash,
+                context,
+                designated_image.description.cloned(),
+                feed_image_asset
+            ));
+        }
+
+        designated_image
+            .to_snapshot(image_mutable.clone())
+            .persist(&context.cache_dir)?;
+    } else {
+        let procedural_cover = cache.lock().unwrap().get_or_create_procedural_cover(
+            context,
+            multitrack.theme_cover_generator(),
+            processing,
+            &multitrack.title(),
+            &multitrack_tracks
+        )?;
+
+        let content_hash = url_safe_hash_base64(&procedural_cover.signature);
+
+        let procedural_cover_mutable = procedural_cover.mutable.lock().unwrap();
+
+        multitrack_cover = Some(ProcCover::from_procedural(
+            content_hash,
+            context,
+            &procedural_cover_mutable
+        ));
+
+        // TODO: We don't get feed images from procedural covers right
+        // now? (could be trivial to re-use cover image(s) 1:1?)
+    }
+
+    let track_pairs = multitrack_tracks
+        .into_iter()
+        .zip(TrackNumber(1))
+        .collect::<Vec<(&Track, TrackNumber)>>();
+
+    let tracks = track_pairs
+        .par_iter()
+        .map(|(track, track_number)| {
+            let tag_mapping_option = if let Some(audio_view) = &track.audio_view {
+                let tag_mapping = TagMapping::for_multitrack_track(
+                    audio_view,
+                    multitrack,
+                    site,
+                    track,
+                    *track_number,
+                );
+
+                Some(tag_mapping)
+            } else {
+                None
+            };
+
+            preprocess_track(
+                build_invocation_time,
+                cache,
+                context,
+                Some(multitrack),
+                processing,
+                site,
+                &tag_mapping_option,
+                track,
+                *track_number
+            )
+        })
+        .collect::<Result<Vec<ProcTrack>, io::Error>>()?;
+
+    let archives = preprocess_downloadable_files(
+        build_invocation_time,
+        cache,
+        context,
+        multitrack,
+        processing,
+        site
+    )?;
+
+    let extras = multitrack.extras
+        .iter()
+        .map(|extra| ProcExtra::from(context, extra))
+        .collect();
+
+    let download_access = DownloadAccessBundle::assemble(
+        multitrack.download_access(),
+        multitrack.download_codes(),
+        multitrack.payment_info(),
+        multitrack.price(),
+        multitrack.unlock_info()
+    );
+
+    let more = multitrack.more()
+        .map(|more| markdown::to_html_and_stripped(site.base_url(), more));
+
+    let (main_artists, support_artists) = multitrack.artists(site);
+
+    let podcast = ProcPodcastMeta {
+        categories: multitrack.podcast_categories().to_vec(),
+        explicit: multitrack.podcast_explicit()
+    };
+
+    let title = multitrack.title();
+
+    let asset_basename = compute_multitrack_asset_basename(
+        &main_artists,
+        ASSET_BASENAME_ON_FILESYSTEM_MAX_CHARS,
+        &title
+    );
+
+    let proc_multitrack = ProcMultitrack {
+        archives,
+        asset_basename,
+        copy_link: multitrack.copy_link(),
+        cover: multitrack_cover,
+        date: multitrack.date(),
+        download_access: download_access,
+        embedding: multitrack.embedding(),
+        extra_downloads: multitrack.extra_downloads().clone(),
+        extras,
+        feed_image,
+        feeds: multitrack.feeds().clone(),
+        index_page: multitrack.index_page(),
+        links: multitrack.links(),
+        m3u: multitrack.m3u(),
+        main_artists,
+        more,
+        more_label: multitrack.more_label().cloned(),
+        offline: multitrack.offline(),
+        opengraph: multitrack.opengraph(),
+        permalink: multitrack.permalink().value,
+        podcast,
+        speed_controls: multitrack.speed_controls(),
+        support_artists,
+        synopsis: multitrack.synopsis().cloned(),
+        theme: multitrack_theme,
+        title,
+        tracks,
+        unlisted: multitrack.unlisted()
+    };
+
+    Ok(proc_multitrack)
+}

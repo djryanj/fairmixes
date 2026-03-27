@@ -4,8 +4,8 @@
 use indoc::formatdoc;
 
 use faircamp_core::{
-    ProcCatalog,
-    ProcRelease,
+    ProcMultitrack,
+    ProcSite,
     ProcTrack,
     SiteUrl
 };
@@ -29,11 +29,11 @@ use crate::widgets::{compact_track_identifier, copy_button, embed_code};
 pub fn track_embed_codes_html(
     base_url: &SiteUrl,
     build: &Build,
-    catalog: &ProcCatalog,
-    release: Option<&ProcRelease>,
+    multitrack: Option<&ProcMultitrack>,
+    site: &ProcSite,
     track: &ProcTrack
 ) -> String {
-    let index_suffix = index_suffix(catalog);
+    let index_suffix = index_suffix(site);
     let root_prefix = RootPrefix("../../");
     let track_prefix = TrackPrefix("../");
     let translations = &build.locale.translations;
@@ -47,10 +47,10 @@ pub fn track_embed_codes_html(
 
     let r_compact_track_identifier = compact_track_identifier(
         build,
-        catalog,
         index_suffix,
-        release,
+        multitrack,
         root_prefix,
+        site,
         track,
         &track_link,
         track_prefix
@@ -62,7 +62,7 @@ pub fn track_embed_codes_html(
         translations.audio_player_widget_for_xxx(&track_title);
 
     let track_permalink = &track.permalink;
-    let embed_url = page_index_url(base_url, catalog, format!("{track_permalink}/embed"));
+    let embed_url = page_index_url(base_url, format!("{track_permalink}/embed"), site);
 
     let (embed_copy_code, embed_display_code) = embed_code(&embed_url, &t_audio_player_widget_for_xxx);
 
@@ -90,11 +90,11 @@ pub fn track_embed_codes_html(
         </div>
     "#);
 
-    if let Some(release) = release {
-        let release_permalink = &release.permalink;
-        let release_link = format!("{root_prefix}{release_permalink}{index_suffix}");
-        let release_title_escaped = html_escape_outside_attribute(&release.title);
-        layout.add_breadcrumb(format!(r#"<a href="{release_link}">{release_title_escaped}</a>"#));
+    if let Some(multitrack) = multitrack {
+        let multitrack_permalink = &multitrack.permalink;
+        let multitrack_link = format!("{root_prefix}{multitrack_permalink}{index_suffix}");
+        let multitrack_title_escaped = html_escape_outside_attribute(&multitrack.title);
+        layout.add_breadcrumb(format!(r#"<a href="{multitrack_link}">{multitrack_title_escaped}</a>"#));
     }
 
     let page_title = format!("{t_embed} – {track_title}");
@@ -103,20 +103,20 @@ pub fn track_embed_codes_html(
         layout.render(
             &body,
             build,
-            catalog,
             related_feeds,
             root_prefix,
+            site,
             &track.theme,
             &page_title
         )
     };
 
-    if let Some(release) = release {
-        let release_permalink = &release.permalink;
-        let release_prefix = format!("{root_prefix}{release_permalink}/");
+    if let Some(multitrack) = multitrack {
+        let multitrack_permalink = &multitrack.permalink;
+        let multitrack_prefix = format!("{root_prefix}{multitrack_permalink}/");
         let related_feeds = RelatedFeeds::available(
-            &release.feeds,
-            Prefix(&release_prefix)
+            &multitrack.feeds,
+            Prefix(&multitrack_prefix)
         );
 
         render(related_feeds)

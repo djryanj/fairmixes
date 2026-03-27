@@ -2,7 +2,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 use std::fs;
-use std::hash::{Hash, Hasher};
 use std::io;
 use std::ops::Deref;
 use std::path::Path;
@@ -53,11 +52,18 @@ const FEED_MAX_EDGE_SIZE: u32 = 920;
 /// but a 321 pixels wide image will only be resized to 320 pixels width.
 const MIN_OVERSHOOT: f32 = 1.2;
 
-/// Associates an [ImageView] with an image description
+/// Associates an [ImageView] with an image description and the path which the
+/// user provided (which may be relative or absolute)
 #[derive(Clone, Debug)]
 pub struct DescribedImage {
     pub description: Option<String>,
-    pub image_view: ImageView
+    pub image_view: ImageView,
+    pub user_path: String
+}
+
+pub struct DesignatedImage<'a> {
+    pub description: Option<&'a String>,
+    pub image_view: &'a ImageView
 }
 
 #[derive(Debug)]
@@ -101,11 +107,13 @@ pub struct ImageView {
 impl DescribedImage {
     pub fn new(
         description: Option<String>,
-        image_view: ImageView
+        image_view: ImageView,
+        user_path: String
     ) -> DescribedImage {
         DescribedImage {
             description,
-            image_view
+            image_view,
+            user_path
         }
     }
 }
@@ -115,6 +123,32 @@ impl Deref for DescribedImage {
 
     fn deref(&self) -> &ImageView {
         &self.image_view
+    }
+}
+
+impl<'a> Deref for DesignatedImage<'a> {
+    type Target = ImageView;
+
+    fn deref(&self) -> &'a ImageView {
+        &self.image_view
+    }
+}
+
+impl<'a> From<&'a DescribedImage> for DesignatedImage<'a> {
+    fn from(described_image: &'a DescribedImage) -> DesignatedImage<'a> {
+        DesignatedImage {
+            description: described_image.description.as_ref(),
+            image_view: &described_image.image_view
+        }
+    }
+}
+
+impl<'a> From<&'a ImageView> for DesignatedImage<'a> {
+    fn from(image_view: &'a ImageView) -> DesignatedImage<'a> {
+        DesignatedImage {
+            description: None,
+            image_view
+        }
     }
 }
 
@@ -336,7 +370,7 @@ impl ImageMutable {
             let message = format!("{:?} for usage as an artist image", &source_path);
             processing.reporter.report(ProcessingMessageCategory::ImageProcessing, message);
 
-            let absolute_source_path = context.catalog_dir.join(source_path);
+            let absolute_source_path = context.site_dir.join(source_path);
             let dynamic_image = open_opaque(&absolute_source_path);
             let source_width = dynamic_image.width() as f32;
 
@@ -437,7 +471,7 @@ impl ImageMutable {
             let message = format!("{:?} for usage as a background image", &source_path);
             processing.reporter.report(ProcessingMessageCategory::ImageProcessing, message);
 
-            let absolute_source_path = context.catalog_dir.join(source_path);
+            let absolute_source_path = context.site_dir.join(source_path);
             let dynamic_image = open_opaque(&absolute_source_path);
 
             let resize_mode = ResizeMode::ContainInSquare { max_edge_size: BACKGROUND_MAX_EDGE_SIZE };
@@ -511,7 +545,7 @@ impl ImageMutable {
             let message = format!("{:?} for usage as a cover image", source_path);
             processing.reporter.report(ProcessingMessageCategory::ImageProcessing, message);
 
-            let absolute_source_path = context.catalog_dir.join(source_path);
+            let absolute_source_path = context.site_dir.join(source_path);
             let dynamic_image = open_opaque(&absolute_source_path);
             let source_width = dynamic_image.width() as f32;
 
@@ -578,7 +612,7 @@ impl ImageMutable {
             let message = format!("{:?} for usage as a feed image", &source_path);
             processing.reporter.report(ProcessingMessageCategory::ImageProcessing, message);
 
-            let absolute_source_path = context.catalog_dir.join(source_path);
+            let absolute_source_path = context.site_dir.join(source_path);
             let dynamic_image = open_opaque(&absolute_source_path);
 
             let (filename, dimensions) = resize_opaque(
@@ -664,15 +698,5 @@ impl Deref for ImageView {
 
     fn deref(&self) -> &Image {
         &self.image
-    }
-}
-
-impl Hash for ImageView {
-    /// When we hash an ImageView we merely take into account
-    /// the source hash (based on the content of the file). This
-    /// avoids hash fluctuation based on irrelevant factors like
-    /// the source file name, location or modification date.
-    fn hash<H: Hasher>(&self, state: &mut H) {
-        self.image.hash.hash(state);
     }
 }

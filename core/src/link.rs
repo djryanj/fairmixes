@@ -19,7 +19,7 @@ pub enum Link {
         hidden: bool,
         /// A user-supplied label or an automatically constructed fallback
         /// (the url without http(s):// and without trailing slash).
-        label: String,
+        label: Option<String>,
         /// Indicates rel="me" linking (https://microformats.org/wiki/rel-me)
         rel_me: bool,
         url: String
@@ -44,7 +44,6 @@ impl Link {
         url: impl Into<String>
     ) -> Link {
         let url = url.into();
-        let label = label.unwrap_or(trim_scheme_and_trailing_slash(&url).to_string());
 
         Link::Full {
             hidden,
@@ -54,9 +53,21 @@ impl Link {
         }
     }
 
+    pub fn label(&self) -> String {
+        match self {
+            Link::Anchor { label, .. } => label.clone(),
+            Link::Full { label, url, .. } => {
+                match label {
+                    Some(label) => label.clone(),
+                    None => trim_scheme_and_trailing_slash(url).to_string()
+                }
+            }
+        }
+    }
+
     pub fn url(url: &str) -> Link {
         let hidden = false;
-        let label = trim_scheme_and_trailing_slash(url).to_string();
+        let label = None;
         let rel_me = false;
         let url = url.into();
 

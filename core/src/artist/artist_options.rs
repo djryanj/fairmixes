@@ -1,0 +1,238 @@
+// SPDX-FileCopyrightText: 2026 Simon Repp
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+use std::path::Path;
+use std::sync::Mutex;
+
+use enolib::RootElement;
+
+use crate::{
+    Cache,
+    Context,
+    DescribedImage,
+    Emitter,
+    ErrorCollector,
+    Flag,
+    Feeds,
+    Link,
+    MaybeScopedSetting,
+    MultilineString,
+    Permalink,
+    PodcastOptions,
+    Scope,
+    Setting,
+    Synopsis,
+    ThemeOptions,
+    UnrecognizedOptionError
+};
+
+#[derive(Clone, Debug)]
+pub struct ArtistOptions {
+    pub aliases: Setting<MaybeScopedSetting, Vec<String>>,
+    pub copy_link: Setting<MaybeScopedSetting, bool>,
+    pub external_page: Setting<MaybeScopedSetting, String>,
+    pub false_aliases: Setting<MaybeScopedSetting, Vec<String>>,
+    pub feeds: Setting<MaybeScopedSetting, Feeds>,
+    pub image: Setting<MaybeScopedSetting, DescribedImage>,
+    pub index_page: Setting<MaybeScopedSetting, Flag>,
+    pub internal_page: Setting<MaybeScopedSetting, bool>,
+    pub links: Setting<MaybeScopedSetting, Link>,
+    pub m3u: Setting<MaybeScopedSetting, bool>,
+    pub more: Setting<MaybeScopedSetting, MultilineString>,
+    pub more_label: Setting<MaybeScopedSetting, String>,
+    pub name: Setting<MaybeScopedSetting, String>,
+    pub offline: Setting<MaybeScopedSetting, Flag>,
+    pub opengraph: Setting<MaybeScopedSetting, bool>,
+    pub permalink: Setting<MaybeScopedSetting, Permalink>,
+    pub podcast: PodcastOptions,
+    pub searchable: Setting<MaybeScopedSetting, bool>,
+    pub synopsis: Setting<MaybeScopedSetting, Synopsis>,
+    pub theme: ThemeOptions,
+    pub unlisted: Setting<MaybeScopedSetting, Flag>
+}
+
+impl ArtistOptions {
+    pub const ALLOWED_KEYS: &[&str] = &[
+        "aliases",
+        "copy_link",
+        "external_page",
+        "false_aliases",
+        "feeds",
+        "image",
+        "index_page",
+        "internal_page",
+        "links",
+        "m3u",
+        "more",
+        "more_label",
+        "name",
+        "offline",
+        "opengraph",
+        "permalink",
+        "podcast",
+        "searchable",
+        "synopsis",
+        "theme",
+        "unlisted"
+    ];
+
+    pub fn emit(&self, emitter: &mut Emitter) {
+        self.aliases.emit(emitter);
+        self.copy_link.emit(emitter);
+        self.external_page.emit(emitter);
+        self.false_aliases.emit(emitter);
+        self.feeds.emit(emitter);
+        self.image.emit(emitter);
+        self.index_page.emit(emitter);
+        self.internal_page.emit(emitter);
+        self.links.emit(emitter);
+        self.m3u.emit(emitter);
+        self.more.emit(emitter);
+        self.more_label.emit(emitter);
+        self.name.emit(emitter);
+        self.offline.emit(emitter);
+        self.opengraph.emit(emitter);
+        self.permalink.emit(emitter);
+        self.podcast.emit(emitter);
+        self.searchable.emit(emitter);
+        self.synopsis.emit(emitter);
+        self.theme.emit(emitter);
+        self.unlisted.emit(emitter);
+    }
+
+    pub fn new() -> ArtistOptions {
+        let scope = Scope::Artist;
+
+        ArtistOptions {
+            aliases: Setting::new("aliases", scope),
+            copy_link: Setting::new("copy_link", scope),
+            external_page: Setting::new("external_page", scope),
+            false_aliases: Setting::new("false_aliases", scope),
+            feeds: Setting::new("feeds", scope),
+            image: Setting::new("image", scope),
+            index_page: Setting::new("index_page", scope),
+            internal_page: Setting::new("internal_page", scope),
+            links: Setting::new("links", scope),
+            m3u: Setting::new("m3u", scope),
+            more: Setting::new("more", scope),
+            more_label: Setting::new("more_label", scope),
+            name: Setting::new("name", scope),
+            offline: Setting::new("offline", scope),
+            opengraph: Setting::new("opengraph", scope),
+            permalink: Setting::new("permalink", scope),
+            podcast: PodcastOptions::new(scope),
+            searchable: Setting::new("searchable", scope),
+            synopsis: Setting::new("synopsis", scope),
+            theme: ThemeOptions::new(scope),
+            unlisted: Setting::new("unlisted", scope)
+        }
+    }
+
+    pub fn read(
+        &mut self,
+        cache: &Mutex<Cache>,
+        context: &Context,
+        dir: &Path,
+        element: &dyn RootElement,
+        explicit_scope: bool,
+        key: &str
+    ) -> Result<(), UnrecognizedOptionError> {
+        match key {
+            "aliases" => self.aliases.from_manifest(element, explicit_scope),
+            "copy_link" => self.copy_link.from_manifest(element, explicit_scope),
+            "external_page" => self.external_page.from_manifest(element, explicit_scope),
+            "false_aliases" => self.false_aliases.from_manifest(element, explicit_scope),
+            "feeds" => self.feeds.from_manifest(element, explicit_scope),
+            "image" => {
+                self.image.from_manifest_extended(
+                    cache,
+                    context,
+                    dir,
+                    element,
+                    explicit_scope
+                )
+            }
+            "index_page" => self.index_page.from_manifest(element, explicit_scope),
+            "internal_page" => self.internal_page.from_manifest(element, explicit_scope),
+            "links" => self.links.from_manifest(element, explicit_scope),
+            "m3u" => self.m3u.from_manifest(element, explicit_scope),
+            "more" => self.more.from_manifest(element, explicit_scope),
+            "more_label" => self.more_label.from_manifest(element, explicit_scope),
+            "name" => self.name.from_manifest(element, explicit_scope),
+            "offline" => self.offline.from_manifest(element, explicit_scope),
+            "opengraph" => self.opengraph.from_manifest(element, explicit_scope),
+            "permalink" => self.permalink.from_manifest(element, explicit_scope),
+            "searchable" => self.searchable.from_manifest(element, explicit_scope),
+            "synopsis" => self.synopsis.from_manifest(element, explicit_scope),
+            "unlisted" => self.unlisted.from_manifest(element, explicit_scope),
+            _ if key.starts_with("podcast.") => self.podcast.from_manifest(element, explicit_scope, key)?,
+            _ if key.starts_with("theme.") => {
+                self.theme.from_manifest_extended(
+                    cache,
+                    context,
+                    dir,
+                    element,
+                    explicit_scope,
+                    key
+                )?
+            }
+            _ => {
+                let error = UnrecognizedOptionError::bad_key(ArtistOptions::ALLOWED_KEYS);
+
+                return Err(error);
+            }
+        }
+
+        Ok(())
+    }
+}
+
+impl ErrorCollector for ArtistOptions {
+    fn collect_errors(&self, errors: &mut Vec<String>) {
+        self.aliases.collect_errors(errors);
+        self.copy_link.collect_errors(errors);
+        self.external_page.collect_errors(errors);
+        self.false_aliases.collect_errors(errors);
+        self.feeds.collect_errors(errors);
+        self.image.collect_errors(errors);
+        self.index_page.collect_errors(errors);
+        self.internal_page.collect_errors(errors);
+        self.links.collect_errors(errors);
+        self.m3u.collect_errors(errors);
+        self.more.collect_errors(errors);
+        self.more_label.collect_errors(errors);
+        self.name.collect_errors(errors);
+        self.offline.collect_errors(errors);
+        self.opengraph.collect_errors(errors);
+        self.permalink.collect_errors(errors);
+        self.podcast.collect_errors(errors);
+        self.searchable.collect_errors(errors);
+        self.synopsis.collect_errors(errors);
+        self.theme.collect_errors(errors);
+        self.unlisted.collect_errors(errors);
+    }
+
+    fn count_errors(&self, count: &mut usize) {
+        self.aliases.count_errors(count);
+        self.copy_link.count_errors(count);
+        self.external_page.count_errors(count);
+        self.false_aliases.count_errors(count);
+        self.feeds.count_errors(count);
+        self.image.count_errors(count);
+        self.index_page.count_errors(count);
+        self.internal_page.count_errors(count);
+        self.links.count_errors(count);
+        self.m3u.count_errors(count);
+        self.more.count_errors(count);
+        self.more_label.count_errors(count);
+        self.name.count_errors(count);
+        self.offline.count_errors(count);
+        self.opengraph.count_errors(count);
+        self.permalink.count_errors(count);
+        self.podcast.count_errors(count);
+        self.searchable.count_errors(count);
+        self.synopsis.count_errors(count);
+        self.theme.count_errors(count);
+        self.unlisted.count_errors(count);
+    }
+}

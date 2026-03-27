@@ -9,7 +9,7 @@ use crate::{
     Processing,
     ProcessingMessageCategory,
     Reporter,
-    SourceDir
+    SourcePath
 };
 
 const SUPPORTED_AUDIO_EXTENSIONS: &[&str] = &[
@@ -50,8 +50,9 @@ pub struct FairDir {
     pub errors: Vec<String>,
     pub extra_files: Vec<PathBuf>,
     pub image_files: Vec<PathBuf>,
+    pub multitrack_manifest: Option<PathBuf>,
     pub path: PathBuf,
-    pub release_manifest: Option<PathBuf>,
+    pub site_manifest: Option<PathBuf>,
     pub track_manifest: Option<PathBuf>
 }
 
@@ -60,7 +61,8 @@ impl FairDir {
         self.artist_manifest.is_some() ||
         self.catalog_manifest.is_some() ||
         self.defaults_manifest.is_some() ||
-        self.release_manifest.is_some() ||
+        self.multitrack_manifest.is_some() ||
+        self.site_manifest.is_some() ||
         self.track_manifest.is_some()
     }
 
@@ -74,8 +76,9 @@ impl FairDir {
             errors: Vec::new(),
             extra_files: Vec::new(),
             image_files: Vec::new(),
+            multitrack_manifest: None,
             path: path.to_owned(),
-            release_manifest: None,
+            site_manifest: None,
             track_manifest: None
         }
     }
@@ -85,7 +88,8 @@ impl FairDir {
             self.artist_manifest.is_some() as usize +
             self.catalog_manifest.is_some() as usize +
             self.defaults_manifest.is_some() as usize +
-            self.release_manifest.is_some() as usize +
+            self.multitrack_manifest.is_some() as usize +
+            self.site_manifest.is_some() as usize +
             self.track_manifest.is_some() as usize;
 
         count > 1
@@ -190,14 +194,16 @@ impl FairDir {
                     fair_dir.catalog_manifest = Some(path);
                 } else if path.ends_with("defaults.eno") {
                     fair_dir.defaults_manifest = Some(path);
-                } else if path.ends_with("release.eno") {
-                    fair_dir.release_manifest = Some(path);
+                } else if path.ends_with("multitrack.eno") {
+                    fair_dir.multitrack_manifest = Some(path);
+                } else if path.ends_with("site.eno") {
+                    fair_dir.site_manifest = Some(path);
                 } else if path.ends_with("track.eno") {
                     fair_dir.track_manifest = Some(path);
                 } else if let Some(extension) = path.extension() {
                     if extension.eq_ignore_ascii_case("eno") {
                         let path_display = path.display();
-                        let error = format!("A manifest named '{filename}' was encountered at '{path_display}', but this name is not recognized (allowed ones are 'artist.eno', 'catalog.eno', 'release.eno', and 'track.eno')");
+                        let error = format!("A manifest named '{filename}' was encountered at '{path_display}', but this name is not recognized (allowed ones are 'artist.eno', 'catalog.eno', 'multitrack.eno', and 'track.eno')");
                         fair_dir.errors.push(error);
                     } else if SUPPORTED_AUDIO_EXTENSIONS
                         .iter()
@@ -239,9 +245,9 @@ impl FairDir {
     }
 
     /// FairDir stores a platform-specific, absolute path internally. With
-    /// this method it instead returns the relative [SourceDir] inside the
+    /// this method it instead returns the relative [SourcePath] inside the
     /// site directory.
-    pub fn source_dir(&self, context: &Context) -> SourceDir {
-        SourceDir::from_absolute_path(context, &self.path)
+    pub fn source_path(&self, context: &Context) -> SourcePath {
+        SourcePath::from_absolute_dir_path(context, &self.path)
     }
 }

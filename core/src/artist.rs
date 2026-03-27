@@ -3,6 +3,7 @@
 
 use std::fs;
 use std::io;
+use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex};
 
 use log::info;
@@ -10,40 +11,155 @@ use log::info;
 use crate::{
     Cache,
     Context,
-    DescribedImage,
+    CoverGenerator,
+    DerivedScope,
+    DesignatedImage,
+    Emitter,
     FairDir,
     Feeds,
     IdleSubdir,
     ImageView,
     Link,
+    Manifest,
+    NoDefaults,
     Permalink,
-    PodcastPropagatingIn,
+    PodcastCategory,
     Processing,
-    PropagatingIn,
-    Propagation,
     Reporter,
-    SourceDir,
-    ThemePropagatingIn,
-    UpdateError
+    Scope,
+    SourcePath,
+    Theme,
+    ThemeFont,
+    ThemeMode,
+    ThemePaint,
+    UnrecognizedOptionError,
+    UpdateError,
+    Waveforms
 };
 
-use crate::manifest::read_artist_manifest;
-use crate::pick_best_cover_image;
+mod artist_defaults;
+mod artist_options;
+
+pub use artist_defaults::{ArtistDefaultChains, ArtistDefaults};
+pub use artist_options::ArtistOptions;
 
 #[derive(Clone, Debug)]
 pub struct Artist {
+    pub automatic_image: Option<ImageView>,
+    pub default_chains: ArtistDefaultChains,
+    pub dir_errors: Vec<String>,
+    pub dirs: Vec<IdleSubdir>,
+    // TODO: Can we already drop this? Would be great to migrate here.
+    /// While reading the catalog we annotate artists who are featured
+    /// (i.e. get their own page) with this flag. This helps us to correctly
+    /// link to their pages where needed.
+    pub featured: bool,
+    pub manifest: Manifest<NoDefaults, ArtistOptions>,
+    /// Relative path of the artist directory in the catalog directory
+    /// (for instance used to augment permalink conflict errors with
+    /// additional info for resolving the conflict).
+    pub source_path: SourcePath
+}
+
+impl Artist {
     /// If an artist is found on a release/track under one of their aliases,
     /// their alias name on that release/track stays unaltered, but the
     /// artist is, and remains, mapped to that release/track throughout.
-    pub aliases: Vec<String>,
-    pub copy_link: PropagatingIn<bool>,
-    pub dir_errors: Vec<String>,
-    pub dirs: Vec<IdleSubdir>,
+    pub fn aliases(&self) -> Vec<String> {
+        self.manifest.locals.aliases.last_value_cloned()
+            .unwrap_or(Vec::new())
+    }
+
+    pub fn aliases_ref(&self) -> Vec<&String> {
+        self.manifest.locals.aliases.value()
+            .map(|vec| vec.iter().collect())
+            .unwrap_or(Vec::new())
+    }
+
+    fn apply_manifest(
+        &mut self,
+        cache: &Mutex<Cache>,
+        content: String,
+        context: &Context
+    ) {
+        if let Ok(document) = self.manifest.read(content) {
+            let allowed_scopes = [
+                DerivedScope::explicit(Scope::Artist),
+                DerivedScope::implicit(Scope::Artist)
+            ];
+
+            let dir = context.site_dir.join(self.source_path.filesystem_relative());
+
+            for element in document.elements() {
+                let scoped_key = element.key();
+
+                let (key, scope) = DerivedScope::extract(scoped_key, Scope::Artist);
+
+                let result = match *scope {
+                    Scope::Artist => {
+                        self.manifest.locals.read(
+                            cache,
+                            context,
+                            &dir,
+                            &**element,
+                            scope.explicit,
+                            key
+                        )
+                    }
+                    Scope::Catalog |
+                    Scope::Global |
+                    Scope::Site |
+                    Scope::Multitrack |
+                    Scope::Track => {
+                        let error = UnrecognizedOptionError::bad_scope(allowed_scopes.to_vec());
+                        Err(error)
+                    }
+                };
+
+                if let Err(error) = result {
+                    self.manifest.register_invalid(
+                        &**element,
+                        error,
+                        key,
+                        scope
+                    );
+                }
+            }
+        }
+    }
+
+    pub fn collect_errors(&self, errors: &mut Vec<String>) {
+        errors.append(&mut self.dir_errors.clone());
+        self.manifest.collect_errors(errors);
+    }
+
+    pub fn copy_link(&self) -> bool {
+        self.manifest.locals.copy_link
+            .value()
+            .or(self.default_chains.copy_link.closest())
+            .copied()
+            .unwrap_or(true)
+    }
+
+    pub fn dir_name(&self) -> &str {
+        self.source_path.final_dir_unchecked()
+    }
+
+    pub fn local_error_count(&self) -> usize {
+        let mut count = 0;
+        count += self.dir_errors.len();
+        self.manifest.count_errors(&mut count);
+        count
+    }
+
     /// This is only set when an external_page option is specified for an
     /// artist in a manifest. Its presence indicates that we don't generate
     /// an internal (featured) artist page, but instead link to the artist on
     /// an external page.
-    pub external_page: Option<String>,
+    pub fn external_page(&self) -> Option<&String> {
+        self.manifest.locals.external_page.value()
+    }
+
     /// If an artist is found on a release/track under one of their false
     /// aliases, their false alias on that release/track is replaced with
     /// their regular artist name during preprocessing/building (and consequently
@@ -52,107 +168,177 @@ pub struct Artist {
     /// for instance: "Alice feat. Bob" can be a false alias for both Alice and
     /// Bob, turning one false release/track artist ("Alice feat. Bob") into
     /// two ("Alice", "Bob").
-    pub false_aliases: Vec<String>,
-    /// While reading the catalog we annotate artists who are featured
-    /// (i.e. get their own page) with this flag. This helps us to correctly
-    /// link to their pages where needed.
-    pub featured: bool,
-    pub feeds: PropagatingIn<Feeds>,
-    pub image: Option<DescribedImage>,
-    pub index_page: bool,
-    pub internal_page: bool,
-    pub links: Vec<Link>,
-    /// Whether an m3u playlist should be generated and provided for this artist
-    pub m3u: PropagatingIn<bool>,
-    pub manifest_errors: Vec<String>,
-    pub more: Option<String>,
+    pub fn false_aliases(&self) -> Vec<String> {
+        self.manifest.locals.false_aliases.last_value_cloned()
+            .unwrap_or(Vec::new())
+    }
+
+    pub fn false_aliases_ref(&self) -> Vec<&String> {
+        self.manifest.locals.false_aliases.value()
+            .map(|vec| vec.iter().collect())
+            .unwrap_or(Vec::new())
+    }
+
+    pub fn feeds(&self) -> &Feeds {
+        self.manifest.locals.feeds
+            .value()
+            .or(self.default_chains.feeds.closest())
+            .unwrap_or(&Feeds::DEFAULT)
+    }
+
+    pub fn image<'a>(&'a self) -> Option<DesignatedImage<'a>> {
+        self.manifest.locals.image.value()
+            .map(|described_image| described_image.into())
+            .or_else(|| {
+                self.automatic_image
+                    .as_ref()
+                    .map(|image_view| image_view.into())
+            })
+    }
+
+    pub fn index_page(&self) -> bool {
+        self.manifest.locals.index_page.is_set() || false
+    }
+
+    pub fn internal_page(&self) -> bool {
+        self.manifest.locals.internal_page.is_set() || true
+    }
+
+    pub fn links(&self) -> Vec<Link> {
+        self.manifest.locals.links.values_cloned()
+    }
+
+    /// Whether an m3u playlist should be generated and provided for the
+    /// artist
+    pub fn m3u(&self) -> bool {
+        self.manifest.locals.m3u
+            .value()
+            .or(self.default_chains.m3u.closest())
+            .copied()
+            .unwrap_or(false)
+    }
+
+    pub fn more(&self) -> Option<&String> {
+        self.manifest.locals.more.value()
+            .map(|multiline_string| &multiline_string.content)
+    }
+
     /// Optional override label for the button that (by default) says "More" on the
     /// artist page and points to additional long-form content for the artist.
-    pub more_label: PropagatingIn<Option<String>>,
-    pub name: Option<String>,
-    pub offline: bool,
-    pub permalink: Option<Permalink>,
-    pub podcast: PodcastPropagatingIn,
-    pub searchable: bool,
-    /// Relative path of the artist directory in the catalog directory
-    /// (for instance used to augment permalink conflict errors with
-    /// additional info for resolving the conflict).
-    pub source_dir: SourceDir,
-    pub synopsis: Option<String>,
-    pub theme: ThemePropagatingIn,
-    pub unlisted: bool
-}
-
-impl Artist {
-    pub fn dir_name(&self) -> &str {
-        self.source_dir.last_component_unchecked()
+    pub fn more_label(&self) -> Option<&String> {
+        self.manifest.locals.more_label
+            .value()
+            .or(self.default_chains.more_label.closest())
     }
 
     pub fn new(
-        propagation: Propagation,
-        source_dir: SourceDir
+        default_chains: ArtistDefaultChains,
+        source_path: SourcePath
     ) -> Artist {
+        let manifest = Manifest::new(NoDefaults, ArtistOptions::new());
+
         Artist {
-            aliases: Vec::new(),
-            copy_link: propagation.copy_link.into(),
+            automatic_image: None,
+            default_chains,
             dir_errors: Vec::new(),
             dirs: Vec::new(),
-            external_page: None,
-            false_aliases: Vec::new(),
             featured: false,
-            feeds: propagation.feeds.into(),
-            image: None,
-            // TODO: Expose through manifest(s)
-            index_page: false,
-            // TODO: Expose through manifest(s)
-            internal_page: true,
-            links: Vec::new(),
-            m3u: propagation.m3u.into(),
-            manifest_errors: Vec::new(),
-            more: None,
-            more_label: propagation.more_label.into(),
-            name: None,
-            // TODO: Expose through manifest(s)
-            offline: false,
-            permalink: None,
-            podcast: propagation.podcast.into(),
-            // TODO: Expose through manifest(s)
-            searchable: false,
-            source_dir,
-            synopsis: None,
-            theme: propagation.theme.into(),
-            unlisted: false
+            manifest,
+            source_path
         }
     }
 
     pub fn name(&self) -> &str {
-        match &self.name {
+        match self.manifest.locals.name.value() {
             Some(name) => name,
-            None => self.source_dir.last_component_unchecked()
+            None => self.source_path.final_dir_unchecked()
         }
+    }
+
+    pub fn offline(&self) -> bool {
+        self.manifest.locals.offline.is_set() || false
+    }
+
+    pub fn opengraph(&self) -> bool {
+        self.manifest.locals.opengraph
+            .value()
+            .or(self.default_chains.opengraph.closest())
+            .copied()
+            .unwrap_or(true)
     }
 
     /// Returns either the manually specified permalink from the manifest, or
     /// a permalink dynamically generated from the name
     pub fn permalink(&self) -> Permalink {
-        match &self.permalink {
-            Some(permalink) => permalink.clone(),
-            None => {
-                Permalink::generate(&self.name())
+        if let Some(permalink) = self.manifest.locals.permalink.value() {
+            return permalink.clone();
+        }
+
+        Permalink::generate(&self.name())
+    }
+
+    pub fn pick_automatic_image(paths: &[PathBuf]) -> Option<&Path> {
+        struct Candidate<'a> {
+            path: &'a Path,
+            rank: usize
+        }
+
+        let mut candidate_option: Option<Candidate> = None;
+
+        for path in paths {
+            let file_stem = path.file_stem().unwrap();
+
+            let rank = if file_stem.eq_ignore_ascii_case("artist") {
+                1
+            } else if file_stem.eq_ignore_ascii_case("image") {
+                2
+            } else if file_stem.eq_ignore_ascii_case("cover") {
+                3
+            } else {
+                4
+            };
+
+            if candidate_option.as_ref().is_none_or(|candidate| rank < candidate.rank) {
+                candidate_option = Some(Candidate {
+                    path,
+                    rank
+                });
             }
         }
+
+        candidate_option.map(|candidate| candidate.path)
+    }
+
+    pub fn podcast_categories(&self) -> Vec<PodcastCategory> {
+        let local_categories = self.manifest.locals.podcast.categories.values_cloned();
+
+        if !local_categories.is_empty() {
+            return local_categories;
+        }
+
+        self.default_chains.podcast.categories.closest()
+    }
+
+    pub fn podcast_explicit(&self) -> Option<bool> {
+        self.manifest.locals.podcast.explicit
+            .value()
+            .or(self.default_chains.podcast.explicit.closest())
+            .copied()
     }
 
     pub fn read_dir<R: Reporter>(
+        artist_default_chains: ArtistDefaultChains,
         cache: &Mutex<Cache>,
         context: &Context,
         fair_dir: FairDir,
-        processing: &Processing<R>,
-        propagation: Propagation
+        processing: &Processing<R>
     ) -> Result<Arc<Artist>, io::Error> {
-        let source_dir = SourceDir::from_absolute_path(context, &fair_dir.path);
+        let source_path = fair_dir.source_path(context);
 
-        let mut artist = Artist::new(propagation, source_dir);
+        let mut artist = Artist::new(
+            artist_default_chains,
+            source_path.clone()
+        );
 
         if !fair_dir.audio_files.is_empty() {
             let error = format!("Audio files were encountered in the artist directory '{}' but will be ignored - if you meant to create a release, move these audio files to a separate directory", fair_dir.path.display());
@@ -163,28 +349,26 @@ impl Artist {
 
         info!("Reading artist manifest {}", artist_manifest.display());
 
-        read_artist_manifest(
-            &mut artist,
+        let manifest_content = fs::read_to_string(artist_manifest)?;
+
+        artist.apply_manifest(
             cache,
-            context,
-            &fair_dir.path,
-            artist_manifest
-        )?;
+            manifest_content,
+            context
+        );
 
-        if artist.image.is_none() && !fair_dir.image_files.is_empty() {
-            // Process bare image paths into ImageRc representations
-            let images: Vec<ImageView> = fair_dir.image_files
-                .into_iter()
-                .map(|image_path| {
-                    let path_relative_to_catalog = image_path.strip_prefix(&context.catalog_dir).unwrap();
+        if !fair_dir.image_files.is_empty() {
+            if let Some(image_path) = Artist::pick_automatic_image(&fair_dir.image_files) {
+                let path_relative_to_site_dir = PathBuf::from(source_path.filesystem_relative())
+                    .join(image_path);
 
-                    info!("Reading image {}", path_relative_to_catalog.display());
+                info!("Reading image {}", path_relative_to_site_dir.display());
 
-                    cache.lock().unwrap().get_or_create_image(context, path_relative_to_catalog)
-                })
-                .collect();
+                let image_view = cache.lock().unwrap()
+                    .get_or_create_image_view(context, &path_relative_to_site_dir);
 
-            artist.image = pick_best_cover_image(&images);
+                artist.automatic_image = Some(image_view);
+            }
         }
 
         // TODO: Here we used to "imperatively" warn about a missing image
@@ -204,16 +388,83 @@ impl Artist {
         Ok(Arc::new(artist))
     }
 
+    pub fn searchable(&self) -> bool {
+        self.manifest.locals.searchable.is_set() || true
+    }
+
+    pub fn synopsis(&self) -> Option<&String> {
+        self.manifest.locals.synopsis.value()
+            .map(|multiline_string| &multiline_string.content)
+    }
+
+    pub fn theme(&self) -> Theme {
+        let cover_generator = self.manifest.locals.theme.cover_generator
+            .value()
+            .or(self.default_chains.theme.cover_generator.closest())
+            .copied()
+            .unwrap_or(CoverGenerator::LooneyTunes);
+
+        let dark = self.manifest.locals.theme.dark
+            .value()
+            .or(self.default_chains.theme.dark.closest())
+            .cloned()
+            .unwrap_or(ThemePaint::new());
+
+        let font = self.manifest.locals.theme.font
+            .value()
+            .or(self.default_chains.theme.font.closest())
+            .copied()
+            .unwrap_or(ThemeFont::Default);
+
+        let light = self.manifest.locals.theme.light
+            .value()
+            .or(self.default_chains.theme.light.closest())
+            .cloned()
+            .unwrap_or(ThemePaint::new());
+
+        let mode = self.manifest.locals.theme.mode
+            .value()
+            .or(self.default_chains.theme.mode.closest())
+            .copied()
+            .unwrap_or(ThemeMode::Adaptive);
+
+        let round_corners = self.manifest.locals.theme.round_corners
+            .value()
+            .or(self.default_chains.theme.round_corners.closest())
+            .copied()
+            .unwrap_or(false);
+
+        let waveforms = self.manifest.locals.theme.waveforms
+            .value()
+            .or(self.default_chains.theme.waveforms.closest())
+            .copied()
+            .unwrap_or(Waveforms::Relative);
+
+        Theme {
+            cover_generator,
+            dark,
+            font,
+            mode,
+            light,
+            round_corners,
+            waveforms
+        }
+    }
+
+    pub fn unlisted(&self) -> bool {
+        self.manifest.locals.unlisted.is_set() || false
+    }
+
     pub fn update_descendant_from_filesystem<R: Reporter>(
         &mut self,
         context: &Context,
         processing: &Processing<R>,
-        source_dir: &SourceDir
+        source_path: &SourcePath
     ) -> Result<(), io::Error> {
-        if source_dir.is_direct_descendant_of(&self.source_dir) {
+        if source_path.is_direct_descendant_of(&self.source_path) {
             // Add/replace a direct descendant of the artist dir
 
-            let path = context.catalog_dir.join(source_dir.filesystem_relative());
+            let path = context.site_dir.join(source_path.filesystem_relative());
 
             let idle_subdir_new = IdleSubdir::read(
                 context,
@@ -223,7 +474,7 @@ impl Artist {
 
             if let Some(idle_subdir) = self.dirs
                 .iter_mut()
-                .find(|idle_subdir| idle_subdir.source_dir() == source_dir)
+                .find(|idle_subdir| idle_subdir.source_path() == source_path)
             {
                 *idle_subdir = idle_subdir_new;
             } else {
@@ -233,12 +484,12 @@ impl Artist {
             // Update a deeper descendant of the artist dir
             if let Some(idle_subdir) = self.dirs
                 .iter_mut()
-                .find(|idle_subdir| source_dir.starts_with(idle_subdir.source_dir()))
+                .find(|idle_subdir| source_path.starts_with(idle_subdir.source_path()))
             {
                 idle_subdir.update_descendant_from_filesystem(
                     context,
                     processing,
-                    source_dir
+                    source_path
                 )?;
             }
         }
@@ -246,33 +497,66 @@ impl Artist {
         Ok(())
     }
 
-    pub fn write_manifest(&self, context: &Context) -> Result<(), UpdateError> {
-        if !self.manifest_errors.is_empty() {
+    pub fn manifest_path(&self, context: &Context) -> PathBuf {
+        context.site_dir
+            .join(self.source_path.filesystem_relative())
+            .join("artist.eno")
+    }
+
+    /// Regenerates the in-memory content (= stored eno markup) of the
+    /// manifest, but notably does not write the manifest file to disk.
+    pub fn regenerate_manifest_in_memory(
+        &mut self,
+        context: &Context
+    ) -> Result<(), UpdateError> {
+        if self.manifest.syntax_error.is_some() {
             return Err(UpdateError::InvalidManifest);
         }
 
-        let mut eno = String::new();
+        let mut emitter = Emitter::new();
 
-        if let Some(name) = &self.name {
-            eno.push_str(&format!("name: {name}\n"));
+        self.manifest.locals.emit(&mut emitter);
+        self.manifest.emit_comments(&mut emitter);
+        self.manifest.emit_invalid_options(&mut emitter);
+
+        self.manifest.content = emitter.emit();
+
+        Ok(())
+    }
+
+    /// Resets and reloads the manifest from the passed content string in
+    /// memory only - this notably does not write the manifest file to disk.
+    pub fn update_manifest_in_memory(
+        &mut self,
+        cache: &Mutex<Cache>,
+        content: String,
+        context: &Context,
+    ) {
+        self.manifest = Manifest::new(NoDefaults, ArtistOptions::new());
+
+        self.apply_manifest(
+            cache,
+            content,
+            context
+        );
+    }
+
+    /// Writes the manifest to disk using the latest loaded (or re-generated)
+    /// content of the manifest
+    pub fn write_manifest_to_disk(
+        &self,
+        context: &Context
+    ) -> Result<(), UpdateError> {
+        // TODO: Redundant check as we do not even permit regeneration of the
+        // manifest in this case (which precedes this step), but maybe we can
+        // change our modeling/abstraction to avoid this question altogether?
+        if self.manifest.syntax_error.is_some() {
+            return Err(UpdateError::InvalidManifest);
         }
 
-        if self.offline {
-            eno.push_str("offline\n");
-        }
+        let manifest_path = self.manifest_path(context);
 
-        if self.unlisted {
-            eno.push_str("unlisted\n");
-        }
-
-
-        // TODO: Add other fields
-
-        let manifest_path = context.catalog_dir
-            .join(self.source_dir.filesystem_relative())
-            .join("artist.eno");
-
-        fs::write(manifest_path, eno)?;
+        self.manifest.write_to_disk(&manifest_path)?;
 
         Ok(())
     }

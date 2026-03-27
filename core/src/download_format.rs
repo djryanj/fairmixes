@@ -84,6 +84,22 @@ impl DownloadFormat {
         }
     }
 
+    pub fn key(&self) -> &'static str {
+        match self {
+            DownloadFormat::Aac => "aac",
+            DownloadFormat::Aiff => "aiff",
+            DownloadFormat::Alac => "alac",
+            DownloadFormat::Flac => "flac",
+            DownloadFormat::Mp3VbrV0 => "mp3",
+            DownloadFormat::OggVorbis => "ogg_vorbis",
+            DownloadFormat::Opus48Kbps => "opus_48",
+            DownloadFormat::Opus96Kbps => "opus_96",
+            DownloadFormat::Opus128Kbps => "opus_128",
+            DownloadFormat::Original => "original",
+            DownloadFormat::Wav => "wav"
+        }
+    }
+
     /// A more verbose, user-facing description
     pub fn user_label(&self) -> &str {
         match self {

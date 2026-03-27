@@ -14,8 +14,9 @@ use faircamp_core::{
     ProcArtistImage,
     ProcCatalog,
     ProcCover,
-    ProcFlatReleaseRef,
-    ProcRelease,
+    ProcMultitrack,
+    ProcReleaseRef,
+    ProcSite,
     ProcTrack,
     SiteUrl
 };
@@ -57,14 +58,14 @@ pub fn cover_playlist_image(cover: &ProcCover) -> String {
 pub fn generate_for_artist(
     artist: &ProcArtist,
     base_url: &SiteUrl,
-    catalog: &ProcCatalog
+    site: &ProcSite
 ) -> String {
-    let releases = catalog.public_releases_for_artist(&artist.name);
+    let releases = site.public_releases_for_artist(&artist.name);
 
-    let r_releases = generate_flat_releases(
+    let r_releases = generate_releases(
         base_url,
-        catalog,
-        &releases
+        &releases,
+        site
     );
 
     let artist_extimg = match &artist.image {
@@ -92,19 +93,23 @@ pub fn generate_for_artist(
 
 /// Generate complete content of an M3U playlist for all (public) releases of
 /// the catalog.
-pub fn generate_for_catalog(catalog: &ProcCatalog) -> String {
-    let base_url = catalog.base_url_unchecked();
+pub fn generate_for_catalog(
+    base_url: &SiteUrl,
+    catalog: &ProcCatalog,
+    site: &ProcSite
+) -> String {
     let catalog_title = &catalog.title;
 
-    let releases = catalog.public_releases();
+    // TODO: Eventually follow up with Site<->Catalog separation
+    let releases = site.public_releases();
 
-    let r_releases = generate_flat_releases(
+    let r_releases = generate_releases(
         base_url,
-        catalog,
-        &releases
+        &releases,
+        site
     );
 
-    let catalog_extimg = match &catalog.home_image {
+    let catalog_extimg = match &catalog.image {
         Some(artist_image) => {
             let file_name = artist_playlist_image(artist_image);
 
@@ -122,25 +127,25 @@ pub fn generate_for_catalog(catalog: &ProcCatalog) -> String {
     "#)
 }
 
-/// Generate complete content of an M3U playlist for a release
-pub fn generate_for_release(
+/// Generate complete content of an M3U playlist for a multitrack release
+pub fn generate_for_multitrack(
     base_url: &SiteUrl,
-    catalog: &ProcCatalog,
-    release: &ProcRelease
+    multitrack: &ProcMultitrack,
+    site: &ProcSite
 ) -> String {
-    let release_permalink = &release.permalink;
-    let release_title = &release.title;
+    let multitrack_permalink = &multitrack.permalink;
+    let multitrack_title = &multitrack.title;
 
     let r_tracks = generate_tracks(
         base_url,
-        catalog,
-        &release.tracks
+        site,
+        &multitrack.tracks
     );
 
-    let release_extimg = match &release.cover {
+    let multitrack_extimg = match &multitrack.cover {
         Some(cover) => {
             let file_name = cover_playlist_image(cover);
-            let url = file_url(base_url, format!("{release_permalink}/{file_name}"));
+            let url = file_url(base_url, format!("{multitrack_permalink}/{file_name}"));
             format!("#EXTIMG:{url}")
         }
         None => {
@@ -151,28 +156,28 @@ pub fn generate_for_release(
     formatdoc!(r#"
         #EXTM3U
         #EXTENC:UTF-8
-        #PLAYLIST:{release_title}
-        {release_extimg}
-        #EXTALB:{release_title}
+        #PLAYLIST:{multitrack_title}
+        {multitrack_extimg}
+        #EXTALB:{multitrack_title}
         {r_tracks}
     "#)
 }
 
-pub fn generate_flat_releases(
+pub fn generate_releases(
     base_url: &SiteUrl,
-    catalog: &ProcCatalog,
-    releases: &[ProcFlatReleaseRef]
+    releases: &[ProcReleaseRef],
+    site: &ProcSite,
 ) -> String {
     releases
         .iter()
-        .filter_map(|flat_release| {
-            match flat_release {
-                ProcFlatReleaseRef::Multitrack(release) => {
-                    let extimg = match &release.cover {
+        .filter_map(|release| {
+            match release {
+                ProcReleaseRef::Multitrack(multitrack) => {
+                    let extimg = match &multitrack.cover {
                         Some(cover) => {
                             let file_name = cover_playlist_image(cover);
-                            let release_permalink = &release.permalink;
-                            let url = file_url(base_url, format!("{release_permalink}/{file_name}"));
+                            let multitrack_permalink = &multitrack.permalink;
+                            let url = file_url(base_url, format!("{multitrack_permalink}/{file_name}"));
                             format!("#EXTIMG:{url}")
                         }
                         None => {
@@ -180,26 +185,26 @@ pub fn generate_flat_releases(
                         }
                     };
 
-                    let release_title = &release.title;
+                    let multitrack_title = &multitrack.title;
 
                     let r_tracks = generate_tracks(
                         base_url,
-                        catalog,
-                        &release.tracks
+                        site,
+                        &multitrack.tracks
                     );
 
                     let content = formatdoc!(r#"
                         {extimg}
-                        #EXTALB:{release_title}
+                        #EXTALB:{multitrack_title}
                         {r_tracks}
                     "#);
 
                     Some(content)
                 }
-                ProcFlatReleaseRef::Track(track) => {
+                ProcReleaseRef::Track(track) => {
                     if let Some(r_tracks) = generate_track(
                         base_url,
-                        catalog,
+                        site,
                         track
                     ) {
                         let extimg = match &track.cover {
@@ -238,7 +243,7 @@ pub fn generate_flat_releases(
 /// reusable function for generating playlists.
 pub fn generate_track(
     base_url: &SiteUrl,
-    catalog: &ProcCatalog,
+    site: &ProcSite,
     track: &ProcTrack
 ) -> Option<String> {
     if let Some(track_audio) = &track.audio {
@@ -273,7 +278,7 @@ pub fn generate_track(
         let asset_basename = &track.asset_basename;
         let track_filename = format!("{asset_basename}{format_extension}");
 
-        let track_hash = hash_with_salt(&catalog.url_salt, |hasher| {
+        let track_hash = hash_with_salt(&site.url_salt, |hasher| {
             track.permalink.hash(hasher);
             format_dir.hash(hasher);
             track_filename.hash(hasher);
@@ -292,12 +297,12 @@ pub fn generate_track(
     }
 }
 
-/// Generate M3U playlist content just for the tracks of a release, to be used
-/// as a reusable function for generating either a playlist for an release or
-/// for an entire catalog (multiple releases).
+/// Generate M3U playlist content for multiple tracks, to be used as a
+/// reusable function for generating either a playlist for a release or for
+/// an entire catalog (multiple releases).
 pub fn generate_tracks(
     base_url: &SiteUrl,
-    catalog: &ProcCatalog,
+    site: &ProcSite,
     tracks: &[ProcTrack]
 ) -> String {
     tracks
@@ -305,7 +310,7 @@ pub fn generate_tracks(
         .filter_map(|track| {
             generate_track(
                 base_url,
-                catalog,
+                site,
                 track
             )
         })

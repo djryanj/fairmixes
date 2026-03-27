@@ -1,0 +1,90 @@
+// SPDX-FileCopyrightText: 2026 Simon Repp
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+import {
+    Checkbox,
+    Field,
+    MultilineField,
+    Select,
+    Validation
+} from "form.slint";
+import { CatalogOptionsData } from "model.slint";
+import { Pane } from "pane.slint";
+import { Theme } from "theme/theme.slint";
+
+import { CatalogDocs } from "./catalog_docs.slint";
+
+export component CatalogOptions inherits Pane {
+    in property <CatalogOptionsData> catalog_options;
+
+    Field {
+        docs: CatalogDocs.title;
+        label: @tr("Title");
+        option: catalog_options.title;
+    }
+
+    Field {
+        docs: CatalogDocs.permalink;
+        label: @tr("Permalink");
+        option: catalog_options.permalink;
+        validation: Validation.Permalink;
+    }
+
+    MultilineField {
+        docs: CatalogDocs.synopsis;
+        label: @tr("Synopsis");
+        option: catalog_options.synopsis;
+        validation: Validation.Synopsis;
+    }
+
+    // TODO: (Conditionally) hint at markdown support where applicable
+    MultilineField {
+        docs: CatalogDocs.more;
+        label: @tr("More");
+        option: catalog_options.more;
+    }
+
+    Field {
+        docs: CatalogDocs.more_label;
+        label: @tr("'More'-Label (Label for additional content)");
+        option: catalog_options.more_label;
+    }
+
+    Select {
+        docs: CatalogDocs.m3u;
+        label: @tr("M3U Playlist");
+        option: catalog_options.m3u;
+        option_labels: ["Enabled", "Disabled"];
+        option_values: ["true", "false"];
+    }
+
+    Select {
+        docs: CatalogDocs.copy_link;
+        label: @tr("Copy Link (Dedicated button to let users copy the URL)");
+        option: catalog_options.copy_link;
+        option_labels: ["Enabled", "Disabled"];
+        option_values: ["true", "false"];
+    }
+
+    Checkbox {
+        docs: CatalogDocs.offline;
+        label: @tr("Offline");
+        option: catalog_options.offline;
+    }
+
+    Checkbox {
+        docs: CatalogDocs.unlisted;
+        label: @tr("Unlisted");
+        option: catalog_options.unlisted;
+    }
+
+    Checkbox {
+        docs: CatalogDocs.index_page;
+        label: @tr("Homepage");
+        option: catalog_options.index_page;
+    }
+
+    Theme {
+        theme: catalog_options.theme;
+    }
+}

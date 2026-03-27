@@ -1,0 +1,43 @@
+// SPDX-FileCopyrightText: 2026 Simon Repp
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+import { ArtistDefaultsData } from "./artist_defaults_data.slint";
+import { CatalogDefaultsData } from "./catalog_defaults_data.slint";
+import { MultitrackDefaultsData } from "./multitrack_defaults_data.slint";
+import { SiteOptionsData } from "./site_options_data.slint";
+import { TrackDefaultsData } from "./track_defaults_data.slint";
+import { UnrecognizedOptionData } from "./unrecognized_option_data.slint";
+
+export enum ActivePane {
+    ArtistDefaults,
+    CatalogDefaults,
+    GlobalDefaults,
+    Locals,
+    Manifest,
+    MultitrackDefaults,
+    ReleaseDefaults,
+    TrackDefaults
+}
+
+export enum ActiveView {
+    Artist,
+    Catalog,
+    InvalidDir,
+    Multitrack,
+    MultitrackGroup,
+    Site,
+    SiteGroup,
+    Track,
+    ValidDir
+}
+
+export struct SiteData {
+    artist_defaults: ArtistDefaultsData,
+    catalog_defaults: CatalogDefaultsData,
+    display_title: string,
+    locals: SiteOptionsData,
+    manifest: string,
+    multitrack_defaults: MultitrackDefaultsData,
+    track_defaults: TrackDefaultsData,
+    unrecognized_options: [UnrecognizedOptionData]
+}

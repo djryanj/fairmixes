@@ -1,0 +1,157 @@
+// SPDX-FileCopyrightText: 2026 Simon Repp
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+import {
+    Checkbox,
+    DownloadCodes,
+    DownloadFormats,
+    Field,
+    MultilineField,
+    Price,
+    Select,
+    Validation
+} from "form.slint";
+import { TrackOptionsData } from "model.slint";
+import { Pane } from "pane.slint";
+import { Theme } from "theme/theme.slint";
+
+import { TrackDocs } from "./track_docs.slint";
+
+export component TrackOptions inherits Pane {
+    in property <TrackOptionsData> track_options;
+
+    Field {
+        docs: TrackDocs.track_number;
+        input_type: number;
+        label: @tr("Track Number");
+        option: track_options.track_number;
+    }
+
+    Field {
+        docs: TrackDocs.title;
+        label: @tr("Title");
+        option: track_options.title;
+    }
+
+    Field {
+        docs: TrackDocs.permalink;
+        label: @tr("Permalink");
+        option: track_options.permalink;
+        validation: Validation.Permalink;
+    }
+
+    MultilineField {
+        docs: TrackDocs.synopsis;
+        label: @tr("Synopsis");
+        option: track_options.synopsis;
+        validation: Validation.Synopsis;
+    }
+
+    Field {
+        docs: TrackDocs.more_label;
+        label: @tr("'More'-Label (Label for additional content)");
+        option: track_options.more_label;
+    }
+
+    DownloadFormats {
+        docs: TrackDocs.download_formats;
+        label: @tr("Download Formats (for separate track download)");
+        option: track_options.download_formats;
+    }
+
+    Field {
+        docs: TrackDocs.download_access;
+        label: @tr("Download Access");
+        option: track_options.download_access;
+    }
+
+    DownloadCodes {
+        docs: TrackDocs.download_codes;
+        label: @tr("Download codes (for separate track download)");
+        setting: track_options.download_codes;
+    }
+
+    Price {
+        docs: TrackDocs.price;
+        label: @tr("Price");
+        option: track_options.price;
+    }
+
+    Select {
+        docs: TrackDocs.copy_link;
+        label: @tr("Copy Link (Dedicated button to let users copy the URL)");
+        option: track_options.copy_link;
+        option_labels: ["Enabled", "Disabled"];
+        option_values: ["true", "false"];
+    }
+
+    Checkbox {
+        docs: TrackDocs.offline;
+        label: @tr("Offline");
+        option: track_options.offline;
+    }
+
+    Checkbox {
+        docs: TrackDocs.unlisted;
+        label: @tr("Unlisted");
+        option: track_options.unlisted;
+    }
+
+    Checkbox {
+        docs: TrackDocs.index_page;
+        label: @tr("Homepage");
+        option: track_options.index_page;
+    }
+
+    Theme {
+        theme: track_options.theme;
+    }
+
+    Select {
+        docs: TrackDocs.streaming_quality;
+        label: @tr("Streaming Quality");
+        option: track_options.streaming_quality;
+        option_labels: [
+            "Standard (higher fidelity, slower loading)",
+            "Frugal (lower fidelity, faster loading)",
+            "Original (use source audio as provided)"
+        ];
+        option_values: [
+            "standard",
+            "frugal",
+            "original"
+        ];
+    }
+
+    Field {
+        docs: TrackDocs.tags;
+        label: @tr("Tagging Behavior");
+        option: track_options.tags;
+    }
+
+    Select {
+        docs: TrackDocs.track_numbering;
+        label: @tr("Track Numbering");
+        option: track_options.track_numbering;
+        option_labels: [
+            @tr("Arabic (1, 2, 3)"),
+            @tr("Arabic Dotted (1., 2., 3.)"),
+            @tr("Arabic Padded (01, 02, 03)"),
+            @tr("Disabled (Hide track numbers)"),
+            @tr("Hexadecimal (0x1, 0x2, 0x3)"),
+            @tr("Hexadecimal Padded (0x01, 0x02, 0x03)"),
+            @tr("Roman (I, II, III)"),
+            @tr("Roman Dotted (I., II., III.)")
+        ];
+        option_values: [
+            "arabic",
+            "arabic-dotted",
+            "arabic-padded",
+            "disabled",
+            "hexadecimal",
+            "hexadecimal-padded",
+            "roman",
+            "roman-dotted"
+        ];
+    }
+}

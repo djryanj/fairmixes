@@ -7,7 +7,7 @@
 use std::fs;
 
 use faircamp_core::{
-    ProcCatalog,
+    ProcSite,
     SiteUrl
 };
 
@@ -30,9 +30,9 @@ pub fn render_item_extensions(rss_item: &RssItem) -> Result<String, ()> {
 pub fn render_media_rss(
     base_url: &SiteUrl,
     build: &Build,
-    catalog: &ProcCatalog,
     prefix: Option<Prefix>,
-    rss_channel: &RssChannel
+    rss_channel: &RssChannel,
+    site: &ProcSite
 ) {
     let rss_feed_path = if let Some(prefix) = prefix {
         format!("{prefix}{MEDIA_RSS_FILENAME}")
@@ -50,13 +50,13 @@ pub fn render_media_rss(
     let xml = render_rss(
         base_url,
         build,
-        catalog,
         channel_extensions,
         extra_namespaces,
         &rss_feed_url,
         &mut render_item_extensions,
         prefix,
-        rss_channel
+        rss_channel,
+        site
     );
 
     let path = if let Some(prefix) = prefix {

@@ -1,0 +1,290 @@
+// SPDX-FileCopyrightText: 2026 Simon Repp
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+use std::io;
+use std::path::Path;
+use std::sync::{Arc, Mutex};
+
+use crate::{
+    Cache,
+    Context,
+    FairDir,
+    GetAny,
+    InvalidDir,
+    MultitrackGroup,
+    Processing,
+    Reporter,
+    SourcePath,
+    Track,
+    TrackDefaultChains,
+    UpdateError
+};
+
+#[derive(Clone, Debug)]
+pub enum MultitrackSubdir {
+    Group(Arc<MultitrackGroup>),
+    Invalid(Arc<InvalidDir>),
+    Track(Arc<Track>)
+}
+
+impl MultitrackSubdir {
+    pub fn get_any(&self, source_path: &SourcePath) -> Option<GetAny> {
+        match self {
+            MultitrackSubdir::Group(multitrack_group) => {
+                if multitrack_group.source_path == *source_path {
+                    return Some(GetAny::MultitrackGroup(Arc::clone(&multitrack_group)));
+                } else if source_path.starts_with(&multitrack_group.source_path) {
+                    return multitrack_group.dirs
+                        .iter()
+                        .find_map(|multitrack_subdir| {
+                            multitrack_subdir.get_any(source_path)
+                        });
+                }
+            }
+            MultitrackSubdir::Invalid(invalid_dir) => {
+                if invalid_dir.source_path == *source_path {
+                    return Some(GetAny::InvalidDir(Arc::clone(&invalid_dir)));
+                }
+            }
+            MultitrackSubdir::Track(track) => {
+                if track.source_path == *source_path {
+                    return Some(GetAny::Track(Arc::clone(&track)));
+                } else if source_path.starts_with(&track.source_path) {
+                    return track.dirs
+                        .iter()
+                        .find_map(|idle_subdir| {
+                            idle_subdir.get_any(source_path)
+                        });
+                }
+            }
+        }
+
+        None
+    }
+
+    pub fn read<R: Reporter>(
+        cache: &Mutex<Cache>,
+        context: &Context,
+        path: &Path,
+        processing: &Processing<R>,
+        track_defaults: TrackDefaultChains
+    ) -> Result<MultitrackSubdir, io::Error> {
+        let fair_dir = FairDir::read(
+            context,
+            path,
+            processing
+        )?;
+
+        let manifests_error = if fair_dir.artist_manifest.is_some() {
+            Some(String::from("An artist.eno manifest may not be placed in a subdirectory of a multitrack release. Please move the artist manifest to a directory that is adjacent to the multitrack release directory."))
+        } else if fair_dir.catalog_manifest.is_some() {
+            Some(String::from("A catalog.eno manifest may not be placed in a subdirectory of a multitrack release. Please move the catalog manifest to a directory that is adjacent to the multitrack release directory."))
+        } else if fair_dir.catalog_manifest.is_some() {
+            Some(String::from("A multitrack.eno manifest may not be placed in a subdirectory of a multitrack release. If you wanted to specify defaults for multiple tracks, use defaults.eno as the filename."))
+        } else if fair_dir.site_manifest.is_some() {
+            let site_dir_display = context.site_dir.display();
+            Some(format!("A site.eno manifest may only be placed at the root of the site directory. Please move it to this directory ({site_dir_display})."))
+        } else if fair_dir.multiple_manifests() {
+            Some(String::from("Any directory in a faircamp site directory hierarchy may only ever contain one type of manifest, but this one contains more than one. Please put each into its own directory."))
+        } else {
+            None
+        };
+
+        if let Some(error) = manifests_error {
+            let source_path = fair_dir.source_path(context);
+            let invalid_dir = InvalidDir::new(error, source_path);
+
+            return Ok(MultitrackSubdir::Invalid(Arc::new(invalid_dir)));
+        }
+
+        if fair_dir.multiple_manifests() {
+            let source_path = fair_dir.source_path(context);
+            let path_display = path.display();
+
+            let error = format!("A directory in a faircamp catalog may only ever contain one type of manifest, but the directory '{path_display}' contains more than one. The directory will be ignored until this is resolved.");
+
+            let invalid_dir = InvalidDir::new(error, source_path);
+
+            return Ok(MultitrackSubdir::Invalid(Arc::new(invalid_dir)));
+        }
+
+        if fair_dir.audio_files.len() == 1 || fair_dir.track_manifest.is_some() {
+            let track = Track::read_track_dir(
+                cache,
+                context,
+                track_defaults,
+                fair_dir,
+                processing
+            )?;
+
+            Ok(MultitrackSubdir::Track(track))
+        } else {
+            let multitrack_group = MultitrackGroup::read_dir(
+                cache,
+                context,
+                track_defaults,
+                fair_dir,
+                processing
+            )?;
+
+            Ok(MultitrackSubdir::Group(multitrack_group))
+        }
+    }
+
+    pub fn source_path(&self) -> &SourcePath {
+        match self {
+            MultitrackSubdir::Group(group) => &group.source_path,
+            MultitrackSubdir::Invalid(invalid_dir) => &invalid_dir.source_path,
+            MultitrackSubdir::Track(track) => &track.source_path,
+        }
+    }
+
+    pub fn update_descendant_from_filesystem<R: Reporter>(
+        &mut self,
+        cache: &Mutex<Cache>,
+        context: &Context,
+        processing: &Processing<R>,
+        source_path: &SourcePath
+    ) -> Result<(), io::Error> {
+        match self {
+            MultitrackSubdir::Group(group) => {
+                let mut group_mut = (**group).clone();
+
+                group_mut.update_descendant_from_filesystem(
+                    cache,
+                    context,
+                    processing,
+                    source_path
+                )?;
+
+                *group = Arc::new(group_mut);
+            }
+            MultitrackSubdir::Invalid(_) => {
+                // We don't track descendants of an invalid dir, so there
+                // is nothing to do here
+            }
+            MultitrackSubdir::Track(track) => {
+                let mut track_mut = (**track).clone();
+
+                track_mut.update_descendant_from_filesystem(
+                    context,
+                    processing,
+                    source_path
+                )?;
+
+                *track = Arc::new(track_mut);
+            }
+        }
+
+        Ok(())
+    }
+
+    /// Returns None if the source dir points to somewhere else entirely,
+    /// otherwise Some(result) where the result indicates success of the
+    /// update
+    pub fn update_multitrack_group(
+        &mut self,
+        mutation: &mut impl FnMut(&mut MultitrackGroup) -> Result<(), UpdateError>,
+        source_path: &SourcePath
+    ) -> Option<Result<Arc<MultitrackGroup>, UpdateError>> {
+        match self {
+            MultitrackSubdir::Group(multitrack_group) => {
+                if multitrack_group.source_path == *source_path {
+                    let mut multitrack_group_mut = (**multitrack_group).clone();
+
+                    let result = mutation(&mut multitrack_group_mut)
+                        .map(|()| {
+                            *multitrack_group = Arc::new(multitrack_group_mut);
+                            Arc::clone(&multitrack_group)
+                        });
+
+                    return Some(result);
+                } else if source_path.starts_with(&multitrack_group.source_path) {
+                    let mut multitrack_group_mut = (**multitrack_group).clone();
+
+                    for multitrack_group_subdir in multitrack_group_mut.dirs.iter_mut() {
+                        if let Some(update) = multitrack_group_subdir.update_multitrack_group(mutation, source_path) {
+                            if update.is_ok() {
+                                *multitrack_group = Arc::new(multitrack_group_mut);
+                            }
+
+                            return Some(update);
+                        }
+                    }
+
+                    return Some(Err(UpdateError::NotFound));
+                }
+            }
+            MultitrackSubdir::Invalid(invalid_dir) => {
+                // This also covers a direct match - both cases are a dead end
+                if source_path.starts_with(&invalid_dir.source_path) {
+                    return Some(Err(UpdateError::NotFound));
+                }
+            }
+            MultitrackSubdir::Track(track) => {
+                // This also covers a direct match - both cases are a dead end
+                if source_path.starts_with(&track.source_path) {
+                    return Some(Err(UpdateError::NotFound));
+                }
+            }
+        }
+
+        None
+    }
+
+    /// Returns None if the source dir points to somewhere else entirely,
+    /// otherwise Some(result) where the result indicates success of the
+    /// update
+    pub fn update_track(
+        &mut self,
+        mutation: &mut impl FnMut(&mut Track) -> Result<(), UpdateError>,
+        source_path: &SourcePath
+    ) -> Option<Result<Arc<Track>, UpdateError>> {
+        match self {
+            MultitrackSubdir::Group(multitrack_group) => {
+                if multitrack_group.source_path == *source_path {
+                    return Some(Err(UpdateError::NotFound));
+                } else if source_path.starts_with(&multitrack_group.source_path) {
+                    let mut multitrack_group_mut = (**multitrack_group).clone();
+
+                    for multitrack_subdir in multitrack_group_mut.dirs.iter_mut() {
+                        if let Some(update) = multitrack_subdir.update_track(mutation, source_path) {
+                            if update.is_ok() {
+                                *multitrack_group = Arc::new(multitrack_group_mut);
+                            }
+
+                            return Some(update);
+                        }
+                    }
+
+                    return Some(Err(UpdateError::NotFound));
+                }
+            }
+            MultitrackSubdir::Invalid(invalid_dir) => {
+                // This also covers a direct match - both cases are a dead end
+                if source_path.starts_with(&invalid_dir.source_path) {
+                    return Some(Err(UpdateError::NotFound));
+                }
+            }
+            MultitrackSubdir::Track(track) => {
+                if track.source_path == *source_path {
+                    let mut track_mut = (**track).clone();
+
+                    let result = mutation(&mut track_mut)
+                        .map(|()| {
+                            *track = Arc::new(track_mut);
+                            Arc::clone(&track)
+                        });
+
+                    return Some(result);
+                } else if source_path.starts_with(&track.source_path) {
+                    // A track can not be nested in a track, therefore this is
+                    // a dead end
+                    return Some(Err(UpdateError::NotFound));
+                }
+            }
+        }
+
+        None
+    }
+}

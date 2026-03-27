@@ -1,0 +1,98 @@
+// SPDX-FileCopyrightText: 2026 Simon Repp
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+import { ComboBox, Palette } from "std-widgets.slint";
+
+import { Globals } from "globals.slint";
+
+export component PaneSwitcher inherits Rectangle {
+    callback switched(pane: string);
+
+    in property <string> heading;
+    in property <[string]> panes;
+    in property <length> parent_width;
+    in property <string> source_path;
+
+    property <LayoutAlignment> inner_alignment;
+    property <bool> wide_layout: parent_width > 52rem;
+
+    background: Palette.background;
+    height: 3rem;
+    y: 0;
+
+    states [
+        compact when !wide_layout : {
+            width: parent_width - 1.6rem;
+        }
+        wide when wide_layout : {
+            x: parent_width / 2 - self.width / 2 - 0.8rem;
+            width: 50rem + 2rem;
+        }
+    ]
+
+    if wide_layout : HorizontalLayout {
+        padding-left: 1rem;
+        padding-right: 1rem;
+        spacing: 1rem;
+
+        VerticalLayout {
+            alignment: center;
+            horizontal-stretch: 1;
+            spacing: 0.2rem;
+
+            Text {
+                font-size: 1.3rem;
+                font-weight: 500;
+                text: heading;
+            }
+
+            HorizontalLayout {
+                alignment: start;
+
+                Text {
+                    font-size: 0.8rem;
+                    text: source_path.is-empty ? "/" : source_path;
+
+                    TouchArea {
+                        mouse-cursor: pointer;
+
+                        clicked => Globals.open_in_file_browser(source_path);
+                    }
+                }
+            }
+        }
+
+        VerticalLayout {
+            alignment: center;
+
+            ComboBox {
+                model: panes;
+                selected(value) => switched(value);
+            }
+        }
+    }
+
+    if !wide_layout: HorizontalLayout {
+        spacing: 1rem;
+
+        VerticalLayout {
+            alignment: center;
+            horizontal-stretch: 1;
+
+            Text {
+                font-size: 1rem;
+                font-weight: 500;
+                text: heading;
+            }
+        }
+
+        VerticalLayout {
+            alignment: center;
+
+            ComboBox {
+                model: panes;
+                selected(value) => switched(value);
+            }
+        }
+    }
+}

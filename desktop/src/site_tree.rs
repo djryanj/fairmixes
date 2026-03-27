@@ -1,225 +1,58 @@
 // SPDX-FileCopyrightText: 2026 Simon Repp
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+use std::path::Path;
 use std::rc::Rc;
 
 use slint::{
     ModelRc,
-    SharedString,
     VecModel
 };
 
 use faircamp_core::{
-    Catalog,
-    CatalogSubdir,
+    Context,
     IdleSubdir,
-    ReleaseSubdir
+    MultitrackSubdir,
+    Site,
+    SiteSubdir
 };
 
 use crate::{
+    GroupData,
     SiteTreeListItemData,
     SiteTreeData,
-    SiteTreeDirData,
-    SiteTreeDirType
+    SiteTreeDirData
 };
-
-pub fn recurse_catalog_subdirs(
-    artists: &mut Vec<SiteTreeListItemData>,
-    depth: i32,
-    dirs: &[CatalogSubdir],
-    groups: Vec<SharedString>,
-    releases: &mut Vec<SiteTreeListItemData>,
-    site_tree_dirs: &mut Vec<SiteTreeDirData>
-) {
-    for dir in dirs {
-        match dir {
-            CatalogSubdir::Artist(artist) => {
-                // Register in artist list
-
-                let list_item = SiteTreeListItemData {
-                    filtered: false,
-                    groups: ModelRc::from(Rc::new(VecModel::from(groups.clone()))),
-                    label: SharedString::from(artist.name()),
-                    offline: artist.offline,
-                    source_dir: artist.source_dir.filesystem_relative().into(),
-                    unlisted: artist.unlisted
-                };
-
-                artists.push(list_item);
-
-                // Register in directory tree view
-
-                let site_tree_dir = SiteTreeDirData {
-                    depth,
-                    filtered: false,
-                    label: SharedString::from(artist.name()),
-                    offline: artist.offline,
-                    source_dir: artist.source_dir.filesystem_relative().into(),
-                    r#type: SiteTreeDirType::Artist,
-                    unlisted: artist.unlisted
-                };
-
-                site_tree_dirs.push(site_tree_dir);
-
-                // TODO: Not actually relevant for artist subdirs? (no function, no need to display?)
-                let mut descendant_groups = groups.clone();
-                descendant_groups.push(SharedString::from(artist.dir_name()));
-
-                recurse_idle_subdirs(
-                    depth + 1,
-                    &artist.dirs,
-                    descendant_groups,
-                    site_tree_dirs
-                );
-            }
-            CatalogSubdir::Group(catalog_group) => {
-                let site_tree_dir = SiteTreeDirData {
-                    depth,
-                    filtered: false,
-                    label: SharedString::from(catalog_group.dir_name()),
-                    offline: false,
-                    source_dir: catalog_group.source_dir.filesystem_relative().into(),
-                    r#type: SiteTreeDirType::CatalogGroup,
-                    unlisted: false
-                };
-
-                site_tree_dirs.push(site_tree_dir);
-
-                let mut descendant_groups = groups.clone();
-                descendant_groups.push(SharedString::from(catalog_group.dir_name()));
-
-                recurse_catalog_subdirs(
-                    artists,
-                    depth + 1,
-                    &catalog_group.dirs,
-                    descendant_groups,
-                    releases,
-                    site_tree_dirs
-                );
-            }
-            CatalogSubdir::Invalid(invalid_dir) => {
-                let site_tree_dir = SiteTreeDirData {
-                    depth,
-                    filtered: false,
-                    label: SharedString::from(invalid_dir.dir_name()),
-                    offline: false,
-                    source_dir: invalid_dir.source_dir.filesystem_relative().into(),
-                    r#type: SiteTreeDirType::Invalid,
-                    unlisted: false
-                };
-
-                site_tree_dirs.push(site_tree_dir);
-            }
-            CatalogSubdir::Release(release) => {
-                // Register in release list
-
-                let list_item = SiteTreeListItemData {
-                    filtered: false,
-                    groups: ModelRc::from(Rc::new(VecModel::from(groups.clone()))),
-                    label: SharedString::from(&release.title()),
-                    offline: release.offline,
-                    source_dir: release.source_dir.filesystem_relative().into(),
-                    unlisted: release.unlisted
-                };
-
-                releases.push(list_item);
-
-                // Register in directory tree view
-
-                let site_tree_dir = SiteTreeDirData {
-                    depth,
-                    filtered: false,
-                    label: SharedString::from(&release.title()),
-                    offline: release.offline,
-                    source_dir: release.source_dir.filesystem_relative().into(),
-                    r#type: SiteTreeDirType::Multitrack,
-                    unlisted: release.unlisted
-                };
-
-                site_tree_dirs.push(site_tree_dir);
-
-                let mut descendant_groups = groups.clone();
-                descendant_groups.push(SharedString::from(release.dir_name()));
-
-                recurse_release_subdirs(
-                    depth + 1,
-                    &release.dirs,
-                    descendant_groups,
-                    site_tree_dirs
-                );
-            }
-            CatalogSubdir::Track(track) => {
-                // Register in release list
-
-                let list_item = SiteTreeListItemData {
-                    filtered: false,
-                    groups: ModelRc::from(Rc::new(VecModel::from(groups.clone()))),
-                    label: SharedString::from(&track.title()),
-                    offline: track.offline,
-                    source_dir: track.source_dir.filesystem_relative().into(),
-                    unlisted: track.unlisted
-                };
-
-                releases.push(list_item);
-
-                let site_tree_dir = SiteTreeDirData {
-                    depth,
-                    filtered: false,
-                    label: SharedString::from(&track.title()),
-                    offline: track.offline,
-                    source_dir: track.source_dir.filesystem_relative().into(),
-                    r#type: SiteTreeDirType::Track,
-                    unlisted: track.unlisted
-                };
-
-                site_tree_dirs.push(site_tree_dir);
-
-                // TODO: Not actually relevant for track subdirs? (no function, no need to display?)
-                let mut descendant_groups = groups.clone();
-                descendant_groups.push(SharedString::from(track.dir_name()));
-
-                recurse_idle_subdirs(
-                    depth + 1,
-                    &track.dirs,
-                    descendant_groups,
-                    site_tree_dirs
-                );
-            }
-        }
-    }
-}
 
 pub fn recurse_idle_subdirs(
     depth: i32,
     dirs: &[IdleSubdir],
-    groups: Vec<SharedString>,
+    groups: Vec<GroupData>,
+    invalid_dirs: &mut Vec<SiteTreeListItemData>,
     site_tree_dirs: &mut Vec<SiteTreeDirData>
 ) {
     for dir in dirs {
         match dir {
             IdleSubdir::Invalid(invalid_dir) => {
-                let site_tree_dir = SiteTreeDirData {
+                let list_item = SiteTreeListItemData::from_invalid_dir(
+                    groups.clone(),
+                    &invalid_dir
+                );
+
+                invalid_dirs.push(list_item);
+
+                let site_tree_dir = SiteTreeDirData::from_invalid_dir(
                     depth,
-                    filtered: false,
-                    label: SharedString::from(invalid_dir.dir_name()),
-                    offline: false,
-                    source_dir: invalid_dir.source_dir.filesystem_relative().into(),
-                    r#type: SiteTreeDirType::Invalid,
-                    unlisted: false
-                };
+                    &invalid_dir
+                );
 
                 site_tree_dirs.push(site_tree_dir);
             }
             IdleSubdir::Valid(valid_dir) => {
-                let site_tree_dir = SiteTreeDirData {
+                let site_tree_dir = SiteTreeDirData::from_valid_dir(
                     depth,
-                    filtered: false,
-                    label: SharedString::from(valid_dir.dir_name()),
-                    offline: false,
-                    source_dir: valid_dir.source_dir.filesystem_relative().into(),
-                    r#type: SiteTreeDirType::Valid,
-                    unlisted: false
-                };
+                    &valid_dir
+                );
 
                 site_tree_dirs.push(site_tree_dir);
             }
@@ -227,63 +60,67 @@ pub fn recurse_idle_subdirs(
     }
 }
 
-pub fn recurse_release_subdirs(
+pub fn recurse_multitrack_subdirs(
     depth: i32,
-    dirs: &[ReleaseSubdir],
-    groups: Vec<SharedString>,
+    dirs: &[MultitrackSubdir],
+    groups: Vec<GroupData>,
+    invalid_dirs: &mut Vec<SiteTreeListItemData>,
+    releases: &mut Vec<SiteTreeListItemData>,
     site_tree_dirs: &mut Vec<SiteTreeDirData>
 ) {
-    // TODO: Track also can have groups and that should be represented in ListItem?
-    // (meaning that list items also need a type?)
-
     for dir in dirs {
         match dir {
-            ReleaseSubdir::Group(release_group) => {
-                let site_tree_dir = SiteTreeDirData {
+            MultitrackSubdir::Group(multitrack_group) => {
+                let site_tree_dir = SiteTreeDirData::from_multitrack_group(
                     depth,
-                    filtered: false,
-                    label: SharedString::from(release_group.dir_name()),
-                    offline: false,
-                    source_dir: release_group.source_dir.filesystem_relative().into(),
-                    r#type: SiteTreeDirType::CatalogGroup,
-                    unlisted: false
-                };
+                    &multitrack_group
+                );
 
                 site_tree_dirs.push(site_tree_dir);
 
                 let mut descendant_groups = groups.clone();
-                descendant_groups.push(SharedString::from(release_group.dir_name()));
+                let group = GroupData::from(multitrack_group.dir_name(), &multitrack_group.source_path);
+                descendant_groups.push(group);
 
-                recurse_release_subdirs(
+                recurse_multitrack_subdirs(
                     depth + 1,
-                    &release_group.dirs,
+                    &multitrack_group.dirs,
                     descendant_groups,
+                    invalid_dirs,
+                    releases,
                     site_tree_dirs
                 );
             }
-            ReleaseSubdir::Invalid(invalid_dir) => {
-                let site_tree_dir = SiteTreeDirData {
+            MultitrackSubdir::Invalid(invalid_dir) => {
+                let list_item = SiteTreeListItemData::from_invalid_dir(
+                    groups.clone(),
+                    &invalid_dir
+                );
+
+                invalid_dirs.push(list_item);
+
+                let site_tree_dir = SiteTreeDirData::from_invalid_dir(
                     depth,
-                    filtered: false,
-                    label: SharedString::from(invalid_dir.dir_name()),
-                    offline: false,
-                    source_dir: invalid_dir.source_dir.filesystem_relative().into(),
-                    r#type: SiteTreeDirType::Invalid,
-                    unlisted: false
-                };
+                    &invalid_dir
+                );
 
                 site_tree_dirs.push(site_tree_dir);
             }
-            ReleaseSubdir::Track(track) => {
-                let site_tree_dir = SiteTreeDirData {
+            MultitrackSubdir::Track(track) => {
+                let depth_in_list = 1;
+
+                let list_item = SiteTreeListItemData::from_track(
+                    depth_in_list,
+                    groups.clone(),
+                    &track
+                );
+
+                releases.push(list_item);
+
+                let site_tree_dir = SiteTreeDirData::from_track(
                     depth,
-                    filtered: false,
-                    label: SharedString::from(&track.title()),
-                    offline: track.offline,
-                    source_dir: track.source_dir.filesystem_relative().into(),
-                    r#type: SiteTreeDirType::Track,
-                    unlisted: track.unlisted
-                };
+                    &track
+                );
 
                 site_tree_dirs.push(site_tree_dir);
             }
@@ -291,26 +128,230 @@ pub fn recurse_release_subdirs(
     }
 }
 
-pub fn site_tree(catalog: &Catalog) -> SiteTreeData {
+pub fn recurse_site_subdirs(
+    artists: &mut Vec<SiteTreeListItemData>,
+    catalogs: &mut Vec<SiteTreeListItemData>,
+    depth: i32,
+    dirs: &[SiteSubdir],
+    groups: Vec<GroupData>,
+    invalid_dirs: &mut Vec<SiteTreeListItemData>,
+    releases: &mut Vec<SiteTreeListItemData>,
+    site_tree_dirs: &mut Vec<SiteTreeDirData>
+) {
+    for dir in dirs {
+        match dir {
+            SiteSubdir::Artist(artist) => {
+                let list_item = SiteTreeListItemData::from_artist(
+                    groups.clone(),
+                    &artist
+                );
+
+                artists.push(list_item);
+
+                let site_tree_dir = SiteTreeDirData::from_artist(
+                    depth,
+                    &artist
+                );
+
+                site_tree_dirs.push(site_tree_dir);
+
+                let mut descendant_groups = groups.clone();
+                let group = GroupData::from(artist.dir_name(), &artist.source_path);
+                descendant_groups.push(group);
+
+                recurse_idle_subdirs(
+                    depth + 1,
+                    &artist.dirs,
+                    descendant_groups,
+                    invalid_dirs,
+                    site_tree_dirs
+                );
+            }
+            SiteSubdir::Catalog(catalog) => {
+                let list_item = SiteTreeListItemData::from_catalog(
+                    groups.clone(),
+                    &catalog
+                );
+
+                catalogs.push(list_item);
+
+                let site_tree_dir = SiteTreeDirData::from_catalog(
+                    depth,
+                    &catalog
+                );
+
+                site_tree_dirs.push(site_tree_dir);
+
+                let mut descendant_groups = groups.clone();
+                let group = GroupData::from(catalog.dir_name(), &catalog.source_path);
+                descendant_groups.push(group);
+
+                recurse_idle_subdirs(
+                    depth + 1,
+                    &catalog.dirs,
+                    descendant_groups,
+                    invalid_dirs,
+                    site_tree_dirs
+                );
+            }
+            SiteSubdir::Group(site_group) => {
+                let site_tree_dir = SiteTreeDirData::from_site_group(
+                    depth,
+                    &site_group
+                );
+
+                site_tree_dirs.push(site_tree_dir);
+
+                let mut descendant_groups = groups.clone();
+                let group = GroupData::from(site_group.dir_name(), &site_group.source_path);
+                descendant_groups.push(group);
+
+                recurse_site_subdirs(
+                    artists,
+                    catalogs,
+                    depth + 1,
+                    &site_group.dirs,
+                    descendant_groups,
+                    invalid_dirs,
+                    releases,
+                    site_tree_dirs
+                );
+            }
+            SiteSubdir::Invalid(invalid_dir) => {
+                let list_item = SiteTreeListItemData::from_invalid_dir(
+                    groups.clone(),
+                    &invalid_dir
+                );
+
+                invalid_dirs.push(list_item);
+
+                let site_tree_dir = SiteTreeDirData::from_invalid_dir(
+                    depth,
+                    &invalid_dir
+                );
+
+                site_tree_dirs.push(site_tree_dir);
+            }
+            SiteSubdir::Multitrack(multitrack) => {
+                let list_item = SiteTreeListItemData::from_multitrack(
+                    groups.clone(),
+                    &multitrack
+                );
+
+                releases.push(list_item);
+
+                let site_tree_dir = SiteTreeDirData::from_multitrack(
+                    depth,
+                    &multitrack
+                );
+
+                site_tree_dirs.push(site_tree_dir);
+
+                let mut descendant_groups = groups.clone();
+                let group = GroupData::from(multitrack.dir_name(), &multitrack.source_path);
+                descendant_groups.push(group);
+
+                // TODO: Very soon we will need to get a combined
+                // (and orderable - maybe by custom user site tree ordering)
+                // Vec for the tracks of the release
+
+                recurse_multitrack_subdirs(
+                    depth + 1,
+                    &multitrack.dirs,
+                    descendant_groups,
+                    invalid_dirs,
+                    releases,
+                    site_tree_dirs
+                );
+
+                for track in &multitrack.dirless_tracks {
+                    let depth = 1;
+
+                    let list_item = SiteTreeListItemData::from_track(
+                        depth,
+                        groups.clone(),
+                        &track
+                    );
+
+                    releases.push(list_item);
+
+                    let site_tree_dir = SiteTreeDirData::from_track(
+                        depth + 1,
+                        &track
+                    );
+
+                    site_tree_dirs.push(site_tree_dir);
+                }
+            }
+            SiteSubdir::Track(track) => {
+                let depth_in_list = 0;
+
+                let list_item = SiteTreeListItemData::from_track(
+                    depth_in_list,
+                    groups.clone(),
+                    &track
+                );
+
+                releases.push(list_item);
+
+                let site_tree_dir = SiteTreeDirData::from_track(
+                    depth,
+                    &track
+                );
+
+                site_tree_dirs.push(site_tree_dir);
+
+                let mut descendant_groups = groups.clone();
+                let group = GroupData::from(track.dir_name(), &track.source_path);
+                descendant_groups.push(group);
+
+                recurse_idle_subdirs(
+                    depth + 1,
+                    &track.dirs,
+                    descendant_groups,
+                    invalid_dirs,
+                    site_tree_dirs
+                );
+            }
+        }
+    }
+}
+
+pub fn site_tree(
+    context: &Context,
+    site: &Site
+) -> SiteTreeData {
     let mut artists = Vec::new();
-    let mut groups = Vec::new();
+    let mut catalogs = Vec::new();
+    let groups = Vec::new();
+    let mut invalid_dirs = Vec::new();
     let mut releases = Vec::new();
     let mut site_tree_dirs = Vec::new();
 
-    let depth = 0;
+    let site_tree_dir = SiteTreeDirData::from_site(context, site);
+    let site_list_item = SiteTreeListItemData::from_site(context, site);
 
-    recurse_catalog_subdirs(
+    site_tree_dirs.push(site_tree_dir);
+
+    let depth = 1;
+
+    recurse_site_subdirs(
         &mut artists,
+        &mut catalogs,
         depth,
-        &catalog.dirs,
+        &site.dirs,
         groups,
+        &mut invalid_dirs,
         &mut releases,
         &mut site_tree_dirs
     );
 
     SiteTreeData {
         artists: ModelRc::from(Rc::new(VecModel::from(artists))),
+        catalogs: ModelRc::from(Rc::new(VecModel::from(catalogs))),
         dirs: ModelRc::from(Rc::new(VecModel::from(site_tree_dirs))),
-        releases: ModelRc::from(Rc::new(VecModel::from(releases)))
+        invalid_dirs: ModelRc::from(Rc::new(VecModel::from(invalid_dirs))),
+        releases: ModelRc::from(Rc::new(VecModel::from(releases))),
+        site: site_list_item
     }
 }

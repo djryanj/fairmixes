@@ -6,22 +6,39 @@
 // platforms.
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
+mod about;
 mod build;
+mod create_artist;
+mod create_catalog;
+mod fold;
+mod from_editor;
 mod gui_context;
+mod model;
 mod open_new_site;
+mod open_url;
+mod persist;
 mod preprocess;
 mod reporter;
 mod site_tree;
+mod to_form_string;
+mod update;
+mod view;
 mod watcher;
 mod webview;
 
 use build::build;
+use from_editor::FromEditor;
 use gui_context::GuiContext;
+use model::{IdBuilder, IdBuilderWithContext};
 use open_new_site::open_new_site;
+use open_url::open_url;
 use preprocess::preprocess;
 use reporter::GuiReporter;
 use site_tree::site_tree;
+use to_form_string::{ToEditorVecString, ToFormString};
+use watcher::WatcherBypass;
 use watcher::watch;
+use update::update;
 
 use std::error::Error;
 use std::rc::Rc;
@@ -35,8 +52,6 @@ use slint::{
 use slint::platform::WindowEvent;
 
 slint::include_modules!();
-
-use faircamp_core::GetAny;
 
 // All of these need to have a correctly laid out directory in the
 // translations/desktop folder, otherwise when selecting a language without
@@ -135,13 +150,7 @@ fn main() -> Result<(), Box<dyn Error>> {
         }
     });
 
-    launcher_window.on_open_url(move |url| {
-        if webbrowser::open(url.as_str()).is_err() {
-            // TODO: Show graphical popup
-            eprintln!("Could not open browser");
-            return;
-        }
-    });
+    launcher_window.global::<Globals>().on_open_url(open_url);
 
     launcher_window.show().unwrap();
 

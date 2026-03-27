@@ -2,13 +2,13 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 mod artist;
-mod index;
-mod release_download;
-mod release_embed_codes;
-mod release_embed;
-mod release_purchase;
-mod release;
-mod release_unlock;
+mod catalog;
+mod multitrack_download;
+mod multitrack_embed_codes;
+mod multitrack_embed;
+mod multitrack_purchase;
+mod multitrack;
+mod multitrack_unlock;
 mod subscribe;
 mod track_download;
 mod track_embed_codes;
@@ -18,13 +18,13 @@ mod track;
 mod track_unlock;
 
 pub use artist::artist_html;
-pub use index::index_html;
-pub use release_download::release_download_html;
-pub use release_embed_codes::release_embed_codes_html;
-pub use release_embed::release_embed_html;
-pub use release_purchase::release_purchase_html;
-pub use release::release_html;
-pub use release_unlock::release_unlock_html;
+pub use catalog::catalog_html;
+pub use multitrack_download::multitrack_download_html;
+pub use multitrack_embed_codes::multitrack_embed_codes_html;
+pub use multitrack_embed::multitrack_embed_html;
+pub use multitrack_purchase::multitrack_purchase_html;
+pub use multitrack::multitrack_html;
+pub use multitrack_unlock::multitrack_unlock_html;
 pub use subscribe::subscribe_html;
 pub use track_download::track_download_html;
 pub use track_embed_codes::track_embed_codes_html;

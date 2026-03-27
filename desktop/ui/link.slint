@@ -3,7 +3,7 @@
 
 import { Palette } from "std-widgets.slint";
 
-import { ExternalIcon } from "./icons.slint";
+import { ExternalIcon } from "icons.slint";
 
 export component Link inherits Rectangle {
     callback clicked();
@@ -26,6 +26,7 @@ export component Link inherits Rectangle {
 
     HorizontalLayout {
         alignment: start;
+        spacing: 4px;
 
         if icon : ExternalIcon { }
 

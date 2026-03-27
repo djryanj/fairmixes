@@ -9,10 +9,14 @@ chrono.workspace = true
 faircamp-core = { path = "../core" }
 faircamp-renderer = { path = "../renderer" }
 faircamp-translations = { path = "../translations" }
+faircamp-util = { path = "../util" }
 notify.workspace = true
+opener.workspace = true
 rfd.workspace = true
+sanitize-filename.workspace = true
 slint.workspace = true
 tao.workspace = true
+url.workspace = true
 webbrowser.workspace = true
 wry.workspace = true
 

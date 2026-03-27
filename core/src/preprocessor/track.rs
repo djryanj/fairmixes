@@ -12,9 +12,9 @@ use crate::{
     AssetIntent,
     AudioFormat,
     Cache,
-    Catalog,
     Context,
     DownloadAccessBundle,
+    Multitrack,
     Processing,
     ProcAudio,
     ProcAudioAsset,
@@ -22,8 +22,8 @@ use crate::{
     ProcCover,
     ProcExtra,
     ProcTrack,
-    Release,
     Reporter,
+    Site,
     TagMapping,
     Track,
     TrackNumber
@@ -39,10 +39,10 @@ use super::{
 pub fn preprocess_track<R: Reporter>(
     build_invocation_time: DateTime<Utc>,
     cache: &Mutex<Cache>,
-    catalog: &Catalog,
     context: &Context,
+    multitrack: Option<&Multitrack>,
     processing: &Processing<R>,
-    release: Option<&Release>,
+    site: &Site,
     tag_mapping_option: &Option<TagMapping>,
     track: &Track,
     track_number: TrackNumber
@@ -52,17 +52,17 @@ pub fn preprocess_track<R: Reporter>(
         build_invocation_time,
         context,
         processing,
-        track.theme.resolved()
+        track.theme()
     )?;
 
     let mut track_cover = None;
 
     // Write track cover image
-    if let Some(described_image) = &track.cover {
-        let content_hash = described_image.hash.as_url_safe_base64();
-        let source_path = &described_image.file_meta.path;
+    if let Some(designated_image) = track.cover() {
+        let content_hash = designated_image.hash.as_url_safe_base64();
+        let source_path = &designated_image.file_meta.path;
 
-        let mut image_mutable = described_image.mutable.lock().unwrap();
+        let mut image_mutable = designated_image.mutable.lock().unwrap();
 
         let cover_assets = image_mutable.cover_assets(
             context,
@@ -74,20 +74,20 @@ pub fn preprocess_track<R: Reporter>(
             content_hash,
             context,
             cover_assets,
-            described_image.description.clone()
+            designated_image.description.cloned()
         ));
 
-        described_image
+        designated_image
             .to_snapshot(image_mutable.clone())
             .persist(&context.cache_dir)?;
-    } if release.is_none() {
+    } if multitrack.is_none() {
         // If this track exists outside a multitrack context we generate a
         // procedural cover for it when there is no user-set cover image for
         // it.
 
         let procedural_cover = cache.lock().unwrap().get_or_create_procedural_cover(
             context,
-            track.theme.cover_generator.resolved(),
+            track.theme_cover_generator(),
             processing,
             &track.title(),
             &[track]
@@ -105,15 +105,15 @@ pub fn preprocess_track<R: Reporter>(
     }
 
     let audio = if let Some(audio_view) = &track.audio_view {
-        // For tracks in releases, tag_mapping_option has been already
-        // constructed from release and track, otherwise we now construct it
+        // For tracks in multitracks, tag_mapping_option has been already
+        // constructed from multitrack and track, otherwise we now construct it
         // on the fly from just the track.
         let tag_mapping = match tag_mapping_option {
             Some(tag_mapping) => tag_mapping,
             None => {
                 &TagMapping::for_standalone_track(
                     audio_view,
-                    catalog,
+                    site,
                     track,
                     track_number
                 )
@@ -122,11 +122,10 @@ pub fn preprocess_track<R: Reporter>(
 
         let mut audio_assets = Vec::new();
 
-        let cover_path = track.cover
-            .as_ref()
-            .or(release.and_then(|release| release.cover.as_ref()))
-            .map(|described_image| {
-                context.catalog_dir.join(&described_image.file_meta.path)
+        let cover_path = track.cover()
+            .or_else(|| multitrack.and_then(|multitrack| multitrack.cover()))
+            .map(|designated_image| {
+                context.site_dir.join(&designated_image.file_meta.path)
             });
 
         let mut requested_formats = Vec::new();
@@ -138,7 +137,7 @@ pub fn preprocess_track<R: Reporter>(
         }
 
         // Register requested streaming formats
-        for audio_format in track.streaming_quality.resolved().formats() {
+        for audio_format in track.streaming_quality().formats() {
             let requested_format = RequestedFormat {
                 download: false,
                 format: audio_format,
@@ -149,8 +148,8 @@ pub fn preprocess_track<R: Reporter>(
         }
 
         // Register requested download formats
-        if !track.download_access.resolved().disabled_or_external() {
-            for download_format in track.download_formats.resolved() {
+        if !track.download_access().disabled_or_external() {
+            for download_format in track.download_formats() {
                 let audio_format = download_format.as_audio_format();
 
                 if let Some(requested_format) = requested_formats
@@ -224,22 +223,21 @@ pub fn preprocess_track<R: Reporter>(
         .collect();
 
     let download_access = DownloadAccessBundle::assemble(
-        track.download_access.resolved(),
-        track.download_codes.resolved(),
-        track.payment_info.resolved(),
-        track.price.resolved(),
-        track.unlock_info.resolved()
+        track.download_access(),
+        track.download_codes(),
+        track.payment_info(),
+        track.price(),
+        track.unlock_info()
     );
 
-    let artists = track.artists(catalog);
+    let artists = track.artists(site);
 
-    let more = track.more
-        .as_ref()
-        .map(|more| markdown::to_html_and_stripped(&catalog.base_url, more));
+    let more = track.more()
+        .map(|more| markdown::to_html_and_stripped(site.base_url(), more));
 
     let asset_basename = compute_track_asset_basename(
-        catalog,
         ASSET_BASENAME_ON_FILESYSTEM_MAX_CHARS,
+        site,
         track,
         track_number
     );
@@ -248,25 +246,26 @@ pub fn preprocess_track<R: Reporter>(
         artists,
         asset_basename,
         audio,
-        copy_link: *track.copy_link.resolved(),
+        copy_link: track.copy_link(),
         cover: track_cover,
         download_access,
-        embedding: *track.embedding.resolved(),
-        extra_downloads: *track.extra_downloads.resolved(),
+        embedding: track.embedding(),
+        extra_downloads: track.extra_downloads(),
         extras,
-        index_page: track.index_page,
-        links: track.links.clone(),
+        index_page: track.index_page(),
+        links: track.links(),
         more,
-        more_label: track.more_label.resolved().clone(),
+        more_label: track.more_label().cloned(),
         number: track_number,
-        number_formatted: track_number.format(track.track_numbering.resolved()),
-        permalink: track.permalink(release).value,
-        podcast_explicit: *track.podcast_explicit.resolved(),
-        speed_controls: *track.speed_controls.resolved(),
-        synopsis: track.synopsis.clone(),
+        number_formatted: track_number.format(track.track_numbering()),
+        opengraph: track.opengraph(),
+        permalink: track.permalink(multitrack).value,
+        podcast_explicit: track.podcast_explicit(),
+        speed_controls: track.speed_controls(),
+        synopsis: track.synopsis().cloned(),
         theme: track_theme,
         title: track.title(),
-        unlisted: track.unlisted
+        unlisted: track.unlisted()
     };
 
     Ok(proc_track)

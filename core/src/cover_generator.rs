@@ -600,6 +600,17 @@ impl CoverGenerator {
         pixmap.save_png(file_path).unwrap();
     }
 
+    pub fn key(&self) -> &'static str {
+        match self {
+            CoverGenerator::BestRillen => "best_rillen",
+            CoverGenerator::Blocks => "blocks",
+            CoverGenerator::GlassSplinters => "glass_splinters",
+            CoverGenerator::LooneyTunes => "looney_tunes",
+            CoverGenerator::ScratchyFaintRillen => "scratchy_faint_rillen",
+            CoverGenerator::SpaceTimeRupture => "space_time_rupture"
+        }
+    }
+
     pub fn name(&self) -> &str {
         match self {
             CoverGenerator::BestRillen => "Beste Rillen",

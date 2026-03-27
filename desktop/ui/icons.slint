@@ -3,20 +3,107 @@
 
 import { Palette } from "std-widgets.slint";
 
-export component ExternalIcon inherits Image {
-    accessible-description: @tr("External");
+import { SiteTreeDirType } from "model.slint";
+
+export component SizableIcon inherits Image {
+    in property <float> size: 1;
+
     colorize: Palette.foreground;
+    preferred-height: size * 16px;
+    preferred-width: size * 16px;
+}
+
+export component DefaultIcon inherits SizableIcon {
+    accessible-description: @tr("Default");
+    source: @image-url("icons/default.svg");
+}
+
+export component DirIcon inherits Image {
+    in property <SiteTreeDirType> type;
+
+    function custom_color(type: SiteTreeDirType) -> color {
+        if type == SiteTreeDirType.Artist { return #264653; }
+        if type == SiteTreeDirType.Catalog { return #2a9d8f; }
+        if type == SiteTreeDirType.Multitrack { return #e9c46a; }
+        if type == SiteTreeDirType.MultitrackGroup { return #f4a261; }
+        if type == SiteTreeDirType.Site { return #e76f51; }
+        if type == SiteTreeDirType.SiteGroup { return #e76f51; }
+        if type == SiteTreeDirType.Track { return #f4a261; }
+
+        Palette.foreground
+    }
+
+    function custom_description(type: SiteTreeDirType) -> string {
+        if type == SiteTreeDirType.Artist { @tr("Artist"); }
+        if type == SiteTreeDirType.Catalog { @tr("Catalog"); }
+        if type == SiteTreeDirType.Multitrack { return @tr("Multitrack"); }
+        if type == SiteTreeDirType.MultitrackGroup { return @tr("Multitrack Group"); }
+        if type == SiteTreeDirType.Site { return @tr("Site"); }
+        if type == SiteTreeDirType.SiteGroup { return @tr("SiteGroup"); }
+        if type == SiteTreeDirType.Track { return @tr("Track"); }
+
+        ""
+    }
+
+    accessible-description: custom_description(type);
+    colorize: custom_color(type);
+    preferred-height: 16px;
+    preferred-width: 16px;
+    source: @image-url("icons/directory.svg");
+}
+
+export component FoldedIcon inherits Image {
+    callback clicked;
+
+    in property <bool> folded;
+
+    accessible-description: folded ? @tr("Folded") : @tr("Unfolded");
+    colorize: Palette.foreground;
+    preferred-height: 16px;
+    preferred-width: 16px;
+    source: folded ? @image-url("icons/chevron_right.svg") : @image-url("icons/chevron_down.svg");
+
+    TouchArea {
+        clicked => clicked();
+    }
+}
+
+export component FolderIcon inherits SizableIcon {
+    accessible-description: @tr("Folder");
+    source: @image-url("icons/directory.svg");
+}
+
+export component ErrorIcon inherits SizableIcon {
+    accessible-description: @tr("Error");
+    source: @image-url("icons/danger.svg");
+}
+
+export component ExternalIcon inherits SizableIcon {
+    accessible-description: @tr("External");
     source: @image-url("icons/external.svg");
 }
 
-export component OfflineIcon inherits Image {
+export component IndexIcon inherits SizableIcon {
+    accessible-description: @tr("Index");
+    source: @image-url("icons/index.svg");
+}
+
+export component OfflineIcon inherits SizableIcon {
     accessible-description: @tr("Offline");
-    colorize: Palette.foreground;
     source: @image-url("icons/offline.svg");
 }
 
-export component UnlistedIcon inherits Image {
+export component RefreshIcon inherits SizableIcon {
+    accessible-description: @tr("Refresh");
+    source: @image-url("icons/refresh.svg");
+}
+
+export component SuccessIcon inherits SizableIcon {
+    accessible-description: @tr("Success");
+    source: @image-url("icons/success.svg");
+}
+
+export component UnlistedIcon inherits SizableIcon {
     accessible-description: @tr("Unlisted");
-    colorize: Palette.foreground;
     source: @image-url("icons/unlisted.svg");
 }

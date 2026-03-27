@@ -22,7 +22,7 @@ use indoc::formatdoc;
 use uuid::Uuid;
 
 use faircamp_core::{
-    ProcCatalog,
+    ProcSite,
     SiteUrl
 };
 use faircamp_util::{
@@ -93,9 +93,9 @@ pub fn render_item_extensions(rss_item: &RssItem) -> Result<String, ()> {
 pub fn render_podcast_rss(
     base_url: &SiteUrl,
     build: &Build,
-    catalog: &ProcCatalog,
     prefix: Option<Prefix>,
-    rss_channel: &RssChannel
+    rss_channel: &RssChannel,
+    site: &ProcSite
 ) {
     let rss_feed_path = if let Some(prefix) = prefix {
         format!("{prefix}{PODCAST_RSS_FILENAME}")
@@ -109,9 +109,12 @@ pub fn render_podcast_rss(
 
     // itunes:author (recommended but optional)
 
+    // TODO: Why are we taking this from the site? Even if the artist is the index page
+    // the relevant author might be some artist on whatever we are actually generating the
+    // feed for here?
     // TODO: Maybe we want to offer a podcast.author property to expose this
     // explicitly?(but evaluate the concrete usecase/need for this)
-    if let Some(artist) = catalog.artists
+    if let Some(artist) = site.artists
         .iter()
         .find(|artist| artist.index_page)
     {
@@ -188,13 +191,13 @@ pub fn render_podcast_rss(
     let xml = render_rss(
         base_url,
         build,
-        catalog,
         &channel_extensions,
         extra_namespaces,
         &rss_feed_url,
         &mut render_item_extensions,
         prefix,
-        rss_channel
+        rss_channel,
+        site
     );
 
     let path = if let Some(prefix) = prefix {

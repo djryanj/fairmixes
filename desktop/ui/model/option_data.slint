@@ -1,0 +1,46 @@
+// SPDX-FileCopyrightText: 2026 Simon Repp
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+import { Id } from "./id.slint";
+import { OriginData } from "./propagation.slint";
+
+export struct DefaultChainLinkData {
+    origin: OriginData,
+    value: string
+}
+
+export struct MultiDefaultChainLinkData {
+    origin: OriginData,
+    values: [string]
+}
+
+export struct InvalidOptionData {
+    content: string,
+    error: string
+}
+
+export struct MultiOptionData {
+    default_chain: [MultiDefaultChainLinkData],
+    id: Id,
+    invalid: [InvalidOptionData],
+    valid: [string]
+}
+
+export struct OptionData {
+    default_chain: [DefaultChainLinkData],
+    id: Id,
+    invalid: [InvalidOptionData],
+    valid: [string]
+}
+
+export struct ValidVecStringData {
+    line_number: int,
+    values: [string]
+}
+
+export struct SettingVecStringData {
+    default_chain: [DefaultChainLinkData],
+    id: Id,
+    invalid: [InvalidOptionData],
+    valid: [ValidVecStringData]
+}

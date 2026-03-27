@@ -14,11 +14,11 @@ use indoc::formatdoc;
 use faircamp_core::{
     Cache,
     CacheOptimization,
-    Catalog,
     Context,
-    Processing
+    Processing,
+    Site
 };
-use faircamp_core::debug_catalog;
+use faircamp_core::debug_site;
 use faircamp_core::deploy;
 use faircamp_core::server;
 use faircamp_renderer::Stats;
@@ -63,12 +63,12 @@ fn main() -> ExitCode {
     let debug_translations = args.get_flag("debug-translations");
     let theming_widget = args.get_flag("theming-widget");
 
-    let catalog_dir = match args.get_one::<PathBuf>("catalog-dir") {
+    let site_dir = match args.get_one::<PathBuf>("site-dir") {
         Some(path) => {
             match dunce::canonicalize(path) {
                 Ok(path) => Some(path),
                 Err(err) => {
-                    eprintln!("The specified catalog directory does not exist, is inaccessible, or is not a directory ({err})");
+                    eprintln!("The specified site directory does not exist, is inaccessible, or is not a directory ({err})");
                     return ExitCode::FAILURE;
                 }
             }
@@ -80,24 +80,24 @@ fn main() -> ExitCode {
         .as_ref()
         .map(|path| path.to_path_buf())
         .or_else(||
-            catalog_dir
+            site_dir
                 .as_ref()
-                .map(|catalog_dir| catalog_dir.join(".faircamp_build"))
+                .map(|site_dir| site_dir.join(".faircamp_build"))
         );
 
     if let Some(tree_file_path) = args.get_one::<PathBuf>("render-tree") {
         let json = fs::read_to_string(tree_file_path).unwrap();
 
-        let preprocessed_catalog = serde_json::from_str(&json).unwrap();
+        let proc_site = serde_json::from_str(&json).unwrap();
 
         if let Some(build_dir) = build_dir {
             // Rendering itself can fail when the filenames of user assets collide
             // with assets used by faircamp.
             if let Err(err) = faircamp_renderer::render(
                 &build_dir,
-                &preprocessed_catalog,
                 debug_translations,
                 invocation_time,
+                &proc_site,
                 theming_widget
             ) {
                 eprintln!("{err}");
@@ -112,7 +112,7 @@ fn main() -> ExitCode {
             let message = formatdoc!("
                 A build directory must be specified in conjunction with the --render-tree option.
 
-                To implicitly use the default build directory (.faircamp_build) inside a catalog directory use:
+                To implicitly use the default build directory (.faircamp_build) inside a site directory use:
                 faircamp --render-tree {tree_file_path_display} [CATALOG_DIR]
 
                 To explicity specify the build directory use:
@@ -126,15 +126,15 @@ fn main() -> ExitCode {
     // Handle the remainder of (less exceptional) invocations
 
     // If we reach this point, --render-tree was not specified and we know
-    // that clap has enforced presence of the catalog directory(and thereby
+    // that clap has enforced presence of the site directory (and thereby
     // also build directory).
     let build_dir = build_dir.unwrap();
-    let catalog_dir = catalog_dir.unwrap();
+    let site_dir = site_dir.unwrap();
 
     let cache_dir = args.get_one::<PathBuf>("cache-dir")
         .as_ref()
         .map(|path| path.to_path_buf())
-        .unwrap_or_else(|| catalog_dir.join(".faircamp_cache"));
+        .unwrap_or_else(|| site_dir.join(".faircamp_cache"));
 
     let exclude_patterns = args.get_many::<String>("exclude")
         .map(|patterns| patterns.cloned().collect())
@@ -147,9 +147,9 @@ fn main() -> ExitCode {
     let context = Context {
         build_dir,
         cache_dir,
-        catalog_dir,
         exclude_patterns,
-        include_patterns
+        include_patterns,
+        site_dir
     };
 
     let clean_urls = !args.get_flag("no-clean-urls");
@@ -240,18 +240,18 @@ fn main() -> ExitCode {
 
     let cache = Mutex::new(cache);
 
-    let catalog = match Catalog::read(
+    let site = match Site::read(
         &cache,
         &context,
         &processing
     ) {
-        Ok(catalog) => catalog,
+        Ok(site) => site,
         Err(err) => {
-            let catalog_dir = context.catalog_dir.display();
+            let site_dir = context.site_dir.display();
             let message = formatdoc!("
-                Reading the catalog failed due to an io error ({err}).
-                This means that a file or folder inside the catalog, or even the catalog folder itself, could not be read.
-                Ensure that the catalog directory {catalog_dir} is accessible and readable, then try again.
+                Reading the site failed due to an io error ({err}).
+                This means that a file or folder inside the site, or even the site folder itself, could not be read.
+                Ensure that the site directory {site_dir} is accessible and readable, then try again.
             ");
             eprintln!("{message}");
             return ExitCode::FAILURE;
@@ -259,12 +259,12 @@ fn main() -> ExitCode {
     };
 
     if args.get_flag("debug") {
-        debug_catalog(&catalog);
+        debug_site(&site);
         return ExitCode::SUCCESS;
     }
 
-    if !catalog.unrecoverable_errors.is_empty() {
-        for error in &catalog.unrecoverable_errors {
+    if !site.unrecoverable_errors.is_empty() {
+        for error in &site.unrecoverable_errors {
             eprintln!("{error}");
         }
 
@@ -272,7 +272,7 @@ fn main() -> ExitCode {
         return ExitCode::FAILURE;
     }
 
-    let errors = catalog.errors();
+    let errors = site.global_errors();
 
     for error in &errors {
         println!("{error}");
@@ -280,39 +280,39 @@ fn main() -> ExitCode {
 
     // TODO: Re-evaluate sensibility of ignore_errors flag existing, the needs/pros/cons of stopping builds b/c of errors
     if !errors.is_empty() && !args.get_flag("ignore-errors") {
-        eprintln!("Build was aborted because errors were encountered while reading the catalog.");
+        eprintln!("Build was aborted because errors were encountered while reading the site.");
         eprintln!("You can run faircamp with --ignore-errors if you want to build in spite of errors.");
         return ExitCode::FAILURE;
     }
 
-    // Preprocess the catalog, writing all required and requested assets
+    // Preprocess the site, writing all required and requested assets
     // (audio, zip archives, images) to the cache directory, producing
-    // the "processed catalog tree" that references all preprocessed text and
+    // the "processed site tree" that references all preprocessed text and
     // assets with absolute paths, ready to be passed on to rendering.
-    let proc_catalog = match faircamp_core::preprocess(
+    let proc_site = match faircamp_core::preprocess(
         invocation_time,
         &cache,
-        &catalog,
         &context,
-        &processing
+        &processing,
+        &site
     ) {
-        Ok(proc_catalog) => proc_catalog,
+        Ok(proc_site) => proc_site,
         Err(err) => {
             let build_dir = context.build_dir.display();
             let cache_dir = context.cache_dir.display();
-            let catalog_dir = context.catalog_dir.display();
+            let site_dir = context.site_dir.display();
 
             // TODO: io errors in preprocessing might come from different
-            // areas (cache, catalog, build dir), it would be great if we
+            // areas (cache, site, build dir), it would be great if we
             // concretely pinpointed to the exact source
             let message = formatdoc!("
-                Preprocessing the catalog failed due to an io error ({err}).
-                This means that a file or folder operation inside the catalog,  cache or build directory failed.
+                Preprocessing the site failed due to an io error ({err}).
+                This means that a file or folder operation inside the site,  cache or build directory failed.
                 Ensure that all three are accessible and readable/writable, then try again:
 
                 Build directory: {build_dir}
                 Cache directory: {cache_dir}
-                Catalog directory: {catalog_dir}
+                Catalog directory: {site_dir}
             ");
             eprintln!("{message}");
             return ExitCode::FAILURE;
@@ -320,7 +320,7 @@ fn main() -> ExitCode {
     };
 
     if let Some(tree_file_path) = args.get_one::<PathBuf>("export-tree") {
-        let json = serde_json::to_string_pretty(&proc_catalog).unwrap();
+        let json = serde_json::to_string_pretty(&proc_site).unwrap();
         fs::write(tree_file_path, json).unwrap();
         return ExitCode::SUCCESS;
     }
@@ -329,9 +329,9 @@ fn main() -> ExitCode {
     // with assets used by faircamp.
     match faircamp_renderer::render(
         &context.build_dir,
-        &proc_catalog,
         debug_translations,
         invocation_time,
+        &proc_site,
         theming_widget
     ) {
         Ok(stats) => print_stats(invocation_time, stats),
@@ -344,7 +344,7 @@ fn main() -> ExitCode {
     if let Err(err) = cache.lock().unwrap().optimize(
         &context.cache_dir,
         invocation_time,
-        catalog.cache_optimization,
+        site.cache_optimization(),
         &processing
     ) {
         let cache_dir = context.cache_dir.display();
@@ -371,7 +371,7 @@ fn main() -> ExitCode {
             }
         }
         PostBuildAction::Preview { ip, port } => {
-            if catalog.clean_urls || theming_widget {
+            if site.clean_urls() || theming_widget {
                 // TODO: Handle error instead of unwrapping
                 // Here we serve the preview through an actual http server. In
                 // the case of clean urls, so that /foo/ gets resolved

@@ -2,15 +2,15 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 use std::fs;
+use std::io;
 use std::hash::Hash;
-
-use indoc::formatdoc;
+use std::path::Path;
 
 use faircamp_core::{
     PodcastCategory,
     ProcCatalog,
-    ProcFlatRelease,
-    ProcTrackWithReleaseContext,
+    ProcSite,
+    ProcTrackWithMultitrackContext,
     SiteUrl
 };
 use faircamp_util::{
@@ -20,14 +20,8 @@ use faircamp_util::{
 
 use crate::{
     Build,
+    Prefix,
     RootPrefix
-};
-use crate::favicon;
-use crate::feeds::{
-    ATOM_FILENAME,
-    GENERIC_RSS_FILENAME,
-    MEDIA_RSS_FILENAME,
-    PODCAST_RSS_FILENAME
 };
 use crate::feeds::{
     AtomAuthor,
@@ -40,20 +34,10 @@ use crate::feeds::{
     RssItemAudio
 };
 use crate::feeds::atom;
-use crate::feeds::generic_rss;
-use crate::feeds::media_rss;
-use crate::feeds::podcast_rss;
 use crate::feeds::rss;
 use crate::m3u;
 use crate::m3u::M3U_PLAYLIST_FILENAME;
-use crate::scripts;
-use crate::styles;
-use crate::{
-    render_artist,
-    render_release,
-    render_track
-};
-use crate::pages::{index_html, subscribe_html};
+use crate::pages::{catalog_html, subscribe_html};
 use crate::paths::{
     artist_image_target_filename,
     cover_image_target_filename,
@@ -63,91 +47,42 @@ use crate::paths::{
 };
 use crate::write_background_image;
 
-/// If the subscribe page permalink we have in our translations collides with
-/// any of the artist or release permalinks, we prepend underscores to it
-/// until there is no collision anymore.
-fn compute_subscribe_permalink(
-    build: &Build,
-    catalog: &ProcCatalog
-) -> String {
-    let mut subscribe_permalink = build.locale.translations.subscribe_permalink.to_string();
-
-    while catalog.artists
-            .iter()
-            .any(|artist| artist.permalink == subscribe_permalink) ||
-        catalog.releases
-            .iter()
-            .any(|flat_release| {
-                match flat_release {
-                    ProcFlatRelease::Multitrack(release) => {
-                        release.permalink == subscribe_permalink ||
-                        release.tracks
-                            .iter()
-                            .any(|track| track.permalink == subscribe_permalink)
-                    }
-                    ProcFlatRelease::Track(track) => {
-                        track.permalink == subscribe_permalink
-                    }
-                }
-            })
-    {
-        subscribe_permalink = format!("_{subscribe_permalink}");
-    }
-
-    subscribe_permalink
-}
-
 pub fn render_catalog(
     build: &mut Build,
-    catalog: &ProcCatalog
-) -> Result<(), String> {
-    // We always reserve the root index.html file. It might be rendered either
-    // by the catalog or by an artist, release or track though.
-    build.reserve_filename("index.html");
+    catalog: &ProcCatalog,
+    site: &ProcSite,
+) -> Result<(), io::Error> {
+    let catalog_dir = build.dir.join(&catalog.permalink);
 
-    let mut subscribe_permalink = None;
+    build.reserve_filename(catalog.permalink.clone());
 
-    // Rendering of the actual pages (html) depends on asset hashes
-    // (for css/favicon/js assets) being available, hence these are first
-    // second thing we compute.
-
-    favicon::write(
-        build,
-        &catalog.favicon
-    );
-
-    scripts::generate(
-        build,
-        catalog
-    );
-
-    styles::generate(
-        build,
-        catalog
-    );
+    fs::create_dir_all(&catalog_dir).unwrap();
 
     // TODO: This warning should happen elsewhere, disconnected from
     // imperative build flow (i.e. either in terminal or in GUI)
-    if catalog.home_image.as_ref().is_some_and(|artist_image| artist_image.description.is_none()) {
+    if catalog.image
+        .as_ref()
+        .is_some_and(|artist_image| artist_image.description.is_none())
+    {
         eprintln!("The catalog home image is missing an image description.");
     }
 
-    if let Some(base_url) = &catalog.base_url {
-        // Render M3U playlist
+    if let Some(base_url) = &site.base_url {
+        // Render catalog m3u playlist
         if catalog.m3u {
-            let r_m3u = m3u::generate_for_catalog(catalog);
-            fs::write(build.dir.join(M3U_PLAYLIST_FILENAME), r_m3u).unwrap();
-            build.reserve_filename(M3U_PLAYLIST_FILENAME);
+            let r_m3u = m3u::generate_for_catalog(base_url, catalog, site);
+            fs::write(catalog_dir.join(M3U_PLAYLIST_FILENAME), r_m3u).unwrap();
         }
 
+        // Render catalog feeds
         if catalog.feeds.any_requested() {
-            let permalink = render_catalog_feeds(
+            render_catalog_feeds(
                 base_url,
                 build,
-                catalog
-            );
-
-            subscribe_permalink = Some(permalink);
+                catalog,
+                &catalog_dir,
+                site
+            )?;
         }
     }
 
@@ -171,8 +106,8 @@ pub fn render_catalog(
         }
     }
 
-    // Write catalog homepage poster image
-    if let Some(artist_image) = &catalog.home_image {
+    // Write catalog image
+    if let Some(artist_image) = &catalog.image {
         for asset in &artist_image.all_assets() {
             let target_filename = artist_image_target_filename(asset, &artist_image.content_hash);
             let target_path = build.dir.join(&target_filename);
@@ -183,100 +118,14 @@ pub fn render_catalog(
         }
     }
 
-    // TODO: Must be made conditional on whether we already render some other index_page!
-    // Write catalog homepage (page for all releases)
-    let index_html = index_html(
+    // TODO: index_page true/false conditional rendering (see artist.rs)
+    let catalog_html = catalog_html(
         build,
         catalog,
-        &subscribe_permalink
+        site
     );
-    fs::write(build.dir.join("index.html"), index_html).unwrap();
 
-    // Render feeds, image, pages, etc. for artists
-    for artist in &catalog.artists {
-        render_artist(
-            &artist,
-            build,
-            catalog
-        );
-    }
-
-    // Render pages for each multitrack (including playlists, track pages,
-    // embeds, etc.) or track release
-    for flat_release in &catalog.releases {
-        match flat_release {
-            ProcFlatRelease::Multitrack(release) => {
-                render_release(
-                    build,
-                    catalog,
-                    &release
-                );
-
-                // Render pages for each track
-                for track in &release.tracks {
-                    render_track(
-                        build,
-                        catalog,
-                        Some(release),
-                        &track
-                    );
-                }
-            }
-            ProcFlatRelease::Track(track) => {
-                render_track(
-                    build,
-                    catalog,
-                    None,
-                    &track
-                );
-            }
-        }
-    }
-
-    // Must be the last step because we need to check for collisions against
-    // everything we wrote to the build directory ourselves beforehand.
-    if let Err(collisions) = write_user_assets(build, catalog) {
-        let collisions_joined = collisions
-            .iter()
-            .map(|filename| format!("'{filename}'"))
-            .collect::<Vec<String>>()
-            .join(", ");
-
-        let message = formatdoc!(r#"
-            One or more filenames of your custom site assets collide with filenames already used by faircamp itself: {collisions_joined}
-            Please rename the respective site assets, making sure to update all references pointing to it (both in site_metadata and in your own files, if applies).
-        "#);
-
-        return Err(message);
-    }
-
-    // Report on all things that could (due to configuration/missing data) NOT
-    // be generated (although the user might intuitively expect them to be).
-    if catalog.base_url.is_none() {
-        let mut not_generated = Vec::new();
-
-        if catalog.embeds_requested() {
-            not_generated.push("Embeds");
-        }
-
-        if catalog.opengraph {
-            not_generated.push("Open Graph meta tags");
-        }
-
-        if catalog.feeds.any_requested() {
-            not_generated.push("Feeds");
-        }
-
-        if catalog.m3u_requested() {
-            not_generated.push("M3U playlists");
-        }
-
-        if !not_generated.is_empty() {
-            let r_not_generated = not_generated.join(", ");
-            let message = format!("No catalog.base_url specified, therefore the following could not be generated: {r_not_generated}");
-            build.warning(message);
-        }
-    }
+    fs::write(build.dir.join("index.html"), catalog_html)?;
 
     Ok(())
 }
@@ -287,42 +136,49 @@ pub fn render_catalog(
 fn render_catalog_feeds(
     base_url: &SiteUrl,
     build: &mut Build,
-    catalog: &ProcCatalog
-) -> String {
+    catalog: &ProcCatalog,
+    catalog_dir: &Path,
+    site: &ProcSite
+) -> Result<(), io::Error> {
+    let prefix = Some(Prefix(&catalog.permalink));
+
     // Write feed image
     if let Some(feed_image) = &catalog.feed_image {
         let target_filename = feed_image_target_filename(feed_image);
-        let target_path = build.dir.join(&target_filename);
+        let target_path = catalog_dir.join(&target_filename);
 
         hard_link_or_copy(&feed_image.path, target_path);
 
-        build.reserve_filename(target_filename);
         build.stats.add_image(feed_image.size);
     }
 
+    // TODO: Later tackle the disconnect of site actually providing the
+    // tracks/releases/etc. of the catalog (while in the future we want
+    // to be able to have filtered catalogs with a specific release subset of the
+    // site)
     // TODO: We probably want to sort these?
-    let public_tracks = catalog.public_tracks();
+    let public_tracks = site.public_tracks();
 
     if catalog.feeds.atom {
         // If any catalog artist is associated with the index page, include
         // them as author of the catalog feed
-        let authors = if let Some(artist) = catalog.artists
+        let authors = if let Some(artist) = site.artists
             .iter()
             .find(|artist| artist.index_page)
         {
-            vec![AtomAuthor::from_artist(artist, base_url, catalog)]
+            vec![AtomAuthor::from_artist(artist, base_url, site)]
         } else {
             Vec::new()
         };
 
         let entries = public_tracks
             .iter()
-            .map(|track_with_release_context| {
-                let track = &track_with_release_context.track;
+            .map(|track_with_multitrack_context| {
+                let track = &track_with_multitrack_context.track;
 
                 let authors = track.artists
                     .iter()
-                    .map(|artist| AtomAuthor::from_lookup(artist, base_url, catalog))
+                    .map(|artist| AtomAuthor::from_lookup(artist, base_url, site))
                     .collect::<Vec<AtomAuthor>>();
 
                 let summary = if let Some(synopsis) = &track.synopsis {
@@ -365,11 +221,9 @@ fn render_catalog_feeds(
             &atom_feed,
             base_url,
             build,
-            catalog,
-            None
+            None,
+            site
         );
-
-        build.reserve_filename(ATOM_FILENAME);
     }
 
     if catalog.feeds.any_rss_requested() {
@@ -393,8 +247,8 @@ fn render_catalog_feeds(
 
         let items = public_tracks
             .iter()
-            .map(|track_with_release_context| {
-                let ProcTrackWithReleaseContext { release, track } = &track_with_release_context;
+            .map(|track_with_multitrack_context| {
+                let ProcTrackWithMultitrackContext { multitrack, track } = &track_with_multitrack_context;
 
                 let audio = if let Some(track_audio) = &track.audio {
                     if let Some(rss_audio_asset) = rss::select_suitable_audio_asset(&track_audio) {
@@ -407,7 +261,7 @@ fn render_catalog_feeds(
                         let asset_basename = &track.asset_basename;
                         let track_filename = format!("{asset_basename}{format_extension}");
 
-                        let track_hash = hash_with_salt(&catalog.url_salt, |hasher| {
+                        let track_hash = hash_with_salt(&site.url_salt, |hasher| {
                             track.permalink.hash(hasher);
                             format_dir.hash(hasher);
                             track_filename.hash(hasher);
@@ -453,8 +307,8 @@ fn render_catalog_feeds(
                     let image_url = file_url(base_url, format!("{track_permalink}/{target_filename}"));
 
                     Some(image_url)
-                } else if let Some(release) = release {
-                    if let Some(cover) = &release.cover {
+                } else if let Some(multitrack) = multitrack {
+                    if let Some(cover) = &multitrack.cover {
                         // According to apple's specification "Artwork must be a minimum size
                         // of 1400 x 1400 pixels and a maximum size of 3000 x 3000 pixels, in
                         // JPEG or PNG format".
@@ -463,9 +317,9 @@ fn render_catalog_feeds(
                         let asset = cover.largest();
                         let target_filename = cover_image_target_filename(asset, &cover.content_hash);
 
-                        let release_permalink = &release.permalink;
+                        let multitrack_permalink = &multitrack.permalink;
 
-                        let image_url = file_url(base_url, format!("{release_permalink}/{target_filename}"));
+                        let image_url = file_url(base_url, format!("{multitrack_permalink}/{target_filename}"));
 
                         Some(image_url)
                     } else {
@@ -492,7 +346,7 @@ fn render_catalog_feeds(
                     format!("{artists} – {title}")
                 };
 
-                let url = page_index_url(base_url, catalog, &track.permalink);
+                let url = page_index_url(base_url, &track.permalink, site);
 
                 RssItem {
                     audio,
@@ -518,94 +372,34 @@ fn render_catalog_feeds(
 
         // Perform actual rendering
 
-        if catalog.feeds.generic_rss {
-            generic_rss::render_generic_rss(
-                base_url,
-                build,
-                catalog,
-                None,
-                &rss_channel
-            );
-
-            build.reserve_filename(GENERIC_RSS_FILENAME);
-        }
-
-        if catalog.feeds.media_rss {
-            media_rss::render_media_rss(
-                base_url,
-                build,
-                catalog,
-                None,
-                &rss_channel
-            );
-
-            build.reserve_filename(MEDIA_RSS_FILENAME);
-        }
-
-        if catalog.feeds.podcast_rss {
-            podcast_rss::render_podcast_rss(
-                base_url,
-                build,
-                catalog,
-                None,
-                &rss_channel
-            );
-
-            build.reserve_filename(PODCAST_RSS_FILENAME);
-        }
+        rss::render_feeds(
+            base_url,
+            build,
+            &catalog.feeds,
+            prefix,
+            &rss_channel,
+            site
+        );
     }
-
-    // The page presenting subscription choices for the catalog competes with
-    // all artist+release permalinks, therefore we do a build-time
-    // computation to determine a conflict-free permalink for it (which starts
-    // with our desired translation and adds additional characters if
-    // needed).
-    let subscribe_permalink = compute_subscribe_permalink(build, catalog);
 
     // Render subscription choices page
 
-    let subscribe_dir = build.dir.join(&subscribe_permalink);
+    let subscribe_dir = catalog_dir.join(*build.locale.translations.subscribe_permalink);
 
-    fs::create_dir_all(&subscribe_dir).unwrap();
+    fs::create_dir_all(&subscribe_dir)?;
 
     let subscribe_html = subscribe_html(
         base_url,
         build,
-        catalog,
+        &catalog.feeds,
         None,
         RootPrefix("../"),
+        site,
+        &catalog.theme,
         &catalog.title
     );
 
-    fs::write(subscribe_dir.join("index.html"), subscribe_html).unwrap();
+    fs::write(subscribe_dir.join("index.html"), subscribe_html)?;
 
-    build.reserve_filename(&subscribe_permalink);
-
-    subscribe_permalink
-}
-
-// Writing user-provided extra site assets entails detecting collisions
-// against all the directories/files we wrote ourselves already (which can
-// only be done after we have written them, hence this should be called
-// as the last build step).
-fn write_user_assets(
-    build: &mut Build,
-    catalog: &ProcCatalog
-) -> Result<(), Vec<String>> {
-    let mut collisions = Vec::new();
-
-    for site_asset in &catalog.site_assets {
-        if build.reserve_filename(site_asset.filename.clone()) {
-            let target_path = build.dir.join(&site_asset.filename);
-
-            hard_link_or_copy(&site_asset.path, target_path);
-        } else {
-            collisions.push(site_asset.filename.clone());
-        }
-    }
-
-    match collisions.is_empty() {
-        true => Ok(()),
-        false => Err(collisions)
-    }
+    Ok(())
 }

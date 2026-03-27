@@ -19,23 +19,18 @@ pub fn parse() -> ArgMatches {
         .long("analyze-cache");
 
     let build_dir = Arg::new("build-dir")
-        .help("Override build directory (default is .faircamp_build/ inside the catalog directory)")
+        .help("Override build directory (default is .faircamp_build/ inside the site directory)")
         .long("build-dir")
         .value_parser(value_parser!(PathBuf));
 
     let cache_dir = Arg::new("cache-dir")
-        .help("Override cache directory (default is .faircamp_cache/ inside the catalog directory)")
+        .help("Override cache directory (default is .faircamp_cache/ inside the site directory)")
         .long("cache-dir")
-        .value_parser(value_parser!(PathBuf));
-
-    let catalog_dir = Arg::new("catalog-dir")
-        .help("Path to the catalog directory")
-        .required_unless_present_any(["manual", "render-tree"])
         .value_parser(value_parser!(PathBuf));
 
     let debug = Arg::new("debug")
         .action(ArgAction::SetTrue)
-        .help("Print debug information for the catalog (no build is performed)")
+        .help("Print debug information for the site (no build is performed)")
         .long("debug");
 
     let debug_translations = Arg::new("debug-translations")
@@ -62,7 +57,7 @@ pub fn parse() -> ArgMatches {
         .long("exclude");
 
     let export_tree = Arg::new("export-tree")
-        .help(r#"Experimental: Build, precompute and export the "data tree" of the faircamp catalog to the specified JSON file"#)
+        .help(r#"Experimental: Build, precompute and export the "data tree" of the faircamp site to the specified JSON file"#)
         .long("export-tree")
         .value_parser(value_parser!(PathBuf));
 
@@ -116,8 +111,13 @@ pub fn parse() -> ArgMatches {
         .value_parser(value_parser!(u16));
 
     let render_tree = Arg::new("render-tree")
-        .help(r#"Experimental: Render a faircamp site based on the provided "data tree" in the specified JSON file (this bypasses the catalog directory as input entirely) "#)
+        .help(r#"Experimental: Render a faircamp site based on the provided "data tree" in the specified JSON file (this bypasses the site directory as input entirely) "#)
         .long("render-tree")
+        .value_parser(value_parser!(PathBuf));
+
+    let site_dir = Arg::new("site-dir")
+        .help("Path to the site directory")
+        .required_unless_present_any(["manual", "render-tree"])
         .value_parser(value_parser!(PathBuf));
 
     let theming_widget = Arg::new("theming-widget")
@@ -153,7 +153,6 @@ pub fn parse() -> ArgMatches {
         .arg(analyze_cache)
         .arg(build_dir)
         .arg(cache_dir)
-        .arg(catalog_dir)
         .arg(debug)
         .arg(debug_translations)
         .arg(deploy)
@@ -169,6 +168,7 @@ pub fn parse() -> ArgMatches {
         .arg(preview_ip)
         .arg(preview_port)
         .arg(render_tree)
+        .arg(site_dir)
         .arg(theming_widget)
         .arg(verbose)
         .arg(wipe_all)

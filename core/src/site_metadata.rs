@@ -118,3 +118,16 @@ impl SiteMetadata {
         }
     }
 }
+
+impl SiteMetadataToken {
+    /// This it the reverse of parsing, i.e. the token is brought back into
+    /// the original text from (supplied by the user) in which it was
+    /// parsed. We use this to persist site_metadata back into manifests.
+    pub fn source_text(&self) -> String {
+        match self {
+            SiteMetadataToken::Markup(markup) => markup.clone(),
+            SiteMetadataToken::ResolvedSiteAsset { filename, .. } => format!("{{{filename}}}"),
+            SiteMetadataToken::UnresolvedSiteAsset(filename) => format!("{{{filename}}}")
+        }
+    }
+}

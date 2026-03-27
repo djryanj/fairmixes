@@ -1,0 +1,19 @@
+// SPDX-FileCopyrightText: 2026 Simon Repp
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+import { ArtistDefaultsData } from "./artist_defaults_data.slint";
+import { CatalogDefaultsData } from "./catalog_defaults_data.slint";
+import { MultitrackDefaultsData } from "./multitrack_defaults_data.slint";
+import { TrackDefaultsData } from "./track_defaults_data.slint";
+import { UnrecognizedOptionData } from "./unrecognized_option_data.slint";
+
+export struct SiteGroupData {
+    artist_defaults: ArtistDefaultsData,
+    catalog_defaults: CatalogDefaultsData,
+    dir_name: string,
+    manifest: string,
+    multitrack_defaults: MultitrackDefaultsData,
+    source_path: string,
+    track_defaults: TrackDefaultsData,
+    unrecognized_options: [UnrecognizedOptionData]
+}

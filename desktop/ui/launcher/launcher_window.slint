@@ -3,16 +3,18 @@
 
 import { Button, ComboBox, HorizontalBox, Palette, VerticalBox } from "std-widgets.slint";
 
-import { Bookmark, BookmarkData } from "./bookmark.slint";
+import { Globals } from "globals.slint";
+import { Link } from "link.slint";
+import { BookmarkData } from "model.slint";
+
+import { Bookmark } from "./bookmark.slint";
 import { LanguageSelector } from "./language_selector.slint";
-import { Link } from "../link.slint";
 
 export component LauncherWindow inherits Window {
     callback close;
     callback open_in_editor(BookmarkData);
     callback open_in_file_browser(BookmarkData);
     callback open_new_site;
-    callback open_url(string);
     callback remove(BookmarkData);
     callback switch_language(string);
 
@@ -77,14 +79,14 @@ export component LauncherWindow inherits Window {
                         // TODO: Introduce a slint module that provides all
                         // these static urls in one spot? (use here and
                         // everywhere, e.g. also in menu bar)
-                        root.open_url("https://simonrepp.com/faircamp");
+                        Globals.open_url("https://simonrepp.com/faircamp");
                     }
                 }
 
                 Link {
                     text: @tr("Donate");
                     clicked => {
-                        root.open_url("https://simonrepp.com/faircamp/#donate");
+                        Globals.open_url("https://simonrepp.com/faircamp/#donate");
                     }
                 }
             }

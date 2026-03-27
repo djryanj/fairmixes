@@ -1,0 +1,19 @@
+version = 1
+
+[[annotations]]
+path = [
+    "chevron_down.svg",
+    "chevron_right.svg",
+    "create.svg",
+    "danger.svg",
+    "default.svg",
+    "directory.svg",
+    "external.svg",
+    "index.svg",
+    "offline.svg",
+    "refresh.svg",
+    "success.svg",
+    "unlisted.svg"
+]
+SPDX-FileCopyrightText = "2026 Simon Repp"
+SPDX-License-Identifier = "AGPL-3.0-or-later"

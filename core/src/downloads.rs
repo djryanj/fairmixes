@@ -60,21 +60,21 @@ impl DownloadAccessBundle {
     /// in order to form the final DownloadAccessBundle data.
     pub fn assemble(
         download_access: &DownloadAccess,
-        download_codes: &Vec<String>,
-        payment_info: &Option<String>,
-        price: &Price,
-        unlock_info: &Option<String>
+        download_codes: &[String],
+        payment_info: Option<&String>,
+        price: Price,
+        unlock_info: Option<&String>
     ) -> DownloadAccessBundle {
         match download_access {
             DownloadAccess::Code => DownloadAccessBundle::Code {
-                download_codes: download_codes.clone(),
-                unlock_info: unlock_info.clone()
+                download_codes: download_codes.to_vec(),
+                unlock_info: unlock_info.cloned()
             },
             DownloadAccess::Disabled => DownloadAccessBundle::Disabled,
             DownloadAccess::External { link } => DownloadAccessBundle::External { link: link.clone() },
             DownloadAccess::Free => DownloadAccessBundle::Free,
             DownloadAccess::Paycurtain => DownloadAccessBundle::Paycurtain {
-                payment_info: payment_info.clone(),
+                payment_info: payment_info.cloned(),
                 price: price.clone()
             }
         }
