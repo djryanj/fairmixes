@@ -45,6 +45,7 @@ Damian Szetela<br>
 [Didier Malenfant](https://didier.malenfant.net/)<br>
 [DURAD](https://durad.xyz)<br>
 [Edgar Aichinger](https://build.opensuse.org/users/edogawa)<br>
+[Eduardo Hernández Gil](https://www.casadeedu.com/)<br>
 Élie Khalil<br>
 [Elx Cat](https://mastodont.cat/@elx)<br>
 [Emanuel Pesendorfer](https://emanuel-pesendorfer.at/)<br>
