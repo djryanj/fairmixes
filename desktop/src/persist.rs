@@ -424,6 +424,7 @@ pub fn persist_multitrack<R: Reporter + 'static>(
 
                 match id.setting_id {
                     SettingId::CopyLink => persist_value(index, &mut locals.copy_link, &value),
+                    SettingId::DownloadAccess => persist_value(index, &mut locals.download_access, &value),
                     SettingId::DownloadCodes => persist_value(index, &mut locals.download_codes, &value),
                     SettingId::IndexPage => persist_value(index, &mut locals.index_page, &value),
                     SettingId::M3u => persist_value(index, &mut locals.m3u, &value),
@@ -447,6 +448,7 @@ pub fn persist_multitrack<R: Reporter + 'static>(
 
                 match id.setting_id {
                     SettingId::CopyLink => persist_value(index, &mut track_defaults.copy_link, &value),
+                    SettingId::DownloadAccess => persist_value(index, &mut track_defaults.download_access, &value),
                     SettingId::DownloadCodes => persist_value(index, &mut track_defaults.download_codes, &value),
                     SettingId::MoreLabel => persist_value(index, &mut track_defaults.more_label, &value),
                     SettingId::StreamingQuality => persist_value(index, &mut track_defaults.streaming_quality, &value),
@@ -532,6 +534,7 @@ pub fn persist_site<R: Reporter + 'static>(
 
                 match id.setting_id {
                     SettingId::CopyLink => persist_value(index, &mut multitrack_defaults.copy_link, &value),
+                    SettingId::DownloadAccess => persist_value(index, &mut multitrack_defaults.download_access, &value),
                     SettingId::DownloadCodes => persist_value(index, &mut multitrack_defaults.download_codes, &value),
                     SettingId::M3u => persist_value(index, &mut multitrack_defaults.m3u, &value),
                     SettingId::MoreLabel => persist_value(index, &mut multitrack_defaults.more_label, &value),
@@ -548,6 +551,7 @@ pub fn persist_site<R: Reporter + 'static>(
 
                 match id.setting_id {
                     SettingId::CopyLink => persist_value(index, &mut track_defaults.copy_link, &value),
+                    SettingId::DownloadAccess => persist_value(index, &mut track_defaults.download_access, &value),
                     SettingId::DownloadCodes => persist_value(index, &mut track_defaults.download_codes, &value),
                     SettingId::MoreLabel => persist_value(index, &mut track_defaults.more_label, &value),
                     SettingId::StreamingQuality => persist_value(index, &mut track_defaults.streaming_quality, &value),
@@ -593,6 +597,7 @@ pub fn persist_track<R: Reporter + 'static>(
 
                 match id.setting_id {
                     SettingId::CopyLink => persist_value(index, &mut locals.copy_link, &value),
+                    SettingId::DownloadAccess => persist_value(index, &mut locals.download_access, &value),
                     SettingId::DownloadCodes => persist_value(index, &mut locals.download_codes, &value),
                     SettingId::IndexPage => persist_value(index, &mut locals.index_page, &value),
                     SettingId::More => persist_value(index, &mut locals.more, &value),

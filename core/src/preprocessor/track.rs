@@ -225,6 +225,7 @@ pub fn preprocess_track<R: Reporter>(
     let download_access = DownloadAccessBundle::assemble(
         track.download_access(),
         track.download_codes(),
+        track.download_links(),
         track.payment_info(),
         track.price(),
         track.unlock_info()

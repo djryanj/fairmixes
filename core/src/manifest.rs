@@ -8,6 +8,7 @@ use std::path::Path;
 
 use enolib::RootElement;
 use indoc::formatdoc;
+use url::Url;
 
 use crate::DerivedScope;
 
@@ -54,6 +55,9 @@ pub enum CustomMessageData {
 
 #[derive(Clone, Debug)]
 pub struct DownloadCodes(pub Vec<String>);
+
+#[derive(Clone, Debug)]
+pub struct DownloadLinks(pub Vec<String>);
 
 pub trait ErrorCollector {
     fn collect_errors(&self, errors: &mut Vec<String>);
@@ -204,6 +208,41 @@ impl DownloadCodes {
 }
 
 impl Deref for DownloadCodes {
+    type Target = Vec<String>;
+
+    fn deref(&self) -> &Vec<String> {
+        &self.0
+    }
+}
+
+impl DownloadLinks {
+    // Make sure the input is validated for allowed/prohibited characters
+    pub fn from_multiline_unchecked(string: &str) -> DownloadLinks {
+        let values = string
+            .lines()
+            .filter_map(|line| {
+                let line_trimmed = line.trim();
+
+                if line_trimmed.is_empty() {
+                    None
+                } else {
+                    Some(line_trimmed.to_string())
+                }
+            })
+            .collect::<Vec<_>>();
+
+        DownloadLinks(values)
+    }
+
+    pub fn validate_single(value: &str) -> Result<(), String> {
+        match Url::parse(value) {
+            Ok(_) => Ok(()),
+            Err(err) => Err(err.to_string())
+        }
+    }
+}
+
+impl Deref for DownloadLinks {
     type Target = Vec<String>;
 
     fn deref(&self) -> &Vec<String> {

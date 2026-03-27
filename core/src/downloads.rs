@@ -11,11 +11,11 @@ use crate::Price;
 /// access settings on discrete instances of Release or Track, we combine
 /// this information with payment, price and/or unlock info and form the
 /// final DownloadAccessBundle enum (see the assemble() method).
-#[derive(Clone, Debug)]
+#[derive(Clone, Copy, Debug)]
 pub enum DownloadAccess {
     Code,
     Disabled,
-    External { link: String },
+    External,
     Free,
     Paycurtain
 }
@@ -28,7 +28,7 @@ pub enum DownloadAccessBundle {
     },
     Disabled,
     External {
-        link: String
+        links: Vec<String>
     },
     Free,
     Paycurtain {
@@ -50,17 +50,43 @@ impl DownloadAccess {
             DownloadAccess::Free |
             DownloadAccess::Paycurtain => false,
             DownloadAccess::Disabled |
-            DownloadAccess::External { .. } => true
+            DownloadAccess::External => true
+        }
+    }
+
+    pub fn key(&self) -> &'static str {
+        match self {
+            DownloadAccess::Code => "code",
+            DownloadAccess::Disabled => "disabled",
+            DownloadAccess::External => "external",
+            DownloadAccess::Free => "free",
+            DownloadAccess::Paycurtain => "paycurtain"
+        }
+    }
+}
+
+impl TryFrom<&str> for DownloadAccess {
+    type Error = ();
+
+    fn try_from(key: &str) -> Result<DownloadAccess, ()> {
+        match key {
+            "code" => Ok(DownloadAccess::Code),
+            "disabled" => Ok(DownloadAccess::Disabled),
+            "external" => Ok(DownloadAccess::External),
+            "free" => Ok(DownloadAccess::Free),
+            "paycurtain" => Ok(DownloadAccess::Paycurtain),
+            _ => Err(())
         }
     }
 }
 
 impl DownloadAccessBundle {
-    /// Combines DownloadAccess with payment, price and/or unlock info
-    /// in order to form the final DownloadAccessBundle data.
+    /// Combines DownloadAccess with codes, links, payment, price and/or
+    /// unlock info in order to form the final DownloadAccessBundle data.
     pub fn assemble(
-        download_access: &DownloadAccess,
+        download_access: DownloadAccess,
         download_codes: &[String],
+        download_links: &[String],
         payment_info: Option<&String>,
         price: Price,
         unlock_info: Option<&String>
@@ -71,7 +97,9 @@ impl DownloadAccessBundle {
                 unlock_info: unlock_info.cloned()
             },
             DownloadAccess::Disabled => DownloadAccessBundle::Disabled,
-            DownloadAccess::External { link } => DownloadAccessBundle::External { link: link.clone() },
+            DownloadAccess::External => DownloadAccessBundle::External {
+                links: download_links.to_vec()
+            },
             DownloadAccess::Free => DownloadAccessBundle::Free,
             DownloadAccess::Paycurtain => DownloadAccessBundle::Paycurtain {
                 payment_info: payment_info.cloned(),

@@ -8,6 +8,7 @@ use faircamp_core::{
     DownloadAccess,
     DownloadCodes,
     DownloadFormat,
+    DownloadLinks,
     Flag,
     MultilineString,
     Permalink,
@@ -60,15 +61,7 @@ impl ToFormString for bool {
 
 impl ToFormString for DownloadAccess {
     fn to_form_string(&self) -> SharedString {
-        let value = match self {
-            DownloadAccess::Code => "code",
-            DownloadAccess::Disabled => "disabled",
-            DownloadAccess::External { link } => link,
-            DownloadAccess::Free => "free",
-            DownloadAccess::Paycurtain => "paycurtain"
-        };
-
-        SharedString::from(value)
+        SharedString::from(self.key())
     }
 }
 
@@ -79,6 +72,17 @@ impl ToFormString for DownloadCodes {
             .map(|string| string.to_string())
             .collect::<Vec<_>>()
             .join(",")
+            .into()
+    }
+}
+
+impl ToFormString for DownloadLinks {
+    fn to_form_string(&self) -> SharedString {
+        self.0
+            .iter()
+            .map(|string| string.to_string())
+            .collect::<Vec<_>>()
+            .join("\n")
             .into()
     }
 }

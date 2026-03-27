@@ -157,12 +157,12 @@ export component DownloadCodes inherits VerticalLayout {
 
         Text {
             font-size: 0.8rem;
-            text: @tr("Put each code on its own line, use only the characters A-z, a-z, 0-9, dashes (-) and underscores (_).");
+            text: @tr("Put each code on its own line, use only the characters A-Z, a-z, 0-9, dashes (-) and underscores (_).");
         }
 
         text_edit := TextEdit {
             opacity: edit_intent ? 1 : 0.5;
-            min-height: 5rem;
+            min-height: 9rem;
             text: Globals.split_lines(active_valid.values);
 
             edited(text) => {

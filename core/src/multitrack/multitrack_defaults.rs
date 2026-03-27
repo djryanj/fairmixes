@@ -13,6 +13,7 @@ use crate::{
     DownloadAccess,
     DownloadCodes,
     DownloadFormat,
+    DownloadLinks,
     Emitter,
     ErrorCollector,
     ExtraDownloads,
@@ -47,6 +48,7 @@ pub struct MultitrackDefaultChains {
     pub download_access: DefaultChain<DownloadAccess>,
     pub download_codes: DefaultChain<DownloadCodes>,
     pub download_formats: DefaultChain<Vec<DownloadFormat>>,
+    pub download_links: DefaultChain<DownloadLinks>,
     pub embedding: DefaultChain<bool>,
     pub extra_downloads: DefaultChain<ExtraDownloads>,
     pub feeds: DefaultChain<Feeds>,
@@ -70,6 +72,7 @@ pub struct MultitrackDefaults {
     pub download_access: Setting<ScopedSetting, DownloadAccess>,
     pub download_codes: Setting<ScopedSetting, DownloadCodes>,
     pub download_formats: Setting<ScopedSetting, Vec<DownloadFormat>>,
+    pub download_links: Setting<ScopedSetting, DownloadLinks>,
     pub embedding: Setting<ScopedSetting, bool>,
     pub extra_downloads: Setting<ScopedSetting, ExtraDownloads>,
     pub feeds: Setting<ScopedSetting, Feeds>,
@@ -107,6 +110,7 @@ impl MultitrackDefaultChains {
             download_access: self.download_access.merge(&defaults.download_access, origin),
             download_codes: self.download_codes.merge(&defaults.download_codes, origin),
             download_formats: self.download_formats.merge(&defaults.download_formats, origin),
+            download_links: self.download_links.merge(&defaults.download_links, origin),
             embedding: self.embedding.merge(&defaults.embedding, origin),
             extra_downloads: self.extra_downloads.merge(&defaults.extra_downloads, origin),
             feeds: self.feeds.merge(&defaults.feeds, origin),
@@ -132,6 +136,7 @@ impl MultitrackDefaults {
         "download_access",
         "download_codes",
         "download_formats",
+        "download_links",
         "embedding",
         "extra_downloads",
         "feeds",
@@ -154,6 +159,7 @@ impl MultitrackDefaults {
         self.download_access.emit(emitter);
         self.download_codes.emit(emitter);
         self.download_formats.emit(emitter);
+        self.download_links.emit(emitter);
         self.embedding.emit(emitter);
         self.extra_downloads.emit(emitter);
         self.feeds.emit(emitter);
@@ -179,6 +185,7 @@ impl MultitrackDefaults {
             download_access: Setting::new("download_access", scope),
             download_codes: Setting::new("download_codes", scope),
             download_formats: Setting::new("download_formats", scope),
+            download_links: Setting::new("download_links", scope),
             embedding: Setting::new("embedding", scope),
             extra_downloads: Setting::new("extra_downloads", scope),
             feeds: Setting::new("feeds", scope),
@@ -203,6 +210,7 @@ impl MultitrackDefaults {
             download_access: self.download_access.propagate(origin),
             download_codes: self.download_codes.propagate(origin),
             download_formats: self.download_formats.propagate(origin),
+            download_links: self.download_links.propagate(origin),
             embedding: self.embedding.propagate(origin),
             extra_downloads: self.extra_downloads.propagate(origin),
             feeds: self.feeds.propagate(origin),
@@ -234,6 +242,7 @@ impl MultitrackDefaults {
             "download_access" => self.download_access.from_manifest(element),
             "download_codes" => self.download_codes.from_manifest(element),
             "download_formats" => self.download_formats.from_manifest(element),
+            "download_links" => self.download_links.from_manifest(element),
             "embedding" => self.embedding.from_manifest(element),
             "extra_downloads" => self.extra_downloads.from_manifest(element),
             "feeds" => self.feeds.from_manifest(element),
@@ -274,6 +283,7 @@ impl ErrorCollector for MultitrackDefaults {
         self.download_access.collect_errors(errors);
         self.download_codes.collect_errors(errors);
         self.download_formats.collect_errors(errors);
+        self.download_links.collect_errors(errors);
         self.embedding.collect_errors(errors);
         self.extra_downloads.collect_errors(errors);
         self.feeds.collect_errors(errors);
@@ -296,6 +306,7 @@ impl ErrorCollector for MultitrackDefaults {
         self.download_access.count_errors(count);
         self.download_codes.count_errors(count);
         self.download_formats.count_errors(count);
+        self.download_links.count_errors(count);
         self.embedding.count_errors(count);
         self.extra_downloads.count_errors(count);
         self.feeds.count_errors(count);

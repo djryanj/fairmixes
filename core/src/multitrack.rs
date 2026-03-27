@@ -311,11 +311,12 @@ impl Multitrack {
         self.manifest.locals.date.value().copied()
     }
 
-    pub fn download_access(&self) -> &DownloadAccess {
+    pub fn download_access(&self) -> DownloadAccess {
         self.manifest.locals.download_access
             .value()
-            .or(self.default_chains.multitrack.download_access.closest())
-            .unwrap_or(&DownloadAccess::Free)
+            .copied()
+            .or(self.default_chains.multitrack.download_access.closest().copied())
+            .unwrap_or(DownloadAccess::Free)
     }
 
     pub fn download_codes(&self) -> &[String] {
@@ -330,6 +331,14 @@ impl Multitrack {
         self.manifest.locals.download_formats
             .value()
             .or(self.default_chains.multitrack.download_formats.closest())
+            .map(|vec| vec.as_slice())
+            .unwrap_or(&[])
+    }
+
+    pub fn download_links(&self) -> &[String] {
+        self.manifest.locals.download_links
+            .value()
+            .or(self.default_chains.multitrack.download_links.closest())
             .map(|vec| vec.as_slice())
             .unwrap_or(&[])
     }

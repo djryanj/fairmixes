@@ -14,6 +14,7 @@ use crate::{
     DownloadAccess,
     DownloadCodes,
     DownloadFormat,
+    DownloadLinks,
     Emitter,
     ErrorCollector,
     ExtraDownloads,
@@ -46,6 +47,7 @@ pub struct MultitrackOptions {
     pub download_access: Setting<MaybeScopedSetting, DownloadAccess>,
     pub download_codes: Setting<MaybeScopedSetting, DownloadCodes>,
     pub download_formats: Setting<MaybeScopedSetting, Vec<DownloadFormat>>,
+    pub download_links: Setting<MaybeScopedSetting, DownloadLinks>,
     pub embedding: Setting<MaybeScopedSetting, bool>,
     pub extra_downloads: Setting<MaybeScopedSetting, ExtraDownloads>,
     pub extras_label: Setting<MaybeScopedSetting, String>,
@@ -81,6 +83,7 @@ impl MultitrackOptions {
         "download_access",
         "download_codes",
         "download_formats",
+        "download_links",
         "embedding",
         "extra_downloads",
         "extras_label",
@@ -115,6 +118,7 @@ impl MultitrackOptions {
         self.download_access.emit(emitter);
         self.download_codes.emit(emitter);
         self.download_formats.emit(emitter);
+        self.download_links.emit(emitter);
         self.embedding.emit(emitter);
         self.extra_downloads.emit(emitter);
         self.extras_label.emit(emitter);
@@ -152,6 +156,7 @@ impl MultitrackOptions {
             download_access: Setting::new("download_access", scope),
             download_codes: Setting::new("download_codes", scope),
             download_formats: Setting::new("download_formats", scope),
+            download_links: Setting::new("download_links", scope),
             embedding: Setting::new("embedding", scope),
             extra_downloads: Setting::new("extra_downloads", scope),
             extras_label: Setting::new("extras_label", scope),
@@ -204,6 +209,7 @@ impl MultitrackOptions {
             "download_access" => self.download_access.from_manifest(element, explicit_scope),
             "download_codes" => self.download_codes.from_manifest(element, explicit_scope),
             "download_formats" => self.download_formats.from_manifest(element, explicit_scope),
+            "download_links" => self.download_links.from_manifest(element, explicit_scope),
             "embedding" => self.embedding.from_manifest(element, explicit_scope),
             "extra_downloads" => self.extra_downloads.from_manifest(element, explicit_scope),
             "extras_label" => self.extras_label.from_manifest(element, explicit_scope),
@@ -257,6 +263,7 @@ impl ErrorCollector for MultitrackOptions {
         self.download_access.collect_errors(errors);
         self.download_codes.collect_errors(errors);
         self.download_formats.collect_errors(errors);
+        self.download_links.collect_errors(errors);
         self.embedding.collect_errors(errors);
         self.extra_downloads.collect_errors(errors);
         self.extras_label.collect_errors(errors);
@@ -291,6 +298,7 @@ impl ErrorCollector for MultitrackOptions {
         self.download_access.count_errors(count);
         self.download_codes.count_errors(count);
         self.download_formats.count_errors(count);
+        self.download_links.count_errors(count);
         self.embedding.count_errors(count);
         self.extra_downloads.count_errors(count);
         self.extras_label.count_errors(count);

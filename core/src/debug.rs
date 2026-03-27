@@ -60,12 +60,12 @@ pub fn debug_site(site: &Site) {
             .map(|release| {
                 match release {
                     ReleaseRef::Multitrack(multitrack) => {
-                        let r_download_access = match &multitrack.download_access() {
-                            DownloadAccess::Code => String::from("Code"),
-                            DownloadAccess::Disabled => String::from("Disabled"),
-                            DownloadAccess::External { link } => format!("External ({link})"),
-                            DownloadAccess::Free => String::from("Free"),
-                            DownloadAccess::Paycurtain => String::from("Paycurtain")
+                        let r_download_access = match multitrack.download_access() {
+                            DownloadAccess::Code => "Code",
+                            DownloadAccess::Disabled => "Disabled",
+                            DownloadAccess::External => "External",
+                            DownloadAccess::Free => "Free",
+                            DownloadAccess::Paycurtain => "Paycurtain"
                         };
 
                         let r_multitrack_formats = format!("({} multitrack formats)", multitrack.download_formats().len());
@@ -88,11 +88,11 @@ pub fn debug_site(site: &Site) {
                     }
                     ReleaseRef::Track(track) => {
                         let r_download_access = match track.download_access() {
-                            DownloadAccess::Code => String::from("Code"),
-                            DownloadAccess::Disabled => String::from("Disabled"),
-                            DownloadAccess::External { link } => format!("External ({link})"),
-                            DownloadAccess::Free => String::from("Free"),
-                            DownloadAccess::Paycurtain => String::from("Paycurtain")
+                            DownloadAccess::Code => "Code",
+                            DownloadAccess::Disabled => "Disabled",
+                            DownloadAccess::External => "External",
+                            DownloadAccess::Free => "Free",
+                            DownloadAccess::Paycurtain => "Paycurtain"
                         };
 
                         let r_track_formats = format!("({} track formats)", track.download_formats().len());

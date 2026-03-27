@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 use faircamp_core::{
+    DownloadAccess,
     DownloadCodes,
     Flag,
     MultilineString,
@@ -30,6 +31,12 @@ impl FromEditor for bool {
             "false" => false,
             _ => unimplemented!()
         }
+    }
+}
+
+impl FromEditor for DownloadAccess {
+    fn from_editor(string: &str) -> DownloadAccess {
+        DownloadAccess::try_from(string).unwrap()
     }
 }
 

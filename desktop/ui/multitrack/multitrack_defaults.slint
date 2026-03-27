@@ -46,10 +46,24 @@ export component MultitrackDefaults inherits Pane {
         option: multitrack_defaults.download_formats;
     }
 
-    Field {
+    Select {
         docs: MultitrackDocs.download_access;
         label: @tr("Download Access");
         option: multitrack_defaults.download_access;
+        option_labels: [
+            "Code (Specify one or more download codes)",
+            "Disabled",
+            "External (Specify one or more external download links)",
+            "Free",
+            "Paycurtain (Specify instructions for external, voluntary payment)"
+        ];
+        option_values: [
+            "code",
+            "disabled",
+            "external",
+            "free",
+            "paycurtain"
+        ];
     }
 
     DownloadCodes {

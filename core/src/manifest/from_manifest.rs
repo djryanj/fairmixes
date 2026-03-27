@@ -13,6 +13,7 @@ use crate::{
     DownloadAccess,
     DownloadCodes,
     DownloadFormat,
+    DownloadLinks,
     ExtraDownloads,
     Feeds,
     Link,
@@ -164,36 +165,11 @@ impl FromManifest for DownloadAccess {
         if let Ok(field) = element.as_field() {
             if let Ok(result) = field.value() {
                 if let Some(value) = result {
-                    match value {
-                        "code" => return Ok(DownloadAccess::Code),
-                        "disabled" => return Ok(DownloadAccess::Disabled),
-                        "free" => return Ok(DownloadAccess::Free),
-                        "paycurtain" => return Ok(DownloadAccess::Paycurtain),
-                        other if other.starts_with("http://") || other.starts_with("https://") => {
-                            match Url::parse(value) {
-                                Ok(_) => {
-                                    return Ok(DownloadAccess::External { link: value.to_string() });
-                                }
-                                Err(err) => {
-                                    fn message(data: &CustomMessageData, _key: &str, _scope: &DerivedScope) -> String {
-                                        let err = data.string();
-
-                                        formatdoc!(r##"
-                                            The url supplied for external downloads seems to be malformed ({err}).
-                                            Only full urls (e.g. "https://example.com") are supported.
-                                        "##)
-                                    }
-
-                                    let data = CustomMessageData::String(err.to_string());
-
-                                    return Err(InvalidOptionError::CustomMessage { data, message });
-                                }
-                            }
-                        }
-                        _ => {
-                            // let message = "This track_download_access setting was not recognized (supported values are 'code', 'disabled', 'free', 'paycurtain' or an external url like 'https://example.com')";
+                    match DownloadAccess::try_from(value) {
+                        Ok(download_access) => return Ok(download_access),
+                        Err(()) => {
                             return Err(InvalidOptionError::BadValue {
-                                allowed_values: &["code", "disabled", "free", "paycurtain", "https://example.com (any URL)"]
+                                allowed_values: &["code", "disabled", "external", "free", "paycurtain"]
                             });
                         }
                     }
@@ -201,9 +177,14 @@ impl FromManifest for DownloadAccess {
             }
         }
 
-        // TODO: Implement
-        fn examples(_key: &str, _scope: &DerivedScope) -> String {
-            format!("")
+        fn examples(key: &str, scope: &DerivedScope) -> String {
+            formatdoc!("
+                {scope}{key} needs to be provided as a field with a value, e.g.:
+
+                {scope}{key}: code
+
+                (The available options are 'code', 'disabled', 'external', 'free' and 'paycurtain')
+            ")
         }
 
         Err(InvalidOptionError::NoFieldWithValue { examples })
@@ -243,9 +224,65 @@ impl FromManifest for DownloadCodes {
             }
         }
 
-        // TODO: Implement
-        fn examples(_key: &str, _scope: &DerivedScope) -> String {
-            format!("")
+        fn examples(key: &str, scope: &DerivedScope) -> String {
+            formatdoc!("
+                {scope}{key} needs to be provided as a field with items, e.g.:
+
+                {scope}{key}:
+                - subscriber_pass_bronze
+                - subscriber_pass_silver
+            ")
+        }
+
+        Err(InvalidOptionError::NoFieldWithItems { examples })
+    }
+}
+
+impl FromManifest for DownloadLinks {
+    fn from_manifest(
+        element: &dyn RootElement
+    ) -> Result<DownloadLinks, InvalidOptionError> {
+        if let Ok(field) = element.as_field() {
+            if let Ok(items) = field.items() {
+                let vec = items
+                    .iter()
+                    .filter_map(|item| {
+                        item
+                            .value()
+                            .map(|value| {
+                                match DownloadLinks::validate_single(value) {
+                                    Ok(()) => Ok(value.to_string()),
+                                    Err(err) => {
+                                        fn message(data: &CustomMessageData, _key: &str, _scope: &DerivedScope) -> String {
+                                            let err = data.string();
+
+                                            formatdoc!(r##"
+                                                The download url supplied seems to be malformed ({err}).
+                                                Only full urls (e.g. "https://example.com") are supported.
+                                            "##)
+                                        }
+                                        let data = CustomMessageData::String(value.to_string());
+
+                                        return Err(InvalidOptionError::CustomMessage { data, message });
+                                    }
+                                }
+                            })
+                    })
+                    .collect::<Result<_, _>>()?;
+
+                let download_links = DownloadLinks(vec);
+                return Ok(download_links);
+            }
+        }
+
+        fn examples(key: &str, scope: &DerivedScope) -> String {
+            formatdoc!("
+                {scope}{key} needs to be provided as a field with items, e.g.:
+
+                {scope}{key}:
+                - https://example.com/download/album-x/
+                - https://example.com/download/full-collection/
+            ")
         }
 
         Err(InvalidOptionError::NoFieldWithItems { examples })

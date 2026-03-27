@@ -560,6 +560,7 @@ pub fn preprocess_multitrack<R: Reporter>(
     let download_access = DownloadAccessBundle::assemble(
         multitrack.download_access(),
         multitrack.download_codes(),
+        multitrack.download_links(),
         multitrack.payment_info(),
         multitrack.price(),
         multitrack.unlock_info()
@@ -589,7 +590,7 @@ pub fn preprocess_multitrack<R: Reporter>(
         copy_link: multitrack.copy_link(),
         cover: multitrack_cover,
         date: multitrack.date(),
-        download_access: download_access,
+        download_access,
         embedding: multitrack.embedding(),
         extra_downloads: multitrack.extra_downloads().clone(),
         extras,

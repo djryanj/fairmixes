@@ -10,6 +10,7 @@ use crate::{
     DownloadAccess,
     DownloadCodes,
     DownloadFormat,
+    DownloadLinks,
     ExtraDownloads,
     Favicon,
     Feeds,
@@ -135,19 +136,28 @@ impl ToManifest for DownloadAccess {
         key: &str,
         scope_prefix: &str
     ) -> String {
-        let value = match self {
-            DownloadAccess::Code => "code",
-            DownloadAccess::Disabled => "disabled",
-            DownloadAccess::External { link } => link,
-            DownloadAccess::Free => "free",
-            DownloadAccess::Paycurtain => "paycurtain"
-        };
-
+        let value = self.key();
         format!("{scope_prefix}{key}: {value}")
     }
 }
 
 impl ToManifest for DownloadCodes {
+    fn to_manifest(
+        &self,
+        key: &str,
+        scope_prefix: &str
+    ) -> String {
+        let mut out = format!("{scope_prefix}{key}:");
+
+        for item in &**self {
+            out.push_str(&format!("\n- {item}"));
+        }
+
+        out
+    }
+}
+
+impl ToManifest for DownloadLinks {
     fn to_manifest(
         &self,
         key: &str,

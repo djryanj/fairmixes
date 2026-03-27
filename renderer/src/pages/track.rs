@@ -87,9 +87,13 @@ pub fn track_html(
             }
         }
         DownloadAccessBundle::Disabled => None,
-        DownloadAccessBundle::External { link } => {
+        DownloadAccessBundle::External { links } => {
             let external_icon = icons::external(&translations.external_link);
             let t_download = &translations.download;
+
+            // TODO: Implement link-drop down button or separate landing page
+            // for multiple download links
+            let link = &links[0];
 
             Some(formatdoc!(r#"
                 <a href="{link}" target="_blank">
