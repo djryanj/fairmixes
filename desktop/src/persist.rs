@@ -244,7 +244,7 @@ pub fn bind_persist_set<R: Reporter + 'static>(
     gui_context: &Arc<GuiContext<R>>,
     site_window: &SiteWindow
 ) {
-    let gui_context_clone = Arc::clone(gui_context);
+    let gui_context = Arc::clone(gui_context);
     let site_window_weak = site_window.as_weak();
 
     site_window.global::<Globals>().on_persist_set(move |id, index, value| {
@@ -255,7 +255,7 @@ pub fn bind_persist_set<R: Reporter + 'static>(
         match id.object_id {
             ObjectId::Artist => {
                 persist_artist(
-                    &gui_context_clone,
+                    &gui_context,
                     id,
                     index,
                     site_window,
@@ -264,7 +264,7 @@ pub fn bind_persist_set<R: Reporter + 'static>(
             }
             ObjectId::Catalog => {
                 persist_catalog(
-                    &gui_context_clone,
+                    &gui_context,
                     id,
                     index,
                     site_window,
@@ -273,27 +273,43 @@ pub fn bind_persist_set<R: Reporter + 'static>(
             }
             ObjectId::Multitrack => {
                 persist_multitrack(
-                    &gui_context_clone,
+                    &gui_context,
                     id,
                     index,
                     site_window,
                     value
                 )
             }
-            ObjectId::TrackGroup => unimplemented!(),
             ObjectId::Site => {
                 persist_site(
-                    &gui_context_clone,
+                    &gui_context,
                     id,
                     index,
                     site_window,
                     value
                 )
             }
-            ObjectId::SiteGroup => unimplemented!(),
+            ObjectId::SiteGroup => {
+                persist_site_group(
+                    &gui_context,
+                    id,
+                    index,
+                    site_window,
+                    value
+                )
+            },
             ObjectId::Track => {
                 persist_track(
-                    &gui_context_clone,
+                    &gui_context,
+                    id,
+                    index,
+                    site_window,
+                    value
+                )
+            }
+            ObjectId::TrackGroup => {
+                persist_track_group(
+                    &gui_context,
                     id,
                     index,
                     site_window,
@@ -496,6 +512,7 @@ pub fn persist_site<R: Reporter + 'static>(
                 match id.setting_id {
                     SettingId::CopyLink => persist_value(index, &mut artist_defaults.copy_link, &value),
                     SettingId::M3u => persist_value(index, &mut artist_defaults.m3u, &value),
+                    SettingId::MoreLabel => persist_value(index, &mut artist_defaults.more_label, &value),
                     SettingId::ThemeMode => persist_value(index, &mut artist_defaults.theme.mode, &value),
                     SettingId::ThemeRoundCorners => persist_value(index, &mut artist_defaults.theme.round_corners, &value),
                     SettingId::ThemeWaveforms => persist_value(index, &mut artist_defaults.theme.waveforms, &value),
@@ -508,6 +525,7 @@ pub fn persist_site<R: Reporter + 'static>(
                 match id.setting_id {
                     SettingId::CopyLink => persist_value(index, &mut catalog_defaults.copy_link, &value),
                     SettingId::M3u => persist_value(index, &mut catalog_defaults.m3u, &value),
+                    SettingId::MoreLabel => persist_value(index, &mut catalog_defaults.more_label, &value),
                     SettingId::ThemeMode => persist_value(index, &mut catalog_defaults.theme.mode, &value),
                     SettingId::ThemeRoundCorners => persist_value(index, &mut catalog_defaults.theme.round_corners, &value),
                     SettingId::ThemeWaveforms => persist_value(index, &mut catalog_defaults.theme.waveforms, &value),
@@ -581,6 +599,96 @@ pub fn persist_site<R: Reporter + 'static>(
     }
 }
 
+pub fn persist_site_group<R: Reporter + 'static>(
+    gui_context: &Arc<GuiContext<R>>,
+    id: Id,
+    index: i32,
+    site_window: SiteWindow,
+    value: SharedString
+) {
+    let context = &gui_context.context;
+
+    let mut mutation = |site_group_mut: &mut SiteGroup| {
+        match id.context_id {
+            ContextId::ArtistDefaults => {
+                let artist_defaults = &mut site_group_mut.manifest.defaults.artist;
+
+                match id.setting_id {
+                    SettingId::CopyLink => persist_value(index, &mut artist_defaults.copy_link, &value),
+                    SettingId::M3u => persist_value(index, &mut artist_defaults.m3u, &value),
+                    SettingId::MoreLabel => persist_value(index, &mut artist_defaults.more_label, &value),
+                    SettingId::ThemeMode => persist_value(index, &mut artist_defaults.theme.mode, &value),
+                    SettingId::ThemeRoundCorners => persist_value(index, &mut artist_defaults.theme.round_corners, &value),
+                    SettingId::ThemeWaveforms => persist_value(index, &mut artist_defaults.theme.waveforms, &value),
+                    _ => unimplemented!()
+                }
+            }
+            ContextId::CatalogDefaults => {
+                let catalog_defaults = &mut site_group_mut.manifest.defaults.catalog;
+
+                match id.setting_id {
+                    SettingId::CopyLink => persist_value(index, &mut catalog_defaults.copy_link, &value),
+                    SettingId::M3u => persist_value(index, &mut catalog_defaults.m3u, &value),
+                    SettingId::MoreLabel => persist_value(index, &mut catalog_defaults.more_label, &value),
+                    SettingId::ThemeMode => persist_value(index, &mut catalog_defaults.theme.mode, &value),
+                    SettingId::ThemeRoundCorners => persist_value(index, &mut catalog_defaults.theme.round_corners, &value),
+                    SettingId::ThemeWaveforms => persist_value(index, &mut catalog_defaults.theme.waveforms, &value),
+                    _ => unimplemented!()
+                }
+            }
+            ContextId::Locals => unimplemented!(),
+            ContextId::MultitrackDefaults => {
+                let multitrack_defaults = &mut site_group_mut.manifest.defaults.multitrack;
+
+                match id.setting_id {
+                    SettingId::CopyLink => persist_value(index, &mut multitrack_defaults.copy_link, &value),
+                    SettingId::DownloadAccess => persist_value(index, &mut multitrack_defaults.download_access, &value),
+                    SettingId::DownloadCodes => persist_value(index, &mut multitrack_defaults.download_codes, &value),
+                    SettingId::M3u => persist_value(index, &mut multitrack_defaults.m3u, &value),
+                    SettingId::MoreLabel => persist_value(index, &mut multitrack_defaults.more_label, &value),
+                    SettingId::StreamingQuality => persist_value(index, &mut multitrack_defaults.streaming_quality, &value),
+                    SettingId::ThemeMode => persist_value(index, &mut multitrack_defaults.theme.mode, &value),
+                    SettingId::ThemeRoundCorners => persist_value(index, &mut multitrack_defaults.theme.round_corners, &value),
+                    SettingId::ThemeWaveforms => persist_value(index, &mut multitrack_defaults.theme.waveforms, &value),
+                    SettingId::TrackNumbering => persist_value(index, &mut multitrack_defaults.track_numbering, &value),
+                    _ => unimplemented!()
+                }
+            }
+            ContextId::TrackDefaults => {
+                let track_defaults = &mut site_group_mut.manifest.defaults.track;
+
+                match id.setting_id {
+                    SettingId::CopyLink => persist_value(index, &mut track_defaults.copy_link, &value),
+                    SettingId::DownloadAccess => persist_value(index, &mut track_defaults.download_access, &value),
+                    SettingId::DownloadCodes => persist_value(index, &mut track_defaults.download_codes, &value),
+                    SettingId::MoreLabel => persist_value(index, &mut track_defaults.more_label, &value),
+                    SettingId::StreamingQuality => persist_value(index, &mut track_defaults.streaming_quality, &value),
+                    SettingId::ThemeMode => persist_value(index, &mut track_defaults.theme.mode, &value),
+                    SettingId::ThemeRoundCorners => persist_value(index, &mut track_defaults.theme.round_corners, &value),
+                    SettingId::ThemeWaveforms => persist_value(index, &mut track_defaults.theme.waveforms, &value),
+                    SettingId::TrackNumbering => persist_value(index, &mut track_defaults.track_numbering, &value),
+                    _ => unimplemented!()
+                }
+            }
+        }
+
+        site_group_mut.regenerate_manifest_in_memory(context)
+    };
+
+    match gui_context.update_site_group(&mut mutation, &id.source_path()) {
+        Ok(site_group) => {
+            let site_group_data = SiteGroupData::from(&*site_group);
+            site_window.set_site_group(site_group_data);
+
+            site_group.write_manifest_to_disk(context);
+        }
+        Err(err) => {
+            // TODO: Handle (popup?)
+            todo!()
+        }
+    }
+}
+
 pub fn persist_track<R: Reporter + 'static>(
     gui_context: &Arc<GuiContext<R>>,
     id: Id,
@@ -628,6 +736,54 @@ pub fn persist_track<R: Reporter + 'static>(
             site_window.set_track(track_data);
 
             track.write_manifest_to_disk(context);
+        }
+        Err(err) => {
+            // TODO: Handle (popup?)
+            todo!()
+        }
+    }
+}
+
+pub fn persist_track_group<R: Reporter + 'static>(
+    gui_context: &Arc<GuiContext<R>>,
+    id: Id,
+    index: i32,
+    site_window: SiteWindow,
+    value: SharedString
+) {
+    let context = &gui_context.context;
+
+    let mut mutation = |track_group_mut: &mut TrackGroup| {
+        match id.context_id {
+            ContextId::Locals => unimplemented!(),
+            ContextId::TrackDefaults => {
+                let track_defaults = &mut track_group_mut.manifest.defaults;
+
+                match id.setting_id {
+                    SettingId::CopyLink => persist_value(index, &mut track_defaults.copy_link, &value),
+                    SettingId::DownloadAccess => persist_value(index, &mut track_defaults.download_access, &value),
+                    SettingId::DownloadCodes => persist_value(index, &mut track_defaults.download_codes, &value),
+                    SettingId::MoreLabel => persist_value(index, &mut track_defaults.more_label, &value),
+                    SettingId::StreamingQuality => persist_value(index, &mut track_defaults.streaming_quality, &value),
+                    SettingId::ThemeMode => persist_value(index, &mut track_defaults.theme.mode, &value),
+                    SettingId::ThemeRoundCorners => persist_value(index, &mut track_defaults.theme.round_corners, &value),
+                    SettingId::ThemeWaveforms => persist_value(index, &mut track_defaults.theme.waveforms, &value),
+                    SettingId::TrackNumbering => persist_value(index, &mut track_defaults.track_numbering, &value),
+                    _ => unimplemented!()
+                }
+            }
+            _ => unimplemented!()
+        }
+
+        track_group_mut.regenerate_manifest_in_memory(context)
+    };
+
+    match gui_context.update_track_group(&mut mutation, &id.source_path()) {
+        Ok(track_group) => {
+            let track_group_data = TrackGroupData::from(&*track_group);
+            site_window.set_track_group(track_group_data);
+
+            track_group.write_manifest_to_disk(context);
         }
         Err(err) => {
             // TODO: Handle (popup?)

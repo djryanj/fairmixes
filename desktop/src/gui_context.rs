@@ -248,6 +248,12 @@ impl<R: Reporter> GuiContext<R> {
 
         mutation(&mut site_mut)?;
 
+        let outgoing_default_chains = site_mut.manifest.defaults.propagate(&Origin::Site);
+
+        for site_subdir in site_mut.dirs.iter_mut() {
+            site_subdir.propagate_default_chains(&outgoing_default_chains);
+        }
+
         let site = Arc::new(site_mut);
 
         *self.site.lock().unwrap() = Arc::clone(&site);

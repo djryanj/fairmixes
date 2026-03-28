@@ -110,6 +110,42 @@ impl SiteSubdir {
         None
     }
 
+    pub fn propagate_default_chains(
+        &mut self,
+        default_chains: &SiteDefaultChains
+    ) -> Option<Result<Arc<SiteGroup>, UpdateError>> {
+        match self {
+            SiteSubdir::Artist(artist) => {
+                let mut artist_mut = (**artist).clone();
+                artist_mut.default_chains = default_chains.artist.clone();
+                *artist = Arc::new(artist_mut);
+            }
+            SiteSubdir::Catalog(catalog) => {
+                let mut catalog_mut = (**catalog).clone();
+                catalog_mut.default_chains = default_chains.catalog.clone();
+                *catalog = Arc::new(catalog_mut);
+            }
+            SiteSubdir::Group(site_group) => {
+                let mut site_group_mut = (**site_group).clone();
+                site_group_mut.propagate_default_chains(Some(default_chains));
+                *site_group = Arc::new(site_group_mut);
+            }
+            SiteSubdir::Invalid(invalid_dir) => { }
+            SiteSubdir::Multitrack(multitrack) => {
+                let mut multitrack_mut = (**multitrack).clone();
+                multitrack_mut.propagate_default_chains(Some(&default_chains));
+                *multitrack = Arc::new(multitrack_mut);
+            }
+            SiteSubdir::Track(track) => {
+                let mut track_mut = (**track).clone();
+                track_mut.default_chains = default_chains.track.clone();
+                *track = Arc::new(track_mut);
+            }
+        }
+
+        None
+    }
+
     pub fn read<R: Reporter>(
         cache: &Mutex<Cache>,
         context: &Context,
@@ -512,16 +548,11 @@ impl SiteSubdir {
             }
             SiteSubdir::Multitrack(multitrack) => {
                 if multitrack.source_path == *source_path {
-                    // TODO: Fundamental (but solvable without hard complexity) design issue:
-                    // If we update the multitrack, new *defaults* must be propagated to its
-                    // children (!), but right now we don't do that at all.
-                    // TODO: Also needs to be solved for all other object that propagate
-                    // (Site, SiteGroup, TrackGroup, ... anything else?)
-
                     let mut multitrack_mut = (**multitrack).clone();
 
                     let result = mutation(&mut multitrack_mut)
                         .map(|()| {
+                            multitrack_mut.propagate_default_chains(None);
                             *multitrack = Arc::new(multitrack_mut);
                             Arc::clone(&multitrack)
                         });
@@ -571,6 +602,7 @@ impl SiteSubdir {
 
                     let result = mutation(&mut site_group_mut)
                         .map(|()| {
+                            site_group_mut.propagate_default_chains(None);
                             *site_group = Arc::new(site_group_mut);
                             Arc::clone(&site_group)
                         });

@@ -62,6 +62,25 @@ impl MultitrackSubdir {
         None
     }
 
+    pub fn propagate_default_chains(
+        &mut self,
+        default_chains: &TrackDefaultChains
+    ) {
+        match self {
+            MultitrackSubdir::Group(track_group) => {
+                let mut track_group_mut = (**track_group).clone();
+                track_group_mut.propagate_default_chains(Some(default_chains));
+                *track_group = Arc::new(track_group_mut);
+            }
+            MultitrackSubdir::Invalid(invalid_dir) => (),
+            MultitrackSubdir::Track(track) => {
+                let mut track_mut = (**track).clone();
+                track_mut.default_chains = default_chains.clone();
+                *track = Arc::new(track_mut);
+            }
+        }
+    }
+
     pub fn read<R: Reporter>(
         cache: &Mutex<Cache>,
         context: &Context,
@@ -250,6 +269,7 @@ impl MultitrackSubdir {
 
                     let result = mutation(&mut track_group_mut)
                         .map(|()| {
+                            track_group_mut.propagate_default_chains(None);
                             *track_group = Arc::new(track_group_mut);
                             Arc::clone(&track_group)
                         });

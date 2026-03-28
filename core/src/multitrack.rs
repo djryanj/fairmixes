@@ -542,6 +542,13 @@ impl Multitrack {
             .unwrap_or(true)
     }
 
+    pub fn outgoing_default_chains(&self) -> TrackDefaultChains {
+        self.default_chains.track.merge(
+            &self.manifest.defaults,
+            &Origin::Multitrack(self.source_path.clone())
+        )
+    }
+
     pub fn payment_info(&self) -> Option<&String> {
         self.manifest.locals.payment_info
             .value()
@@ -616,11 +623,29 @@ impl Multitrack {
             .unwrap_or(Price::default())
     }
 
-    pub fn propagate_default_chains(&self) -> TrackDefaultChains {
-        self.default_chains.track.merge(
-            &self.manifest.defaults,
-            &Origin::Multitrack(self.source_path.clone())
-        )
+    pub fn propagate_default_chains(
+        &mut self,
+        incoming_default_chains: Option<&SiteDefaultChains>
+    ) {
+        if let Some(incoming_default_chains) = incoming_default_chains {
+            self.default_chains.multitrack = incoming_default_chains.multitrack.clone();
+            self.default_chains.track = incoming_default_chains.track.clone();
+        }
+
+        let outgoing_default_chains = self.outgoing_default_chains();
+
+        self.dirless_tracks = self.dirless_tracks
+            .iter()
+            .map(|track| {
+                let mut track_mut = (**track).clone();
+                track_mut.default_chains = outgoing_default_chains.clone();
+                Arc::new(track_mut)
+            })
+            .collect::<Vec<_>>();
+
+        for dir_mut in self.dirs.iter_mut() {
+            dir_mut.propagate_default_chains(&outgoing_default_chains);
+        }
     }
 
     /// Returns all non-unlisted tracks on the multitrack as references
@@ -692,7 +717,7 @@ impl Multitrack {
                 context,
                 dir_path,
                 processing,
-                multitrack.propagate_default_chains()
+                multitrack.outgoing_default_chains()
             )?;
 
             multitrack.dirs.push(multitrack_subdir);
@@ -702,7 +727,7 @@ impl Multitrack {
             let source_path = SourcePath::from_absolute_file_path(context, &audio_path);
 
             let mut track = Track::new(
-                multitrack.propagate_default_chains(),
+                multitrack.outgoing_default_chains(),
                 source_path
             );
 
@@ -1066,7 +1091,7 @@ impl Multitrack {
                 context,
                 &path,
                 processing,
-                self.propagate_default_chains()
+                self.outgoing_default_chains()
             ).unwrap();
 
             if let Some(multitrack_subdir) = self.dirs

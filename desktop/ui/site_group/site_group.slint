@@ -18,7 +18,7 @@ export component SiteGroup inherits Rectangle {
     in property <SiteGroupData> site_group;
 
     // Artist defaults
-    if Globals.active_pane == ActivePane.Locals : ArtistDefaults {
+    if Globals.active_pane == ActivePane.ArtistDefaults : ArtistDefaults {
         artist_defaults: site_group.artist_defaults;
     }
 

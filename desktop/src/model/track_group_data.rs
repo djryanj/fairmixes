@@ -29,7 +29,7 @@ impl From<&TrackGroup> for TrackGroupData {
 
         let track_defaults = TrackDefaultsData::with_default_chains(
             &id_builder,
-            &track_group.track_defaults,
+            &track_group.default_chains,
             &track_group.manifest.defaults
         );
 

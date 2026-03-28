@@ -30,9 +30,6 @@ use crate::{
 
 #[derive(Clone, Debug)]
 pub struct TrackGroup {
-    pub dirs: Vec<MultitrackSubdir>,
-    pub manifest: Manifest<TrackDefaults, NoLocals>,
-    pub source_path: SourcePath,
     // TODO: The multitrack defaults are currently not passed to the tracks, because 99%
     // they don't apply, with one possible exception to revisit:
     // There might be one case for this after all, e.g. for setting the
@@ -43,7 +40,10 @@ pub struct TrackGroup {
     // because it makes it more user-friendly to be relaxed about letting some "multitrack defaults"
     // also apply to tracks, rather than being strict and unhelpful with the interpretation of some
     // settings.
-    pub track_defaults: TrackDefaultChains
+    pub default_chains: TrackDefaultChains,
+    pub dirs: Vec<MultitrackSubdir>,
+    pub manifest: Manifest<TrackDefaults, NoLocals>,
+    pub source_path: SourcePath,
 }
 
 impl TrackGroup {
@@ -115,38 +115,53 @@ impl TrackGroup {
     }
 
     pub fn new(
-        source_path: SourcePath,
-        track_defaults: TrackDefaultChains
+        default_chains: TrackDefaultChains,
+        source_path: SourcePath
     ) -> TrackGroup {
         let manifest = Manifest::new(TrackDefaults::new(), NoLocals);
 
         TrackGroup {
+            default_chains,
             dirs: Vec::new(),
             manifest,
-            source_path,
-            track_defaults
+            source_path
         }
     }
 
-    pub fn propagate_defaults(&self) -> TrackDefaultChains {
-        self.track_defaults.merge(
+    pub fn outgoing_default_chains(&self) -> TrackDefaultChains {
+        self.default_chains.merge(
             &self.manifest.defaults,
             &Origin::TrackGroup(self.source_path.clone())
         )
     }
 
+    pub fn propagate_default_chains(
+        &mut self,
+        incoming_default_chains: Option<&TrackDefaultChains>
+    ) {
+        if let Some(incoming_default_chains) = incoming_default_chains {
+            self.default_chains = incoming_default_chains.clone();
+        }
+
+        let outgoing_default_chains = self.outgoing_default_chains();
+
+        for dir_mut in self.dirs.iter_mut() {
+            dir_mut.propagate_default_chains(&outgoing_default_chains);
+        }
+    }
+
     pub fn read_dir<R: Reporter>(
         cache: &Mutex<Cache>,
         context: &Context,
-        defaults: TrackDefaultChains,
+        default_chains: TrackDefaultChains,
         fair_dir: FairDir,
         processing: &Processing<R>
     ) -> Result<Arc<TrackGroup>, io::Error> {
         let source_path = fair_dir.source_path(context);
 
         let mut track_group = TrackGroup::new(
-            source_path,
-            defaults
+            default_chains,
+            source_path
         );
 
         if let Some(defaults_manifest) = &fair_dir.defaults_manifest {
@@ -167,7 +182,7 @@ impl TrackGroup {
                 context,
                 dir_path,
                 processing,
-                track_group.propagate_defaults()
+                track_group.outgoing_default_chains()
             )?;
 
             track_group.dirs.push(multitrack_subdir);
@@ -214,7 +229,7 @@ impl TrackGroup {
                 context,
                 &path,
                 processing,
-                self.propagate_defaults()
+                self.outgoing_default_chains()
             ).unwrap();
 
             if let Some(multitrack_subdir) = self.dirs

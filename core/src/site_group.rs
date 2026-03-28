@@ -144,11 +144,26 @@ impl SiteGroup {
         }
     }
 
-    pub fn propagate_default_chains(&self) -> SiteDefaultChains {
+    pub fn outgoing_default_chains(&self) -> SiteDefaultChains {
         self.default_chains.merge(
             &self.manifest.defaults,
             &Origin::SiteGroup(self.source_path.clone())
         )
+    }
+
+    pub fn propagate_default_chains(
+        &mut self,
+        incoming_default_chains: Option<&SiteDefaultChains>
+    ) {
+        if let Some(incoming_default_chains) = incoming_default_chains {
+            self.default_chains = incoming_default_chains.clone();
+        }
+
+        let outgoing_default_chains = self.outgoing_default_chains();
+
+        for dir_mut in self.dirs.iter_mut() {
+            dir_mut.propagate_default_chains(&outgoing_default_chains);
+        }
     }
 
     pub fn read_dir<R: Reporter>(
@@ -185,7 +200,7 @@ impl SiteGroup {
                 context,
                 dir_path,
                 processing,
-                site_group.propagate_default_chains()
+                site_group.outgoing_default_chains()
             )?;
 
             site_group.dirs.push(site_subdir);
