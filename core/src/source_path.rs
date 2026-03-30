@@ -91,8 +91,10 @@ impl SourcePath {
     pub fn is_direct_descendant_of(&self, other: &SourcePath) -> bool {
         match self.normalized.strip_prefix(&other.normalized) {
             Some(remainder) => {
-                (remainder.ends_with('/') && remainder.matches('/').count() == 1) ||
-                !remainder.is_empty()
+                let separator_count = remainder.matches('/').count();
+
+                (separator_count == 1 && remainder.ends_with('/')) ||
+                (separator_count == 0 && !remainder.is_empty())
             },
             None => false
         }
