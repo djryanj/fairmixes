@@ -68,7 +68,7 @@ export component SiteTreeDir inherits HorizontalLayout {
                     }
 
                     if site_tree_dir.folding != Folding.Unfoldable : TouchArea {
-                        clicked => Globals.toggle_folded(site_tree_dir.source_path);
+                        clicked => Globals.tree_navigation_toggle_folded(site_tree_dir.source_path);
                     }
                 }
 

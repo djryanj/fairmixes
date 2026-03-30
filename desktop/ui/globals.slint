@@ -46,7 +46,8 @@ export global Globals  {
 
     /// Used by the sidebar list/tree view to request folding/unfolding for
     /// a specific entry
-    callback toggle_folded(source_path: string);
+    callback flat_navigation_toggle_folded(source_path: string);
+    callback tree_navigation_toggle_folded(source_path: string);
 
     // TODO: Return line number (and potentially additonal context) regarding
     // why it didn't validate

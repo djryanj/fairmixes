@@ -265,10 +265,10 @@ pub fn recurse_site_subdirs(
                 );
 
                 for track in &multitrack.dirless_tracks {
-                    let depth = 1;
+                    let depth_in_list = 1;
 
                     let list_item = SiteTreeListItemData::from_track(
-                        depth,
+                        depth_in_list,
                         groups.clone(),
                         &track
                     );

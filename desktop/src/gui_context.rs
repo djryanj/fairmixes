@@ -171,17 +171,15 @@ impl<R: Reporter> GuiContext<R> {
             if source_path.is_direct_descendant_of(&SourcePath::root_path()) {
                 // Add/replace direct subdir
 
-                let site_subdir_new = {
-                    // TODO: Handle error instead of unwrap-ing (probably popup
-                    // with recommendation to restart)
-                    SiteSubdir::read(
-                        &self.cache,
-                        &self.context,
-                        &self.context.site_dir.join(source_path.filesystem_relative()),
-                        &self.processing,
-                        site_mut.manifest.defaults.propagate(&Origin::Site)
-                    ).unwrap()
-                };
+                // TODO: Handle error instead of unwrap-ing (probably popup
+                // with recommendation to restart)
+                let site_subdir_new = SiteSubdir::read(
+                    &self.cache,
+                    &self.context,
+                    &self.context.site_dir.join(source_path.filesystem_relative()),
+                    &self.processing,
+                    site_mut.manifest.defaults.propagate(&Origin::Site)
+                ).unwrap();
 
                 if let Some(index) = site_mut.dirs
                     .iter()

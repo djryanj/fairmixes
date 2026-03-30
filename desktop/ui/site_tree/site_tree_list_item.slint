@@ -71,7 +71,7 @@ export component SiteTreeListItem inherits HorizontalLayout {
                     }
 
                     if list_item.folding != Folding.Unfoldable : TouchArea {
-                        clicked => Globals.toggle_folded(list_item.source_path);
+                        clicked => Globals.flat_navigation_toggle_folded(list_item.source_path);
                     }
 
                     // if list_item.folding != Folding.Unfoldable : TouchArea {
