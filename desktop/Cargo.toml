@@ -18,6 +18,9 @@ slint.workspace = true
 url.workspace = true
 webbrowser.workspace = true
 
+[features]
+minify = ["faircamp-renderer/minify"]
+
 [package]
 edition.workspace = true
 name = "faircamp-desktop"
