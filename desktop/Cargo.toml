@@ -15,10 +15,8 @@ opener.workspace = true
 rfd.workspace = true
 sanitize-filename.workspace = true
 slint.workspace = true
-tao.workspace = true
 url.workspace = true
 webbrowser.workspace = true
-wry.workspace = true
 
 [package]
 edition.workspace = true

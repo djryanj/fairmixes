@@ -24,7 +24,6 @@ mod to_form_string;
 mod update;
 mod view;
 mod watcher;
-mod webview;
 
 use build::build;
 use from_editor::FromEditor;
@@ -155,8 +154,6 @@ fn main() -> Result<(), Box<dyn Error>> {
     launcher_window.show().unwrap();
 
     slint::run_event_loop_until_quit().unwrap();
-
-    // webview::webview().unwrap();
 
     Ok(())
 }
