@@ -247,9 +247,9 @@ pub fn recurse_site_subdirs(
 
                 site_tree_dirs.push(site_tree_dir);
 
-                let mut descendant_groups = groups.clone();
-                let group = GroupData::from(multitrack.dir_name(), &multitrack.source_path);
-                descendant_groups.push(group);
+                // let mut descendant_groups = groups.clone();
+                // let group = GroupData::from(multitrack.dir_name(), &multitrack.source_path);
+                // descendant_groups.push(group);
 
                 // TODO: Very soon we will need to get a combined
                 // (and orderable - maybe by custom user site tree ordering)
@@ -258,7 +258,7 @@ pub fn recurse_site_subdirs(
                 recurse_multitrack_subdirs(
                     depth + 1,
                     &multitrack.dirs,
-                    descendant_groups,
+                    groups.clone(),
                     invalid_dirs,
                     releases,
                     site_tree_dirs
