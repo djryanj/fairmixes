@@ -264,38 +264,6 @@ impl<S: Scoping, T> Setting<S, T> {
     }
 }
 
-// impl<T> Setting<MaybeScopedSetting, T> {
-//     pub fn collect_errors(
-//         &self,
-//         errors: &mut Vec<String>,
-//         key: &str
-//     ) {
-//         for invalid in &self.invalid {
-//             let scope = match invalid.explicit_scope {
-//                 true => DerivedScope::explicit(self.scope),
-//                 false => DerivedScope::implicit(self.scope)
-//             };
-
-//             errors.push(invalid.error().render(key, &scope));
-//         }
-//     }
-
-
-// }
-
-// impl<T> Setting<ScopedSetting, T> {
-//     pub fn collect_errors(
-//         &self,
-//         errors: &mut Vec<String>,
-//         key: &str
-//     ) {
-//         for invalid in &self.invalid {
-//             let scope = DerivedScope::explicit(self.scope);
-//             errors.push(invalid.error().render(key, &scope));
-//         }
-//     }
-// }
-
 impl<S: Scoping, T: Clone> Setting<S, T> {
     pub fn last_value_cloned(&self) -> Option<T> {
         self.valid

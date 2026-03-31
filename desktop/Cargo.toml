@@ -6,6 +6,7 @@ slint-build.workspace = true
 
 [dependencies]
 chrono.workspace = true
+faircamp-cli = { path = "../cli" }
 faircamp-core = { path = "../core" }
 faircamp-renderer = { path = "../renderer" }
 faircamp-translations = { path = "../translations" }
@@ -22,7 +23,8 @@ webbrowser.workspace = true
 minify = ["faircamp-renderer/minify"]
 
 [package]
+default-run="faircamp"
 edition.workspace = true
-name = "faircamp-desktop"
+name = "faircamp"
 rust-version.workspace = true
 version.workspace = true

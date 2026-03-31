@@ -2111,6 +2111,26 @@ name = "faircamp"
 version = "1.7.0"
 dependencies = [
  "chrono",
+ "faircamp-cli",
+ "faircamp-core",
+ "faircamp-renderer",
+ "faircamp-translations",
+ "faircamp-util",
+ "notify",
+ "opener",
+ "rfd",
+ "sanitize-filename",
+ "slint",
+ "slint-build",
+ "url",
+ "webbrowser",
+]
+
+[[package]]
+name = "faircamp-cli"
+version = "1.7.0"
+dependencies = [
+ "chrono",
  "clap",
  "dunce",
  "env_logger",
@@ -2170,25 +2190,6 @@ dependencies = [
  "urlencoding",
  "webbrowser",
  "zip",
-]
-
-[[package]]
-name = "faircamp-desktop"
-version = "1.7.0"
-dependencies = [
- "chrono",
- "faircamp-core",
- "faircamp-renderer",
- "faircamp-translations",
- "faircamp-util",
- "notify",
- "opener",
- "rfd",
- "sanitize-filename",
- "slint",
- "slint-build",
- "url",
- "webbrowser",
 ]
 
 [[package]]

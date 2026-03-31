@@ -19,8 +19,11 @@ webbrowser.workspace = true
 [features]
 minify = ["faircamp-renderer/minify"]
 
+[lib]
+name = "faircamp_cli_lib"
+
 [package]
 edition.workspace = true
-name = "faircamp"
+name = "faircamp-cli"
 rust-version.workspace = true
 version.workspace = true

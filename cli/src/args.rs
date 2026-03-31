@@ -10,8 +10,33 @@ use indoc::indoc;
 
 use faircamp_version::VERSION_WITH_PATCH_AND_REVISION;
 
-pub fn parse() -> ArgMatches {
-    let about = "A static site generator for audio producers";
+pub enum Edition {
+    CommandLine,
+    Desktop
+}
+
+pub fn parse(edition: Edition) -> ArgMatches {
+    let about;
+    let after_help_text;
+    let site_dir_required;
+    let version;
+
+    let features = env!("FAIRCAMP_FEATURES");
+
+    match edition {
+        Edition::CommandLine => {
+            about = "A static site generator for audio producers (Command line edition)";
+            after_help_text = None;
+            site_dir_required = true;
+            version = format!("{VERSION_WITH_PATCH_AND_REVISION} (Command line edition, {features})");
+        }
+        Edition::Desktop => {
+            about = "A static site generator for audio producers (Desktop edition)";
+            after_help_text = Some("To start the graphical editor pass no arguments at all");
+            site_dir_required = false;
+            version = format!("{VERSION_WITH_PATCH_AND_REVISION} (Desktop edition, {features})");
+        }
+    }
 
     let analyze_cache = Arg::new("analyze-cache")
         .action(ArgAction::SetTrue)
@@ -115,10 +140,13 @@ pub fn parse() -> ArgMatches {
         .long("render-tree")
         .value_parser(value_parser!(PathBuf));
 
-    let site_dir = Arg::new("site-dir")
+    let mut site_dir = Arg::new("site-dir")
         .help("Path to the site directory")
-        .required_unless_present_any(["manual", "render-tree"])
         .value_parser(value_parser!(PathBuf));
+
+    if site_dir_required {
+        site_dir = site_dir.required_unless_present_any(["manual", "render-tree"]);
+    }
 
     let theming_widget = Arg::new("theming-widget")
         .action(ArgAction::SetTrue)
@@ -130,8 +158,6 @@ pub fn parse() -> ArgMatches {
         .help("Show more messages during build")
         .long("verbose")
         .short('v');
-
-    let version = format!("{VERSION_WITH_PATCH_AND_REVISION} ({})", env!("FAIRCAMP_FEATURES"));
 
     let wipe_all = Arg::new("wipe-all")
         .action(ArgAction::SetTrue)
@@ -148,7 +174,7 @@ pub fn parse() -> ArgMatches {
         .help("Wipes the cache directory and exits (no build is performed)")
         .long("wipe-cache");
 
-    let command = Command::new("Faircamp")
+    let mut command = Command::new("Faircamp")
         .about(about)
         .arg(analyze_cache)
         .arg(build_dir)
@@ -176,6 +202,10 @@ pub fn parse() -> ArgMatches {
         .arg(wipe_cache)
         .next_line_help(true)
         .version(version);
+
+    if let Some(after_help_text) = after_help_text {
+        command = command.after_help(after_help_text);
+    }
 
     command.get_matches()
 }

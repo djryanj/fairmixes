@@ -9,6 +9,7 @@ use std::process::ExitCode;
 use std::sync::Mutex;
 
 use chrono::{DateTime, Utc};
+use clap::ArgMatches;
 use indoc::formatdoc;
 
 use faircamp_core::{
@@ -26,6 +27,7 @@ use faircamp_renderer::Stats;
 mod args;
 mod reporter;
 
+use args::Edition;
 use reporter::CliReporter;
 
 const MANUAL_URL: &str = "https://simonrepp.com/faircamp/manual/";
@@ -40,12 +42,8 @@ pub enum PostBuildAction {
     }
 }
 
-fn main() -> ExitCode {
-    env_logger::Builder::from_default_env().init();
-
+fn handle(args: ArgMatches) -> ExitCode {
     let invocation_time = Utc::now();
-
-    let args = args::parse();
 
     // Handle --manual invocations
 
@@ -398,6 +396,22 @@ fn main() -> ExitCode {
     }
 
     ExitCode::SUCCESS
+}
+
+pub fn handle_cli_only() -> ExitCode {
+    let args = args::parse(Edition::CommandLine);
+
+    handle(args)
+}
+
+pub fn handle_desktop() -> Option<ExitCode> {
+    let args = args::parse(Edition::Desktop);
+
+    if args.args_present() {
+        Some(handle(args))
+    } else {
+        None
+    }
 }
 
 pub fn print_stats(

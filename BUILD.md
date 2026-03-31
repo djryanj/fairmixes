@@ -87,7 +87,7 @@ Install the required dependencies via FreeBSD's default package manager (ffmpeg,
 
 What you need to have installed to build and run faircamp:
 
-- **Rust 1.83** (or any newer version)
+- **Rust 1.88** (or any newer version)
 
   Install [rust](https://rust-lang.org) on your system following the official [installation instructions](https://www.rust-lang.org/tools/install).
 
@@ -116,7 +116,7 @@ cd faircamp
 Now run this command to build and install:
 
 ```bash
-cargo install --locked --path app
+cargo install --locked --path cli
 ```
 
 Alternatively, you can also just *build* or *run* the application from source,
