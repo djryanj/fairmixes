@@ -11,6 +11,7 @@ use crate::{
     Context,
     DefaultChain,
     Emitter,
+    Error,
     ErrorCollector,
     Feeds,
     Origin,
@@ -19,6 +20,7 @@ use crate::{
     Scope,
     ScopedSetting,
     Setting,
+    SourcePath,
     ThemeDefaultChains,
     ThemeDefaults,
     UnrecognizedOptionError
@@ -147,14 +149,18 @@ impl CatalogDefaults {
 }
 
 impl ErrorCollector for CatalogDefaults {
-    fn collect_errors(&self, errors: &mut Vec<String>) {
-        self.copy_link.collect_errors(errors);
-        self.feeds.collect_errors(errors);
-        self.m3u.collect_errors(errors);
-        self.more_label.collect_errors(errors);
-        self.opengraph.collect_errors(errors);
-        self.podcast.collect_errors(errors);
-        self.theme.collect_errors(errors);
+    fn collect_errors(
+        &self,
+        errors: &mut Vec<Error>,
+        source_path: &SourcePath
+    ) {
+        self.copy_link.collect_errors(errors, source_path);
+        self.feeds.collect_errors(errors, source_path);
+        self.m3u.collect_errors(errors, source_path);
+        self.more_label.collect_errors(errors, source_path);
+        self.opengraph.collect_errors(errors, source_path);
+        self.podcast.collect_errors(errors, source_path);
+        self.theme.collect_errors(errors, source_path);
     }
 
     fn count_errors(&self, count: &mut usize) {

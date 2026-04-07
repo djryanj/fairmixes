@@ -150,7 +150,9 @@ fn show_site_window(
     // plus recommendations, stats etc.
     let errors: Vec<SharedString> = site.global_errors()
         .iter()
-        .map(|error| error.into())
+        // TODO: Utilize the entire Error (i.e. create a matching "ErrorData"
+        // struct on the slint side and pass and use that)
+        .map(|error| error.text().into())
         .collect::<Vec<SharedString>>();
 
     let errors_model = Rc::new(VecModel::from(errors.clone()));

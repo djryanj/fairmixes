@@ -110,6 +110,12 @@ impl SourcePath {
         SourcePath::new(joined)
     }
 
+    pub fn join_file(&self, file_name: &str) -> SourcePath {
+        let joined = format!("{}{file_name}", self.normalized);
+
+        SourcePath::new(joined)
+    }
+
     pub fn new(normalized: String) -> SourcePath {
         SourcePath {
             normalized

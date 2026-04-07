@@ -11,9 +11,11 @@ use crate::{
     Context,
     CoverGenerator,
     Emitter,
+    Error,
     MaybeScopedSetting,
     Scope,
     Setting,
+    SourcePath,
     ThemeFont,
     ThemeMode,
     ThemePaint,
@@ -43,14 +45,18 @@ impl ThemeOptions {
         "theme.waveforms"
     ];
 
-    pub fn collect_errors(&self, errors: &mut Vec<String>) {
-        self.cover_generator.collect_errors(errors);
-        self.dark.collect_errors(errors);
-        self.font.collect_errors(errors);
-        self.mode.collect_errors(errors);
-        self.light.collect_errors(errors);
-        self.round_corners.collect_errors(errors);
-        self.waveforms.collect_errors(errors);
+    pub fn collect_errors(
+        &self,
+        errors: &mut Vec<Error>,
+        source_path: &SourcePath
+    ) {
+        self.cover_generator.collect_errors(errors, source_path);
+        self.dark.collect_errors(errors, source_path);
+        self.font.collect_errors(errors, source_path);
+        self.mode.collect_errors(errors, source_path);
+        self.light.collect_errors(errors, source_path);
+        self.round_corners.collect_errors(errors, source_path);
+        self.waveforms.collect_errors(errors, source_path);
     }
 
     pub fn count_errors(&self, count: &mut usize) {

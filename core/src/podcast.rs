@@ -9,12 +9,14 @@ use serde_derive::{Deserialize, Serialize};
 use crate::{
     DefaultChain,
     Emitter,
+    Error,
     MaybeScopedSetting,
     MultiDefaultChain,
     Origin,
     Scope,
     ScopedSetting,
     Setting,
+    SourcePath,
     UnrecognizedOptionError
 };
 
@@ -82,9 +84,13 @@ impl PodcastDefaults {
         "podcast.explicit"
     ];
 
-    pub fn collect_errors(&self, errors: &mut Vec<String>) {
-        self.categories.collect_errors(errors);
-        self.explicit.collect_errors(errors);
+    pub fn collect_errors(
+        &self,
+        errors: &mut Vec<Error>,
+        source_path: &SourcePath
+    ) {
+        self.categories.collect_errors(errors, source_path);
+        self.explicit.collect_errors(errors, source_path);
     }
 
     pub fn count_errors(&self, count: &mut usize) {
@@ -135,9 +141,13 @@ impl PodcastOptions {
         "podcast.explicit"
     ];
 
-    pub fn collect_errors(&self, errors: &mut Vec<String>) {
-        self.categories.collect_errors(errors);
-        self.explicit.collect_errors(errors);
+    pub fn collect_errors(
+        &self,
+        errors: &mut Vec<Error>,
+        source_path: &SourcePath
+    ) {
+        self.categories.collect_errors(errors, source_path);
+        self.explicit.collect_errors(errors, source_path);
     }
 
     pub fn count_errors(&self, count: &mut usize) {

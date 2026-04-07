@@ -2,6 +2,8 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
 [dependencies]
+anstream.workspace = true
+anstyle.workspace = true
 chrono.workspace = true
 clap.workspace = true
 dunce.workspace = true

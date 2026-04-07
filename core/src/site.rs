@@ -19,6 +19,7 @@ use crate::{
     Context,
     DerivedScope,
     Emitter,
+    Error,
     FairDir,
     Favicon,
     InvalidDir,
@@ -437,15 +438,24 @@ impl Site {
     // TODO: Where do/should we cover errors like permalink conflicts and such?
     //
     /// Collects and returns all errors throughout the entire site tree
-    pub fn global_errors(&self) -> Vec<String> {
+    pub fn global_errors(&self) -> Vec<Error> {
         let mut errors = Vec::new();
 
-        errors.append(&mut self.dir_errors.clone());
+        let root_source_path = SourcePath::root_path();
+
+        for dir_error in &self.dir_errors {
+            let error = Error::with_source_path(
+                root_source_path.clone(),
+                dir_error.clone()
+            );
+
+            errors.push(error);
+        }
         
-        self.manifest.collect_errors(&mut errors);
+        self.manifest.collect_errors(&mut errors, &root_source_path.join_file("site.eno"));
 
         fn recursively_append(
-            mut errors: &mut Vec<String>,
+            mut errors: &mut Vec<Error>,
             site_subdir: &SiteSubdir
         ) {
             match site_subdir {
@@ -463,13 +473,18 @@ impl Site {
                     }
                 }
                 SiteSubdir::Invalid(invalid_dir) => {
-                    errors.push(invalid_dir.error.clone());
+                    let error = Error::with_source_path(
+                        invalid_dir.source_path.clone(),
+                        &invalid_dir.error
+                    );
+
+                    errors.push(error);
                 }
                 SiteSubdir::Multitrack(multitrack) => {
                     multitrack.collect_errors(&mut errors);
 
                     fn recursively_append(
-                        mut errors: &mut Vec<String>,
+                        mut errors: &mut Vec<Error>,
                         multitrack_subdir: &MultitrackSubdir
                     ) {
                         match multitrack_subdir {
@@ -481,7 +496,12 @@ impl Site {
                                 }
                             }
                             MultitrackSubdir::Invalid(invalid_dir) => {
-                                errors.push(invalid_dir.error.clone());
+                                let error = Error::with_source_path(
+                                    invalid_dir.source_path.clone(),
+                                    &invalid_dir.error
+                                );
+
+                                errors.push(error);
                             }
                             MultitrackSubdir::Track(track) => {
                                 track.collect_errors(&mut errors);

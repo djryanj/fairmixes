@@ -10,8 +10,10 @@ use enolib::RootElement;
 use crate::{
     Cache,
     Context,
+    Error,
     Origin,
-    Scope
+    Scope,
+    SourcePath
 };
 use super::{
     DefaultChain,
@@ -30,6 +32,7 @@ pub trait InvalidTypeTrait {
     fn content(&self) -> &str;
     fn error(&self) -> &InvalidOptionError;
     fn explicit_scope(&self) -> bool;
+    fn line_number(&self) -> u32;
 }
 
 #[derive(Clone, Debug)]
@@ -110,6 +113,10 @@ impl InvalidTypeTrait for MaybeScopedInvalid {
     fn explicit_scope(&self) -> bool {
         self.explicit_scope
     }
+
+    fn line_number(&self) -> u32 {
+        *self.line_range.start()
+    }
 }
 
 impl InvalidTypeTrait for ScopedInvalid {
@@ -123,6 +130,10 @@ impl InvalidTypeTrait for ScopedInvalid {
 
     fn explicit_scope(&self) -> bool {
         true
+    }
+
+    fn line_number(&self) -> u32 {
+        *self.line_range.start()
     }
 }
 
@@ -180,14 +191,25 @@ impl Scoping for MaybeScopedSetting {
 }
 
 impl<S: Scoping, T> Setting<S, T> {
-    pub fn collect_errors(&self, errors: &mut Vec<String>) {
+    pub fn collect_errors(
+        &self,
+        errors: &mut Vec<Error>,
+        source_path: &SourcePath
+    ) {
         for invalid in &self.invalid {
             let scope = DerivedScope::new(
                 invalid.explicit_scope(),
                 self.scope
             );
 
-            errors.push(invalid.error().render(self.key, &scope));
+            let invalid_error = invalid.error().render(self.key, &scope);
+            let error = Error::with_line_number(
+                invalid.line_number(),
+                source_path.clone(),
+                invalid_error
+            );
+
+            errors.push(error);
         }
     }
 

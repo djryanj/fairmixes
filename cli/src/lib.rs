@@ -8,6 +8,7 @@ use std::path::PathBuf;
 use std::process::ExitCode;
 use std::sync::Mutex;
 
+use anstream::{eprintln, println};
 use chrono::{DateTime, Utc};
 use clap::ArgMatches;
 use indoc::formatdoc;
@@ -26,9 +27,17 @@ use faircamp_renderer::Stats;
 
 mod args;
 mod reporter;
+mod style;
 
 use args::Edition;
 use reporter::CliReporter;
+use style::{
+    BLUE,
+    DIMMED,
+    MAGENTA,
+    RED,
+    YELLOW
+};
 
 const MANUAL_URL: &str = "https://simonrepp.com/faircamp/manual/";
 
@@ -272,8 +281,26 @@ fn handle(args: ArgMatches) -> ExitCode {
 
     let errors = site.global_errors();
 
-    for error in &errors {
-        println!("{error}");
+    if !errors.is_empty() {
+        println!("");
+
+        for error in &errors {
+            println!("{RED}error{RED:#}:");
+
+            if let Some(location) = error.location() {
+                println!("   {BLUE}-->{BLUE:#} {location}");
+            }
+
+            println!("");
+
+            for line in error.text().lines() {
+                println!("    {line}");
+            }
+
+            println!("");
+        }
+
+        println!("");
     }
 
     // TODO: Re-evaluate sensibility of ignore_errors flag existing, the needs/pros/cons of stopping builds b/c of errors

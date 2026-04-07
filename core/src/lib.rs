@@ -18,6 +18,7 @@ mod deploy;
 mod directory;
 mod download_format;
 mod downloads;
+mod error;
 mod fair_dir;
 mod favicon;
 mod feeds;
@@ -142,6 +143,7 @@ pub use downloads::{
     DownloadAccessBundle,
     ExtraDownloads
 };
+pub use error::Error;
 pub use favicon::Favicon;
 pub use feeds::Feeds;
 pub use idle_subdir::IdleSubdir;

@@ -11,6 +11,7 @@ use crate::{
     Context,
     DescribedImage,
     Emitter,
+    Error,
     ErrorCollector,
     Flag,
     Feeds,
@@ -21,6 +22,7 @@ use crate::{
     PodcastOptions,
     Scope,
     Setting,
+    SourcePath,
     Synopsis,
     ThemeOptions,
     UnrecognizedOptionError
@@ -163,23 +165,27 @@ impl CatalogOptions {
 }
 
 impl ErrorCollector for CatalogOptions {
-    fn collect_errors(&self, errors: &mut Vec<String>) {
-        self.copy_link.collect_errors(errors);
-        self.feeds.collect_errors(errors);
-        self.image.collect_errors(errors);
-        self.index_page.collect_errors(errors);
-        self.links.collect_errors(errors);
-        self.m3u.collect_errors(errors);
-        self.more.collect_errors(errors);
-        self.more_label.collect_errors(errors);
-        self.offline.collect_errors(errors);
-        self.opengraph.collect_errors(errors);
-        self.permalink.collect_errors(errors);
-        self.podcast.collect_errors(errors);
-        self.synopsis.collect_errors(errors);
-        self.theme.collect_errors(errors);
-        self.title.collect_errors(errors);
-        self.unlisted.collect_errors(errors);
+    fn collect_errors(
+        &self,
+        errors: &mut Vec<Error>,
+        source_path: &SourcePath
+    ) {
+        self.copy_link.collect_errors(errors, source_path);
+        self.feeds.collect_errors(errors, source_path);
+        self.image.collect_errors(errors, source_path);
+        self.index_page.collect_errors(errors, source_path);
+        self.links.collect_errors(errors, source_path);
+        self.m3u.collect_errors(errors, source_path);
+        self.more.collect_errors(errors, source_path);
+        self.more_label.collect_errors(errors, source_path);
+        self.offline.collect_errors(errors, source_path);
+        self.opengraph.collect_errors(errors, source_path);
+        self.permalink.collect_errors(errors, source_path);
+        self.podcast.collect_errors(errors, source_path);
+        self.synopsis.collect_errors(errors, source_path);
+        self.theme.collect_errors(errors, source_path);
+        self.title.collect_errors(errors, source_path);
+        self.unlisted.collect_errors(errors, source_path);
     }
 
     fn count_errors(&self, count: &mut usize) {

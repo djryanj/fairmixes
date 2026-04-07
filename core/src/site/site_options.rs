@@ -11,6 +11,7 @@ use crate::{
     CacheOptimization,
     Context,
     Emitter,
+    Error,
     ErrorCollector,
     Flag,
     Favicon,
@@ -20,6 +21,7 @@ use crate::{
     SiteAsset,
     SiteMetadata,
     SiteUrl,
+    SourcePath,
     UnrecognizedOptionError
 };
 
@@ -130,16 +132,20 @@ impl SiteOptions {
 }
 
 impl ErrorCollector for SiteOptions {
-    fn collect_errors(&self, errors: &mut Vec<String>) {
-        self.assets.collect_errors(errors);
-        self.base_url.collect_errors(errors);
-        self.cache_optimization.collect_errors(errors);
-        self.clean_urls.collect_errors(errors);
-        self.faircamp_signature.collect_errors(errors);
-        self.favicon.collect_errors(errors);
-        self.language.collect_errors(errors);
-        self.metadata.collect_errors(errors);
-        self.title.collect_errors(errors);
+        fn collect_errors(
+        &self,
+        errors: &mut Vec<Error>,
+        source_path: &SourcePath
+    ) {
+        self.assets.collect_errors(errors, source_path);
+        self.base_url.collect_errors(errors, source_path);
+        self.cache_optimization.collect_errors(errors, source_path);
+        self.clean_urls.collect_errors(errors, source_path);
+        self.faircamp_signature.collect_errors(errors, source_path);
+        self.favicon.collect_errors(errors, source_path);
+        self.language.collect_errors(errors, source_path);
+        self.metadata.collect_errors(errors, source_path);
+        self.title.collect_errors(errors, source_path);
     }
 
     fn count_errors(&self, count: &mut usize) {

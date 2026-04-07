@@ -2,14 +2,16 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 use crate::{
+    ArtistDefaultChains,
     ArtistDefaults,
     CatalogDefaultChains,
     CatalogDefaults,
+    Error,
     ErrorCollector,
     Origin,
     MultitrackDefaultChains,
     MultitrackDefaults,
-    ArtistDefaultChains,
+    SourcePath,
     TrackDefaultChains,
     TrackDefaults
 };
@@ -66,11 +68,15 @@ impl SiteDefaults {
 }
 
 impl ErrorCollector for SiteDefaults {
-    fn collect_errors(&self, errors: &mut Vec<String>) {
-        self.artist.collect_errors(errors);
-        self.catalog.collect_errors(errors);
-        self.multitrack.collect_errors(errors);
-        self.track.collect_errors(errors);
+    fn collect_errors(
+        &self,
+        errors: &mut Vec<Error>,
+        source_path: &SourcePath
+    ) {
+        self.artist.collect_errors(errors, source_path);
+        self.catalog.collect_errors(errors, source_path);
+        self.multitrack.collect_errors(errors, source_path);
+        self.track.collect_errors(errors, source_path);
     }
 
     fn count_errors(&self, count: &mut usize) {

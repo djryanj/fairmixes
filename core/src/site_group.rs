@@ -13,6 +13,7 @@ use crate::{
     Context,
     DerivedScope,
     Emitter,
+    Error,
     FairDir,
     Manifest,
     NoLocals,
@@ -110,8 +111,8 @@ impl SiteGroup {
         }
     }
 
-    pub fn collect_errors(&self, errors: &mut Vec<String>) {
-        self.manifest.collect_errors(errors);
+    pub fn collect_errors(&self, errors: &mut Vec<Error>) {
+        self.manifest.collect_errors(errors, &self.source_path.join_file("defaults.eno"));
     }
 
     pub fn dir_name(&self) -> &str {

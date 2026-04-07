@@ -10,7 +10,7 @@ use enolib::RootElement;
 use indoc::formatdoc;
 use url::Url;
 
-use crate::DerivedScope;
+use crate::{DerivedScope, Error, SourcePath};
 
 mod default_chain;
 mod emitter;
@@ -60,7 +60,7 @@ pub struct DownloadCodes(pub Vec<String>);
 pub struct DownloadLinks(pub Vec<String>);
 
 pub trait ErrorCollector {
-    fn collect_errors(&self, errors: &mut Vec<String>);
+    fn collect_errors(&self, errors: &mut Vec<Error>, source_path: &SourcePath);
     fn count_errors(&self, count: &mut usize);
 }
 
@@ -106,7 +106,7 @@ pub struct Manifest<D, L> {
     pub defaults: D,
     pub invalid_options: Vec<UnrecognizedOption>,
     pub locals: L,
-    pub syntax_error: Option<String>
+    pub syntax_error: Option<SyntaxError>
 }
 
 #[derive(Clone, Debug)]
@@ -124,6 +124,12 @@ pub struct NoLocals;
 #[derive(Clone, Debug)]
 pub struct Synopsis {
     pub content: String
+}
+
+#[derive(Clone, Debug)]
+pub struct SyntaxError {
+    pub line_number: u32,
+    pub message: String
 }
 
 #[derive(Clone, Debug)]
@@ -335,12 +341,12 @@ impl<D, L> Manifest<D, L> {
                 Ok(document)
             }
             Err(err) => {
-                // TODO: The manifest_path needs to be interpolated into the
-                // error at a later point now (we know it of course, it is
-                // inherently tied to the object that the manifest lives in)
-                let line_number = err.line;
-                let error = format!("Syntax error in {line_number} ({err})");
-                self.syntax_error = Some(error);
+                let syntax_error = SyntaxError {
+                    line_number: err.line,
+                    message: err.message
+                };
+
+                self.syntax_error = Some(syntax_error);
 
                 Err(())
             }
@@ -384,16 +390,33 @@ impl<D, L> Manifest<D, L> {
 }
 
 impl<D: ErrorCollector, L: ErrorCollector> Manifest<D, L> {
-    pub fn collect_errors(&self, errors: &mut Vec<String>) {
+    pub fn collect_errors(
+        &self,
+        errors: &mut Vec<Error>,
+        source_path: &SourcePath
+    ) {
         if let Some(syntax_error) = &self.syntax_error {
-            errors.push(syntax_error.clone());
+            let error = Error::with_line_number(
+                syntax_error.line_number,
+                source_path.clone(),
+                &syntax_error.message
+            );
+
+            errors.push(error);
         } else {
             for unrecognized_option in &self.invalid_options {
-                errors.push(unrecognized_option.render_error());
+                let unrecognized_error = unrecognized_option.render_error();
+                let error = Error::with_line_number(
+                    *unrecognized_option.line_range.start(),
+                    source_path.clone(),
+                    unrecognized_error
+                );
+
+                errors.push(error);
             }
 
-            self.defaults.collect_errors(errors);
-            self.locals.collect_errors(errors);
+            self.defaults.collect_errors(errors, source_path);
+            self.locals.collect_errors(errors, source_path);
         }
     }
 
@@ -419,13 +442,13 @@ impl MultilineString {
 
 impl ErrorCollector for NoDefaults {
     // No defaults at all, no errors to register/count
-    fn collect_errors(&self, _errors: &mut Vec<String>) { }
+    fn collect_errors(&self,_errors: &mut Vec<Error>,_source_path: &SourcePath) { }
     fn count_errors(&self, _count: &mut usize) { }
 }
 
 impl ErrorCollector for NoLocals {
     // No local options at all, no errors to register/count
-    fn collect_errors(&self, _errors: &mut Vec<String>) { }
+    fn collect_errors(&self,_errors: &mut Vec<Error>,_source_path: &SourcePath) { }
     fn count_errors(&self, _count: &mut usize) { }
 }
 
@@ -481,14 +504,14 @@ impl UnrecognizedOption {
         match &self.error {
             UnrecognizedOptionError::BadKey { allowed_keys } => {
                 let allowed_keys = allowed_keys.join(", ");
+                let key = &self.key;
 
                 formatdoc!("
-                    This key was not recognized (inside this context and the scope {scope}).
+                    The key '{key}' was not recognized (inside this context and the scope '{scope}').
 
                     Allowed keys in this context and scope are: {allowed_keys}
 
-                    Also check if you are using the right scope, in case your key does
-                    not appear in the list above.
+                    Also check if you are using the right scope, in case your key does not appear in the list above.
                 ")
             }
             UnrecognizedOptionError::BadScope { allowed_scopes } => {

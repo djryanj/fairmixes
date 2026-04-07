@@ -15,6 +15,7 @@ use crate::{
     DownloadFormat,
     DownloadLinks,
     Emitter,
+    Error,
     ErrorCollector,
     Flag,
     Link,
@@ -24,6 +25,7 @@ use crate::{
     Price,
     Scope,
     Setting,
+    SourcePath,
     StreamingQuality,
     Synopsis,
     TagAgenda,
@@ -241,37 +243,41 @@ impl TrackOptions {
 }
 
 impl ErrorCollector for TrackOptions {
-    fn collect_errors(&self, errors: &mut Vec<String>) {
-        self.artists.collect_errors(errors);
-        self.copy_link.collect_errors(errors);
-        self.cover.collect_errors(errors);
-        self.download_access.collect_errors(errors);
-        self.download_codes.collect_errors(errors);
-        self.download_formats.collect_errors(errors);
-        self.download_links.collect_errors(errors);
-        self.embedding.collect_errors(errors);
-        self.extra_downloads.collect_errors(errors);
-        self.extras_label.collect_errors(errors);
-        self.index_page.collect_errors(errors);
-        self.links.collect_errors(errors);
-        self.more.collect_errors(errors);
-        self.more_label.collect_errors(errors);
-        self.offline.collect_errors(errors);
-        self.opengraph.collect_errors(errors);
-        self.payment_info.collect_errors(errors);
-        self.permalink.collect_errors(errors);
-        self.podcast_explicit.collect_errors(errors);
-        self.price.collect_errors(errors);
-        self.speed_controls.collect_errors(errors);
-        self.streaming_quality.collect_errors(errors);
-        self.synopsis.collect_errors(errors);
-        self.tags.collect_errors(errors);
-        self.theme.collect_errors(errors);
-        self.title.collect_errors(errors);
-        self.track_number.collect_errors(errors);
-        self.track_numbering.collect_errors(errors);
-        self.unlisted.collect_errors(errors);
-        self.unlock_info.collect_errors(errors);
+    fn collect_errors(
+        &self,
+        errors: &mut Vec<Error>,
+        source_path: &SourcePath
+    ) {
+        self.artists.collect_errors(errors, source_path);
+        self.copy_link.collect_errors(errors, source_path);
+        self.cover.collect_errors(errors, source_path);
+        self.download_access.collect_errors(errors, source_path);
+        self.download_codes.collect_errors(errors, source_path);
+        self.download_formats.collect_errors(errors, source_path);
+        self.download_links.collect_errors(errors, source_path);
+        self.embedding.collect_errors(errors, source_path);
+        self.extra_downloads.collect_errors(errors, source_path);
+        self.extras_label.collect_errors(errors, source_path);
+        self.index_page.collect_errors(errors, source_path);
+        self.links.collect_errors(errors, source_path);
+        self.more.collect_errors(errors, source_path);
+        self.more_label.collect_errors(errors, source_path);
+        self.offline.collect_errors(errors, source_path);
+        self.opengraph.collect_errors(errors, source_path);
+        self.payment_info.collect_errors(errors, source_path);
+        self.permalink.collect_errors(errors, source_path);
+        self.podcast_explicit.collect_errors(errors, source_path);
+        self.price.collect_errors(errors, source_path);
+        self.speed_controls.collect_errors(errors, source_path);
+        self.streaming_quality.collect_errors(errors, source_path);
+        self.synopsis.collect_errors(errors, source_path);
+        self.tags.collect_errors(errors, source_path);
+        self.theme.collect_errors(errors, source_path);
+        self.title.collect_errors(errors, source_path);
+        self.track_number.collect_errors(errors, source_path);
+        self.track_numbering.collect_errors(errors, source_path);
+        self.unlisted.collect_errors(errors, source_path);
+        self.unlock_info.collect_errors(errors, source_path);
     }
 
     fn count_errors(&self, count: &mut usize) {

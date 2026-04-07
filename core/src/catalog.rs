@@ -15,6 +15,7 @@ use crate::{
     DerivedScope,
     DesignatedImage,
     Emitter,
+    Error,
     FairDir,
     Feeds,
     IdleSubdir,
@@ -109,9 +110,13 @@ impl Catalog {
         }
     }
 
-    pub fn collect_errors(&self, errors: &mut Vec<String>) {
-        errors.append(&mut self.dir_errors.clone());
-        self.manifest.collect_errors(errors);
+    pub fn collect_errors(&self, errors: &mut Vec<Error>) {
+        for dir_error in &self.dir_errors {
+            let error = Error::with_source_path(self.source_path.clone(), dir_error);
+            errors.push(error);
+        }
+
+        self.manifest.collect_errors(errors, &self.source_path.join_file("catalog.eno"));
     }
 
     pub fn copy_link(&self) -> bool {
