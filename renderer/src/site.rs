@@ -1,8 +1,6 @@
 // SPDX-FileCopyrightText: 2026 Simon Repp
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-use indoc::formatdoc;
-
 use faircamp_core::{
     ProcRelease,
     ProcSite
@@ -11,7 +9,7 @@ use faircamp_util::{
     hard_link_or_copy
 };
 
-use crate::Build;
+use crate::{Build, RenderError};
 use crate::favicon;
 use crate::scripts;
 use crate::styles;
@@ -25,7 +23,7 @@ use crate::{
 pub fn render_site(
     build: &mut Build,
     site: &ProcSite,
-) -> Result<(), String> {
+) -> Result<(), RenderError> {
     // We always reserve the root index.html file. It might be rendered by an artist,
     // catalog, multitrack, or track, but it is always there.
     build.reserve_filename("index.html");
@@ -37,17 +35,17 @@ pub fn render_site(
     favicon::write(
         build,
         &site.favicon
-    );
+    )?;
 
     scripts::generate(
         build,
         site
-    );
+    )?;
 
     styles::generate(
         build,
         site
-    );
+    )?;
 
     // Render feeds, image, pages, etc. for artists
     for artist in &site.artists {
@@ -55,7 +53,7 @@ pub fn render_site(
             artist,
             build,
             site
-        );
+        )?;
     }
 
     // Render catalog pages
@@ -64,7 +62,7 @@ pub fn render_site(
             build,
             catalog,
             site
-        );
+        )?;
     }
 
     // Render pages for each multitrack (including playlists, track pages,
@@ -76,7 +74,7 @@ pub fn render_site(
                     build,
                     multitrack,
                     site
-                );
+                )?;
 
                 // Render pages for each track
                 for track in &multitrack.tracks {
@@ -85,7 +83,7 @@ pub fn render_site(
                         Some(multitrack),
                         site,
                         track
-                    );
+                    )?;
                 }
             }
             ProcRelease::Track(track) => {
@@ -94,27 +92,14 @@ pub fn render_site(
                     None,
                     site,
                     track
-                );
+                )?;
             }
         }
     }
 
     // Must be the last step because we need to check for collisions against
     // everything we wrote to the build directory ourselves beforehand.
-    if let Err(collisions) = write_user_assets(build, site) {
-        let collisions_joined = collisions
-            .iter()
-            .map(|filename| format!("'{filename}'"))
-            .collect::<Vec<String>>()
-            .join(", ");
-
-        let message = formatdoc!(r#"
-            One or more filenames of your custom site assets collide with filenames already used by faircamp itself: {collisions_joined}
-            Please rename the respective site assets, making sure to update all references pointing to it (both in site_metadata and in your own files, if applies).
-        "#);
-
-        return Err(message);
-    }
+    write_user_assets(build, site)?;
 
     // Report on all things that could (due to configuration/missing data) NOT
     // be generated (although the user might intuitively expect them to be).
@@ -154,21 +139,22 @@ pub fn render_site(
 fn write_user_assets(
     build: &mut Build,
     site: &ProcSite
-) -> Result<(), Vec<String>> {
+) -> Result<(), RenderError> {
     let mut collisions = Vec::new();
 
     for site_asset in &site.site_assets {
         if build.reserve_filename(site_asset.filename.clone()) {
             let target_path = build.dir.join(&site_asset.filename);
 
-            hard_link_or_copy(&site_asset.path, target_path);
+            hard_link_or_copy(&site_asset.path, target_path)?;
         } else {
             collisions.push(site_asset.filename.clone());
         }
     }
 
-    match collisions.is_empty() {
-        true => Ok(()),
-        false => Err(collisions)
+    if !collisions.is_empty() {
+        return Err(RenderError::UserAssetCollisions(collisions));
     }
+
+    Ok(())
 }

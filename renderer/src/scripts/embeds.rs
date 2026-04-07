@@ -1,10 +1,9 @@
 // SPDX-FileCopyrightText: 2024-2026 Simon Repp
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-use std::fs;
-
 use indoc::formatdoc;
 
+use faircamp_util::ffs;
 use faircamp_util::url_safe_hash_base64;
 
 use crate::Build;
@@ -12,7 +11,9 @@ use crate::Build;
 const EMBEDS_JS: &str = include_str!(env!("FAIRCAMP_EMBEDS_JS"));
 const EMBEDS_JS_FILENAME: &str = "embeds.js";
 
-pub fn generate_embeds_js(build: &mut Build) {
+pub fn generate_embeds_js(
+    build: &mut Build
+) -> Result<(), ffs::Error> {
     let t_mute = &build.locale.translations.mute;
     let t_playback_position = &build.locale.translations.playback_position;
     let t_unmute = &build.locale.translations.unmute;
@@ -36,10 +37,12 @@ pub fn generate_embeds_js(build: &mut Build) {
 
     build.asset_hashes.embeds_js = Some(url_safe_hash_base64(&js));
 
-    fs::write(
+    ffs::write(
         build.dir.join(EMBEDS_JS_FILENAME),
         js
-    ).unwrap();
+    )?;
 
     build.reserve_filename(EMBEDS_JS_FILENAME);
+
+    Ok(())
 }

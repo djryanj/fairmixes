@@ -5,10 +5,9 @@
 /// - https://validator.w3.org/feed/docs/atom.html (more approachable)
 /// - https://datatracker.ietf.org/doc/html/rfc4287 (more formal)
 
-use std::fs;
-
 use indoc::formatdoc;
 
+use faircamp_util::ffs;
 use faircamp_util::html_escape_outside_attribute;
 use faircamp_version::{
     VERSION_WITH_PATCH,
@@ -138,7 +137,7 @@ pub fn render_feed(
     build: &Build,
     prefix: Option<Prefix>,
     site: &ProcSite,
-) {
+) -> Result<(), ffs::Error> {
     let atom_feed_path = if let Some(prefix) = prefix {
         format!("{prefix}{ATOM_FILENAME}")
     } else {
@@ -228,7 +227,7 @@ pub fn render_feed(
         build.dir.join(ATOM_FILENAME)
     };
 
-    fs::write(path, xml).unwrap();
+    ffs::write(path, xml)
 }
 
 fn render_entry(

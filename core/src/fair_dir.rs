@@ -1,8 +1,9 @@
 // SPDX-FileCopyrightText: 2025-2026 Simon Repp
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-use std::io;
 use std::path::{Path, PathBuf};
+
+use faircamp_util::ffs;
 
 use crate::{
     Context,
@@ -99,12 +100,10 @@ impl FairDir {
         context: &Context,
         path: &Path,
         processing: &Processing<R>
-    ) -> Result<FairDir, io::Error> {
+    ) -> Result<FairDir, ffs::Error> {
         let mut fair_dir = FairDir::new(path);
 
-        'dir_entry_iter: for dir_entry_result in path.read_dir()? {
-            let dir_entry = dir_entry_result?;
-
+        'dir_entry_iter: for dir_entry in ffs::read_dir(path)? {
             let filename_os_string = dir_entry.file_name();
             let filename = filename_os_string.to_string_lossy();
 
@@ -116,11 +115,11 @@ impl FairDir {
                 continue
             }
 
-            let file_type = dir_entry.file_type()?;
+            let file_type = ffs::file_type(&dir_entry)?;
             let path = dir_entry.path();
 
             if file_type.is_dir() {
-                let dir_canonicalized = path.canonicalize()?;
+                let dir_canonicalized = ffs::canonicalize(&path)?;
 
                 for special_dir in &[&context.build_dir, &context.cache_dir] {
                     if let Ok(special_dir_canonicalized) = special_dir.canonicalize() {

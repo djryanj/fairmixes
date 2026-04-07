@@ -1,11 +1,10 @@
 // SPDX-FileCopyrightText: 2026 Simon Repp
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-use std::fs;
-use std::io;
 use std::path::Path;
 use std::sync::{Arc, Mutex};
 
+use faircamp_util::ffs;
 use faircamp_util::deduplicate_filestem;
 
 use crate::{
@@ -130,7 +129,7 @@ impl SiteSubdir {
                 site_group_mut.propagate_default_chains(Some(default_chains));
                 *site_group = Arc::new(site_group_mut);
             }
-            SiteSubdir::Invalid(invalid_dir) => { }
+            SiteSubdir::Invalid(_) => { }
             SiteSubdir::Multitrack(multitrack) => {
                 let mut multitrack_mut = (**multitrack).clone();
                 multitrack_mut.propagate_default_chains(Some(&default_chains));
@@ -152,7 +151,7 @@ impl SiteSubdir {
         path: &Path,
         processing: &Processing<R>,
         site_defaults: SiteDefaultChains
-    ) -> Result<SiteSubdir, io::Error> {
+    ) -> Result<SiteSubdir, ffs::Error> {
         let fair_dir = FairDir::read(
             context,
             path,
@@ -432,7 +431,7 @@ impl SiteSubdir {
         context: &Context,
         processing: &Processing<R>,
         source_path: &SourcePath
-    ) -> Result<(), io::Error> {
+    ) -> Result<(), ffs::Error> {
         match self {
             SiteSubdir::Artist(artist) => {
                 let mut artist_mut = (**artist).clone();
@@ -708,7 +707,7 @@ impl SiteSubdir {
                         .iter()
                         .position(|track| track.source_path == *source_path)
                     {
-                        let mut track_upgrading = multitrack_mut.dirless_tracks.swap_remove(track_index);
+                        let track_upgrading = multitrack_mut.dirless_tracks.swap_remove(track_index);
 
                         let mut track_upgrading_mut = (*track_upgrading).clone();
 
@@ -739,7 +738,7 @@ impl SiteSubdir {
                                 .join(&new_track_dir_name);
                         }
 
-                        if let Err(err) = fs::create_dir(new_track_dir_path) {
+                        if let Err(err) = ffs::create_dir(new_track_dir_path) {
                             return Some(Err(err.into()));
                         }
 
@@ -748,7 +747,7 @@ impl SiteSubdir {
                             .join(&new_track_dir_name)
                             .join(&audio_filename);
 
-                        if let Err(err) = fs::rename(old_audio_file_path, new_file_path) {
+                        if let Err(err) = ffs::rename(old_audio_file_path, new_file_path) {
                             return Some(Err(err.into()));
                         }
 

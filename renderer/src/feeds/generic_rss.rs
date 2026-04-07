@@ -4,12 +4,11 @@
 //! RSS 2.0 specification for reference:
 //! https://www.rssboard.org/rss-specification
 
-use std::fs;
-
 use faircamp_core::{
     ProcSite,
     SiteUrl
 };
+use faircamp_util::ffs;
 
 use crate::{Build, Prefix};
 use crate::paths::file_url;
@@ -24,7 +23,7 @@ pub fn render_generic_rss(
     prefix: Option<Prefix>,
     rss_channel: &RssChannel,
     site: &ProcSite
-) {
+) -> Result<(), ffs::Error> {
     let rss_feed_path = if let Some(prefix) = prefix {
         format!("{prefix}{GENERIC_RSS_FILENAME}")
     } else {
@@ -57,7 +56,7 @@ pub fn render_generic_rss(
         build.dir.join(GENERIC_RSS_FILENAME)
     };
 
-    fs::write(path, xml).unwrap();
+    ffs::write(path, xml)
 }
 
 pub fn render_item_extensions(_rss_item: &RssItem) -> Result<String, ()> {

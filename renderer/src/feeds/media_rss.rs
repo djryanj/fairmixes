@@ -4,12 +4,11 @@
 //! Media RSS 1.5.1 Specification for reference:
 //! https://www.rssboard.org/media-rss
 
-use std::fs;
-
 use faircamp_core::{
     ProcSite,
     SiteUrl
 };
+use faircamp_util::ffs;
 
 use crate::{Build, Prefix};
 use crate::paths::file_url;
@@ -33,7 +32,7 @@ pub fn render_media_rss(
     prefix: Option<Prefix>,
     rss_channel: &RssChannel,
     site: &ProcSite
-) {
+) -> Result<(), ffs::Error> {
     let rss_feed_path = if let Some(prefix) = prefix {
         format!("{prefix}{MEDIA_RSS_FILENAME}")
     } else {
@@ -65,5 +64,5 @@ pub fn render_media_rss(
         build.dir.join(MEDIA_RSS_FILENAME)
     };
 
-    fs::write(path, xml).unwrap();
+    ffs::write(path, xml)
 }

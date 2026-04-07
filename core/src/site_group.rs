@@ -1,12 +1,12 @@
 // SPDX-FileCopyrightText: 2026 Simon Repp
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-use std::fs;
-use std::io;
 use std::path::PathBuf;
 use std::sync::{Arc, Mutex};
 
 use log::info;
+
+use faircamp_util::ffs;
 
 use crate::{
     Cache,
@@ -173,7 +173,7 @@ impl SiteGroup {
         fair_dir: FairDir,
         processing: &Processing<R>,
         site_default_chains: SiteDefaultChains
-    ) -> Result<Arc<SiteGroup>, io::Error> {
+    ) -> Result<Arc<SiteGroup>, ffs::Error> {
         let source_path = fair_dir.source_path(context);
 
         let mut site_group = SiteGroup::new(
@@ -186,7 +186,7 @@ impl SiteGroup {
         if let Some(defaults_manifest) = &fair_dir.defaults_manifest {
             info!("Reading site group manifest {}", defaults_manifest.display());
 
-            let manifest_content = fs::read_to_string(defaults_manifest)?;
+            let manifest_content = ffs::read_to_string(defaults_manifest)?;
 
             site_group.apply_manifest(
                 cache,
@@ -212,10 +212,7 @@ impl SiteGroup {
 
     /// Regenerates the in-memory content (= stored eno markup) of the
     /// manifest, but notably does not write the manifest file to disk.
-    pub fn regenerate_manifest_in_memory(
-        &mut self,
-        context: &Context
-    ) -> Result<(), UpdateError> {
+    pub fn regenerate_manifest_in_memory(&mut self) -> Result<(), UpdateError> {
         if self.manifest.syntax_error.is_some() {
             return Err(UpdateError::InvalidManifest);
         }
@@ -240,7 +237,7 @@ impl SiteGroup {
         context: &Context,
         processing: &Processing<R>,
         source_path: &SourcePath
-    ) -> Result<(), io::Error> {
+    ) -> Result<(), ffs::Error> {
         if source_path.is_direct_descendant_of(&self.source_path) {
             // Add/replace a direct descendant of the site group dir
 

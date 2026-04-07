@@ -261,7 +261,7 @@ impl FromManifest for DownloadLinks {
                                                 Only full urls (e.g. "https://example.com") are supported.
                                             "##)
                                         }
-                                        let data = CustomMessageData::String(value.to_string());
+                                        let data = CustomMessageData::String(err);
 
                                         return Err(InvalidOptionError::CustomMessage { data, message });
                                     }

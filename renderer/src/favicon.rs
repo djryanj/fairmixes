@@ -1,11 +1,10 @@
 // SPDX-FileCopyrightText: 2023-2026 Simon Repp
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-use std::fs;
-
 use indoc::formatdoc;
 
 use faircamp_core::Favicon;
+use faircamp_util::ffs;
 use faircamp_util::url_safe_hash_base64;
 
 use crate::{AssetHashes, Build, RootPrefix};
@@ -53,35 +52,35 @@ pub fn header_tags(
 pub fn write(
     build: &mut Build,
     favicon: &Favicon
-) {
+) -> Result<(), ffs::Error> {
     match favicon {
         Favicon::Custom { absolute_path, extension } => {
-            let custom = fs::read(absolute_path).unwrap();
+            let custom = ffs::read(absolute_path)?;
             build.asset_hashes.favicon_custom = Some(url_safe_hash_base64(&custom));
             let target_filename = format!("favicon.{extension}");
 
-            fs::write(
+            ffs::write(
                 build.dir.join(&target_filename),
                 custom
-            ).unwrap();
+            )?;
 
             build.reserve_filename(target_filename);
         }
         Favicon::Default => {
-            fs::write(
+            ffs::write(
                 build.dir.join(FAVICON_DARK_PNG_FILENAME),
                 FAVICON_DARK_PNG
-            ).unwrap();
+            )?;
 
-            fs::write(
+            ffs::write(
                 build.dir.join(FAVICON_LIGHT_PNG_FILENAME),
                 FAVICON_LIGHT_PNG
-            ).unwrap();
+            )?;
 
-            fs::write(
+            ffs::write(
                 build.dir.join(FAVICON_SVG_FILENAME),
                 FAVICON_SVG
-            ).unwrap();
+            )?;
 
             build.reserve_filename(FAVICON_DARK_PNG_FILENAME);
             build.reserve_filename(FAVICON_LIGHT_PNG_FILENAME);
@@ -89,4 +88,6 @@ pub fn write(
         }
         Favicon::None => ()
     }
+
+    Ok(())
 }

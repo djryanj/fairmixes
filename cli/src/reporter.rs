@@ -12,7 +12,6 @@ use faircamp_core::{
 use crate::style::{
     BLUE,
     BRIGHT_BLACK,
-    DIMMED,
     MAGENTA,
     YELLOW
 };

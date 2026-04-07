@@ -1,14 +1,14 @@
 // SPDX-FileCopyrightText: 2021-2026 Simon Repp
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-use std::fs;
-use std::io;
 use std::ops::{Deref, RangeInclusive};
 use std::path::Path;
 
 use enolib::RootElement;
 use indoc::formatdoc;
 use url::Url;
+
+use faircamp_util::ffs;
 
 use crate::{DerivedScope, Error, SourcePath};
 
@@ -384,8 +384,8 @@ impl<D, L> Manifest<D, L> {
     pub fn write_to_disk(
         &self,
         manifest_path: &Path
-    ) -> Result<(), io::Error> {
-        fs::write(manifest_path, &self.content)
+    ) -> Result<(), ffs::Error> {
+        ffs::write(manifest_path, &self.content)
     }
 }
 

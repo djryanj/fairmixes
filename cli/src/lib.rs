@@ -33,10 +33,7 @@ use args::Edition;
 use reporter::CliReporter;
 use style::{
     BLUE,
-    DIMMED,
-    MAGENTA,
-    RED,
-    YELLOW
+    RED
 };
 
 const MANUAL_URL: &str = "https://simonrepp.com/faircamp/manual/";

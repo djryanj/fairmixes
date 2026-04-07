@@ -3,7 +3,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 use indoc::formatdoc;
-use std::fs;
 
 use faircamp_core::{
     ProcRelease,
@@ -12,6 +11,7 @@ use faircamp_core::{
     ThemeBase,
     ThemeFont
 };
+use faircamp_util::ffs;
 use faircamp_util::url_safe_hash_base64;
 
 use crate::Build;
@@ -32,12 +32,12 @@ const FONT_ELEMENTS_SELECTOR: &str = "body, button, input";
 pub fn generate(
     build: &mut Build,
     site: &ProcSite
-) {
+) -> Result<(), ffs::Error> {
     if site.embeds_requested() {
-        generate_embeds_css(build);
+        generate_embeds_css(build)?;
     }
 
-    generate_site_css(build);
+    generate_site_css(build)?;
 
     for artist in &site.artists {
         // TODO: Should this condition be `artist.internal_page && !artist.external_page` ?
@@ -47,12 +47,12 @@ pub fn generate(
             generate_theme_css(
                 build,
                 &artist.theme
-            );
+            )?;
         }
     }
 
     for catalog in &site.catalogs {
-        generate_theme_css(build, &catalog.theme);
+        generate_theme_css(build, &catalog.theme)?;
     }
 
     for release in &site.releases {
@@ -61,35 +61,43 @@ pub fn generate(
                 generate_theme_css(
                     build,
                     &multitrack.theme
-                );
+                )?;
 
                 for track in &multitrack.tracks {
                     generate_theme_css(
                         build,
                         &track.theme
-                    );
+                    )?;
                 }
             }
             ProcRelease::Track(track) => {
                 generate_theme_css(
                     build,
                     &track.theme
-                );
+                )?;
             }
         }
     }
+
+    Ok(())
 }
 
-fn generate_embeds_css(build: &mut Build) {
-    fs::write(
+fn generate_embeds_css(
+    build: &mut Build
+) -> Result<(), ffs::Error> {
+    ffs::write(
         build.dir.join(EMBEDS_CSS_FILENAME),
         EMBEDS_CSS
-    ).unwrap();
+    )?;
 
     build.reserve_filename(EMBEDS_CSS_FILENAME);
+
+    Ok(())
 }
 
-fn generate_site_css(build: &mut Build) {
+fn generate_site_css(
+    build: &mut Build
+)-> Result<(), ffs::Error>  {
     let mut css = String::from(SITE_CSS);
 
     if build.theming_widget {
@@ -98,30 +106,32 @@ fn generate_site_css(build: &mut Build) {
 
     build.asset_hashes.site_css = Some(url_safe_hash_base64(&css));
 
-    fs::write(
+    ffs::write(
         build.dir.join(SITE_CSS_FILENAME),
         css
-    ).unwrap();
+    )?;
 
     build.reserve_filename(SITE_CSS_FILENAME);
+
+    Ok(())
 }
 
 fn generate_theme_css(
     build: &mut Build,
     theme: &ProcTheme
-) {
+) -> Result<(), ffs::Error> {
     let stylesheet_filename = theme.stylesheet_filename();
 
     if build.asset_hashes.theme_css.contains_key(&stylesheet_filename) {
-        return;
+        return Ok(());
     }
 
     let font_declaration = match &theme.font {
         ThemeFont::Default => {
-            fs::write(
+            ffs::write(
                 build.dir.join(BARLOW_FONT_FILENAME),
                 include_bytes!("../assets/barlow-v12-latin-regular.woff2")
-            ).unwrap();
+            )?;
 
             build.reserve_filename(BARLOW_FONT_FILENAME);
 
@@ -177,12 +187,14 @@ fn generate_theme_css(
 
     build.asset_hashes.theme_css.insert(stylesheet_filename.clone(), url_safe_hash_base64(&css));
 
-    fs::write(
+    ffs::write(
         build.dir.join(&stylesheet_filename),
         css
-    ).unwrap();
+    )?;
 
     build.reserve_filename(stylesheet_filename);
+
+    Ok(())
 }
 
 fn generate_vars(theme: &ProcTheme) -> String {

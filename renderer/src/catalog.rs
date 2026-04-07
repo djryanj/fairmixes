@@ -1,8 +1,6 @@
 // SPDX-FileCopyrightText: 2026 Simon Repp
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-use std::fs;
-use std::io;
 use std::hash::Hash;
 use std::path::Path;
 
@@ -13,6 +11,7 @@ use faircamp_core::{
     ProcTrackWithMultitrackContext,
     SiteUrl
 };
+use faircamp_util::ffs;
 use faircamp_util::{
     hard_link_or_copy,
     hash_with_salt
@@ -51,12 +50,12 @@ pub fn render_catalog(
     build: &mut Build,
     catalog: &ProcCatalog,
     site: &ProcSite,
-) -> Result<(), io::Error> {
+) -> Result<(), ffs::Error> {
     let catalog_dir = build.dir.join(&catalog.permalink);
 
     build.reserve_filename(catalog.permalink.clone());
 
-    fs::create_dir_all(&catalog_dir).unwrap();
+    ffs::create_dir_all(&catalog_dir)?;
 
     // TODO: This warning should happen elsewhere, disconnected from
     // imperative build flow (i.e. either in terminal or in GUI)
@@ -71,7 +70,7 @@ pub fn render_catalog(
         // Render catalog m3u playlist
         if catalog.m3u {
             let r_m3u = m3u::generate_for_catalog(base_url, catalog, site);
-            fs::write(catalog_dir.join(M3U_PLAYLIST_FILENAME), r_m3u).unwrap();
+            ffs::write(catalog_dir.join(M3U_PLAYLIST_FILENAME), r_m3u)?;
         }
 
         // Render catalog feeds
@@ -92,7 +91,7 @@ pub fn render_catalog(
             write_background_image(
                 asset,
                 build
-            );
+            )?;
         }
     }
 
@@ -102,7 +101,7 @@ pub fn render_catalog(
             write_background_image(
                 asset,
                 build
-            );
+            )?;
         }
     }
 
@@ -112,7 +111,7 @@ pub fn render_catalog(
             let target_filename = artist_image_target_filename(asset, &artist_image.content_hash);
             let target_path = build.dir.join(&target_filename);
 
-            hard_link_or_copy(&asset.path, target_path);
+            hard_link_or_copy(&asset.path, target_path)?;
 
             build.stats.add_image(asset.size);
         }
@@ -125,7 +124,7 @@ pub fn render_catalog(
         site
     );
 
-    fs::write(build.dir.join("index.html"), catalog_html)?;
+    ffs::write(build.dir.join("index.html"), catalog_html)?;
 
     Ok(())
 }
@@ -139,7 +138,7 @@ fn render_catalog_feeds(
     catalog: &ProcCatalog,
     catalog_dir: &Path,
     site: &ProcSite
-) -> Result<(), io::Error> {
+) -> Result<(), ffs::Error> {
     let prefix = Some(Prefix(&catalog.permalink));
 
     // Write feed image
@@ -147,7 +146,7 @@ fn render_catalog_feeds(
         let target_filename = feed_image_target_filename(feed_image);
         let target_path = catalog_dir.join(&target_filename);
 
-        hard_link_or_copy(&feed_image.path, target_path);
+        hard_link_or_copy(&feed_image.path, target_path)?;
 
         build.stats.add_image(feed_image.size);
     }
@@ -223,7 +222,7 @@ fn render_catalog_feeds(
             build,
             None,
             site
-        );
+        )?;
     }
 
     if catalog.feeds.any_rss_requested() {
@@ -379,14 +378,14 @@ fn render_catalog_feeds(
             prefix,
             &rss_channel,
             site
-        );
+        )?;
     }
 
     // Render subscription choices page
 
     let subscribe_dir = catalog_dir.join(*build.locale.translations.subscribe_permalink);
 
-    fs::create_dir_all(&subscribe_dir)?;
+    ffs::create_dir_all(&subscribe_dir)?;
 
     let subscribe_html = subscribe_html(
         base_url,
@@ -399,7 +398,7 @@ fn render_catalog_feeds(
         &catalog.title
     );
 
-    fs::write(subscribe_dir.join("index.html"), subscribe_html)?;
+    ffs::write(subscribe_dir.join("index.html"), subscribe_html)?;
 
     Ok(())
 }

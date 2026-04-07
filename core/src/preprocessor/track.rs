@@ -1,11 +1,11 @@
 // SPDX-FileCopyrightText: 2026 Simon Repp
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-use std::io;
 use std::sync::Mutex;
 
 use chrono::{DateTime, Utc};
 
+use faircamp_util::ffs;
 use faircamp_util::url_safe_hash_base64;
 
 use crate::{
@@ -46,7 +46,7 @@ pub fn preprocess_track<R: Reporter>(
     tag_mapping_option: &Option<TagMapping>,
     track: &Track,
     track_number: TrackNumber
-) -> Result<ProcTrack, io::Error> {
+) -> Result<ProcTrack, ffs::Error> {
     // Preprocess track theme
     let track_theme = preprocess_theme(
         build_invocation_time,

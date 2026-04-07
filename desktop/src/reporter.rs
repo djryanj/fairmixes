@@ -61,7 +61,7 @@ impl GuiReporter {
             let messages = Arc::clone(&mutable.messages);
             log_window_weak.upgrade_in_event_loop(move |log_window| {
                 GuiReporterMutable::update_log_window(log_window, messages);
-            });
+            }).unwrap();
         }
     }
 }
@@ -151,7 +151,7 @@ impl Reporter for GuiReporter {
             let messages = Arc::clone(&mutable.messages);
             log_window_weak.upgrade_in_event_loop(move |log_window| {
                 GuiReporterMutable::update_log_window(log_window, messages);
-            });
+            }).unwrap();
         }
     }
 }

@@ -2,13 +2,13 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 use std::fs;
-use std::io;
 use std::path::Path;
 use std::sync::Mutex;
 
 use chrono::{DateTime, Utc};
 use serde_derive::{Serialize, Deserialize};
 
+use faircamp_util::ffs;
 use faircamp_util::url_safe_base64;
 
 use crate::{
@@ -79,7 +79,7 @@ impl Archives {
         cache_dir: &Path,
         optimizer: &CacheOptimizer,
         processing: &Processing<R>
-    ) -> Result<(), io::Error> {
+    ) -> Result<(), ffs::Error> {
         let removed_formats;
         let retained_formats;
 
@@ -94,7 +94,7 @@ impl Archives {
         }
 
         for archive in removed_formats {
-            fs::remove_file(cache_dir.join(&archive.asset.filename))?;
+            ffs::remove_file(cache_dir.join(&archive.asset.filename))?;
 
             let format = archive.format;
             let signature = self.signature;
@@ -107,7 +107,13 @@ impl Archives {
             let snapshot_filename = ArchivesSnapshot::filename(self.signature);
             let snapshot_path = cache_dir.join(snapshot_filename);
 
-            fs::remove_file(snapshot_path)?;
+            // A cache-backed handle for archives does not necessarily persist
+            // itself to disk on creation (and might remain unused/empty
+            // throughout a build), therefore there might be no snapshot to
+            // remove
+            if snapshot_path.exists() {
+                ffs::remove_file(snapshot_path)?;
+            }
         } else {
             self.to_snapshot(retained_formats).persist(cache_dir)?;
         }
@@ -177,10 +183,10 @@ impl ArchivesSnapshot {
         }
     }
 
-    pub fn persist(&self, cache_dir: &Path) -> Result<(), io::Error> {
+    pub fn persist(&self, cache_dir: &Path) -> Result<(), ffs::Error> {
         let filename = ArchivesSnapshot::filename(self.signature);
         let serialized = bincode::serialize(self).unwrap();
 
-        fs::write(cache_dir.join(filename), serialized)
+        ffs::write(cache_dir.join(filename), serialized)
     }
 }

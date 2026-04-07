@@ -1,11 +1,11 @@
 // SPDX-FileCopyrightText: 2024-2026 Simon Repp
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-use std::fs::File;
-use std::io;
 use std::path::Path;
 
 use lewton::inside_ogg::OggStreamReader;
+
+use faircamp_util::ffs;
 
 use super::TagMeta;
 use super::{
@@ -13,8 +13,8 @@ use super::{
     trim_and_reject_empty
 };
 
-pub fn extract(path: &Path) -> Result<TagMeta, io::Error> {
-    let file = File::open(path)?;
+pub fn extract(path: &Path) -> Result<TagMeta, ffs::Error> {
+    let file = ffs::open(path)?;
 
     match OggStreamReader::new(file) {
         Ok(reader) => {

@@ -1,9 +1,10 @@
 // SPDX-FileCopyrightText: 2026 Simon Repp
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-use std::io;
 use std::path::Path;
 use std::sync::{Arc, Mutex};
+
+use faircamp_util::ffs;
 
 use crate::{
     Cache,
@@ -72,7 +73,7 @@ impl MultitrackSubdir {
                 track_group_mut.propagate_default_chains(Some(default_chains));
                 *track_group = Arc::new(track_group_mut);
             }
-            MultitrackSubdir::Invalid(invalid_dir) => (),
+            MultitrackSubdir::Invalid(_) => (),
             MultitrackSubdir::Track(track) => {
                 let mut track_mut = (**track).clone();
                 track_mut.default_chains = default_chains.clone();
@@ -87,7 +88,7 @@ impl MultitrackSubdir {
         path: &Path,
         processing: &Processing<R>,
         track_defaults: TrackDefaultChains
-    ) -> Result<MultitrackSubdir, io::Error> {
+    ) -> Result<MultitrackSubdir, ffs::Error> {
         let fair_dir = FairDir::read(
             context,
             path,
@@ -164,7 +165,7 @@ impl MultitrackSubdir {
         context: &Context,
         processing: &Processing<R>,
         source_path: &SourcePath
-    ) -> Result<(), io::Error> {
+    ) -> Result<(), ffs::Error> {
         match self {
             MultitrackSubdir::Group(group) => {
                 let mut group_mut = (**group).clone();

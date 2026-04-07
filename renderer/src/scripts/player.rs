@@ -1,10 +1,9 @@
 // SPDX-FileCopyrightText: 2024-2026 Simon Repp
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-use std::fs;
-
 use indoc::formatdoc;
 
+use faircamp_util::ffs;
 use faircamp_util::url_safe_hash_base64;
 
 use crate::Build;
@@ -14,7 +13,9 @@ use super::js_escape_inside_single_quoted_string;
 const PLAYER_JS: &str = include_str!(env!("FAIRCAMP_PLAYER_JS"));
 const PLAYER_JS_FILENAME: &str = "player.js";
 
-pub fn generate_player_js(build: &mut Build) {
+pub fn generate_player_js(
+    build: &mut Build
+) -> Result<(), ffs::Error> {
     let translations = &build.locale.translations;
 
     let t_listen = &translations.listen;
@@ -50,10 +51,12 @@ pub fn generate_player_js(build: &mut Build) {
 
     build.asset_hashes.player_js = Some(url_safe_hash_base64(&js));
 
-    fs::write(
+    ffs::write(
         build.dir.join(PLAYER_JS_FILENAME),
         js
-    ).unwrap();
+    )?;
 
     build.reserve_filename(PLAYER_JS_FILENAME);
+
+    Ok(())
 }

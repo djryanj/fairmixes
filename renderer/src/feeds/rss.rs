@@ -22,6 +22,7 @@ use faircamp_core::{
     ProcSite,
     SiteUrl
 };
+use faircamp_util::ffs;
 use faircamp_util::{
     html_double_escape_outside_attribute,
     html_escape_outside_attribute
@@ -80,7 +81,7 @@ pub fn render_feeds(
     prefix: Option<Prefix>,
     rss_channel: &RssChannel,
     site: &ProcSite
-) {
+) -> Result<(), ffs::Error> {
     if feeds.generic_rss {
         generic_rss::render_generic_rss(
             base_url,
@@ -88,7 +89,7 @@ pub fn render_feeds(
             prefix,
             rss_channel,
             site
-        );
+        )?;
     }
 
     if feeds.media_rss {
@@ -98,7 +99,7 @@ pub fn render_feeds(
             prefix,
             rss_channel,
             site
-        );
+        )?;
     }
 
     if feeds.podcast_rss {
@@ -108,8 +109,10 @@ pub fn render_feeds(
             prefix,
             rss_channel,
             site
-        );
+        )?;
     }
+
+    Ok(())
 }
 
 fn render_item(

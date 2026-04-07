@@ -1,7 +1,6 @@
 // SPDX-FileCopyrightText: 2026 Simon Repp
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-use std::fs;
 use std::hash::Hash;
 use std::path::Path;
 
@@ -11,6 +10,7 @@ use faircamp_core::{
     ProcSite,
     ProcTrack
 };
+use faircamp_util::ffs;
 use faircamp_util::{hard_link_or_copy, hash_with_salt};
 
 use crate::{
@@ -36,7 +36,7 @@ pub fn render_track(
     multitrack: Option<&ProcMultitrack>,
     site: &ProcSite,
     track: &ProcTrack
-) {
+) -> Result<(), ffs::Error> {
     let track_permalink = &track.permalink;
 
     let track_dir = build.dir.join(track_permalink);
@@ -44,7 +44,7 @@ pub fn render_track(
     build.reserve_filename(track_permalink.clone());
 
     // Write track dir
-    fs::create_dir_all(&track_dir).unwrap();
+    ffs::create_dir_all(&track_dir)?;
 
     // Write track theme background image (dark)
     if let Some(dark) = &track.theme.dark {
@@ -52,7 +52,7 @@ pub fn render_track(
             write_background_image(
                 asset,
                 build
-            );
+            )?;
         }
     }
 
@@ -62,7 +62,7 @@ pub fn render_track(
             write_background_image(
                 asset,
                 build
-            );
+            )?;
         }
     }
 
@@ -72,7 +72,7 @@ pub fn render_track(
             let target_filename = cover_image_target_filename(asset, &cover.content_hash);
             let target_path = track_dir.join(&target_filename);
 
-            hard_link_or_copy(&asset.path, target_path);
+            hard_link_or_copy(&asset.path, target_path)?;
 
             build.stats.add_image(asset.size);
         }
@@ -82,7 +82,7 @@ pub fn render_track(
     if let Some(track_audio) = &track.audio {
         for audio_asset in &track_audio.assets {
             let audio_format_dir = track_dir.join(&audio_asset.key);
-            fs::create_dir_all(&audio_format_dir).unwrap();
+            ffs::create_dir_all(&audio_format_dir)?;
 
             let asset_basename = &track.asset_basename;
             let extension = audio_asset.extension();
@@ -96,9 +96,9 @@ pub fn render_track(
 
             let hash_dir = audio_format_dir.join(hash);
 
-            fs::create_dir_all(&hash_dir).unwrap();
+            ffs::create_dir_all(&hash_dir)?;
 
-            hard_link_or_copy(&audio_asset.path, hash_dir.join(track_filename));
+            hard_link_or_copy(&audio_asset.path, hash_dir.join(track_filename))?;
 
             build.stats.add_track(audio_asset.size);
         }
@@ -117,11 +117,11 @@ pub fn render_track(
                 .join("extras")
                 .join(hash);
 
-            fs::create_dir_all(&hash_dir).unwrap();
+            ffs::create_dir_all(&hash_dir)?;
 
             let target_path = hash_dir.join(&extra.sanitized_filename);
 
-            hard_link_or_copy(&extra.path, target_path);
+            hard_link_or_copy(&extra.path, target_path)?;
 
             build.stats.add_extra(extra.size);
         }
@@ -143,7 +143,7 @@ pub fn render_track(
             track_prefix
         );
 
-        fs::write(index_dir.join("index.html"), track_html).unwrap();
+        ffs::write(index_dir.join("index.html"), track_html)
     };
 
     if track.index_page {
@@ -154,13 +154,13 @@ pub fn render_track(
             &build.dir,
             RootPrefix(""),
             TrackPrefix(&track_prefix)
-        );
+        )?;
     } else {
         render(
             &track_dir,
             RootPrefix("../"),
             TrackPrefix("")
-        );
+        )?;
     }
 
     // Render track embed pages
@@ -170,7 +170,7 @@ pub fn render_track(
 
             let embed_codes_dir = track_dir.join("embed_codes");
 
-            fs::create_dir_all(&embed_codes_dir).unwrap();
+            ffs::create_dir_all(&embed_codes_dir)?;
 
             let embed_codes_html = track_embed_codes_html(
                 base_url,
@@ -181,13 +181,13 @@ pub fn render_track(
             );
 
 
-            fs::write(embed_codes_dir.join("index.html"), &embed_codes_html).unwrap();
+            ffs::write(embed_codes_dir.join("index.html"), &embed_codes_html)?;
 
             // Render embed page (which contains the actual embedded player)
 
             let track_embed_dir = track_dir.join("embed");
 
-            fs::create_dir_all(&track_embed_dir).unwrap();
+            ffs::create_dir_all(&track_embed_dir)?;
 
             let embed_html = track_embed_html(
                 base_url,
@@ -197,7 +197,7 @@ pub fn render_track(
                 track
             );
 
-            fs::write(track_embed_dir.join("index.html"), &embed_html).unwrap();
+            ffs::write(track_embed_dir.join("index.html"), &embed_html)?;
         }
     }
 
@@ -216,7 +216,7 @@ pub fn render_track(
                     .join(t_unlock_permalink)
                     .join(unlock_page_hash);
 
-                fs::create_dir_all(&unlock_page_dir).unwrap();
+                ffs::create_dir_all(&unlock_page_dir)?;
 
                 let unlock_html = track_unlock_html(
                     build,
@@ -226,7 +226,7 @@ pub fn render_track(
                     unlock_info
                 );
 
-                fs::write(unlock_page_dir.join("index.html"), &unlock_html).unwrap();
+                ffs::write(unlock_page_dir.join("index.html"), &unlock_html)?;
 
                 let download_html = track_download_html(
                     build,
@@ -241,9 +241,9 @@ pub fn render_track(
                 for code in download_codes {
                     let code_dir = download_dir.join(code);
 
-                    fs::create_dir_all(&code_dir).unwrap();
+                    ffs::create_dir_all(&code_dir)?;
 
-                    fs::write(code_dir.join("index.html"), &download_html).unwrap();
+                    ffs::write(code_dir.join("index.html"), &download_html)?;
                 }
             }
             DownloadAccessBundle::Disabled => (),
@@ -260,7 +260,7 @@ pub fn render_track(
                     .join(t_downloads_permalink)
                     .join(download_page_hash);
 
-                fs::create_dir_all(&download_page_dir).unwrap();
+                ffs::create_dir_all(&download_page_dir)?;
 
                 let download_html = track_download_html(
                     build,
@@ -269,7 +269,7 @@ pub fn render_track(
                     track
                 );
 
-                fs::write(download_page_dir.join("index.html"), &download_html).unwrap();
+                ffs::write(download_page_dir.join("index.html"), &download_html)?;
             }
             DownloadAccessBundle::Paycurtain { payment_info, price } => {
                 if let Some(payment_info) = payment_info {
@@ -283,7 +283,7 @@ pub fn render_track(
                         .join(t_purchase_permalink)
                         .join(purchase_page_hash);
 
-                    fs::create_dir_all(&purchase_page_dir).unwrap();
+                    ffs::create_dir_all(&purchase_page_dir)?;
 
                     let purchase_html = track_purchase_html(
                         build,
@@ -294,7 +294,7 @@ pub fn render_track(
                         track
                     );
 
-                    fs::write(purchase_page_dir.join("index.html"), &purchase_html).unwrap();
+                    ffs::write(purchase_page_dir.join("index.html"), &purchase_html)?;
 
                     let t_downloads_permalink = *build.locale.translations.downloads_permalink;
 
@@ -307,7 +307,7 @@ pub fn render_track(
                         .join(t_downloads_permalink)
                         .join(download_page_hash);
 
-                    fs::create_dir_all(&download_page_dir).unwrap();
+                    ffs::create_dir_all(&download_page_dir)?;
 
                     let download_html = track_download_html(
                         build,
@@ -316,7 +316,7 @@ pub fn render_track(
                         track
                     );
 
-                    fs::write(download_page_dir.join("index.html"), &download_html).unwrap();
+                    ffs::write(download_page_dir.join("index.html"), &download_html)?;
                 } else {
                     let track_title = &track.title;
                     let message = format!("No payment info specified for track '{track_title}', no purchase/download option will be displayed for this track.");
@@ -325,4 +325,6 @@ pub fn render_track(
             }
         }
     }
+
+    Ok(())
 }

@@ -65,12 +65,15 @@ pub fn build(gui_context: &Arc<GuiContext<GuiReporter>>) {
         }
 
         {
-            gui_context.cache.lock().unwrap().optimize(
+            if let Err(err) = gui_context.cache.lock().unwrap().optimize(
                 &gui_context.context.cache_dir,
                 invocation_time,
                 site.cache_optimization(),
                 &gui_context.processing
-            );
+            ) {
+                // TODO: Handle error
+                todo!();
+            }
         }
 
         if site.clean_urls() || theming_widget {

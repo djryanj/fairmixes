@@ -1,9 +1,10 @@
 // SPDX-FileCopyrightText: 2026 Simon Repp
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-use std::io;
 use std::path::Path;
 use std::sync::Arc;
+
+use faircamp_util::ffs;
 
 use crate::{
     Context,
@@ -53,7 +54,7 @@ impl IdleSubdir {
         context: &Context,
         path: &Path,
         processing: &Processing<R>
-    ) -> Result<IdleSubdir, io::Error> {
+    ) -> Result<IdleSubdir, ffs::Error> {
         let fair_dir = FairDir::read(
             context,
             path,
@@ -101,7 +102,7 @@ impl IdleSubdir {
         context: &Context,
         processing: &Processing<R>,
         source_path: &SourcePath
-    ) -> Result<(), io::Error> {
+    ) -> Result<(), ffs::Error> {
         match self {
             IdleSubdir::Invalid(_) => {
                 // We don't track descendants of an invalid dir, so there

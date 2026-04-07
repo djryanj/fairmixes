@@ -1,12 +1,13 @@
 // SPDX-FileCopyrightText: 2026 Simon Repp
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-use std::io;
 use std::sync::Mutex;
 
 use chrono::{DateTime, Utc};
 use rayon::prelude::*;
 use sanitize_filename::sanitize;
+
+use faircamp_util::ffs;
 
 use crate::{
     AudioMeta,
@@ -144,7 +145,7 @@ pub fn preprocess<R: Reporter>(
     context: &Context,
     processing: &Processing<R>,
     site: &Site
-) -> Result<ProcSite, io::Error> {
+) -> Result<ProcSite, ffs::Error> {
     let catalogs = site.catalogs_ref()
         .iter()
         .map(|catalog| {
@@ -156,7 +157,7 @@ pub fn preprocess<R: Reporter>(
                 site
             )
         })
-        .collect::<Result<Vec<ProcCatalog>, io::Error>>()?;
+        .collect::<Result<Vec<ProcCatalog>, ffs::Error>>()?;
 
     let artists = site.published_artists_ref()
         .iter()
@@ -169,7 +170,7 @@ pub fn preprocess<R: Reporter>(
                 site
             )
         })
-        .collect::<Result<Vec<ProcArtist>, io::Error>>()?;
+        .collect::<Result<Vec<ProcArtist>, ffs::Error>>()?;
 
     let releases = site.releases_ref()
         .iter()
@@ -239,7 +240,7 @@ pub fn preprocess<R: Reporter>(
                 }
             }
         })
-        .collect::<Result<Vec<ProcRelease>, io::Error>>()?;
+        .collect::<Result<Vec<ProcRelease>, ffs::Error>>()?;
 
     let site_assets = site.assets()
         .iter()
@@ -275,7 +276,7 @@ fn preprocess_theme<R: Reporter>(
     context: &Context,
     processing: &Processing<R>,
     theme: Theme
-) -> Result<ProcTheme, io::Error> {
+) -> Result<ProcTheme, ffs::Error> {
     let dark = match theme.mode {
         ThemeMode::Adaptive |
         ThemeMode::Dark => {
@@ -322,7 +323,7 @@ fn preprocess_theme_paint<R: Reporter>(
     context: &Context,
     paint: &ThemePaint,
     processing: &Processing<R>
-) -> Result<ProcThemePaint, io::Error> {
+) -> Result<ProcThemePaint, ffs::Error> {
     // Preprocess theme background image
     let background_image = match &paint.background_image {
         Some(image_view) => {

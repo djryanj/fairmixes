@@ -16,8 +16,6 @@
 //! Apple Podcasts Categories (2019 Update)
 //! https://www.buzzsprout.com/blog/apple-podcast-categories
 
-use std::fs;
-
 use indoc::formatdoc;
 use uuid::Uuid;
 
@@ -25,6 +23,7 @@ use faircamp_core::{
     ProcSite,
     SiteUrl
 };
+use faircamp_util::ffs;
 use faircamp_util::{
     html_escape_inside_attribute,
     html_escape_outside_attribute
@@ -96,7 +95,7 @@ pub fn render_podcast_rss(
     prefix: Option<Prefix>,
     rss_channel: &RssChannel,
     site: &ProcSite
-) {
+) -> Result<(), ffs::Error> {
     let rss_feed_path = if let Some(prefix) = prefix {
         format!("{prefix}{PODCAST_RSS_FILENAME}")
     } else {
@@ -206,5 +205,5 @@ pub fn render_podcast_rss(
         build.dir.join(PODCAST_RSS_FILENAME)
     };
 
-    fs::write(path, xml).unwrap();
+    ffs::write(path, xml)
 }

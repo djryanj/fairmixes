@@ -356,7 +356,7 @@ pub fn persist_artist<R: Reporter + 'static>(
             _ => unimplemented!()
         }
 
-        artist_mut.regenerate_manifest_in_memory(context)
+        artist_mut.regenerate_manifest_in_memory()
     };
 
     match gui_context.update_artist(&mut mutation, &id.source_path()) {
@@ -407,7 +407,7 @@ pub fn persist_catalog<R: Reporter + 'static>(
             _ => unimplemented!()
         }
 
-        catalog_mut.regenerate_manifest_in_memory(context)
+        catalog_mut.regenerate_manifest_in_memory()
     };
 
     match gui_context.update_catalog(&mut mutation, &id.source_path()) {
@@ -478,7 +478,7 @@ pub fn persist_multitrack<R: Reporter + 'static>(
             _ => unimplemented!()
         }
 
-        multitrack_mut.regenerate_manifest_in_memory(context)
+        multitrack_mut.regenerate_manifest_in_memory()
     };
 
     match gui_context.update_multitrack(&mut mutation, &id.source_path()) {
@@ -582,7 +582,7 @@ pub fn persist_site<R: Reporter + 'static>(
             }
         }
 
-        site_mut.regenerate_manifest_in_memory(context)
+        site_mut.regenerate_manifest_in_memory()
     };
 
     match gui_context.update_site(&mut mutation) {
@@ -672,7 +672,7 @@ pub fn persist_site_group<R: Reporter + 'static>(
             }
         }
 
-        site_group_mut.regenerate_manifest_in_memory(context)
+        site_group_mut.regenerate_manifest_in_memory()
     };
 
     match gui_context.update_site_group(&mut mutation, &id.source_path()) {
@@ -727,7 +727,7 @@ pub fn persist_track<R: Reporter + 'static>(
             _ => unimplemented!()
         }
 
-        track_mut.regenerate_manifest_in_memory(context)
+        track_mut.regenerate_manifest_in_memory()
     };
 
     match gui_context.update_track(&mut mutation, &id.source_path()) {
@@ -775,7 +775,7 @@ pub fn persist_track_group<R: Reporter + 'static>(
             _ => unimplemented!()
         }
 
-        track_group_mut.regenerate_manifest_in_memory(context)
+        track_group_mut.regenerate_manifest_in_memory()
     };
 
     match gui_context.update_track_group(&mut mutation, &id.source_path()) {

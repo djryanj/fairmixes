@@ -3,7 +3,6 @@
 
 use std::collections::HashSet;
 use std::fs::File;
-use std::io;
 use std::io::prelude::*;
 use std::sync::Mutex;
 
@@ -13,6 +12,7 @@ use sanitize_filename::sanitize;
 use zip::{CompressionMethod, ZipWriter};
 use zip::write::SimpleFileOptions;
 
+use faircamp_util::ffs;
 use faircamp_util::{
     deduplicate_filename,
     url_safe_hash_base64
@@ -120,7 +120,7 @@ pub fn preprocess_downloadable_files<R: Reporter>(
     multitrack: &Multitrack,
     processing: &Processing<R>,
     site: &Site
-) -> Result<Vec<ProcArchive>, io::Error> {
+) -> Result<Vec<ProcArchive>, ffs::Error> {
     if multitrack.download_access().disabled_or_external() {
         return Ok(Vec::new());
     }
@@ -429,7 +429,7 @@ pub fn preprocess_multitrack<R: Reporter>(
     multitrack: &Multitrack,
     processing: &Processing<R>,
     site: &Site
-) -> Result<ProcMultitrack, io::Error> {
+) -> Result<ProcMultitrack, ffs::Error> {
     // Preprocess multitrack theme
     let multitrack_theme = preprocess_theme(
         build_invocation_time,
@@ -541,7 +541,7 @@ pub fn preprocess_multitrack<R: Reporter>(
                 *track_number
             )
         })
-        .collect::<Result<Vec<ProcTrack>, io::Error>>()?;
+        .collect::<Result<Vec<ProcTrack>, ffs::Error>>()?;
 
     let archives = preprocess_downloadable_files(
         build_invocation_time,

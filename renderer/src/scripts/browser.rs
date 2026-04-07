@@ -1,8 +1,6 @@
 // SPDX-FileCopyrightText: 2024-2026 Simon Repp
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-use std::fs;
-
 use indoc::formatdoc;
 
 use faircamp_core::{
@@ -13,6 +11,7 @@ use faircamp_core::{
     ProcTrack,
     SortDirection
 };
+use faircamp_util::ffs;
 use faircamp_util::url_safe_hash_base64;
 
 use crate::Build;
@@ -74,7 +73,7 @@ fn artist_js_object(artist: &ProcArtist) -> String {
 pub fn generate_browser_js(
     build: &mut Build,
     site: &ProcSite,
-) {
+) -> Result<(), ffs::Error> {
     let mut releases_asc_by_date = site.public_releases();
 
     releases_asc_by_date.sort_by(|release_a, release_b| {
@@ -143,12 +142,14 @@ pub fn generate_browser_js(
 
     build.asset_hashes.browser_js = Some(url_safe_hash_base64(&js));
 
-    fs::write(
+    ffs::write(
         build.dir.join(BROWSER_JS_FILENAME),
         js
-    ).unwrap();
+    )?;
 
     build.reserve_filename(BROWSER_JS_FILENAME);
+
+    Ok(())
 }
 
 fn multitrack_js_object(

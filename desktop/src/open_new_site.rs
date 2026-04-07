@@ -335,7 +335,7 @@ fn show_site_window(
         move || {
             let log_window = LogWindow::new().unwrap();
 
-            log_window.show();
+            log_window.show().unwrap();
 
             let log_window_weak = log_window.as_weak();
 

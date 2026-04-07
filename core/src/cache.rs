@@ -2,9 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 use std::collections::HashMap;
-use std::fs;
 use std::hash::{DefaultHasher, Hash, Hasher};
-use std::io;
 use std::mem;
 use std::path::Path;
 use std::sync::Arc;
@@ -12,6 +10,7 @@ use std::sync::Arc;
 use chrono::{DateTime, Duration, Utc};
 use serde_derive::{Deserialize, Serialize};
 
+use faircamp_util::ffs;
 use faircamp_util::{ensure_empty_dir, format_bytes};
 
 use crate::{
@@ -43,7 +42,7 @@ use crate::util::string_from_os;
 /// details) change, the cache version can be updated, prompting a complete cache
 /// purge and rebuild for site operators picking up the new version of
 /// faircamp. More granular cache data invalidation can also be performed at the
-/// manifest level, by updating the version included in the `CACHE_SERIALIZATION_KEY`
+/// snapshot level, by updating the version included in the `CACHE_SERIALIZATION_KEY`
 /// constant of either of [Archives], [Audio], [Image] or [ProceduralCover]. This latter
 /// mechanism should always be preferred, as cache rebuilds are expensive for users!
 const CACHE_VERSION_MARKER: &str = "cache1.marker";
@@ -57,19 +56,19 @@ pub struct Cache {
     assets: HashMap<String, bool>,
     pub audio: Vec<Arc<Audio>>,
     pub images: Vec<Arc<Image>>,
-    /// We register all manifests found in the cache here. Afterwards we iterate
-    /// through all of them, using those with a known manifest extension
-    /// (e.g. ".image1.bincode") as entry points for retrieving metadata for
+    pub procedural_covers: Vec<Arc<ProceduralCover>>,
+    /// We register all snapshots found in the cache here. Afterwards we iterate
+    /// through all of them, using those with a known snapshot extension
+    /// (e.g. ".image1") as entry points for retrieving metadata for
     /// archives, audio, images and procedural covers.
-    /// Assets referenced in the manifests that do not appear in
+    /// Assets referenced in the snapshots that do not appear in
     /// `assets` mean that the asset reference is corrupt (we then remove
     /// the reference). The other way around, every time we find an asset
     /// we set its `used` flag (the value in the HashMap) to `true`.
     /// At the end of the cache retrieval process we know that all
     /// files in the registry that haven't been tagged as used are orphaned
     /// and can therefore be removed.
-    manifests: Vec<String>,
-    pub procedural_covers: Vec<Arc<ProceduralCover>>
+    snapshots: Vec<String>
 }
 
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -176,15 +175,15 @@ impl Cache {
             assets: HashMap::new(),
             audio: Vec::new(),
             images: Vec::new(),
-            manifests: Vec::new(),
-            procedural_covers: Vec::new()
+            procedural_covers: Vec::new(),
+            snapshots: Vec::new()
         }
     }
 
     /// Based on optimization strategy this does varying things:
     /// - Either it completely wipes the cache after a build
     /// - In any other case it always goes through all cached data and
-    ///   repersists the manifests to the cache (note here that this happens
+    ///   repersists the snapshots to the cache (note here that this happens
     ///   after the build) to ensure that the `marked_stale` fields get updated
     ///   on disk, as those might change during each build when assets are not
     ///   used.
@@ -199,9 +198,9 @@ impl Cache {
         invocation_time: DateTime<Utc>,
         optimization: CacheOptimization,
         processing: &Processing<R>
-    ) -> Result<(), io::Error> {
+    ) -> Result<(), ffs::Error> {
         if optimization == CacheOptimization::Wipe {
-            fs::remove_dir_all(cache_dir)?;
+            ffs::remove_dir_all(cache_dir)?;
 
             let message = String::from("Wiped cache");
             processing.reporter.report(ProcessingMessageCategory::Cache, message);
@@ -259,10 +258,8 @@ impl Cache {
         &mut self,
         cache_dir: &Path,
         processing: &Processing<R>
-    ) -> Result<(), io::Error> {
-        for dir_entry_result in cache_dir.read_dir()? {
-            let dir_entry = dir_entry_result?;
-
+    ) -> Result<(), ffs::Error> {
+        for dir_entry in ffs::read_dir(cache_dir)? {
             if let Ok(file_type) = dir_entry.file_type() {
                 let file_name = string_from_os(dir_entry.file_name());
 
@@ -270,11 +267,14 @@ impl Cache {
                     let message = format!("Removing incompatible cache directory {file_name} - it was probably created with a different version of faircamp.");
                     processing.reporter.report(ProcessingMessageCategory::Cache, message);
 
-                    fs::remove_dir_all(dir_entry.path())?;
+                    ffs::remove_dir_all(dir_entry.path())?;
                 } else if file_type.is_file() {
-
-                    if file_name.ends_with(".bincode") {
-                        self.manifests.push(file_name);
+                    if file_name.ends_with(ArchivesSnapshot::EXTENSION) ||
+                        file_name.ends_with(AudioSnapshot::EXTENSION) ||
+                        file_name.ends_with(ImageSnapshot::EXTENSION) ||
+                        file_name.ends_with(ProceduralCoverSnapshot::EXTENSION)
+                    {
+                        self.snapshots.push(file_name);
                     } else if file_name != CACHE_VERSION_MARKER {
                         self.assets.insert(file_name, false);
                     }
@@ -292,13 +292,13 @@ impl Cache {
         &mut self,
         cache_dir: &Path,
         processing: &Processing<R>
-    ) -> Result<(), io::Error> {
+    ) -> Result<(), ffs::Error> {
         for (file_name, used) in self.assets.drain() {
             if !used {
-                let message = format!("Removing orphaned cache asset ({file_name}).");
+                let message = format!("Removing orphaned cache asset ({file_name})");
                 processing.reporter.report(ProcessingMessageCategory::Cache, message);
 
-                fs::remove_file(cache_dir.join(file_name))?;
+                ffs::remove_file(cache_dir.join(file_name))?;
             }
         }
 
@@ -342,7 +342,7 @@ impl Cache {
     pub fn retrieve<R: Reporter>(
         context: &Context,
         processing: &Processing<R>
-    ) -> Result<Cache, io::Error> {
+    ) -> Result<Cache, ffs::Error> {
         let mut cache = Cache::new();
 
         let version_marker_file = context.cache_dir.join(CACHE_VERSION_MARKER);
@@ -369,10 +369,10 @@ impl Cache {
 
                 ensure_empty_dir(&context.cache_dir)?;
             } else {
-                fs::create_dir_all(&context.cache_dir)?;
+                ffs::create_dir_all(&context.cache_dir)?;
             }
 
-            fs::write(version_marker_file, "")?;
+            ffs::write(version_marker_file, "")?;
         }
 
         Ok(cache)
@@ -383,10 +383,10 @@ impl Cache {
         context: &Context,
         file_name: &str,
         processing: &Processing<R>
-    ) -> Result<(), io::Error> {
-        let manifest_path = context.cache_dir.join(file_name);
+    ) -> Result<(), ffs::Error> {
+        let snapshot_path = context.cache_dir.join(file_name);
 
-        if let Some(mut archives_snapshot) = ArchivesSnapshot::deserialize(&manifest_path) {
+        if let Some(mut archives_snapshot) = ArchivesSnapshot::deserialize(&snapshot_path) {
             let mut dead_references_removed = false;
 
             archives_snapshot.formats.retain(|archive| {
@@ -408,14 +408,14 @@ impl Cache {
 
                 self.archives.push(Arc::new(archives_snapshot.into_archives()));
             } else {
-                // No single cached asset present, we throw away the manifest
-                fs::remove_file(&manifest_path)?;
+                // No single cached asset present, we throw away the snapshot
+                ffs::remove_file(&snapshot_path)?;
             }
         } else {
-            let message = format!("Removing incompatible archives cache manifest ({file_name}) - it was probably created with a different version of faircamp.");
+            let message = format!("Removing incompatible archives cache snapshot ({file_name}) - it was probably created with a different version of faircamp.");
             processing.reporter.report(ProcessingMessageCategory::Cache, message);
 
-            fs::remove_file(&manifest_path)?;
+            ffs::remove_file(&snapshot_path)?;
         }
 
         Ok(())
@@ -426,10 +426,10 @@ impl Cache {
         context: &Context,
         file_name: &str,
         processing: &Processing<R>
-    ) -> Result<(), io::Error> {
-        let manifest_path = context.cache_dir.join(file_name);
+    ) -> Result<(), ffs::Error> {
+        let snapshot_path = context.cache_dir.join(file_name);
 
-        if let Some(mut audio_snapshot) = AudioSnapshot::deserialize(&manifest_path) {
+        if let Some(mut audio_snapshot) = AudioSnapshot::deserialize(&snapshot_path) {
             if audio_snapshot.hash.incompatible_version() {
                 match recompute_hash(
                     context,
@@ -443,7 +443,7 @@ impl Cache {
                         let message = format!("Removing audio cache snapshot {file_name} because its hash was incompatible (from a different version of faircamp) and no files were available to recompute it.");
                         processing.reporter.report(ProcessingMessageCategory::Cache, message);
 
-                        fs::remove_file(manifest_path)?;
+                        ffs::remove_file(snapshot_path)?;
 
                         return Ok(());
                     }
@@ -472,7 +472,7 @@ impl Cache {
             let message = format!("Removing incompatible audio cache snapshot ({file_name}) - it was probably created with a different version of faircamp.");
             processing.reporter.report(ProcessingMessageCategory::Cache, message);
 
-            fs::remove_file(&manifest_path)?;
+            ffs::remove_file(&snapshot_path)?;
         }
 
         Ok(())
@@ -483,10 +483,10 @@ impl Cache {
         context: &Context,
         file_name: &str,
         processing: &Processing<R>
-    ) -> Result<(), io::Error> {
-        let manifest_path = &context.cache_dir.join(file_name);
+    ) -> Result<(), ffs::Error> {
+        let snapshot_path = &context.cache_dir.join(file_name);
 
-        if let Some(mut image_snapshot) = ImageSnapshot::deserialize(manifest_path) {
+        if let Some(mut image_snapshot) = ImageSnapshot::deserialize(snapshot_path) {
             if image_snapshot.hash.incompatible_version() {
                 match recompute_hash(
                     context,
@@ -500,7 +500,7 @@ impl Cache {
                         let message = format!("Removing image cache snapshot {file_name} because its hash was incompatible (from a different version of faircamp) and no files were available to recompute it.");
                         processing.reporter.report(ProcessingMessageCategory::Cache, message);
 
-                        fs::remove_file(manifest_path)?;
+                        ffs::remove_file(snapshot_path)?;
 
                         return Ok(());
                     }
@@ -572,14 +572,14 @@ impl Cache {
 
                 self.images.push(Arc::new(image_snapshot.to_image()));
             } else {
-                // No single cached asset present, we throw away the manifest
-                fs::remove_file(manifest_path)?;
+                // No single cached asset present, we throw away the snapshot
+                ffs::remove_file(snapshot_path)?;
             }
         } else {
-            let message = format!("Removing incompatible image cache manifest ({file_name}) - it was probably created with a different version of faircamp.");
+            let message = format!("Removing incompatible image cache snapshot ({file_name}) - it was probably created with a different version of faircamp.");
             processing.reporter.report(ProcessingMessageCategory::Cache, message);
 
-            fs::remove_file(manifest_path)?;
+            ffs::remove_file(snapshot_path)?;
         }
 
         Ok(())
@@ -590,10 +590,10 @@ impl Cache {
         context: &Context,
         file_name: &str,
         processing: &Processing<R>
-    ) -> Result<(), io::Error> {
-        let manifest_path = context.cache_dir.join(file_name);
+    ) -> Result<(), ffs::Error> {
+        let snapshot_path = context.cache_dir.join(file_name);
 
-        if let Some(procedural_cover_snapshot) = ProceduralCoverSnapshot::deserialize(&manifest_path) {
+        if let Some(procedural_cover_snapshot) = ProceduralCoverSnapshot::deserialize(&snapshot_path) {
             if self.assets.contains_key(&procedural_cover_snapshot.mutable.asset_120.filename) &&
                 self.assets.contains_key(&procedural_cover_snapshot.mutable.asset_240.filename) &&
                 self.assets.contains_key(&procedural_cover_snapshot.mutable.asset_480.filename) &&
@@ -612,14 +612,14 @@ impl Cache {
                 // by letting all assets become orphaned so the cache removes
                 // them afterwards.
 
-                // Throw away the manifest
-                fs::remove_file(&manifest_path)?;
+                // Throw away the snapshot
+                ffs::remove_file(&snapshot_path)?;
             }
         } else {
-            let message = format!("Removing incompatible archives cache manifest ({file_name}) - it was probably created with a different version of faircamp.");
+            let message = format!("Removing incompatible archives cache snapshot ({file_name}) - it was probably created with a different version of faircamp.");
             processing.reporter.report(ProcessingMessageCategory::Cache, message);
 
-            fs::remove_file(&manifest_path)?;
+            ffs::remove_file(&snapshot_path)?;
         }
 
         Ok(())
@@ -629,8 +629,8 @@ impl Cache {
         &mut self,
         context: &Context,
         processing: &Processing<R>
-    ) -> Result<(), io::Error> {
-        for file_name in mem::take(&mut self.manifests) {
+    ) -> Result<(), ffs::Error> {
+        for file_name in mem::take(&mut self.snapshots) {
             if file_name.ends_with(ArchivesSnapshot::EXTENSION) {
                 self.retrieve_archives(
                     context,
@@ -656,10 +656,9 @@ impl Cache {
                     processing
                 )?;
             } else {
-                let message = format!("Removing incompatible cache snapshot {file_name} - it was probably created with a different version of faircamp.");
-                processing.reporter.report(ProcessingMessageCategory::Cache, message);
-
-                fs::remove_file(context.cache_dir.join(&file_name))?;
+                // Snapshots processed here are already prefiltered to have a
+                // known extension
+                unreachable!()
             }
         }
 
@@ -697,7 +696,7 @@ impl Cache {
         extension: &str,
         processing: &Processing<R>,
         source_path: &Path,
-    ) -> Result<AudioView, io::Error> {
+    ) -> Result<AudioView, ffs::Error> {
         // First attempt to get existing audio by matching against multiple
         // superficial markers (same relative path in catalog, same filesize,
         // same modified date)
@@ -798,7 +797,7 @@ impl Cache {
         processing: &Processing<R>,
         title: &str,
         tracks: &[&Track]
-    ) -> Result<Arc<ProceduralCover>, io::Error> {
+    ) -> Result<Arc<ProceduralCover>, ffs::Error> {
         // Compute a signature for the needed cover, factoring in all data
         // that is used in the generation of the cover (cover generator and
         // tracks).

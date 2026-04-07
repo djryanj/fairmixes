@@ -1,8 +1,6 @@
 // SPDX-FileCopyrightText: 2026 Simon Repp
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-use std::fs;
-use std::io;
 use std::hash::Hash;
 use std::path::Path;
 
@@ -13,6 +11,7 @@ use faircamp_core::{
     ProcTrackWithMultitrackContext,
     SiteUrl
 };
+use faircamp_util::ffs;
 use faircamp_util::{
     hard_link_or_copy,
     hash_with_salt
@@ -52,12 +51,12 @@ pub fn render_artist(
     artist: &ProcArtist,
     build: &mut Build,
     site: &ProcSite,
-) -> Result<(), io::Error> {
+) -> Result<(), ffs::Error> {
     let artist_dir = build.dir.join(&artist.permalink);
 
     build.reserve_filename(artist.permalink.clone());
 
-    fs::create_dir_all(&artist_dir).unwrap();
+    ffs::create_dir_all(&artist_dir).unwrap();
 
     // TODO: Should happen elsewhere
     if artist.image
@@ -71,7 +70,7 @@ pub fn render_artist(
         // Render artist m3u playlist
         if artist.m3u {
             let r_m3u = m3u::generate_for_artist(&artist, base_url, site);
-            fs::write(artist_dir.join(M3U_PLAYLIST_FILENAME), r_m3u).unwrap();
+            ffs::write(artist_dir.join(M3U_PLAYLIST_FILENAME), r_m3u)?;
         }
 
         // Render artist feeds
@@ -92,7 +91,7 @@ pub fn render_artist(
             write_background_image(
                 asset,
                 build
-            );
+            )?;
         }
     }
 
@@ -102,7 +101,7 @@ pub fn render_artist(
             write_background_image(
                 asset,
                 build
-            );
+            )?;
         }
     }
 
@@ -112,7 +111,7 @@ pub fn render_artist(
             let target_filename = artist_image_target_filename(asset, &artist_image.content_hash);
             let target_path = artist_dir.join(&target_filename);
 
-            hard_link_or_copy(&asset.path, target_path);
+            hard_link_or_copy(&asset.path, target_path)?;
 
             build.stats.add_image(asset.size);
         }
@@ -127,7 +126,7 @@ pub fn render_artist(
             artist_prefix: ArtistPrefix,
             index_dir: &Path,
             root_prefix: RootPrefix
-        | -> Result<(), io::Error> {
+        | -> Result<(), ffs::Error> {
             let artist_html = artist_html(
                 artist,
                 artist_prefix,
@@ -136,7 +135,7 @@ pub fn render_artist(
                 site
             );
 
-            fs::write(index_dir.join("index.html"), artist_html)
+            ffs::write(index_dir.join("index.html"), artist_html)
         };
 
         if artist.index_page {
@@ -166,7 +165,7 @@ fn render_artist_feeds(
     base_url: &SiteUrl,
     build: &mut Build,
     site: &ProcSite
-) -> Result<(), io::Error> {
+) -> Result<(), ffs::Error> {
     let prefix = Some(Prefix(&artist.permalink));
 
     // Write feed image
@@ -174,7 +173,7 @@ fn render_artist_feeds(
         let target_filename = feed_image_target_filename(feed_image);
         let target_path = artist_dir.join(&target_filename);
 
-        hard_link_or_copy(&feed_image.path, target_path);
+        hard_link_or_copy(&feed_image.path, target_path)?;
 
         build.stats.add_image(feed_image.size);
     }
@@ -239,7 +238,7 @@ fn render_artist_feeds(
             build,
             prefix,
             site
-        );
+        )?;
     }
 
     // Render RSS feeds
@@ -395,14 +394,14 @@ fn render_artist_feeds(
             prefix,
             &rss_channel,
             site
-        );
+        )?;
     }
 
     // Render subscription choices page
 
     let subscribe_dir = artist_dir.join(*build.locale.translations.subscribe_permalink);
 
-    fs::create_dir_all(&subscribe_dir)?;
+    ffs::create_dir_all(&subscribe_dir)?;
 
     let subscribe_html = subscribe_html(
         base_url,
@@ -415,7 +414,7 @@ fn render_artist_feeds(
         &artist.name
     );
 
-    fs::write(subscribe_dir.join("index.html"), subscribe_html)?;
+    ffs::write(subscribe_dir.join("index.html"), subscribe_html)?;
 
     Ok(())
 }

@@ -1,9 +1,11 @@
 // SPDX-FileCopyrightText: 2021-2026 Simon Repp
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+use std::fmt::{Display, Formatter};
 use std::path::Path;
 
 use chrono::{DateTime, Utc};
+use indoc::formatdoc;
 
 use faircamp_core::{
     Locale,
@@ -14,6 +16,7 @@ use faircamp_core::{
     ProcSite
 };
 use faircamp_translations::Translations;
+use faircamp_util::ffs;
 use faircamp_util::{ensure_empty_dir, hard_link_or_copy};
 
 mod artist;
@@ -65,6 +68,41 @@ use track::render_track;
 use widgets::Truncation;
 
 pub use build::Stats;
+
+pub enum RenderError {
+    FilesystemError(ffs::Error),
+    UserAssetCollisions(Vec<String>)
+}
+
+impl Display for RenderError {
+    fn fmt(&self, formatter: &mut Formatter) -> std::fmt::Result {
+        match self {
+            RenderError::FilesystemError(error) => {
+                write!(formatter, "{error}")
+            }
+            RenderError::UserAssetCollisions(collisions) => {
+                let collisions_joined = collisions
+                    .iter()
+                    .map(|filename| format!("'{filename}'"))
+                    .collect::<Vec<_>>()
+                    .join(", ");
+
+                let message = formatdoc!(r#"
+                    One or more filenames of your custom site assets collide with filenames already used by faircamp itself: {collisions_joined}
+                    Please rename the respective site assets, making sure to update all references pointing to it (both in site_metadata and in your own files, if applies).
+                "#);
+
+                write!(formatter, "{message}")
+            }
+        }
+    }
+}
+
+impl From<ffs::Error> for RenderError {
+    fn from(error: ffs::Error) -> RenderError {
+        RenderError::FilesystemError(error)
+    }
+}
 
 /// Takes `seconds` and adaptively formats them as `M:SS`, or `H:MM:SS` if
 /// longer than one hour.
@@ -206,7 +244,7 @@ pub fn render(
     invocation_time: DateTime<Utc>,
     site: &ProcSite,
     theming_widget: bool
-) -> Result<Stats, String> {
+) -> Result<Stats, RenderError> {
     let locale = if debug_translations {
         Locale::keys()
     } else {
@@ -220,11 +258,9 @@ pub fn render(
         theming_widget
     );
 
-    ensure_empty_dir(&build.dir);
+    ensure_empty_dir(&build.dir)?;
 
-    if let Err(err) = render_site(&mut build, site) {
-        return Err(err);
-    }
+    render_site(&mut build, site)?;
 
     Ok(build.stats)
 }
@@ -232,17 +268,19 @@ pub fn render(
 fn write_background_image(
     asset: &ProcBackgroundAsset,
     build: &mut Build
-) {
+) -> Result<(), ffs::Error> {
     let target_filename = background_image_target_filename(asset);
 
     // If the filename is already reserved, we know we have already written it
     // (the same background image may be reused for different theme
     // variations), then we can simply return.
-    if !build.reserve_filename(&target_filename) { return; }
+    if !build.reserve_filename(&target_filename) { return Ok(()); }
 
     let target_path = build.dir.join(&target_filename);
 
-    hard_link_or_copy(&asset.path, target_path);
+    hard_link_or_copy(&asset.path, target_path)?;
 
     build.stats.add_image(asset.size);
+
+    Ok(())
 }

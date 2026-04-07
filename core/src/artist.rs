@@ -1,12 +1,12 @@
 // SPDX-FileCopyrightText: 2021-2026 Simon Repp
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-use std::fs;
-use std::io;
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex};
 
 use log::info;
+
+use faircamp_util::ffs;
 
 use crate::{
     Cache,
@@ -337,7 +337,7 @@ impl Artist {
         context: &Context,
         fair_dir: FairDir,
         processing: &Processing<R>
-    ) -> Result<Arc<Artist>, io::Error> {
+    ) -> Result<Arc<Artist>, ffs::Error> {
         let source_path = fair_dir.source_path(context);
 
         let mut artist = Artist::new(
@@ -354,7 +354,7 @@ impl Artist {
 
         info!("Reading artist manifest {}", artist_manifest.display());
 
-        let manifest_content = fs::read_to_string(artist_manifest)?;
+        let manifest_content = ffs::read_to_string(artist_manifest)?;
 
         artist.apply_manifest(
             cache,
@@ -465,7 +465,7 @@ impl Artist {
         context: &Context,
         processing: &Processing<R>,
         source_path: &SourcePath
-    ) -> Result<(), io::Error> {
+    ) -> Result<(), ffs::Error> {
         if source_path.is_direct_descendant_of(&self.source_path) {
             // Add/replace a direct descendant of the artist dir
 
@@ -510,10 +510,7 @@ impl Artist {
 
     /// Regenerates the in-memory content (= stored eno markup) of the
     /// manifest, but notably does not write the manifest file to disk.
-    pub fn regenerate_manifest_in_memory(
-        &mut self,
-        context: &Context
-    ) -> Result<(), UpdateError> {
+    pub fn regenerate_manifest_in_memory(&mut self) -> Result<(), UpdateError> {
         if self.manifest.syntax_error.is_some() {
             return Err(UpdateError::InvalidManifest);
         }

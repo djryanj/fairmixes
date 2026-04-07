@@ -1,9 +1,9 @@
 // SPDX-FileCopyrightText: 2026 Simon Repp
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-use std::io;
-
 use chrono::{DateTime, Utc};
+
+use faircamp_util::ffs;
 
 use crate::{
     Catalog,
@@ -26,7 +26,7 @@ pub fn preprocess_catalog<R: Reporter>(
     context: &Context,
     processing: &Processing<R>,
     site: &Site
-) -> Result<ProcCatalog, io::Error> {
+) -> Result<ProcCatalog, ffs::Error> {
     // Preprocess catalog theme
     let catalog_theme = preprocess_theme(
         build_invocation_time,

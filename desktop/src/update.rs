@@ -38,8 +38,6 @@ pub fn update<R: Reporter + 'static>(
 
     let site = gui_context.site_ref();
 
-    let site_dir = gui_context.context.site_dir.clone();
-
     let update = move || {
         let site_window = site_window_weak.unwrap();
 

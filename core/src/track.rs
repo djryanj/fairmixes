@@ -1,12 +1,12 @@
 // SPDX-FileCopyrightText: 2021-2026 Simon Repp
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-use std::fs;
-use std::io;
 use std::path::PathBuf;
 use std::sync::{Arc, Mutex};
 
 use log::info;
+
+use faircamp_util::ffs;
 
 use crate::{
     AudioView,
@@ -358,7 +358,7 @@ impl Track {
         default_chains: TrackDefaultChains,
         fair_dir: FairDir,
         processing: &Processing<R>
-    ) -> Result<Arc<Track>, io::Error> {
+    ) -> Result<Arc<Track>, ffs::Error> {
         let source_path = fair_dir.source_path(context);
 
         let mut track = Track::new(
@@ -369,7 +369,7 @@ impl Track {
         if let Some(track_manifest) = &fair_dir.track_manifest {
             info!("Reading track manifest {}", track_manifest.display());
 
-            let manifest_content = fs::read_to_string(track_manifest)?;
+            let manifest_content = ffs::read_to_string(track_manifest)?;
 
             track.apply_manifest(
                 cache,
@@ -506,10 +506,7 @@ impl Track {
 
     /// Regenerates the in-memory content (= stored eno markup) of the
     /// manifest, but notably does not write the manifest file to disk.
-    pub fn regenerate_manifest_in_memory(
-        &mut self,
-        context: &Context
-    ) -> Result<(), UpdateError> {
+    pub fn regenerate_manifest_in_memory(&mut self) -> Result<(), UpdateError> {
         if self.manifest.syntax_error.is_some() {
             return Err(UpdateError::InvalidManifest);
         }
@@ -718,7 +715,7 @@ impl Track {
         context: &Context,
         processing: &Processing<R>,
         source_path: &SourcePath
-    )-> Result<(), io::Error> {
+    )-> Result<(), ffs::Error> {
         // Tracks can reside in the multitrack directory or in their own
         // directory, but in the case of this being called, we can assume
         // that the caller made sure this is a track that can have

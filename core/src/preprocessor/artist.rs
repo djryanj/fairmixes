@@ -1,9 +1,9 @@
 // SPDX-FileCopyrightText: 2026 Simon Repp
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-use std::io;
-
 use chrono::{DateTime, Utc};
+
+use faircamp_util::ffs;
 
 use crate::{
     Artist,
@@ -26,7 +26,7 @@ pub fn preprocess_artist<R: Reporter>(
     context: &Context,
     processing: &Processing<R>,
     site: &Site
-) -> Result<ProcArtist, io::Error> {
+) -> Result<ProcArtist, ffs::Error> {
     let mut feed_image = None;
     let mut image = None;
 

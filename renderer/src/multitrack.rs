@@ -1,7 +1,6 @@
 // SPDX-FileCopyrightText: 2026 Simon Repp
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-use std::fs;
 use std::hash::Hash;
 use std::path::Path;
 
@@ -12,6 +11,7 @@ use faircamp_core::{
     ProcSite,
     SiteUrl
 };
+use faircamp_util::ffs;
 use faircamp_util::{hard_link_or_copy, hash_with_salt};
 
 use crate::{
@@ -55,13 +55,13 @@ pub fn render_multitrack(
     build: &mut Build,
     multitrack: &ProcMultitrack,
     site: &ProcSite
-) {
+) -> Result<(), ffs::Error> {
     let multitrack_dir = build.dir.join(&multitrack.permalink);
 
     build.reserve_filename(multitrack.permalink.clone());
 
     // Write multitrack dir
-    fs::create_dir_all(&multitrack_dir).unwrap();
+    ffs::create_dir_all(&multitrack_dir)?;
 
     // Write multitrack theme background image (dark)
     if let Some(dark) = &multitrack.theme.dark {
@@ -69,7 +69,7 @@ pub fn render_multitrack(
             write_background_image(
                 asset,
                 build
-            );
+            )?;
         }
     }
 
@@ -79,7 +79,7 @@ pub fn render_multitrack(
             write_background_image(
                 asset,
                 build
-            );
+            )?;
         }
     }
 
@@ -89,7 +89,7 @@ pub fn render_multitrack(
             let target_filename = cover_image_target_filename(asset, &cover.content_hash);
             let target_path = multitrack_dir.join(&target_filename);
 
-            hard_link_or_copy(&asset.path, target_path);
+            hard_link_or_copy(&asset.path, target_path)?;
 
             build.stats.add_image(asset.size);
         }
@@ -110,7 +110,7 @@ pub fn render_multitrack(
             site
         );
 
-        fs::write(index_dir.join("index.html"), multitrack_html).unwrap();
+        ffs::write(index_dir.join("index.html"), multitrack_html)
     };
 
     if multitrack.index_page {
@@ -121,13 +121,13 @@ pub fn render_multitrack(
             &build.dir,
             MultitrackPrefix(&multitrack_prefix),
             RootPrefix("")
-        );
+        )?;
     } else {
         render(
             &multitrack_dir,
             MultitrackPrefix(""),
             RootPrefix("../")
-        );
+        )?;
     }
 
     if let Some(base_url) = &site.base_url {
@@ -139,7 +139,7 @@ pub fn render_multitrack(
                 site
             );
 
-            fs::write(multitrack_dir.join(M3U_PLAYLIST_FILENAME), r_m3u).unwrap();
+            ffs::write(multitrack_dir.join(M3U_PLAYLIST_FILENAME), r_m3u)?;
         }
 
         // Render feeds
@@ -150,7 +150,7 @@ pub fn render_multitrack(
                 multitrack,
                 &multitrack_dir,
                 site
-            );
+            )?;
         }
 
         // Render multitrack embed pages
@@ -161,7 +161,7 @@ pub fn render_multitrack(
 
             let embed_codes_dir = multitrack_dir.join("embed_codes");
 
-            fs::create_dir_all(&embed_codes_dir).unwrap();
+            ffs::create_dir_all(&embed_codes_dir)?;
 
             let embed_codes_html = multitrack_embed_codes_html(
                 base_url,
@@ -171,13 +171,13 @@ pub fn render_multitrack(
                 site
             );
 
-            fs::write(embed_codes_dir.join("index.html"), &embed_codes_html).unwrap();
+            ffs::write(embed_codes_dir.join("index.html"), &embed_codes_html)?;
 
             // Render embed page (which contains the actual embedded player)
 
             let embed_dir = multitrack_dir.join("embed");
 
-            fs::create_dir_all(&embed_dir).unwrap();
+            ffs::create_dir_all(&embed_dir)?;
 
             let embed_html = multitrack_embed_html(
                 base_url,
@@ -187,7 +187,7 @@ pub fn render_multitrack(
                 site
             );
 
-            fs::write(embed_dir.join("index.html"), &embed_html).unwrap();
+            ffs::write(embed_dir.join("index.html"), &embed_html)?;
         }
     }
 
@@ -211,11 +211,11 @@ pub fn render_multitrack(
                     .join(&asset.key)
                     .join(hash);
 
-                fs::create_dir_all(&hash_dir).unwrap();
+                ffs::create_dir_all(&hash_dir)?;
 
                 let target_path = hash_dir.join(&archive_filename);
 
-                hard_link_or_copy(&asset.path, target_path);
+                hard_link_or_copy(&asset.path, target_path)?;
 
                 build.stats.add_archive(asset.size);
             }
@@ -233,11 +233,11 @@ pub fn render_multitrack(
                         .join("extras")
                         .join(hash);
 
-                    fs::create_dir_all(&hash_dir).unwrap();
+                    ffs::create_dir_all(&hash_dir)?;
 
                     let target_path = hash_dir.join(&extra.sanitized_filename);
 
-                    hard_link_or_copy(&extra.path, target_path);
+                    hard_link_or_copy(&extra.path, target_path)?;
 
                     build.stats.add_extra(extra.size);
                 }
@@ -268,9 +268,9 @@ pub fn render_multitrack(
                     unlock_info
                 );
 
-                fs::create_dir_all(&unlock_page_dir).unwrap();
+                ffs::create_dir_all(&unlock_page_dir)?;
 
-                fs::write(unlock_page_dir.join("index.html"), unlock_html).unwrap();
+                ffs::write(unlock_page_dir.join("index.html"), unlock_html)?;
 
                 let download_html = multitrack_download_html(
                     build,
@@ -285,9 +285,9 @@ pub fn render_multitrack(
                 for code in download_codes {
                     let code_dir = download_dir.join(code);
 
-                    fs::create_dir_all(&code_dir).unwrap();
+                    ffs::create_dir_all(&code_dir)?;
 
-                    fs::write(code_dir.join("index.html"), &download_html).unwrap();
+                    ffs::write(code_dir.join("index.html"), &download_html)?;
                 }
             }
             DownloadAccessBundle::Disabled => (),
@@ -309,9 +309,9 @@ pub fn render_multitrack(
                     .join(t_downloads_permalink)
                     .join(download_page_hash);
 
-                fs::create_dir_all(&download_page_dir).unwrap();
+                ffs::create_dir_all(&download_page_dir)?;
 
-                fs::write(download_page_dir.join("index.html"), download_html).unwrap();
+                ffs::write(download_page_dir.join("index.html"), download_html)?;
             }
             DownloadAccessBundle::Paycurtain { payment_info, price } => {
                 if let Some(payment_info) = payment_info {
@@ -333,9 +333,9 @@ pub fn render_multitrack(
                         site
                     );
 
-                    fs::create_dir_all(&purchase_page_dir).unwrap();
+                    ffs::create_dir_all(&purchase_page_dir)?;
 
-                    fs::write(purchase_page_dir.join("index.html"), purchase_html).unwrap();
+                    ffs::write(purchase_page_dir.join("index.html"), purchase_html)?;
 
                     let download_html = multitrack_download_html(
                         build,
@@ -353,9 +353,9 @@ pub fn render_multitrack(
                         .join(t_downloads_permalink)
                         .join(download_page_hash);
 
-                    fs::create_dir_all(&download_page_dir).unwrap();
+                    ffs::create_dir_all(&download_page_dir)?;
 
-                    fs::write(download_page_dir.join("index.html"), download_html).unwrap();
+                    ffs::write(download_page_dir.join("index.html"), download_html)?;
                 } else {
                     let multitrack_title = &multitrack.title;
                     let message = format!("No payment info specified for multitrack '{multitrack_title}', no purchase/download option will be displayed for this release.");
@@ -364,6 +364,8 @@ pub fn render_multitrack(
             }
         }
     }
+
+    Ok(())
 }
 
 fn render_multitrack_feeds(
@@ -372,7 +374,7 @@ fn render_multitrack_feeds(
     multitrack: &ProcMultitrack,
     multitrack_dir: &Path,
     site: &ProcSite
-) {
+)-> Result<(), ffs::Error>  {
     let prefix = Some(Prefix(&multitrack.permalink));
 
     // Write feed image
@@ -380,7 +382,7 @@ fn render_multitrack_feeds(
         let target_filename = feed_image_target_filename(feed_image);
         let target_path = multitrack_dir.join(&target_filename);
 
-        hard_link_or_copy(&feed_image.path, target_path);
+        hard_link_or_copy(&feed_image.path, target_path)?;
 
         build.stats.add_image(feed_image.size);
     }
@@ -457,7 +459,7 @@ fn render_multitrack_feeds(
             build,
             prefix,
             site
-        );
+        )?;
     }
 
     // Render RSS feeds
@@ -608,14 +610,14 @@ fn render_multitrack_feeds(
             prefix,
             &rss_channel,
             site
-        );
+        )?;
     }
 
     // Render subscription choices page
 
     let subscribe_dir = multitrack_dir.join(*build.locale.translations.subscribe_permalink);
 
-    fs::create_dir_all(&subscribe_dir).unwrap();
+    ffs::create_dir_all(&subscribe_dir)?;
 
     let subscribe_html = subscribe_html(
         base_url,
@@ -628,5 +630,7 @@ fn render_multitrack_feeds(
         &multitrack.title
     );
 
-    fs::write(subscribe_dir.join("index.html"), subscribe_html).unwrap();
+    ffs::write(subscribe_dir.join("index.html"), subscribe_html)?;
+
+    Ok(())
 }

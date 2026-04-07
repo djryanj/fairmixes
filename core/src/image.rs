@@ -2,7 +2,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 use std::fs;
-use std::io;
 use std::ops::Deref;
 use std::path::Path;
 use std::sync::{Arc, Mutex};
@@ -11,6 +10,7 @@ use chrono::{DateTime, Utc};
 use image_crate::DynamicImage;
 use serde_derive::{Serialize, Deserialize};
 
+use faircamp_util::ffs;
 use faircamp_util::url_safe_base64;
 
 use crate::{
@@ -185,7 +185,7 @@ impl Image {
         cache_dir: &Path,
         optimizer: &CacheOptimizer,
         processing: &Processing<R>
-    ) -> Result<(), io::Error> {
+    ) -> Result<(), ffs::Error> {
         let mut mutable = self.mutable.lock().unwrap();
         let mut keep_container = false;
 
@@ -218,7 +218,7 @@ impl Image {
             .as_ref()
             .map(|asset| optimizer.obsolete(asset)) {
             Some(true) => {
-                fs::remove_file(cache_dir.join(mutable.background_asset.take().unwrap().filename))?;
+                ffs::remove_file(cache_dir.join(mutable.background_asset.take().unwrap().filename))?;
 
                 let message = format!("Removed cached background image asset {views_context}.");
                 processing.reporter.report(ProcessingMessageCategory::Cache, message);
@@ -231,7 +231,7 @@ impl Image {
             .as_ref()
             .map(|asset| optimizer.obsolete(asset)) {
             Some(true) => {
-                fs::remove_file(cache_dir.join(mutable.feed_asset.take().unwrap().filename))?;
+                ffs::remove_file(cache_dir.join(mutable.feed_asset.take().unwrap().filename))?;
 
                 let message = format!("Removed cached feed image asset {views_context}.");
                 processing.reporter.report(ProcessingMessageCategory::Cache, message);
@@ -245,7 +245,7 @@ impl Image {
             .map(|assets| optimizer.obsolete(assets)) {
             Some(true) => {
                 for asset in mutable.artist_assets.take().unwrap().all() {
-                    fs::remove_file(cache_dir.join(&asset.filename))?;
+                    ffs::remove_file(cache_dir.join(&asset.filename))?;
 
                     let height = asset.height;
                     let width = asset.width;
@@ -263,7 +263,7 @@ impl Image {
             .map(|assets| optimizer.obsolete(assets)) {
             Some(true) => {
                 for asset in mutable.cover_assets.take().unwrap().all() {
-                    fs::remove_file(cache_dir.join(&asset.filename))?;
+                    ffs::remove_file(cache_dir.join(&asset.filename))?;
 
                     let edge_size = asset.edge_size;
                     let message = format!("Removed cached cover image asset {views_context} {edge_size}x{edge_size}.");
@@ -283,7 +283,13 @@ impl Image {
             let snapshot_filename = ImageSnapshot::filename(&self.hash);
             let snapshot_path = cache_dir.join(snapshot_filename);
 
-            fs::remove_file(snapshot_path)?;
+            // A cache-backed handle for an image does not necessarily persist
+            // itself to disk on creation (and might remain unused/empty
+            // throughout a build), therefore there might be no snapshot to
+            // remove
+            if snapshot_path.exists() {
+                ffs::remove_file(snapshot_path)?;
+            }
         }
 
         Ok(())
@@ -669,11 +675,11 @@ impl ImageSnapshot {
         format!("{hash}{extension}")
     }
 
-    pub fn persist(&self, cache_dir: &Path) -> Result<(), io::Error> {
+    pub fn persist(&self, cache_dir: &Path) -> Result<(), ffs::Error> {
         let filename = ImageSnapshot::filename(&self.hash);
         let serialized = bincode::serialize(self).unwrap();
 
-        fs::write(cache_dir.join(filename), serialized)
+        ffs::write(cache_dir.join(filename), serialized)
     }
 
     pub fn to_image(self) -> Image {

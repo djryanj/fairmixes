@@ -2,13 +2,13 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 use std::fs;
-use std::io;
 use std::path::Path;
 use std::sync::Mutex;
 
 use chrono::{DateTime, Utc};
 use serde_derive::{Serialize, Deserialize};
 
+use faircamp_util::ffs;
 use faircamp_util::url_safe_base64;
 
 use crate::{
@@ -71,7 +71,7 @@ impl ProceduralCover {
         cache_dir: &Path,
         optimizer: &CacheOptimizer,
         processing: &Processing<R>
-    ) -> Result<(), io::Error> {
+    ) -> Result<(), ffs::Error> {
         let mutable = self.mutable.lock().unwrap();
 
         if optimizer.obsolete(&*mutable) {
@@ -80,15 +80,15 @@ impl ProceduralCover {
             let message = format!("Removed cached procedural cover assets with signature {signature}.");
             processing.reporter.report(ProcessingMessageCategory::Cache, message);
 
-            fs::remove_file(cache_dir.join(&mutable.asset_120.filename))?;
-            fs::remove_file(cache_dir.join(&mutable.asset_240.filename))?;
-            fs::remove_file(cache_dir.join(&mutable.asset_480.filename))?;
-            fs::remove_file(cache_dir.join(&mutable.asset_720.filename))?;
+            ffs::remove_file(cache_dir.join(&mutable.asset_120.filename))?;
+            ffs::remove_file(cache_dir.join(&mutable.asset_240.filename))?;
+            ffs::remove_file(cache_dir.join(&mutable.asset_480.filename))?;
+            ffs::remove_file(cache_dir.join(&mutable.asset_720.filename))?;
 
             let snapshot_filename = ProceduralCoverSnapshot::filename(self.signature);
             let snapshot_path = cache_dir.join(snapshot_filename);
 
-            fs::remove_file(snapshot_path)?;
+            ffs::remove_file(snapshot_path)?;
         } else {
             self
                 .to_snapshot(mutable.clone())
@@ -184,11 +184,11 @@ impl ProceduralCoverSnapshot {
         ProceduralCover::new(mutable, signature)
     }
 
-    pub fn persist(&self, cache_dir: &Path) -> Result<(), io::Error> {
+    pub fn persist(&self, cache_dir: &Path) -> Result<(), ffs::Error> {
         let snapshot_filename = ProceduralCoverSnapshot::filename(self.signature);
         let snapshot_path = cache_dir.join(snapshot_filename);
         let serialized = bincode::serialize(self).unwrap();
 
-        fs::write(snapshot_path, serialized)
+        ffs::write(snapshot_path, serialized)
     }
 }

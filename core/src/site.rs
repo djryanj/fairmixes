@@ -2,14 +2,14 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 use std::collections::HashMap;
-use std::fs;
-use std::io;
 use std::path::PathBuf;
 use std::sync::{Arc, Mutex};
 
 use indoc::{formatdoc, indoc};
 use log::info;
 use rayon::prelude::*;
+
+use faircamp_util::ffs;
 
 use crate::{
     Artist,
@@ -116,14 +116,14 @@ pub enum GetAny {
 }
 
 pub enum UpdateError {
-    IoError(io::Error),
+    FilesystemError(ffs::Error),
     InvalidManifest,
     NotFound
 }
 
-impl From<io::Error> for UpdateError {
-    fn from(item: io::Error) -> UpdateError {
-        UpdateError::IoError(item)
+impl From<ffs::Error> for UpdateError {
+    fn from(item: ffs::Error) -> UpdateError {
+        UpdateError::FilesystemError(item)
     }
 }
 
@@ -682,7 +682,7 @@ impl Site {
         cache: &Mutex<Cache>,
         context: &Context,
         processing: &Processing<R>
-    ) -> Result<Site, io::Error> {
+    ) -> Result<Site, ffs::Error> {
         let mut site = Site::new();
 
         site.read_site_dir(
@@ -723,7 +723,7 @@ impl Site {
         cache: &Mutex<Cache>,
         context: &Context,
         processing: &Processing<R>
-    ) -> Result<(), io::Error> {
+    ) -> Result<(), ffs::Error> {
         info!("Reading catalog directory {}", context.site_dir.display());
 
         let fair_dir = FairDir::read(
@@ -765,7 +765,7 @@ impl Site {
         if let Some(site_manifest) = &fair_dir.site_manifest {
             info!("Reading site manifest {}", site_manifest.display());
 
-            let manifest_content = fs::read_to_string(site_manifest)?;
+            let manifest_content = ffs::read_to_string(site_manifest)?;
 
             self.apply_manifest(
                 cache,
@@ -785,17 +785,14 @@ impl Site {
                     self.manifest.defaults.propagate(&Origin::Site)
                 )
             })
-            .collect::<Result<Vec<SiteSubdir>, io::Error>>()?;
+            .collect::<Result<Vec<SiteSubdir>, ffs::Error>>()?;
 
         Ok(())
     }
 
     /// Regenerates the in-memory content (= stored eno markup) of the
     /// manifest, but notably does not write the manifest file to disk.
-    pub fn regenerate_manifest_in_memory(
-        &mut self,
-        context: &Context
-    ) -> Result<(), UpdateError> {
+    pub fn regenerate_manifest_in_memory(&mut self) -> Result<(), UpdateError> {
         if self.manifest.syntax_error.is_some() {
             return Err(UpdateError::InvalidManifest);
         }

@@ -1,12 +1,12 @@
 // SPDX-FileCopyrightText: 2026 Simon Repp
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-use std::fs;
-use std::io;
 use std::path::PathBuf;
 use std::sync::{Arc, Mutex};
 
 use log::info;
+
+use faircamp_util::ffs;
 
 use crate::{
     Cache,
@@ -157,7 +157,7 @@ impl TrackGroup {
         default_chains: TrackDefaultChains,
         fair_dir: FairDir,
         processing: &Processing<R>
-    ) -> Result<Arc<TrackGroup>, io::Error> {
+    ) -> Result<Arc<TrackGroup>, ffs::Error> {
         let source_path = fair_dir.source_path(context);
 
         let mut track_group = TrackGroup::new(
@@ -168,7 +168,7 @@ impl TrackGroup {
         if let Some(defaults_manifest) = &fair_dir.defaults_manifest {
             info!("Reading defaults manifest {}", defaults_manifest.display());
 
-            let manifest_content = fs::read_to_string(defaults_manifest)?;
+            let manifest_content = ffs::read_to_string(defaults_manifest)?;
 
             track_group.apply_manifest(
                 cache,
@@ -194,10 +194,7 @@ impl TrackGroup {
 
     /// Regenerates the in-memory content (= stored eno markup) of the
     /// manifest, but notably does not write the manifest file to disk.
-    pub fn regenerate_manifest_in_memory(
-        &mut self,
-        context: &Context
-    ) -> Result<(), UpdateError> {
+    pub fn regenerate_manifest_in_memory(&mut self) -> Result<(), UpdateError> {
         if self.manifest.syntax_error.is_some() {
             return Err(UpdateError::InvalidManifest);
         }
@@ -219,7 +216,7 @@ impl TrackGroup {
         context: &Context,
         processing: &Processing<R>,
         source_path: &SourcePath
-    ) -> Result<(), io::Error> {
+    ) -> Result<(), ffs::Error> {
         if source_path.is_direct_descendant_of(&self.source_path) {
             // Add/replace a direct descendant of the multitrack group dir
 

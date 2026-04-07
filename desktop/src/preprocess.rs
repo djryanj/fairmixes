@@ -32,21 +32,25 @@ pub fn preprocess(gui_context: &Arc<GuiContext<GuiReporter>>) {
     let site = gui_context.site_ref();
 
     thread::spawn(move || {
-        // TODO: This bubbles up a potential io::Error now. We should specifically
-        // handle this condition instead of just .unwrap()-ing it.
-        faircamp_core::preprocess(
+        if let Err(err) = faircamp_core::preprocess(
             invocation_time,
             &gui_context.cache,
             &gui_context.context,
             &gui_context.processing,
             &site
-        ).unwrap();
+        ) {
+            // TODO: Handle preprocess error
+            todo!();
+        }
 
-        gui_context.cache.lock().unwrap().optimize(
+        if let Err(err) = gui_context.cache.lock().unwrap().optimize(
             &gui_context.context.cache_dir,
             invocation_time,
             site.cache_optimization(),
             &gui_context.processing
-        );
+        ) {
+            // TODO: Handle preprocess error
+            todo!();
+        }
     });
 }

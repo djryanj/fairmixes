@@ -41,7 +41,7 @@ impl Emitter {
                     Ordering::Less
                 }
             } else {
-                if let Some(b_line_range) = &b.line_range {
+                if b.line_range.is_some() {
                     // We sort the emission with no known line range to the bottom
                     Ordering::Greater
                 } else {
@@ -55,9 +55,6 @@ impl Emitter {
         );
 
         let mut output = String::new();
-
-        let mut last_line_count_option: Option<usize> = None;
-        let mut last_line_range_option: Option<RangeInclusive<u32>> = None;
 
         if let Some(first_emission) = self.emissions.first() {
             if let Some(line_range) = &first_emission.line_range {

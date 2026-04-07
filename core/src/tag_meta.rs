@@ -9,10 +9,11 @@
 /// ID3 reference:
 /// - http://www.unixgods.org/Ruby/ID3/docs/ID3_comparison.html
 
-use std::io;
 use std::path::Path;
 
 use serde_derive::{Serialize, Deserialize};
+
+use faircamp_util::ffs;
 
 use crate::{
     Context,
@@ -114,7 +115,7 @@ impl TagMeta {
         extension: &str,
         processing: &Processing<R>,
         relative_path: &Path
-    ) -> Result<TagMeta, io::Error> {
+    ) -> Result<TagMeta, ffs::Error> {
         let message = format!("{:?} (Reading tag metadata)", relative_path);
         processing.reporter.report(ProcessingMessageCategory::AudioAnalysis, message);
 

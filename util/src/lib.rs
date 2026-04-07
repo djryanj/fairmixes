@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Simon Repp
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+pub mod ffs;
+
 use std::fs;
 use std::hash::{DefaultHasher, Hash, Hasher};
 use std::io;
@@ -42,12 +44,12 @@ pub fn deduplicate_filestem(filestem: &str) -> String {
     return format!("{filestem}(1)");
 }
 
-pub fn ensure_empty_dir(dir: &Path) -> Result<(), io::Error> {
+pub fn ensure_empty_dir(dir: &Path) -> Result<(), ffs::Error> {
     if dir.exists() {
-        fs::remove_dir_all(dir)?;
+        ffs::remove_dir_all(dir)?;
     }
 
-    fs::create_dir_all(dir)
+    ffs::create_dir_all(dir)
 }
 
 /// Takes a number of bytes and adaptively formats them as [n]B, [n]KB, [n]MB or [n]GB
@@ -81,11 +83,14 @@ pub fn generic_hash(hashable: &impl Hash) -> u64 {
 /// directory we try to create hard links instead of copies. If hard links
 /// can not be created (e.g. because cache and build directory are on
 /// different file systems) we just silently fall back to regular copying.
-pub fn hard_link_or_copy<P: AsRef<Path>, Q: AsRef<Path>>(from: P, to: Q) {
+pub fn hard_link_or_copy(
+    from: impl AsRef<Path>,
+    to: impl AsRef<Path>
+) -> Result<(), ffs::Error> {
     fs::hard_link(&from, &to)
-        .unwrap_or_else(|_| {
+        .or_else(|_| {
             match fs::copy(&from, &to) {
-                Ok(_) => (),
+                Ok(_) => Ok(()),
                 Err(err) => {
                     // In the context of https://codeberg.org/simonrepp/faircamp/issues/235
                     // we're investigating panics related to failures in this
@@ -104,10 +109,16 @@ pub fn hard_link_or_copy<P: AsRef<Path>, Q: AsRef<Path>>(from: P, to: Q) {
                         error: {err}
                     "#);
 
-                    panic!("{message}");
+                    let error = ffs::Error::copy(
+                        io::Error::other(message),
+                        from.as_ref().to_path_buf(),
+                        to.as_ref().to_path_buf()
+                    );
+
+                    Err(error)
                 }
             }
-        });
+        })
 }
 
 pub fn hash_with_salt(

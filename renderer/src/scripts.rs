@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 use faircamp_core::ProcSite;
+use faircamp_util::ffs;
 
 use crate::Build;
 
@@ -18,16 +19,16 @@ use player::generate_player_js;
 pub fn generate(
     build: &mut Build,
     site: &ProcSite
-) {
-    generate_browser_js(build, site);
-
-    generate_clipboard_js(build);
-
-    generate_player_js(build);
+) -> Result<(), ffs::Error> {
+    generate_browser_js(build, site)?;
+    generate_clipboard_js(build)?;
+    generate_player_js(build)?;
 
     if site.embeds_requested() {
-        generate_embeds_js(build);
+        generate_embeds_js(build)?;
     }
+
+    Ok(())
 }
 
 /// Escapes `'` as `\'` and `\` as `\\`

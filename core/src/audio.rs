@@ -2,7 +2,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 use std::fs;
-use std::io;
 use std::ops::Deref;
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex};
@@ -10,6 +9,7 @@ use std::sync::{Arc, Mutex};
 use chrono::{DateTime, Utc};
 use serde_derive::{Serialize, Deserialize};
 
+use faircamp_util::ffs;
 use faircamp_util::{generic_hash, url_safe_base64};
 
 use crate::{
@@ -123,7 +123,7 @@ impl Audio {
         cache_dir: &Path,
         optimizer: &CacheOptimizer,
         processing: &Processing<R>
-    ) -> Result<(), io::Error> {
+    ) -> Result<(), ffs::Error> {
         let mut audio_mutable = self.mutable.lock().unwrap();
 
         audio_mutable.views.retain(|view| {
@@ -160,7 +160,7 @@ impl Audio {
                 .collect::<Vec<ProcessedAudio>>();
 
             for processed_audio in removed_processed_audio {
-                fs::remove_file(cache_dir.join(&processed_audio.asset.filename))?;
+                ffs::remove_file(cache_dir.join(&processed_audio.asset.filename))?;
 
                 let format = processed_audio.format;
                 let message = format!("Removed cached processed audio ({format}) {views_context}.");
@@ -172,7 +172,7 @@ impl Audio {
             let snapshot_filename = AudioSnapshot::filename(&self.hash);
             let snapshot_path = cache_dir.join(snapshot_filename);
 
-            fs::remove_file(snapshot_path)?;
+            ffs::remove_file(snapshot_path)?;
         } else {
             self.to_snapshot(audio_mutable.clone()).persist(cache_dir)?;
         }
@@ -270,11 +270,11 @@ impl AudioSnapshot {
         }
     }
 
-    pub fn persist(&self, cache_dir: &Path) -> Result<(), io::Error> {
+    pub fn persist(&self, cache_dir: &Path) -> Result<(), ffs::Error> {
         let filename = AudioSnapshot::filename(&self.hash);
         let serialized = bincode::serialize(self).unwrap();
 
-        fs::write(cache_dir.join(filename), serialized)
+        ffs::write(cache_dir.join(filename), serialized)
     }
 }
 
@@ -319,7 +319,7 @@ impl AudioView {
         cover_path: Option<&PathBuf>,
         processing: &Processing<R>,
         tag_mapping: &TagMapping
-    ) -> Result<(PathBuf, u64), io::Error> {
+    ) -> Result<(PathBuf, u64), ffs::Error> {
         if audio_format.requires_processing() || tag_mapping.requires_processing() {
             let tag_signature = generic_hash(tag_mapping);
 
