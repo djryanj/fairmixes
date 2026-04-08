@@ -2140,6 +2140,7 @@ dependencies = [
  "faircamp-renderer",
  "faircamp-translations",
  "faircamp-util",
+ "indoc",
  "notify",
  "opener",
  "rfd",

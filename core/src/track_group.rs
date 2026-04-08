@@ -279,18 +279,9 @@ impl TrackGroup {
     pub fn write_manifest_to_disk(
         &self,
         context: &Context
-    ) -> Result<(), UpdateError> {
-        // TODO: Redundant check as we do not even permit regeneration of the
-        // manifest in this case (which precedes this step), but maybe we can
-        // change our modeling/abstraction to avoid this question altogether?
-        if self.manifest.syntax_error.is_some() {
-            return Err(UpdateError::InvalidManifest);
-        }
-
+    ) -> Result<(), ffs::Error> {
         let manifest_path = self.manifest_path(context);
 
-        self.manifest.write_to_disk(&manifest_path)?;
-
-        Ok(())
+        self.manifest.write_to_disk(&manifest_path)
     }
 }

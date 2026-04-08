@@ -40,20 +40,30 @@ export component Checkbox inherits VerticalLayout {
 
                 toggled => {
                     if self.checked {
-                        Globals.persist_set(
+                        let success = Globals.persist_set(
                             option.id,
                             active_valid_index,
                             "checked"
                         );
+
+                        if success {
+                            debounced_save_hint.trigger();
+                        } else {
+                            self.checked = false;
+                        }
                     } else {
-                        Globals.persist_set(
+                        let success = Globals.persist_set(
                             option.id,
                             active_valid_index,
                             ""
                         );
-                    }
 
-                    debounced_save_hint.trigger();
+                        if success {
+                            debounced_save_hint.trigger();
+                        } else {
+                            self.checked = true;
+                        }
+                    }
                 };
             }
 

@@ -11,6 +11,7 @@ faircamp-core = { path = "../core" }
 faircamp-renderer = { path = "../renderer" }
 faircamp-translations = { path = "../translations" }
 faircamp-util = { path = "../util" }
+indoc.workspace = true
 notify.workspace = true
 opener.workspace = true
 rfd.workspace = true

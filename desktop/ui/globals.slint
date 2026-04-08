@@ -27,13 +27,13 @@ export global Globals  {
         content: string,
         object_id: ObjectId,
         source_path: string
-    );
+    ) -> bool;
 
     callback persist_set(
         id: Id,
         index: int,
         value: string
-    );
+    ) -> bool;
 
     callback persist_set_vec(
         id: Id,

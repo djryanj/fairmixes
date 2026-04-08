@@ -11,19 +11,6 @@ import { SavedHint } from "saved_hint.slint";
 
 import { Default } from "./default.slint";
 
-// TODO: There seems to be a bug in slint where the timer being accessed from within the
-// loop produces arcane compilation errors such as this one:
-//
-//                 error[E0609]: no field `timer1` on type `Pin<&InnerComponent_lineedit_282>`
-//      --> /home/simon/asterisk/faircamp_project/faircamp/target/debug/build/faircamp-desktop-8bfb37271af5ac5e/out/main.rs:36545:46
-//       |
-// 36545 | ...                   _self . timer1 . restart () }
-//       |                               ^^^^^^ unknown field
-//       |
-//       = note: available fields are: `lineedit_282`, `model_data`, `model_index`, `self_weak`, `parent` ... and 3 others
-//
-// (This also occurs when accessing the timer from within if {} expressions)
-
 export enum Validation {
     None,
     Permalink,
@@ -62,23 +49,33 @@ export component Field inherits VerticalLayout {
 
     function save(text: string) {
         if text.is-empty {
-            if !active_valid.is-empty {
-                Globals.persist_set(
+            if active_valid.is-empty {
+                debounced_save_hint.trigger();
+                edit_intent = false;
+            } else {
+                let success = Globals.persist_set(
                     option.id,
                     active_valid_index,
                     ""
                 );
+
+                if success {
+                    debounced_save_hint.trigger();
+                    edit_intent = false;
+                }
             }
         } else {
-            Globals.persist_set(
+            let success = Globals.persist_set(
                 option.id,
                 active_valid_index,
                 text
             );
-        }
 
-        debounced_save_hint.trigger();
-        edit_intent = false;
+            if success {
+                debounced_save_hint.trigger();
+                edit_intent = false;
+            }
+        }
     }
 
     spacing: 1rem;
@@ -249,17 +246,21 @@ export component Field inherits VerticalLayout {
             text: option.default_chain.length > 0 ? @tr("Revert"): @tr("Discard");
 
             clicked => {
-                if !active_valid.is-empty {
-                    Globals.persist_set(
+                if active_valid.is-empty {
+                    edit_intent = false;
+                    line_edit.text = "";
+                } else {
+                    let success = Globals.persist_set(
                         option.id,
                         active_valid_index,
                         ""
                     );
 
-                    debounced_save_hint.trigger();
+                    if success {
+                        debounced_save_hint.trigger();
+                        edit_intent = false;
+                    }
                 }
-
-                edit_intent = false;
             }
         }
 

@@ -3,6 +3,7 @@
 
 use std::sync::Arc;
 
+use indoc::formatdoc;
 use slint::{
     ComponentHandle,
     SharedString
@@ -19,8 +20,10 @@ use faircamp_core::{
     SiteGroup,
     SourcePath,
     Track,
-    TrackGroup
+    TrackGroup,
+    UpdateError
 };
+use faircamp_util::ffs;
 
 use crate::{
     ArtistData,
@@ -32,6 +35,7 @@ use crate::{
     Id,
     MultitrackData,
     ObjectId,
+    PopupWindow,
     SettingId,
     SiteData,
     SiteGroupData,
@@ -39,6 +43,42 @@ use crate::{
     TrackData,
     TrackGroupData
 };
+use crate::spawn_popup;
+
+fn filesystem_error(error: ffs::Error, manifest_type: &str) {
+    let message = formatdoc!("
+        The {manifest_type} manifest could not be updated due to a filesystem error:
+        {error}
+
+        This problem can occur if you manually move the site directory around
+        on disk, disconnect the storage medium it is on, lose connection to the
+        network storage it is on, etc. In general it is recommended to close
+        and reopen the Faircamp editor now to ensure/restore a stable
+        application state.
+    ");
+
+    spawn_popup(&message);
+}
+
+fn invalid_manifest_error(manifest_type: &str) {
+    let message = formatdoc!("
+        The {manifest_type} manifest contains a syntax error and can not
+        be programmatically updated until this is resolved
+        (your change was not saved).
+    ");
+
+    spawn_popup(&message);
+}
+
+fn not_found_error(manifest_type: &str, source_path: &str) {
+    let message = formatdoc!("
+        The {manifest_type} manifest was not found at its previous location in the
+        site directory ({source_path}), therefore it could not be updated
+        (your change was not saved).
+    ");
+
+    spawn_popup(&message);
+}
 
 // TODO: At some point find out why we need the 'static lifetime here
 // (maybe it's important after all, this is only what the compiler suggested
@@ -56,10 +96,11 @@ pub fn bind_persist_manifest<R: Reporter + 'static>(
     site_window.global::<Globals>().on_persist_manifest(move |
         content,
         object_type,
-        source_path
+        source_path_shared
     | {
+        let context = &gui_context.context;
         let site_window = site_window_weak.unwrap();
-        let source_path = SourcePath::new(source_path.to_string());
+        let source_path = SourcePath::new(source_path_shared.to_string());
 
         match object_type {
             ObjectId::Artist => {
@@ -78,11 +119,19 @@ pub fn bind_persist_manifest<R: Reporter + 'static>(
                         let artist_data = ArtistData::from(&*artist);
                         site_window.set_artist(artist_data);
 
-                        artist.write_manifest_to_disk(&gui_context.context);
+                        if let Err(error) = artist.write_manifest_to_disk(context) {
+                            filesystem_error(error, "artist");
+                            return false;
+                        }
                     }
                     Err(err) => {
-                        // TODO: Handle (popup?)
-                        todo!()
+                        match err {
+                            UpdateError::FilesystemError(error) => filesystem_error(error, "artist"),
+                            UpdateError::InvalidManifest => invalid_manifest_error("artist"),
+                            UpdateError::NotFound => not_found_error("artist", &source_path_shared)
+                        }
+
+                        return false;
                     }
                 }
             }
@@ -102,11 +151,19 @@ pub fn bind_persist_manifest<R: Reporter + 'static>(
                         let catalog_data = CatalogData::from(&*catalog);
                         site_window.set_catalog(catalog_data);
 
-                        catalog.write_manifest_to_disk(&gui_context.context);
+                        if let Err(error) = catalog.write_manifest_to_disk(context) {
+                            filesystem_error(error, "catalog");
+                            return false;
+                        }
                     }
                     Err(err) => {
-                        // TODO: Handle (popup?)
-                        todo!()
+                        match err {
+                            UpdateError::FilesystemError(error) => filesystem_error(error, "catalog"),
+                            UpdateError::InvalidManifest => invalid_manifest_error("catalog"),
+                            UpdateError::NotFound => not_found_error("catalog", &source_path_shared)
+                        }
+
+                        return false;
                     }
                 }
             }
@@ -126,35 +183,19 @@ pub fn bind_persist_manifest<R: Reporter + 'static>(
                         let multitrack_data = MultitrackData::from(&*multitrack);
                         site_window.set_multitrack(multitrack_data);
 
-                        multitrack.write_manifest_to_disk(&gui_context.context);
+                        if let Err(error) = multitrack.write_manifest_to_disk(context) {
+                            filesystem_error(error, "multitrack");
+                            return false;
+                        }
                     }
                     Err(err) => {
-                        // TODO: Handle (popup?)
-                        todo!()
-                    }
-                }
-            }
-            ObjectId::TrackGroup => {
-                let mut mutation = |track_group_mut: &mut TrackGroup| {
-                    track_group_mut.update_manifest_in_memory(
-                        &gui_context.cache,
-                        content.to_string(),
-                        &gui_context.context
-                    );
+                        match err {
+                            UpdateError::FilesystemError(error) => filesystem_error(error, "multitrack"),
+                            UpdateError::InvalidManifest => invalid_manifest_error("multitrack"),
+                            UpdateError::NotFound => not_found_error("multitrack", &source_path_shared)
+                        }
 
-                    Ok(())
-                };
-
-                match gui_context.update_track_group(&mut mutation, &source_path) {
-                    Ok(track_group) => {
-                        let track_group_data = TrackGroupData::from(&*track_group);
-                        site_window.set_track_group(track_group_data);
-
-                        track_group.write_manifest_to_disk(&gui_context.context);
-                    }
-                    Err(err) => {
-                        // TODO: Handle (popup?)
-                        todo!()
+                        return false;
                     }
                 }
             }
@@ -174,11 +215,19 @@ pub fn bind_persist_manifest<R: Reporter + 'static>(
                         let site_data = SiteData::from(&gui_context.context, &*site);
                         site_window.set_site(site_data);
 
-                        site.write_manifest_to_disk(&gui_context.context);
+                        if let Err(error) = site.write_manifest_to_disk(context) {
+                            filesystem_error(error, "site");
+                            return false;
+                        }
                     }
                     Err(err) => {
-                        // TODO: Handle (popup?)
-                        todo!()
+                        match err {
+                            UpdateError::FilesystemError(error) => filesystem_error(error, "site"),
+                            UpdateError::InvalidManifest => invalid_manifest_error("site"),
+                            UpdateError::NotFound => unreachable!()
+                        }
+
+                        return false;
                     }
                 }
             }
@@ -198,11 +247,19 @@ pub fn bind_persist_manifest<R: Reporter + 'static>(
                         let site_group_data = SiteGroupData::from(&*site_group);
                         site_window.set_site_group(site_group_data);
 
-                        site_group.write_manifest_to_disk(&gui_context.context);
+                        if let Err(error) = site_group.write_manifest_to_disk(context) {
+                            filesystem_error(error, "defaults");
+                            return false;
+                        }
                     }
                     Err(err) => {
-                        // TODO: Handle (popup?)
-                        todo!()
+                        match err {
+                            UpdateError::FilesystemError(error) => filesystem_error(error, "defaults"),
+                            UpdateError::InvalidManifest => invalid_manifest_error("defaults"),
+                            UpdateError::NotFound => not_found_error("defaults", &source_path_shared)
+                        }
+
+                        return false;
                     }
                 }
             }
@@ -226,17 +283,59 @@ pub fn bind_persist_manifest<R: Reporter + 'static>(
                         let track_data = TrackData::from(&*track);
                         site_window.set_track(track_data);
 
-                        track.write_manifest_to_disk(&gui_context.context);
+                        if let Err(error) = track.write_manifest_to_disk(context) {
+                            filesystem_error(error, "track");
+                            return false;
+                        }
                     }
                     Err(err) => {
-                        // TODO: Handle (popup?)
-                        todo!()
+                        match err {
+                            UpdateError::FilesystemError(error) => filesystem_error(error, "track"),
+                            UpdateError::InvalidManifest => invalid_manifest_error("track"),
+                            UpdateError::NotFound => not_found_error("track", &source_path_shared)
+                        }
+
+                        return false;
+                    }
+                }
+            }
+            ObjectId::TrackGroup => {
+                let mut mutation = |track_group_mut: &mut TrackGroup| {
+                    track_group_mut.update_manifest_in_memory(
+                        &gui_context.cache,
+                        content.to_string(),
+                        &gui_context.context
+                    );
+
+                    Ok(())
+                };
+
+                match gui_context.update_track_group(&mut mutation, &source_path) {
+                    Ok(track_group) => {
+                        let track_group_data = TrackGroupData::from(&*track_group);
+                        site_window.set_track_group(track_group_data);
+
+                        if let Err(error) = track_group.write_manifest_to_disk(context) {
+                            filesystem_error(error, "defaults");
+                            return false;
+                        }
+                    }
+                    Err(err) => {
+                        match err {
+                            UpdateError::FilesystemError(error) => filesystem_error(error, "defaults"),
+                            UpdateError::InvalidManifest => invalid_manifest_error("defaults"),
+                            UpdateError::NotFound => not_found_error("defaults", &source_path_shared)
+                        }
+
+                        return false;
                     }
                 }
             }
         }
 
         site_window.invoke_notify_saved();
+
+        true
     });
 }
 
@@ -326,7 +425,7 @@ pub fn persist_artist<R: Reporter + 'static>(
     index: i32,
     site_window: SiteWindow,
     value: SharedString
-) {
+) -> bool {
     let context = &gui_context.context;
 
     let mut mutation = |artist_mut: &mut Artist| {
@@ -364,13 +463,23 @@ pub fn persist_artist<R: Reporter + 'static>(
             let artist_data = ArtistData::from(&*artist);
             site_window.set_artist(artist_data);
 
-            artist.write_manifest_to_disk(context);
+            if let Err(error) = artist.write_manifest_to_disk(context) {
+                filesystem_error(error, "artist");
+                return false;
+            }
         }
         Err(err) => {
-            // TODO: Handle (popup?)
-            todo!()
+            match err {
+                UpdateError::FilesystemError(error) => filesystem_error(error, "artist"),
+                UpdateError::InvalidManifest => invalid_manifest_error("artist"),
+                UpdateError::NotFound => not_found_error("artist", &id.source_path)
+            }
+
+            return false;
         }
     }
+
+    true
 }
 
 pub fn persist_catalog<R: Reporter + 'static>(
@@ -379,7 +488,7 @@ pub fn persist_catalog<R: Reporter + 'static>(
     index: i32,
     site_window: SiteWindow,
     value: SharedString
-) {
+) -> bool {
     let context = &gui_context.context;
 
     let mut mutation = |catalog_mut: &mut Catalog| {
@@ -415,13 +524,23 @@ pub fn persist_catalog<R: Reporter + 'static>(
             let catalog_data = CatalogData::from(&*catalog);
             site_window.set_catalog(catalog_data);
 
-            catalog.write_manifest_to_disk(context);
+            if let Err(error) = catalog.write_manifest_to_disk(context) {
+                filesystem_error(error, "catalog");
+                return false;
+            }
         }
         Err(err) => {
-            // TODO: Handle (popup?)
-            todo!()
+            match err {
+                UpdateError::FilesystemError(error) => filesystem_error(error, "catalog"),
+                UpdateError::InvalidManifest => invalid_manifest_error("catalog"),
+                UpdateError::NotFound => not_found_error("catalog", &id.source_path)
+            }
+
+            return false;
         }
     }
+
+    true
 }
 
 pub fn persist_multitrack<R: Reporter + 'static>(
@@ -430,7 +549,7 @@ pub fn persist_multitrack<R: Reporter + 'static>(
     index: i32,
     site_window: SiteWindow,
     value: SharedString
-) {
+) -> bool {
     let context = &gui_context.context;
 
     let mut mutation = |multitrack_mut: &mut Multitrack| {
@@ -486,13 +605,23 @@ pub fn persist_multitrack<R: Reporter + 'static>(
             let multitrack_data = MultitrackData::from(&*multitrack);
             site_window.set_multitrack(multitrack_data);
 
-            multitrack.write_manifest_to_disk(context);
+            if let Err(error) = multitrack.write_manifest_to_disk(context) {
+                filesystem_error(error, "multitrack");
+                return false;
+            }
         }
         Err(err) => {
-            // TODO: Handle (popup?)
-            todo!()
+            match err {
+                UpdateError::FilesystemError(error) => filesystem_error(error, "multitrack"),
+                UpdateError::InvalidManifest => invalid_manifest_error("multitrack"),
+                UpdateError::NotFound => not_found_error("multitrack", &id.source_path)
+            }
+
+            return false;
         }
     }
+
+    true
 }
 
 pub fn persist_site<R: Reporter + 'static>(
@@ -501,7 +630,7 @@ pub fn persist_site<R: Reporter + 'static>(
     index: i32,
     site_window: SiteWindow,
     value: SharedString
-) {
+) -> bool {
     let context = &gui_context.context;
 
     let mut mutation = |site_mut: &mut Site| {
@@ -593,10 +722,22 @@ pub fn persist_site<R: Reporter + 'static>(
             site.write_manifest_to_disk(context);
         }
         Err(err) => {
-            // TODO: Handle (popup?)
-            todo!()
+            match err {
+                UpdateError::FilesystemError(error) => filesystem_error(error, "site"),
+                UpdateError::InvalidManifest => invalid_manifest_error("site"),
+                UpdateError::NotFound => {
+                    // The site has a fixed source path, therefore we can
+                    // assume it can never not be found (due to having
+                    // moved – which it can't).
+                    unreachable!()
+                }
+            }
+
+            return false;
         }
     }
+
+    true
 }
 
 pub fn persist_site_group<R: Reporter + 'static>(
@@ -605,7 +746,7 @@ pub fn persist_site_group<R: Reporter + 'static>(
     index: i32,
     site_window: SiteWindow,
     value: SharedString
-) {
+) -> bool {
     let context = &gui_context.context;
 
     let mut mutation = |site_group_mut: &mut SiteGroup| {
@@ -680,13 +821,23 @@ pub fn persist_site_group<R: Reporter + 'static>(
             let site_group_data = SiteGroupData::from(&*site_group);
             site_window.set_site_group(site_group_data);
 
-            site_group.write_manifest_to_disk(context);
+            if let Err(error) = site_group.write_manifest_to_disk(context) {
+                filesystem_error(error, "defaults");
+                return false;
+            }
         }
         Err(err) => {
-            // TODO: Handle (popup?)
-            todo!()
+            match err {
+                UpdateError::FilesystemError(error) => filesystem_error(error, "defaults"),
+                UpdateError::InvalidManifest => invalid_manifest_error("defaults"),
+                UpdateError::NotFound => not_found_error("defaults", &id.source_path)
+            }
+
+            return false;
         }
     }
+
+    true
 }
 
 pub fn persist_track<R: Reporter + 'static>(
@@ -695,7 +846,7 @@ pub fn persist_track<R: Reporter + 'static>(
     index: i32,
     site_window: SiteWindow,
     value: SharedString
-) {
+) -> bool {
     let context = &gui_context.context;
 
     let mut mutation = |track_mut: &mut Track| {
@@ -735,13 +886,23 @@ pub fn persist_track<R: Reporter + 'static>(
             let track_data = TrackData::from(&*track);
             site_window.set_track(track_data);
 
-            track.write_manifest_to_disk(context);
+            if let Err(error) = track.write_manifest_to_disk(context) {
+                filesystem_error(error, "track");
+                return false;
+            }
         }
         Err(err) => {
-            // TODO: Handle (popup?)
-            todo!()
+            match err {
+                UpdateError::FilesystemError(error) => filesystem_error(error, "track"),
+                UpdateError::InvalidManifest => invalid_manifest_error("track"),
+                UpdateError::NotFound => not_found_error("track", &id.source_path)
+            }
+
+            return false;
         }
     }
+
+    true
 }
 
 pub fn persist_track_group<R: Reporter + 'static>(
@@ -750,7 +911,7 @@ pub fn persist_track_group<R: Reporter + 'static>(
     index: i32,
     site_window: SiteWindow,
     value: SharedString
-) {
+) -> bool {
     let context = &gui_context.context;
 
     let mut mutation = |track_group_mut: &mut TrackGroup| {
@@ -783,13 +944,23 @@ pub fn persist_track_group<R: Reporter + 'static>(
             let track_group_data = TrackGroupData::from(&*track_group);
             site_window.set_track_group(track_group_data);
 
-            track_group.write_manifest_to_disk(context);
+            if let Err(error) = track_group.write_manifest_to_disk(context) {
+                filesystem_error(error, "defaults");
+                return false;
+            }
         }
         Err(err) => {
-            // TODO: Handle (popup?)
-            todo!()
+            match err {
+                UpdateError::FilesystemError(error) => filesystem_error(error, "defaults"),
+                UpdateError::InvalidManifest => invalid_manifest_error("defaults"),
+                UpdateError::NotFound => not_found_error("defaults", &id.source_path)
+            }
+
+            return false;
         }
     }
+
+    true
 }
 
 fn persist_value<S: Scoping, T: FromEditor>(

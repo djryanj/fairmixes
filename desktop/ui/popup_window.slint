@@ -1,0 +1,25 @@
+// SPDX-FileCopyrightText: 2026 Simon Repp
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+import { Button } from "std-widgets.slint";
+
+export component PopupWindow inherits Window {
+    callback close;
+
+    in property <string> text;
+
+    VerticalLayout {
+        padding: 4rem;
+        spacing: 2rem;
+
+        Text {
+            text: text;
+        }
+
+        Button {
+            text: @tr("Close");
+
+            clicked => close();
+        }
+    }
+}
