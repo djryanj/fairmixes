@@ -18,7 +18,7 @@ fn main() {
         .with_bundled_translations("../translations/desktop")
         .with_default_translation_context(DefaultTranslationContext::None)
         .with_include_paths(vec![PathBuf::from("ui")])
-        .with_style(String::from("qt"));
+        .with_style(String::from("fluent"));
 
     slint_build::compile_with_config("ui/main.slint", config).unwrap();
 }
