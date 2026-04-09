@@ -393,7 +393,6 @@ impl FromManifestExtended for Vec<SiteAsset> {
                         item
                             .value()
                             .map(|value| {
-                                // TODO: We need the dir (ouch) - extend trait :)
                                 let absolute_path = dir.join(value);
 
                                 if absolute_path.exists() {

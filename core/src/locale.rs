@@ -49,7 +49,6 @@ pub enum TextDirection {
     Rtl
 }
 
-// TODO: Runtime-based mechanism for adding or customizing locales
 impl Locale {
     pub fn default() -> Locale {
         Locale::new("en", EN, TextDirection::Ltr)

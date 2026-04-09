@@ -5,6 +5,7 @@ use std::sync::Arc;
 use std::thread;
 
 use chrono::{DateTime, Utc};
+use indoc::formatdoc;
 use slint::ComponentHandle;
 
 use faircamp_core::server;
@@ -15,6 +16,7 @@ use crate::{
     GuiReporter,
     LogWindow
 };
+use crate::spawn_popup;
 
 pub fn build(gui_context: &Arc<GuiContext<GuiReporter>>) {
     // TODO: Probably not needed, and gui_context above probably can be just a
@@ -33,16 +35,32 @@ pub fn build(gui_context: &Arc<GuiContext<GuiReporter>>) {
     let site = gui_context.site_ref();
 
     thread::spawn(move || {
-        let proc_site = {
-            // TODO: This bubbles up a potential io::Error now. We should specifically
-            // handle this condition instead of just .unwrap()-ing it.
-            faircamp_core::preprocess(
-                invocation_time,
-                &gui_context.cache,
-                &gui_context.context,
-                &gui_context.processing,
-                &site
-            ).unwrap()
+        let proc_site = match faircamp_core::preprocess(
+            invocation_time,
+            &gui_context.cache,
+            &gui_context.context,
+            &gui_context.processing,
+            &site
+        ) {
+            Ok(proc_site) => proc_site,
+            Err(err) => {
+                let build_dir = gui_context.context.build_dir.display();
+                let cache_dir = gui_context.context.cache_dir.display();
+                let site_dir = gui_context.context.site_dir.display();
+
+                let message = formatdoc!("
+                    Preprocessing the site failed due to an io error ({err}).
+                    This means that a file or folder operation inside the site,  cache or build directory failed.
+                    Ensure that all three are accessible and readable/writable, then try again:
+
+                    Build directory: {build_dir}
+                    Cache directory: {cache_dir}
+                    Catalog directory: {site_dir}
+                ");
+
+                spawn_popup(&message);
+                return;
+            }
         };
 
         let debug_translations = false;
@@ -59,21 +77,31 @@ pub fn build(gui_context: &Arc<GuiContext<GuiReporter>>) {
         ) {
             Ok(stats) => print_stats(invocation_time, stats),
             Err(err) => {
-                eprintln!("{err}");
+                let message = formatdoc!("
+                    Rendering failed due to an error:
+                    {err}
+                ");
+
+                spawn_popup(&message);
                 return;
             }
         }
 
-        {
-            if let Err(err) = gui_context.cache.lock().unwrap().optimize(
-                &gui_context.context.cache_dir,
-                invocation_time,
-                site.cache_optimization(),
-                &gui_context.processing
-            ) {
-                // TODO: Handle error
-                todo!();
-            }
+        if let Err(err) = gui_context.cache.lock().unwrap().optimize(
+            &gui_context.context.cache_dir,
+            invocation_time,
+            site.cache_optimization(),
+            &gui_context.processing
+        ) {
+            let cache_dir = gui_context.context.cache_dir.display();
+            let message = formatdoc!("
+                Cache optimization failed due to an io error ({err}).
+                This means that a file or folder inside the cache, or even the cache folder itself, could not be deleted or written to.
+                Ensure that the cache directory {cache_dir} is accessible and writeable, then try again.
+            ");
+
+            spawn_popup(&message);
+            return;
         }
 
         if site.clean_urls() || theming_widget {
@@ -96,8 +124,15 @@ pub fn build(gui_context: &Arc<GuiContext<GuiReporter>>) {
             // without clean urls, we can just open everything directly in
             // a browser.
             let local_file_url = gui_context.context.build_dir.join("index.html");
-            if webbrowser::open(&local_file_url.to_string_lossy()).is_err() {
-                eprintln!("Could not open browser for previewing the site");
+            let url = local_file_url.to_string_lossy();
+
+            if webbrowser::open(&url).is_err() {
+                let message = formatdoc!("
+                    Could not automatically open browser for previewing the site.
+                    You can manually open your browser with the address {url} instead.
+                ");
+
+                spawn_popup(&message);
                 return;
             }
         }

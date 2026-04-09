@@ -5,12 +5,12 @@ use slint::ComponentHandle;
 
 use crate::PopupWindow;
 
-pub fn spawn_popup(text: &str) {
+pub fn spawn_popup(text: impl AsRef<str>) {
     let popup_window = PopupWindow::new().unwrap();
 
     popup_window.show().unwrap();
 
-    popup_window.set_text(text.into());
+    popup_window.set_text(text.as_ref().into());
 
     let popup_window_weak = popup_window.as_weak();
 

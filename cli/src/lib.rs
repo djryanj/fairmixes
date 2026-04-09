@@ -401,18 +401,26 @@ fn handle(args: ArgMatches) -> ExitCode {
                 // because it can only retain its localStorage state across
                 // pages if the origin (in this case http://localhost:xxxx/) is
                 // stable (and not file://...).
-                server::serve_preview(
+                if let Err(err) = server::serve_preview(
                     &context.build_dir,
                     ip,
                     port
-                ).unwrap();
+                ) {
+                    eprintln!("Could not open preview server: {err}");
+                    return ExitCode::FAILURE
+                }
             } else {
                 // We don't need an actively running server to preview a build
                 // without clean urls, we can just open everything directly in
                 // a browser.
                 let local_file_url = context.build_dir.join("index.html");
-                if webbrowser::open(&local_file_url.to_string_lossy()).is_err() {
-                    eprintln!("Could not open browser for previewing the site");
+                let url = local_file_url.to_string_lossy();
+
+                if webbrowser::open(&url).is_err() {
+                    eprintln!("
+                        Could not automatically open browser for previewing the site.
+                        You can manually open your browser with the address {url} instead.
+                    ");
                     return ExitCode::FAILURE
                 }
             }

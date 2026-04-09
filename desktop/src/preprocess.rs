@@ -5,6 +5,7 @@ use std::sync::Arc;
 use std::thread;
 
 use chrono::Utc;
+use indoc::formatdoc;
 use slint::ComponentHandle;
 
 use crate::{
@@ -12,6 +13,7 @@ use crate::{
     GuiReporter,
     LogWindow
 };
+use crate::spawn_popup;
 
 pub fn preprocess(gui_context: &Arc<GuiContext<GuiReporter>>) {
     // TODO: Probably not needed, and gui_context above probably can be just a
@@ -39,8 +41,21 @@ pub fn preprocess(gui_context: &Arc<GuiContext<GuiReporter>>) {
             &gui_context.processing,
             &site
         ) {
-            // TODO: Handle preprocess error
-            todo!();
+            let build_dir = gui_context.context.build_dir.display();
+            let cache_dir = gui_context.context.cache_dir.display();
+            let site_dir = gui_context.context.site_dir.display();
+
+            let message = formatdoc!("
+                Preprocessing the site failed due to an io error ({err}).
+                This means that a file or folder operation inside the site,  cache or build directory failed.
+                Ensure that all three are accessible and readable/writable, then try again:
+
+                Build directory: {build_dir}
+                Cache directory: {cache_dir}
+                Catalog directory: {site_dir}
+            ");
+
+            spawn_popup(&message);
         }
 
         if let Err(err) = gui_context.cache.lock().unwrap().optimize(
@@ -49,8 +64,14 @@ pub fn preprocess(gui_context: &Arc<GuiContext<GuiReporter>>) {
             site.cache_optimization(),
             &gui_context.processing
         ) {
-            // TODO: Handle preprocess error
-            todo!();
+            let cache_dir = gui_context.context.cache_dir.display();
+            let message = formatdoc!("
+                Cache optimization failed due to an io error ({err}).
+                This means that a file or folder inside the cache, or even the cache folder itself, could not be deleted or written to.
+                Ensure that the cache directory {cache_dir} is accessible and writeable, then try again.
+            ");
+
+            spawn_popup(&message);
         }
     });
 }

@@ -6,6 +6,7 @@ use std::sync::{Arc, Mutex};
 use std::sync::mpsc::{Receiver, Sender};
 use std::sync::mpsc::channel;
 
+use indoc::formatdoc;
 use slint::Weak;
 
 use faircamp_core::{
@@ -31,6 +32,7 @@ use crate::{
     SiteWindow,
     WatcherBypass
 };
+use crate::spawn_popup;
 
 pub struct GuiContext<R: Reporter + Send> {
     pub cache: Mutex<Cache>,
@@ -150,28 +152,56 @@ impl<R: Reporter> GuiContext<R> {
         let source_path = SourcePath::from_absolute_dir_path(&self.context, &path);
 
         let site_new = if source_path.is_root_path() {
-            // TODO: Handle error instead of unwrap-ing (probably popup
-            // with recommendation to restart)
-            Site::read(
+            match Site::read(
                 &self.cache,
                 &self.context,
                 &self.processing
-            ).unwrap()
+            ) {
+                Ok(site) => site,
+                Err(err) => {
+                    let message = formatdoc!("
+                        Error while reading updates in the site directory:
+                        {err}
+
+                        This might have been caused by the site directory and/or cache directory
+                        having been moved or having become inaccessible. As the application state
+                        is now partially invalid, it is recommended to close and re-open the editor,
+                        ensuring that all relevant directories are (permanently) accessible.
+                    ");
+
+                    spawn_popup(message);
+                    return;
+                }
+            }
         } else {
             let mut site_mut = self.get_site_mut();
 
             if source_path.is_direct_descendant_of(&SourcePath::root_path()) {
                 // Add/replace direct subdir
 
-                // TODO: Handle error instead of unwrap-ing (probably popup
-                // with recommendation to restart)
-                let site_subdir_new = SiteSubdir::read(
+                let site_subdir_new = match SiteSubdir::read(
                     &self.cache,
                     &self.context,
                     &self.context.site_dir.join(source_path.filesystem_relative()),
                     &self.processing,
                     site_mut.manifest.defaults.propagate(&Origin::Site)
-                ).unwrap();
+                ) {
+                    Ok(site_subdir) => site_subdir,
+                    Err(err) => {
+                        let message = formatdoc!("
+                            Error while reading updates in the site directory:
+                            {err}
+
+                            This might have been caused by the site directory and/or cache directory
+                            having been moved or having become inaccessible. As the application state
+                            is now partially invalid, it is recommended to close and re-open the editor,
+                            ensuring that all relevant directories are (permanently) accessible.
+                        ");
+
+                        spawn_popup(message);
+                        return;
+                    }
+                };
 
                 if let Some(index) = site_mut.dirs
                     .iter()
@@ -196,8 +226,18 @@ impl<R: Reporter> GuiContext<R> {
                     );
 
                     if let Err(err) = result {
-                        // TODO: Pop-up or such?
-                        eprintln!("{err}");
+                        let message = formatdoc!("
+                            Error while reading updates in the site directory:
+                            {err}
+
+                            This might have been caused by the site directory and/or cache directory
+                            having been moved or having become inaccessible. As the application state
+                            is now partially invalid, it is recommended to close and re-open the editor,
+                            ensuring that all relevant directories are (permanently) accessible.
+                        ");
+
+                        spawn_popup(message);
+                        return;
                     }
                 } else {
                     // Update occured in a subdir of a dir we don't even know

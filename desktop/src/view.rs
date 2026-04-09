@@ -3,6 +3,7 @@
 
 use std::sync::Arc;
 
+use indoc::formatdoc;
 use slint::{
     ComponentHandle,
     SharedString
@@ -29,6 +30,7 @@ use crate::{
     TrackGroupData,
     ValidDirData
 };
+use crate::spawn_popup;
 
 pub fn bind_view<R: Reporter + 'static>(
     gui_context: &Arc<GuiContext<R>>,
@@ -103,8 +105,12 @@ pub fn bind_view<R: Reporter + 'static>(
                 site_window.set_active_view(ActiveView::ValidDir);
             }
             None => {
-                // TODO: Popup/warning?
-                dbg!("Nothing found");
+                let message = formatdoc!("
+                    The requested resource was not found at the path {source_path_shared},
+                    maybe it has been moved/renamed/removed in the meantime?
+                ");
+
+                spawn_popup(message);
             }
         }
 
