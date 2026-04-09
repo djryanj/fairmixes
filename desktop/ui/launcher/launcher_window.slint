@@ -10,14 +10,44 @@ import { BookmarkData } from "model.slint";
 import { Bookmark } from "./bookmark.slint";
 import { LanguageSelector } from "./language_selector.slint";
 
+component BookmarkAction inherits Rectangle {
+    callback clicked;
+
+    in property <string> text;
+
+    background: Palette.foreground.with-alpha(touch_area.has-hover ? 0.05 : 0);
+    border-radius: 5px;
+
+    FocusScope { }
+
+    touch_area := TouchArea {
+        mouse-cursor: pointer;
+        clicked => clicked();
+    }
+
+    HorizontalLayout {
+        padding-bottom: 0.4rem;
+        padding-left: 0.6rem;
+        padding-right: 0.6rem;
+        padding-top: 0.4rem;
+        spacing: 1rem;
+
+        Text {
+            text: text;
+        }
+    }
+}
+
 export component LauncherWindow inherits Window {
     callback close;
-    callback open_in_editor(BookmarkData);
-    callback open_in_file_browser(BookmarkData);
-    callback open_new_site;
-    callback remove(BookmarkData);
+    callback create_new_site;
+    callback open_existing_site;
+    callback open_in_editor(path: string);
+    callback open_in_file_manager(path: string);
+    callback remove(path: string);
     callback switch_language(string);
 
+    in property <string> active_language;
     in property <[BookmarkData]> bookmarks;
     in property <[string]> languages;
 
@@ -47,53 +77,79 @@ export component LauncherWindow inherits Window {
             source: @image-url("../images/header.svg");
         }
 
-        for bookmark[i] in bookmarks : Bookmark {
-            bookmark: bookmark;
-            open_in_editor => {
-                root.open_in_editor(bookmark);
-            }
-            open_in_file_browser => {
-                root.open_in_file_browser(bookmark);
-            }
-            remove => {
-                root.remove(bookmark);
-            }
-        }
+        VerticalLayout {
+            padding: 2rem;
 
-        Button {
-            text: @tr("Open new site");
-            clicked => {
-                root.open_new_site();
+            for bookmark[i] in bookmarks : Bookmark {
+                bookmark: bookmark;
+
+                open_in_editor => open_in_editor(bookmark.path);
+                open_in_file_manager => open_in_file_manager(bookmark.path);
+                remove => remove(bookmark.path);
+            }
+
+            BookmarkAction {
+                text: @tr("Open existing site");
+
+                clicked => open_existing_site();
+            }
+
+            BookmarkAction {
+                text: @tr("Create new site");
+
+                clicked => create_new_site();
             }
         }
 
         HorizontalLayout {
             alignment: space-between;
-            padding: 8px;
+            padding-bottom: 1.4rem;
+            padding-left: 2.6rem;
+            padding-right: 2.6rem;
+            padding-top: 1.4rem;
 
-            HorizontalLayout {
-                spacing: 8px;
-                Link {
-                    text: @tr("Website");
-                    clicked => {
-                        // TODO: Introduce a slint module that provides all
-                        // these static urls in one spot? (use here and
-                        // everywhere, e.g. also in menu bar)
-                        Globals.open_url("https://simonrepp.com/faircamp");
+            VerticalLayout {
+                alignment: center;
+
+                HorizontalLayout {
+                    spacing: 8px;
+                    Link {
+                        text: @tr("Website");
+                        clicked => {
+                            // TODO: Introduce a slint module that provides all
+                            // these static urls in one spot? (use here and
+                            // everywhere, e.g. also in menu bar)
+                            Globals.open_url("https://simonrepp.com/faircamp");
+                        }
                     }
-                }
 
-                Link {
-                    text: @tr("Donate");
-                    clicked => {
-                        Globals.open_url("https://simonrepp.com/faircamp/#donate");
+                    Link {
+                        text: @tr("Donate");
+                        clicked => {
+                            Globals.open_url("https://simonrepp.com/faircamp/#donate");
+                        }
                     }
                 }
             }
 
-            LanguageSelector {
-                languages: languages;
-                switch(language) => switch_language(language);
+            HorizontalLayout {
+                spacing: 1rem;
+
+                VerticalLayout {
+                    alignment: center;
+
+                    Text {
+                        font-size: 0.9rem;
+                        opacity: 0.8;
+                        text: "Faircamp 2.0~preview";
+                    }
+                }
+
+                LanguageSelector {
+                    active_language: active_language;
+                    languages: languages;
+                    switch(language) => switch_language(language);
+                }
             }
         }
     }
@@ -101,25 +157,23 @@ export component LauncherWindow inherits Window {
     Rectangle {
         property <bool> highlighted: focus_scope.has-focus || touch_area.has-hover;
 
-        accessible-action-default => {
-            root.close();
-        }
+        accessible-action-default => close();
         accessible-label: "Close";
         accessible-role: button;
 
-        height: 32px;
-        opacity: highlighted ? 0.8 : 1;
-        width: 32px;
-        x: parent.width - self.width;
-        y: 0;
+        height: 2rem;
+        opacity: highlighted ? 1 : 0.7;
+        width: 2rem;
+        x: parent.width - self.width - 1.5rem;
+        y: 1.5rem;
 
         focus_scope := FocusScope { }
 
         Image {
             colorize: #fff;
-            height: 24px;
+            height: 1.5rem;
             source: @image-url("../images/close.svg");
-            width: 24px;
+            width: 1.5rem;
             x: 4px;
             y: 4px;
         }
@@ -127,9 +181,7 @@ export component LauncherWindow inherits Window {
         touch_area := TouchArea {
             mouse-cursor: pointer;
 
-            clicked => {
-                root.close();
-            }
+            clicked => close();
         }
     }
 }

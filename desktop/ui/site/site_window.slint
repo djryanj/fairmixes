@@ -46,7 +46,6 @@ export component SiteWindow inherits Window {
     callback filter_site_tree(string);
     callback notify_saved <=> notifications.notify_saved;
     callback notify_updated <=> notifications.notify_updated;
-    // callback open_in_editor(BookmarkData);
     callback preprocess;
     callback view_log;
 
@@ -220,7 +219,6 @@ export component SiteWindow inherits Window {
             valid_dir: valid_dir;
         }
     }
-
 
     notifications := Notifications { }
 }

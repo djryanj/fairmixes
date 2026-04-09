@@ -45,7 +45,7 @@ use crate::site_tree;
 use crate::view;
 use crate::watch;
 
-pub fn open_new_site(site_dir: PathBuf) {
+pub fn open_editor(site_dir: PathBuf) {
     let log_window = LogWindow::new().unwrap();
 
     log_window.show().unwrap();

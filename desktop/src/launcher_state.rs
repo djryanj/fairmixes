@@ -1,0 +1,123 @@
+// SPDX-FileCopyrightText: 2025-2026 Simon Repp
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+use std::fs;
+use std::path::Path;
+use std::sync::{Arc, Mutex};
+
+use serde_derive::{Deserialize, Serialize};
+
+use crate::{EditorState, SiteBookmark};
+
+#[derive(Debug, Deserialize, Serialize)]
+pub struct LauncherState {
+    /// Editor state is serialized to its own config file, hence it is
+    /// excluded from being de/serialized from/to the launcher state config
+    /// file. However, because EditorState's Default implementation delegates
+    /// to its retrieve_or_initialize() method, we still automatically
+    /// deserialize the editor state from its own config file when we
+    /// deserialize the launcher state!
+    #[serde(skip)]
+    pub editor_state: Arc<Mutex<EditorState>>,
+    pub site_bookmarks: Mutex<Vec<SiteBookmark>>
+}
+
+impl LauncherState {
+    pub const CONFIG_DIR_NAME: &str = "faircamp";
+    pub const CONFIG_FILE_NAME: &str = "launcher.bincode";
+
+    pub fn add_bookmark(&self, path: &Path) {
+        {
+            let mut site_bookmarks = self.site_bookmarks.lock().unwrap();
+
+            if let Some(index) = site_bookmarks
+                .iter()
+                .position(|site_bookmark| site_bookmark.site_dir == path)
+            {
+                if index > 0 {
+                    site_bookmarks.swap(index, 0);
+                }
+            } else {
+                site_bookmarks.insert(0, SiteBookmark::from(path));
+            }
+        }
+
+        self.persist();
+    }
+
+    pub fn bump_bookmark(&self, path: &Path) {
+        {
+            let mut site_bookmarks = self.site_bookmarks.lock().unwrap();
+
+            let index = site_bookmarks
+                .iter()
+                .position(|site_bookmark| site_bookmark.site_dir == path)
+                .unwrap();
+
+            if index > 0 {
+                site_bookmarks.swap(index, 0);
+            }
+        }
+
+        self.persist();
+    }
+
+    pub fn get_language_code(&self) -> String {
+        self.editor_state.lock().unwrap().language.clone()
+    }
+
+    /// Persists launcher state to a hyper8/ directory in the user
+    /// system's config directory.
+    pub fn persist(&self) {
+        if let Some(user_config_dir) = dirs::config_dir() {
+            let config_dir = user_config_dir.join(LauncherState::CONFIG_DIR_NAME);
+            let config_file = config_dir.join(LauncherState::CONFIG_FILE_NAME);
+
+            let config_serialized = bincode::serialize(&self).unwrap();
+
+            let _ = fs::create_dir(&config_dir);
+            let _ = fs::write(&config_file, config_serialized);
+        }
+    }
+
+    pub fn remove_bookmark(&self, path: &Path) {
+        {
+            let mut site_bookmarks = self.site_bookmarks.lock().unwrap();
+
+            let index = site_bookmarks
+                .iter()
+                .position(|site_bookmark| site_bookmark.site_dir == path)
+                .unwrap();
+
+            site_bookmarks.remove(index);
+        }
+
+        self.persist();
+    }
+
+    pub fn retrieve_or_initialize() -> LauncherState {
+        if let Some(user_config_dir) = dirs::config_dir() {
+            let config_file = user_config_dir
+                .join(LauncherState::CONFIG_DIR_NAME)
+                .join(LauncherState::CONFIG_FILE_NAME);
+
+            if let Ok(serialized) = fs::read(&config_file) {
+                if let Ok(launcher_state) = bincode::deserialize(&serialized) {
+                    return launcher_state;
+                }
+            }
+        }
+
+        let editor_state = Arc::new(Mutex::new(EditorState::retrieve_or_initialize()));
+        let site_bookmarks = Mutex::new(Vec::new());
+
+        LauncherState {
+            editor_state,
+            site_bookmarks
+        }
+    }
+
+    pub fn set_language(&self, language: String) {
+        self.editor_state.lock().unwrap().set_language(language);
+    }
+}

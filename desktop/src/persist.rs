@@ -719,7 +719,10 @@ pub fn persist_site<R: Reporter + 'static>(
             let site_data = SiteData::from(&gui_context.context, &*site);
             site_window.set_site(site_data);
 
-            site.write_manifest_to_disk(context);
+            if let Err(error) = site.write_manifest_to_disk(context) {
+                filesystem_error(error, "site");
+                return false;
+            }
         }
         Err(err) => {
             match err {

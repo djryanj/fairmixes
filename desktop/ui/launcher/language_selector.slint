@@ -6,10 +6,13 @@ import { ComboBox } from "std-widgets.slint";
 export component LanguageSelector inherits Rectangle {
     callback switch(string);
 
+    in property <string> active_language;
     in property <[string]> languages;
 
     ComboBox {
-        selected(language_code) => switch(language_code);
+        current-value: active_language;
         model: languages;
+
+        selected(language_code) => switch(language_code);
     }
 }

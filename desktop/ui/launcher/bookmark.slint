@@ -1,45 +1,93 @@
 // SPDX-FileCopyrightText: 2026 Simon Repp
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { Button } from "std-widgets.slint";
+import { Button, Palette } from "std-widgets.slint";
 
+import { SizableIcon } from "icons.slint";
 import { BookmarkData } from "model.slint";
 
-export component Bookmark inherits HorizontalLayout {
+component IconButton inherits Rectangle {
+    callback clicked;
+
+    in property <string> description;
+    in property <image> source;
+    out property <bool> has-hover: touch_area.has-hover;
+
+    opacity: touch_area.has-hover ? 1 : 0.5;
+
+    touch_area := TouchArea {
+        mouse-cursor: pointer;
+        clicked => clicked();
+    }
+
+    SizableIcon {
+        accessible-description: description;
+        size: 1;
+        source: source;
+    }
+}
+
+export component Bookmark inherits Rectangle {
     callback open_in_editor;
-    callback open_in_file_browser;
+    callback open_in_file_manager;
     callback remove;
 
     in property <BookmarkData> bookmark;
 
-    Text {
-        text: bookmark.path;
+    property <bool> has_hover:
+        touch_area.has-hover ||
+        open_in_file_manager_button.has-hover ||
+        remove_button.has-hover;
 
-        FocusScope { }
+    background: Palette.foreground.with-alpha(has_hover ? 0.05 : 0);
+    border-radius: 5px;
 
-        TouchArea {
-            mouse-cursor: pointer;
-            clicked => {
-                root.open_in_editor();
+    FocusScope { }
+
+    touch_area := TouchArea {
+        mouse-cursor: pointer;
+        clicked => open_in_editor();
+    }
+
+    HorizontalLayout {
+        padding-bottom: 0.4rem;
+        padding-left: 0.6rem;
+        padding-right: 0.6rem;
+        padding-top: 0.4rem;
+        spacing: 1rem;
+
+        HorizontalLayout {
+            alignment: start;
+            horizontal-stretch: 1;
+            spacing: 0.4rem;
+
+            if !bookmark.title.is-empty : Text {
+                text: bookmark.title;
+            }
+
+            Text {
+                opacity: 0.7;
+                text: bookmark.path;
             }
         }
-    }
 
-    Text {
-        text: bookmark.title;
-    }
+        HorizontalLayout {
+            opacity: has-hover ? 1 : 0;
+            spacing: 0.7rem;
 
-    Button {
-        text: "Remove from list";
-        clicked => {
-            root.remove();
-        }
-    }
+            open_in_file_manager_button := IconButton {
+                description: @tr("Open in file browser");
+                source: @image-url("icons/directory.svg");
 
-    Button {
-        text: "Open in file browser";
-        clicked => {
-            root.open_in_file_browser();
+                clicked => open_in_file_manager();
+            }
+
+            remove_button := IconButton {
+                description: @tr("Remove from list");
+                source: @image-url("icons/remove.svg");
+
+                clicked => remove();
+            }
         }
     }
 }

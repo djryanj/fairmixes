@@ -1,7 +1,9 @@
 // SPDX-FileCopyrightText: 2026 Simon Repp
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+use std::path::{Path, PathBuf};
 use std::rc::Rc;
+use std::sync::Arc;
 
 use rfd::FileDialog;
 use slint::{
@@ -15,79 +17,85 @@ use slint::platform::WindowEvent;
 use crate::{
     BookmarkData,
     Globals,
+    LauncherState,
     LauncherWindow
 };
-use crate::open_new_site;
+use crate::open_editor;
 use crate::open_url;
+use crate::spawn_popup;
+
+pub struct Language {
+    code: &'static str,
+    label: &'static str
+}
 
 // All of these need to have a correctly laid out directory in the
 // translations/desktop folder, otherwise when selecting a language without
 // that, there is a crash at runtime.
-const LANGUAGES: [(&str, &str); 2] = [
-    ("en", "English"),
-    ("de", "Deutsch")
+const LANGUAGES: [Language; 2] = [
+    Language { code: "en", label: "English" },
+    Language { code: "de", label: "Deutsch" }
 ];
 
 pub fn languages() -> ModelRc<SharedString> {
     let mut languages = Vec::new();
 
     for language in LANGUAGES {
-        languages.push(SharedString::from(language.1));
+        languages.push(SharedString::from(language.label));
     }
 
     Rc::new(VecModel::from(languages.clone())).into()
 }
 
 pub fn run() {
+    let launcher_state = LauncherState::retrieve_or_initialize();
+
+    let launcher_state = Arc::new(launcher_state);
+
     let launcher_window = LauncherWindow::new().unwrap();
 
-    slint::select_bundled_translation("en").unwrap();
+    let active_language_code = launcher_state.get_language_code();
+
+    slint::select_bundled_translation(&active_language_code).unwrap();
 
     launcher_window.set_languages(languages());
 
-    launcher_window.on_switch_language(|language_label| {
+    let active_language = LANGUAGES
+        .iter()
+        .find(|language| language.code == active_language_code)
+        .unwrap();
+
+    launcher_window.set_active_language(active_language.label.into());
+
+    let launcher_state_clone = Arc::clone(&launcher_state);
+    let launcher_window_weak = launcher_window.as_weak();
+    launcher_window.on_switch_language(move |language_label| {
+        let launcher_window = launcher_window_weak.unwrap();
+
         let language = LANGUAGES
             .iter()
-            .find(|language| language.1 == language_label.as_str())
+            .find(|language| language.label == language_label.as_str())
             .unwrap();
 
-        slint::select_bundled_translation(language.0).unwrap();
+        slint::select_bundled_translation(language.code).unwrap();
+        launcher_window.set_active_language(language.label.into());
+        launcher_state_clone.set_language(language.code.to_string());
     });
 
-    let mut bookmarks: Vec<BookmarkData> = Vec::new();
-
-    bookmarks.push(BookmarkData {
-        path: String::from("/example/path").into(),
-        title: String::from("Example").into()
-    });
-
-    bookmarks.push(BookmarkData {
-        path: String::from("/example/faircamp/demo").into(),
-        title: String::from("Demo").into()
-    });
+    let mut bookmarks: Vec<BookmarkData> = launcher_state.site_bookmarks
+        .lock()
+        .unwrap()
+        .iter()
+        .map(|site_bookmark| BookmarkData::from(site_bookmark))
+        .collect::<Vec<_>>();
 
     let bookmarks_model = Rc::new(VecModel::from(bookmarks.clone()));
     launcher_window.set_bookmarks(bookmarks_model.into());
 
     launcher_window.on_close(|| slint::quit_event_loop().unwrap());
 
-    launcher_window.on_open_in_editor({
-        let launcher_window_weak = launcher_window.as_weak();
-
-        move |bookmark| {
-            println!("open_in_editor({}) [not yet implemented, quitting]", bookmark.path);
-            let launcher_window = launcher_window_weak.unwrap();
-            launcher_window.window().dispatch_event(WindowEvent::CloseRequested);
-        }
-    });
-
-    launcher_window.on_open_in_file_browser({
-        move |bookmark| {
-            println!("open_in_file_browser({}) [not yet implemented]", bookmark.path);
-        }
-    });
-
-    launcher_window.on_open_new_site({
+    launcher_window.on_create_new_site({
+        let launcher_state_clone = Arc::clone(&launcher_state);
         let launcher_window_weak = launcher_window.as_weak();
 
         move || {
@@ -96,23 +104,69 @@ pub fn run() {
             if let Some(dir) = dir_option {
                 let launcher_window = launcher_window_weak.unwrap();
                 launcher_window.hide().unwrap();
-                open_new_site(dir);
+
+                launcher_state_clone.add_bookmark(&dir);
+
+                open_editor(dir);
+            }
+        }
+    });
+
+    launcher_window.on_open_in_editor({
+        let launcher_state_clone = Arc::clone(&launcher_state);
+        let launcher_window_weak = launcher_window.as_weak();
+
+        move |path| {
+            let launcher_window = launcher_window_weak.unwrap();
+            launcher_window.hide().unwrap();
+
+            launcher_state_clone.bump_bookmark(Path::new(path.as_str()));
+            open_editor(PathBuf::from(path.as_str()));
+        }
+    });
+
+    launcher_window.on_open_in_file_manager({
+        move |path| {
+            if let Err(err) = opener::open(path.as_str()) {
+                let message = format!("Could not open file manager: {err}");
+                spawn_popup(&message);
+            }
+        }
+    });
+
+    launcher_window.on_open_existing_site({
+        let launcher_state_clone = Arc::clone(&launcher_state);
+        let launcher_window_weak = launcher_window.as_weak();
+
+        move || {
+            let dir_option = FileDialog::new().pick_folder();
+
+            if let Some(dir) = dir_option {
+                let launcher_window = launcher_window_weak.unwrap();
+                launcher_window.hide().unwrap();
+
+                launcher_state_clone.add_bookmark(&dir);
+
+                open_editor(dir);
             }
         }
     });
 
     launcher_window.on_remove({
+        let launcher_state_clone = Arc::clone(&launcher_state);
         let launcher_window_weak = launcher_window.as_weak();
 
-        move |bookmark| {
+        move |path| {
             let launcher_window = launcher_window_weak.unwrap();
 
-            if let Some(index) = bookmarks.iter().position(|iterated_bookmark| {
-                iterated_bookmark.path == bookmark.path
-            }) {
+            if let Some(index) = bookmarks
+                .iter()
+                .position(|bookmark| bookmark.path == path)
+            {
                 bookmarks.remove(index);
                 let bookmarks_model = Rc::new(VecModel::from(bookmarks.clone()));
                 launcher_window.set_bookmarks(bookmarks_model.into());
+                launcher_state_clone.remove_bookmark(Path::new(path.as_str()));
             }
         }
     });

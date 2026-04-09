@@ -5,7 +5,10 @@
 slint-build.workspace = true
 
 [dependencies]
+bincode.workspace = true
 chrono.workspace = true
+dirs.workspace = true
+enolib.workspace = true
 faircamp-cli = { path = "../cli" }
 faircamp-core = { path = "../core" }
 faircamp-renderer = { path = "../renderer" }
@@ -16,6 +19,8 @@ notify.workspace = true
 opener.workspace = true
 rfd.workspace = true
 sanitize-filename.workspace = true
+serde.workspace = true
+serde_derive.workspace = true
 slint.workspace = true
 url.workspace = true
 webbrowser.workspace = true
