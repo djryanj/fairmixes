@@ -4,7 +4,7 @@
 import { Checkbox, Field, Select } from "form.slint";
 import { CatalogDefaultsData } from "model.slint";
 import { Pane } from "pane.slint";
-import { ThemeDefaults } from "theme/theme_defaults.slint";
+import { ThemeOptions } from "theme/theme_options.slint";
 
 import { CatalogDocs } from "./catalog_docs.slint";
 
@@ -33,7 +33,7 @@ export component CatalogDefaults inherits Pane {
         option: catalog_defaults.more_label;
     }
 
-    ThemeDefaults {
-        theme_defaults: catalog_defaults.theme;
+    ThemeOptions {
+        theme_options: catalog_defaults.theme;
     }
 }

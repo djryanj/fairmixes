@@ -81,7 +81,6 @@ use cache::{
     ReadStale,
     View
 };
-use cover_generator::CoverGenerator;
 use decode::DecodeResult;
 use fair_dir::FairDir;
 use heuristic_filename_meta::HeuristicFilenameMeta;
@@ -131,6 +130,7 @@ pub use catalog::{
     CatalogOptions
 };
 pub use context::Context;
+pub use cover_generator::CoverGenerator;
 pub use debug::debug_site;
 pub use deploy::deploy;
 pub use directory::{

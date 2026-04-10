@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 use faircamp_core::{
+    CoverGenerator,
     DownloadAccess,
     DownloadCodes,
     Flag,
@@ -10,7 +11,9 @@ use faircamp_core::{
     SiteUrl,
     StreamingQuality,
     Synopsis,
+    ThemeFont,
     ThemeMode,
+    ThemePaint,
     TrackNumbering,
     Waveforms
 };
@@ -31,6 +34,12 @@ impl FromEditor for bool {
             "false" => false,
             _ => unimplemented!()
         }
+    }
+}
+
+impl FromEditor for CoverGenerator {
+    fn from_editor(string: &str) -> CoverGenerator {
+        CoverGenerator::try_from(string).unwrap()
     }
 }
 
@@ -92,6 +101,12 @@ impl FromEditor for Synopsis {
     }
 }
 
+impl FromEditor for ThemeFont {
+    fn from_editor(string: &str) -> ThemeFont {
+        ThemeFont::try_from(string).unwrap()
+    }
+}
+
 impl FromEditor for ThemeMode {
     fn from_editor(string: &str) -> ThemeMode {
         ThemeMode::try_from(string).unwrap()
@@ -101,6 +116,13 @@ impl FromEditor for ThemeMode {
 impl FromEditor for TrackNumbering {
     fn from_editor(string: &str) -> TrackNumbering {
         TrackNumbering::from_key(string).unwrap()
+    }
+}
+
+impl FromEditor for ThemePaint {
+    fn from_editor(string: &str) -> ThemePaint {
+        // TODO: Implement
+        todo!()
     }
 }
 

@@ -904,7 +904,7 @@ impl Multitrack {
             .value()
             .or(self.default_chains.multitrack.theme.font.closest())
             .copied()
-            .unwrap_or(ThemeFont::Default);
+            .unwrap_or(ThemeFont::default());
 
         let light = self.manifest.locals.theme.light
             .value()

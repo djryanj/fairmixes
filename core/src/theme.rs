@@ -47,9 +47,10 @@ pub enum ThemeBase {
 
 #[derive(Clone, Copy, Debug, Deserialize, Hash, Serialize)]
 pub enum ThemeFont {
-    Default,
+    BundledDefault,
     SystemMono,
-    SystemSans
+    SystemSans,
+    SystemSerif
 }
 
 #[derive(Clone, Copy, Debug, Deserialize, Hash, Serialize)]
@@ -125,14 +126,26 @@ impl ThemeBase {
 }
 
 impl ThemeFont {
+    pub const ALL_KEYS: [&'static str; 4] = [
+        "bundled-default",
+        "system-mono",
+        "system-sans",
+        "system-serif"
+    ];
+
     pub fn key(&self) -> &'static str {
-        // TODO: Default variant probably not supported in de/serialization
-        // cycle (update modeling for this)
         match self {
-            ThemeFont::Default => "default",
-            ThemeFont::SystemMono => "mono",
-            ThemeFont::SystemSans => "sans"
+            ThemeFont::BundledDefault => "bundled-default",
+            ThemeFont::SystemMono => "system-mono",
+            ThemeFont::SystemSans => "system-sans",
+            ThemeFont::SystemSerif => "system-serif"
         }
+    }
+}
+
+impl Default for ThemeFont {
+    fn default() -> ThemeFont {
+        ThemeFont::BundledDefault
     }
 }
 
@@ -141,25 +154,28 @@ impl TryFrom<&str> for ThemeFont {
 
     fn try_from(key: &str) -> Result<ThemeFont, ()> {
         match key {
-            "default" => Ok(ThemeFont::Default),
-            "mono" => Ok(ThemeFont::SystemMono),
-            "sans" => Ok(ThemeFont::SystemSans),
+            "bundled-default" => Ok(ThemeFont::BundledDefault),
+            "system-mono" => Ok(ThemeFont::SystemMono),
+            "system-sans" => Ok(ThemeFont::SystemSans),
+            "system-serif" => Ok(ThemeFont::SystemSerif),
             _ => Err(())
         }
     }
 }
 
 impl ThemeMode {
-    pub fn default() -> ThemeMode {
-        ThemeMode::Adaptive
-    }
-
     pub fn key(&self) -> &'static str {
         match self {
             ThemeMode::Adaptive => "adaptive",
             ThemeMode::Dark => "dark",
             ThemeMode::Light => "light"
         }
+    }
+}
+
+impl Default for ThemeMode {
+    fn default() -> ThemeMode {
+        ThemeMode::Adaptive
     }
 }
 
@@ -306,10 +322,6 @@ impl ThemeVarsOklch {
 }
 
 impl Waveforms {
-    pub fn default() -> Waveforms {
-        Waveforms::Relative
-    }
-
     pub fn disabled(&self) -> bool {
         match self {
             Waveforms::Absolute => false,
@@ -340,6 +352,12 @@ impl Waveforms {
             Waveforms::Disabled => false,
             Waveforms::Relative => true
         }
+    }
+}
+
+impl Default for Waveforms {
+    fn default() -> Waveforms {
+        Waveforms::Relative
     }
 }
 

@@ -13,7 +13,7 @@ import {
 } from "form.slint";
 import { TrackOptionsData } from "model.slint";
 import { Pane } from "pane.slint";
-import { Theme } from "theme/theme.slint";
+import { ThemeOptions } from "theme/theme_options.slint";
 
 import { TrackDocs } from "./track_docs.slint";
 
@@ -117,8 +117,8 @@ export component TrackOptions inherits Pane {
         option: track_options.index_page;
     }
 
-    Theme {
-        theme: track_options.theme;
+    ThemeOptions {
+        theme_options: track_options.theme;
     }
 
     Select {

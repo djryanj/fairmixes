@@ -127,7 +127,7 @@ fn generate_theme_css(
     }
 
     let font_declaration = match &theme.font {
-        ThemeFont::Default => {
+        ThemeFont::BundledDefault => {
             ffs::write(
                 build.dir.join(BARLOW_FONT_FILENAME),
                 include_bytes!("../assets/barlow-v12-latin-regular.woff2")
@@ -151,6 +151,9 @@ fn generate_theme_css(
         }
         ThemeFont::SystemSans => {
             format!(r#"{FONT_ELEMENTS_SELECTOR} {{ font-family: {FALLBACK_FONT_STACK_SANS}; }}"#)
+        }
+        ThemeFont::SystemSerif => {
+            format!(r#"{FONT_ELEMENTS_SELECTOR} {{ font-family: serif; }}"#)
         }
     };
 

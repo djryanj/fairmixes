@@ -583,7 +583,7 @@ impl Track {
             .value()
             .or(self.default_chains.theme.font.closest())
             .copied()
-            .unwrap_or(ThemeFont::Default);
+            .unwrap_or(ThemeFont::default());
 
         let light = self.manifest.locals.theme.light
             .value()

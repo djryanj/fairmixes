@@ -4,7 +4,7 @@
 import { Checkbox, Field, Select } from "form.slint";
 import { ArtistDefaultsData } from "model.slint";
 import { Pane } from "pane.slint";
-import { ThemeDefaults } from "theme/theme_defaults.slint";
+import { ThemeOptions } from "theme/theme_options.slint";
 
 import { ArtistDocs } from "./artist_docs.slint";
 
@@ -33,7 +33,7 @@ export component ArtistDefaults inherits Pane {
         option: artist_defaults.more_label;
     }
 
-    ThemeDefaults {
-        theme_defaults: artist_defaults.theme;
+    ThemeOptions {
+        theme_options: artist_defaults.theme;
     }
 }

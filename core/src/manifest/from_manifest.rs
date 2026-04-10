@@ -131,9 +131,9 @@ impl FromManifest for CoverGenerator {
         if let Ok(field) = element.as_field() {
             if let Ok(result) = field.value() {
                 if let Some(value) = result {
-                    match CoverGenerator::from_key(value) {
-                        Some(cover_generator) => return Ok(cover_generator),
-                        None => {
+                    match CoverGenerator::try_from(value) {
+                        Ok(cover_generator) => return Ok(cover_generator),
+                        Err(()) => {
                             return Err(InvalidOptionError::BadValue {
                                 allowed_values: &CoverGenerator::ALL_GENERATORS
                             });
@@ -1114,7 +1114,7 @@ impl FromManifest for ThemeFont {
                         Ok(theme_font) => return Ok(theme_font),
                         Err(()) => {
                             return Err(InvalidOptionError::BadValue {
-                                allowed_values: &["default", "mono", "sans"]
+                                allowed_values: &ThemeFont::ALL_KEYS
                             });
                         }
                     }
@@ -1122,9 +1122,21 @@ impl FromManifest for ThemeFont {
             }
         }
 
-        // TODO: Implement
-        fn examples(_key: &str, _scope: &DerivedScope) -> String {
-            format!("")
+        fn examples(key: &str, scope: &DerivedScope) -> String {
+            let example_option = ThemeFont::ALL_KEYS[0];
+            let options = ThemeFont::ALL_KEYS
+                .iter()
+                .map(|key| format!("'{key}'"))
+                .collect::<Vec<_>>()
+                .join(", ");
+
+            formatdoc!("
+                {scope}{key} needs to be provided as a field with a value, e.g.:
+
+                {scope}{key}: {example_option}
+
+                (The available options are {options})
+            ")
         }
 
         Err(InvalidOptionError::NoFieldWithValue { examples })

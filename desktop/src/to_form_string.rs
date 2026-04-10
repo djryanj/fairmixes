@@ -5,6 +5,7 @@ use chrono::NaiveDate;
 use slint::SharedString;
 
 use faircamp_core::{
+    CoverGenerator,
     DownloadAccess,
     DownloadCodes,
     DownloadFormat,
@@ -18,7 +19,9 @@ use faircamp_core::{
     StreamingQuality,
     Synopsis,
     TagAgenda,
+    ThemeFont,
     ThemeMode,
+    ThemePaint,
     TrackNumbering,
     Waveforms
 };
@@ -29,6 +32,12 @@ pub trait ToEditorVecString {
 
 pub trait ToFormString {
     fn to_form_string(&self) -> SharedString;
+}
+
+impl ToFormString for CoverGenerator {
+    fn to_form_string(&self) -> SharedString {
+        SharedString::from(self.key())
+    }
 }
 
 impl ToEditorVecString for DownloadCodes {
@@ -71,6 +80,7 @@ impl ToFormString for DownloadCodes {
             .iter()
             .map(|string| string.to_string())
             .collect::<Vec<_>>()
+            // TODO: Shouldn't this be \n now already? (we implemented this?)
             .join(",")
             .into()
     }
@@ -161,9 +171,22 @@ impl ToFormString for TagAgenda {
     }
 }
 
+impl ToFormString for ThemeFont {
+    fn to_form_string(&self) -> SharedString {
+        SharedString::from(self.key())
+    }
+}
+
 impl ToFormString for ThemeMode {
     fn to_form_string(&self) -> SharedString {
         SharedString::from(self.key())
+    }
+}
+
+impl ToFormString for ThemePaint {
+    fn to_form_string(&self) -> SharedString {
+        // TODO: Implement
+        SharedString::from("TODO")
     }
 }
 

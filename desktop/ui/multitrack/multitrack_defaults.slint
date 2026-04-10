@@ -11,7 +11,7 @@ import {
 } from "form.slint";
 import { MultitrackDefaultsData } from "model.slint";
 import { Pane } from "pane.slint";
-import { ThemeDefaults } from "theme/theme_defaults.slint";
+import { ThemeOptions } from "theme/theme_options.slint";
 
 import { MultitrackDocs } from "./multitrack_docs.slint";
 
@@ -120,7 +120,7 @@ export component MultitrackDefaults inherits Pane {
         ];
     }
 
-    ThemeDefaults {
-        theme_defaults: multitrack_defaults.theme;
+    ThemeOptions {
+        theme_options: multitrack_defaults.theme;
     }
 }

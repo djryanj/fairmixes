@@ -10,7 +10,7 @@ import {
 } from "form.slint";
 import { CatalogOptionsData } from "model.slint";
 import { Pane } from "pane.slint";
-import { Theme } from "theme/theme.slint";
+import { ThemeOptions } from "theme/theme_options.slint";
 
 import { CatalogDocs } from "./catalog_docs.slint";
 
@@ -84,7 +84,7 @@ export component CatalogOptions inherits Pane {
         option: catalog_options.index_page;
     }
 
-    Theme {
-        theme: catalog_options.theme;
+    ThemeOptions {
+        theme_options: catalog_options.theme;
     }
 }

@@ -10,7 +10,7 @@ import {
 } from "form.slint";
 import { ArtistOptionsData, UnrecognizedOptionData } from "model.slint";
 import { Pane } from "pane.slint";
-import { Theme } from "theme/theme.slint";
+import { ThemeOptions } from "theme/theme_options.slint";
 import { UnrecognizedOptions } from "unrecognized_options.slint";
 
 import { ArtistDocs } from "./artist_docs.slint";
@@ -90,7 +90,7 @@ export component ArtistOptions inherits Pane {
         option: artist_options.index_page;
     }
 
-    Theme {
-        theme: artist_options.theme;
+    ThemeOptions {
+        theme_options: artist_options.theme;
     }
 }

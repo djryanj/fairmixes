@@ -99,18 +99,6 @@ impl CoverGenerator {
         "space_time_rupture"
     ];
 
-    pub fn from_key(key: &str) -> Option<CoverGenerator> {
-        match key {
-            "best_rillen" => Some(CoverGenerator::BestRillen),
-            "blocks" => Some(CoverGenerator::Blocks),
-            "glass_splinters" => Some(CoverGenerator::GlassSplinters),
-            "looney_tunes" => Some(CoverGenerator::LooneyTunes),
-            "scratchy_faint_rillen" => Some(CoverGenerator::ScratchyFaintRillen),
-            "space_time_rupture" => Some(CoverGenerator::SpaceTimeRupture),
-            _ => None
-        }
-    }
-
     // TODO: We need to ensure our covers have no alpha and are baked
     // against a background color derived from the theme (e.g.).
     pub fn generate<R: Reporter>(
@@ -619,6 +607,22 @@ impl CoverGenerator {
             CoverGenerator::LooneyTunes => "Looney Tunes",
             CoverGenerator::ScratchyFaintRillen => "Scratchy Faint Rillen",
             CoverGenerator::SpaceTimeRupture => "Space Time Rupture"
+        }
+    }
+}
+
+impl TryFrom<&str> for CoverGenerator {
+    type Error = ();
+
+    fn try_from(key: &str) -> Result<CoverGenerator, ()> {
+        match key {
+            "best_rillen" => Ok(CoverGenerator::BestRillen),
+            "blocks" => Ok(CoverGenerator::Blocks),
+            "glass_splinters" => Ok(CoverGenerator::GlassSplinters),
+            "looney_tunes" => Ok(CoverGenerator::LooneyTunes),
+            "scratchy_faint_rillen" => Ok(CoverGenerator::ScratchyFaintRillen),
+            "space_time_rupture" => Ok(CoverGenerator::SpaceTimeRupture),
+            _ => Err(())
         }
     }
 }
