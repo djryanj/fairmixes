@@ -1183,11 +1183,11 @@ impl FromManifest for TrackNumbering {
         if let Ok(field) = element.as_field() {
             if let Ok(result) = field.value() {
                 if let Some(value) = result {
-                    match TrackNumbering::from_key(value) {
-                        Some(track_numbering) => return Ok(track_numbering),
-                        None => {
+                    match TrackNumbering::try_from(value) {
+                        Ok(track_numbering) => return Ok(track_numbering),
+                        Err(()) => {
                             return Err(InvalidOptionError::BadValue {
-                                allowed_values: &["arabic", "arabic-dotted", "arabic-padded", "disabled", "hexadecimal", "hexadecimal-padded", "roman", "roman-dotted"]
+                                allowed_values: &TrackNumbering::ALL_KEYS
                             });
                         }
                     }
@@ -1195,9 +1195,21 @@ impl FromManifest for TrackNumbering {
             }
         }
 
-        // TODO: Implement
-        fn examples(_key: &str, _scope: &DerivedScope) -> String {
-            format!("")
+        fn examples(key: &str, scope: &DerivedScope) -> String {
+            let example_option = TrackNumbering::ALL_KEYS[0];
+            let options = TrackNumbering::ALL_KEYS
+                .iter()
+                .map(|key| format!("'{key}'"))
+                .collect::<Vec<_>>()
+                .join(", ");
+
+            formatdoc!("
+                {scope}{key} needs to be provided as a field with a value, e.g.:
+
+                {scope}{key}: {example_option}
+
+                The available options are {options}
+            ")
         }
 
         Err(InvalidOptionError::NoFieldWithValue { examples })

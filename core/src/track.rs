@@ -301,6 +301,37 @@ impl Track {
         }
     }
 
+    /// Returns the track number by checking in three different places in
+    /// order (manifest, audio file tags, audio filename).
+    pub fn number(&self) -> Option<u32> {
+        // If the manifest specifies/overrides the track number, use that first
+        if let Some(number) = self.manifest.locals.number.value() {
+            return Some(*number);
+        }
+
+        // If the tags specify a track number, use that as second choice
+        if let Some(audio_view) = &self.audio_view {
+            if let Some(number_from_tags) = audio_view.tag_meta.number() {
+                return Some(*number_from_tags);
+            }
+        }
+
+        // If the filename contains a heuristically determined track number, use that as third choice
+        if let Some(heuristic_filename_meta) = &self.heuristic_filename_meta {
+            return Some(heuristic_filename_meta.number);
+        }
+
+        None
+    }
+
+    pub fn numbering(&self) -> TrackNumbering {
+        self.manifest.locals.numbering
+            .value()
+            .or(self.default_chains.numbering.closest())
+            .copied()
+            .unwrap_or(TrackNumbering::default())
+    }
+
     pub fn offline(&self) -> bool {
         self.manifest.locals.offline.is_set() || false
     }
@@ -654,39 +685,6 @@ impl Track {
                 }
             }
         }
-    }
-
-    /// Returns the track number by checking in three different places in
-    /// order (manifest, audio file tags, audio filename).
-    pub fn track_number(&self) -> Option<u32> {
-        // If the manifest specifies/overrides the track number, use that first
-        if let Some(track_number) = self.manifest.locals.track_number.value() {
-            return Some(*track_number);
-        }
-
-        // If the tags specify a track number, use that as second choice
-        if let Some(audio_view) = &self.audio_view {
-            if let Some(track_number_from_tags) = audio_view.tag_meta.track_number() {
-                return Some(*track_number_from_tags);
-            }
-        }
-
-        // If the filename contains a heuristically determined track number, use that as third choice
-        if let Some(heuristic_filename_meta) = &self.heuristic_filename_meta {
-            return Some(heuristic_filename_meta.track_number);
-        }
-
-        None
-    }
-
-    // TODO: Pass MultitrackDefaults to tracks as well (and include both
-    // tag_agenda and track_number in it, and use that as a fallback here)
-    pub fn track_numbering(&self) -> TrackNumbering {
-        self.manifest.locals.track_numbering
-            .value()
-            .or(self.default_chains.track_numbering.closest())
-            .copied()
-            .unwrap_or(TrackNumbering::default())
     }
 
     pub fn unlisted(&self) -> bool {

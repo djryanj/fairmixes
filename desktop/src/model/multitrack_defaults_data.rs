@@ -5,9 +5,7 @@ use faircamp_core::{
     DownloadAccess,
     MultitrackDefaultChains,
     MultitrackDefaults,
-    Price,
-    StreamingQuality,
-    TrackNumbering
+    Price
 };
 
 use crate::{
@@ -90,13 +88,6 @@ impl MultitrackDefaultsData {
             &multitrack_defaults.theme
         );
 
-        let track_numbering = OptionData::with_default_chain2(
-            &multitrack_default_chains.track_numbering,
-            id.for_setting(SettingId::TrackNumbering),
-            &multitrack_defaults.track_numbering,
-            Some(TrackNumbering::default())
-        );
-
         MultitrackDefaultsData {
             copy_link,
             download_access,
@@ -106,8 +97,7 @@ impl MultitrackDefaultsData {
             more_label,
             podcast,
             price,
-            theme,
-            track_numbering
+            theme
         }
     }
 
@@ -169,12 +159,6 @@ impl MultitrackDefaultsData {
             &multitrack_defaults.theme
         );
 
-        let track_numbering = OptionData::without_default_chain2(
-            id.for_setting(SettingId::TrackNumbering),
-            &multitrack_defaults.track_numbering,
-            Some(TrackNumbering::default())
-        );
-
         MultitrackDefaultsData {
             copy_link,
             download_access,
@@ -184,8 +168,7 @@ impl MultitrackDefaultsData {
             more_label,
             podcast,
             price,
-            theme,
-            track_numbering
+            theme
         }
     }
 }

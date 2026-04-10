@@ -21,10 +21,10 @@ export component TrackOptions inherits Pane {
     in property <TrackOptionsData> track_options;
 
     Field {
-        docs: TrackDocs.track_number;
+        docs: TrackDocs.number;
         input_type: number;
-        label: @tr("Track Number");
-        option: track_options.track_number;
+        label: @tr("Number");
+        option: track_options.number;
     }
 
     Field {
@@ -144,9 +144,9 @@ export component TrackOptions inherits Pane {
     }
 
     Select {
-        docs: TrackDocs.track_numbering;
-        label: @tr("Track Numbering");
-        option: track_options.track_numbering;
+        docs: TrackDocs.numbering;
+        label: @tr("Numbering");
+        option: track_options.numbering;
         option_labels: [
             @tr("Arabic (1, 2, 3)"),
             @tr("Arabic Dotted (1., 2., 3.)"),

@@ -45,8 +45,8 @@ enum SeparatorPattern {
 /// the track number 1 and the title "Foo".
 #[derive(Clone, Debug, Deserialize, Serialize)]
 pub struct HeuristicFilenameMeta {
-    pub title: String,
-    pub track_number: u32
+    pub number: u32,
+    pub title: String
 }
 
 impl HeuristicFilenameMeta {
@@ -65,8 +65,8 @@ impl HeuristicFilenameMeta {
         }
 
         struct SplitFilestem {
-            remainder: String,
-            track_number: u16
+            number: u16,
+            remainder: String
         }
 
         let mut split_filestems = Vec::new();
@@ -79,12 +79,12 @@ impl HeuristicFilenameMeta {
                     Some(split_index) => {
                         if split_index == 0 { return; } // No track number
 
-                        let track_number = file_stem[..split_index].parse::<u16>().unwrap();
+                        let number = file_stem[..split_index].parse::<u16>().unwrap();
                         let remainder = file_stem[split_index..].to_string();
 
                         let split_filename = SplitFilestem {
-                            remainder,
-                            track_number
+                            number,
+                            remainder
                         };
 
                         split_filestems.push(split_filename);
@@ -101,18 +101,18 @@ impl HeuristicFilenameMeta {
         }
 
         // Sort ascending
-        split_filestems.sort_by(|a, b| a.track_number.cmp(&b.track_number));
+        split_filestems.sort_by(|a, b| a.number.cmp(&b.number));
 
         // Check if numbering starts on 0 or 1
-        if split_filestems[0].track_number > 1 {
+        if split_filestems[0].number > 1 {
             return;
         }
 
         // Check if numbering is increasing monotonically
-        let mut expected_track_number = &split_filestems[0].track_number + 1;
+        let mut expected_number = &split_filestems[0].number + 1;
         for split_filestem in &split_filestems[1..] {
-            if split_filestem.track_number != expected_track_number { return; } // Numbering is not monotonic
-            expected_track_number += 1;
+            if split_filestem.number != expected_number { return; } // Numbering is not monotonic
+            expected_number += 1;
         }
 
         let mut common_separator_pattern = CommonSeparatorPattern::new();
@@ -132,19 +132,20 @@ impl HeuristicFilenameMeta {
             let file_stem = audio_view.file_meta.path.file_stem().unwrap().to_string_lossy();
 
             let split_index = file_stem.find(|c: char| !c.is_ascii_digit()).unwrap();
-            let track_number = file_stem[..split_index].parse::<u32>().unwrap();
+
+            let number = file_stem[..split_index].parse::<u32>().unwrap();
             let remainder = &file_stem[split_index..];
 
             let title = separator_pattern.trim_separator_prefix(remainder);
 
-            track.heuristic_filename_meta = Some(HeuristicFilenameMeta::new(title, track_number));
+            track.heuristic_filename_meta = Some(HeuristicFilenameMeta::new(number, title));
         }
     }
 
-    pub fn new(title: String, track_number: u32) -> HeuristicFilenameMeta {
+    pub fn new(number: u32, title: String) -> HeuristicFilenameMeta {
         HeuristicFilenameMeta {
-            title,
-            track_number
+            number,
+            title
         }
     }
 }

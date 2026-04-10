@@ -78,32 +78,6 @@ export component MultitrackDefaults inherits Pane {
         option: multitrack_defaults.price;
     }
 
-    Select {
-        docs: MultitrackDocs.track_numbering;
-        label: @tr("Track Numbering");
-        option: multitrack_defaults.track_numbering;
-        option_labels: [
-            @tr("Arabic (1, 2, 3)"),
-            @tr("Arabic Dotted (1., 2., 3.)"),
-            @tr("Arabic Padded (01, 02, 03)"),
-            @tr("Disabled (Hide track numbers)"),
-            @tr("Hexadecimal (0x1, 0x2, 0x3)"),
-            @tr("Hexadecimal Padded (0x01, 0x02, 0x03)"),
-            @tr("Roman (I, II, III)"),
-            @tr("Roman Dotted (I., II., III.)")
-        ];
-        option_values: [
-            "arabic",
-            "arabic-dotted",
-            "arabic-padded",
-            "disabled",
-            "hexadecimal",
-            "hexadecimal-padded",
-            "roman",
-            "roman-dotted"
-        ];
-    }
-
     ThemeOptions {
         theme_options: multitrack_defaults.theme;
     }

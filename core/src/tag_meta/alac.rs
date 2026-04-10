@@ -16,16 +16,15 @@ pub fn extract(path: &Path) -> TagMeta {
             let album = extract_single(meta.album); // '©alb'
             let album_artists = extract_multiple(meta.album_artist); // 'aART'
             let artists = extract_multiple(meta.artist); // '©art' or '©ART'
+            let number = meta.track_number.map(|number| number as u32);
             let title = extract_single(meta.title); // '©nam'
-
-            let track_number = meta.track_number.map(|number| number as u32);
 
             TagMeta::Valid {
                 album,
                 album_artists,
                 artists,
-                title,
-                track_number
+                number,
+                title
             }
         }
         None => {

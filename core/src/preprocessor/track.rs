@@ -41,11 +41,11 @@ pub fn preprocess_track<R: Reporter>(
     cache: &Mutex<Cache>,
     context: &Context,
     multitrack: Option<&Multitrack>,
+    number: TrackNumber,
     processing: &Processing<R>,
     site: &Site,
     tag_mapping_option: &Option<TagMapping>,
-    track: &Track,
-    track_number: TrackNumber
+    track: &Track
 ) -> Result<ProcTrack, ffs::Error> {
     // Preprocess track theme
     let track_theme = preprocess_theme(
@@ -113,9 +113,9 @@ pub fn preprocess_track<R: Reporter>(
             None => {
                 &TagMapping::for_standalone_track(
                     audio_view,
+                    number,
                     site,
-                    track,
-                    track_number
+                    track
                 )
             }
         };
@@ -238,9 +238,9 @@ pub fn preprocess_track<R: Reporter>(
 
     let asset_basename = compute_track_asset_basename(
         ASSET_BASENAME_ON_FILESYSTEM_MAX_CHARS,
+        number,
         site,
-        track,
-        track_number
+        track
     );
 
     let proc_track = ProcTrack {
@@ -257,8 +257,8 @@ pub fn preprocess_track<R: Reporter>(
         links: track.links(),
         more,
         more_label: track.more_label().cloned(),
-        number: track_number,
-        number_formatted: track_number.format(track.track_numbering()),
+        number,
+        number_formatted: number.format(track.numbering()),
         opengraph: track.opengraph(),
         permalink: track.permalink(multitrack).value,
         podcast_explicit: track.podcast_explicit(),

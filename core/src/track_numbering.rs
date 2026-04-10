@@ -121,23 +121,16 @@ impl Iterator for TrackNumber {
 }
 
 impl TrackNumbering {
-    pub fn default() -> TrackNumbering {
-        TrackNumbering::ArabicDotted
-    }
-
-    pub fn from_key(key: &str) -> Option<TrackNumbering> {
-        match key {
-            "arabic" => Some(TrackNumbering::Arabic),
-            "arabic-dotted" => Some(TrackNumbering::ArabicDotted),
-            "arabic-padded" => Some(TrackNumbering::ArabicPadded),
-            "disabled" => Some(TrackNumbering::Disabled),
-            "hexadecimal" => Some(TrackNumbering::Hexadecimal),
-            "hexadecimal-padded" => Some(TrackNumbering::HexadecimalPadded),
-            "roman" => Some(TrackNumbering::Roman),
-            "roman-dotted" => Some(TrackNumbering::RomanDotted),
-            _ =>  None
-        }
-    }
+    pub const ALL_KEYS: [&'static str; 8] = [
+        "arabic",
+        "arabic-dotted",
+        "arabic-padded",
+        "disabled",
+        "hexadecimal",
+        "hexadecimal-padded",
+        "roman",
+        "roman-dotted"
+    ];
 
     pub fn key(&self) -> &'static str {
         match self {
@@ -149,6 +142,30 @@ impl TrackNumbering {
             TrackNumbering::HexadecimalPadded => "hexadecimal-padded",
             TrackNumbering::Roman => "roman",
             TrackNumbering::RomanDotted => "roman-dotted"
+        }
+    }
+}
+
+impl Default for TrackNumbering {
+    fn default() -> TrackNumbering {
+        TrackNumbering::ArabicDotted
+    }
+}
+
+impl TryFrom<&str> for TrackNumbering {
+    type Error = ();
+
+    fn try_from(key: &str) -> Result<TrackNumbering, ()> {
+        match key {
+            "arabic" => Ok(TrackNumbering::Arabic),
+            "arabic-dotted" => Ok(TrackNumbering::ArabicDotted),
+            "arabic-padded" => Ok(TrackNumbering::ArabicPadded),
+            "disabled" => Ok(TrackNumbering::Disabled),
+            "hexadecimal" => Ok(TrackNumbering::Hexadecimal),
+            "hexadecimal-padded" => Ok(TrackNumbering::HexadecimalPadded),
+            "roman" => Ok(TrackNumbering::Roman),
+            "roman-dotted" => Ok(TrackNumbering::RomanDotted),
+            _ =>  Err(())
         }
     }
 }

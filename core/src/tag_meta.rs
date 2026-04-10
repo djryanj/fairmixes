@@ -45,10 +45,10 @@ pub enum TagMeta {
         /// The track artists as provided by tags
         /// (Vec because some tag standards support multiple artists)
         artists: Vec<String>,
-        /// The track title as provided by tags
-        title: Option<String>,
         /// The track number as provided by tags
-        track_number: Option<u32>
+        number: Option<u32>,
+        /// The track title as provided by tags
+        title: Option<String>
     }
 }
 
@@ -145,17 +145,17 @@ impl TagMeta {
         Ok(tag_meta)
     }
 
+    pub fn number(&self) -> &Option<u32> {
+        match self {
+            TagMeta::Invalid(_) => &None,
+            TagMeta::Valid { number, .. } => &number
+        }
+    }
+
     pub fn title(&self) -> &Option<String> {
         match self {
             TagMeta::Invalid(_) => &None,
             TagMeta::Valid { title, .. } => &title
-        }
-    }
-
-    pub fn track_number(&self) -> &Option<u32> {
-        match self {
-            TagMeta::Invalid(_) => &None,
-            TagMeta::Valid { track_number, .. } => &track_number
         }
     }
 }

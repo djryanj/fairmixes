@@ -183,25 +183,25 @@ pub fn preprocess_downloadable_files<R: Reporter>(
 
         let mut used_filenames_multitrack_level = HashSet::new();
 
-        for (track, track_number) in multitrack
+        for (track, number) in multitrack
             .tracks_ref()
             .iter()
             .zip(TrackNumber(1))
         {
             let track_basename = compute_track_asset_basename(
                 ASSET_BASENAME_IN_ARCHIVE_MAX_CHARS,
+                number,
                 site,
                 track,
-                track_number
             );
 
             if let Some(audio_view) = &track.audio_view {
                 let tag_mapping = TagMapping::for_multitrack_track(
                     audio_view,
                     multitrack,
+                    number,
                     site,
-                    track,
-                    track_number
+                    track
                 );
 
                 let cover_path = track.manifest.locals.cover
@@ -514,14 +514,14 @@ pub fn preprocess_multitrack<R: Reporter>(
 
     let tracks = track_pairs
         .par_iter()
-        .map(|(track, track_number)| {
+        .map(|(track, number)| {
             let tag_mapping_option = if let Some(audio_view) = &track.audio_view {
                 let tag_mapping = TagMapping::for_multitrack_track(
                     audio_view,
                     multitrack,
+                    *number,
                     site,
-                    track,
-                    *track_number,
+                    track
                 );
 
                 Some(tag_mapping)
@@ -534,11 +534,11 @@ pub fn preprocess_multitrack<R: Reporter>(
                 cache,
                 context,
                 Some(multitrack),
+                *number,
                 processing,
                 site,
                 &tag_mapping_option,
-                track,
-                *track_number
+                track
             )
         })
         .collect::<Result<Vec<ProcTrack>, ffs::Error>>()?;

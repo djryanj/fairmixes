@@ -25,7 +25,7 @@ pub fn extract(path: &Path) -> TagMeta {
             let artists = extract_multiple("artist", &tag);
             let title = extract_single("title", &tag);
 
-            let track_number = match tag.get_vorbis("tracknumber") {
+            let number = match tag.get_vorbis("tracknumber") {
                 Some(fields) => fields.fold(None, |result, field| {
                     parse_track_number_ignoring_total_tracks(field)
                         .or(result)
@@ -37,8 +37,8 @@ pub fn extract(path: &Path) -> TagMeta {
                 album,
                 album_artists,
                 artists,
+                number,
                 title,
-                track_number
             }
         }
         Err(err) => {

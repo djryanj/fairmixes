@@ -54,28 +54,28 @@ const ASSET_BASENAME_ON_FILESYSTEM_MAX_CHARS: usize = 64;
 /// directory and in multitrack archives.
 pub fn compute_track_asset_basename(
     max_chars: usize,
+    number: TrackNumber,
     site: &Site,
-    track: &Track,
-    track_number: TrackNumber
+    track: &Track
 ) -> String {
-    let track_number_double_digit_zero_padded = track_number.double_digit_zero_padded();
-    let track_title = sanitize(track.title());
+    let number_double_digit_zero_padded = number.double_digit_zero_padded();
+    let title = sanitize(track.title());
 
-    if track_title.chars().count() + 3 > max_chars {
-        let truncated_track_title = String::from_iter(
-            track_title
+    if title.chars().count() + 3 > max_chars {
+        let truncated_title = String::from_iter(
+            title
                 .chars()
                 .take(max_chars - 6)
                 .collect::<Vec<char>>()
         );
 
-        return format!("{track_number_double_digit_zero_padded} {truncated_track_title}...");
+        return format!("{number_double_digit_zero_padded} {truncated_title}...");
     }
 
     let track_artists = track.artists(site);
 
     if track_artists.is_empty() {
-        return format!("{track_number_double_digit_zero_padded} {track_title}");
+        return format!("{number_double_digit_zero_padded} {title}");
     }
 
     let track_artists_joined = track_artists
@@ -84,14 +84,14 @@ pub fn compute_track_asset_basename(
         .collect::<Vec<String>>()
         .join(", ");
 
-    let track_number_artists_and_title = format!(
-        "{track_number_double_digit_zero_padded} {track_artists_joined} - {track_title}"
+    let number_artists_and_title = format!(
+        "{number_double_digit_zero_padded} {track_artists_joined} - {title}"
     );
 
-    if track_number_artists_and_title.chars().count() > max_chars {
-         format!("{track_number_double_digit_zero_padded} {track_title}")
+    if number_artists_and_title.chars().count() > max_chars {
+         format!("{number_double_digit_zero_padded} {title}")
     } else {
-        track_number_artists_and_title
+        number_artists_and_title
     }
 }
 
@@ -209,14 +209,14 @@ pub fn preprocess<R: Reporter>(
                         track
                     );
 
-                    let track_number = TrackNumber(1);
+                    let number = TrackNumber(1);
 
                     let tag_mapping_option = if let Some(audio_view) = &track.audio_view {
                         let tag_mapping = TagMapping::for_standalone_track(
                             audio_view,
+                            number,
                             site,
                             track,
-                            track_number
                         );
 
                         Some(tag_mapping)
@@ -229,11 +229,11 @@ pub fn preprocess<R: Reporter>(
                         cache,
                         context,
                         None,
+                        number,
                         processing,
                         site,
                         &tag_mapping_option,
-                        track,
-                        track_number
+                        track
                     )?;
 
                     Ok(ProcRelease::Track(proc_track))

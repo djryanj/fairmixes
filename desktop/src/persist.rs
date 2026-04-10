@@ -583,7 +583,6 @@ pub fn persist_multitrack<R: Reporter + 'static>(
                     SettingId::ThemeRoundCorners => persist_value(index, &mut locals.theme.round_corners, &value),
                     SettingId::ThemeWaveforms => persist_value(index, &mut locals.theme.waveforms, &value),
                     SettingId::Title => persist_value(index, &mut locals.title, &value),
-                    SettingId::TrackNumbering => persist_value(index, &mut locals.track_numbering, &value),
                     SettingId::Unlisted => persist_value(index, &mut locals.unlisted, &value),
                     _ => unimplemented!()
                 }
@@ -596,6 +595,7 @@ pub fn persist_multitrack<R: Reporter + 'static>(
                     SettingId::DownloadAccess => persist_value(index, &mut track_defaults.download_access, &value),
                     SettingId::DownloadCodes => persist_value(index, &mut track_defaults.download_codes, &value),
                     SettingId::MoreLabel => persist_value(index, &mut track_defaults.more_label, &value),
+                    SettingId::Numbering => persist_value(index, &mut track_defaults.numbering, &value),
                     SettingId::StreamingQuality => persist_value(index, &mut track_defaults.streaming_quality, &value),
                     SettingId::ThemeCoverGenerator => persist_value(index, &mut track_defaults.theme.cover_generator, &value),
                     SettingId::ThemeDark => persist_value(index, &mut track_defaults.theme.dark, &value),
@@ -604,7 +604,6 @@ pub fn persist_multitrack<R: Reporter + 'static>(
                     SettingId::ThemeMode => persist_value(index, &mut track_defaults.theme.mode, &value),
                     SettingId::ThemeRoundCorners => persist_value(index, &mut track_defaults.theme.round_corners, &value),
                     SettingId::ThemeWaveforms => persist_value(index, &mut track_defaults.theme.waveforms, &value),
-                    SettingId::TrackNumbering => persist_value(index, &mut track_defaults.track_numbering, &value),
                     _ => unimplemented!()
                 }
             }
@@ -714,7 +713,6 @@ pub fn persist_site<R: Reporter + 'static>(
                     SettingId::ThemeMode => persist_value(index, &mut multitrack_defaults.theme.mode, &value),
                     SettingId::ThemeRoundCorners => persist_value(index, &mut multitrack_defaults.theme.round_corners, &value),
                     SettingId::ThemeWaveforms => persist_value(index, &mut multitrack_defaults.theme.waveforms, &value),
-                    SettingId::TrackNumbering => persist_value(index, &mut multitrack_defaults.track_numbering, &value),
                     _ => unimplemented!()
                 }
             }
@@ -726,6 +724,7 @@ pub fn persist_site<R: Reporter + 'static>(
                     SettingId::DownloadAccess => persist_value(index, &mut track_defaults.download_access, &value),
                     SettingId::DownloadCodes => persist_value(index, &mut track_defaults.download_codes, &value),
                     SettingId::MoreLabel => persist_value(index, &mut track_defaults.more_label, &value),
+                    SettingId::Numbering => persist_value(index, &mut track_defaults.numbering, &value),
                     SettingId::StreamingQuality => persist_value(index, &mut track_defaults.streaming_quality, &value),
                     SettingId::ThemeCoverGenerator => persist_value(index, &mut track_defaults.theme.cover_generator, &value),
                     SettingId::ThemeDark => persist_value(index, &mut track_defaults.theme.dark, &value),
@@ -734,7 +733,6 @@ pub fn persist_site<R: Reporter + 'static>(
                     SettingId::ThemeMode => persist_value(index, &mut track_defaults.theme.mode, &value),
                     SettingId::ThemeRoundCorners => persist_value(index, &mut track_defaults.theme.round_corners, &value),
                     SettingId::ThemeWaveforms => persist_value(index, &mut track_defaults.theme.waveforms, &value),
-                    SettingId::TrackNumbering => persist_value(index, &mut track_defaults.track_numbering, &value),
                     _ => unimplemented!()
                 }
             }
@@ -834,7 +832,6 @@ pub fn persist_site_group<R: Reporter + 'static>(
                     SettingId::ThemeMode => persist_value(index, &mut multitrack_defaults.theme.mode, &value),
                     SettingId::ThemeRoundCorners => persist_value(index, &mut multitrack_defaults.theme.round_corners, &value),
                     SettingId::ThemeWaveforms => persist_value(index, &mut multitrack_defaults.theme.waveforms, &value),
-                    SettingId::TrackNumbering => persist_value(index, &mut multitrack_defaults.track_numbering, &value),
                     _ => unimplemented!()
                 }
             }
@@ -846,6 +843,7 @@ pub fn persist_site_group<R: Reporter + 'static>(
                     SettingId::DownloadAccess => persist_value(index, &mut track_defaults.download_access, &value),
                     SettingId::DownloadCodes => persist_value(index, &mut track_defaults.download_codes, &value),
                     SettingId::MoreLabel => persist_value(index, &mut track_defaults.more_label, &value),
+                    SettingId::Numbering => persist_value(index, &mut track_defaults.numbering, &value),
                     SettingId::StreamingQuality => persist_value(index, &mut track_defaults.streaming_quality, &value),
                     SettingId::ThemeCoverGenerator => persist_value(index, &mut track_defaults.theme.cover_generator, &value),
                     SettingId::ThemeDark => persist_value(index, &mut track_defaults.theme.dark, &value),
@@ -854,7 +852,6 @@ pub fn persist_site_group<R: Reporter + 'static>(
                     SettingId::ThemeMode => persist_value(index, &mut track_defaults.theme.mode, &value),
                     SettingId::ThemeRoundCorners => persist_value(index, &mut track_defaults.theme.round_corners, &value),
                     SettingId::ThemeWaveforms => persist_value(index, &mut track_defaults.theme.waveforms, &value),
-                    SettingId::TrackNumbering => persist_value(index, &mut track_defaults.track_numbering, &value),
                     _ => unimplemented!()
                 }
             }
@@ -908,6 +905,8 @@ pub fn persist_track<R: Reporter + 'static>(
                     SettingId::IndexPage => persist_value(index, &mut locals.index_page, &value),
                     SettingId::More => persist_value(index, &mut locals.more, &value),
                     SettingId::MoreLabel => persist_value(index, &mut locals.more_label, &value),
+                    SettingId::Number => persist_value(index, &mut locals.number, &value),
+                    SettingId::Numbering => persist_value(index, &mut locals.numbering, &value),
                     SettingId::Offline => persist_value(index, &mut locals.offline, &value),
                     SettingId::Permalink => persist_value(index, &mut locals.permalink, &value),
                     SettingId::StreamingQuality => persist_value(index, &mut locals.streaming_quality, &value),
@@ -920,8 +919,6 @@ pub fn persist_track<R: Reporter + 'static>(
                     SettingId::ThemeRoundCorners => persist_value(index, &mut locals.theme.round_corners, &value),
                     SettingId::ThemeWaveforms => persist_value(index, &mut locals.theme.waveforms, &value),
                     SettingId::Title => persist_value(index, &mut locals.title, &value),
-                    SettingId::TrackNumber => persist_value(index, &mut locals.track_number, &value),
-                    SettingId::TrackNumbering => persist_value(index, &mut locals.track_numbering, &value),
                     SettingId::Unlisted => persist_value(index, &mut locals.unlisted, &value),
                     _ => unimplemented!()
                 }
@@ -976,6 +973,7 @@ pub fn persist_track_group<R: Reporter + 'static>(
                     SettingId::DownloadAccess => persist_value(index, &mut track_defaults.download_access, &value),
                     SettingId::DownloadCodes => persist_value(index, &mut track_defaults.download_codes, &value),
                     SettingId::MoreLabel => persist_value(index, &mut track_defaults.more_label, &value),
+                    SettingId::Numbering => persist_value(index, &mut track_defaults.numbering, &value),
                     SettingId::StreamingQuality => persist_value(index, &mut track_defaults.streaming_quality, &value),
                     SettingId::ThemeCoverGenerator => persist_value(index, &mut track_defaults.theme.cover_generator, &value),
                     SettingId::ThemeDark => persist_value(index, &mut track_defaults.theme.dark, &value),
@@ -984,7 +982,6 @@ pub fn persist_track_group<R: Reporter + 'static>(
                     SettingId::ThemeMode => persist_value(index, &mut track_defaults.theme.mode, &value),
                     SettingId::ThemeRoundCorners => persist_value(index, &mut track_defaults.theme.round_corners, &value),
                     SettingId::ThemeWaveforms => persist_value(index, &mut track_defaults.theme.waveforms, &value),
-                    SettingId::TrackNumbering => persist_value(index, &mut track_defaults.track_numbering, &value),
                     _ => unimplemented!()
                 }
             }

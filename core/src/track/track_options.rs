@@ -52,6 +52,8 @@ pub struct TrackOptions {
     pub links: Setting<MaybeScopedSetting, Link>,
     pub more: Setting<MaybeScopedSetting, MultilineString>,
     pub more_label: Setting<MaybeScopedSetting, String>,
+    pub number: Setting<MaybeScopedSetting, u32>,
+    pub numbering: Setting<MaybeScopedSetting, TrackNumbering>,
     pub offline: Setting<MaybeScopedSetting, Flag>,
     pub opengraph: Setting<MaybeScopedSetting, bool>,
     pub payment_info: Setting<MaybeScopedSetting, MultilineString>,
@@ -64,8 +66,6 @@ pub struct TrackOptions {
     pub tags: Setting<MaybeScopedSetting, TagAgenda>,
     pub theme: ThemeOptions,
     pub title: Setting<MaybeScopedSetting, String>,
-    pub track_number: Setting<MaybeScopedSetting, u32>,
-    pub track_numbering: Setting<MaybeScopedSetting, TrackNumbering>,
     pub unlisted: Setting<MaybeScopedSetting, Flag>,
     pub unlock_info: Setting<MaybeScopedSetting, MultilineString>,
 }
@@ -86,6 +86,8 @@ impl TrackOptions {
         "links",
         "more",
         "more_label",
+        "number",
+        "numbering",
         "offline",
         "opengraph",
         "payment_info",
@@ -98,8 +100,6 @@ impl TrackOptions {
         "tags",
         "theme",
         "title",
-        "track_number",
-        "track_numbering",
         "unlisted",
         "unlock_info"
     ];
@@ -119,6 +119,8 @@ impl TrackOptions {
         self.links.emit(emitter);
         self.more.emit(emitter);
         self.more_label.emit(emitter);
+        self.number.emit(emitter);
+        self.numbering.emit(emitter);
         self.offline.emit(emitter);
         self.opengraph.emit(emitter);
         self.payment_info.emit(emitter);
@@ -131,8 +133,6 @@ impl TrackOptions {
         self.tags.emit(emitter);
         self.theme.emit(emitter);
         self.title.emit(emitter);
-        self.track_number.emit(emitter);
-        self.track_numbering.emit(emitter);
         self.unlisted.emit(emitter);
         self.unlock_info.emit(emitter);
     }
@@ -155,6 +155,8 @@ impl TrackOptions {
             links: Setting::new("links", scope),
             more: Setting::new("more", scope),
             more_label: Setting::new("more_label", scope),
+            number: Setting::new("number", scope),
+            numbering: Setting::new("numbering", scope),
             offline: Setting::new("offline", scope),
             opengraph: Setting::new("opengraph", scope),
             payment_info: Setting::new("payment_info", scope),
@@ -167,8 +169,6 @@ impl TrackOptions {
             tags: Setting::new("tags", scope),
             theme: ThemeOptions::new(scope),
             title: Setting::new("title", scope),
-            track_number: Setting::new("track_number", scope),
-            track_numbering: Setting::new("track_numbering", scope),
             unlisted: Setting::new("unlisted", scope),
             unlock_info: Setting::new("unlock_info", scope)
         }
@@ -205,6 +205,8 @@ impl TrackOptions {
             "index_page" => self.index_page.from_manifest(element, explicit_scope),
             "links" => self.links.from_manifest(element, explicit_scope),
             "more" => self.more.from_manifest(element, explicit_scope),
+            "number" => self.number.from_manifest(element, explicit_scope),
+            "numbering" => self.numbering.from_manifest(element, explicit_scope),
             "more_label" => self.more_label.from_manifest(element, explicit_scope),
             "offline" => self.offline.from_manifest(element, explicit_scope),
             "opengraph" => self.opengraph.from_manifest(element, explicit_scope),
@@ -217,8 +219,6 @@ impl TrackOptions {
             "synopsis" => self.synopsis.from_manifest(element, explicit_scope),
             "tags" => self.tags.from_manifest(element, explicit_scope),
             "title" => self.title.from_manifest(element, explicit_scope),
-            "track_number" => self.track_number.from_manifest(element, explicit_scope),
-            "track_numbering" => self.track_numbering.from_manifest(element, explicit_scope),
             "unlisted" => self.unlisted.from_manifest(element, explicit_scope),
             "unlock_info" => self.unlock_info.from_manifest(element, explicit_scope),
             _ if key.starts_with("theme.") => {
@@ -262,6 +262,8 @@ impl ErrorCollector for TrackOptions {
         self.links.collect_errors(errors, source_path);
         self.more.collect_errors(errors, source_path);
         self.more_label.collect_errors(errors, source_path);
+        self.number.collect_errors(errors, source_path);
+        self.numbering.collect_errors(errors, source_path);
         self.offline.collect_errors(errors, source_path);
         self.opengraph.collect_errors(errors, source_path);
         self.payment_info.collect_errors(errors, source_path);
@@ -274,8 +276,6 @@ impl ErrorCollector for TrackOptions {
         self.tags.collect_errors(errors, source_path);
         self.theme.collect_errors(errors, source_path);
         self.title.collect_errors(errors, source_path);
-        self.track_number.collect_errors(errors, source_path);
-        self.track_numbering.collect_errors(errors, source_path);
         self.unlisted.collect_errors(errors, source_path);
         self.unlock_info.collect_errors(errors, source_path);
     }
@@ -295,6 +295,8 @@ impl ErrorCollector for TrackOptions {
         self.links.count_errors(count);
         self.more.count_errors(count);
         self.more_label.count_errors(count);
+        self.number.count_errors(count);
+        self.numbering.count_errors(count);
         self.offline.count_errors(count);
         self.opengraph.count_errors(count);
         self.payment_info.count_errors(count);
@@ -307,8 +309,6 @@ impl ErrorCollector for TrackOptions {
         self.tags.count_errors(count);
         self.theme.count_errors(count);
         self.title.count_errors(count);
-        self.track_number.count_errors(count);
-        self.track_numbering.count_errors(count);
         self.unlisted.count_errors(count);
         self.unlock_info.count_errors(count);
     }

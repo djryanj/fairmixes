@@ -64,6 +64,13 @@ impl TrackDefaultsData {
             None
         );
 
+        let numbering = OptionData::with_default_chain2(
+            &track_default_chains.numbering,
+            id.for_setting(SettingId::Numbering),
+            &track_defaults.numbering,
+            Some(TrackNumbering::default())
+        );
+
         let podcast_explicit = OptionData::with_default_chain2(
             &track_default_chains.podcast_explicit,
             id.for_setting(SettingId::PodcastExplicit),
@@ -98,12 +105,6 @@ impl TrackDefaultsData {
             &track_defaults.theme
         );
 
-        let track_numbering = OptionData::with_default_chain2(
-            &track_default_chains.track_numbering,
-            id.for_setting(SettingId::TrackNumbering),
-            &track_defaults.track_numbering,
-            Some(TrackNumbering::default())
-        );
 
         TrackDefaultsData {
             copy_link,
@@ -111,12 +112,12 @@ impl TrackDefaultsData {
             download_codes,
             download_formats,
             more_label,
+            numbering,
             podcast_explicit,
             price,
             streaming_quality,
             tags,
-            theme,
-            track_numbering
+            theme
         }
     }
 
@@ -151,6 +152,11 @@ impl TrackDefaultsData {
             &track_defaults.more_label
         );
 
+        let numbering = OptionData::without_default_chain(
+            id.for_setting(SettingId::Numbering),
+            &track_defaults.numbering
+        );
+
         let podcast_explicit = OptionData::without_default_chain(
             id.for_setting(SettingId::PodcastExplicit),
             &track_defaults.podcast_explicit
@@ -176,23 +182,18 @@ impl TrackDefaultsData {
             &track_defaults.theme
         );
 
-        let track_numbering = OptionData::without_default_chain(
-            id.for_setting(SettingId::TrackNumbering),
-            &track_defaults.track_numbering
-        );
-
         TrackDefaultsData {
             copy_link,
             download_access,
             download_codes,
             download_formats,
             more_label,
+            numbering,
             podcast_explicit,
             price,
             streaming_quality,
             tags,
-            theme,
-            track_numbering
+            theme
         }
     }
 }

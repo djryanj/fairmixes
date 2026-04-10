@@ -33,7 +33,6 @@ use crate::{
     SourcePath,
     Synopsis,
     ThemeOptions,
-    TrackNumbering,
     UnrecognizedOptionError
 };
 
@@ -69,7 +68,6 @@ pub struct MultitrackOptions {
     pub synopsis: Setting<MaybeScopedSetting, Synopsis>,
     pub theme: ThemeOptions,
     pub title: Setting<MaybeScopedSetting, String>,
-    pub track_numbering: Setting<MaybeScopedSetting, TrackNumbering>,
     pub unlisted: Setting<MaybeScopedSetting, Flag>,
     pub unlock_info: Setting<MaybeScopedSetting, MultilineString>
 }
@@ -104,7 +102,6 @@ impl MultitrackOptions {
         "synopsis",
         "theme",
         "title",
-        "track_numbering",
         "unlisted",
         "unlock_info"
     ];
@@ -138,7 +135,6 @@ impl MultitrackOptions {
         self.synopsis.emit(emitter);
         self.theme.emit(emitter);
         self.title.emit(emitter);
-        self.track_numbering.emit(emitter);
         self.unlisted.emit(emitter);
         self.unlock_info.emit(emitter);
     }
@@ -175,7 +171,6 @@ impl MultitrackOptions {
             synopsis: Setting::new("synopsis", scope),
             theme: ThemeOptions::new(scope),
             title: Setting::new("title", scope),
-            track_numbering: Setting::new("track_numbering", scope),
             unlisted: Setting::new("unlisted", scope),
             unlock_info: Setting::new("unlock_info", scope)
         }
@@ -225,7 +220,6 @@ impl MultitrackOptions {
             "speed_controls" => self.speed_controls.from_manifest(element, explicit_scope),
             "synopsis" => self.synopsis.from_manifest(element, explicit_scope),
             "title" => self.title.from_manifest(element, explicit_scope),
-            "track_numbering" => self.track_numbering.from_manifest(element, explicit_scope),
             "unlisted" => self.unlisted.from_manifest(element, explicit_scope),
             "unlock_info" => self.unlock_info.from_manifest(element, explicit_scope),
             _ if key.starts_with("podcast.") => self.podcast.from_manifest(element, explicit_scope, key)?,
@@ -284,7 +278,6 @@ impl ErrorCollector for MultitrackOptions {
         self.synopsis.collect_errors(errors, source_path);
         self.theme.collect_errors(errors, source_path);
         self.title.collect_errors(errors, source_path);
-        self.track_numbering.collect_errors(errors, source_path);
         self.unlisted.collect_errors(errors, source_path);
         self.unlock_info.collect_errors(errors, source_path);
     }
@@ -318,7 +311,6 @@ impl ErrorCollector for MultitrackOptions {
         self.synopsis.count_errors(count);
         self.theme.count_errors(count);
         self.title.count_errors(count);
-        self.track_numbering.count_errors(count);
         self.unlisted.count_errors(count);
         self.unlock_info.count_errors(count);
     }

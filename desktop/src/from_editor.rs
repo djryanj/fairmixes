@@ -115,7 +115,7 @@ impl FromEditor for ThemeMode {
 
 impl FromEditor for TrackNumbering {
     fn from_editor(string: &str) -> TrackNumbering {
-        TrackNumbering::from_key(string).unwrap()
+        TrackNumbering::try_from(string).unwrap()
     }
 }
 

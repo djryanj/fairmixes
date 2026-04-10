@@ -5,9 +5,7 @@ use faircamp_core::{
     DownloadAccess,
     MultitrackDefaultChains,
     MultitrackOptions,
-    Price,
-    StreamingQuality,
-    TrackNumbering
+    Price
 };
 
 use crate::{
@@ -125,13 +123,6 @@ impl MultitrackOptionsData {
             &multitrack_options.title
         );
 
-        let track_numbering = OptionData::with_default_chain2(
-            &multitrack_default_chains.track_numbering,
-            id.for_setting(SettingId::TrackNumbering),
-            &multitrack_options.track_numbering,
-            Some(TrackNumbering::default())
-        );
-
         let unlisted = OptionData::without_default_chain(
             id.for_setting(SettingId::Unlisted),
             &multitrack_options.unlisted
@@ -154,7 +145,6 @@ impl MultitrackOptionsData {
             synopsis,
             theme,
             title,
-            track_numbering,
             unlisted
         }
     }

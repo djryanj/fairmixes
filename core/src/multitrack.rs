@@ -417,7 +417,7 @@ impl Multitrack {
         self.title().hash(&mut hasher);
 
         // TODO: TrackNumbering could also be part of signature (how the files are numbered in the filename!)
-        for (track, track_number) in self.tracks_ref()
+        for (track, number) in self.tracks_ref()
             .iter()
             .zip(TrackNumber(1))
         {
@@ -425,9 +425,9 @@ impl Multitrack {
                 let tag_mapping = TagMapping::for_multitrack_track(
                     audio_view,
                     self,
+                    number,
                     site,
-                    track,
-                    track_number
+                    track
                 );
 
                 tag_mapping.hash(&mut hasher);

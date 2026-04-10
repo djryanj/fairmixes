@@ -23,8 +23,8 @@ pub fn extract(path: &Path) -> Result<TagMeta, ffs::Error> {
             let mut album = None;
             let mut album_artists = Vec::new();
             let mut artists = Vec::new();
+            let mut number = None;
             let mut title = None;
-            let mut track_number = None;
 
             for (key, value) in comment_header.comment_list {
                 match key.as_str() {
@@ -41,8 +41,8 @@ pub fn extract(path: &Path) -> Result<TagMeta, ffs::Error> {
                     "title" => if let Some(trimmed) = trim_and_reject_empty(&value) {
                         title = Some(trimmed);
                     }
-                    "track_number" => if let Some(number) = parse_track_number_ignoring_total_tracks(&value) {
-                        track_number = Some(number);
+                    "track_number" => if let Some(track_number) = parse_track_number_ignoring_total_tracks(&value) {
+                        number = Some(track_number);
                     }
                     _ => ()
                 }
@@ -52,8 +52,8 @@ pub fn extract(path: &Path) -> Result<TagMeta, ffs::Error> {
                 album,
                 album_artists,
                 artists,
-                title,
-                track_number
+                number,
+                title
             };
 
             Ok(tag_meta)

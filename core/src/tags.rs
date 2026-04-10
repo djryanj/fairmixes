@@ -168,9 +168,9 @@ impl TagMapping {
     pub fn for_multitrack_track(
         audio_view: &AudioView,
         multitrack: &Multitrack,
+        number: TrackNumber,
         site: &Site,
-        track: &Track,
-        track_number: TrackNumber
+        track: &Track
     ) -> TagMapping {
         match track.tags() {
             TagAgenda::Copy => TagMapping::Copy,
@@ -287,8 +287,7 @@ impl TagMapping {
 
                 let track_mapped = match track_action {
                     TagAction::Copy => {
-                        audio_view.tag_meta.track_number()
-                            .map(|track_number| TrackNumber(track_number))
+                        audio_view.tag_meta.number().map(|number| TrackNumber(number))
                     }
                     TagAction::Remove => None,
                     // TODO: Maybe rethink this one (also with new additions of heuristic audio meta)
@@ -304,7 +303,7 @@ impl TagMapping {
                     // - If there was a mix of tracks with track numbers and tracks without, it's
                     //   going to be a bit of a mess (hard to do anything about it), but this will
                     //   also show on the multitrack page itself already
-                    TagAction::Rewrite => Some(track_number)
+                    TagAction::Rewrite => Some(number)
                 };
 
                 TagMapping::Custom {
@@ -322,9 +321,9 @@ impl TagMapping {
 
     pub fn for_standalone_track(
         audio_view: &AudioView,
+        number: TrackNumber,
         site: &Site,
-        track: &Track,
-        track_number: TrackNumber
+        track: &Track
     ) -> TagMapping {
         match track.tags() {
             TagAgenda::Copy => TagMapping::Copy,
@@ -397,8 +396,7 @@ impl TagMapping {
 
                 let track_mapped = match track_action {
                     TagAction::Copy => {
-                        audio_view.tag_meta.track_number()
-                            .map(|track_number| TrackNumber(track_number))
+                        audio_view.tag_meta.number().map(|number| TrackNumber(number))
                     }
                     TagAction::Remove => None,
                     // TODO: Maybe rethink this one (also with new additions of heuristic audio meta)
@@ -414,7 +412,7 @@ impl TagMapping {
                     // - If there was a mix of tracks with track numbers and tracks without, it's
                     //   going to be a bit of a mess (hard to do anything about it), but this will
                     //   also show on the multitrack page itself already
-                    TagAction::Rewrite => Some(track_number)
+                    TagAction::Rewrite => Some(number)
                 };
 
                 TagMapping::Custom {

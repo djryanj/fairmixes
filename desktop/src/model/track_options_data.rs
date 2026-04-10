@@ -79,6 +79,23 @@ impl TrackOptionsData {
             None
         );
 
+        let number_tag_default = tag_meta
+            .as_ref()
+            .and_then(|tag_meta| tag_meta.number().as_ref());
+
+        let number = OptionData::with_tag_default(
+            number_tag_default,
+            id.for_setting(SettingId::Number),
+            &track_options.number
+        );
+
+        let numbering = OptionData::with_default_chain2(
+            &track_default_chains.numbering,
+            id.for_setting(SettingId::Numbering),
+            &track_options.numbering,
+            Some(TrackNumbering::default())
+        );
+
         let offline = OptionData::without_default_chain(
             id.for_setting(SettingId::Offline),
             &track_options.offline
@@ -138,23 +155,6 @@ impl TrackOptionsData {
             &track_options.title
         );
 
-        let track_number_tag_default = tag_meta
-            .as_ref()
-            .and_then(|tag_meta| tag_meta.track_number().as_ref());
-
-        let track_number = OptionData::with_tag_default(
-            track_number_tag_default,
-            id.for_setting(SettingId::TrackNumber),
-            &track_options.track_number
-        );
-
-        let track_numbering = OptionData::with_default_chain2(
-            &track_default_chains.track_numbering,
-            id.for_setting(SettingId::TrackNumbering),
-            &track_options.track_numbering,
-            Some(TrackNumbering::default())
-        );
-
         let unlisted = OptionData::without_default_chain(
             id.for_setting(SettingId::Unlisted),
             &track_options.unlisted
@@ -168,6 +168,8 @@ impl TrackOptionsData {
             index_page,
             more,
             more_label,
+            number,
+            numbering,
             offline,
             permalink,
             podcast_explicit,
@@ -177,8 +179,6 @@ impl TrackOptionsData {
             tags,
             theme,
             title,
-            track_number,
-            track_numbering,
             unlisted
         }
     }

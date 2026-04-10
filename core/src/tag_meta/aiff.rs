@@ -21,8 +21,8 @@ pub fn extract(path: &Path) -> TagMeta {
                 album,
                 album_artists,
                 artists,
-                title,
-                track_number: tag.track()
+                number: tag.track(),
+                title
             }
         }
         Err(err) => {
