@@ -540,14 +540,6 @@ impl Multitrack {
         self.manifest.locals.offline.is_set() || false
     }
 
-    pub fn platform_integration(&self) -> PlatformIntegration {
-        self.manifest.locals.platform_integration
-            .value()
-            .or(self.default_chains.multitrack.platform_integration.closest())
-            .copied()
-            .unwrap_or_default()
-    }
-
     pub fn outgoing_default_chains(&self) -> TrackDefaultChains {
         self.default_chains.track.merge(
             &self.manifest.defaults,
@@ -602,6 +594,14 @@ impl Multitrack {
         }
 
         candidate_option.map(|candidate| candidate.path)
+    }
+
+    pub fn platform_integration(&self) -> PlatformIntegration {
+        self.manifest.locals.platform_integration
+            .value()
+            .or(self.default_chains.multitrack.platform_integration.closest())
+            .copied()
+            .unwrap_or_default()
     }
 
     pub fn podcast_categories(&self) -> Vec<PodcastCategory> {

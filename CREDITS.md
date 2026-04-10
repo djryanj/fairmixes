@@ -31,6 +31,7 @@ Thanks everyone for your support.
 [bran(...)pos](https://www.soundcrack.net/)<br>
 [Christian Pacaud](https://www.christianpacaud.com/)<br>
 [Clemens Pitschke](https://clemenspitschke.de/)<br>
+[Clemens Scott](https://nchrs.xyz/)<br>
 [controlfreak](https://control.org/)<br>
 [Crocuta](https://crocutaband.org/)<br>
 [DaforLynx](https://dafor.link/)<br>
