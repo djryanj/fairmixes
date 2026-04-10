@@ -183,9 +183,10 @@ export component Select inherits VerticalLayout {
         Timer {
             interval: 1ms;
             triggered => {
-                // TODO: Should not happen when we just cleared/discarded it - then we definitely don't want
-                // it focused actually
-                combo_box.focus();
+                if edit_intent {
+                    combo_box.focus();
+                }
+
                 self.stop();
             }
         }

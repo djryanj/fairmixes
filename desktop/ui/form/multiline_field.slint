@@ -217,10 +217,11 @@ export component MultilineField inherits VerticalLayout {
         Timer {
             interval: 1ms;
             triggered => {
-                // TODO: Should not happen when we just cleared/discarded it - then we definitely don't want
-                // it focused actually
-                text_edit.focus();
-                text_edit.set-selection-offsets(0, 65536);
+                if edit_intent {
+                    text_edit.focus();
+                    text_edit.set-selection-offsets(0, 65536);
+                }
+
                 self.stop();
             }
         }
