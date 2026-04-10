@@ -25,6 +25,7 @@ use crate::{
     MaybeScopedSetting,
     MultilineString,
     Permalink,
+    PlatformIntegration,
     PodcastOptions,
     Presentation,
     Price,
@@ -58,9 +59,9 @@ pub struct MultitrackOptions {
     pub more: Setting<MaybeScopedSetting, MultilineString>,
     pub more_label: Setting<MaybeScopedSetting, String>,
     pub offline: Setting<MaybeScopedSetting, Flag>,
-    pub opengraph: Setting<MaybeScopedSetting, bool>,
     pub payment_info: Setting<MaybeScopedSetting, MultilineString>,
     pub permalink: Setting<MaybeScopedSetting, Permalink>,
+    pub platform_integration: Setting<MaybeScopedSetting, PlatformIntegration>,
     pub podcast: PodcastOptions,
     pub presentation: Setting<MaybeScopedSetting, Presentation>,
     pub price: Setting<MaybeScopedSetting, Price>,
@@ -92,9 +93,9 @@ impl MultitrackOptions {
         "more",
         "more_label",
         "offline",
-        "opengraph",
         "payment_info",
         "permalink",
+        "platform_integration",
         "podcast",
         "presentation",
         "price",
@@ -125,9 +126,9 @@ impl MultitrackOptions {
         self.more.emit(emitter);
         self.more_label.emit(emitter);
         self.offline.emit(emitter);
-        self.opengraph.emit(emitter);
         self.payment_info.emit(emitter);
         self.permalink.emit(emitter);
+        self.platform_integration.emit(emitter);
         self.podcast.emit(emitter);
         self.presentation.emit(emitter);
         self.price.emit(emitter);
@@ -161,9 +162,9 @@ impl MultitrackOptions {
             more: Setting::new("more", scope),
             more_label: Setting::new("more_label", scope),
             offline: Setting::new("offline", scope),
-            opengraph: Setting::new("opengraph", scope),
             payment_info: Setting::new("payment_info", scope),
             permalink: Setting::new("permalink", scope),
+            platform_integration: Setting::new("platform_integration", scope),
             podcast: PodcastOptions::new(scope),
             presentation: Setting::new("presentation", scope),
             price: Setting::new("price", scope),
@@ -212,9 +213,9 @@ impl MultitrackOptions {
             "more" => self.more.from_manifest(element, explicit_scope),
             "more_label" => self.more_label.from_manifest(element, explicit_scope),
             "offline" => self.offline.from_manifest(element, explicit_scope),
-            "opengraph" => self.opengraph.from_manifest(element, explicit_scope),
             "payment_info" => self.payment_info.from_manifest(element, explicit_scope),
             "permalink" => self.permalink.from_manifest(element, explicit_scope),
+            "platform_integration" => self.platform_integration.from_manifest(element, explicit_scope),
             "presentation" => self.presentation.from_manifest(element, explicit_scope),
             "price" => self.price.from_manifest(element, explicit_scope),
             "speed_controls" => self.speed_controls.from_manifest(element, explicit_scope),
@@ -268,9 +269,9 @@ impl ErrorCollector for MultitrackOptions {
         self.more.collect_errors(errors, source_path);
         self.more_label.collect_errors(errors, source_path);
         self.offline.collect_errors(errors, source_path);
-        self.opengraph.collect_errors(errors, source_path);
         self.payment_info.collect_errors(errors, source_path);
         self.permalink.collect_errors(errors, source_path);
+        self.platform_integration.collect_errors(errors, source_path);
         self.podcast.collect_errors(errors, source_path);
         self.presentation.collect_errors(errors, source_path);
         self.price.collect_errors(errors, source_path);
@@ -301,9 +302,9 @@ impl ErrorCollector for MultitrackOptions {
         self.more.count_errors(count);
         self.more_label.count_errors(count);
         self.offline.count_errors(count);
-        self.opengraph.count_errors(count);
         self.payment_info.count_errors(count);
         self.permalink.count_errors(count);
+        self.platform_integration.count_errors(count);
         self.podcast.count_errors(count);
         self.presentation.count_errors(count);
         self.price.count_errors(count);

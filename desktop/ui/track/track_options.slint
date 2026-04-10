@@ -11,14 +11,20 @@ import {
     Select,
     Validation
 } from "form.slint";
-import { TrackOptionsData } from "model.slint";
+import { TrackOptionsData, UnrecognizedOptionData } from "model.slint";
 import { Pane } from "pane.slint";
 import { ThemeOptions } from "theme/theme_options.slint";
+import { UnrecognizedOptions } from "unrecognized_options.slint";
 
 import { TrackDocs } from "./track_docs.slint";
 
 export component TrackOptions inherits Pane {
     in property <TrackOptionsData> track_options;
+    in property <[UnrecognizedOptionData]> unrecognized_options;
+
+    if unrecognized_options.length > 0 : UnrecognizedOptions {
+        unrecognized_options: unrecognized_options;
+    }
 
     Field {
         docs: TrackDocs.number;
@@ -115,6 +121,14 @@ export component TrackOptions inherits Pane {
         docs: TrackDocs.index_page;
         label: @tr("Homepage");
         option: track_options.index_page;
+    }
+
+    Select {
+        docs: TrackDocs.platform_integration;
+        label: @tr("Platform Integration");
+        option: track_options.platform_integration;
+        option_labels: ["Link Previews", "Content Embeds (coming soon)", "Disabled"];
+        option_values: ["link_previews", "content_embeds", "disabled"];
     }
 
     ThemeOptions {

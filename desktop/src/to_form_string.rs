@@ -13,6 +13,7 @@ use faircamp_core::{
     Flag,
     MultilineString,
     Permalink,
+    PlatformIntegration,
     PodcastCategory,
     Price,
     SiteUrl,
@@ -118,6 +119,12 @@ impl ToFormString for NaiveDate {
 impl ToFormString for Permalink {
     fn to_form_string(&self) -> SharedString {
         SharedString::from(self.value.as_str())
+    }
+}
+
+impl ToFormString for PlatformIntegration {
+    fn to_form_string(&self) -> SharedString {
+        SharedString::from(self.key())
     }
 }
 

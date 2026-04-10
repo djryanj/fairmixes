@@ -19,6 +19,7 @@ use crate::{
     MaybeScopedSetting,
     MultilineString,
     Permalink,
+    PlatformIntegration,
     PodcastOptions,
     Scope,
     Setting,
@@ -44,8 +45,8 @@ pub struct ArtistOptions {
     pub more_label: Setting<MaybeScopedSetting, String>,
     pub name: Setting<MaybeScopedSetting, String>,
     pub offline: Setting<MaybeScopedSetting, Flag>,
-    pub opengraph: Setting<MaybeScopedSetting, bool>,
     pub permalink: Setting<MaybeScopedSetting, Permalink>,
+    pub platform_integration: Setting<MaybeScopedSetting, PlatformIntegration>,
     pub podcast: PodcastOptions,
     pub searchable: Setting<MaybeScopedSetting, bool>,
     pub synopsis: Setting<MaybeScopedSetting, Synopsis>,
@@ -69,8 +70,8 @@ impl ArtistOptions {
         "more_label",
         "name",
         "offline",
-        "opengraph",
         "permalink",
+        "platform_integration",
         "podcast",
         "searchable",
         "synopsis",
@@ -93,8 +94,8 @@ impl ArtistOptions {
         self.more_label.emit(emitter);
         self.name.emit(emitter);
         self.offline.emit(emitter);
-        self.opengraph.emit(emitter);
         self.permalink.emit(emitter);
+        self.platform_integration.emit(emitter);
         self.podcast.emit(emitter);
         self.searchable.emit(emitter);
         self.synopsis.emit(emitter);
@@ -120,8 +121,8 @@ impl ArtistOptions {
             more_label: Setting::new("more_label", scope),
             name: Setting::new("name", scope),
             offline: Setting::new("offline", scope),
-            opengraph: Setting::new("opengraph", scope),
             permalink: Setting::new("permalink", scope),
+            platform_integration: Setting::new("platform_integration", scope),
             podcast: PodcastOptions::new(scope),
             searchable: Setting::new("searchable", scope),
             synopsis: Setting::new("synopsis", scope),
@@ -162,8 +163,8 @@ impl ArtistOptions {
             "more_label" => self.more_label.from_manifest(element, explicit_scope),
             "name" => self.name.from_manifest(element, explicit_scope),
             "offline" => self.offline.from_manifest(element, explicit_scope),
-            "opengraph" => self.opengraph.from_manifest(element, explicit_scope),
             "permalink" => self.permalink.from_manifest(element, explicit_scope),
+            "platform_integration" => self.platform_integration.from_manifest(element, explicit_scope),
             "searchable" => self.searchable.from_manifest(element, explicit_scope),
             "synopsis" => self.synopsis.from_manifest(element, explicit_scope),
             "unlisted" => self.unlisted.from_manifest(element, explicit_scope),
@@ -209,8 +210,8 @@ impl ErrorCollector for ArtistOptions {
         self.more_label.collect_errors(errors, source_path);
         self.name.collect_errors(errors, source_path);
         self.offline.collect_errors(errors, source_path);
-        self.opengraph.collect_errors(errors, source_path);
         self.permalink.collect_errors(errors, source_path);
+        self.platform_integration.collect_errors(errors, source_path);
         self.podcast.collect_errors(errors, source_path);
         self.searchable.collect_errors(errors, source_path);
         self.synopsis.collect_errors(errors, source_path);
@@ -233,8 +234,8 @@ impl ErrorCollector for ArtistOptions {
         self.more_label.count_errors(count);
         self.name.count_errors(count);
         self.offline.count_errors(count);
-        self.opengraph.count_errors(count);
         self.permalink.count_errors(count);
+        self.platform_integration.count_errors(count);
         self.podcast.count_errors(count);
         self.searchable.count_errors(count);
         self.synopsis.count_errors(count);

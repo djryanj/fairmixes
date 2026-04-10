@@ -5,7 +5,6 @@ import { Globals } from "globals.slint";
 import { Manifest } from "manifest.slint";
 import { ActivePane, ObjectId, TrackData } from "model.slint";
 import { PaneSwitcher } from "pane_switcher.slint";
-import { UnrecognizedOptions } from "unrecognized_options.slint";
 
 import { TrackDocs } from "./track_docs.slint";
 import { TrackOptions } from "./track_options.slint";
@@ -16,6 +15,7 @@ export component Track inherits Rectangle {
     // Track options
     if Globals.active_pane == ActivePane.Locals : TrackOptions {
         track_options: track.locals;
+        unrecognized_options: track.unrecognized_options;
     }
 
     // Manifest
@@ -25,11 +25,6 @@ export component Track inherits Rectangle {
         label: @tr("Track manifest");
         object_id: ObjectId.Track;
         source_path: track.source_path;
-    }
-
-    // Unrecognized options
-    UnrecognizedOptions {
-        unrecognized_options: track.unrecognized_options;
     }
 
     PaneSwitcher {

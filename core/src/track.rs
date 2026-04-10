@@ -30,6 +30,7 @@ use crate::{
     Multitrack,
     NoDefaults,
     Permalink,
+    PlatformIntegration,
     Price,
     Processing,
     Reporter,
@@ -336,14 +337,6 @@ impl Track {
         self.manifest.locals.offline.is_set() || false
     }
 
-    pub fn opengraph(&self) -> bool {
-        self.manifest.locals.opengraph
-            .value()
-            .or(self.default_chains.opengraph.closest())
-            .copied()
-            .unwrap_or(true)
-    }
-
     pub fn payment_info(&self) -> Option<&String> {
         self.manifest.locals.payment_info
             .value()
@@ -366,6 +359,14 @@ impl Track {
             Some(multitrack) => multitrack.permalink().extend(track_permalink),
             None => track_permalink
         }
+    }
+
+    pub fn platform_integration(&self) -> PlatformIntegration {
+        self.manifest.locals.platform_integration
+            .value()
+            .or(self.default_chains.platform_integration.closest())
+            .copied()
+            .unwrap_or_default()
     }
 
     pub fn podcast_explicit(&self) -> Option<bool> {

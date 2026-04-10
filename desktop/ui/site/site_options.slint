@@ -7,13 +7,19 @@ import {
     MultilineField,
     Validation
 } from "form.slint";
-import { SiteOptionsData } from "model.slint";
+import { SiteOptionsData, UnrecognizedOptionData } from "model.slint";
 import { Pane } from "pane.slint";
+import { UnrecognizedOptions } from "unrecognized_options.slint";
 
 import { SiteDocs } from "./site_docs.slint";
 
 export component SiteOptions inherits Pane {
 	in property <SiteOptionsData> site_options;
+    in property <[UnrecognizedOptionData]> unrecognized_options;
+
+    if unrecognized_options.length > 0 : UnrecognizedOptions {
+        unrecognized_options: unrecognized_options;
+    }
 
     Field {
         docs: SiteDocs.base_url;

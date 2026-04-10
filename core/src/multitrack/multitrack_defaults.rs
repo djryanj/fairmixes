@@ -21,6 +21,7 @@ use crate::{
     Feeds,
     MultilineString,
     Origin,
+    PlatformIntegration,
     PodcastDefaultChains,
     PodcastDefaults,
     Presentation,
@@ -54,8 +55,8 @@ pub struct MultitrackDefaultChains {
     pub feeds: DefaultChain<Feeds>,
     pub m3u: DefaultChain<bool>,
     pub more_label: DefaultChain<String>,
-    pub opengraph: DefaultChain<bool>,
     pub payment_info: DefaultChain<MultilineString>,
+    pub platform_integration: DefaultChain<PlatformIntegration>,
     pub podcast: PodcastDefaultChains,
     pub presentation: DefaultChain<Presentation>,
     pub price: DefaultChain<Price>,
@@ -76,8 +77,8 @@ pub struct MultitrackDefaults {
     pub feeds: Setting<ScopedSetting, Feeds>,
     pub m3u: Setting<ScopedSetting, bool>,
     pub more_label: Setting<ScopedSetting, String>,
-    pub opengraph: Setting<ScopedSetting, bool>,
     pub payment_info: Setting<ScopedSetting, MultilineString>,
+    pub platform_integration: Setting<ScopedSetting, PlatformIntegration>,
     pub podcast: PodcastDefaults,
     pub presentation: Setting<ScopedSetting, Presentation>,
     pub price: Setting<ScopedSetting, Price>,
@@ -112,8 +113,8 @@ impl MultitrackDefaultChains {
             feeds: self.feeds.merge(&defaults.feeds, origin),
             m3u: self.m3u.merge(&defaults.m3u, origin),
             more_label: self.more_label.merge(&defaults.more_label, origin),
-            opengraph: self.opengraph.merge(&defaults.opengraph, origin),
             payment_info: self.payment_info.merge(&defaults.payment_info, origin),
+            platform_integration: self.platform_integration.merge(&defaults.platform_integration, origin),
             podcast: self.podcast.merge(&defaults.podcast, origin),
             presentation: self.presentation.merge(&defaults.presentation, origin),
             price: self.price.merge(&defaults.price, origin),
@@ -136,8 +137,8 @@ impl MultitrackDefaults {
         "feeds",
         "m3u",
         "more_label",
-        "opengraph",
         "payment_info",
+        "platform_integration",
         "podcast",
         "presentation",
         "price",
@@ -157,8 +158,8 @@ impl MultitrackDefaults {
         self.feeds.emit(emitter);
         self.m3u.emit(emitter);
         self.more_label.emit(emitter);
-        self.opengraph.emit(emitter);
         self.payment_info.emit(emitter);
+        self.platform_integration.emit(emitter);
         self.podcast.emit(emitter);
         self.presentation.emit(emitter);
         self.price.emit(emitter);
@@ -181,8 +182,8 @@ impl MultitrackDefaults {
             feeds: Setting::new("feeds", scope),
             m3u: Setting::new("m3u", scope),
             more_label: Setting::new("more_label", scope),
-            opengraph: Setting::new("opengraph", scope),
             payment_info: Setting::new("payment_info", scope),
+            platform_integration: Setting::new("platform_integration", scope),
             podcast: PodcastDefaults::new(scope),
             presentation: Setting::new("presentation", scope),
             price: Setting::new("price", scope),
@@ -204,8 +205,8 @@ impl MultitrackDefaults {
             feeds: self.feeds.propagate(origin),
             m3u: self.m3u.propagate(origin),
             more_label: self.more_label.propagate(origin),
-            opengraph: self.opengraph.propagate(origin),
             payment_info: self.payment_info.propagate(origin),
+            platform_integration: self.platform_integration.propagate(origin),
             podcast: self.podcast.propagate(origin),
             presentation: self.presentation.propagate(origin),
             price: self.price.propagate(origin),
@@ -234,8 +235,8 @@ impl MultitrackDefaults {
             "feeds" => self.feeds.from_manifest(element),
             "m3u" => self.m3u.from_manifest(element),
             "more_label" => self.more_label.from_manifest(element),
-            "opengraph" => self.opengraph.from_manifest(element),
             "payment_info" => self.payment_info.from_manifest(element),
+            "platform_integration" => self.platform_integration.from_manifest(element),
             "presentation" => self.presentation.from_manifest(element),
             "price" => self.price.from_manifest(element),
             "speed_controls" => self.speed_controls.from_manifest(element),
@@ -277,8 +278,8 @@ impl ErrorCollector for MultitrackDefaults {
         self.feeds.collect_errors(errors, source_path);
         self.m3u.collect_errors(errors, source_path);
         self.more_label.collect_errors(errors, source_path);
-        self.opengraph.collect_errors(errors, source_path);
         self.payment_info.collect_errors(errors, source_path);
+        self.platform_integration.collect_errors(errors, source_path);
         self.podcast.collect_errors(errors, source_path);
         self.presentation.collect_errors(errors, source_path);
         self.price.collect_errors(errors, source_path);
@@ -298,8 +299,8 @@ impl ErrorCollector for MultitrackDefaults {
         self.feeds.count_errors(count);
         self.m3u.count_errors(count);
         self.more_label.count_errors(count);
-        self.opengraph.count_errors(count);
         self.payment_info.count_errors(count);
+        self.platform_integration.count_errors(count);
         self.podcast.count_errors(count);
         self.presentation.count_errors(count);
         self.price.count_errors(count);

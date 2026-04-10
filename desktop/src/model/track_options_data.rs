@@ -3,6 +3,7 @@
 
 use faircamp_core::{
     DownloadAccess,
+    PlatformIntegration,
     Price,
     StreamingQuality,
     TagAgenda,
@@ -106,6 +107,13 @@ impl TrackOptionsData {
             &track_options.permalink
         );
 
+        let platform_integration = OptionData::with_default_chain2(
+            &track_default_chains.platform_integration,
+            id.for_setting(SettingId::PlatformIntegration),
+            &track_options.platform_integration,
+            Some(PlatformIntegration::default())
+        );
+
         let podcast_explicit = OptionData::with_default_chain2(
             &track_default_chains.podcast_explicit,
             id.for_setting(SettingId::PodcastExplicit),
@@ -172,6 +180,7 @@ impl TrackOptionsData {
             numbering,
             offline,
             permalink,
+            platform_integration,
             podcast_explicit,
             price,
             streaming_quality,

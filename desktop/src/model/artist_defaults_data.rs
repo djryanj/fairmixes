@@ -3,7 +3,8 @@
 
 use faircamp_core::{
     ArtistDefaultChains,
-    ArtistDefaults
+    ArtistDefaults,
+    PlatformIntegration
 };
 
 use crate::{
@@ -45,6 +46,13 @@ impl ArtistDefaultsData {
             None
         );
 
+        let platform_integration = OptionData::with_default_chain2(
+            &artist_default_chains.platform_integration,
+            id.for_setting(SettingId::PlatformIntegration),
+            &artist_defaults.platform_integration,
+            Some(PlatformIntegration::default())
+        );
+
         let podcast = PodcastOptionsData::from_defaults(
             &id,
             &artist_default_chains.podcast,
@@ -61,6 +69,7 @@ impl ArtistDefaultsData {
             copy_link,
             m3u,
             more_label,
+            platform_integration,
             podcast,
             theme
         }
@@ -90,6 +99,12 @@ impl ArtistDefaultsData {
             None
         );
 
+        let platform_integration = OptionData::without_default_chain2(
+            id.for_setting(SettingId::PlatformIntegration),
+            &artist_defaults.platform_integration,
+            Some(PlatformIntegration::default())
+        );
+
         let podcast = PodcastOptionsData::without_default_chains(
             &id,
             &artist_defaults.podcast
@@ -104,6 +119,7 @@ impl ArtistDefaultsData {
             copy_link,
             m3u,
             more_label,
+            platform_integration,
             podcast,
             theme
         }

@@ -8,14 +8,20 @@ import {
     Select,
     Validation
 } from "form.slint";
-import { CatalogOptionsData } from "model.slint";
+import { CatalogOptionsData, UnrecognizedOptionData } from "model.slint";
 import { Pane } from "pane.slint";
 import { ThemeOptions } from "theme/theme_options.slint";
+import { UnrecognizedOptions } from "unrecognized_options.slint";
 
 import { CatalogDocs } from "./catalog_docs.slint";
 
 export component CatalogOptions inherits Pane {
     in property <CatalogOptionsData> catalog_options;
+    in property <[UnrecognizedOptionData]> unrecognized_options;
+
+    if unrecognized_options.length > 0 : UnrecognizedOptions {
+        unrecognized_options: unrecognized_options;
+    }
 
     Field {
         docs: CatalogDocs.title;
@@ -82,6 +88,14 @@ export component CatalogOptions inherits Pane {
         docs: CatalogDocs.index_page;
         label: @tr("Homepage");
         option: catalog_options.index_page;
+    }
+
+    Select {
+        docs: CatalogDocs.platform_integration;
+        label: @tr("Platform Integration");
+        option: catalog_options.platform_integration;
+        option_labels: ["Link Previews", "Content Embeds (coming soon)", "Disabled"];
+        option_values: ["link_previews", "content_embeds", "disabled"];
     }
 
     ThemeOptions {

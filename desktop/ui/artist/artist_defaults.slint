@@ -33,6 +33,14 @@ export component ArtistDefaults inherits Pane {
         option: artist_defaults.more_label;
     }
 
+    Select {
+        docs: ArtistDocs.platform_integration;
+        label: @tr("Platform Integration");
+        option: artist_defaults.platform_integration;
+        option_labels: ["Link Previews", "Content Embeds (coming soon)", "Disabled"];
+        option_values: ["link_previews", "content_embeds", "disabled"];
+    }
+
     ThemeOptions {
         theme_options: artist_defaults.theme;
     }

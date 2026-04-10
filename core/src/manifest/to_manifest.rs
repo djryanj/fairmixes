@@ -18,6 +18,7 @@ use crate::{
     Link,
     MultilineString,
     Permalink,
+    PlatformIntegration,
     PodcastCategory,
     Presentation,
     Price,
@@ -65,7 +66,7 @@ impl ToManifest for bool {
         key: &str,
         scope_prefix: &str
     ) -> String {
-        let value = if *self { "enabled" } else { "disabled" }; 
+        let value = if *self { "enabled" } else { "disabled" };
         format!("{scope_prefix}{key}: {value}")
     }
 }
@@ -76,7 +77,7 @@ impl ToManifest for CacheOptimization {
         key: &str,
         scope_prefix: &str
     ) -> String {
-        let value = self.key(); 
+        let value = self.key();
         format!("{scope_prefix}{key}: {value}")
     }
 }
@@ -87,7 +88,7 @@ impl ToManifest for CoverGenerator {
         key: &str,
         scope_prefix: &str
     ) -> String {
-        let value = self.key(); 
+        let value = self.key();
         format!("{scope_prefix}{key}: {value}")
     }
 }
@@ -284,7 +285,7 @@ impl ToManifest for MultilineString {
         scope_prefix: &str
     ) -> String {
         let content = &self.content;
-        
+
         // TODO: Escape key when key line collides with a line in the content
         format!("\
             -- {scope_prefix}{key}\n\
@@ -313,6 +314,17 @@ impl ToManifest for Permalink {
         scope_prefix: &str
     ) -> String {
         let value = &self.value;
+        format!("{scope_prefix}{key}: {value}")
+    }
+}
+
+impl ToManifest for PlatformIntegration {
+    fn to_manifest(
+        &self,
+        key: &str,
+        scope_prefix: &str
+    ) -> String {
+        let value = self.key();
         format!("{scope_prefix}{key}: {value}")
     }
 }

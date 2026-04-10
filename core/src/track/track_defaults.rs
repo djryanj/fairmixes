@@ -19,6 +19,7 @@ use crate::{
     ErrorCollector,
     MultilineString,
     Origin,
+    PlatformIntegration,
     Price,
     Scope,
     ScopedSetting,
@@ -43,8 +44,8 @@ pub struct TrackDefaultChains {
     pub extra_downloads: DefaultChain<bool>,
     pub more_label: DefaultChain<String>,
     pub numbering: DefaultChain<TrackNumbering>,
-    pub opengraph: DefaultChain<bool>,
     pub payment_info: DefaultChain<MultilineString>,
+    pub platform_integration: DefaultChain<PlatformIntegration>,
     pub podcast_explicit: DefaultChain<bool>,
     pub price: DefaultChain<Price>,
     pub speed_controls: DefaultChain<bool>,
@@ -65,8 +66,8 @@ pub struct TrackDefaults {
     pub extra_downloads: Setting<ScopedSetting, bool>,
     pub more_label: Setting<ScopedSetting, String>,
     pub numbering: Setting<ScopedSetting, TrackNumbering>,
-    pub opengraph: Setting<ScopedSetting, bool>,
     pub payment_info: Setting<ScopedSetting, MultilineString>,
+    pub platform_integration: Setting<ScopedSetting, PlatformIntegration>,
     pub podcast_explicit: Setting<ScopedSetting, bool>,
     pub price: Setting<ScopedSetting, Price>,
     pub speed_controls: Setting<ScopedSetting, bool>,
@@ -93,8 +94,8 @@ impl TrackDefaultChains {
             extra_downloads: self.extra_downloads.merge(&defaults.extra_downloads, origin),
             more_label: self.more_label.merge(&defaults.more_label, origin),
             numbering: self.numbering.merge(&defaults.numbering, origin),
-            opengraph: self.opengraph.merge(&defaults.opengraph, origin),
             payment_info: self.payment_info.merge(&defaults.payment_info, origin),
+            platform_integration: self.platform_integration.merge(&defaults.platform_integration, origin),
             podcast_explicit: self.podcast_explicit.merge(&defaults.podcast_explicit, origin),
             price: self.price.merge(&defaults.price, origin),
             speed_controls: self.speed_controls.merge(&defaults.speed_controls, origin),
@@ -117,8 +118,8 @@ impl TrackDefaults {
         "extra_downloads",
         "more_label",
         "numbering",
-        "opengraph",
         "payment_info",
+        "platform_integration",
         "podcast_explicit",
         "price",
         "speed_controls",
@@ -138,8 +139,8 @@ impl TrackDefaults {
         self.extra_downloads.emit(emitter);
         self.more_label.emit(emitter);
         self.numbering.emit(emitter);
-        self.opengraph.emit(emitter);
         self.payment_info.emit(emitter);
+        self.platform_integration.emit(emitter);
         self.podcast_explicit.emit(emitter);
         self.price.emit(emitter);
         self.speed_controls.emit(emitter);
@@ -162,8 +163,8 @@ impl TrackDefaults {
             extra_downloads: Setting::new("extra_downloads", scope),
             more_label: Setting::new("more_label", scope),
             numbering: Setting::new("numbering", scope),
-            opengraph: Setting::new("opengraph", scope),
             payment_info: Setting::new("payment_info", scope),
+            platform_integration: Setting::new("platform_integration", scope),
             podcast_explicit: Setting::new("podcast.explicit", scope),
             price: Setting::new("price", scope),
             speed_controls: Setting::new("speed_controls", scope),
@@ -185,8 +186,8 @@ impl TrackDefaults {
             extra_downloads: self.extra_downloads.propagate(origin),
             more_label: self.more_label.propagate(origin),
             numbering: self.numbering.propagate(origin),
-            opengraph: self.opengraph.propagate(origin),
             payment_info: self.payment_info.propagate(origin),
+            platform_integration: self.platform_integration.propagate(origin),
             podcast_explicit: self.podcast_explicit.propagate(origin),
             price: self.price.propagate(origin),
             speed_controls: self.speed_controls.propagate(origin),
@@ -215,8 +216,8 @@ impl TrackDefaults {
             "extra_downloads" => self.extra_downloads.from_manifest(element),
             "numbering" => self.numbering.from_manifest(element),
             "more_label" => self.more_label.from_manifest(element),
-            "opengraph" => self.opengraph.from_manifest(element),
             "payment_info" => self.payment_info.from_manifest(element),
+            "platform_integration" => self.platform_integration.from_manifest(element),
             "podcast.explicit" => self.podcast_explicit.from_manifest(element),
             "price" => self.price.from_manifest(element),
             "speed_controls" => self.speed_controls.from_manifest(element),
@@ -258,8 +259,8 @@ impl ErrorCollector for TrackDefaults {
         self.extra_downloads.collect_errors(errors, source_path);
         self.more_label.collect_errors(errors, source_path);
         self.numbering.collect_errors(errors, source_path);
-        self.opengraph.collect_errors(errors, source_path);
         self.payment_info.collect_errors(errors, source_path);
+        self.platform_integration.collect_errors(errors, source_path);
         self.podcast_explicit.collect_errors(errors, source_path);
         self.price.collect_errors(errors, source_path);
         self.speed_controls.collect_errors(errors, source_path);
@@ -279,8 +280,8 @@ impl ErrorCollector for TrackDefaults {
         self.extra_downloads.count_errors(count);
         self.more_label.count_errors(count);
         self.numbering.count_errors(count);
-        self.opengraph.count_errors(count);
         self.payment_info.count_errors(count);
+        self.platform_integration.count_errors(count);
         self.podcast_explicit.count_errors(count);
         self.price.count_errors(count);
         self.speed_controls.count_errors(count);

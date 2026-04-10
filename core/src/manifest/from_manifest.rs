@@ -18,6 +18,7 @@ use crate::{
     Feeds,
     Link,
     Permalink,
+    PlatformIntegration,
     PodcastCategory,
     Presentation,
     Price,
@@ -135,7 +136,7 @@ impl FromManifest for CoverGenerator {
                         Ok(cover_generator) => return Ok(cover_generator),
                         Err(()) => {
                             return Err(InvalidOptionError::BadValue {
-                                allowed_values: &CoverGenerator::ALL_GENERATORS
+                                allowed_values: &CoverGenerator::ALL_KEYS
                             });
                         }
                     }
@@ -143,15 +144,21 @@ impl FromManifest for CoverGenerator {
             }
         }
 
-        // TODO: Implement
-        // let example_generator = CoverGenerator::ALL_GENERATORS[0];
-        // let message = formatdoc!("
-        //     theme.cover_generator needs to be provided as a field, e.g.:
+        fn examples(key: &str, scope: &DerivedScope) -> String {
+            let example_option = CoverGenerator::ALL_KEYS[0];
+            let options = CoverGenerator::ALL_KEYS
+                .iter()
+                .map(|key| format!("'{key}'"))
+                .collect::<Vec<_>>()
+                .join(", ");
 
-        //     theme.cover_generator: {example_generator}
-        // ");
-        fn examples(_key: &str, _scope: &DerivedScope) -> String {
-            format!("")
+            formatdoc!("
+                {scope}{key} needs to be provided as a field with a value, e.g.:
+
+                {scope}{key}: {example_option}
+
+                The available options are {options}
+            ")
         }
 
         Err(InvalidOptionError::NoFieldWithValue { examples })
@@ -758,6 +765,46 @@ impl FromManifest for Permalink {
         // TODO: Implement
         fn examples(_key: &str, _scope: &DerivedScope) -> String {
             format!("")
+        }
+
+        Err(InvalidOptionError::NoFieldWithValue { examples })
+    }
+}
+
+impl FromManifest for PlatformIntegration {
+    fn from_manifest(
+        element: &dyn RootElement
+    ) -> Result<PlatformIntegration, InvalidOptionError> {
+        if let Ok(field) = element.as_field() {
+            if let Ok(result) = field.value() {
+                if let Some(value) = result {
+                    match PlatformIntegration::try_from(value) {
+                        Ok(platform_integration) => return Ok(platform_integration),
+                        Err(()) => {
+                            return Err(InvalidOptionError::BadValue {
+                                allowed_values: &PlatformIntegration::ALL_KEYS
+                            });
+                        }
+                    }
+                }
+            }
+        }
+
+        fn examples(key: &str, scope: &DerivedScope) -> String {
+            let example_option = PlatformIntegration::ALL_KEYS[0];
+            let options = PlatformIntegration::ALL_KEYS
+                .iter()
+                .map(|key| format!("'{key}'"))
+                .collect::<Vec<_>>()
+                .join(", ");
+
+            formatdoc!("
+                {scope}{key} needs to be provided as a field with a value, e.g.:
+
+                {scope}{key}: {example_option}
+
+                The available options are {options}
+            ")
         }
 
         Err(InvalidOptionError::NoFieldWithValue { examples })

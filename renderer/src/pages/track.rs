@@ -533,7 +533,9 @@ pub fn track_html(
         layout.no_indexing();
     }
 
-    if track.opengraph {
+    if track.platform_integration.enabled() {
+        // TODO: Implement content_embeds
+
         if let Some(base_url) = &site.base_url {
             let track_url = page_index_adaptive_url(
                 base_url,

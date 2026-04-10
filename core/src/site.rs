@@ -85,10 +85,10 @@ pub struct Site {
 // make sense from that angle?
 // Candidates:
 // - copy_link
-// - open_graph
 // - embedding
 // - m3u
 // - more_label
+// - platform_integration
 // - speed_controls
 // - tags
 // - ~~~streaming_quality~~~ (actually no because this only applies to tracks anyway)

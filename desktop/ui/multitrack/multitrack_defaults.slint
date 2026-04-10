@@ -78,6 +78,14 @@ export component MultitrackDefaults inherits Pane {
         option: multitrack_defaults.price;
     }
 
+    Select {
+        docs: MultitrackDocs.platform_integration;
+        label: @tr("Platform Integration");
+        option: multitrack_defaults.platform_integration;
+        option_labels: ["Link Previews", "Content Embeds (coming soon)", "Disabled"];
+        option_values: ["link_previews", "content_embeds", "disabled"];
+    }
+
     ThemeOptions {
         theme_options: multitrack_defaults.theme;
     }

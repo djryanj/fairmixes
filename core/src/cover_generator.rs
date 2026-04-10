@@ -90,7 +90,7 @@ pub fn shortest_track_duration_unchecked(tracks: &[&Track]) -> f32 {
 }
 
 impl CoverGenerator {
-    pub const ALL_GENERATORS: [&'static str; 6] = [
+    pub const ALL_KEYS: [&'static str; 6] = [
         "best_rillen",
         "blocks",
         "glass_splinters",

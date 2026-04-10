@@ -118,6 +118,14 @@ export component TrackDefaults inherits Pane {
         ];
     }
 
+    Select {
+        docs: TrackDocs.platform_integration;
+        label: @tr("Platform Integration");
+        option: track_defaults.platform_integration;
+        option_labels: ["Link Previews", "Content Embeds (coming soon)", "Disabled"];
+        option_values: ["link_previews", "content_embeds", "disabled"];
+    }
+
     ThemeOptions {
         theme_options: track_defaults.theme;
     }

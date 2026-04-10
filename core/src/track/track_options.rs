@@ -22,6 +22,7 @@ use crate::{
     MaybeScopedSetting,
     MultilineString,
     Permalink,
+    PlatformIntegration,
     Price,
     Scope,
     Setting,
@@ -55,9 +56,9 @@ pub struct TrackOptions {
     pub number: Setting<MaybeScopedSetting, u32>,
     pub numbering: Setting<MaybeScopedSetting, TrackNumbering>,
     pub offline: Setting<MaybeScopedSetting, Flag>,
-    pub opengraph: Setting<MaybeScopedSetting, bool>,
     pub payment_info: Setting<MaybeScopedSetting, MultilineString>,
     pub permalink: Setting<MaybeScopedSetting, Permalink>,
+    pub platform_integration: Setting<MaybeScopedSetting, PlatformIntegration>,
     pub podcast_explicit: Setting<MaybeScopedSetting, bool>,
     pub price: Setting<MaybeScopedSetting, Price>,
     pub speed_controls: Setting<MaybeScopedSetting, bool>,
@@ -89,9 +90,9 @@ impl TrackOptions {
         "number",
         "numbering",
         "offline",
-        "opengraph",
         "payment_info",
         "permalink",
+        "platform_integration",
         "podcast_explicit",
         "price",
         "speed_controls",
@@ -122,9 +123,9 @@ impl TrackOptions {
         self.number.emit(emitter);
         self.numbering.emit(emitter);
         self.offline.emit(emitter);
-        self.opengraph.emit(emitter);
         self.payment_info.emit(emitter);
         self.permalink.emit(emitter);
+        self.platform_integration.emit(emitter);
         self.podcast_explicit.emit(emitter);
         self.price.emit(emitter);
         self.speed_controls.emit(emitter);
@@ -158,9 +159,9 @@ impl TrackOptions {
             number: Setting::new("number", scope),
             numbering: Setting::new("numbering", scope),
             offline: Setting::new("offline", scope),
-            opengraph: Setting::new("opengraph", scope),
             payment_info: Setting::new("payment_info", scope),
             permalink: Setting::new("permalink", scope),
+            platform_integration: Setting::new("platform_integration", scope),
             podcast_explicit: Setting::new("podcast_explicit", scope),
             price: Setting::new("price", scope),
             speed_controls: Setting::new("speed_controls", scope),
@@ -209,9 +210,9 @@ impl TrackOptions {
             "numbering" => self.numbering.from_manifest(element, explicit_scope),
             "more_label" => self.more_label.from_manifest(element, explicit_scope),
             "offline" => self.offline.from_manifest(element, explicit_scope),
-            "opengraph" => self.opengraph.from_manifest(element, explicit_scope),
             "payment_info" => self.payment_info.from_manifest(element, explicit_scope),
             "permalink" => self.permalink.from_manifest(element, explicit_scope),
+            "platform_integration" => self.platform_integration.from_manifest(element, explicit_scope),
             "podcast.explicit" => self.podcast_explicit.from_manifest(element, explicit_scope),
             "price" => self.price.from_manifest(element, explicit_scope),
             "speed_controls" => self.speed_controls.from_manifest(element, explicit_scope),
@@ -265,9 +266,9 @@ impl ErrorCollector for TrackOptions {
         self.number.collect_errors(errors, source_path);
         self.numbering.collect_errors(errors, source_path);
         self.offline.collect_errors(errors, source_path);
-        self.opengraph.collect_errors(errors, source_path);
         self.payment_info.collect_errors(errors, source_path);
         self.permalink.collect_errors(errors, source_path);
+        self.platform_integration.collect_errors(errors, source_path);
         self.podcast_explicit.collect_errors(errors, source_path);
         self.price.collect_errors(errors, source_path);
         self.speed_controls.collect_errors(errors, source_path);
@@ -298,9 +299,9 @@ impl ErrorCollector for TrackOptions {
         self.number.count_errors(count);
         self.numbering.count_errors(count);
         self.offline.count_errors(count);
-        self.opengraph.count_errors(count);
         self.payment_info.count_errors(count);
         self.permalink.count_errors(count);
+        self.platform_integration.count_errors(count);
         self.podcast_explicit.count_errors(count);
         self.price.count_errors(count);
         self.speed_controls.count_errors(count);

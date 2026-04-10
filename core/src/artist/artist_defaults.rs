@@ -15,6 +15,7 @@ use crate::{
     ErrorCollector,
     Feeds,
     Origin,
+    PlatformIntegration,
     PodcastDefaults,
     PodcastDefaultChains,
     Scope,
@@ -32,7 +33,7 @@ pub struct ArtistDefaultChains {
     pub feeds: DefaultChain<Feeds>,
     pub m3u: DefaultChain<bool>,
     pub more_label: DefaultChain<String>,
-    pub opengraph: DefaultChain<bool>,
+    pub platform_integration: DefaultChain<PlatformIntegration>,
     pub podcast: PodcastDefaultChains,
     pub theme: ThemeDefaultChains
 }
@@ -43,7 +44,7 @@ pub struct ArtistDefaults {
     pub feeds: Setting<ScopedSetting, Feeds>,
     pub m3u: Setting<ScopedSetting, bool>,
     pub more_label: Setting<ScopedSetting, String>,
-    pub opengraph: Setting<ScopedSetting, bool>,
+    pub platform_integration: Setting<ScopedSetting, PlatformIntegration>,
     pub podcast: PodcastDefaults,
     pub theme: ThemeDefaults
 }
@@ -59,7 +60,7 @@ impl ArtistDefaultChains {
             feeds: self.feeds.merge(&defaults.feeds, origin),
             m3u: self.m3u.merge(&defaults.m3u, origin),
             more_label: self.more_label.merge(&defaults.more_label, origin),
-            opengraph: self.opengraph.merge(&defaults.opengraph, origin),
+            platform_integration: self.platform_integration.merge(&defaults.platform_integration, origin),
             podcast: self.podcast.merge(&defaults.podcast, origin),
             theme: self.theme.merge(&defaults.theme, origin)
         }
@@ -72,7 +73,7 @@ impl ArtistDefaults {
         "feeds",
         "m3u",
         "more_label",
-        "opengraph",
+        "platform_integration",
         "podcast",
         "theme"
     ];
@@ -82,7 +83,7 @@ impl ArtistDefaults {
         self.feeds.emit(emitter);
         self.m3u.emit(emitter);
         self.more_label.emit(emitter);
-        self.opengraph.emit(emitter);
+        self.platform_integration.emit(emitter);
         self.podcast.emit(emitter);
         self.theme.emit(emitter);
     }
@@ -95,7 +96,7 @@ impl ArtistDefaults {
             feeds: Setting::new("feeds", scope),
             m3u: Setting::new("m3u", scope),
             more_label: Setting::new("more_label", scope),
-            opengraph: Setting::new("opengraph", scope),
+            platform_integration: Setting::new("platform_integration", scope),
             podcast: PodcastDefaults::new(scope),
             theme: ThemeDefaults::new(scope)
         }
@@ -107,7 +108,7 @@ impl ArtistDefaults {
             feeds: self.feeds.propagate(origin),
             m3u: self.m3u.propagate(origin),
             more_label: self.more_label.propagate(origin),
-            opengraph: self.opengraph.propagate(origin),
+            platform_integration: self.platform_integration.propagate(origin),
             podcast: self.podcast.propagate(origin),
             theme: self.theme.propagate(origin)
         }
@@ -126,7 +127,7 @@ impl ArtistDefaults {
             "feeds" => self.feeds.from_manifest(element),
             "m3u" => self.m3u.from_manifest(element),
             "more_label" => self.more_label.from_manifest(element),
-            "opengraph" => self.opengraph.from_manifest(element),
+            "platform_integration" => self.platform_integration.from_manifest(element),
             _ if key.starts_with("podcast.") => self.podcast.from_manifest(element, key)?,
             _ if key.starts_with("theme.") => {
                 self.theme.from_manifest_extended(
@@ -158,7 +159,7 @@ impl ErrorCollector for ArtistDefaults {
         self.feeds.collect_errors(errors, source_path);
         self.m3u.collect_errors(errors, source_path);
         self.more_label.collect_errors(errors, source_path);
-        self.opengraph.collect_errors(errors, source_path);
+        self.platform_integration.collect_errors(errors, source_path);
         self.podcast.collect_errors(errors, source_path);
         self.theme.collect_errors(errors, source_path);
     }
@@ -168,7 +169,7 @@ impl ErrorCollector for ArtistDefaults {
         self.feeds.count_errors(count);
         self.m3u.count_errors(count);
         self.more_label.count_errors(count);
-        self.opengraph.count_errors(count);
+        self.platform_integration.count_errors(count);
         self.podcast.count_errors(count);
         self.theme.count_errors(count);
     }

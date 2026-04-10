@@ -9,7 +9,6 @@ import { ActivePane, ObjectId, SiteData } from "model.slint";
 import { PaneSwitcher } from "pane_switcher.slint";
 import { MultitrackDefaults } from "multitrack/multitrack_defaults.slint";
 import { TrackDefaults } from "track/track_defaults.slint";
-import { UnrecognizedOptions } from "unrecognized_options.slint";
 
 import { SiteDocs } from "./site_docs.slint";
 import { SiteOptions } from "./site_options.slint";
@@ -43,16 +42,12 @@ export component Site inherits Rectangle {
     // Site options
     if Globals.active_pane == ActivePane.Locals : SiteOptions {
         site_options: site.locals;
+        unrecognized_options: site.unrecognized_options;
     }
 
     // Track defaults
     if Globals.active_pane == ActivePane.TrackDefaults : TrackDefaults {
         track_defaults: site.track_defaults;
-    }
-
-    // Unrecognized options
-    UnrecognizedOptions {
-        unrecognized_options: site.unrecognized_options;
     }
 
     PaneSwitcher {

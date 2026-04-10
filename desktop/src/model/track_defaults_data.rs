@@ -3,6 +3,7 @@
 
 use faircamp_core::{
     DownloadAccess,
+    PlatformIntegration,
     Price,
     StreamingQuality,
     TagAgenda,
@@ -71,6 +72,13 @@ impl TrackDefaultsData {
             Some(TrackNumbering::default())
         );
 
+        let platform_integration = OptionData::with_default_chain2(
+            &track_default_chains.platform_integration,
+            id.for_setting(SettingId::PlatformIntegration),
+            &track_defaults.platform_integration,
+            Some(PlatformIntegration::default())
+        );
+
         let podcast_explicit = OptionData::with_default_chain2(
             &track_default_chains.podcast_explicit,
             id.for_setting(SettingId::PodcastExplicit),
@@ -113,6 +121,7 @@ impl TrackDefaultsData {
             download_formats,
             more_label,
             numbering,
+            platform_integration,
             podcast_explicit,
             price,
             streaming_quality,
@@ -157,6 +166,12 @@ impl TrackDefaultsData {
             &track_defaults.numbering
         );
 
+        let platform_integration = OptionData::without_default_chain2(
+            id.for_setting(SettingId::PlatformIntegration),
+            &track_defaults.platform_integration,
+            Some(PlatformIntegration::default())
+        );
+
         let podcast_explicit = OptionData::without_default_chain(
             id.for_setting(SettingId::PodcastExplicit),
             &track_defaults.podcast_explicit
@@ -189,6 +204,7 @@ impl TrackDefaultsData {
             download_formats,
             more_label,
             numbering,
+            platform_integration,
             podcast_explicit,
             price,
             streaming_quality,

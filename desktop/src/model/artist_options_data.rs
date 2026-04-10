@@ -3,7 +3,8 @@
 
 use faircamp_core::{
     ArtistDefaultChains,
-    ArtistOptions
+    ArtistOptions,
+    PlatformIntegration
 };
 
 use crate::{
@@ -73,6 +74,13 @@ impl ArtistOptionsData {
             &artist_options.permalink
         );
 
+        let platform_integration = OptionData::with_default_chain2(
+            &artist_default_chains.platform_integration,
+            id.for_setting(SettingId::PlatformIntegration),
+            &artist_options.platform_integration,
+            Some(PlatformIntegration::default())
+        );
+
         let synopsis = OptionData::without_default_chain(
             id.for_setting(SettingId::Synopsis),
             &artist_options.synopsis
@@ -104,6 +112,7 @@ impl ArtistOptionsData {
             name,
             offline,
             permalink,
+            platform_integration,
             podcast,
             synopsis,
             theme,

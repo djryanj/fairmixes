@@ -12,14 +12,20 @@ import {
     Select,
     Validation
 } from "form.slint";
-import { MultitrackOptionsData } from "model.slint";
+import { MultitrackOptionsData, UnrecognizedOptionData } from "model.slint";
 import { Pane } from "pane.slint";
 import { ThemeOptions } from "theme/theme_options.slint";
+import { UnrecognizedOptions } from "unrecognized_options.slint";
 
 import { MultitrackDocs } from "./multitrack_docs.slint";
 
 export component MultitrackOptions inherits Pane {
     in property <MultitrackOptionsData> multitrack_options;
+    in property <[UnrecognizedOptionData]> unrecognized_options;
+
+    if unrecognized_options.length > 0 : UnrecognizedOptions {
+        unrecognized_options: unrecognized_options;
+    }
 
     Field {
         docs: MultitrackDocs.title;
@@ -117,6 +123,14 @@ export component MultitrackOptions inherits Pane {
         docs: MultitrackDocs.index_page;
         label: @tr("Homepage");
         option: multitrack_options.index_page;
+    }
+
+    Select {
+        docs: MultitrackDocs.platform_integration;
+        label: @tr("Platform Integration");
+        option: multitrack_options.platform_integration;
+        option_labels: ["Link Previews", "Content Embeds (coming soon)", "Disabled"];
+        option_values: ["link_previews", "content_embeds", "disabled"];
     }
 
     ThemeOptions {

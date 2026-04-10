@@ -6,7 +6,6 @@ import { Manifest } from "manifest.slint";
 import { ActivePane, MultitrackData, ObjectId } from "model.slint";
 import { PaneSwitcher } from "pane_switcher.slint";
 import { TrackDefaults } from "track/track_defaults.slint";
-import { UnrecognizedOptions } from "unrecognized_options.slint";
 
 import { MultitrackDocs } from "./multitrack_docs.slint";
 import { MultitrackOptions } from "./multitrack_options.slint";
@@ -16,6 +15,7 @@ export component Multitrack inherits Rectangle {
 
     if Globals.active_pane == ActivePane.Locals : MultitrackOptions {
         multitrack_options: multitrack.locals;
+        unrecognized_options: multitrack.unrecognized_options;
     }
 
     if Globals.active_pane == ActivePane.TrackDefaults : TrackDefaults {
@@ -29,11 +29,6 @@ export component Multitrack inherits Rectangle {
         label: @tr("Multitrack manifest");
         object_id: ObjectId.Multitrack;
         source_path: multitrack.source_path;
-    }
-
-    // Unrecognized options
-    UnrecognizedOptions {
-        unrecognized_options: multitrack.unrecognized_options;
     }
 
     PaneSwitcher {

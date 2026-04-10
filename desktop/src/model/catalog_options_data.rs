@@ -3,7 +3,8 @@
 
 use faircamp_core::{
     CatalogDefaultChains,
-    CatalogOptions
+    CatalogOptions,
+    PlatformIntegration
 };
 
 use crate::{
@@ -65,6 +66,13 @@ impl CatalogOptionsData {
             &catalog_options.permalink
         );
 
+        let platform_integration = OptionData::with_default_chain2(
+            &catalog_default_chains.platform_integration,
+            id.for_setting(SettingId::PlatformIntegration),
+            &catalog_options.platform_integration,
+            Some(PlatformIntegration::default())
+        );
+
         let synopsis = OptionData::without_default_chain(
             id.for_setting(SettingId::Synopsis),
             &catalog_options.synopsis
@@ -100,6 +108,7 @@ impl CatalogOptionsData {
             more_label,
             offline,
             permalink,
+            platform_integration,
             podcast,
             synopsis,
             theme,

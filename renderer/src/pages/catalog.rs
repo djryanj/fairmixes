@@ -183,7 +183,9 @@ pub fn catalog_html(
         {r_more}
     "#);
 
-    if catalog.opengraph {
+    if catalog.platform_integration.enabled() {
+        // TODO: Implement content_embeds
+
         if let Some(base_url) = &site.base_url {
             let catalog_url = index_url(base_url, site);
             let mut meta = OpenGraphMeta::new(catalog.title.clone(), catalog_url);

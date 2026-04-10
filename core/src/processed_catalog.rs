@@ -30,6 +30,7 @@ use crate::{
     HtmlAndStripped,
     Link,
     Multitrack,
+    PlatformIntegration,
     PodcastCategory,
     ProceduralCoverAsset,
     ProceduralCoverMutable,
@@ -74,8 +75,8 @@ pub struct ProcArtist {
     pub more: Option<HtmlAndStripped>,
     pub more_label: Option<String>,
     pub name: String,
-    pub opengraph: bool,
     pub permalink: String,
+    pub platform_integration: PlatformIntegration,
     pub podcast: ProcPodcastMeta,
     pub searchable: bool,
     pub synopsis: Option<String>,
@@ -156,8 +157,8 @@ pub struct ProcCatalog {
     pub m3u: bool,
     pub more: Option<HtmlAndStripped>,
     pub more_label: Option<String>,
-    pub opengraph: bool,
     pub permalink: String,
+    pub platform_integration: PlatformIntegration,
     pub podcast: ProcPodcastMeta,
     pub synopsis: Option<String>,
     pub theme: ProcTheme,
@@ -220,8 +221,8 @@ pub struct ProcMultitrack {
     pub more: Option<HtmlAndStripped>,
     pub more_label: Option<String>,
     pub offline: bool,
-    pub opengraph: bool,
     pub permalink: String,
+    pub platform_integration: PlatformIntegration,
     pub podcast: ProcPodcastMeta,
     pub speed_controls: bool,
     pub support_artists: Vec<String>,
@@ -339,8 +340,8 @@ pub struct ProcTrack {
     pub more_label: Option<String>,
     pub number: TrackNumber,
     pub number_formatted: String,
-    pub opengraph: bool,
     pub permalink: String,
+    pub platform_integration: PlatformIntegration,
     pub podcast_explicit: Option<bool>,
     pub speed_controls: bool,
     pub synopsis: Option<String>,
@@ -849,16 +850,17 @@ impl ProcSite {
             })
     }
 
-    /// Whether at least one opengraph tag set was requested to be generated somewhere.
-    pub fn opengraph_requested(&self) -> bool {
-        self.artists.iter().any(|artist| artist.opengraph) ||
-        self.catalogs.iter().any(|catalog| catalog.opengraph) ||
+    /// Whether at least one platform integration (= tags for link previews or
+    /// content embeds) was requested to be generated somewhere.
+    pub fn platform_integration_requested(&self) -> bool {
+        self.artists.iter().any(|artist| artist.platform_integration.enabled()) ||
+        self.catalogs.iter().any(|catalog| catalog.platform_integration.enabled()) ||
         self.releases
             .iter()
             .any(|release| {
                 match release {
-                    ProcRelease::Multitrack(multitrack) => multitrack.opengraph,
-                    ProcRelease::Track(_) => false
+                    ProcRelease::Multitrack(multitrack) => multitrack.platform_integration.enabled(),
+                    ProcRelease::Track(track) => track.platform_integration.enabled()
                 }
             })
     }

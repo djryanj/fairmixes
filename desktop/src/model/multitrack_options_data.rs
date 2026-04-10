@@ -5,6 +5,7 @@ use faircamp_core::{
     DownloadAccess,
     MultitrackDefaultChains,
     MultitrackOptions,
+    PlatformIntegration,
     Price
 };
 
@@ -94,6 +95,13 @@ impl MultitrackOptionsData {
             &multitrack_options.offline
         );
 
+        let platform_integration = OptionData::with_default_chain2(
+            &multitrack_default_chains.platform_integration,
+            id.for_setting(SettingId::PlatformIntegration),
+            &multitrack_options.platform_integration,
+            Some(PlatformIntegration::default())
+        );
+
         let podcast = PodcastOptionsData::from_options(
             &id,
             &multitrack_default_chains.podcast,
@@ -140,6 +148,7 @@ impl MultitrackOptionsData {
             more_label,
             offline,
             permalink,
+            platform_integration,
             podcast,
             price,
             synopsis,

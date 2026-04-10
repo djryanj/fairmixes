@@ -32,6 +32,7 @@ use crate::{
     MultitrackSubdir,
     Origin,
     Permalink,
+    PlatformIntegration,
     PodcastCategory,
     Price,
     Processing,
@@ -539,12 +540,12 @@ impl Multitrack {
         self.manifest.locals.offline.is_set() || false
     }
 
-    pub fn opengraph(&self) -> bool {
-        self.manifest.locals.opengraph
+    pub fn platform_integration(&self) -> PlatformIntegration {
+        self.manifest.locals.platform_integration
             .value()
-            .or(self.default_chains.multitrack.opengraph.closest())
+            .or(self.default_chains.multitrack.platform_integration.closest())
             .copied()
-            .unwrap_or(true)
+            .unwrap_or_default()
     }
 
     pub fn outgoing_default_chains(&self) -> TrackDefaultChains {

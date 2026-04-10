@@ -34,6 +34,7 @@ mod multitrack;
 mod multitrack_subdir;
 mod origin;
 mod permalink;
+mod platform_integration;
 mod podcast;
 mod preprocessor;
 mod price;
@@ -183,6 +184,7 @@ pub use multitrack::{
 pub use multitrack_subdir::MultitrackSubdir;
 pub use origin::Origin;
 pub use permalink::Permalink;
+pub use platform_integration::PlatformIntegration;
 pub use podcast::{
     PodcastCategory,
     PodcastDefaultChains,

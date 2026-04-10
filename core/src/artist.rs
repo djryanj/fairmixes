@@ -24,6 +24,7 @@ use crate::{
     Manifest,
     NoDefaults,
     Permalink,
+    PlatformIntegration,
     PodcastCategory,
     Processing,
     Reporter,
@@ -264,14 +265,6 @@ impl Artist {
         self.manifest.locals.offline.is_set() || false
     }
 
-    pub fn opengraph(&self) -> bool {
-        self.manifest.locals.opengraph
-            .value()
-            .or(self.default_chains.opengraph.closest())
-            .copied()
-            .unwrap_or(true)
-    }
-
     /// Returns either the manually specified permalink from the manifest, or
     /// a permalink dynamically generated from the name
     pub fn permalink(&self) -> Permalink {
@@ -312,6 +305,14 @@ impl Artist {
         }
 
         candidate_option.map(|candidate| candidate.path)
+    }
+
+    pub fn platform_integration(&self) -> PlatformIntegration {
+        self.manifest.locals.platform_integration
+            .value()
+            .or(self.default_chains.platform_integration.closest())
+            .copied()
+            .unwrap_or_default()
     }
 
     pub fn podcast_categories(&self) -> Vec<PodcastCategory> {

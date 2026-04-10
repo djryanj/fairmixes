@@ -198,7 +198,9 @@ pub fn artist_html(
         layout.no_indexing();
     }
 
-    if artist.opengraph {
+    if artist.platform_integration.enabled() {
+        // TODO: Implement content_embeds
+
         if let Some(base_url) = &site.base_url {
             let artist_url = page_index_adaptive_url(
                 base_url,

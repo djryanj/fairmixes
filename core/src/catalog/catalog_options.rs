@@ -19,6 +19,7 @@ use crate::{
     MaybeScopedSetting,
     MultilineString,
     Permalink,
+    PlatformIntegration,
     PodcastOptions,
     Scope,
     Setting,
@@ -39,9 +40,9 @@ pub struct CatalogOptions {
     pub more: Setting<MaybeScopedSetting, MultilineString>,
     pub more_label: Setting<MaybeScopedSetting, String>,
     pub offline: Setting<MaybeScopedSetting, Flag>,
-    pub opengraph: Setting<MaybeScopedSetting, bool>,
-    pub podcast: PodcastOptions,
     pub permalink: Setting<MaybeScopedSetting, Permalink>,
+    pub platform_integration: Setting<MaybeScopedSetting, PlatformIntegration>,
+    pub podcast: PodcastOptions,
     pub synopsis: Setting<MaybeScopedSetting, Synopsis>,
     pub theme: ThemeOptions,
     pub title: Setting<MaybeScopedSetting, String>,
@@ -59,9 +60,9 @@ impl CatalogOptions {
         "more",
         "more_label",
         "offline",
-        "opengraph",
-        "podcast",
         "permalink",
+        "platform_integration",
+        "podcast",
         "synopsis",
         "theme",
         "title",
@@ -78,8 +79,8 @@ impl CatalogOptions {
         self.more.emit(emitter);
         self.more_label.emit(emitter);
         self.offline.emit(emitter);
-        self.opengraph.emit(emitter);
         self.permalink.emit(emitter);
+        self.platform_integration.emit(emitter);
         self.podcast.emit(emitter);
         self.synopsis.emit(emitter);
         self.theme.emit(emitter);
@@ -100,8 +101,8 @@ impl CatalogOptions {
             more: Setting::new("more", scope),
             more_label: Setting::new("more_label", scope),
             offline: Setting::new("offline", scope),
-            opengraph: Setting::new("opengraph", scope),
             permalink: Setting::new("permalink", scope),
+            platform_integration: Setting::new("platform_integration", scope),
             podcast: PodcastOptions::new(scope),
             synopsis: Setting::new("synopsis", scope),
             theme: ThemeOptions::new(scope),
@@ -137,8 +138,8 @@ impl CatalogOptions {
             "more" => self.more.from_manifest(element, explicit_scope),
             "more_label" => self.more_label.from_manifest(element, explicit_scope),
             "offline" => self.offline.from_manifest(element, explicit_scope),
-            "opengraph" => self.opengraph.from_manifest(element, explicit_scope),
             "permalink" => self.permalink.from_manifest(element, explicit_scope),
+            "platform_integration" => self.platform_integration.from_manifest(element, explicit_scope),
             "synopsis" => self.synopsis.from_manifest(element, explicit_scope),
             "title" => self.title.from_manifest(element, explicit_scope),
             "unlisted" => self.unlisted.from_manifest(element, explicit_scope),
@@ -179,8 +180,8 @@ impl ErrorCollector for CatalogOptions {
         self.more.collect_errors(errors, source_path);
         self.more_label.collect_errors(errors, source_path);
         self.offline.collect_errors(errors, source_path);
-        self.opengraph.collect_errors(errors, source_path);
         self.permalink.collect_errors(errors, source_path);
+        self.platform_integration.collect_errors(errors, source_path);
         self.podcast.collect_errors(errors, source_path);
         self.synopsis.collect_errors(errors, source_path);
         self.theme.collect_errors(errors, source_path);
@@ -198,8 +199,8 @@ impl ErrorCollector for CatalogOptions {
         self.more.count_errors(count);
         self.more_label.count_errors(count);
         self.offline.count_errors(count);
-        self.opengraph.count_errors(count);
         self.permalink.count_errors(count);
+        self.platform_integration.count_errors(count);
         self.podcast.count_errors(count);
         self.synopsis.count_errors(count);
         self.theme.count_errors(count);

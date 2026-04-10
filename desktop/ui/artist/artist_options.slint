@@ -19,8 +19,7 @@ export component ArtistOptions inherits Pane {
     in property <ArtistOptionsData> artist_options;
     in property <[UnrecognizedOptionData]> unrecognized_options;
 
-    // TODO: Currently introduces extra padding that we do not want!
-    UnrecognizedOptions {
+    if unrecognized_options.length > 0 : UnrecognizedOptions {
         unrecognized_options: unrecognized_options;
     }
 
@@ -88,6 +87,14 @@ export component ArtistOptions inherits Pane {
         docs: ArtistDocs.index_page;
         label: @tr("Homepage");
         option: artist_options.index_page;
+    }
+
+    Select {
+        docs: ArtistDocs.platform_integration;
+        label: @tr("Platform Integration");
+        option: artist_options.platform_integration;
+        option_labels: ["Link Previews", "Content Embeds (coming soon)", "Disabled"];
+        option_values: ["link_previews", "content_embeds", "disabled"];
     }
 
     ThemeOptions {

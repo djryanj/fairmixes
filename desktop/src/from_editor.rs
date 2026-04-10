@@ -8,6 +8,7 @@ use faircamp_core::{
     Flag,
     MultilineString,
     Permalink,
+    PlatformIntegration,
     SiteUrl,
     StreamingQuality,
     Synopsis,
@@ -74,6 +75,12 @@ impl FromEditor for MultilineString {
 impl FromEditor for Permalink {
     fn from_editor(string: &str) -> Permalink {
         Permalink::new_unchecked(string)
+    }
+}
+
+impl FromEditor for PlatformIntegration {
+    fn from_editor(string: &str) -> PlatformIntegration {
+        PlatformIntegration::try_from(string).unwrap()
     }
 }
 

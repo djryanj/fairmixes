@@ -110,8 +110,8 @@ pub fn render_site(
             not_generated.push("Embeds");
         }
 
-        if site.opengraph_requested() {
-            not_generated.push("Open Graph meta tags");
+        if site.platform_integration_requested() {
+            not_generated.push("Platform integration tag metadata");
         }
 
         if site.feeds_requested() {
