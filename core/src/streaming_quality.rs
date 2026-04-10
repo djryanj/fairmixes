@@ -14,9 +14,11 @@ pub enum StreamingQuality {
 }
 
 impl StreamingQuality {
-    pub fn default() -> StreamingQuality {
-        StreamingQuality::Standard
-    }
+    pub const ALL_KEYS: [&'static str; 3] = [
+        "frugal",
+        "original",
+        "standard"
+    ];
 
     /// Returns both streaming formats (we always render two) for iteration.
     /// [0] is the primary format (opus) which we preferentially offer for
@@ -40,23 +42,30 @@ impl StreamingQuality {
         }
     }
 
-    pub fn from_key(key: &str) -> Result<StreamingQuality, String> {
-        match key {
-            "frugal" => Ok(StreamingQuality::Frugal),
-            "original" => Ok(StreamingQuality::Original),
-            "standard" => Ok(StreamingQuality::Standard),
-            _ => {
-                let message = format!("Unknown key '{key}' (available keys: frugal, original, standard)");
-                Err(message)
-            }
-        }
-    }
-
     pub fn key(&self) -> &'static str {
         match self {
             StreamingQuality::Frugal => "frugal",
             StreamingQuality::Original => "original",
             StreamingQuality::Standard => "standard"
+        }
+    }
+}
+
+impl Default for StreamingQuality {
+    fn default() -> StreamingQuality {
+        StreamingQuality::Standard
+    }
+}
+
+impl TryFrom<&str> for StreamingQuality {
+    type Error = ();
+
+    fn try_from(key: &str) -> Result<StreamingQuality, ()> {
+        match key {
+            "frugal" => Ok(StreamingQuality::Frugal),
+            "original" => Ok(StreamingQuality::Original),
+            "standard" => Ok(StreamingQuality::Standard),
+            _ => Err(())
         }
     }
 }

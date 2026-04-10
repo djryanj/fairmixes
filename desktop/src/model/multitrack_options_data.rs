@@ -109,13 +109,6 @@ impl MultitrackOptionsData {
             Some(Price::default())
         );
 
-        let streaming_quality = OptionData::with_default_chain2(
-            &multitrack_default_chains.streaming_quality,
-            id.for_setting(SettingId::StreamingQuality),
-            &multitrack_options.streaming_quality,
-            Some(StreamingQuality::default())
-        );
-
         let synopsis = OptionData::without_default_chain(
             id.for_setting(SettingId::Synopsis),
             &multitrack_options.synopsis
@@ -158,7 +151,6 @@ impl MultitrackOptionsData {
             permalink,
             podcast,
             price,
-            streaming_quality,
             synopsis,
             theme,
             title,

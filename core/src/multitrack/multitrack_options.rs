@@ -31,7 +31,6 @@ use crate::{
     Scope,
     Setting,
     SourcePath,
-    StreamingQuality,
     Synopsis,
     ThemeOptions,
     TrackNumbering,
@@ -67,7 +66,6 @@ pub struct MultitrackOptions {
     pub presentation: Setting<MaybeScopedSetting, Presentation>,
     pub price: Setting<MaybeScopedSetting, Price>,
     pub speed_controls: Setting<MaybeScopedSetting, bool>,
-    pub streaming_quality: Setting<MaybeScopedSetting, StreamingQuality>,
     pub synopsis: Setting<MaybeScopedSetting, Synopsis>,
     pub theme: ThemeOptions,
     pub title: Setting<MaybeScopedSetting, String>,
@@ -103,7 +101,6 @@ impl MultitrackOptions {
         "presentation",
         "price",
         "speed_controls",
-        "streaming_quality",
         "synopsis",
         "theme",
         "title",
@@ -138,7 +135,6 @@ impl MultitrackOptions {
         self.presentation.emit(emitter);
         self.price.emit(emitter);
         self.speed_controls.emit(emitter);
-        self.streaming_quality.emit(emitter);
         self.synopsis.emit(emitter);
         self.theme.emit(emitter);
         self.title.emit(emitter);
@@ -176,7 +172,6 @@ impl MultitrackOptions {
             presentation: Setting::new("presentation", scope),
             price: Setting::new("price", scope),
             speed_controls: Setting::new("speed_controls", scope),
-            streaming_quality: Setting::new("streaming_quality", scope),
             synopsis: Setting::new("synopsis", scope),
             theme: ThemeOptions::new(scope),
             title: Setting::new("title", scope),
@@ -228,7 +223,6 @@ impl MultitrackOptions {
             "presentation" => self.presentation.from_manifest(element, explicit_scope),
             "price" => self.price.from_manifest(element, explicit_scope),
             "speed_controls" => self.speed_controls.from_manifest(element, explicit_scope),
-            "streaming_quality" => self.streaming_quality.from_manifest(element, explicit_scope),
             "synopsis" => self.synopsis.from_manifest(element, explicit_scope),
             "title" => self.title.from_manifest(element, explicit_scope),
             "track_numbering" => self.track_numbering.from_manifest(element, explicit_scope),
@@ -287,7 +281,6 @@ impl ErrorCollector for MultitrackOptions {
         self.presentation.collect_errors(errors, source_path);
         self.price.collect_errors(errors, source_path);
         self.speed_controls.collect_errors(errors, source_path);
-        self.streaming_quality.collect_errors(errors, source_path);
         self.synopsis.collect_errors(errors, source_path);
         self.theme.collect_errors(errors, source_path);
         self.title.collect_errors(errors, source_path);
@@ -322,7 +315,6 @@ impl ErrorCollector for MultitrackOptions {
         self.presentation.count_errors(count);
         self.price.count_errors(count);
         self.speed_controls.count_errors(count);
-        self.streaming_quality.count_errors(count);
         self.synopsis.count_errors(count);
         self.theme.count_errors(count);
         self.title.count_errors(count);

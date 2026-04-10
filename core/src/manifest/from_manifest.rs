@@ -946,33 +946,33 @@ impl FromManifest for StreamingQuality {
         if let Ok(field) = element.as_field() {
             if let Ok(result) = field.value() {
                 if let Some(value) = result {
-                    match StreamingQuality::from_key(value) {
+                    match StreamingQuality::try_from(value) {
                         Ok(streaming_quality) => return Ok(streaming_quality),
                         Err(err) => {
-                            fn message(data: &CustomMessageData, key: &str, scope: &DerivedScope) -> String {
-                                let err = data.string();
-
-                                formatdoc!(r#"
-                                    {scope}streaming_quality needs to be supplied either as 'frugal', 'original' or 'standard', e.g.:
-
-                                    {scope}{key}: frugal
-
-                                    The setting supplied was malformed ({err}).
-                                "#)
-                            }
-
-                            let data = CustomMessageData::String(err);
-
-                            return Err(InvalidOptionError::CustomMessage { data, message });
+                            return Err(InvalidOptionError::BadValue {
+                                allowed_values: &StreamingQuality::ALL_KEYS
+                            });
                         }
                     }
                 }
             }
         }
 
-        // TODO: Implement
-        fn examples(_key: &str, _scope: &DerivedScope) -> String {
-            format!("")
+        fn examples(key: &str, scope: &DerivedScope) -> String {
+            let example_key = StreamingQuality::ALL_KEYS[0];
+            let options = StreamingQuality::ALL_KEYS
+                .iter()
+                .map(|key| format!("'{key}'"))
+                .collect::<Vec<_>>()
+                .join(", ");
+
+            formatdoc!(r#"
+                {scope}{key} needs to be supplied as a field with a value, e.g.:
+
+                {scope}{key}: {example_key}
+
+                The available options are {options}
+            "#)
         }
 
         Err(InvalidOptionError::NoFieldWithValue { examples })
@@ -1135,7 +1135,7 @@ impl FromManifest for ThemeFont {
 
                 {scope}{key}: {example_option}
 
-                (The available options are {options})
+                The available options are {options}
             ")
         }
 

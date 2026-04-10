@@ -530,22 +530,12 @@ impl Track {
             .unwrap_or(true)
     }
 
-    // TODO: Follow up with this question:
-    // Currently both multitrack and track have a streaming quality local/default setting.
-    // Technically we could say only tracks contain audio and therefore they are the final
-    // target of "streaming quality" and multitrack shouldn't even have that setting.
-    // But, from a human perspective, it seems fine to loosely say "I'm setting the streaming
-    // quality for the (multitrack) release", expecting that it will affect all tracks, so
-    // maybe it would make sense to allow customization from both sides? (and then we need
-    // to use the setting from multitrack here as a fallback, probably by passing multitrack
-    // default_chains on to Track (which has favorable side benefits anyway, as there is another
-    // question around that which would then be easier to answer))
     pub fn streaming_quality(&self) -> StreamingQuality {
         self.manifest.locals.streaming_quality
             .value()
             .or(self.default_chains.streaming_quality.closest())
             .copied()
-            .unwrap_or(StreamingQuality::Standard)
+            .unwrap_or(StreamingQuality::default())
     }
 
     pub fn synopsis(&self) -> Option<&String> {

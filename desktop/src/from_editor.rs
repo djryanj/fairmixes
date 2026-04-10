@@ -85,7 +85,7 @@ impl FromEditor for SiteUrl {
 
 impl FromEditor for StreamingQuality {
     fn from_editor(string: &str) -> StreamingQuality {
-        StreamingQuality::from_key(string).unwrap()
+        StreamingQuality::try_from(string).unwrap()
     }
 }
 

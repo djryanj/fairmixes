@@ -84,13 +84,6 @@ impl MultitrackDefaultsData {
             Some(Price::default())
         );
 
-        let streaming_quality = OptionData::with_default_chain2(
-            &multitrack_default_chains.streaming_quality,
-            id.for_setting(SettingId::StreamingQuality),
-            &multitrack_defaults.streaming_quality,
-            Some(StreamingQuality::default())
-        );
-
         let theme = ThemeOptionsData::from_defaults(
             &id,
             &multitrack_default_chains.theme,
@@ -113,7 +106,6 @@ impl MultitrackDefaultsData {
             more_label,
             podcast,
             price,
-            streaming_quality,
             theme,
             track_numbering
         }
@@ -167,12 +159,6 @@ impl MultitrackDefaultsData {
             Some(Price::default())
         );
 
-        let streaming_quality = OptionData::without_default_chain2(
-            id.for_setting(SettingId::StreamingQuality),
-            &multitrack_defaults.streaming_quality,
-            Some(StreamingQuality::default())
-        );
-
         let podcast = PodcastOptionsData::without_default_chains(
             &id,
             &multitrack_defaults.podcast
@@ -198,7 +184,6 @@ impl MultitrackDefaultsData {
             more_label,
             podcast,
             price,
-            streaming_quality,
             theme,
             track_numbering
         }

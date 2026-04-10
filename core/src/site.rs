@@ -90,8 +90,8 @@ pub struct Site {
 // - m3u
 // - more_label
 // - speed_controls
-// - streaming_quality
 // - tags
+// - ~~~streaming_quality~~~ (actually no because this only applies to tracks anyway)
 
 pub enum ReleaseArc {
     Multitrack(Arc<Multitrack>),

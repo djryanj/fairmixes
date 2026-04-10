@@ -30,7 +30,6 @@ use crate::{
     Setting,
     SiteDefaultChains,
     SourcePath,
-    StreamingQuality,
     ThemeDefaultChains,
     ThemeDefaults,
     TrackDefaultChains,
@@ -62,7 +61,6 @@ pub struct MultitrackDefaultChains {
     pub presentation: DefaultChain<Presentation>,
     pub price: DefaultChain<Price>,
     pub speed_controls: DefaultChain<bool>,
-    pub streaming_quality: DefaultChain<StreamingQuality>,
     pub theme: ThemeDefaultChains,
     pub track_numbering: DefaultChain<TrackNumbering>,
     pub unlock_info: DefaultChain<MultilineString>
@@ -86,7 +84,6 @@ pub struct MultitrackDefaults {
     pub presentation: Setting<ScopedSetting, Presentation>,
     pub price: Setting<ScopedSetting, Price>,
     pub speed_controls: Setting<ScopedSetting, bool>,
-    pub streaming_quality: Setting<ScopedSetting, StreamingQuality>,
     pub theme: ThemeDefaults,
     pub track_numbering: Setting<ScopedSetting, TrackNumbering>,
     pub unlock_info: Setting<ScopedSetting, MultilineString>
@@ -124,7 +121,6 @@ impl MultitrackDefaultChains {
             presentation: self.presentation.merge(&defaults.presentation, origin),
             price: self.price.merge(&defaults.price, origin),
             speed_controls: self.speed_controls.merge(&defaults.speed_controls, origin),
-            streaming_quality: self.streaming_quality.merge(&defaults.streaming_quality, origin),
             theme: self.theme.merge(&defaults.theme, origin),
             track_numbering: self.track_numbering.merge(&defaults.track_numbering, origin),
             unlock_info: self.unlock_info.merge(&defaults.unlock_info, origin)
@@ -150,7 +146,6 @@ impl MultitrackDefaults {
         "presentation",
         "price",
         "speed_controls",
-        "streaming_quality",
         "theme",
         "track_numbering",
         "unlock_info"
@@ -173,7 +168,6 @@ impl MultitrackDefaults {
         self.presentation.emit(emitter);
         self.price.emit(emitter);
         self.speed_controls.emit(emitter);
-        self.streaming_quality.emit(emitter);
         self.theme.emit(emitter);
         self.track_numbering.emit(emitter);
         self.unlock_info.emit(emitter);
@@ -199,7 +193,6 @@ impl MultitrackDefaults {
             presentation: Setting::new("presentation", scope),
             price: Setting::new("price", scope),
             speed_controls: Setting::new("speed_controls", scope),
-            streaming_quality: Setting::new("streaming_quality", scope),
             theme: ThemeDefaults::new(scope),
             track_numbering: Setting::new("track_numbering", scope),
             unlock_info: Setting::new("unlock_info", scope),
@@ -224,7 +217,6 @@ impl MultitrackDefaults {
             presentation: self.presentation.propagate(origin),
             price: self.price.propagate(origin),
             speed_controls: self.speed_controls.propagate(origin),
-            streaming_quality: self.streaming_quality.propagate(origin),
             theme: self.theme.propagate(origin),
             track_numbering: self.track_numbering.propagate(origin),
             unlock_info: self.unlock_info.propagate(origin),
@@ -255,7 +247,6 @@ impl MultitrackDefaults {
             "presentation" => self.presentation.from_manifest(element),
             "price" => self.price.from_manifest(element),
             "speed_controls" => self.speed_controls.from_manifest(element),
-            "streaming_quality" => self.streaming_quality.from_manifest(element),
             "track_numbering" => self.track_numbering.from_manifest(element),
             "unlock_info" => self.unlock_info.from_manifest(element),
             _ if key.starts_with("podcast.") => self.podcast.from_manifest(element, key)?,
@@ -301,7 +292,6 @@ impl ErrorCollector for MultitrackDefaults {
         self.presentation.collect_errors(errors, source_path);
         self.price.collect_errors(errors, source_path);
         self.speed_controls.collect_errors(errors, source_path);
-        self.streaming_quality.collect_errors(errors, source_path);
         self.track_numbering.collect_errors(errors, source_path);
         self.theme.collect_errors(errors, source_path);
         self.unlock_info.collect_errors(errors, source_path);
@@ -324,7 +314,6 @@ impl ErrorCollector for MultitrackDefaults {
         self.presentation.count_errors(count);
         self.price.count_errors(count);
         self.speed_controls.count_errors(count);
-        self.streaming_quality.count_errors(count);
         self.track_numbering.count_errors(count);
         self.theme.count_errors(count);
         self.unlock_info.count_errors(count);

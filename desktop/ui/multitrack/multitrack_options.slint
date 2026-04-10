@@ -124,22 +124,6 @@ export component MultitrackOptions inherits Pane {
     }
 
     Select {
-        docs: MultitrackDocs.streaming_quality;
-        label: @tr("Streaming Quality");
-        option: multitrack_options.streaming_quality;
-        option_labels: [
-            "Standard (higher fidelity, slower loading)",
-            "Frugal (lower fidelity, faster loading)",
-            "Original (use source audio as provided)"
-        ];
-        option_values: [
-            "standard",
-            "frugal",
-            "original"
-        ];
-    }
-
-    Select {
         docs: MultitrackDocs.track_numbering;
         label: @tr("Track Numbering");
         option: multitrack_options.track_numbering;
