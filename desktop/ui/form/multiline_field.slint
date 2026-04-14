@@ -28,23 +28,33 @@ export component MultilineField inherits VerticalLayout {
 
     function save(text: string) {
         if text.is-empty {
-            if !active_valid.is-empty {
-                Globals.persist_set(
+            if active_valid.is-empty {
+                debounced_save_hint.trigger();
+                edit_intent = false;
+            } else {
+                let success = Globals.persist_set(
                     option.id,
                     active_valid_index,
                     ""
                 );
+
+                if success {
+                    debounced_save_hint.trigger();
+                    edit_intent = false;
+                }
             }
         } else {
-            Globals.persist_set(
+            let success = Globals.persist_set(
                 option.id,
                 active_valid_index,
                 text
             );
-        }
 
-        debounced_save_hint.trigger();
-        edit_intent = false;
+            if success {
+                debounced_save_hint.trigger();
+                edit_intent = false;
+            }
+        }
     }
 
     spacing: 1rem;
@@ -200,17 +210,23 @@ export component MultilineField inherits VerticalLayout {
             text: option.default_chain.length > 0 ? @tr("Revert"): @tr("Discard");
 
             clicked => {
-                if !active_valid.is-empty {
-                    Globals.persist_set(
+                if active_valid.is-empty {
+                    edit_intent = false;
+                    text_edit.text = "";
+                } else {
+                    let success = Globals.persist_set(
                         option.id,
                         active_valid_index,
                         ""
                     );
 
-                    debounced_save_hint.trigger();
+                    if success {
+                        debounced_save_hint.trigger();
+                        edit_intent = false;
+                        text_edit.text = "";
+                        validation_error = "";
+                    }
                 }
-
-                edit_intent = false;
             }
         }
 

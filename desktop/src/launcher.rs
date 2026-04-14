@@ -12,7 +12,6 @@ use slint::{
     SharedString,
     VecModel
 };
-use slint::platform::WindowEvent;
 
 use crate::{
     BookmarkData,

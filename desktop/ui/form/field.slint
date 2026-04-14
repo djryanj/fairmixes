@@ -259,6 +259,8 @@ export component Field inherits VerticalLayout {
                     if success {
                         debounced_save_hint.trigger();
                         edit_intent = false;
+                        line_edit.text = "";
+                        validation_error = "";
                     }
                 }
             }
