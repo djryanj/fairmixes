@@ -8,7 +8,6 @@ import {
     DownloadFormats,
     Field,
     MultilineField,
-    Price,
     Select,
     Validation
 } from "form.slint";
@@ -85,10 +84,11 @@ export component MultitrackOptions inherits Pane {
         setting: multitrack_options.download_codes;
     }
 
-    Price {
+    Field {
         docs: MultitrackDocs.price;
         label: @tr("Price (for an archive with all tracks)");
         option: multitrack_options.price;
+        validation: Validation.Price;
     }
 
     Select {
@@ -123,6 +123,14 @@ export component MultitrackOptions inherits Pane {
         docs: MultitrackDocs.index_page;
         label: @tr("Homepage");
         option: multitrack_options.index_page;
+    }
+
+    Select {
+        docs: MultitrackDocs.presentation;
+        label: @tr("Presentation");
+        option: multitrack_options.presentation;
+        option_labels: ["Album", "Podcast"];
+        option_values: ["album", "podcast"];
     }
 
     Select {

@@ -20,6 +20,7 @@ use faircamp_core::{
     Cache,
     Context,
     Permalink,
+    Price,
     Processing,
     Site,
     Synopsis
@@ -271,6 +272,13 @@ fn show_site_window(
         match Permalink::validate(permalink.as_str()) {
             Ok(()) => SharedString::new(),
             Err(valid_suggestion) => SharedString::from(valid_suggestion)
+        }
+    });
+
+    site_window.global::<Globals>().on_validate_price(move |price| {
+        match Price::try_from(price.as_str()) {
+            Ok(_) => SharedString::new(),
+            Err(err) => SharedString::from(err.to_string())
         }
     });
 

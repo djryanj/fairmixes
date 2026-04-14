@@ -914,7 +914,7 @@ impl FromManifest for Price {
         if let Ok(field) = element.as_field() {
             if let Ok(result) = field.value() {
                 if let Some(value) = result {
-                    match Price::new_from_price_string(value) {
+                    match Price::try_from(value) {
                         Ok(price) => return Ok(price),
                         Err(err) => {
                             fn message(data: &CustomMessageData, key: &str, scope: &DerivedScope) -> String {
@@ -941,9 +941,15 @@ impl FromManifest for Price {
             }
         }
 
-        // TODO: Implement
-        fn examples(_key: &str, _scope: &DerivedScope) -> String {
-            format!("")
+        fn examples(key: &str, scope: &DerivedScope) -> String {
+            formatdoc!(r#"
+                {scope}{key} needs to be provided as a field with a value, e.g.:
+
+                {scope}{key}: USD 0+
+                {scope}{key}: 3.50 GBP
+                {scope}{key}: INR 230+
+                {scope}{key}: JPY 400-800
+            "#)
         }
 
         Err(InvalidOptionError::NoFieldWithValue { examples })

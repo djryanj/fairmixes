@@ -7,7 +7,6 @@ import {
     DownloadFormats,
     Field,
     MultilineField,
-    Price,
     Select,
     Validation
 } from "form.slint";
@@ -91,10 +90,11 @@ export component TrackOptions inherits Pane {
         setting: track_options.download_codes;
     }
 
-    Price {
+    Field {
         docs: TrackDocs.price;
         label: @tr("Price");
         option: track_options.price;
+        validation: Validation.Price;
     }
 
     Select {

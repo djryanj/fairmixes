@@ -6,8 +6,8 @@ import {
     DownloadCodes,
     DownloadFormats,
     Field,
-    Price,
-    Select
+    Select,
+    Validation
 } from "form.slint";
 import { TrackDefaultsData } from "model.slint";
 import { Pane } from "pane.slint";
@@ -64,10 +64,11 @@ export component TrackDefaults inherits Pane {
         setting: track_defaults.download_codes;
     }
 
-    Price {
+    Field {
         docs: TrackDocs.price;
         label: @tr("Price");
         option: track_defaults.price;
+        validation: Validation.Price;
     }
 
     Select {

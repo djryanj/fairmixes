@@ -71,12 +71,6 @@ pub struct Extra {
     pub sanitized_filename: String
 }
 
-#[derive(Clone, Copy, Debug)]
-pub enum Presentation {
-    Album,
-    Podcast
-}
-
 #[derive(Clone, Debug)]
 pub struct Multitrack {
     pub automatic_cover: Option<ImageView>,
@@ -89,6 +83,12 @@ pub struct Multitrack {
     pub extras: Vec<Extra>,
     pub manifest: Manifest<TrackDefaults, MultitrackOptions>,
     pub source_path: SourcePath
+}
+
+#[derive(Clone, Copy, Debug)]
+pub enum Presentation {
+    Album,
+    Podcast
 }
 
 impl Hash for Extra {
@@ -1181,6 +1181,12 @@ impl Presentation {
             Presentation::Album => "album",
             Presentation::Podcast => "podcast"
         }
+    }
+}
+
+impl Default for Presentation {
+    fn default() -> Presentation {
+        Presentation::Album
     }
 }
 

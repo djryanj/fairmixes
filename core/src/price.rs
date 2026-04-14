@@ -15,14 +15,6 @@ pub struct Price {
 }
 
 impl Price {
-    pub fn default() -> Price {
-        Price::new(
-            Currency::USD,
-            0.0..f32::INFINITY,
-            "USD 0+"
-        )
-    }
-
     fn new(
         currency: Currency,
         range: Range<f32>,
@@ -35,10 +27,25 @@ impl Price {
             user_representation: user_representation.into()
         }
     }
+}
 
-    /// Scans a price string, returns a DownloadOption::Paid (or DownloadOption::Free if the price is exactly 0).
-    /// Valid price strings look like this: "EUR 4+", "3 USD", "1-9 CAN", etc.
-    pub fn new_from_price_string(input: &str) -> Result<Price, String> {
+impl Default for Price {
+    fn default() -> Price {
+        Price::new(
+            Currency::USD,
+            0.0..f32::INFINITY,
+            "USD 0+"
+        )
+    }
+}
+
+impl TryFrom<&str> for Price {
+    type Error = String;
+
+    /// Scans a price string, returns a DownloadOption::Paid
+    /// (or DownloadOption::Free if the price is exactly 0). Valid price
+    /// strings look like this: "EUR 4+", "3 USD", "1-9 CAN", etc.
+    fn try_from(input: &str) -> Result<Price, String> {
         let parse_price = |currency: Currency, amount: &str| {
             if let Some(amount_min_str) = amount.strip_suffix('+') {
                 if let Ok(amount_min) = amount_min_str.parse::<f32>() {
@@ -106,13 +113,5 @@ impl Price {
         }
 
         Err(String::from("Price format must consist of two tokens"))
-    }
-
-    pub fn serialized(&self) -> String {
-        let currency_code = &self.currency_code;
-        let range_end = &self.range.end;
-        let range_start = &self.range.start;
-
-        format!("{currency_code} {range_start}-{range_end}")
     }
 }

@@ -15,6 +15,7 @@ use faircamp_core::{
     Permalink,
     PlatformIntegration,
     PodcastCategory,
+    Presentation,
     Price,
     SiteUrl,
     StreamingQuality,
@@ -141,9 +142,15 @@ impl ToFormString for PodcastCategory {
     }
 }
 
+impl ToFormString for Presentation {
+    fn to_form_string(&self) -> SharedString {
+        SharedString::from(self.key())
+    }
+}
+
 impl ToFormString for Price {
     fn to_form_string(&self) -> SharedString {
-        SharedString::from(&self.serialized())
+        SharedString::from(&self.user_representation)
     }
 }
 

@@ -14,6 +14,7 @@ import { Default } from "./default.slint";
 export enum Validation {
     None,
     Permalink,
+    Price,
     Synopsis,
     Url
 }
@@ -200,6 +201,14 @@ export component Field inherits VerticalLayout {
                         validation_error = "";
                     } else {
                         validation_error = @tr("Invalid permalink, a valid version would be '{}'", suggestion);
+                    }
+                } else if validation == Validation.Price {
+                    let error = Globals.validate_price(text);
+
+                    if error.is_empty {
+                        validation_error = "";
+                    } else {
+                        validation_error = @tr("Invalid price syntax ({})", error);
                     }
                 } else if validation == Validation.Url {
                     let error = Globals.validate_url(text);

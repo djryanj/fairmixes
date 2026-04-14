@@ -6,6 +6,7 @@ use faircamp_core::{
     MultitrackDefaultChains,
     MultitrackDefaults,
     PlatformIntegration,
+    Presentation,
     Price
 };
 
@@ -83,6 +84,13 @@ impl MultitrackDefaultsData {
             &multitrack_defaults.podcast
         );
 
+        let presentation = OptionData::with_default_chain2(
+            &multitrack_default_chains.presentation,
+            id.for_setting(SettingId::Presentation),
+            &multitrack_defaults.presentation,
+            Some(Presentation::default())
+        );
+
         let price = OptionData::with_default_chain2(
             &multitrack_default_chains.price,
             id.for_setting(SettingId::Price),
@@ -105,6 +113,7 @@ impl MultitrackDefaultsData {
             more_label,
             platform_integration,
             podcast,
+            presentation,
             price,
             theme
         }
@@ -158,6 +167,12 @@ impl MultitrackDefaultsData {
             Some(PlatformIntegration::default())
         );
 
+        let presentation = OptionData::without_default_chain2(
+            id.for_setting(SettingId::Presentation),
+            &multitrack_defaults.presentation,
+            Some(Presentation::default())
+        );
+
         let price = OptionData::without_default_chain2(
             id.for_setting(SettingId::Price),
             &multitrack_defaults.price,
@@ -183,6 +198,7 @@ impl MultitrackDefaultsData {
             more_label,
             platform_integration,
             podcast,
+            presentation,
             price,
             theme
         }

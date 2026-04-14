@@ -9,6 +9,8 @@ use faircamp_core::{
     MultilineString,
     Permalink,
     PlatformIntegration,
+    Presentation,
+    Price,
     SiteUrl,
     StreamingQuality,
     Synopsis,
@@ -81,6 +83,18 @@ impl FromEditor for Permalink {
 impl FromEditor for PlatformIntegration {
     fn from_editor(string: &str) -> PlatformIntegration {
         PlatformIntegration::try_from(string).unwrap()
+    }
+}
+
+impl FromEditor for Presentation {
+    fn from_editor(string: &str) -> Presentation {
+        Presentation::try_from(string).unwrap()
+    }
+}
+
+impl FromEditor for Price {
+    fn from_editor(string: &str) -> Price {
+        Price::try_from(string).unwrap()
     }
 }
 

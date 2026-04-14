@@ -177,9 +177,10 @@ impl TrackDefaultsData {
             &track_defaults.podcast_explicit
         );
 
-        let price = OptionData::without_default_chain(
+        let price = OptionData::without_default_chain2(
             id.for_setting(SettingId::Price),
-            &track_defaults.price
+            &track_defaults.price,
+            Some(Price::default())
         );
 
         let streaming_quality = OptionData::without_default_chain(

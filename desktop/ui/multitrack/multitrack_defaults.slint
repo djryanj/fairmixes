@@ -6,8 +6,8 @@ import {
     DownloadCodes,
     DownloadFormats,
     Field,
-    Price,
-    Select
+    Select,
+    Validation
 } from "form.slint";
 import { MultitrackDefaultsData } from "model.slint";
 import { Pane } from "pane.slint";
@@ -72,10 +72,19 @@ export component MultitrackDefaults inherits Pane {
         setting: multitrack_defaults.download_codes;
     }
 
-    Price {
+    Field {
         docs: MultitrackDocs.price;
         label: @tr("Price (for an archive with all tracks)");
         option: multitrack_defaults.price;
+        validation: Validation.Price;
+    }
+
+    Select {
+        docs: MultitrackDocs.presentation;
+        label: @tr("Presentation");
+        option: multitrack_defaults.presentation;
+        option_labels: ["Album", "Podcast"];
+        option_values: ["album", "podcast"];
     }
 
     Select {

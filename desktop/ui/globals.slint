@@ -58,6 +58,8 @@ export global Globals  {
     /// valid alternative to the invalid input)
     pure callback validate_permalink(permalink: string) -> string;
 
+    pure callback validate_price(price: string) -> string;
+
     /// In case of error returns the count of characters
     pure callback validate_synopsis(synopsis: string) -> int;
 
