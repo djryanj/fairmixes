@@ -325,11 +325,12 @@ impl Artist {
         self.default_chains.podcast.categories.closest()
     }
 
-    pub fn podcast_explicit(&self) -> Option<bool> {
+    pub fn podcast_explicit(&self) -> bool {
         self.manifest.locals.podcast.explicit
             .value()
             .or(self.default_chains.podcast.explicit.closest())
             .copied()
+            .unwrap_or(false)
     }
 
     pub fn read_dir<R: Reporter>(

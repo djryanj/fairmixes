@@ -23,7 +23,7 @@ use crate::{
 };
 
 impl OptionData {
-    pub fn with_default_chain2<S: Scoping, T: ToFormString>(
+    pub fn with_default_chain<S: Scoping, T: ToFormString>(
         default_chain: &DefaultChain<T>,
         id: Id,
         setting: &Setting<S, T>,

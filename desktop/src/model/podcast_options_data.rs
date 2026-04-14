@@ -27,11 +27,11 @@ impl PodcastOptionsData {
             &podcast_defaults.categories
         );
 
-        let explicit = OptionData::with_default_chain2(
+        let explicit = OptionData::with_default_chain(
             &podcast_default_chains.explicit,
             id.for_setting(SettingId::PodcastExplicit),
             &podcast_defaults.explicit,
-            None
+            Some(false)
         );
 
         PodcastOptionsData {
@@ -51,11 +51,11 @@ impl PodcastOptionsData {
             &podcast_options.categories
         );
 
-        let explicit = OptionData::with_default_chain2(
+        let explicit = OptionData::with_default_chain(
             &podcast_default_chains.explicit,
             id.for_setting(SettingId::PodcastExplicit),
             &podcast_options.explicit,
-            None
+            Some(false)
         );
 
         PodcastOptionsData {

@@ -44,7 +44,7 @@ use super::podcast_rss;
 pub struct RssChannel<'a> {
     pub categories: Vec<&'a PodcastCategory>,
     pub description: RssDescription<'a>,
-    pub explicit: Option<bool>,
+    pub explicit: bool,
     pub feed_image: &'a Option<ProcFeedImage>,
     pub items: Vec<RssItem<'a>>,
     pub title: &'a str
@@ -60,7 +60,7 @@ pub struct RssItem<'a> {
     pub audio: Option<RssItemAudio<'a>>,
     pub cover_url: Option<String>,
     pub description: RssDescription<'a>,
-    pub explicit: Option<bool>,
+    pub explicit: bool,
     pub title: String,
     pub url: String
 }

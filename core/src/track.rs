@@ -369,11 +369,12 @@ impl Track {
             .unwrap_or_default()
     }
 
-    pub fn podcast_explicit(&self) -> Option<bool> {
+    pub fn podcast_explicit(&self) -> bool {
         self.manifest.locals.podcast_explicit
             .value()
             .or(self.default_chains.podcast_explicit.closest())
             .copied()
+            .unwrap_or(false)
     }
 
     pub fn price(&self) -> Price {

@@ -32,14 +32,14 @@ impl TrackOptionsData {
     ) -> TrackOptionsData {
         let id = id.with_context(ContextId::Locals);
 
-        let copy_link = OptionData::with_default_chain2(
+        let copy_link = OptionData::with_default_chain(
             &track_default_chains.copy_link,
             id.for_setting(SettingId::CopyLink),
             &track_options.copy_link,
             Some(true)
         );
 
-        let download_access = OptionData::with_default_chain2(
+        let download_access = OptionData::with_default_chain(
             &track_default_chains.download_access,
             id.for_setting(SettingId::DownloadAccess),
             &track_options.download_access,
@@ -53,7 +53,7 @@ impl TrackOptionsData {
             None
         );
 
-        let download_formats = OptionData::with_default_chain2(
+        let download_formats = OptionData::with_default_chain(
             &track_default_chains.download_formats,
             id.for_setting(SettingId::DownloadFormats),
             &track_options.download_formats,
@@ -70,7 +70,7 @@ impl TrackOptionsData {
             &track_options.more
         );
 
-        let more_label = OptionData::with_default_chain2(
+        let more_label = OptionData::with_default_chain(
             &track_default_chains.more_label,
             id.for_setting(SettingId::MoreLabel),
             &track_options.more_label,
@@ -90,7 +90,7 @@ impl TrackOptionsData {
             &track_options.number
         );
 
-        let numbering = OptionData::with_default_chain2(
+        let numbering = OptionData::with_default_chain(
             &track_default_chains.numbering,
             id.for_setting(SettingId::Numbering),
             &track_options.numbering,
@@ -107,28 +107,28 @@ impl TrackOptionsData {
             &track_options.permalink
         );
 
-        let platform_integration = OptionData::with_default_chain2(
+        let platform_integration = OptionData::with_default_chain(
             &track_default_chains.platform_integration,
             id.for_setting(SettingId::PlatformIntegration),
             &track_options.platform_integration,
             Some(PlatformIntegration::default())
         );
 
-        let podcast_explicit = OptionData::with_default_chain2(
+        let podcast_explicit = OptionData::with_default_chain(
             &track_default_chains.podcast_explicit,
             id.for_setting(SettingId::PodcastExplicit),
             &track_options.podcast_explicit,
-            None
+            Some(false)
         );
 
-        let price = OptionData::with_default_chain2(
+        let price = OptionData::with_default_chain(
             &track_default_chains.price,
             id.for_setting(SettingId::Price),
             &track_options.price,
             Some(Price::default())
         );
 
-        let streaming_quality = OptionData::with_default_chain2(
+        let streaming_quality = OptionData::with_default_chain(
             &track_default_chains.streaming_quality,
             id.for_setting(SettingId::StreamingQuality),
             &track_options.streaming_quality,
@@ -140,7 +140,7 @@ impl TrackOptionsData {
             &track_options.synopsis
         );
 
-        let tags = OptionData::with_default_chain2(
+        let tags = OptionData::with_default_chain(
             &track_default_chains.tags,
             id.for_setting(SettingId::Tags),
             &track_options.tags,

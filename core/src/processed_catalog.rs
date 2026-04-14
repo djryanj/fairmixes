@@ -236,7 +236,7 @@ pub struct ProcMultitrack {
 #[derive(Clone, Debug, Deserialize, Serialize)]
 pub struct ProcPodcastMeta {
     pub categories: Vec<PodcastCategory>,
-    pub explicit: Option<bool>
+    pub explicit: bool
 }
 
 #[derive(Clone, Debug, Deserialize, Serialize)]
@@ -342,7 +342,7 @@ pub struct ProcTrack {
     pub number_formatted: String,
     pub permalink: String,
     pub platform_integration: PlatformIntegration,
-    pub podcast_explicit: Option<bool>,
+    pub podcast_explicit: bool,
     pub speed_controls: bool,
     pub synopsis: Option<String>,
     pub theme: ProcTheme,

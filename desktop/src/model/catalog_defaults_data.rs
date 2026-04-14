@@ -25,28 +25,28 @@ impl CatalogDefaultsData {
     ) -> CatalogDefaultsData {
         let id = id.with_context(ContextId::CatalogDefaults);
 
-        let copy_link = OptionData::with_default_chain2(
+        let copy_link = OptionData::with_default_chain(
             &catalog_default_chains.copy_link,
             id.for_setting(SettingId::CopyLink),
             &catalog_defaults.copy_link,
             Some(true)
         );
 
-        let m3u = OptionData::with_default_chain2(
+        let m3u = OptionData::with_default_chain(
             &catalog_default_chains.m3u,
             id.for_setting(SettingId::M3u),
             &catalog_defaults.m3u,
             Some(false)
         );
 
-        let more_label = OptionData::with_default_chain2(
+        let more_label = OptionData::with_default_chain(
             &catalog_default_chains.more_label,
             id.for_setting(SettingId::MoreLabel),
             &catalog_defaults.more_label,
             None
         );
 
-        let platform_integration = OptionData::with_default_chain2(
+        let platform_integration = OptionData::with_default_chain(
             &catalog_default_chains.platform_integration,
             id.for_setting(SettingId::PlatformIntegration),
             &catalog_defaults.platform_integration,

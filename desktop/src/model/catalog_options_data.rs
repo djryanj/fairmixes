@@ -25,7 +25,7 @@ impl CatalogOptionsData {
     ) -> CatalogOptionsData {
         let id = id.with_context(ContextId::Locals);
 
-        let copy_link = OptionData::with_default_chain2(
+        let copy_link = OptionData::with_default_chain(
             &catalog_default_chains.copy_link,
             id.for_setting(SettingId::CopyLink),
             &catalog_options.copy_link,
@@ -37,7 +37,7 @@ impl CatalogOptionsData {
             &catalog_options.index_page
         );
 
-        let m3u = OptionData::with_default_chain2(
+        let m3u = OptionData::with_default_chain(
             &catalog_default_chains.m3u,
             id.for_setting(SettingId::M3u),
             &catalog_options.m3u,
@@ -49,7 +49,7 @@ impl CatalogOptionsData {
             &catalog_options.more
         );
 
-        let more_label = OptionData::with_default_chain2(
+        let more_label = OptionData::with_default_chain(
             &catalog_default_chains.more_label,
             id.for_setting(SettingId::MoreLabel),
             &catalog_options.more_label,
@@ -66,7 +66,7 @@ impl CatalogOptionsData {
             &catalog_options.permalink
         );
 
-        let platform_integration = OptionData::with_default_chain2(
+        let platform_integration = OptionData::with_default_chain(
             &catalog_default_chains.platform_integration,
             id.for_setting(SettingId::PlatformIntegration),
             &catalog_options.platform_integration,

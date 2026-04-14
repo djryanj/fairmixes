@@ -59,12 +59,10 @@ pub fn render_item_extensions(rss_item: &RssItem) -> Result<String, ()> {
 
         // itunes:explicit
 
-        if let Some(explicit) = rss_item.explicit {
-            let value = if explicit { "true" } else { "false" };
-            let itunes_explicit = format!(r#"<itunes:explicit>{value}</itunes:explicit>"#);
+        let value = if rss_item.explicit { "true" } else { "false" };
+        let itunes_explicit = format!(r#"<itunes:explicit>{value}</itunes:explicit>"#);
 
-            extensions.push(itunes_explicit);
-        }
+        extensions.push(itunes_explicit);
 
         // itunes:duration
 
@@ -142,14 +140,12 @@ pub fn render_podcast_rss(
         extensions.push(itunes_category);
     }
 
-    // itunes:explicit (technically mandatory on channel but we don't render it if we don't know)
+    // itunes:explicit
 
-    if let Some(explicit) = rss_channel.explicit {
-        let value = if explicit { "true" } else { "false" };
-        let itunes_explicit = format!(r#"<itunes:explicit>{value}</itunes:explicit>"#);
+    let value = if rss_channel.explicit { "true" } else { "false" };
+    let itunes_explicit = format!(r#"<itunes:explicit>{value}</itunes:explicit>"#);
 
-        extensions.push(itunes_explicit);
-    }
+    extensions.push(itunes_explicit);
 
     // itunes::image
 

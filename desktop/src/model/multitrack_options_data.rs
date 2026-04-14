@@ -29,7 +29,7 @@ impl MultitrackOptionsData {
     ) -> MultitrackOptionsData {
         let id = id.with_context(ContextId::Locals);
 
-        let copy_link = OptionData::with_default_chain2(
+        let copy_link = OptionData::with_default_chain(
             &multitrack_default_chains.copy_link,
             id.for_setting(SettingId::CopyLink),
             &multitrack_options.copy_link,
@@ -41,7 +41,7 @@ impl MultitrackOptionsData {
             &multitrack_options.date
         );
 
-        let download_access = OptionData::with_default_chain2(
+        let download_access = OptionData::with_default_chain(
             &multitrack_default_chains.download_access,
             id.for_setting(SettingId::DownloadAccess),
             &multitrack_options.download_access,
@@ -55,7 +55,7 @@ impl MultitrackOptionsData {
             None
         );
 
-        let download_formats = OptionData::with_default_chain2(
+        let download_formats = OptionData::with_default_chain(
             &multitrack_default_chains.download_formats,
             id.for_setting(SettingId::DownloadFormats),
             &multitrack_options.download_formats,
@@ -67,7 +67,7 @@ impl MultitrackOptionsData {
             &multitrack_options.index_page
         );
 
-        let m3u = OptionData::with_default_chain2(
+        let m3u = OptionData::with_default_chain(
             &multitrack_default_chains.m3u,
             id.for_setting(SettingId::M3u),
             &multitrack_options.m3u,
@@ -79,7 +79,7 @@ impl MultitrackOptionsData {
             &multitrack_options.more
         );
 
-        let more_label = OptionData::with_default_chain2(
+        let more_label = OptionData::with_default_chain(
             &multitrack_default_chains.more_label,
             id.for_setting(SettingId::MoreLabel),
             &multitrack_options.more_label,
@@ -96,7 +96,7 @@ impl MultitrackOptionsData {
             &multitrack_options.offline
         );
 
-        let platform_integration = OptionData::with_default_chain2(
+        let platform_integration = OptionData::with_default_chain(
             &multitrack_default_chains.platform_integration,
             id.for_setting(SettingId::PlatformIntegration),
             &multitrack_options.platform_integration,
@@ -109,14 +109,14 @@ impl MultitrackOptionsData {
             &multitrack_options.podcast
         );
 
-        let presentation = OptionData::with_default_chain2(
+        let presentation = OptionData::with_default_chain(
             &multitrack_default_chains.presentation,
             id.for_setting(SettingId::Presentation),
             &multitrack_options.presentation,
             Some(Presentation::default())
         );
 
-        let price = OptionData::with_default_chain2(
+        let price = OptionData::with_default_chain(
             &multitrack_default_chains.price,
             id.for_setting(SettingId::Price),
             &multitrack_options.price,

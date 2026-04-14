@@ -25,7 +25,7 @@ impl ArtistOptionsData {
     ) -> ArtistOptionsData {
         let id = id.with_context(ContextId::Locals);
 
-        let copy_link = OptionData::with_default_chain2(
+        let copy_link = OptionData::with_default_chain(
             &artist_default_chains.copy_link,
             id.for_setting(SettingId::CopyLink),
             &artist_options.copy_link,
@@ -37,7 +37,7 @@ impl ArtistOptionsData {
             &artist_options.index_page
         );
 
-        let m3u = OptionData::with_default_chain2(
+        let m3u = OptionData::with_default_chain(
             &artist_default_chains.m3u,
             id.for_setting(SettingId::M3u),
             &artist_options.m3u,
@@ -49,7 +49,7 @@ impl ArtistOptionsData {
             &artist_options.more
         );
 
-        let more_label = OptionData::with_default_chain2(
+        let more_label = OptionData::with_default_chain(
             &artist_default_chains.more_label,
             id.for_setting(SettingId::MoreLabel),
             &artist_options.more_label,
@@ -74,7 +74,7 @@ impl ArtistOptionsData {
             &artist_options.permalink
         );
 
-        let platform_integration = OptionData::with_default_chain2(
+        let platform_integration = OptionData::with_default_chain(
             &artist_default_chains.platform_integration,
             id.for_setting(SettingId::PlatformIntegration),
             &artist_options.platform_integration,
