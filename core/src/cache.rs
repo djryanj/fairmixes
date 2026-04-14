@@ -793,7 +793,7 @@ impl Cache {
     pub fn get_or_create_procedural_cover<R: Reporter>(
         &mut self,
         context: &Context,
-        cover_generator: &CoverGenerator,
+        cover_generator: CoverGenerator,
         processing: &Processing<R>,
         title: &str,
         tracks: &[&Track]

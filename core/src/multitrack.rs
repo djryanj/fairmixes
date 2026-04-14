@@ -893,7 +893,7 @@ impl Multitrack {
             .value()
             .or(self.default_chains.multitrack.theme.cover_generator.closest())
             .copied()
-            .unwrap_or(CoverGenerator::LooneyTunes);
+            .unwrap_or_default();
 
         let dark = self.manifest.locals.theme.dark
             .value()
@@ -905,7 +905,7 @@ impl Multitrack {
             .value()
             .or(self.default_chains.multitrack.theme.font.closest())
             .copied()
-            .unwrap_or(ThemeFont::default());
+            .unwrap_or_default();
 
         let light = self.manifest.locals.theme.light
             .value()
@@ -917,7 +917,7 @@ impl Multitrack {
             .value()
             .or(self.default_chains.multitrack.theme.mode.closest())
             .copied()
-            .unwrap_or(ThemeMode::Adaptive);
+            .unwrap_or_default();
 
         let round_corners = self.manifest.locals.theme.round_corners
             .value()
@@ -929,7 +929,7 @@ impl Multitrack {
             .value()
             .or(self.default_chains.multitrack.theme.waveforms.closest())
             .copied()
-            .unwrap_or(Waveforms::Relative);
+            .unwrap_or_default();
 
         Theme {
             cover_generator,
@@ -942,11 +942,12 @@ impl Multitrack {
         }
     }
 
-    pub fn theme_cover_generator(&self) -> &CoverGenerator {
+    pub fn theme_cover_generator(&self) -> CoverGenerator {
         self.manifest.locals.theme.cover_generator
             .value()
             .or(self.default_chains.multitrack.theme.cover_generator.closest())
-            .unwrap_or(&CoverGenerator::LooneyTunes)
+            .copied()
+            .unwrap_or_default()
     }
 
     /// Determines the title either directly from the manifest, or by scanning

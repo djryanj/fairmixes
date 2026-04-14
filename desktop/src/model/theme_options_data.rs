@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 use faircamp_core::{
+    CoverGenerator,
     ThemeDefaultChains,
     ThemeDefaults,
     ThemeFont,
@@ -28,7 +29,7 @@ impl ThemeOptionsData {
             &theme_default_chains.cover_generator,
             id.for_setting(SettingId::ThemeCoverGenerator),
             &theme_defaults.cover_generator,
-            None
+            Some(CoverGenerator::default())
         );
 
         let dark = OptionData::with_default_chain2(
@@ -93,7 +94,7 @@ impl ThemeOptionsData {
             &theme_default_chains.cover_generator,
             id.for_setting(SettingId::ThemeCoverGenerator),
             &theme_options.cover_generator,
-            None
+            Some(CoverGenerator::default())
         );
 
         let dark = OptionData::with_default_chain2(
@@ -156,7 +157,7 @@ impl ThemeOptionsData {
         let cover_generator = OptionData::without_default_chain2(
             id.for_setting(SettingId::ThemeCoverGenerator),
             &theme_defaults.cover_generator,
-            None
+            Some(CoverGenerator::default())
         );
 
         let dark = OptionData::without_default_chain2(

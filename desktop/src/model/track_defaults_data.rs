@@ -113,7 +113,6 @@ impl TrackDefaultsData {
             &track_defaults.theme
         );
 
-
         TrackDefaultsData {
             copy_link,
             download_access,
@@ -136,34 +135,40 @@ impl TrackDefaultsData {
     ) -> TrackDefaultsData {
         let id = id.with_context(ContextId::TrackDefaults);
 
-        let copy_link = OptionData::without_default_chain(
+        let copy_link = OptionData::without_default_chain2(
             id.for_setting(SettingId::CopyLink),
-            &track_defaults.copy_link
+            &track_defaults.copy_link,
+            Some(true)
         );
 
-        let download_access = OptionData::without_default_chain(
+        let download_access = OptionData::without_default_chain2(
             id.for_setting(SettingId::DownloadAccess),
-            &track_defaults.download_access
+            &track_defaults.download_access,
+            Some(DownloadAccess::Free)
         );
 
-        let download_codes = SettingVecStringData::without_default_chain(
+        let download_codes = SettingVecStringData::without_default_chain2(
             id.for_setting(SettingId::DownloadCodes),
-            &track_defaults.download_codes
+            &track_defaults.download_codes,
+            None
         );
 
-        let download_formats = OptionData::without_default_chain(
+        let download_formats = OptionData::without_default_chain2(
             id.for_setting(SettingId::DownloadFormats),
-            &track_defaults.download_formats
+            &track_defaults.download_formats,
+            None
         );
 
-        let more_label = OptionData::without_default_chain(
+        let more_label = OptionData::without_default_chain2(
             id.for_setting(SettingId::MoreLabel),
-            &track_defaults.more_label
+            &track_defaults.more_label,
+            None
         );
 
-        let numbering = OptionData::without_default_chain(
+        let numbering = OptionData::without_default_chain2(
             id.for_setting(SettingId::Numbering),
-            &track_defaults.numbering
+            &track_defaults.numbering,
+            Some(TrackNumbering::default())
         );
 
         let platform_integration = OptionData::without_default_chain2(
@@ -172,9 +177,10 @@ impl TrackDefaultsData {
             Some(PlatformIntegration::default())
         );
 
-        let podcast_explicit = OptionData::without_default_chain(
+        let podcast_explicit = OptionData::without_default_chain2(
             id.for_setting(SettingId::PodcastExplicit),
-            &track_defaults.podcast_explicit
+            &track_defaults.podcast_explicit,
+            None
         );
 
         let price = OptionData::without_default_chain2(
@@ -183,14 +189,16 @@ impl TrackDefaultsData {
             Some(Price::default())
         );
 
-        let streaming_quality = OptionData::without_default_chain(
+        let streaming_quality = OptionData::without_default_chain2(
             id.for_setting(SettingId::StreamingQuality),
-            &track_defaults.streaming_quality
+            &track_defaults.streaming_quality,
+            Some(StreamingQuality::default())
         );
 
-        let tags = OptionData::without_default_chain(
+        let tags = OptionData::without_default_chain2(
             id.for_setting(SettingId::Tags),
-            &track_defaults.tags
+            &track_defaults.tags,
+            Some(TagAgenda::default())
         );
 
         let theme = ThemeOptionsData::without_default_chains(

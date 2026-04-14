@@ -611,6 +611,12 @@ impl CoverGenerator {
     }
 }
 
+impl Default for CoverGenerator {
+    fn default() -> CoverGenerator {
+        CoverGenerator::LooneyTunes
+    }
+}
+
 impl TryFrom<&str> for CoverGenerator {
     type Error = ();
 

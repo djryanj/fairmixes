@@ -350,7 +350,7 @@ impl Catalog {
             .value()
             .or(self.default_chains.theme.cover_generator.closest())
             .copied()
-            .unwrap_or(CoverGenerator::LooneyTunes);
+            .unwrap_or_default();
 
         let dark = self.manifest.locals.theme.dark
             .value()

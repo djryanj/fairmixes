@@ -593,7 +593,7 @@ impl Track {
             .value()
             .or(self.default_chains.theme.cover_generator.closest())
             .copied()
-            .unwrap_or(CoverGenerator::LooneyTunes);
+            .unwrap_or_default();
 
         let dark = self.manifest.locals.theme.dark
             .value()
@@ -642,11 +642,12 @@ impl Track {
         }
     }
 
-    pub fn theme_cover_generator(&self) -> &CoverGenerator {
+    pub fn theme_cover_generator(&self) -> CoverGenerator {
         self.manifest.locals.theme.cover_generator
             .value()
             .or(self.default_chains.theme.cover_generator.closest())
-            .unwrap_or(&CoverGenerator::LooneyTunes)
+            .copied()
+            .unwrap_or_default()
     }
 
     /// An explicit title coming from the manifest, but this can also be
