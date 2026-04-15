@@ -105,6 +105,13 @@ impl MultitrackOptionsData {
             &multitrack_options.offline
         );
 
+        let payment_info = OptionData::with_default_chain(
+            &multitrack_default_chains.payment_info,
+            id.for_setting(SettingId::PaymentInfo),
+            &multitrack_options.payment_info,
+            None
+        );
+
         let platform_integration = OptionData::with_default_chain(
             &multitrack_default_chains.platform_integration,
             id.for_setting(SettingId::PlatformIntegration),
@@ -153,6 +160,13 @@ impl MultitrackOptionsData {
             &multitrack_options.unlisted
         );
 
+        let unlock_info = OptionData::with_default_chain(
+            &multitrack_default_chains.unlock_info,
+            id.for_setting(SettingId::UnlockInfo),
+            &multitrack_options.unlock_info,
+            None
+        );
+
         MultitrackOptionsData {
             copy_link,
             cover,
@@ -166,6 +180,7 @@ impl MultitrackOptionsData {
             more,
             more_label,
             offline,
+            payment_info,
             permalink,
             platform_integration,
             podcast,
@@ -174,7 +189,8 @@ impl MultitrackOptionsData {
             synopsis,
             theme,
             title,
-            unlisted
+            unlisted,
+            unlock_info
         }
     }
 }

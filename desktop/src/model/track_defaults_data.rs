@@ -71,6 +71,13 @@ impl TrackDefaultsData {
             Some(TrackNumbering::default())
         );
 
+        let payment_info = OptionData::with_default_chain(
+            &track_default_chains.payment_info,
+            id.for_setting(SettingId::PaymentInfo),
+            &track_defaults.payment_info,
+            None
+        );
+
         let platform_integration = OptionData::with_default_chain(
             &track_default_chains.platform_integration,
             id.for_setting(SettingId::PlatformIntegration),
@@ -112,6 +119,13 @@ impl TrackDefaultsData {
             &track_defaults.theme
         );
 
+        let unlock_info = OptionData::with_default_chain(
+            &track_default_chains.unlock_info,
+            id.for_setting(SettingId::UnlockInfo),
+            &track_defaults.unlock_info,
+            None
+        );
+
         TrackDefaultsData {
             copy_link,
             download_access,
@@ -119,12 +133,14 @@ impl TrackDefaultsData {
             download_formats,
             more_label,
             numbering,
+            payment_info,
             platform_integration,
             podcast_explicit,
             price,
             streaming_quality,
             tags,
-            theme
+            theme,
+            unlock_info
         }
     }
 
@@ -170,6 +186,12 @@ impl TrackDefaultsData {
             Some(TrackNumbering::default())
         );
 
+        let payment_info = OptionData::without_default_chain2(
+            id.for_setting(SettingId::PaymentInfo),
+            &track_defaults.payment_info,
+            None
+        );
+
         let platform_integration = OptionData::without_default_chain2(
             id.for_setting(SettingId::PlatformIntegration),
             &track_defaults.platform_integration,
@@ -205,6 +227,12 @@ impl TrackDefaultsData {
             &track_defaults.theme
         );
 
+        let unlock_info = OptionData::without_default_chain2(
+            id.for_setting(SettingId::UnlockInfo),
+            &track_defaults.unlock_info,
+            None
+        );
+
         TrackDefaultsData {
             copy_link,
             download_access,
@@ -212,12 +240,14 @@ impl TrackDefaultsData {
             download_formats,
             more_label,
             numbering,
+            payment_info,
             platform_integration,
             podcast_explicit,
             price,
             streaming_quality,
             tags,
-            theme
+            theme,
+            unlock_info
         }
     }
 }

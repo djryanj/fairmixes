@@ -3,6 +3,7 @@
 
 import { Select } from "form.slint";
 import { ThemeDocsData, ThemeOptionsData } from "model.slint";
+import { Section } from "pane.slint";
 import { ThemeDocs } from "theme/theme_docs.slint";
 
 export component ThemeOptions inherits VerticalLayout {
@@ -10,10 +11,8 @@ export component ThemeOptions inherits VerticalLayout {
 
     spacing: 3rem;
 
-    Text {
-        font-size: 1.3rem;
-        font-weight: 500;
-        text: @tr("Theme");
+    Section {
+        title: @tr("Theme Settings");
     }
 
     Select {

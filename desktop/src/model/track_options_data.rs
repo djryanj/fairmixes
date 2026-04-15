@@ -111,6 +111,13 @@ impl TrackOptionsData {
             &track_options.offline
         );
 
+        let payment_info = OptionData::with_default_chain(
+            &track_default_chains.payment_info,
+            id.for_setting(SettingId::PaymentInfo),
+            &track_options.payment_info,
+            None
+        );
+
         let permalink = OptionData::without_default_chain(
             id.for_setting(SettingId::Permalink),
             &track_options.permalink
@@ -177,6 +184,13 @@ impl TrackOptionsData {
             &track_options.unlisted
         );
 
+        let unlock_info = OptionData::with_default_chain(
+            &track_default_chains.unlock_info,
+            id.for_setting(SettingId::UnlockInfo),
+            &track_options.unlock_info,
+            None
+        );
+
         TrackOptionsData {
             copy_link,
             cover,
@@ -190,6 +204,7 @@ impl TrackOptionsData {
             number,
             numbering,
             offline,
+            payment_info,
             permalink,
             platform_integration,
             podcast_explicit,
@@ -199,7 +214,8 @@ impl TrackOptionsData {
             tags,
             theme,
             title,
-            unlisted
+            unlisted,
+            unlock_info
         }
     }
 }

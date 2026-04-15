@@ -438,6 +438,7 @@ pub fn persist_artist<R: Reporter + 'static>(
                 match id.setting_id {
                     SettingId::Aliases => persist_value(index, &mut locals.aliases, &value),
                     SettingId::CopyLink => persist_value(index, &mut locals.copy_link, &value),
+                    SettingId::ExternalPage => persist_value(index, &mut locals.external_page, &value),
                     SettingId::FalseAliases => persist_value(index, &mut locals.false_aliases, &value),
                     SettingId::Homepage => persist_value(index, &mut locals.homepage, &value),
                     SettingId::Image => {
@@ -616,6 +617,7 @@ pub fn persist_multitrack<R: Reporter + 'static>(
                     SettingId::MoreLabel => persist_value(index, &mut locals.more_label, &value),
                     SettingId::Offline => persist_value(index, &mut locals.offline, &value),
                     SettingId::Permalink => persist_value(index, &mut locals.permalink, &value),
+                    SettingId::PaymentInfo => persist_value(index, &mut locals.payment_info, &value),
                     SettingId::PlatformIntegration => persist_value(index, &mut locals.platform_integration, &value),
                     SettingId::PodcastCategories => persist_value(index, &mut locals.podcast.categories, &value),
                     SettingId::PodcastExplicit => persist_value(index, &mut locals.podcast.explicit, &value),
@@ -631,6 +633,7 @@ pub fn persist_multitrack<R: Reporter + 'static>(
                     SettingId::ThemeWaveforms => persist_value(index, &mut locals.theme.waveforms, &value),
                     SettingId::Title => persist_value(index, &mut locals.title, &value),
                     SettingId::Unlisted => persist_value(index, &mut locals.unlisted, &value),
+                    SettingId::UnlockInfo => persist_value(index, &mut locals.unlock_info, &value),
                     _ => unimplemented!()
                 }
             }
@@ -643,6 +646,7 @@ pub fn persist_multitrack<R: Reporter + 'static>(
                     SettingId::DownloadCodes => persist_value(index, &mut track_defaults.download_codes, &value),
                     SettingId::MoreLabel => persist_value(index, &mut track_defaults.more_label, &value),
                     SettingId::Numbering => persist_value(index, &mut track_defaults.numbering, &value),
+                    SettingId::PaymentInfo => persist_value(index, &mut track_defaults.payment_info, &value),
                     SettingId::PlatformIntegration => persist_value(index, &mut track_defaults.platform_integration, &value),
                     SettingId::PodcastExplicit => persist_value(index, &mut track_defaults.podcast_explicit, &value),
                     SettingId::Price => persist_value(index, &mut track_defaults.price, &value),
@@ -654,6 +658,7 @@ pub fn persist_multitrack<R: Reporter + 'static>(
                     SettingId::ThemeMode => persist_value(index, &mut track_defaults.theme.mode, &value),
                     SettingId::ThemeRoundCorners => persist_value(index, &mut track_defaults.theme.round_corners, &value),
                     SettingId::ThemeWaveforms => persist_value(index, &mut track_defaults.theme.waveforms, &value),
+                    SettingId::UnlockInfo => persist_value(index, &mut track_defaults.unlock_info, &value),
                     _ => unimplemented!()
                 }
             }
@@ -762,6 +767,7 @@ pub fn persist_site<R: Reporter + 'static>(
                     SettingId::DownloadCodes => persist_value(index, &mut multitrack_defaults.download_codes, &value),
                     SettingId::M3u => persist_value(index, &mut multitrack_defaults.m3u, &value),
                     SettingId::MoreLabel => persist_value(index, &mut multitrack_defaults.more_label, &value),
+                    SettingId::PaymentInfo => persist_value(index, &mut multitrack_defaults.payment_info, &value),
                     SettingId::PlatformIntegration => persist_value(index, &mut multitrack_defaults.platform_integration, &value),
                     SettingId::PodcastCategories => persist_value(index, &mut multitrack_defaults.podcast.categories, &value),
                     SettingId::PodcastExplicit => persist_value(index, &mut multitrack_defaults.podcast.explicit, &value),
@@ -774,6 +780,7 @@ pub fn persist_site<R: Reporter + 'static>(
                     SettingId::ThemeMode => persist_value(index, &mut multitrack_defaults.theme.mode, &value),
                     SettingId::ThemeRoundCorners => persist_value(index, &mut multitrack_defaults.theme.round_corners, &value),
                     SettingId::ThemeWaveforms => persist_value(index, &mut multitrack_defaults.theme.waveforms, &value),
+                    SettingId::UnlockInfo => persist_value(index, &mut multitrack_defaults.unlock_info, &value),
                     _ => unimplemented!()
                 }
             }
@@ -786,6 +793,7 @@ pub fn persist_site<R: Reporter + 'static>(
                     SettingId::DownloadCodes => persist_value(index, &mut track_defaults.download_codes, &value),
                     SettingId::MoreLabel => persist_value(index, &mut track_defaults.more_label, &value),
                     SettingId::Numbering => persist_value(index, &mut track_defaults.numbering, &value),
+                    SettingId::PaymentInfo => persist_value(index, &mut track_defaults.payment_info, &value),
                     SettingId::PlatformIntegration => persist_value(index, &mut track_defaults.platform_integration, &value),
                     SettingId::PodcastExplicit => persist_value(index, &mut track_defaults.podcast_explicit, &value),
                     SettingId::Price => persist_value(index, &mut track_defaults.price, &value),
@@ -797,6 +805,7 @@ pub fn persist_site<R: Reporter + 'static>(
                     SettingId::ThemeMode => persist_value(index, &mut track_defaults.theme.mode, &value),
                     SettingId::ThemeRoundCorners => persist_value(index, &mut track_defaults.theme.round_corners, &value),
                     SettingId::ThemeWaveforms => persist_value(index, &mut track_defaults.theme.waveforms, &value),
+                    SettingId::UnlockInfo => persist_value(index, &mut track_defaults.unlock_info, &value),
                     _ => unimplemented!()
                 }
             }
@@ -895,6 +904,7 @@ pub fn persist_site_group<R: Reporter + 'static>(
                     SettingId::DownloadCodes => persist_value(index, &mut multitrack_defaults.download_codes, &value),
                     SettingId::M3u => persist_value(index, &mut multitrack_defaults.m3u, &value),
                     SettingId::MoreLabel => persist_value(index, &mut multitrack_defaults.more_label, &value),
+                    SettingId::PaymentInfo => persist_value(index, &mut multitrack_defaults.payment_info, &value),
                     SettingId::PlatformIntegration => persist_value(index, &mut multitrack_defaults.platform_integration, &value),
                     SettingId::PodcastCategories => persist_value(index, &mut multitrack_defaults.podcast.categories, &value),
                     SettingId::PodcastExplicit => persist_value(index, &mut multitrack_defaults.podcast.explicit, &value),
@@ -907,6 +917,7 @@ pub fn persist_site_group<R: Reporter + 'static>(
                     SettingId::ThemeMode => persist_value(index, &mut multitrack_defaults.theme.mode, &value),
                     SettingId::ThemeRoundCorners => persist_value(index, &mut multitrack_defaults.theme.round_corners, &value),
                     SettingId::ThemeWaveforms => persist_value(index, &mut multitrack_defaults.theme.waveforms, &value),
+                    SettingId::UnlockInfo => persist_value(index, &mut multitrack_defaults.unlock_info, &value),
                     _ => unimplemented!()
                 }
             }
@@ -919,6 +930,7 @@ pub fn persist_site_group<R: Reporter + 'static>(
                     SettingId::DownloadCodes => persist_value(index, &mut track_defaults.download_codes, &value),
                     SettingId::MoreLabel => persist_value(index, &mut track_defaults.more_label, &value),
                     SettingId::Numbering => persist_value(index, &mut track_defaults.numbering, &value),
+                    SettingId::PaymentInfo => persist_value(index, &mut track_defaults.payment_info, &value),
                     SettingId::PlatformIntegration => persist_value(index, &mut track_defaults.platform_integration, &value),
                     SettingId::PodcastExplicit => persist_value(index, &mut track_defaults.podcast_explicit, &value),
                     SettingId::Price => persist_value(index, &mut track_defaults.price, &value),
@@ -930,6 +942,7 @@ pub fn persist_site_group<R: Reporter + 'static>(
                     SettingId::ThemeMode => persist_value(index, &mut track_defaults.theme.mode, &value),
                     SettingId::ThemeRoundCorners => persist_value(index, &mut track_defaults.theme.round_corners, &value),
                     SettingId::ThemeWaveforms => persist_value(index, &mut track_defaults.theme.waveforms, &value),
+                    SettingId::UnlockInfo => persist_value(index, &mut track_defaults.unlock_info, &value),
                     _ => unimplemented!()
                 }
             }
@@ -997,6 +1010,7 @@ pub fn persist_track<R: Reporter + 'static>(
                     SettingId::Number => persist_value(index, &mut locals.number, &value),
                     SettingId::Numbering => persist_value(index, &mut locals.numbering, &value),
                     SettingId::Offline => persist_value(index, &mut locals.offline, &value),
+                    SettingId::PaymentInfo => persist_value(index, &mut locals.payment_info, &value),
                     SettingId::Permalink => persist_value(index, &mut locals.permalink, &value),
                     SettingId::PlatformIntegration => persist_value(index, &mut locals.platform_integration, &value),
                     SettingId::PodcastExplicit => persist_value(index, &mut locals.podcast_explicit, &value),
@@ -1012,6 +1026,7 @@ pub fn persist_track<R: Reporter + 'static>(
                     SettingId::ThemeWaveforms => persist_value(index, &mut locals.theme.waveforms, &value),
                     SettingId::Title => persist_value(index, &mut locals.title, &value),
                     SettingId::Unlisted => persist_value(index, &mut locals.unlisted, &value),
+                    SettingId::UnlockInfo => persist_value(index, &mut locals.unlock_info, &value),
                     _ => unimplemented!()
                 }
             }
@@ -1066,6 +1081,7 @@ pub fn persist_track_group<R: Reporter + 'static>(
                     SettingId::DownloadCodes => persist_value(index, &mut track_defaults.download_codes, &value),
                     SettingId::MoreLabel => persist_value(index, &mut track_defaults.more_label, &value),
                     SettingId::Numbering => persist_value(index, &mut track_defaults.numbering, &value),
+                    SettingId::PaymentInfo => persist_value(index, &mut track_defaults.payment_info, &value),
                     SettingId::PlatformIntegration => persist_value(index, &mut track_defaults.platform_integration, &value),
                     SettingId::PodcastExplicit => persist_value(index, &mut track_defaults.podcast_explicit, &value),
                     SettingId::Price => persist_value(index, &mut track_defaults.price, &value),
@@ -1077,6 +1093,7 @@ pub fn persist_track_group<R: Reporter + 'static>(
                     SettingId::ThemeMode => persist_value(index, &mut track_defaults.theme.mode, &value),
                     SettingId::ThemeRoundCorners => persist_value(index, &mut track_defaults.theme.round_corners, &value),
                     SettingId::ThemeWaveforms => persist_value(index, &mut track_defaults.theme.waveforms, &value),
+                    SettingId::UnlockInfo => persist_value(index, &mut track_defaults.unlock_info, &value),
                     _ => unimplemented!()
                 }
             }

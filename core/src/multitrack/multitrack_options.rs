@@ -39,8 +39,7 @@ use crate::{
 
 #[derive(Clone, Debug)]
 pub struct MultitrackOptions {
-    /// Artist names/aliases that should be mapped to this multitrack, as specified as
-    /// an override in the manifest.
+    /// Artist names/aliases that should be mapped to this multitrack
     pub artists: Setting<MaybeScopedSetting, Vec<String>>,
     pub copy_link: Setting<MaybeScopedSetting, bool>,
     pub cover: Setting<MaybeScopedSetting, ImageReference>,

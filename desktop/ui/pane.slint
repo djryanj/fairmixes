@@ -27,3 +27,15 @@ export component Pane inherits ScrollView {
         }
     }
 }
+
+export component Section inherits HorizontalLayout {
+    in property <string> title;
+
+    padding-top: 3rem;
+
+    Text {
+        font-size: 1.3rem;
+        font-weight: 500;
+        text: title;
+    }
+}

@@ -7,6 +7,7 @@ import {
     SplitLinesField
 } from "form.slint";
 import { PodcastDocsData, PodcastOptionsData } from "model.slint";
+import { Section } from "pane.slint";
 import { PodcastDocs } from "podcast/podcast_docs.slint";
 
 export component PodcastOptions inherits VerticalLayout {
@@ -14,10 +15,8 @@ export component PodcastOptions inherits VerticalLayout {
 
     spacing: 3rem;
 
-    Text {
-        font-size: 1.3rem;
-        font-weight: 500;
-        text: @tr("Podcast");
+    Section {
+        title: @tr("Podcast Settings");
     }
 
     // TODO: Include the apple-approved categories in the docs for now

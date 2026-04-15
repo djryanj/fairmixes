@@ -13,7 +13,7 @@ import {
     Validation
 } from "form.slint";
 import { TrackOptionsData, UnrecognizedOptionData } from "model.slint";
-import { Pane } from "pane.slint";
+import { Pane, Section } from "pane.slint";
 import { ThemeOptions } from "theme/theme_options.slint";
 import { UnrecognizedOptions } from "unrecognized_options.slint";
 
@@ -72,9 +72,13 @@ export component TrackOptions inherits Pane {
         option: track_options.more_label;
     }
 
+    Section {
+        title: @tr("Download Settings");
+    }
+
     DownloadFormats {
         docs: TrackDocs.download_formats;
-        label: @tr("Download Formats (for separate track download)");
+        label: @tr("Download Formats");
         option: track_options.download_formats;
     }
 
@@ -100,9 +104,15 @@ export component TrackOptions inherits Pane {
 
     SplitLinesField {
         docs: TrackDocs.download_codes;
-        label: @tr("Download codes (for separate track download)");
+        label: @tr("Download Codes");
         option: track_options.download_codes;
         validation: SplitLineValidation.DownloadCodes;
+    }
+
+    MultilineField {
+        docs: TrackDocs.unlock_info;
+        label: @tr("Unlock Info");
+        option: track_options.unlock_info;
     }
 
     Field {
@@ -110,6 +120,16 @@ export component TrackOptions inherits Pane {
         label: @tr("Price");
         option: track_options.price;
         validation: Validation.Price;
+    }
+
+    MultilineField {
+        docs: TrackDocs.payment_info;
+        label: @tr("Payment Info");
+        option: track_options.payment_info;
+    }
+
+    Section {
+        title: @tr("General Settings");
     }
 
     Select {

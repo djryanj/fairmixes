@@ -51,6 +51,12 @@ export component ArtistOptions inherits Pane {
         validation: Validation.Permalink;
     }
 
+    Field {
+        docs: ArtistDocs.external_page;
+        label: @tr("External Page");
+        option: artist_options.external_page;
+    }
+
     MultilineField {
         docs: ArtistDocs.synopsis;
         label: @tr("Synopsis");

@@ -38,6 +38,12 @@ impl ArtistOptionsData {
             Some(true)
         );
 
+        let external_page = OptionData::without_default_chain2(
+            id.for_setting(SettingId::ExternalPage),
+            &artist_options.external_page,
+            None
+        );
+
         let false_aliases = OptionData::without_default_chain2(
             id.for_setting(SettingId::FalseAliases),
             &artist_options.false_aliases,
@@ -128,6 +134,7 @@ impl ArtistOptionsData {
         ArtistOptionsData {
             aliases,
             copy_link,
+            external_page,
             false_aliases,
             homepage,
             image,

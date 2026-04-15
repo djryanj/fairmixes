@@ -5,13 +5,14 @@ import {
     Checkbox,
     DownloadFormats,
     Field,
+    MultilineField,
     Select,
     SplitLineValidation,
     SplitLinesField,
     Validation
 } from "form.slint";
 import { TrackDefaultsData } from "model.slint";
-import { Pane } from "pane.slint";
+import { Pane, Section } from "pane.slint";
 import { ThemeOptions } from "theme/theme_options.slint";
 
 import { TrackDocs } from "./track_docs.slint";
@@ -31,6 +32,10 @@ export component TrackDefaults inherits Pane {
         docs: TrackDocs.more_label;
         label: @tr("'More'-Label (Label for additional content)");
         option: track_defaults.more_label;
+    }
+
+    Section {
+        title: @tr("Download Settings");
     }
 
     DownloadFormats {
@@ -66,11 +71,27 @@ export component TrackDefaults inherits Pane {
         validation: SplitLineValidation.DownloadCodes;
     }
 
+    MultilineField {
+        docs: TrackDocs.unlock_info;
+        label: @tr("Unlock Info");
+        option: track_defaults.unlock_info;
+    }
+
     Field {
         docs: TrackDocs.price;
         label: @tr("Price");
         option: track_defaults.price;
         validation: Validation.Price;
+    }
+
+    MultilineField {
+        docs: TrackDocs.payment_info;
+        label: @tr("Payment Info");
+        option: track_defaults.payment_info;
+    }
+
+    Section {
+        title: @tr("General Settings");
     }
 
     Select {

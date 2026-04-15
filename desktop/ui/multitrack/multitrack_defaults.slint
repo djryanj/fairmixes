@@ -5,13 +5,14 @@ import {
     Checkbox,
     DownloadFormats,
     Field,
+    MultilineField,
     Select,
     SplitLineValidation,
     SplitLinesField,
     Validation
 } from "form.slint";
 import { MultitrackDefaultsData } from "model.slint";
-import { Pane } from "pane.slint";
+import { Pane, Section } from "pane.slint";
 import { PodcastOptions } from "podcast/podcast_options.slint";
 import { ThemeOptions } from "theme/theme_options.slint";
 
@@ -40,6 +41,10 @@ export component MultitrackDefaults inherits Pane {
         docs: MultitrackDocs.more_label;
         label: @tr("'More'-Label (Label for additional content)");
         option: multitrack_defaults.more_label;
+    }
+
+    Section {
+        title: @tr("Download Settings");
     }
 
     DownloadFormats {
@@ -75,11 +80,27 @@ export component MultitrackDefaults inherits Pane {
         validation: SplitLineValidation.DownloadCodes;
     }
 
+    MultilineField {
+        docs: MultitrackDocs.unlock_info;
+        label: @tr("Unlock Info");
+        option: multitrack_defaults.unlock_info;
+    }
+
     Field {
         docs: MultitrackDocs.price;
         label: @tr("Price (for an archive with all tracks)");
         option: multitrack_defaults.price;
         validation: Validation.Price;
+    }
+
+    MultilineField {
+        docs: MultitrackDocs.payment_info;
+        label: @tr("Payment Info");
+        option: multitrack_defaults.payment_info;
+    }
+
+    Section {
+        title: @tr("General Settings");
     }
 
     Select {

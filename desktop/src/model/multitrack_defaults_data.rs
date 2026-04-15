@@ -70,6 +70,13 @@ impl MultitrackDefaultsData {
             None
         );
 
+        let payment_info = OptionData::with_default_chain(
+            &multitrack_default_chains.payment_info,
+            id.for_setting(SettingId::PaymentInfo),
+            &multitrack_defaults.payment_info,
+            None
+        );
+
         let platform_integration = OptionData::with_default_chain(
             &multitrack_default_chains.platform_integration,
             id.for_setting(SettingId::PlatformIntegration),
@@ -103,6 +110,13 @@ impl MultitrackDefaultsData {
             &multitrack_defaults.theme
         );
 
+        let unlock_info = OptionData::with_default_chain(
+            &multitrack_default_chains.unlock_info,
+            id.for_setting(SettingId::UnlockInfo),
+            &multitrack_defaults.unlock_info,
+            None
+        );
+
         MultitrackDefaultsData {
             copy_link,
             download_access,
@@ -110,11 +124,13 @@ impl MultitrackDefaultsData {
             download_formats,
             m3u,
             more_label,
+            payment_info,
             platform_integration,
             podcast,
             presentation,
             price,
-            theme
+            theme,
+            unlock_info
         }
     }
 
@@ -160,6 +176,12 @@ impl MultitrackDefaultsData {
             None
         );
 
+        let payment_info = OptionData::without_default_chain2(
+            id.for_setting(SettingId::PaymentInfo),
+            &multitrack_defaults.payment_info,
+            None
+        );
+
         let platform_integration = OptionData::without_default_chain2(
             id.for_setting(SettingId::PlatformIntegration),
             &multitrack_defaults.platform_integration,
@@ -188,6 +210,12 @@ impl MultitrackDefaultsData {
             &multitrack_defaults.theme
         );
 
+        let unlock_info = OptionData::without_default_chain2(
+            id.for_setting(SettingId::UnlockInfo),
+            &multitrack_defaults.unlock_info,
+            None
+        );
+
         MultitrackDefaultsData {
             copy_link,
             download_access,
@@ -195,11 +223,13 @@ impl MultitrackDefaultsData {
             download_formats,
             m3u,
             more_label,
+            payment_info,
             platform_integration,
             podcast,
             presentation,
             price,
-            theme
+            theme,
+            unlock_info
         }
     }
 }
