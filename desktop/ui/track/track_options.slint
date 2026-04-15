@@ -6,6 +6,7 @@ import {
     DownloadCodes,
     DownloadFormats,
     Field,
+    ImageField,
     MultilineField,
     Select,
     Validation
@@ -50,6 +51,18 @@ export component TrackOptions inherits Pane {
         label: @tr("Synopsis");
         option: track_options.synopsis;
         validation: Validation.Synopsis;
+    }
+
+    ImageField {
+        docs: TrackDocs.cover;
+        label: @tr("Cover");
+        option: track_options.cover;
+    }
+
+    MultilineField {
+        docs: TrackDocs.cover_description;
+        label: @tr("Cover Description");
+        option: track_options.cover_description;
     }
 
     Field {

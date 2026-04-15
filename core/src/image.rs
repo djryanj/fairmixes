@@ -52,20 +52,6 @@ const FEED_MAX_EDGE_SIZE: u32 = 920;
 /// but a 321 pixels wide image will only be resized to 320 pixels width.
 const MIN_OVERSHOOT: f32 = 1.2;
 
-/// Associates an [ImageView] with an image description and the path which the
-/// user provided (which may be relative or absolute)
-#[derive(Clone, Debug)]
-pub struct DescribedImage {
-    pub description: Option<String>,
-    pub image_view: ImageView,
-    pub user_path: String
-}
-
-pub struct DesignatedImage<'a> {
-    pub description: Option<&'a String>,
-    pub image_view: &'a ImageView
-}
-
 #[derive(Debug)]
 pub struct Image {
     /// Hash of the file content of the source image, with this we
@@ -89,6 +75,14 @@ pub struct ImageMutable {
     pub views: Vec<View>
 }
 
+/// Associates an [ImageView] with a path which the user provided (which may
+/// be relative or absolute)
+#[derive(Clone, Debug)]
+pub struct ImageReference {
+    pub image_view: ImageView,
+    pub user_path: String
+}
+
 #[derive(Debug, Deserialize, Serialize)]
 pub struct ImageSnapshot {
     /// Hash of the file content of the source image, with this we
@@ -102,54 +96,6 @@ pub struct ImageSnapshot {
 pub struct ImageView {
     pub file_meta: FileMeta,
     image: Arc<Image>
-}
-
-impl DescribedImage {
-    pub fn new(
-        description: Option<String>,
-        image_view: ImageView,
-        user_path: String
-    ) -> DescribedImage {
-        DescribedImage {
-            description,
-            image_view,
-            user_path
-        }
-    }
-}
-
-impl Deref for DescribedImage {
-    type Target = ImageView;
-
-    fn deref(&self) -> &ImageView {
-        &self.image_view
-    }
-}
-
-impl<'a> Deref for DesignatedImage<'a> {
-    type Target = ImageView;
-
-    fn deref(&self) -> &'a ImageView {
-        &self.image_view
-    }
-}
-
-impl<'a> From<&'a DescribedImage> for DesignatedImage<'a> {
-    fn from(described_image: &'a DescribedImage) -> DesignatedImage<'a> {
-        DesignatedImage {
-            description: described_image.description.as_ref(),
-            image_view: &described_image.image_view
-        }
-    }
-}
-
-impl<'a> From<&'a ImageView> for DesignatedImage<'a> {
-    fn from(image_view: &'a ImageView) -> DesignatedImage<'a> {
-        DesignatedImage {
-            description: None,
-            image_view
-        }
-    }
 }
 
 impl Image {
@@ -652,6 +598,26 @@ impl ImageMutable {
             feed_asset: None,
             views: vec![View::new(file_meta)]
         }
+    }
+}
+
+impl ImageReference {
+    pub fn new(
+        image_view: ImageView,
+        user_path: String
+    ) -> ImageReference {
+        ImageReference {
+            image_view,
+            user_path
+        }
+    }
+}
+
+impl Deref for ImageReference {
+    type Target = ImageView;
+
+    fn deref(&self) -> &ImageView {
+        &self.image_view
     }
 }
 

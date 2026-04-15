@@ -13,7 +13,6 @@ use crate::{
     Context,
     CoverGenerator,
     DerivedScope,
-    DesignatedImage,
     Emitter,
     Error,
     FairDir,
@@ -146,14 +145,21 @@ impl Catalog {
             .unwrap_or(&Feeds::DEFAULT)
     }
 
-    pub fn image<'a>(&'a self) -> Option<DesignatedImage<'a>> {
-        self.manifest.locals.image.value()
-            .map(|described_image| described_image.into())
+    pub fn image(&self) -> Option<&ImageView> {
+        self.manifest.locals.image
+            .value()
+            .map(|image_reference| &image_reference.image_view)
             .or_else(|| {
                 self.automatic_image
                     .as_ref()
                     .map(|image_view| image_view.into())
             })
+    }
+
+    pub fn image_description(&self) -> Option<&String> {
+        self.manifest.locals.image_description
+            .value()
+            .map(|multiline_string| &multiline_string.content)
     }
 
     pub fn index_page(&self) -> bool {

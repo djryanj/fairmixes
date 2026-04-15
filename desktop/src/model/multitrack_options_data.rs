@@ -36,6 +36,16 @@ impl MultitrackOptionsData {
             Some(true)
         );
 
+        let cover = OptionData::without_default_chain(
+            id.for_setting(SettingId::Cover),
+            &multitrack_options.cover
+        );
+
+        let cover_description = OptionData::without_default_chain(
+            id.for_setting(SettingId::CoverDescription),
+            &multitrack_options.cover_description
+        );
+
         let date = OptionData::without_default_chain(
             id.for_setting(SettingId::Date),
             &multitrack_options.date
@@ -146,6 +156,8 @@ impl MultitrackOptionsData {
 
         MultitrackOptionsData {
             copy_link,
+            cover,
+            cover_description,
             date,
             download_access,
             download_codes,

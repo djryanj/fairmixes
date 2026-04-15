@@ -7,6 +7,7 @@ import {
     DownloadCodes,
     DownloadFormats,
     Field,
+    ImageField,
     MultilineField,
     Select,
     Validation
@@ -44,6 +45,18 @@ export component MultitrackOptions inherits Pane {
         label: @tr("Synopsis");
         option: multitrack_options.synopsis;
         validation: Validation.Synopsis;
+    }
+
+    ImageField {
+        docs: MultitrackDocs.cover;
+        label: @tr("Cover");
+        option: multitrack_options.cover;
+    }
+
+    MultilineField {
+        docs: MultitrackDocs.cover_description;
+        label: @tr("Cover Description");
+        option: multitrack_options.cover_description;
     }
 
     Date {

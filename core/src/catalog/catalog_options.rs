@@ -9,12 +9,12 @@ use enolib::RootElement;
 use crate::{
     Cache,
     Context,
-    DescribedImage,
     Emitter,
     Error,
     ErrorCollector,
     Flag,
     Feeds,
+    ImageReference,
     Link,
     MaybeScopedSetting,
     MultilineString,
@@ -33,7 +33,8 @@ use crate::{
 pub struct CatalogOptions {
     pub copy_link: Setting<MaybeScopedSetting, bool>,
     pub feeds: Setting<MaybeScopedSetting, Feeds>,
-    pub image: Setting<MaybeScopedSetting, DescribedImage>,
+    pub image: Setting<MaybeScopedSetting, ImageReference>,
+    pub image_description: Setting<MaybeScopedSetting, MultilineString>,
     pub index_page: Setting<MaybeScopedSetting, Flag>,
     pub links: Setting<MaybeScopedSetting, Link>,
     pub m3u: Setting<MaybeScopedSetting, bool>,
@@ -54,6 +55,7 @@ impl CatalogOptions {
         "copy_link",
         "feeds",
         "image",
+        "image_description",
         "index_page",
         "links",
         "m3u",
@@ -73,6 +75,7 @@ impl CatalogOptions {
         self.copy_link.emit(emitter);
         self.feeds.emit(emitter);
         self.image.emit(emitter);
+        self.image_description.emit(emitter);
         self.index_page.emit(emitter);
         self.links.emit(emitter);
         self.m3u.emit(emitter);
@@ -95,6 +98,7 @@ impl CatalogOptions {
             copy_link: Setting::new("copy_link", scope),
             feeds: Setting::new("feeds", scope),
             image: Setting::new("image", scope),
+            image_description: Setting::new("image_description", scope),
             index_page: Setting::new("index_page", scope),
             links: Setting::new("links", scope),
             m3u: Setting::new("m3u", scope),
@@ -132,6 +136,7 @@ impl CatalogOptions {
                     explicit_scope
                 )
             }
+            "image_description" => self.index_page.from_manifest(element, explicit_scope),
             "index_page" => self.index_page.from_manifest(element, explicit_scope),
             "links" => self.links.from_manifest(element, explicit_scope),
             "m3u" => self.m3u.from_manifest(element, explicit_scope),
@@ -174,6 +179,7 @@ impl ErrorCollector for CatalogOptions {
         self.copy_link.collect_errors(errors, source_path);
         self.feeds.collect_errors(errors, source_path);
         self.image.collect_errors(errors, source_path);
+        self.image_description.collect_errors(errors, source_path);
         self.index_page.collect_errors(errors, source_path);
         self.links.collect_errors(errors, source_path);
         self.m3u.collect_errors(errors, source_path);
@@ -193,6 +199,7 @@ impl ErrorCollector for CatalogOptions {
         self.copy_link.count_errors(count);
         self.feeds.count_errors(count);
         self.image.count_errors(count);
+        self.image_description.count_errors(count);
         self.index_page.count_errors(count);
         self.links.count_errors(count);
         self.m3u.count_errors(count);

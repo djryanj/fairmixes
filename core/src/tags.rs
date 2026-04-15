@@ -269,10 +269,10 @@ impl TagMapping {
                     TagAction::Copy => Some(ImageEmbed::Copy),
                     TagAction::Remove => None,
                     TagAction::Rewrite => {
-                        if let Some(designated_image) = track.cover() {
-                            Some(ImageEmbed::Write(designated_image.hash.clone()))
-                        } else if let Some(designated_image) = multitrack.cover() {
-                            Some(ImageEmbed::Write(designated_image.hash.clone()))
+                        if let Some(image_view) = track.cover() {
+                            Some(ImageEmbed::Write(image_view.hash.clone()))
+                        } else if let Some(image_view) = multitrack.cover() {
+                            Some(ImageEmbed::Write(image_view.hash.clone()))
                         } else {
                             None
                         }
@@ -380,8 +380,8 @@ impl TagMapping {
                     TagAction::Copy => Some(ImageEmbed::Copy),
                     TagAction::Remove => None,
                     TagAction::Rewrite => {
-                        if let Some(designated_image) = track.cover() {
-                            Some(ImageEmbed::Write(designated_image.hash.clone()))
+                        if let Some(image_view) = track.cover() {
+                            Some(ImageEmbed::Write(image_view.hash.clone()))
                         } else {
                             None
                         }

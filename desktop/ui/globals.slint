@@ -13,6 +13,8 @@ import {
 export global Globals  {
     pure callback get_index(value: string, values: [string]) -> int;
 
+    pure callback image(path: string, source_path: string) -> image;
+
     callback open_in_file_browser(source_path: string);
 
     /// Primarily used by components to open documentation links
@@ -40,6 +42,8 @@ export global Globals  {
         index: int,
         values: [string]
     );
+
+    callback select_image(id: Id) -> bool;
 
     pure callback split_lines(values: [string]) -> string;
     pure callback unsplit_lines(value: string) -> [string];

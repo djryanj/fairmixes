@@ -31,8 +31,8 @@ mod view;
 mod watcher;
 
 use build::build;
-use from_editor::FromEditor;
 use editor_state::EditorState;
+use from_editor::{FromEditor, FromEditorExtended};
 use gui_context::GuiContext;
 use launcher_state::LauncherState;
 use model::{IdBuilder, IdBuilderWithContext};

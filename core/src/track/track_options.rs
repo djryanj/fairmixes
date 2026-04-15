@@ -9,7 +9,6 @@ use enolib::RootElement;
 use crate::{
     Cache,
     Context,
-    DescribedImage,
     DownloadAccess,
     DownloadCodes,
     DownloadFormat,
@@ -18,6 +17,7 @@ use crate::{
     Error,
     ErrorCollector,
     Flag,
+    ImageReference,
     Link,
     MaybeScopedSetting,
     MultilineString,
@@ -41,7 +41,8 @@ pub struct TrackOptions {
     /// override in the manifest
     pub artists: Setting<MaybeScopedSetting, Vec<String>>,
     pub copy_link: Setting<MaybeScopedSetting, bool>,
-    pub cover: Setting<MaybeScopedSetting, DescribedImage>,
+    pub cover: Setting<MaybeScopedSetting, ImageReference>,
+    pub cover_description: Setting<MaybeScopedSetting, MultilineString>,
     pub download_access: Setting<MaybeScopedSetting, DownloadAccess>,
     pub download_codes: Setting<MaybeScopedSetting, DownloadCodes>,
     pub download_formats: Setting<MaybeScopedSetting, Vec<DownloadFormat>>,
@@ -76,6 +77,7 @@ impl TrackOptions {
         "artists",
         "copy_link",
         "cover",
+        "cover_description",
         "download_access",
         "download_codes",
         "download_formats",
@@ -109,6 +111,7 @@ impl TrackOptions {
         self.artists.emit(emitter);
         self.copy_link.emit(emitter);
         self.cover.emit(emitter);
+        self.cover_description.emit(emitter);
         self.download_access.emit(emitter);
         self.download_codes.emit(emitter);
         self.download_formats.emit(emitter);
@@ -145,6 +148,7 @@ impl TrackOptions {
             artists: Setting::new("artists", scope),
             copy_link: Setting::new("copy_link", scope),
             cover: Setting::new("cover", scope),
+            cover_description: Setting::new("cover_description", scope),
             download_access: Setting::new("download_access", scope),
             download_codes: Setting::new("download_codes", scope),
             download_formats: Setting::new("download_formats", scope),
@@ -196,6 +200,7 @@ impl TrackOptions {
                     explicit_scope
                 )
             }
+            "cover_description" => self.cover_description.from_manifest(element, explicit_scope),
             "download_access" => self.download_access.from_manifest(element, explicit_scope),
             "download_codes" => self.download_codes.from_manifest(element, explicit_scope),
             "download_formats" => self.download_formats.from_manifest(element, explicit_scope),
@@ -252,6 +257,7 @@ impl ErrorCollector for TrackOptions {
         self.artists.collect_errors(errors, source_path);
         self.copy_link.collect_errors(errors, source_path);
         self.cover.collect_errors(errors, source_path);
+        self.cover_description.collect_errors(errors, source_path);
         self.download_access.collect_errors(errors, source_path);
         self.download_codes.collect_errors(errors, source_path);
         self.download_formats.collect_errors(errors, source_path);
@@ -285,6 +291,7 @@ impl ErrorCollector for TrackOptions {
         self.artists.count_errors(count);
         self.copy_link.count_errors(count);
         self.cover.count_errors(count);
+        self.cover_description.count_errors(count);
         self.download_access.count_errors(count);
         self.download_codes.count_errors(count);
         self.download_formats.count_errors(count);

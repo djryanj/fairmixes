@@ -6,7 +6,6 @@ use chrono::NaiveDate;
 use crate::{
     CacheOptimization,
     CoverGenerator,
-    DescribedImage,
     DownloadAccess,
     DownloadCodes,
     DownloadFormat,
@@ -15,6 +14,7 @@ use crate::{
     Favicon,
     Feeds,
     Flag,
+    ImageReference,
     Link,
     MultilineString,
     Permalink,
@@ -109,25 +109,6 @@ impl ToManifest for Favicon {
         };
 
         format!("{scope_prefix}{key}: {value}")
-    }
-}
-
-impl ToManifest for DescribedImage {
-    fn to_manifest(
-        &self,
-        key: &str,
-        scope_prefix: &str
-    ) -> String {
-        let mut out = format!("{scope_prefix}{key}:");
-
-        if let Some(description) = &self.description {
-            out.push_str(&format!("\ndescription = {description}"));
-        }
-
-        let user_path = &self.user_path;
-        out.push_str(&format!("\nfile = {user_path}"));
-
-        out
     }
 }
 
@@ -234,6 +215,17 @@ impl ToManifest for Feeds {
 
             out
         }
+    }
+}
+
+impl ToManifest for ImageReference {
+    fn to_manifest(
+        &self,
+        key: &str,
+        scope_prefix: &str
+    ) -> String {
+        let user_path = &self.user_path;
+        format!("{scope_prefix}{key}: {user_path}")
     }
 }
 

@@ -444,11 +444,11 @@ pub fn preprocess_multitrack<R: Reporter>(
     let multitrack_tracks = multitrack.tracks_ref();
 
     // Write multitrack cover image
-    if let Some(designated_image) = multitrack.cover() {
-        let content_hash = designated_image.hash.as_url_safe_base64();
-        let source_path = &designated_image.file_meta.path;
+    if let Some(image_view) = multitrack.cover() {
+        let content_hash = image_view.hash.as_url_safe_base64();
+        let source_path = &image_view.file_meta.path;
 
-        let mut image_mutable = designated_image.mutable.lock().unwrap();
+        let mut image_mutable = image_view.mutable.lock().unwrap();
 
         let cover_assets = image_mutable.cover_assets(
             context,
@@ -460,12 +460,12 @@ pub fn preprocess_multitrack<R: Reporter>(
             content_hash.clone(),
             context,
             cover_assets,
-            designated_image.description.cloned()
+            multitrack.cover_description().cloned()
         ));
 
         // Write cover image as feed image
         if site.base_url().is_some() && multitrack.feeds().any_requested() {
-            let source_path = &designated_image.file_meta.path;
+            let source_path = &image_view.file_meta.path;
 
             let feed_image_asset = image_mutable.feed_asset(
                 context,
@@ -476,12 +476,12 @@ pub fn preprocess_multitrack<R: Reporter>(
             feed_image = Some(ProcFeedImage::from(
                 content_hash,
                 context,
-                designated_image.description.cloned(),
+                multitrack.cover_description().cloned(),
                 feed_image_asset
             ));
         }
 
-        designated_image
+        image_view
             .to_snapshot(image_mutable.clone())
             .persist(&context.cache_dir)?;
     } else {

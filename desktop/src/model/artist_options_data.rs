@@ -32,6 +32,16 @@ impl ArtistOptionsData {
             Some(true)
         );
 
+        let image = OptionData::without_default_chain(
+            id.for_setting(SettingId::Image),
+            &artist_options.image
+        );
+
+        let image_description = OptionData::without_default_chain(
+            id.for_setting(SettingId::ImageDescription),
+            &artist_options.image_description
+        );
+
         let index_page = OptionData::without_default_chain(
             id.for_setting(SettingId::IndexPage),
             &artist_options.index_page
@@ -105,6 +115,8 @@ impl ArtistOptionsData {
 
         ArtistOptionsData {
             copy_link,
+            image,
+            image_description,
             index_page,
             m3u,
             more,

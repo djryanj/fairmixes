@@ -1,0 +1,172 @@
+// SPDX-FileCopyrightText: 2026 Simon Repp
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+import { Button } from "std-widgets.slint";
+
+import { DocsLink } from "docs_link.slint";
+import { Globals } from "globals.slint";
+import { DocsData, OptionData } from "model.slint";
+import { SavedHint } from "saved_hint.slint";
+
+export component ImageField inherits VerticalLayout {
+    in property <DocsData> docs;
+    in property <string> label;
+    in property <InputType> input_type: text;
+    in property <OptionData> option;
+
+    property <string> active_valid: option.valid.length > 0 ? option.valid[option.valid.length - 1] : "";
+    property <int> active_valid_index: option.valid.length > 0 ? option.valid.length - 1 : 0;
+
+    // User-side edit state: If the user clicks "Edit" we register that the
+    // user intends to edit, from which we derive that both edit mode and
+    // save/cancel controls need to be provided.
+    property <bool> edit_intent: false;
+
+    // Internal, derived state: Whether to provide edit controls based on if
+    // the user declared an intent to edit (through the edit button), or the
+    // setting is empty and we therefore want to proactively offer edit mode
+    // to the user, regardless of prior interaction.
+    property <bool> edit_mode: edit_intent || active_valid.is-empty;
+
+    spacing: 1rem;
+
+    HorizontalLayout {
+        alignment: space-between;
+
+        HorizontalLayout {
+            spacing: 1rem;
+
+            Text {
+                font-size: 1rem;
+                font-weight: 600;
+                text: label;
+            }
+
+            saved_hint := SavedHint { }
+        }
+
+        DocsLink {
+            docs: docs;
+        }
+    }
+
+    for valid[index] in option.valid : HorizontalLayout {
+        if index != active_valid_index: HorizontalLayout {
+            alignment: start;
+            spacing: 1rem;
+
+            Text {
+                text: @tr("Unused setting (overridden by a subsequent re-declaration):");
+            }
+
+            Text {
+                text: valid;
+            }
+
+            Button {
+                text: @tr("Discard");
+
+                clicked => {
+                    Globals.persist_set(
+                        option.id,
+                        index,
+                        ""
+                    );
+                }
+            }
+        }
+    }
+
+    if !edit_mode : VerticalLayout {
+        if !active_valid.is-empty : HorizontalLayout {
+            spacing: 1rem;
+
+            Image {
+                source: Globals.image(active_valid, option.id.source_path);
+            }
+
+            Button {
+                text: @tr("Edit");
+
+                clicked => {
+                    edit_intent = true;
+                }
+            }
+        }
+    }
+
+    if edit_mode : HorizontalLayout {
+        spacing: 1rem;
+
+        Button {
+            text: @tr("Select image");
+
+            clicked => {
+                let success = Globals.select_image(option.id);
+
+                if success {
+                    saved_hint.trigger();
+                    edit_intent = false;
+                }
+            }
+        }
+
+        if edit_intent : Button {
+            text: @tr("Cancel");
+
+            clicked => {
+                edit_intent = false;
+            }
+        }
+
+        if edit_intent : Button {
+            text: @tr("Discard");
+
+            clicked => {
+                if active_valid.is-empty {
+                    edit_intent = false;
+                } else {
+                    let success = Globals.persist_set(
+                        option.id,
+                        active_valid_index,
+                        ""
+                    );
+
+                    if success {
+                        saved_hint.trigger();
+                        edit_intent = false;
+                    }
+                }
+            }
+        }
+    }
+
+    for invalid[index] in option.invalid: HorizontalLayout {
+        spacing: 1rem;
+
+        VerticalLayout {
+            spacing: 0.5rem;
+
+            Text {
+                color: red;
+                text: invalid.error;
+            }
+
+            Text {
+                text: invalid.content;
+            }
+        }
+
+        Button {
+            text: @tr("Discard");
+
+            clicked => {
+                Globals.persist_set(
+                    option.id,
+                    -1 - index,
+                    ""
+                );
+            }
+        }
+    }
+}

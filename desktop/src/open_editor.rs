@@ -1,11 +1,12 @@
 // SPDX-FileCopyrightText: 2026 Simon Repp
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::rc::Rc;
 use std::sync::{Arc, Mutex};
 use std::thread;
 
+use rfd::FileDialog;
 use slint::{
     CloseRequestResponse,
     ComponentHandle,
@@ -31,6 +32,7 @@ use crate::{
     GuiContext,
     GuiReporter,
     LogWindow,
+    ObjectId,
     SiteData,
     SiteWindow
 };
@@ -197,6 +199,81 @@ fn show_site_window(
 
     persist::bind_persist_manifest(&gui_context, &site_window);
     persist::bind_persist_set(&gui_context, &site_window);
+
+    let gui_context_clone = Arc::clone(&gui_context);
+    site_window.global::<Globals>().on_image(move |path, source_path| {
+        let path = gui_context_clone.context.site_dir
+            .join(source_path)
+            .join(path);
+
+        match slint::Image::load_from_path(&path) {
+            Ok(image) => image,
+            Err(err) => {
+                let message = format!("Could not load image ({err})");
+                eprintln!("{message}");
+                slint::Image::default()
+            }
+        }
+    });
+
+    let gui_context_clone = Arc::clone(&gui_context);
+    let site_window_weak = site_window.as_weak();
+    site_window.global::<Globals>().on_select_image(move |id| {
+        let start_dir  = gui_context_clone.context.site_dir
+            .join(&id.source_path);
+
+        let file_option = FileDialog::new()
+            .add_filter("Supported image (.gif|.jpg|.jpeg|.png|.webp)", &["gif", "jpg", "jpeg", "png", "webp"])
+            .set_directory(start_dir)
+            .pick_file();
+
+        if let Some(file) = file_option {
+            let site_window = site_window_weak.unwrap();
+            let value = SharedString::from(file.display().to_string());
+
+            match id.object_id {
+                ObjectId::Artist => {
+                    persist::persist_artist(
+                        &gui_context_clone,
+                        id,
+                        0,
+                        site_window,
+                        value
+                    )
+                }
+                ObjectId::Catalog => {
+                    persist::persist_catalog(
+                        &gui_context_clone,
+                        id,
+                        0,
+                        site_window,
+                        value
+                    )
+                }
+                ObjectId::Multitrack => {
+                    persist::persist_multitrack(
+                        &gui_context_clone,
+                        id,
+                        0,
+                        site_window,
+                        value
+                    )
+                }
+                ObjectId::Track => {
+                    persist::persist_track(
+                        &gui_context_clone,
+                        id,
+                        0,
+                        site_window,
+                        value
+                    )
+                }
+                _ => unimplemented!()
+            }
+        } else {
+            false
+        }
+    });
 
     site_window.global::<Globals>().on_open_in_file_browser({
         let gui_context_moving = Arc::clone(&gui_context);

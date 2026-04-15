@@ -11,6 +11,7 @@ use faircamp_core::{
     DownloadFormat,
     DownloadLinks,
     Flag,
+    ImageReference,
     MultilineString,
     Permalink,
     PlatformIntegration,
@@ -102,6 +103,12 @@ impl ToFormString for DownloadLinks {
 impl ToFormString for Flag {
     fn to_form_string(&self) -> SharedString {
         SharedString::from("checked")
+    }
+}
+
+impl ToFormString for ImageReference {
+    fn to_form_string(&self) -> SharedString {
+        SharedString::from(&self.user_path)
     }
 }
 

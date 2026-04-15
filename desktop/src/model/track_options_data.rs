@@ -39,6 +39,16 @@ impl TrackOptionsData {
             Some(true)
         );
 
+        let cover = OptionData::without_default_chain(
+            id.for_setting(SettingId::Cover),
+            &track_options.cover
+        );
+
+        let cover_description = OptionData::without_default_chain(
+            id.for_setting(SettingId::CoverDescription),
+            &track_options.cover_description
+        );
+
         let download_access = OptionData::with_default_chain(
             &track_default_chains.download_access,
             id.for_setting(SettingId::DownloadAccess),
@@ -170,6 +180,8 @@ impl TrackOptionsData {
 
         TrackOptionsData {
             copy_link,
+            cover,
+            cover_description,
             download_access,
             download_codes,
             download_formats,

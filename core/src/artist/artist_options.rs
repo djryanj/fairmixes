@@ -9,12 +9,12 @@ use enolib::RootElement;
 use crate::{
     Cache,
     Context,
-    DescribedImage,
     Emitter,
     Error,
     ErrorCollector,
     Flag,
     Feeds,
+    ImageReference,
     Link,
     MaybeScopedSetting,
     MultilineString,
@@ -36,7 +36,8 @@ pub struct ArtistOptions {
     pub external_page: Setting<MaybeScopedSetting, String>,
     pub false_aliases: Setting<MaybeScopedSetting, Vec<String>>,
     pub feeds: Setting<MaybeScopedSetting, Feeds>,
-    pub image: Setting<MaybeScopedSetting, DescribedImage>,
+    pub image: Setting<MaybeScopedSetting, ImageReference>,
+    pub image_description: Setting<MaybeScopedSetting, MultilineString>,
     pub index_page: Setting<MaybeScopedSetting, Flag>,
     pub internal_page: Setting<MaybeScopedSetting, bool>,
     pub links: Setting<MaybeScopedSetting, Link>,
@@ -62,6 +63,7 @@ impl ArtistOptions {
         "false_aliases",
         "feeds",
         "image",
+        "image_description",
         "index_page",
         "internal_page",
         "links",
@@ -86,6 +88,7 @@ impl ArtistOptions {
         self.false_aliases.emit(emitter);
         self.feeds.emit(emitter);
         self.image.emit(emitter);
+        self.image_description.emit(emitter);
         self.index_page.emit(emitter);
         self.internal_page.emit(emitter);
         self.links.emit(emitter);
@@ -113,6 +116,7 @@ impl ArtistOptions {
             false_aliases: Setting::new("false_aliases", scope),
             feeds: Setting::new("feeds", scope),
             image: Setting::new("image", scope),
+            image_description: Setting::new("image_description", scope),
             index_page: Setting::new("index_page", scope),
             internal_page: Setting::new("internal_page", scope),
             links: Setting::new("links", scope),
@@ -155,6 +159,7 @@ impl ArtistOptions {
                     explicit_scope
                 )
             }
+            "image_description" => self.image_description.from_manifest(element, explicit_scope),
             "index_page" => self.index_page.from_manifest(element, explicit_scope),
             "internal_page" => self.internal_page.from_manifest(element, explicit_scope),
             "links" => self.links.from_manifest(element, explicit_scope),
@@ -202,6 +207,7 @@ impl ErrorCollector for ArtistOptions {
         self.false_aliases.collect_errors(errors, source_path);
         self.feeds.collect_errors(errors, source_path);
         self.image.collect_errors(errors, source_path);
+        self.image_description.collect_errors(errors, source_path);
         self.index_page.collect_errors(errors, source_path);
         self.internal_page.collect_errors(errors, source_path);
         self.links.collect_errors(errors, source_path);
@@ -226,6 +232,7 @@ impl ErrorCollector for ArtistOptions {
         self.false_aliases.count_errors(count);
         self.feeds.count_errors(count);
         self.image.count_errors(count);
+        self.image_description.count_errors(count);
         self.index_page.count_errors(count);
         self.internal_page.count_errors(count);
         self.links.count_errors(count);

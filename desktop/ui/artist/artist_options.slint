@@ -4,6 +4,7 @@
 import {
     Checkbox,
     Field,
+    ImageField,
     MultilineField,
     Select,
     Validation
@@ -41,6 +42,18 @@ export component ArtistOptions inherits Pane {
         label: @tr("Synopsis");
         option: artist_options.synopsis;
         validation: Validation.Synopsis;
+    }
+
+    ImageField {
+        docs: ArtistDocs.image;
+        label: @tr("Image");
+        option: artist_options.image;
+    }
+
+    MultilineField {
+        docs: ArtistDocs.image_description;
+        label: @tr("Image Description");
+        option: artist_options.image_description;
     }
 
     MultilineField {

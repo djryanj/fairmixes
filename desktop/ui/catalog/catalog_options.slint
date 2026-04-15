@@ -4,6 +4,7 @@
 import {
     Checkbox,
     Field,
+    ImageField,
     MultilineField,
     Select,
     Validation
@@ -41,6 +42,18 @@ export component CatalogOptions inherits Pane {
         label: @tr("Synopsis");
         option: catalog_options.synopsis;
         validation: Validation.Synopsis;
+    }
+
+    ImageField {
+        docs: CatalogDocs.image;
+        label: @tr("Image");
+        option: catalog_options.image;
+    }
+
+    MultilineField {
+        docs: CatalogDocs.image_description;
+        label: @tr("Image Description");
+        option: catalog_options.image_description;
     }
 
     // TODO: (Conditionally) hint at markdown support where applicable

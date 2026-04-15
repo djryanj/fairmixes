@@ -440,6 +440,14 @@ impl MultilineString {
     }
 }
 
+impl Deref for MultilineString {
+    type Target = str;
+
+    fn deref(&self) -> &str {
+        &self.content
+    }
+}
+
 impl ErrorCollector for NoDefaults {
     // No defaults at all, no errors to register/count
     fn collect_errors(&self,_errors: &mut Vec<Error>,_source_path: &SourcePath) { }

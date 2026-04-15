@@ -21,7 +21,7 @@ impl ValidVecStringData {
         let values = values.to_editor_vec_string();
 
         ValidVecStringData {
-            line_number: 0,
+            line_number: line_number.unwrap_or(0) as i32,
             values: ModelRc::from(Rc::new(VecModel::from(values))),
         }
     }

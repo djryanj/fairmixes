@@ -58,11 +58,11 @@ pub fn preprocess_track<R: Reporter>(
     let mut track_cover = None;
 
     // Write track cover image
-    if let Some(designated_image) = track.cover() {
-        let content_hash = designated_image.hash.as_url_safe_base64();
-        let source_path = &designated_image.file_meta.path;
+    if let Some(image_view) = track.cover() {
+        let content_hash = image_view.hash.as_url_safe_base64();
+        let source_path = &image_view.file_meta.path;
 
-        let mut image_mutable = designated_image.mutable.lock().unwrap();
+        let mut image_mutable = image_view.mutable.lock().unwrap();
 
         let cover_assets = image_mutable.cover_assets(
             context,
@@ -74,10 +74,10 @@ pub fn preprocess_track<R: Reporter>(
             content_hash,
             context,
             cover_assets,
-            designated_image.description.cloned()
+            track.cover_description().cloned()
         ));
 
-        designated_image
+        image_view
             .to_snapshot(image_mutable.clone())
             .persist(&context.cache_dir)?;
     } if multitrack.is_none() {
@@ -124,8 +124,8 @@ pub fn preprocess_track<R: Reporter>(
 
         let cover_path = track.cover()
             .or_else(|| multitrack.and_then(|multitrack| multitrack.cover()))
-            .map(|designated_image| {
-                context.site_dir.join(&designated_image.file_meta.path)
+            .map(|image_view| {
+                context.site_dir.join(&image_view.file_meta.path)
             });
 
         let mut requested_formats = Vec::new();

@@ -38,11 +38,11 @@ pub fn preprocess_catalog<R: Reporter>(
     let mut feed_image = None;
     let mut image = None;
 
-    if let Some(designated_image) = catalog.image() {
-        let content_hash = designated_image.hash.as_url_safe_base64();
-        let source_path = &designated_image.file_meta.path;
+    if let Some(image_view) = catalog.image() {
+        let content_hash = image_view.hash.as_url_safe_base64();
+        let source_path = &image_view.file_meta.path;
 
-        let mut image_mutable = designated_image.mutable.lock().unwrap();
+        let mut image_mutable = image_view.mutable.lock().unwrap();
 
         // Write home image as poster image for homepage
         let artist_assets = image_mutable.artist_assets(
@@ -55,12 +55,12 @@ pub fn preprocess_catalog<R: Reporter>(
             artist_assets,
             content_hash.clone(),
             context,
-            designated_image.description.cloned()
+            catalog.image_description().cloned()
         ));
 
         // Write home image as feed image
         if site.base_url().is_some() && catalog.feeds().any_requested() {
-            let source_path = &designated_image.file_meta.path;
+            let source_path = &image_view.file_meta.path;
 
             let feed_image_asset = image_mutable.feed_asset(
                 context,
@@ -71,12 +71,12 @@ pub fn preprocess_catalog<R: Reporter>(
             feed_image = Some(ProcFeedImage::from(
                 content_hash,
                 context,
-                designated_image.description.cloned(),
+                catalog.image_description().cloned(),
                 feed_image_asset
             ));
         }
 
-        designated_image
+        image_view
             .to_snapshot(image_mutable.clone())
             .persist(&context.cache_dir)?;
     }

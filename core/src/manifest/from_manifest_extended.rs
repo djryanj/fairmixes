@@ -11,8 +11,8 @@ use crate::{
     Cache,
     Context,
     DerivedScope,
-    DescribedImage,
     Favicon,
+    ImageReference,
     SiteAsset,
     ThemePaint
 };
@@ -29,102 +29,6 @@ pub trait FromManifestExtended where Self: Sized {
         dir: &Path,
         element: &dyn RootElement
     ) -> Result<Self, InvalidOptionError>;
-}
-
-impl FromManifestExtended for DescribedImage {
-    fn from_manifest_extended(
-        cache: &Mutex<Cache>,
-        context: &Context,
-        dir: &Path,
-        element: &dyn RootElement
-    ) -> Result<DescribedImage, InvalidOptionError> {
-        if let Ok(field) = element.as_field() {
-            if let Ok(attributes) = field.attributes() {
-                let mut path_relative_to_catalog = None;
-                let mut description = None;
-                let mut user_path = None;
-
-                for attribute in attributes {
-                    match attribute.key() {
-                        "description" => {
-                            if let Some(value) = attribute.value() {
-                                description = Some(value.to_string());
-                            }
-                        }
-                        "file" => {
-                            // file is a path relative to the manifest
-                            if let Some(value) = attribute.value() {
-                                let absolute_path = dir.join(value);
-
-                                if absolute_path.exists() {
-                                    path_relative_to_catalog = Some(absolute_path.strip_prefix(&context.site_dir).unwrap().to_path_buf());
-                                    user_path = Some(value.to_string());
-                                } else {
-                                    fn message(data: &CustomMessageData, _key: &str, _scope: &DerivedScope) -> String {
-                                        let absolute_path = data.string();
-                                        format!("The referenced file {absolute_path} was not found")
-                                    }
-
-                                    let data = CustomMessageData::String(absolute_path.display().to_string());
-
-                                    return Err(InvalidOptionError::CustomMessage { data, message });
-                                }
-
-                            }
-                        }
-                        _ => {
-                            // TODO: BadAttribute variant?
-                            // Originally this was:
-                            // let message = "The key/name of this attribute was not recognized, only 'description' and 'file' are recognized inside an image field";
-                            return Err(InvalidOptionError::BadValue {
-                                allowed_values: &["description", "file"]
-                            });
-                        }
-                    }
-                }
-
-                if let Some(path) = path_relative_to_catalog {
-                    let obtained_image = cache
-                        .lock()
-                        .unwrap()
-                        .get_or_create_image_view(context, &path);
-
-                    let described_image = DescribedImage::new(
-                        description,
-                        obtained_image,
-                        user_path.unwrap()
-                    );
-
-                    return Ok(described_image);
-                } else {
-                    fn message(_data: &CustomMessageData, key: &str, scope: &DerivedScope) -> String {
-                        formatdoc!(r#"
-                            {scope}{key} needs to always at least specify a file, e.g.:
-
-                            {scope}{key}:
-                            file = example.jpg
-                        "#)
-                    }
-
-                    let data = CustomMessageData::None;
-
-                    return Err(InvalidOptionError::CustomMessage { data, message });
-                }
-            }
-        }
-
-        fn examples(key: &str, scope: &DerivedScope) -> String {
-            formatdoc!("
-                {scope}{key} needs to be provided as a field with attributes, e.g.:
-
-                {scope}{key}:
-                description = Celestial patterns
-                file = example.jpg
-            ")
-        }
-
-        Err(InvalidOptionError::NoFieldWithAttributes { examples })    
-    }
 }
 
 impl FromManifestExtended for Favicon {
@@ -179,6 +83,80 @@ impl FromManifestExtended for Favicon {
         }
 
         Err(InvalidOptionError::NoFieldWithValue { examples })
+    }
+}
+
+impl FromManifestExtended for ImageReference {
+    fn from_manifest_extended(
+        cache: &Mutex<Cache>,
+        context: &Context,
+        dir: &Path,
+        element: &dyn RootElement
+    ) -> Result<ImageReference, InvalidOptionError> {
+        if let Ok(field) = element.as_field() {
+            if let Ok(result) = field.value() {
+                if let Some(value) = result {
+                    let absolute_path = dir.join(value);
+
+                    if absolute_path.exists() {
+                        let user_path = value.to_string();
+
+                        // TODO: Implement a check for supported image format
+                        // extension(relevant const currently in fair_dir.rs
+                        // but we might want to generalize this somewhere
+                        // else)
+                        match true {
+                            true => {
+                                let source_path = absolute_path
+                                    .strip_prefix(&context.site_dir)
+                                    .unwrap()
+                                    .to_path_buf();
+
+                                let obtained_image = cache
+                                    .lock()
+                                    .unwrap()
+                                    .get_or_create_image_view(context, &source_path);
+
+                                let image_reference = ImageReference::new(
+                                    obtained_image,
+                                    user_path
+                                );
+
+                                return Ok(image_reference);
+                            }
+                            false => {
+                                // fn message(data: &CustomMessageData, _key: &str, _scope: &DerivedScope) -> String {
+                                //     data.string().to_string()
+                                // }
+
+                                // let data = CustomMessageData::String(err.to_string());
+
+                                // return Err(InvalidOptionError::CustomMessage { data, message });
+                            }
+                        }
+                    } else {
+                        fn message(data: &CustomMessageData, _key: &str, _scope: &DerivedScope) -> String {
+                            let absolute_path = data.string();
+                            format!("The referenced file {absolute_path} was not found.")
+                        }
+
+                        let data = CustomMessageData::String(absolute_path.display().to_string());
+
+                        return Err(InvalidOptionError::CustomMessage { data, message });
+                    }
+                }
+            }
+        }
+
+        fn examples(key: &str, scope: &DerivedScope) -> String {
+            formatdoc!("
+                {scope}{key} needs to be provided as a field with a value (relative path to an image file), e.g.:
+
+                {scope}{key}: image.png
+            ")
+        }
+
+        Err(InvalidOptionError::NoFieldWithAttributes { examples })
     }
 }
 
@@ -374,7 +352,7 @@ impl FromManifestExtended for ThemePaint {
             ")
         }
 
-        Err(InvalidOptionError::NoFieldWithAttributes { examples })    
+        Err(InvalidOptionError::NoFieldWithAttributes { examples })
     }
 }
 

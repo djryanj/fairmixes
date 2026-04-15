@@ -149,9 +149,8 @@ pub use favicon::Favicon;
 pub use feeds::Feeds;
 pub use idle_subdir::IdleSubdir;
 pub use image::{
-    DescribedImage,
-    DesignatedImage,
-    FeedImageAsset
+    FeedImageAsset,
+    ImageReference
 };
 pub use link::Link;
 pub use locale::Locale;

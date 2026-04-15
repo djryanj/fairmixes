@@ -17,7 +17,6 @@ use crate::{
     Context,
     CoverGenerator,
     DerivedScope,
-    DesignatedImage,
     DownloadAccess,
     DownloadFormat,
     Emitter,
@@ -303,14 +302,21 @@ impl Multitrack {
             .unwrap_or(true)
     }
 
-    pub fn cover<'a>(&'a self) -> Option<DesignatedImage<'a>> {
-        self.manifest.locals.cover.value()
-            .map(|described_image| described_image.into())
+    pub fn cover(&self) -> Option<&ImageView> {
+        self.manifest.locals.cover
+            .value()
+            .map(|image_reference| &image_reference.image_view)
             .or_else(|| {
                 self.automatic_cover
                     .as_ref()
                     .map(|image_view| image_view.into())
             })
+    }
+
+    pub fn cover_description(&self) -> Option<&String> {
+        self.manifest.locals.cover_description
+            .value()
+            .map(|multiline_string| &multiline_string.content)
     }
 
     pub fn date(&self) -> Option<NaiveDate> {

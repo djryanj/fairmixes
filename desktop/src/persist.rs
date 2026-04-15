@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Simon Repp
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-use std::sync::Arc;
+use std::sync::{Arc, Mutex};
 
 use indoc::formatdoc;
 use slint::{
@@ -11,7 +11,9 @@ use slint::{
 
 use faircamp_core::{
     Artist,
+    Cache,
     Catalog,
+    Context,
     Multitrack,
     Reporter,
     Scoping,
@@ -30,6 +32,7 @@ use crate::{
     CatalogData,
     ContextId,
     FromEditor,
+    FromEditorExtended,
     Globals,
     GuiContext,
     Id,
@@ -436,6 +439,17 @@ pub fn persist_artist<R: Reporter + 'static>(
                     SettingId::Aliases => persist_value(index, &mut locals.aliases, &value),
                     SettingId::CopyLink => persist_value(index, &mut locals.copy_link, &value),
                     SettingId::FalseAliases => persist_value(index, &mut locals.false_aliases, &value),
+                    SettingId::Image => {
+                        persist_value_extended(
+                            &gui_context.cache,
+                            &gui_context.context,
+                            index,
+                            &mut locals.image,
+                            &artist_mut.source_path,
+                            &value
+                        )
+                    }
+                    SettingId::ImageDescription => persist_value(index, &mut locals.image_description, &value),
                     SettingId::IndexPage => persist_value(index, &mut locals.index_page, &value),
                     SettingId::M3u => persist_value(index, &mut locals.m3u, &value),
                     SettingId::More => persist_value(index, &mut locals.more, &value),
@@ -502,6 +516,17 @@ pub fn persist_catalog<R: Reporter + 'static>(
 
                 match id.setting_id {
                     SettingId::CopyLink => persist_value(index, &mut locals.copy_link, &value),
+                    SettingId::Image => {
+                        persist_value_extended(
+                            &gui_context.cache,
+                            &gui_context.context,
+                            index,
+                            &mut locals.image,
+                            &catalog_mut.source_path,
+                            &value
+                        )
+                    }
+                    SettingId::ImageDescription => persist_value(index, &mut locals.image_description, &value),
                     SettingId::IndexPage => persist_value(index, &mut locals.index_page, &value),
                     SettingId::M3u => persist_value(index, &mut locals.m3u, &value),
                     SettingId::More => persist_value(index, &mut locals.more, &value),
@@ -568,6 +593,17 @@ pub fn persist_multitrack<R: Reporter + 'static>(
 
                 match id.setting_id {
                     SettingId::CopyLink => persist_value(index, &mut locals.copy_link, &value),
+                    SettingId::Cover => {
+                        persist_value_extended(
+                            &gui_context.cache,
+                            &gui_context.context,
+                            index,
+                            &mut locals.cover,
+                            &multitrack_mut.source_path,
+                            &value
+                        )
+                    }
+                    SettingId::CoverDescription => persist_value(index, &mut locals.cover_description, &value),
                     SettingId::DownloadAccess => persist_value(index, &mut locals.download_access, &value),
                     SettingId::DownloadCodes => persist_value(index, &mut locals.download_codes, &value),
                     SettingId::IndexPage => persist_value(index, &mut locals.index_page, &value),
@@ -921,6 +957,17 @@ pub fn persist_track<R: Reporter + 'static>(
 
                 match id.setting_id {
                     SettingId::CopyLink => persist_value(index, &mut locals.copy_link, &value),
+                    SettingId::Cover => {
+                        persist_value_extended(
+                            &gui_context.cache,
+                            &gui_context.context,
+                            index,
+                            &mut locals.cover,
+                            &track_mut.source_path,
+                            &value
+                        )
+                    }
+                    SettingId::CoverDescription => persist_value(index, &mut locals.cover_description, &value),
                     SettingId::DownloadAccess => persist_value(index, &mut locals.download_access, &value),
                     SettingId::DownloadCodes => persist_value(index, &mut locals.download_codes, &value),
                     SettingId::IndexPage => persist_value(index, &mut locals.index_page, &value),
@@ -1051,5 +1098,30 @@ fn persist_value<S: Scoping, T: FromEditor>(
         setting.unset(index);
     } else {
         setting.set(index, T::from_editor(value));
+    }
+}
+
+
+fn persist_value_extended<S: Scoping, T: FromEditorExtended>(
+    cache: &Mutex<Cache>,
+    context: &Context,
+    index: i32,
+    setting: &mut Setting<S, T>,
+    source_path: &SourcePath,
+    value: &SharedString
+) {
+    let value = value.as_str().trim();
+
+    if value.is_empty() {
+        setting.unset(index);
+    } else {
+        let value = T::from_editor_extended(
+            cache,
+            context,
+            source_path,
+            value
+        );
+
+        setting.set(index, value);
     }
 }
