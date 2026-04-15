@@ -11,7 +11,9 @@ import { ThemeOptionsData } from "./theme_options_data.slint";
 /// data types and fields. In other words, ArtistDefaultsData is a smaller
 /// subset of ArtistOptionsData.
 export struct ArtistOptionsData {
+    aliases: OptionData,
     copy_link: OptionData,
+    false_aliases: OptionData,
     image: OptionData,
     image_description: OptionData,
     index_page: OptionData,

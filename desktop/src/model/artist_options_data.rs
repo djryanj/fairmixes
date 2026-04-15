@@ -25,11 +25,23 @@ impl ArtistOptionsData {
     ) -> ArtistOptionsData {
         let id = id.with_context(ContextId::Locals);
 
+        let aliases = OptionData::without_default_chain2(
+            id.for_setting(SettingId::Aliases),
+            &artist_options.aliases,
+            None
+        );
+
         let copy_link = OptionData::with_default_chain(
             &artist_default_chains.copy_link,
             id.for_setting(SettingId::CopyLink),
             &artist_options.copy_link,
             Some(true)
+        );
+
+        let false_aliases = OptionData::without_default_chain2(
+            id.for_setting(SettingId::FalseAliases),
+            &artist_options.false_aliases,
+            None
         );
 
         let image = OptionData::without_default_chain(
@@ -114,7 +126,9 @@ impl ArtistOptionsData {
         );
 
         ArtistOptionsData {
+            aliases,
             copy_link,
+            false_aliases,
             image,
             image_description,
             index_page,

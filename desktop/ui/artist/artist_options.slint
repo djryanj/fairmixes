@@ -7,6 +7,7 @@ import {
     ImageField,
     MultilineField,
     Select,
+    SplitLinesField,
     Validation
 } from "form.slint";
 import { ArtistOptionsData, UnrecognizedOptionData } from "model.slint";
@@ -29,6 +30,18 @@ export component ArtistOptions inherits Pane {
         docs: ArtistDocs.name;
         label: @tr("Name");
         option: artist_options.name;
+    }
+
+    SplitLinesField {
+        docs: ArtistDocs.aliases;
+        label: @tr("Aliases");
+        option: artist_options.aliases;
+    }
+
+    SplitLinesField {
+        docs: ArtistDocs.false_aliases;
+        label: @tr("False Aliases");
+        option: artist_options.false_aliases;
     }
 
     Field {

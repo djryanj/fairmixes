@@ -4,9 +4,19 @@
 import { DocsData } from "model.slint";
 
 export global ArtistDocs {
+    out property <DocsData> aliases: {
+        label: "artist.aliases",
+        url: "https://simonrepp.com/faircamp/manual/artists-artist-eno.html#aliases"
+    };
+
     out property <DocsData> copy_link: {
         label: "artist.copy_link",
         url: "https://simonrepp.com/faircamp/manual/artists-artist-eno.html#copy_link"
+    };
+
+    out property <DocsData> false_aliases: {
+        label: "artist.false_aliases",
+        url: "https://simonrepp.com/faircamp/manual/artists-artist-eno.html#false_aliases"
     };
 
     out property <DocsData> image: {

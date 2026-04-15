@@ -235,7 +235,7 @@ impl ToFormString for Vec<String> {
             .iter()
             .map(|string| string.to_string())
             .collect::<Vec<_>>()
-            .join(",")
+            .join("\n")
             .into()
     }
 }
