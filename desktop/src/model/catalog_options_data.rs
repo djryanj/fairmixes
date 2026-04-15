@@ -32,6 +32,11 @@ impl CatalogOptionsData {
             Some(true)
         );
 
+        let homepage = OptionData::without_default_chain(
+            id.for_setting(SettingId::Homepage),
+            &catalog_options.homepage
+        );
+
         let image = OptionData::without_default_chain(
             id.for_setting(SettingId::Image),
             &catalog_options.image
@@ -40,11 +45,6 @@ impl CatalogOptionsData {
         let image_description = OptionData::without_default_chain(
             id.for_setting(SettingId::ImageDescription),
             &catalog_options.image_description
-        );
-
-        let index_page = OptionData::without_default_chain(
-            id.for_setting(SettingId::IndexPage),
-            &catalog_options.index_page
         );
 
         let m3u = OptionData::with_default_chain(
@@ -114,7 +114,7 @@ impl CatalogOptionsData {
             copy_link,
             image,
             image_description,
-            index_page,
+            homepage,
             m3u,
             more,
             more_label,

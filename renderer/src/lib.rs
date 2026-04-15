@@ -140,17 +140,17 @@ impl<'a> ArtistLookup<'a> {
         ArtistLookup::Found(artist)
     }
 
+    pub fn homepage(&self) -> bool {
+        match self {
+            ArtistLookup::Found(artist) => artist.homepage,
+            ArtistLookup::NotFound(_) => false
+        }
+    }
+
     pub fn image(&self) -> Option<&ProcArtistImage> {
         match self {
             ArtistLookup::Found(artist) => artist.image.as_ref(),
             ArtistLookup::NotFound(_) => None
-        }
-    }
-
-    pub fn index_page(&self) -> bool {
-        match self {
-            ArtistLookup::Found(artist) => artist.index_page,
-            ArtistLookup::NotFound(_) => false
         }
     }
 

@@ -50,7 +50,7 @@ pub struct TrackOptions {
     pub embedding: Setting<MaybeScopedSetting, bool>,
     pub extra_downloads: Setting<MaybeScopedSetting, bool>,
     pub extras_label: Setting<MaybeScopedSetting, String>,
-    pub index_page: Setting<MaybeScopedSetting, Flag>,
+    pub homepage: Setting<MaybeScopedSetting, Flag>,
     pub links: Setting<MaybeScopedSetting, Link>,
     pub more: Setting<MaybeScopedSetting, MultilineString>,
     pub more_label: Setting<MaybeScopedSetting, String>,
@@ -85,7 +85,7 @@ impl TrackOptions {
         "embedding",
         "extra_downloads",
         "extras_label",
-        "index_page",
+        "homepage",
         "links",
         "more",
         "more_label",
@@ -119,7 +119,7 @@ impl TrackOptions {
         self.embedding.emit(emitter);
         self.extra_downloads.emit(emitter);
         self.extras_label.emit(emitter);
-        self.index_page.emit(emitter);
+        self.homepage.emit(emitter);
         self.links.emit(emitter);
         self.more.emit(emitter);
         self.more_label.emit(emitter);
@@ -156,7 +156,7 @@ impl TrackOptions {
             embedding: Setting::new("embedding", scope),
             extra_downloads: Setting::new("extra_downloads", scope),
             extras_label: Setting::new("extras_label", scope),
-            index_page: Setting::new("index_page", scope),
+            homepage: Setting::new("homepage", scope),
             links: Setting::new("links", scope),
             more: Setting::new("more", scope),
             more_label: Setting::new("more_label", scope),
@@ -208,7 +208,7 @@ impl TrackOptions {
             "embedding" => self.embedding.from_manifest(element, explicit_scope),
             "extra_downloads" => self.extra_downloads.from_manifest(element, explicit_scope),
             "extras_label" => self.extras_label.from_manifest(element, explicit_scope),
-            "index_page" => self.index_page.from_manifest(element, explicit_scope),
+            "homepage" => self.homepage.from_manifest(element, explicit_scope),
             "links" => self.links.from_manifest(element, explicit_scope),
             "more" => self.more.from_manifest(element, explicit_scope),
             "number" => self.number.from_manifest(element, explicit_scope),
@@ -265,7 +265,7 @@ impl ErrorCollector for TrackOptions {
         self.embedding.collect_errors(errors, source_path);
         self.extra_downloads.collect_errors(errors, source_path);
         self.extras_label.collect_errors(errors, source_path);
-        self.index_page.collect_errors(errors, source_path);
+        self.homepage.collect_errors(errors, source_path);
         self.links.collect_errors(errors, source_path);
         self.more.collect_errors(errors, source_path);
         self.more_label.collect_errors(errors, source_path);
@@ -299,7 +299,7 @@ impl ErrorCollector for TrackOptions {
         self.embedding.count_errors(count);
         self.extra_downloads.count_errors(count);
         self.extras_label.count_errors(count);
-        self.index_page.count_errors(count);
+        self.homepage.count_errors(count);
         self.links.count_errors(count);
         self.more.count_errors(count);
         self.more_label.count_errors(count);

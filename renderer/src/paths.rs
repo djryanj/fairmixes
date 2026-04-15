@@ -170,7 +170,7 @@ pub fn page_prefix(
 }
 
 pub fn multitrack_page_prefix(multitrack: &ProcMultitrack) -> String {
-    if multitrack.index_page {
+    if multitrack.homepage {
         String::new()
     } else {
         format!("{}/", multitrack.permalink)
@@ -178,7 +178,7 @@ pub fn multitrack_page_prefix(multitrack: &ProcMultitrack) -> String {
 }
 
 pub fn track_page_prefix(track: &ProcTrack) -> String {
-    if track.index_page {
+    if track.homepage {
         String::new()
     } else {
         format!("{}/", track.permalink)

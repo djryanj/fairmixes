@@ -33,9 +33,9 @@ use crate::{
 pub struct CatalogOptions {
     pub copy_link: Setting<MaybeScopedSetting, bool>,
     pub feeds: Setting<MaybeScopedSetting, Feeds>,
+    pub homepage: Setting<MaybeScopedSetting, Flag>,
     pub image: Setting<MaybeScopedSetting, ImageReference>,
     pub image_description: Setting<MaybeScopedSetting, MultilineString>,
-    pub index_page: Setting<MaybeScopedSetting, Flag>,
     pub links: Setting<MaybeScopedSetting, Link>,
     pub m3u: Setting<MaybeScopedSetting, bool>,
     pub more: Setting<MaybeScopedSetting, MultilineString>,
@@ -54,9 +54,9 @@ impl CatalogOptions {
     pub const ALLOWED_KEYS: &[&str] = &[
         "copy_link",
         "feeds",
+        "homepage",
         "image",
         "image_description",
-        "index_page",
         "links",
         "m3u",
         "more",
@@ -74,9 +74,9 @@ impl CatalogOptions {
     pub fn emit(&self, emitter: &mut Emitter) {
         self.copy_link.emit(emitter);
         self.feeds.emit(emitter);
+        self.homepage.emit(emitter);
         self.image.emit(emitter);
         self.image_description.emit(emitter);
-        self.index_page.emit(emitter);
         self.links.emit(emitter);
         self.m3u.emit(emitter);
         self.more.emit(emitter);
@@ -97,9 +97,9 @@ impl CatalogOptions {
         CatalogOptions {
             copy_link: Setting::new("copy_link", scope),
             feeds: Setting::new("feeds", scope),
+            homepage: Setting::new("homepage", scope),
             image: Setting::new("image", scope),
             image_description: Setting::new("image_description", scope),
-            index_page: Setting::new("index_page", scope),
             links: Setting::new("links", scope),
             m3u: Setting::new("m3u", scope),
             more: Setting::new("more", scope),
@@ -127,6 +127,7 @@ impl CatalogOptions {
         match key {
             "copy_link" => self.copy_link.from_manifest(element, explicit_scope),
             "feeds" => self.feeds.from_manifest(element, explicit_scope),
+            "homepage" => self.homepage.from_manifest(element, explicit_scope),
             "image" => {
                 self.image.from_manifest_extended(
                     cache,
@@ -136,8 +137,7 @@ impl CatalogOptions {
                     explicit_scope
                 )
             }
-            "image_description" => self.index_page.from_manifest(element, explicit_scope),
-            "index_page" => self.index_page.from_manifest(element, explicit_scope),
+            "image_description" => self.image_description.from_manifest(element, explicit_scope),
             "links" => self.links.from_manifest(element, explicit_scope),
             "m3u" => self.m3u.from_manifest(element, explicit_scope),
             "more" => self.more.from_manifest(element, explicit_scope),
@@ -178,9 +178,9 @@ impl ErrorCollector for CatalogOptions {
     ) {
         self.copy_link.collect_errors(errors, source_path);
         self.feeds.collect_errors(errors, source_path);
+        self.homepage.collect_errors(errors, source_path);
         self.image.collect_errors(errors, source_path);
         self.image_description.collect_errors(errors, source_path);
-        self.index_page.collect_errors(errors, source_path);
         self.links.collect_errors(errors, source_path);
         self.m3u.collect_errors(errors, source_path);
         self.more.collect_errors(errors, source_path);
@@ -198,9 +198,9 @@ impl ErrorCollector for CatalogOptions {
     fn count_errors(&self, count: &mut usize) {
         self.copy_link.count_errors(count);
         self.feeds.count_errors(count);
+        self.homepage.count_errors(count);
         self.image.count_errors(count);
         self.image_description.count_errors(count);
-        self.index_page.count_errors(count);
         self.links.count_errors(count);
         self.m3u.count_errors(count);
         self.more.count_errors(count);

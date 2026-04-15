@@ -146,7 +146,7 @@ pub fn render_track(
         ffs::write(index_dir.join("index.html"), track_html)
     };
 
-    if track.index_page {
+    if track.homepage {
         let track_permalink = &track.permalink;
         let track_prefix = format!("{track_permalink}/");
 

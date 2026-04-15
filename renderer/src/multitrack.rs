@@ -113,7 +113,7 @@ pub fn render_multitrack(
         ffs::write(index_dir.join("index.html"), multitrack_html)
     };
 
-    if multitrack.index_page {
+    if multitrack.homepage {
         let multitrack_permalink = &multitrack.permalink;
         let multitrack_prefix = format!("{multitrack_permalink}/");
 
@@ -155,7 +155,7 @@ pub fn render_multitrack(
 
         // Render multitrack embed pages
         if multitrack.embedding {
-            let root_prefix = if multitrack.index_page { RootPrefix("") } else { RootPrefix("../") };
+            let root_prefix = if multitrack.homepage { RootPrefix("") } else { RootPrefix("../") };
 
             // Render embed codes page (where people copy the iframe code)
 

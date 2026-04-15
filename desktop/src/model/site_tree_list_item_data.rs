@@ -37,7 +37,7 @@ impl SiteTreeListItemData {
     ) -> SiteTreeListItemData {
         let errors = artist.local_error_count() as i32;
         let groups = ModelRc::from(Rc::new(VecModel::from(groups)));
-        let index_page = artist.index_page();
+        let homepage = artist.homepage();
         let label = SharedString::from(artist.name());
         let offline = artist.offline();
         let source_path = SharedString::from(artist.source_path.filesystem_relative());
@@ -49,7 +49,7 @@ impl SiteTreeListItemData {
             filtered: false,
             folding: Folding::Unfoldable,
             groups,
-            index_page,
+            homepage,
             label,
             offline,
             source_path,
@@ -64,7 +64,7 @@ impl SiteTreeListItemData {
     ) -> SiteTreeListItemData {
         let errors = catalog.local_error_count() as i32;
         let groups = ModelRc::from(Rc::new(VecModel::from(groups)));
-        let index_page = catalog.index_page();
+        let homepage = catalog.homepage();
         let label = SharedString::from(catalog.title());
         let offline = catalog.offline();
         let source_path = SharedString::from(catalog.source_path.filesystem_relative());
@@ -76,7 +76,7 @@ impl SiteTreeListItemData {
             filtered: false,
             folding: Folding::Unfoldable,
             groups,
-            index_page,
+            homepage,
             label,
             offline,
             source_path,
@@ -99,7 +99,7 @@ impl SiteTreeListItemData {
             filtered: false,
             folding: Folding::Unfoldable,
             groups,
-            index_page: false,
+            homepage: false,
             label,
             offline: false,
             source_path,
@@ -114,7 +114,7 @@ impl SiteTreeListItemData {
     ) -> SiteTreeListItemData {
         let errors = multitrack.local_error_count() as i32;
         let groups = ModelRc::from(Rc::new(VecModel::from(groups)));
-        let index_page = multitrack.index_page();
+        let homepage = multitrack.homepage();
         let label = SharedString::from(multitrack.title());
         let offline = multitrack.offline();
         let source_path = SharedString::from(multitrack.source_path.filesystem_relative());
@@ -126,7 +126,7 @@ impl SiteTreeListItemData {
             filtered: false,
             folding: Folding::Folded,
             groups,
-            index_page,
+            homepage,
             label,
             offline,
             source_path,
@@ -145,7 +145,7 @@ impl SiteTreeListItemData {
             filtered: false,
             folding: Folding::Unfoldable,
             groups: ModelRc::from(Rc::new(VecModel::from(Vec::new()))),
-            index_page: false,
+            homepage: false,
             label,
             offline: false,
             source_path: SharedString::new(),
@@ -161,7 +161,7 @@ impl SiteTreeListItemData {
     ) -> SiteTreeListItemData {
         let errors = track.local_error_count() as i32;
         let groups = ModelRc::from(Rc::new(VecModel::from(groups)));
-        let index_page = track.index_page();
+        let homepage = track.homepage();
         let label = SharedString::from(track.title());
         let offline = track.offline();
         let source_path = SharedString::from(track.source_path.filesystem_relative());
@@ -173,7 +173,7 @@ impl SiteTreeListItemData {
             filtered: depth > 0,
             folding: Folding::Unfoldable,
             groups,
-            index_page,
+            homepage,
             label,
             offline,
             source_path,
@@ -189,7 +189,7 @@ impl SiteTreeDirData {
         artist: &Artist
     ) -> SiteTreeDirData {
         let errors = artist.local_error_count() as i32;
-        let index_page = artist.index_page();
+        let homepage = artist.homepage();
         let label = SharedString::from(artist.name());
         let offline = artist.offline();
         let source_path = SharedString::from(artist.source_path.filesystem_relative());
@@ -201,7 +201,7 @@ impl SiteTreeDirData {
             filtered: depth > 1,
             folding: Folding::Folded,
             label,
-            index_page,
+            homepage,
             offline,
             source_path,
             r#type: SiteTreeDirType::Artist,
@@ -214,7 +214,7 @@ impl SiteTreeDirData {
         catalog: &Catalog
     ) -> SiteTreeDirData {
         let errors = catalog.local_error_count() as i32;
-        let index_page = catalog.index_page();
+        let homepage = catalog.homepage();
         let label = SharedString::from(catalog.title());
         let offline = catalog.offline();
         let source_path = SharedString::from(catalog.source_path.filesystem_relative());
@@ -226,7 +226,7 @@ impl SiteTreeDirData {
             filtered: depth > 1,
             folding: Folding::Folded,
             label,
-            index_page,
+            homepage,
             offline,
             source_path,
             r#type: SiteTreeDirType::Catalog,
@@ -246,7 +246,7 @@ impl SiteTreeDirData {
             errors: 1,
             filtered: depth > 1,
             folding: Folding::Unfoldable,
-            index_page: false,
+            homepage: false,
             label,
             offline: false,
             source_path,
@@ -260,7 +260,7 @@ impl SiteTreeDirData {
         multitrack: &Multitrack
     ) -> SiteTreeDirData {
         let errors = multitrack.local_error_count() as i32;
-        let index_page = multitrack.index_page();
+        let homepage = multitrack.homepage();
         let label = SharedString::from(multitrack.title());
         let offline = multitrack.offline();
         let source_path = SharedString::from(multitrack.source_path.filesystem_relative());
@@ -272,7 +272,7 @@ impl SiteTreeDirData {
             filtered: depth > 1,
             folding: Folding::Folded,
             label,
-            index_page,
+            homepage,
             offline,
             source_path,
             r#type: SiteTreeDirType::Multitrack,
@@ -290,7 +290,7 @@ impl SiteTreeDirData {
             filtered: false,
             folding: Folding::Unfolded,
             label,
-            index_page: false,
+            homepage: false,
             offline: false,
             source_path: SharedString::new(),
             r#type: SiteTreeDirType::Site,
@@ -311,7 +311,7 @@ impl SiteTreeDirData {
             errors,
             filtered: depth > 1,
             folding: Folding::Folded,
-            index_page: false,
+            homepage: false,
             label,
             offline: false,
             source_path,
@@ -325,7 +325,7 @@ impl SiteTreeDirData {
         track: &Track
     ) -> SiteTreeDirData {
         let errors = track.local_error_count() as i32;
-        let index_page = track.index_page();
+        let homepage = track.homepage();
         let label = SharedString::from(track.title());
         let offline = track.offline();
         let source_path = SharedString::from(track.source_path.filesystem_relative());
@@ -337,7 +337,7 @@ impl SiteTreeDirData {
             filtered: depth > 1,
             folding: Folding::Folded,
             label,
-            index_page,
+            homepage,
             offline,
             source_path,
             r#type: SiteTreeDirType::Track,
@@ -358,7 +358,7 @@ impl SiteTreeDirData {
             errors,
             filtered: true,
             folding: Folding::Folded,
-            index_page: false,
+            homepage: false,
             label,
             offline: false,
             source_path,
@@ -379,7 +379,7 @@ impl SiteTreeDirData {
             errors: 0,
             filtered: depth > 1,
             folding: Folding::Folded,
-            index_page: false,
+            homepage: false,
             label,
             offline: false,
             source_path,

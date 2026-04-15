@@ -69,9 +69,9 @@ impl TrackOptionsData {
             None
         );
 
-        let index_page = OptionData::without_default_chain(
-            id.for_setting(SettingId::IndexPage),
-            &track_options.index_page
+        let homepage = OptionData::without_default_chain(
+            id.for_setting(SettingId::Homepage),
+            &track_options.homepage
         );
 
         let more = OptionData::without_default_chain(
@@ -184,7 +184,7 @@ impl TrackOptionsData {
             download_access,
             download_codes,
             download_formats,
-            index_page,
+            homepage,
             more,
             more_label,
             number,

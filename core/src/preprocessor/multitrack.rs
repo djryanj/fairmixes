@@ -596,7 +596,7 @@ pub fn preprocess_multitrack<R: Reporter>(
         extras,
         feed_image,
         feeds: multitrack.feeds().clone(),
-        index_page: multitrack.index_page(),
+        homepage: multitrack.homepage(),
         links: multitrack.links(),
         m3u: multitrack.m3u(),
         main_artists,

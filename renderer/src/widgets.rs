@@ -378,9 +378,9 @@ pub fn list_multitrack_artists(
 
     // Sort so a potential artist associated with the index page comes first
     main_artists_sorted.sort_by(|artist_a, artist_b| {
-        if artist_a.index_page() {
+        if artist_a.homepage() {
             return Ordering::Less;
-        } else if artist_b.index_page() {
+        } else if artist_b.homepage() {
             return Ordering::Greater;
         } else {
             Ordering::Equal
@@ -408,7 +408,7 @@ pub fn list_multitrack_artists(
             }
 
             // TODO: Maybe internal/external/index page should be a single page (enum) property?
-            if artist.index_page() {
+            if artist.homepage() {
                 let index_link = format!(r#"<a href="{root_prefix}.{index_suffix}">{name_escaped}</a>"#);
 
                 let truncatable_markup = TruncatableMarkup {
@@ -549,9 +549,9 @@ pub fn list_track_artists(
 
     // Sort so a potential artist with the singular index page association comes first
     track_artists_sorted.sort_by(|artist_a, artist_b| {
-        if artist_a.index_page() {
+        if artist_a.homepage() {
             Ordering::Less
-        } else if artist_b.index_page() {
+        } else if artist_b.homepage() {
             Ordering::Greater
         } else {
             Ordering::Equal
@@ -579,7 +579,7 @@ pub fn list_track_artists(
             }
 
             // TODO: Maybe internal/external/index page should be a single page (enum) property?
-            if artist.index_page() {
+            if artist.homepage() {
                 let index_link = format!(r#"<a href="{root_prefix}.{index_suffix}">{name_escaped}</a>"#);
 
                 let truncatable_markup = TruncatableMarkup {

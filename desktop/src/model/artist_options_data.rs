@@ -44,6 +44,11 @@ impl ArtistOptionsData {
             None
         );
 
+        let homepage = OptionData::without_default_chain(
+            id.for_setting(SettingId::Homepage),
+            &artist_options.homepage
+        );
+
         let image = OptionData::without_default_chain(
             id.for_setting(SettingId::Image),
             &artist_options.image
@@ -52,11 +57,6 @@ impl ArtistOptionsData {
         let image_description = OptionData::without_default_chain(
             id.for_setting(SettingId::ImageDescription),
             &artist_options.image_description
-        );
-
-        let index_page = OptionData::without_default_chain(
-            id.for_setting(SettingId::IndexPage),
-            &artist_options.index_page
         );
 
         let m3u = OptionData::with_default_chain(
@@ -129,9 +129,9 @@ impl ArtistOptionsData {
             aliases,
             copy_link,
             false_aliases,
+            homepage,
             image,
             image_description,
-            index_page,
             m3u,
             more,
             more_label,

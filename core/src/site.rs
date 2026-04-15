@@ -894,25 +894,25 @@ impl Site {
             return catalog_title.to_string()
         }
 
-        // If an artist is associated with the index page, use its name as a
-        // fallback title
+        // If an artist is set as the homepage, use its name as a fallback
+        // title
         for artist in self.artists_ref() {
-            if artist.index_page() {
+            if artist.homepage() {
                 return artist.name().to_string();
             }
         }
 
-        // If a release or track is associated with the index page, use its
-        // name as a fallback title
+        // If a release is set as the homepage, use its name as a fallback
+        // title
         for release in self.releases_ref() {
             match release {
                 ReleaseRef::Multitrack(multitrack) => {
-                    if multitrack.index_page() {
+                    if multitrack.homepage() {
                         return multitrack.title();
                     }
                 }
                 ReleaseRef::Track(track) => {
-                    if track.index_page() {
+                    if track.homepage() {
                         return track.title();
                     }
                 }

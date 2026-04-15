@@ -54,7 +54,7 @@ pub struct MultitrackOptions {
     pub extra_downloads: Setting<MaybeScopedSetting, ExtraDownloads>,
     pub extras_label: Setting<MaybeScopedSetting, String>,
     pub feeds: Setting<MaybeScopedSetting, Feeds>,
-    pub index_page: Setting<MaybeScopedSetting, Flag>,
+    pub homepage: Setting<MaybeScopedSetting, Flag>,
     pub links: Setting<MaybeScopedSetting, Link>,
     pub m3u: Setting<MaybeScopedSetting, bool>,
     pub more: Setting<MaybeScopedSetting, MultilineString>,
@@ -89,7 +89,7 @@ impl MultitrackOptions {
         "extra_downloads",
         "extras_label",
         "feeds",
-        "index_page",
+        "homepage",
         "links",
         "m3u",
         "more",
@@ -123,7 +123,7 @@ impl MultitrackOptions {
         self.extra_downloads.emit(emitter);
         self.extras_label.emit(emitter);
         self.feeds.emit(emitter);
-        self.index_page.emit(emitter);
+        self.homepage.emit(emitter);
         self.links.emit(emitter);
         self.m3u.emit(emitter);
         self.more.emit(emitter);
@@ -160,7 +160,7 @@ impl MultitrackOptions {
             extra_downloads: Setting::new("extra_downloads", scope),
             extras_label: Setting::new("extras_label", scope),
             feeds: Setting::new("feeds", scope),
-            index_page: Setting::new("index_page", scope),
+            homepage: Setting::new("homepage", scope),
             links: Setting::new("links", scope),
             m3u: Setting::new("m3u", scope),
             more: Setting::new("more", scope),
@@ -212,7 +212,7 @@ impl MultitrackOptions {
             "extra_downloads" => self.extra_downloads.from_manifest(element, explicit_scope),
             "extras_label" => self.extras_label.from_manifest(element, explicit_scope),
             "feeds" => self.feeds.from_manifest(element, explicit_scope),
-            "index_page" => self.index_page.from_manifest(element, explicit_scope),
+            "homepage" => self.homepage.from_manifest(element, explicit_scope),
             "links" => self.links.from_manifest(element, explicit_scope),
             "m3u" => self.m3u.from_manifest(element, explicit_scope),
             "more" => self.more.from_manifest(element, explicit_scope),
@@ -269,7 +269,7 @@ impl ErrorCollector for MultitrackOptions {
         self.extra_downloads.collect_errors(errors, source_path);
         self.extras_label.collect_errors(errors, source_path);
         self.feeds.collect_errors(errors, source_path);
-        self.index_page.collect_errors(errors, source_path);
+        self.homepage.collect_errors(errors, source_path);
         self.links.collect_errors(errors, source_path);
         self.m3u.collect_errors(errors, source_path);
         self.more.collect_errors(errors, source_path);
@@ -303,7 +303,7 @@ impl ErrorCollector for MultitrackOptions {
         self.extra_downloads.count_errors(count);
         self.extras_label.count_errors(count);
         self.feeds.count_errors(count);
-        self.index_page.count_errors(count);
+        self.homepage.count_errors(count);
         self.links.count_errors(count);
         self.m3u.count_errors(count);
         self.more.count_errors(count);

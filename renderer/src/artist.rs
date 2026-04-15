@@ -138,7 +138,7 @@ pub fn render_artist(
             ffs::write(index_dir.join("index.html"), artist_html)
         };
 
-        if artist.index_page {
+        if artist.homepage {
             let artist_permalink = &artist.permalink;
             let artist_prefix = format!("{artist_permalink}/");
 

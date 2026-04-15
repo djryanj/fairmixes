@@ -145,6 +145,10 @@ impl Catalog {
             .unwrap_or(&Feeds::DEFAULT)
     }
 
+    pub fn homepage(&self) -> bool {
+        self.manifest.locals.homepage.is_set() || false
+    }
+
     pub fn image(&self) -> Option<&ImageView> {
         self.manifest.locals.image
             .value()
@@ -160,10 +164,6 @@ impl Catalog {
         self.manifest.locals.image_description
             .value()
             .map(|multiline_string| &multiline_string.content)
-    }
-
-    pub fn index_page(&self) -> bool {
-        self.manifest.locals.index_page.is_set() || false
     }
 
     pub fn links(&self) -> Vec<Link> {

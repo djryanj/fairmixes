@@ -482,8 +482,8 @@ impl Multitrack {
         )
     }
 
-    pub fn index_page(&self) -> bool {
-        self.manifest.locals.index_page.is_set() || false
+    pub fn homepage(&self) -> bool {
+        self.manifest.locals.homepage.is_set() || false
     }
 
     pub fn links(&self) -> Vec<Link> {

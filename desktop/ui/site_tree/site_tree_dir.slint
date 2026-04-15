@@ -7,7 +7,7 @@ import { Globals } from "globals.slint";
 import {
     DirIcon,
     ErrorIcon,
-    IndexIcon,
+    HomepageIcon,
     OfflineIcon,
     UnlistedIcon
 } from "icons.slint";
@@ -82,7 +82,7 @@ export component SiteTreeDir inherits HorizontalLayout {
                 }
 
                 if site_tree_dir.errors > 0 : ErrorIcon { }
-                if site_tree_dir.index_page : IndexIcon { }
+                if site_tree_dir.homepage : HomepageIcon { }
                 if site_tree_dir.offline : OfflineIcon { }
                 if site_tree_dir.unlisted : UnlistedIcon { }
             }

@@ -8,7 +8,7 @@ import {
     DirIcon,
     ErrorIcon,
     FoldedIcon,
-    IndexIcon,
+    HomepageIcon,
     OfflineIcon,
     UnlistedIcon
 } from "icons.slint";
@@ -91,7 +91,7 @@ export component SiteTreeListItem inherits HorizontalLayout {
                 }
 
                 if list_item.errors > 0 : ErrorIcon { }
-                if list_item.index_page : IndexIcon { }
+                if list_item.homepage : HomepageIcon { }
                 if list_item.offline : OfflineIcon { }
                 if list_item.unlisted : UnlistedIcon { }
             }

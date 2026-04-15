@@ -73,7 +73,7 @@ impl AtomAuthor {
             Some(page_url)
         } else if let Some(external_url) = &artist.external_page {
             Some(external_url.to_string())
-        } else if artist.index_page {
+        } else if artist.homepage {
             let index_url = index_url(base_url, site);
             Some(index_url)
         } else {
@@ -100,7 +100,7 @@ impl AtomAuthor {
             Some(page_url)
         } else if let Some(external_url) = artist.external_page() {
             Some(external_url.to_string())
-        } else if artist.index_page() {
+        } else if artist.homepage() {
             let index_url = index_url(base_url, site);
             Some(index_url)
         } else {

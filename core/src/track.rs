@@ -254,19 +254,19 @@ impl Track {
             .unwrap_or(true)
     }
 
+    pub fn homepage(&self) -> bool {
+        self.manifest.locals.homepage.is_set() || false
+    }
+
+    pub fn links(&self) -> Vec<Link> {
+        self.manifest.locals.links.values_cloned()
+    }
+
     pub fn local_error_count(&self) -> usize {
         let mut count = 0;
         count += self.dir_errors.len();
         self.manifest.count_errors(&mut count);
         count
-    }
-
-    pub fn index_page(&self) -> bool {
-        self.manifest.locals.index_page.is_set() || false
-    }
-
-    pub fn links(&self) -> Vec<Link> {
-        self.manifest.locals.links.values_cloned()
     }
 
     pub fn manifest_path(&self, context: &Context) -> PathBuf {

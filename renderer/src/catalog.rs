@@ -117,7 +117,7 @@ pub fn render_catalog(
         }
     }
 
-    // TODO: index_page true/false conditional rendering (see artist.rs)
+    // TODO: homepage true/false conditional rendering (see artist.rs)
     let catalog_html = catalog_html(
         build,
         catalog,
@@ -159,11 +159,11 @@ fn render_catalog_feeds(
     let public_tracks = site.public_tracks();
 
     if catalog.feeds.atom {
-        // If any catalog artist is associated with the index page, include
+        // If any catalog artist is set as the homepage, include
         // them as author of the catalog feed
         let authors = if let Some(artist) = site.artists
             .iter()
-            .find(|artist| artist.index_page)
+            .find(|artist| artist.homepage)
         {
             vec![AtomAuthor::from_artist(artist, base_url, site)]
         } else {

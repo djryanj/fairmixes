@@ -36,9 +36,9 @@ pub struct ArtistOptions {
     pub external_page: Setting<MaybeScopedSetting, String>,
     pub false_aliases: Setting<MaybeScopedSetting, Vec<String>>,
     pub feeds: Setting<MaybeScopedSetting, Feeds>,
+    pub homepage: Setting<MaybeScopedSetting, Flag>,
     pub image: Setting<MaybeScopedSetting, ImageReference>,
     pub image_description: Setting<MaybeScopedSetting, MultilineString>,
-    pub index_page: Setting<MaybeScopedSetting, Flag>,
     pub internal_page: Setting<MaybeScopedSetting, bool>,
     pub links: Setting<MaybeScopedSetting, Link>,
     pub m3u: Setting<MaybeScopedSetting, bool>,
@@ -62,9 +62,9 @@ impl ArtistOptions {
         "external_page",
         "false_aliases",
         "feeds",
+        "homepage",
         "image",
         "image_description",
-        "index_page",
         "internal_page",
         "links",
         "m3u",
@@ -87,9 +87,9 @@ impl ArtistOptions {
         self.external_page.emit(emitter);
         self.false_aliases.emit(emitter);
         self.feeds.emit(emitter);
+        self.homepage.emit(emitter);
         self.image.emit(emitter);
         self.image_description.emit(emitter);
-        self.index_page.emit(emitter);
         self.internal_page.emit(emitter);
         self.links.emit(emitter);
         self.m3u.emit(emitter);
@@ -115,9 +115,9 @@ impl ArtistOptions {
             external_page: Setting::new("external_page", scope),
             false_aliases: Setting::new("false_aliases", scope),
             feeds: Setting::new("feeds", scope),
+            homepage: Setting::new("homepage", scope),
             image: Setting::new("image", scope),
             image_description: Setting::new("image_description", scope),
-            index_page: Setting::new("index_page", scope),
             internal_page: Setting::new("internal_page", scope),
             links: Setting::new("links", scope),
             m3u: Setting::new("m3u", scope),
@@ -150,6 +150,7 @@ impl ArtistOptions {
             "external_page" => self.external_page.from_manifest(element, explicit_scope),
             "false_aliases" => self.false_aliases.from_manifest(element, explicit_scope),
             "feeds" => self.feeds.from_manifest(element, explicit_scope),
+            "homepage" => self.homepage.from_manifest(element, explicit_scope),
             "image" => {
                 self.image.from_manifest_extended(
                     cache,
@@ -160,7 +161,6 @@ impl ArtistOptions {
                 )
             }
             "image_description" => self.image_description.from_manifest(element, explicit_scope),
-            "index_page" => self.index_page.from_manifest(element, explicit_scope),
             "internal_page" => self.internal_page.from_manifest(element, explicit_scope),
             "links" => self.links.from_manifest(element, explicit_scope),
             "m3u" => self.m3u.from_manifest(element, explicit_scope),
@@ -206,9 +206,9 @@ impl ErrorCollector for ArtistOptions {
         self.external_page.collect_errors(errors, source_path);
         self.false_aliases.collect_errors(errors, source_path);
         self.feeds.collect_errors(errors, source_path);
+        self.homepage.collect_errors(errors, source_path);
         self.image.collect_errors(errors, source_path);
         self.image_description.collect_errors(errors, source_path);
-        self.index_page.collect_errors(errors, source_path);
         self.internal_page.collect_errors(errors, source_path);
         self.links.collect_errors(errors, source_path);
         self.m3u.collect_errors(errors, source_path);
@@ -231,9 +231,9 @@ impl ErrorCollector for ArtistOptions {
         self.external_page.count_errors(count);
         self.false_aliases.count_errors(count);
         self.feeds.count_errors(count);
+        self.homepage.count_errors(count);
         self.image.count_errors(count);
         self.image_description.count_errors(count);
-        self.index_page.count_errors(count);
         self.internal_page.count_errors(count);
         self.links.count_errors(count);
         self.m3u.count_errors(count);

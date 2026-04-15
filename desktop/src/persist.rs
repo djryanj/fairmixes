@@ -439,6 +439,7 @@ pub fn persist_artist<R: Reporter + 'static>(
                     SettingId::Aliases => persist_value(index, &mut locals.aliases, &value),
                     SettingId::CopyLink => persist_value(index, &mut locals.copy_link, &value),
                     SettingId::FalseAliases => persist_value(index, &mut locals.false_aliases, &value),
+                    SettingId::Homepage => persist_value(index, &mut locals.homepage, &value),
                     SettingId::Image => {
                         persist_value_extended(
                             &gui_context.cache,
@@ -450,7 +451,6 @@ pub fn persist_artist<R: Reporter + 'static>(
                         )
                     }
                     SettingId::ImageDescription => persist_value(index, &mut locals.image_description, &value),
-                    SettingId::IndexPage => persist_value(index, &mut locals.index_page, &value),
                     SettingId::M3u => persist_value(index, &mut locals.m3u, &value),
                     SettingId::More => persist_value(index, &mut locals.more, &value),
                     SettingId::MoreLabel => persist_value(index, &mut locals.more_label, &value),
@@ -518,6 +518,7 @@ pub fn persist_catalog<R: Reporter + 'static>(
 
                 match id.setting_id {
                     SettingId::CopyLink => persist_value(index, &mut locals.copy_link, &value),
+                    SettingId::Homepage => persist_value(index, &mut locals.homepage, &value),
                     SettingId::Image => {
                         persist_value_extended(
                             &gui_context.cache,
@@ -529,7 +530,6 @@ pub fn persist_catalog<R: Reporter + 'static>(
                         )
                     }
                     SettingId::ImageDescription => persist_value(index, &mut locals.image_description, &value),
-                    SettingId::IndexPage => persist_value(index, &mut locals.index_page, &value),
                     SettingId::M3u => persist_value(index, &mut locals.m3u, &value),
                     SettingId::More => persist_value(index, &mut locals.more, &value),
                     SettingId::MoreLabel => persist_value(index, &mut locals.more_label, &value),
@@ -610,7 +610,7 @@ pub fn persist_multitrack<R: Reporter + 'static>(
                     SettingId::CoverDescription => persist_value(index, &mut locals.cover_description, &value),
                     SettingId::DownloadAccess => persist_value(index, &mut locals.download_access, &value),
                     SettingId::DownloadCodes => persist_value(index, &mut locals.download_codes, &value),
-                    SettingId::IndexPage => persist_value(index, &mut locals.index_page, &value),
+                    SettingId::Homepage => persist_value(index, &mut locals.homepage, &value),
                     SettingId::M3u => persist_value(index, &mut locals.m3u, &value),
                     SettingId::More => persist_value(index, &mut locals.more, &value),
                     SettingId::MoreLabel => persist_value(index, &mut locals.more_label, &value),
@@ -991,7 +991,7 @@ pub fn persist_track<R: Reporter + 'static>(
                     SettingId::CoverDescription => persist_value(index, &mut locals.cover_description, &value),
                     SettingId::DownloadAccess => persist_value(index, &mut locals.download_access, &value),
                     SettingId::DownloadCodes => persist_value(index, &mut locals.download_codes, &value),
-                    SettingId::IndexPage => persist_value(index, &mut locals.index_page, &value),
+                    SettingId::Homepage => persist_value(index, &mut locals.homepage, &value),
                     SettingId::More => persist_value(index, &mut locals.more, &value),
                     SettingId::MoreLabel => persist_value(index, &mut locals.more_label, &value),
                     SettingId::Number => persist_value(index, &mut locals.number, &value),

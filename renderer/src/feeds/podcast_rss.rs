@@ -113,7 +113,7 @@ pub fn render_podcast_rss(
     // explicitly?(but evaluate the concrete usecase/need for this)
     if let Some(artist) = site.artists
         .iter()
-        .find(|artist| artist.index_page)
+        .find(|artist| artist.homepage)
     {
         let name_escaped = html_escape_outside_attribute(&artist.name);
         let itunes_author = format!("<itunes:author>{name_escaped}</itunes:author>");

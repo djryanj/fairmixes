@@ -71,9 +71,9 @@ impl MultitrackOptionsData {
             None
         );
 
-        let index_page = OptionData::without_default_chain(
-            id.for_setting(SettingId::IndexPage),
-            &multitrack_options.index_page
+        let homepage = OptionData::without_default_chain(
+            id.for_setting(SettingId::Homepage),
+            &multitrack_options.homepage
         );
 
         let m3u = OptionData::with_default_chain(
@@ -161,7 +161,7 @@ impl MultitrackOptionsData {
             download_access,
             download_codes,
             download_formats,
-            index_page,
+            homepage,
             m3u,
             more,
             more_label,
