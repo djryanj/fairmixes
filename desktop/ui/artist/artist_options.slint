@@ -11,6 +11,7 @@ import {
 } from "form.slint";
 import { ArtistOptionsData, UnrecognizedOptionData } from "model.slint";
 import { Pane } from "pane.slint";
+import { PodcastOptions } from "podcast/podcast_options.slint";
 import { ThemeOptions } from "theme/theme_options.slint";
 import { UnrecognizedOptions } from "unrecognized_options.slint";
 
@@ -108,6 +109,10 @@ export component ArtistOptions inherits Pane {
         option: artist_options.platform_integration;
         option_labels: ["Link Previews", "Content Embeds (coming soon)", "Disabled"];
         option_values: ["link_previews", "content_embeds", "disabled"];
+    }
+
+    PodcastOptions {
+        podcast_options: artist_options.podcast;
     }
 
     ThemeOptions {

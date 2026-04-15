@@ -811,73 +811,6 @@ impl FromManifest for PlatformIntegration {
     }
 }
 
-impl FromManifest for PodcastCategory {
-    fn from_manifest(
-        element: &dyn RootElement
-    ) -> Result<PodcastCategory, InvalidOptionError> {
-        if let Ok(field) = element.as_field() {
-            if let Ok(attributes) = field.attributes() {
-                let mut category = None;
-                let mut subcategory = None;
-
-                for attribute in attributes {
-                    match attribute.key() {
-                        "category" => {
-                            if let Some(value) = attribute.value() {
-                                category = Some(value.to_string());
-                            }
-                        }
-                        "subcategory" => {
-                            if let Some(value) = attribute.value() {
-                                subcategory = Some(value.to_string());
-                            }
-                        }
-                        _ => {
-                            // TODO: BadAttribute variant?
-                            // Originally this was:
-                            // let message = format!(The key/name of this attribute was not recognized, only 'category' and 'subcategory' are recognized inside a podcast.category field);
-                            return Err(InvalidOptionError::BadValue {
-                                allowed_values: &["category", "subcategory"]
-                            });
-                        }
-                    }
-                }
-
-                if let Some(category) = category {
-                    let podcast_category = PodcastCategory::new(category, subcategory);
-
-                    return Ok(podcast_category);
-                } else {
-                    fn message(_data: &CustomMessageData, key: &str, scope: &DerivedScope) -> String {
-                        formatdoc!(r#"
-                            {scope}{key} needs to always at least specify a (top level) category, e.g.:
-
-                            {scope}{key}:
-                            category = Fiction
-                        "#)
-                    }
-
-                    let data = CustomMessageData::None;
-
-                    return Err(InvalidOptionError::CustomMessage { data, message });
-                }
-            }
-        }
-
-        fn examples(key: &str, scope: &DerivedScope) -> String {
-            formatdoc!("
-                {scope}{key} needs to be provided as a field with attributes, e.g.:
-
-                {scope}{key}:
-                category = Fiction
-                subcategory = Drama
-            ")
-        }
-
-        Err(InvalidOptionError::NoFieldWithAttributes { examples })
-    }
-}
-
 impl FromManifest for Presentation {
     fn from_manifest(
         element: &dyn RootElement
@@ -1343,6 +1276,62 @@ impl FromManifest for Vec<DownloadFormat> {
         // TODO: Implement
         fn examples(_key: &str, _scope: &DerivedScope) -> String {
             format!("")
+        }
+
+        Err(InvalidOptionError::NoFieldWithItems { examples })
+    }
+}
+
+impl FromManifest for Vec<PodcastCategory> {
+    fn from_manifest(
+        element: &dyn RootElement
+    ) -> Result<Vec<PodcastCategory>, InvalidOptionError> {
+        if let Ok(field) = element.as_field() {
+            if let Ok(items) = field.items() {
+                let vec = items
+                    .iter()
+                    .filter_map(|item| {
+                        item
+                            .value()
+                            .map(|value| {
+                                match PodcastCategory::try_from(value) {
+                                    Ok(podcast_category) => Ok(podcast_category),
+                                    Err(()) => {
+                                        fn message(data: &CustomMessageData, key: &str, scope: &DerivedScope) -> String {
+                                            let value = data.string();
+
+                                            formatdoc!(r#"
+                                                Each podcast category in {scope}{key} needs to supply a top level category and optionally a subcategory, e.g.:
+
+                                                {scope}{key}:
+                                                - Arts
+                                                - Fiction > Drama
+
+                                                Your input {value} contained two category/subcategory separators ('>'), therefore it could not be parsed.
+                                            "#)
+                                        }
+
+                                        let data = CustomMessageData::String(value.to_string());
+
+                                        return Err(InvalidOptionError::CustomMessage { data, message });
+                                    }
+                                }
+                            })
+                    })
+                    .collect::<Result<Vec<_>, _>>()?;
+
+                return Ok(vec);
+            }
+        }
+
+        fn examples(key: &str, scope: &DerivedScope) -> String {
+            format!("
+                {scope}{key} needs to be provided as a field with items, e.g.:
+
+                {scope}{key}:
+                - Arts
+                - Fiction > Drama
+            ")
         }
 
         Err(InvalidOptionError::NoFieldWithItems { examples })

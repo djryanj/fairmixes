@@ -321,27 +321,6 @@ impl ToManifest for PlatformIntegration {
     }
 }
 
-impl ToManifest for PodcastCategory {
-    fn to_manifest(
-        &self,
-        key: &str,
-        scope_prefix: &str
-    ) -> String {
-        let category = &self.category;
-
-        let mut out = format!("\
-            {scope_prefix}{key}:\n\
-            category = {category}\
-        ");
-
-        if let Some(subcategory) = &self.subcategory {
-            out.push_str(&format!("\nsubcategory = {subcategory}"));
-        }
-
-        out
-    }
-}
-
 impl ToManifest for Presentation {
     fn to_manifest(
         &self,
@@ -571,6 +550,23 @@ impl ToManifest for Vec<DownloadFormat> {
             let key = audio_format.key();
 
             out.push_str(&format!("\n- {key}"));
+        }
+
+        out
+    }
+}
+
+impl ToManifest for Vec<PodcastCategory> {
+    fn to_manifest(
+        &self,
+        key: &str,
+        scope_prefix: &str
+    ) -> String {
+        let mut out = format!("{scope_prefix}{key}:");
+
+        for podcast_category in self {
+            let podcast_category_string: String = podcast_category.into();
+            out.push_str(&format!("\n- {podcast_category_string}"));
         }
 
         out

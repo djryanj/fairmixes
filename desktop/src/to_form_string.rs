@@ -83,8 +83,7 @@ impl ToFormString for DownloadCodes {
             .iter()
             .map(|string| string.to_string())
             .collect::<Vec<_>>()
-            // TODO: Shouldn't this be \n now already? (we implemented this?)
-            .join(",")
+            .join("\n")
             .into()
     }
 }
@@ -133,19 +132,6 @@ impl ToFormString for Permalink {
 impl ToFormString for PlatformIntegration {
     fn to_form_string(&self) -> SharedString {
         SharedString::from(self.key())
-    }
-}
-
-impl ToFormString for PodcastCategory {
-    fn to_form_string(&self) -> SharedString {
-        let category = &self.category;
-
-        if let Some(subcategory) = &self.subcategory {
-            let encoded = format!("{category}/{subcategory}");
-            SharedString::from(encoded.as_str())
-        } else {
-            SharedString::from(category)
-        }
     }
 }
 
@@ -224,6 +210,17 @@ impl ToFormString for Vec<DownloadFormat> {
             .map(|download_format| download_format.key().to_string())
             .collect::<Vec<_>>()
             .join(",")
+            .into()
+    }
+}
+
+impl ToFormString for Vec<PodcastCategory> {
+    fn to_form_string(&self) -> SharedString {
+        self
+            .iter()
+            .map(|podcast_category| podcast_category.into())
+            .collect::<Vec<String>>()
+            .join("\n")
             .into()
     }
 }

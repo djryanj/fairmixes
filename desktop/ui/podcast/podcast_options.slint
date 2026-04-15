@@ -1,0 +1,39 @@
+// SPDX-FileCopyrightText: 2026 Simon Repp
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+import {
+    Select,
+    SplitLineValidation,
+    SplitLinesField
+} from "form.slint";
+import { PodcastDocsData, PodcastOptionsData } from "model.slint";
+import { PodcastDocs } from "podcast/podcast_docs.slint";
+
+export component PodcastOptions inherits VerticalLayout {
+    in property <PodcastOptionsData> podcast_options;
+
+    spacing: 3rem;
+
+    Text {
+        font-size: 1.3rem;
+        font-weight: 500;
+        text: @tr("Podcast");
+    }
+
+    // TODO: Include the apple-approved categories in the docs for now
+    // (later integrate this directly into the interface)
+    SplitLinesField {
+        docs: PodcastDocs.categories;
+        label: @tr("Categories");
+        option: podcast_options.categories;
+        validation: SplitLineValidation.PodcastCategories;
+    }
+
+    Select {
+        docs: PodcastDocs.explicit;
+        label: @tr("Explicit content");
+        option: podcast_options.explicit;
+        option_labels: ["Contains explicit language or adult content", "No explicit content"];
+        option_values: ["true", "false"];
+    }
+}

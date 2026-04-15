@@ -6,6 +6,11 @@ export struct DocsData {
     url: string
 }
 
+export struct PodcastDocsData {
+    categories: DocsData,
+    explicit: DocsData
+}
+
 export struct ThemeDocsData {
     cover_generator: DocsData,
     dark: DocsData,

@@ -4,16 +4,18 @@
 import {
     Checkbox,
     Date,
-    DownloadCodes,
     DownloadFormats,
     Field,
     ImageField,
     MultilineField,
     Select,
+    SplitLineValidation,
+    SplitLinesField,
     Validation
 } from "form.slint";
 import { MultitrackOptionsData, UnrecognizedOptionData } from "model.slint";
 import { Pane } from "pane.slint";
+import { PodcastOptions } from "podcast/podcast_options.slint";
 import { ThemeOptions } from "theme/theme_options.slint";
 import { UnrecognizedOptions } from "unrecognized_options.slint";
 
@@ -91,10 +93,11 @@ export component MultitrackOptions inherits Pane {
         ];
     }
 
-    DownloadCodes {
+    SplitLinesField {
         docs: MultitrackDocs.download_codes;
         label: @tr("Download codes (for all tracks as an archive)");
-        setting: multitrack_options.download_codes;
+        option: multitrack_options.download_codes;
+        validation: SplitLineValidation.DownloadCodes;
     }
 
     Field {
@@ -152,6 +155,10 @@ export component MultitrackOptions inherits Pane {
         option: multitrack_options.platform_integration;
         option_labels: ["Link Previews", "Content Embeds (coming soon)", "Disabled"];
         option_values: ["link_previews", "content_embeds", "disabled"];
+    }
+
+    PodcastOptions {
+        podcast_options: multitrack_options.podcast;
     }
 
     ThemeOptions {

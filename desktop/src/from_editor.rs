@@ -15,6 +15,7 @@ use faircamp_core::{
     MultilineString,
     Permalink,
     PlatformIntegration,
+    PodcastCategory,
     Presentation,
     Price,
     SiteUrl,
@@ -166,6 +167,23 @@ impl FromEditor for ThemePaint {
 impl FromEditor for u32 {
     fn from_editor(string: &str) -> u32 {
         string.parse().unwrap()
+    }
+}
+
+impl FromEditor for Vec<PodcastCategory> {
+    fn from_editor(string: &str) -> Vec<PodcastCategory> {
+        string
+            .lines()
+            .filter_map(|line| {
+                let line_trimmed = line.trim();
+
+                if line_trimmed.is_empty() {
+                    None
+                } else {
+                    Some(PodcastCategory::try_from(line_trimmed).unwrap())
+                }
+            })
+            .collect::<Vec<_>>()
     }
 }
 

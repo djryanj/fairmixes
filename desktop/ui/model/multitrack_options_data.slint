@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Simon Repp
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { OptionData, SettingVecStringData } from "./option_data.slint";
+import { OptionData } from "./option_data.slint";
 import { PodcastOptionsData } from "./podcast_options_data.slint";
 import { ThemeOptionsData } from "./theme_options_data.slint";
 
@@ -11,7 +11,7 @@ export struct MultitrackOptionsData {
     cover_description: OptionData,
     date: OptionData,
     download_access: OptionData,
-    download_codes: SettingVecStringData,
+    download_codes: OptionData,
     download_formats: OptionData,
     index_page: OptionData,
     m3u: OptionData,

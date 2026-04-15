@@ -10,7 +10,6 @@ use faircamp_core::{
 use crate::{
     IdBuilderWithContext,
     OptionData,
-    MultiOptionData,
     PodcastOptionsData,
     SettingId
 };
@@ -21,10 +20,11 @@ impl PodcastOptionsData {
         podcast_default_chains: &PodcastDefaultChains,
         podcast_defaults: &PodcastDefaults
     ) -> PodcastOptionsData {
-        let categories = MultiOptionData::with_default_chain(
+        let categories = OptionData::with_default_chain(
             &podcast_default_chains.categories,
-            id.for_setting(SettingId::PodcastCategory),
-            &podcast_defaults.categories
+            id.for_setting(SettingId::PodcastCategories),
+            &podcast_defaults.categories,
+            None
         );
 
         let explicit = OptionData::with_default_chain(
@@ -45,10 +45,11 @@ impl PodcastOptionsData {
         podcast_default_chains: &PodcastDefaultChains,
         podcast_options: &PodcastOptions
     ) -> PodcastOptionsData {
-        let categories = MultiOptionData::with_default_chain(
+        let categories = OptionData::with_default_chain(
             &podcast_default_chains.categories,
-            id.for_setting(SettingId::PodcastCategory),
-            &podcast_options.categories
+            id.for_setting(SettingId::PodcastCategories),
+            &podcast_options.categories,
+            None
         );
 
         let explicit = OptionData::with_default_chain(
@@ -68,14 +69,15 @@ impl PodcastOptionsData {
         id: &IdBuilderWithContext,
         podcast_defaults: &PodcastDefaults
     ) -> PodcastOptionsData {
-        let categories = MultiOptionData::without_default_chain(
-            id.for_setting(SettingId::PodcastCategory),
-            &podcast_defaults.categories
+        let categories = OptionData::without_default_chain2(
+            id.for_setting(SettingId::PodcastCategories),
+            &podcast_defaults.categories,
+            None
         );
         let explicit = OptionData::without_default_chain2(
             id.for_setting(SettingId::PodcastExplicit),
             &podcast_defaults.explicit,
-            None
+            Some(false)
         );
 
         PodcastOptionsData {

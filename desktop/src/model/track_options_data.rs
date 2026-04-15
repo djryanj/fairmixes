@@ -18,7 +18,6 @@ use crate::{
     IdBuilder,
     OptionData,
     SettingId,
-    SettingVecStringData,
     ThemeOptionsData,
     TrackOptionsData
 };
@@ -56,7 +55,7 @@ impl TrackOptionsData {
             Some(DownloadAccess::Free)
         );
 
-        let download_codes = SettingVecStringData::with_default_chain2(
+        let download_codes = OptionData::with_default_chain(
             &track_default_chains.download_codes,
             id.for_setting(SettingId::DownloadCodes),
             &track_options.download_codes,

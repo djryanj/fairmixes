@@ -34,8 +34,8 @@ export component DirIcon inherits Image {
     }
 
     function custom_description(type: SiteTreeDirType) -> string {
-        if type == SiteTreeDirType.Artist { @tr("Artist"); }
-        if type == SiteTreeDirType.Catalog { @tr("Catalog"); }
+        if type == SiteTreeDirType.Artist { return @tr("Artist"); }
+        if type == SiteTreeDirType.Catalog { return @tr("Catalog"); }
         if type == SiteTreeDirType.Multitrack { return @tr("Multitrack"); }
         if type == SiteTreeDirType.Site { return @tr("Site"); }
         if type == SiteTreeDirType.SiteGroup { return @tr("SiteGroup"); }

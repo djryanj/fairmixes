@@ -321,14 +321,12 @@ impl Artist {
             .unwrap_or_default()
     }
 
-    pub fn podcast_categories(&self) -> Vec<PodcastCategory> {
-        let local_categories = self.manifest.locals.podcast.categories.values_cloned();
-
-        if !local_categories.is_empty() {
-            return local_categories;
-        }
-
-        self.default_chains.podcast.categories.closest()
+    pub fn podcast_categories(&self) -> &[PodcastCategory] {
+        self.manifest.locals.podcast.categories
+            .value()
+            .or(self.default_chains.podcast.categories.closest())
+            .map(|vec| vec.as_slice())
+            .unwrap_or(&[])
     }
 
     pub fn podcast_explicit(&self) -> bool {

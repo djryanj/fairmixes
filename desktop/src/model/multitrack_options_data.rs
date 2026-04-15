@@ -17,7 +17,6 @@ use crate::{
     OptionData,
     PodcastOptionsData,
     SettingId,
-    SettingVecStringData,
     ThemeOptionsData
 };
 
@@ -58,7 +57,7 @@ impl MultitrackOptionsData {
             Some(DownloadAccess::Free)
         );
 
-        let download_codes = SettingVecStringData::with_default_chain2(
+        let download_codes = OptionData::with_default_chain(
             &multitrack_default_chains.download_codes,
             id.for_setting(SettingId::DownloadCodes),
             &multitrack_options.download_codes,

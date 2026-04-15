@@ -3,7 +3,6 @@
 
 import { Button, LineEdit } from "std-widgets.slint";
 
-import { Debounced } from "debounced.slint";
 import { DocsLink } from "docs_link.slint";
 import { Globals } from "globals.slint";
 import { DocsData, OptionData } from "model.slint";
@@ -24,7 +23,7 @@ export component Field inherits VerticalLayout {
     in property <string> label;
     in property <InputType> input_type: text;
     in property <OptionData> option;
-    in property <Validation> validation;
+    in property <Validation> validation: Validation.None;
 
     property <string> active_valid: option.valid.length > 0 ? option.valid[option.valid.length - 1] : "";
     property <int> active_valid_index: option.valid.length > 0 ? option.valid.length - 1 : 0;
@@ -51,7 +50,7 @@ export component Field inherits VerticalLayout {
     function save(text: string) {
         if text.is-empty {
             if active_valid.is-empty {
-                debounced_save_hint.trigger();
+                saved_hint.trigger();
                 edit_intent = false;
             } else {
                 let success = Globals.persist_set(
@@ -61,7 +60,7 @@ export component Field inherits VerticalLayout {
                 );
 
                 if success {
-                    debounced_save_hint.trigger();
+                    saved_hint.trigger();
                     edit_intent = false;
                 }
             }
@@ -73,20 +72,13 @@ export component Field inherits VerticalLayout {
             );
 
             if success {
-                debounced_save_hint.trigger();
+                saved_hint.trigger();
                 edit_intent = false;
             }
         }
     }
 
     spacing: 1rem;
-
-    // TODO: Maybe we don't want to debounce this stuff at all anymore (with
-    // clear confirm/cancel flows in place) - snappier without!? (or is it too much then?)
-    debounced_save_hint := Debounced {
-        delay: 1ms;
-        triggered => saved_hint.trigger();
-    }
 
     HorizontalLayout {
         alignment: space-between;
@@ -266,7 +258,7 @@ export component Field inherits VerticalLayout {
                     );
 
                     if success {
-                        debounced_save_hint.trigger();
+                        saved_hint.trigger();
                         edit_intent = false;
                         line_edit.text = "";
                         validation_error = "";

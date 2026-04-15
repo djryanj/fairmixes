@@ -21,6 +21,7 @@ use faircamp_core::{
     Cache,
     Context,
     Permalink,
+    PodcastCategory,
     Price,
     Processing,
     Site,
@@ -336,6 +337,20 @@ fn show_site_window(
                 c == '\n' ||
                 c == '\r'
             )
+    });
+
+    site_window.global::<Globals>().on_validate_podcast_categories(move |value| {
+        value
+            .lines()
+            .all(|line| {
+                let line_trimmed = line.trim();
+
+                if line_trimmed.is_empty() {
+                    true
+                } else {
+                    PodcastCategory::try_from(line_trimmed).is_ok()
+                }
+            })
     });
 
     site_window.global::<Globals>().set_max_synopsis_chars(Synopsis::MAX_CHARS as i32);

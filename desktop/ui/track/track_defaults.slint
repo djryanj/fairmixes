@@ -3,10 +3,11 @@
 
 import {
     Checkbox,
-    DownloadCodes,
     DownloadFormats,
     Field,
     Select,
+    SplitLineValidation,
+    SplitLinesField,
     Validation
 } from "form.slint";
 import { TrackDefaultsData } from "model.slint";
@@ -58,10 +59,11 @@ export component TrackDefaults inherits Pane {
         ];
     }
 
-    DownloadCodes {
+    SplitLinesField {
         docs: TrackDocs.download_codes;
         label: @tr("Download codes (for separate track download)");
-        setting: track_defaults.download_codes;
+        option: track_defaults.download_codes;
+        validation: SplitLineValidation.DownloadCodes;
     }
 
     Field {
@@ -125,6 +127,14 @@ export component TrackDefaults inherits Pane {
         option: track_defaults.platform_integration;
         option_labels: ["Link Previews", "Content Embeds (coming soon)", "Disabled"];
         option_values: ["link_previews", "content_embeds", "disabled"];
+    }
+
+    Select {
+        docs: TrackDocs.podcast_explicit;
+        label: @tr("Explicit content");
+        option: track_defaults.podcast_explicit;
+        option_labels: ["Contains explicit language or adult content", "No explicit content"];
+        option_values: ["true", "false"];
     }
 
     ThemeOptions {

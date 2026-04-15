@@ -78,7 +78,7 @@ pub fn preprocess_artist<R: Reporter>(
         .map(|more| markdown::to_html_and_stripped(site.base_url(), more));
 
     let podcast = ProcPodcastMeta {
-        categories: artist.podcast_categories(),
+        categories: artist.podcast_categories().to_vec(),
         explicit: artist.podcast_explicit()
     };
 

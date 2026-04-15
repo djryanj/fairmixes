@@ -55,7 +55,11 @@ export global Globals  {
 
     // TODO: Return line number (and potentially additonal context) regarding
     // why it didn't validate
-    pure callback validate_download_codes(permalink: string) -> bool;
+    pure callback validate_download_codes(lines: string) -> bool;
+
+    // TODO: Return line number (and potentially additonal context) regarding
+    // why it didn't validate
+    pure callback validate_podcast_categories(lines: string) -> bool;
 
     /// Used by Permalink components to validate the input (returns
     /// an empty string for valid permalinks, otherwise a possible

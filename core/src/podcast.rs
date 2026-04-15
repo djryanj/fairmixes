@@ -11,7 +11,6 @@ use crate::{
     Emitter,
     Error,
     MaybeScopedSetting,
-    MultiDefaultChain,
     Origin,
     Scope,
     ScopedSetting,
@@ -37,19 +36,19 @@ pub struct PodcastCategory {
 
 #[derive(Clone, Debug)]
 pub struct PodcastDefaults {
-    pub categories: Setting<ScopedSetting, PodcastCategory>,
+    pub categories: Setting<ScopedSetting, Vec<PodcastCategory>>,
     pub explicit: Setting<ScopedSetting, bool>
 }
 
 #[derive(Clone, Debug)]
 pub struct PodcastDefaultChains {
-    pub categories: MultiDefaultChain<PodcastCategory>,
+    pub categories: DefaultChain<Vec<PodcastCategory>>,
     pub explicit: DefaultChain<bool>
 }
 
 #[derive(Clone, Debug)]
 pub struct PodcastOptions {
-    pub categories: Setting<MaybeScopedSetting, PodcastCategory>,
+    pub categories: Setting<MaybeScopedSetting, Vec<PodcastCategory>>,
     pub explicit: Setting<MaybeScopedSetting, bool>
 }
 
@@ -61,6 +60,34 @@ impl PodcastCategory {
         PodcastCategory {
             category,
             subcategory
+        }
+    }
+}
+
+impl Into<String> for &PodcastCategory {
+    fn into(self) -> String {
+        let category = &self.category;
+
+        if let Some(subcategory) = &self.subcategory {
+            format!("{category} > {subcategory}")
+        } else {
+            category.to_string()
+        }
+    }
+}
+
+impl TryFrom<&str> for PodcastCategory {
+    type Error = ();
+
+    fn try_from(string: &str) -> Result<PodcastCategory, ()> {
+        if let Some((category, subcategory)) = string.split_once('>') {
+            if subcategory.contains('>') {
+                Err(())
+            } else {
+                Ok(PodcastCategory::new(category.to_string(), Some(subcategory.to_string())))
+            }
+        } else {
+            Ok(PodcastCategory::new(string.to_string(), None))
         }
     }
 }
@@ -80,7 +107,7 @@ impl PodcastDefaultChains {
 
 impl PodcastDefaults {
     pub const ALLOWED_KEYS: &[&str] = &[
-        "podcast.category",
+        "podcast.categories",
         "podcast.explicit"
     ];
 
@@ -109,7 +136,7 @@ impl PodcastDefaults {
         key: &str
     ) -> Result<(), UnrecognizedOptionError> {
         match key {
-            "podcast.category" => self.categories.from_manifest(element),
+            "podcast.categories" => self.categories.from_manifest(element),
             "podcast.explicit" => self.explicit.from_manifest(element),
             _ => {
                 let error = UnrecognizedOptionError::bad_key(PodcastDefaults::ALLOWED_KEYS);
@@ -122,14 +149,14 @@ impl PodcastDefaults {
 
     pub fn new(scope: Scope) -> PodcastDefaults {
         PodcastDefaults {
-            categories: Setting::new("podcast.category", scope),
+            categories: Setting::new("podcast.categories", scope),
             explicit: Setting::new("podcast.explicit", scope)
         }
     }
 
     pub fn propagate(&self, origin: &Origin) -> PodcastDefaultChains {
         PodcastDefaultChains {
-            categories: self.categories.multi_propagate(origin),
+            categories: self.categories.propagate(origin),
             explicit: self.explicit.propagate(origin)
         }
     }
@@ -183,7 +210,7 @@ impl PodcastOptions {
 
     pub fn new(scope: Scope) -> PodcastOptions {
         PodcastOptions {
-            categories: Setting::new("podcast.category", scope),
+            categories: Setting::new("podcast.categories", scope),
             explicit: Setting::new("podcast.explicit", scope)
         }
     }
