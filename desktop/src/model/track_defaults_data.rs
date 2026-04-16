@@ -106,6 +106,13 @@ impl TrackDefaultsData {
             Some(Price::default())
         );
 
+        let speed_controls = OptionData::with_default_chain(
+            &track_default_chains.speed_controls,
+            id.for_setting(SettingId::SpeedControls),
+            &track_defaults.speed_controls,
+            Some(false)
+        );
+
         let streaming_quality = OptionData::with_default_chain(
             &track_default_chains.streaming_quality,
             id.for_setting(SettingId::StreamingQuality),
@@ -145,6 +152,7 @@ impl TrackDefaultsData {
             platform_integration,
             podcast_explicit,
             price,
+            speed_controls,
             streaming_quality,
             tags,
             theme,
@@ -224,6 +232,12 @@ impl TrackDefaultsData {
             Some(Price::default())
         );
 
+        let speed_controls = OptionData::without_default_chain2(
+            id.for_setting(SettingId::SpeedControls),
+            &track_defaults.speed_controls,
+            Some(false)
+        );
+
         let streaming_quality = OptionData::without_default_chain2(
             id.for_setting(SettingId::StreamingQuality),
             &track_defaults.streaming_quality,
@@ -259,6 +273,7 @@ impl TrackDefaultsData {
             platform_integration,
             podcast_explicit,
             price,
+            speed_controls,
             streaming_quality,
             tags,
             theme,

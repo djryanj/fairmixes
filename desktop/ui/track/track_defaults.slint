@@ -99,7 +99,7 @@ export component TrackDefaults inherits Pane {
     }
 
     Section {
-        title: @tr("General Settings");
+        title: @tr("Extended Track Settings");
     }
 
     Select {
@@ -116,6 +116,14 @@ export component TrackDefaults inherits Pane {
             "frugal",
             "original"
         ];
+    }
+
+    Select {
+        docs: TrackDocs.speed_controls;
+        label: @tr("Speed Controls");
+        option: track_defaults.speed_controls;
+        option_labels: ["Allow listeners to adjust playback speed", "No speed controls"];
+        option_values: ["true", "false"];
     }
 
     Field {

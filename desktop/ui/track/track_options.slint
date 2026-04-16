@@ -206,6 +206,14 @@ export component TrackOptions inherits Pane {
         ];
     }
 
+    Select {
+        docs: TrackDocs.speed_controls;
+        label: @tr("Speed Controls");
+        option: track_options.speed_controls;
+        option_labels: ["Allow listeners to adjust playback speed", "No speed controls"];
+        option_values: ["true", "false"];
+    }
+
     Field {
         docs: TrackDocs.tags;
         label: @tr("Tagging Behavior");
