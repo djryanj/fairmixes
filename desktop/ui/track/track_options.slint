@@ -83,6 +83,14 @@ export component TrackOptions inherits Pane {
     }
 
     Select {
+        docs: TrackDocs.extra_downloads;
+        label: @tr("Extra Downloads");
+        option: track_options.extra_downloads;
+        option_labels: ["Enabled", "Disabled"];
+        option_values: ["true", "false"];
+    }
+
+    Select {
         docs: TrackDocs.download_access;
         label: @tr("Download Access");
         option: track_options.download_access;
@@ -176,6 +184,10 @@ export component TrackOptions inherits Pane {
 
     ThemeOptions {
         theme_options: track_options.theme;
+    }
+
+    Section {
+        title: @tr("Extended Track Settings");
     }
 
     Select {

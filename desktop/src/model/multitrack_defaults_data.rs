@@ -3,6 +3,7 @@
 
 use faircamp_core::{
     DownloadAccess,
+    ExtraDownloads,
     MultitrackDefaultChains,
     MultitrackDefaults,
     PlatformIntegration,
@@ -54,6 +55,13 @@ impl MultitrackDefaultsData {
             id.for_setting(SettingId::DownloadFormats),
             &multitrack_defaults.download_formats,
             None
+        );
+
+        let extra_downloads = OptionData::with_default_chain(
+            &multitrack_default_chains.extra_downloads,
+            id.for_setting(SettingId::ExtraDownloads),
+            &multitrack_defaults.extra_downloads,
+            Some(ExtraDownloads::default())
         );
 
         let m3u = OptionData::with_default_chain(
@@ -122,6 +130,7 @@ impl MultitrackDefaultsData {
             download_access,
             download_codes,
             download_formats,
+            extra_downloads,
             m3u,
             more_label,
             payment_info,
@@ -162,6 +171,12 @@ impl MultitrackDefaultsData {
             id.for_setting(SettingId::DownloadFormats),
             &multitrack_defaults.download_formats,
             None
+        );
+
+        let extra_downloads = OptionData::without_default_chain2(
+            id.for_setting(SettingId::ExtraDownloads),
+            &multitrack_defaults.extra_downloads,
+            Some(ExtraDownloads::default())
         );
 
         let m3u = OptionData::without_default_chain2(
@@ -221,6 +236,7 @@ impl MultitrackDefaultsData {
             download_access,
             download_codes,
             download_formats,
+            extra_downloads,
             m3u,
             more_label,
             payment_info,

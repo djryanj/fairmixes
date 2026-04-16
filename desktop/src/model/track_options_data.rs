@@ -69,6 +69,13 @@ impl TrackOptionsData {
             None
         );
 
+        let extra_downloads = OptionData::with_default_chain(
+            &track_default_chains.extra_downloads,
+            id.for_setting(SettingId::ExtraDownloads),
+            &track_options.extra_downloads,
+            Some(true)
+        );
+
         let homepage = OptionData::without_default_chain(
             id.for_setting(SettingId::Homepage),
             &track_options.homepage
@@ -198,6 +205,7 @@ impl TrackOptionsData {
             download_access,
             download_codes,
             download_formats,
+            extra_downloads,
             homepage,
             more,
             more_label,

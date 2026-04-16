@@ -10,6 +10,7 @@ use faircamp_core::{
     DownloadCodes,
     DownloadFormat,
     DownloadLinks,
+    ExtraDownloads,
     Flag,
     ImageReference,
     MultilineString,
@@ -96,6 +97,13 @@ impl ToFormString for DownloadLinks {
             .collect::<Vec<_>>()
             .join("\n")
             .into()
+    }
+}
+
+impl ToFormString for ExtraDownloads {
+    fn to_form_string(&self) -> SharedString {
+        let string: &str = self.into();
+        SharedString::from(string)
     }
 }
 

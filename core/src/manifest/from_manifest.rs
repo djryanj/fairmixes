@@ -303,52 +303,31 @@ impl FromManifest for ExtraDownloads {
         if let Ok(field) = element.as_field() {
             if let Ok(result) = field.value() {
                 if let Some(value) = result {
-                    match value {
-                        "bundled" => return Ok(ExtraDownloads::BUNDLED),
-                        "disabled" => return Ok(ExtraDownloads::DISABLED),
-                        "separate" => return Ok(ExtraDownloads::SEPARATE),
-                        _ => {
+                    match ExtraDownloads::try_from(value) {
+                        Ok(extra_downloads) => return Ok(extra_downloads),
+                        Err(()) => {
                             return Err(InvalidOptionError::BadValue {
-                                allowed_values: &["bundled", "disabled", "separate"]
+                                allowed_values: &["bundled", "bundled+separate", "disabled", "separate"]
                             });
                         }
                     }
                 }
-            } else if let Ok(items) = field.items() {
-                let mut extra_downloads = ExtraDownloads::DISABLED;
-
-                for item in items {
-                    match item.value() {
-                        Some("bundled") => extra_downloads.bundled = true,
-                        Some("disabled") => extra_downloads = ExtraDownloads::DISABLED,
-                        Some("separate") => extra_downloads.separate = true,
-                        Some(_) => {
-                            return Err(InvalidOptionError::BadValue {
-                                allowed_values: &["bundled", "disabled", "separate"]
-                            });
-                        }
-                        None => ()
-                    }
-                }
-
-                return Ok(extra_downloads);
             }
         }
 
         fn examples(key: &str, scope: &DerivedScope) -> String {
             formatdoc!("
-                {scope}{key} needs to be provided either as a field with a value (e.g. '{key}: disabled') or as a field with items, e.g.:
+                {scope}{key} needs to be provided as a field with a value, e.g.:
 
-                {scope}{key}:
-                - bundled
-                - separate
+                {scope}{key}: bundled
+                {scope}{key}: separate
+                {scope}{key}: bundled+separate
+                {scope}{key}: disabled
 
-                (The available options are 'bundled', 'disabled' and 'separate')
+                (The available options are 'bundled', 'bundled+separate', 'disabled' and 'separate')
             ")
         }
 
-        // TODO: Actually "NoFieldWithValueOrFieldWithAttributes", follow up
-        // with this topic/design question in general
         Err(InvalidOptionError::NoFieldWithValue { examples })
     }
 }

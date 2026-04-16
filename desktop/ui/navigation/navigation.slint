@@ -94,7 +94,7 @@ component FlatNavigation inherits VerticalLayout {
 
                     HeaderAction {
                         icon: @image-url("icons/index.svg");
-                        label: @tr("Flat view");
+                        label: @tr("Flat");
 
                         clicked => {
                             Globals.navigation_mode = NavigationMode.Tree;
@@ -197,7 +197,7 @@ component TreeNavigation inherits VerticalLayout {
 
                     HeaderAction {
                         icon: @image-url("icons/index.svg");
-                        label: @tr("Tree view");
+                        label: @tr("Tree");
 
                         clicked => {
                             Globals.navigation_mode = NavigationMode.Flat;
@@ -241,7 +241,7 @@ export component Navigation inherits Rectangle {
 
             // Button {
             //     primary: simple;
-            //     text: simple ? @tr("Tree view") : @tr("List view");
+            //     text: simple ? @tr("Tree") : @tr("Flat");
             //     clicked => { simple = !simple; };
             // }
 

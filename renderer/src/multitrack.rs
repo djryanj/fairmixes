@@ -221,7 +221,7 @@ pub fn render_multitrack(
             }
 
             // Write multitrack extras for discrete download access (outside of archives/zips)
-            if multitrack.extra_downloads.separate {
+            if multitrack.extra_downloads.separate() {
                 for extra in &multitrack.extras {
                     let hash = hash_with_salt(&site.url_salt, |hasher| {
                         multitrack.permalink.hash(hasher);

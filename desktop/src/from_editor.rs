@@ -10,6 +10,7 @@ use faircamp_core::{
     CoverGenerator,
     DownloadAccess,
     DownloadCodes,
+    ExtraDownloads,
     Flag,
     ImageReference,
     MultilineString,
@@ -72,6 +73,12 @@ impl FromEditor for DownloadAccess {
 impl FromEditor for DownloadCodes {
     fn from_editor(string: &str) -> DownloadCodes {
         DownloadCodes::from_multiline_unchecked(string)
+    }
+}
+
+impl FromEditor for ExtraDownloads {
+    fn from_editor(string: &str) -> ExtraDownloads {
+        ExtraDownloads::try_from(string).unwrap()
     }
 }
 

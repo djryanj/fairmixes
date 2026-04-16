@@ -45,6 +45,14 @@ export component TrackDefaults inherits Pane {
     }
 
     Select {
+        docs: TrackDocs.extra_downloads;
+        label: @tr("Extra Downloads");
+        option: track_defaults.extra_downloads;
+        option_labels: ["Enabled", "Disabled"];
+        option_values: ["true", "false"];
+    }
+
+    Select {
         docs: TrackDocs.download_access;
         label: @tr("Download Access");
         option: track_defaults.download_access;

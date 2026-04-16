@@ -54,6 +54,14 @@ export component MultitrackDefaults inherits Pane {
     }
 
     Select {
+        docs: MultitrackDocs.extra_downloads;
+        label: @tr("Extra Downloads");
+        option: multitrack_defaults.extra_downloads;
+        option_labels: ["Bundled", "Separate", "Bundled & Separate", "Disabled"];
+        option_values: ["bundled", "separate", "bundled+separate", "disabled"];
+    }
+
+    Select {
         docs: MultitrackDocs.download_access;
         label: @tr("Download Access");
         option: multitrack_defaults.download_access;

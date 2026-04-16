@@ -37,12 +37,6 @@ pub enum DownloadAccessBundle {
     }
 }
 
-#[derive(Clone, Debug, Deserialize, Serialize)]
-pub struct ExtraDownloads {
-    pub bundled: bool,
-    pub separate: bool
-}
-
 impl DownloadAccess {
     pub fn disabled_or_external(&self) -> bool {
         match self {
@@ -107,10 +101,4 @@ impl DownloadAccessBundle {
             }
         }
     }
-}
-
-impl ExtraDownloads {
-    pub const BUNDLED: ExtraDownloads = ExtraDownloads { bundled: true, separate: false };
-    pub const DISABLED: ExtraDownloads = ExtraDownloads { bundled: false, separate: false };
-    pub const SEPARATE: ExtraDownloads = ExtraDownloads { bundled: false, separate: true };
 }

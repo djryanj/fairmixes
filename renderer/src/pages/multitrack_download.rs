@@ -139,7 +139,10 @@ pub fn multitrack_download_html(
         String::new()
     };
 
-    let extra_downloads = if multitrack.extra_downloads.separate && (multitrack.cover.is_some() || !multitrack.extras.is_empty()) {
+    let extra_downloads = if
+        multitrack.extra_downloads.separate() &&
+        (multitrack.cover.is_some() || !multitrack.extras.is_empty())
+    {
         let cover_entry = if let Some(cover) = &multitrack.cover {
             let largest_cover_asset = cover.largest();
             let filename = cover_image_target_filename(largest_cover_asset, &cover.content_hash);

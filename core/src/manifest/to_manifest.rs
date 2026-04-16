@@ -161,20 +161,8 @@ impl ToManifest for ExtraDownloads {
         key: &str,
         scope_prefix: &str
     ) -> String {
-        // TODO: This does not retain the original user input, probably
-        // refactor as enum that does.
-        match (self.bundled, self.separate) {
-            (true, true) => {
-                format!("\
-                    {scope_prefix}{key}:\n\
-                    - bundled\n\
-                    - separate\
-                ")
-            }
-            (true, false) => format!("{scope_prefix}{key}: bundled"),
-            (false, true) => format!("{scope_prefix}{key}: separate"),
-            (false, false) => format!("{scope_prefix}{key}: disabled")
-        }
+        let string: &str = self.into();
+        format!("{scope_prefix}{key}: {string}")
     }
 }
 

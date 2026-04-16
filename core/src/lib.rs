@@ -19,6 +19,7 @@ mod directory;
 mod download_format;
 mod downloads;
 mod error;
+mod extra_downloads;
 mod fair_dir;
 mod favicon;
 mod feeds;
@@ -134,24 +135,15 @@ pub use context::Context;
 pub use cover_generator::CoverGenerator;
 pub use debug::debug_site;
 pub use deploy::deploy;
-pub use directory::{
-    InvalidDir,
-    ValidDir
-};
+pub use directory::{InvalidDir, ValidDir};
 pub use download_format::DownloadFormat;
-pub use downloads::{
-    DownloadAccess,
-    DownloadAccessBundle,
-    ExtraDownloads
-};
+pub use downloads::{DownloadAccess, DownloadAccessBundle};
 pub use error::Error;
+pub use extra_downloads::ExtraDownloads;
 pub use favicon::Favicon;
 pub use feeds::Feeds;
 pub use idle_subdir::IdleSubdir;
-pub use image::{
-    FeedImageAsset,
-    ImageReference
-};
+pub use image::{FeedImageAsset, ImageReference};
 pub use link::Link;
 pub use locale::Locale;
 pub use manifest::{

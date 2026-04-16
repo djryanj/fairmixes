@@ -363,11 +363,12 @@ impl Multitrack {
             .unwrap_or(false)
     }
 
-    pub fn extra_downloads(&self) -> &ExtraDownloads {
+    pub fn extra_downloads(&self) -> ExtraDownloads {
         self.manifest.locals.extra_downloads
             .value()
             .or(self.default_chains.multitrack.extra_downloads.closest())
-            .unwrap_or(&ExtraDownloads::BUNDLED)
+            .copied()
+            .unwrap_or(ExtraDownloads::default())
     }
 
     pub fn local_error_count(&self) -> usize {
@@ -412,7 +413,7 @@ impl Multitrack {
             image_view.hash.hash(&mut hasher);
         }
 
-        if self.extra_downloads().bundled && !self.extras.is_empty() {
+        if self.extra_downloads().bundled() && !self.extras.is_empty() {
             // There is no relevant order for extras, they are just included in the zip as
             // files. For hashing we need to ensure a stable order, and as there is no such
             // guarantee coming from where they are initialized, we sort them here.
@@ -449,7 +450,7 @@ impl Multitrack {
                 image_view.hash.hash(&mut hasher);
             }
 
-            if self.extra_downloads().bundled &&
+            if self.extra_downloads().bundled() &&
                 track.extra_downloads() &&
                 !track.extras.is_empty()
             {
@@ -473,13 +474,7 @@ impl Multitrack {
 
     pub fn download_assets_available(&self) -> bool {
         !self.download_formats().is_empty() ||
-        (
-            (
-                self.extra_downloads().bundled ||
-                self.extra_downloads().separate
-            ) &&
-            !self.extras.is_empty()
-        )
+        (self.extra_downloads().enabled() && !self.extras.is_empty())
     }
 
     pub fn homepage(&self) -> bool {

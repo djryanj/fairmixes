@@ -11,7 +11,6 @@ use faircamp_util::ffs;
 use crate::{
     Cache,
     Context,
-    CoverGenerator,
     DerivedScope,
     Emitter,
     Error,

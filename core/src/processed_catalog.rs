@@ -1184,7 +1184,7 @@ impl ProcFeedImage {
 impl ProcMultitrack {
     pub fn download_assets_available(&self) -> bool {
         !self.archives.is_empty() ||
-        ((self.extra_downloads.bundled || self.extra_downloads.separate) && !self.extras.is_empty())
+        (self.extra_downloads.enabled() && !self.extras.is_empty())
     }
 
     pub fn longest_track_duration(&self) -> f32 {

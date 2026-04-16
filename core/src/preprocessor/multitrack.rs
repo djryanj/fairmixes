@@ -240,7 +240,7 @@ pub fn preprocess_downloadable_files<R: Reporter>(
             // Write track cover and/or extras to a subdirectory named like the track
             if track.manifest.locals.cover.is_set() ||
                 (
-                    multitrack.extra_downloads().bundled &&
+                    multitrack.extra_downloads().bundled() &&
                     track.extra_downloads() &&
                     !track.extras.is_empty()
                 )
@@ -299,9 +299,7 @@ pub fn preprocess_downloadable_files<R: Reporter>(
                 }
 
                 // Write track extras
-                if multitrack.extra_downloads().bundled &&
-                    track.extra_downloads()
-                {
+                if multitrack.extra_downloads().bundled() && track.extra_downloads() {
                     for extra in &track.extras {
                         let extra_filename = deduplicate_extra_filename(
                             &extra.sanitized_filename,
@@ -365,7 +363,7 @@ pub fn preprocess_downloadable_files<R: Reporter>(
         }
 
         // Write multitrack extras
-        if multitrack.extra_downloads().bundled {
+        if multitrack.extra_downloads().bundled() {
             for extra in &multitrack.extras {
                 let extra_filename = deduplicate_extra_filename(
                     &extra.sanitized_filename,
