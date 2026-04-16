@@ -13,9 +13,9 @@ import { Artist } from "artist/artist.slint";
 import { Catalog } from "catalog/catalog.slint";
 import { InvalidDir } from "invalid_dir/invalid_dir.slint";
 import { Multitrack } from "multitrack/multitrack.slint";
+import { Navigation } from "navigation/navigation.slint";
 import { Notifications } from "notifications.slint";
 import { SiteGroup } from "site_group/site_group.slint";
-import { Navigation } from "site_tree/navigation.slint";
 import { Track } from "track/track.slint";
 import { TrackGroup } from "track_group/track_group.slint";
 import { ValidDir } from "valid_dir/valid_dir.slint";
@@ -26,10 +26,10 @@ import {
     CatalogData,
     InvalidDirData,
     MultitrackData,
+    NavigationData,
     NavigationMode,
     SiteData,
     SiteGroupData,
-    SiteTreeData,
     TrackData,
     TrackGroupData,
     ValidDirData
@@ -43,7 +43,7 @@ export component SiteWindow inherits Window {
     callback close;
     callback create_artist;
     callback create_catalog;
-    callback filter_site_tree(string);
+    callback filter_navigation(string);
     callback notify_saved <=> notifications.notify_saved;
     callback notify_updated <=> notifications.notify_updated;
     callback preprocess;
@@ -66,8 +66,8 @@ export component SiteWindow inherits Window {
 
     in property <bool> build_enabled: false;
     in property <[string]> errors;
+    in property <NavigationData> navigation;
     in property <string> path;
-    in property <SiteTreeData> site_tree;
 
     preferred-height: 720px;
     icon: @image-url("../../../assets/favicon.svg");
@@ -175,12 +175,12 @@ export component SiteWindow inherits Window {
 
         Navigation {
             build_enabled: build_enabled;
-            site_tree: site_tree;
+            navigation: navigation;
 
             build => build();
             create_artist => create_artist();
             create_catalog => create_catalog();
-            filter(query) => filter_site_tree(query);
+            filter(query) => filter_navigation(query);
         }
 
         if active_view == ActiveView.Artist : Artist {

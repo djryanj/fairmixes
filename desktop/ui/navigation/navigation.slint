@@ -11,14 +11,14 @@ import { SizableIcon } from "icons.slint";
 import { Globals } from "globals.slint";
 import { Link } from "link.slint";
 import {
+    FlatNavigationItemData,
+    NavigationData,
     NavigationMode,
-    SiteTreeData,
-    SiteTreeDirData,
-    SiteTreeListItemData
+    TreeNavigationItemData
 } from "model.slint";
 
-import { SiteTreeDir } from "./site_tree_dir.slint";
-import { SiteTreeListItem  } from "./site_tree_list_item.slint";
+import { TreeNavigationItem } from "./tree_navigation_item.slint";
+import { FlatNavigationItem  } from "./flat_navigation_item.slint";
 
 component Header inherits HorizontalLayout {
     in property <string> label;
@@ -79,7 +79,7 @@ component FlatNavigation inherits VerticalLayout {
     callback create_catalog;
     callback create_release;
 
-    in property <SiteTreeData> site_tree;
+    in property <NavigationData> navigation;
 
     ScrollView {
         horizontal-scrollbar-policy: always-off;
@@ -102,13 +102,13 @@ component FlatNavigation inherits VerticalLayout {
                     }
                 }
 
-                SiteTreeListItem {
+                FlatNavigationItem {
                     active: Globals.active_source_path.is_empty;
-                    list_item: site_tree.site;
+                    flat_item: navigation.site;
                 }
             }
 
-            if site_tree.catalogs.length > 0 : VerticalLayout {
+            if navigation.catalogs.length > 0 : VerticalLayout {
                 Header {
                     label: @tr("Catalogs");
 
@@ -123,13 +123,13 @@ component FlatNavigation inherits VerticalLayout {
                     }
                 }
 
-                for list_item in site_tree.catalogs : SiteTreeListItem {
-                    active: Globals.active_source_path == list_item.source_path;
-                    list_item: list_item;
+                for flat_item in navigation.catalogs : FlatNavigationItem {
+                    active: Globals.active_source_path == flat_item.source_path;
+                    flat_item: flat_item;
                 }
             }
 
-            if site_tree.artists.length > 0 : VerticalLayout {
+            if navigation.artists.length > 0 : VerticalLayout {
                 Header {
                     label: @tr("Artists");
 
@@ -144,13 +144,13 @@ component FlatNavigation inherits VerticalLayout {
                     }
                 }
 
-                for list_item in site_tree.artists : SiteTreeListItem {
-                    active: Globals.active_source_path == list_item.source_path;
-                    list_item: list_item;
+                for flat_item in navigation.artists : FlatNavigationItem {
+                    active: Globals.active_source_path == flat_item.source_path;
+                    flat_item: flat_item;
                 }
             }
 
-            if site_tree.releases.length > 0 : VerticalLayout {
+            if navigation.releases.length > 0 : VerticalLayout {
                 Header {
                     label: @tr("Releases");
 
@@ -165,20 +165,20 @@ component FlatNavigation inherits VerticalLayout {
                     }
                 }
 
-                for list_item in site_tree.releases : SiteTreeListItem {
-                    active: Globals.active_source_path == list_item.source_path;
-                    list_item: list_item;
+                for flat_item in navigation.releases : FlatNavigationItem {
+                    active: Globals.active_source_path == flat_item.source_path;
+                    flat_item: flat_item;
                 }
             }
 
-            if site_tree.invalid_dirs.length > 0 : VerticalLayout {
+            if navigation.invalid_dirs.length > 0 : VerticalLayout {
                 Header {
                     label: @tr("Invalid directories");
                 }
 
-                for list_item in site_tree.invalid_dirs : SiteTreeListItem {
-                    active: Globals.active_source_path == list_item.source_path;
-                    list_item: list_item;
+                for flat_item in navigation.invalid_dirs : FlatNavigationItem {
+                    active: Globals.active_source_path == flat_item.source_path;
+                    flat_item: flat_item;
                 }
             }
         }
@@ -186,7 +186,7 @@ component FlatNavigation inherits VerticalLayout {
 }
 
 component TreeNavigation inherits VerticalLayout {
-    in property <SiteTreeData> site_tree;
+    in property <NavigationData> navigation;
 
     ScrollView {
         VerticalLayout {
@@ -205,14 +205,14 @@ component TreeNavigation inherits VerticalLayout {
                     }
             }
 
-            if site_tree.dirs.length > 0 : VerticalLayout {
-                for site_tree_dir in site_tree.dirs : SiteTreeDir {
-                    active: Globals.active_source_path == site_tree_dir.source_path;
-                    site_tree_dir: site_tree_dir;
+            if navigation.tree.length > 0 : VerticalLayout {
+                for navigation_dir in navigation.tree : TreeNavigationItem {
+                    active: Globals.active_source_path == navigation_dir.source_path;
+                    navigation_dir: navigation_dir;
                 }
             }
 
-            if site_tree.dirs.length == 0 : Header {
+            if navigation.tree.length == 0 : Header {
                 label: @tr("Nothing yet");
             }
         }
@@ -227,7 +227,7 @@ export component Navigation inherits Rectangle {
     callback filter(string);
 
     in property <bool> build_enabled;
-    in property <SiteTreeData> site_tree;
+    in property <NavigationData> navigation;
 
     max-width: 32rem;
     min-width: 24rem;
@@ -251,7 +251,7 @@ export component Navigation inherits Rectangle {
             // }
 
             if Globals.navigation_mode == NavigationMode.Flat : FlatNavigation {
-                site_tree: site_tree;
+                navigation: navigation;
 
                 create_artist => create_artist();
                 create_catalog => create_catalog();
@@ -259,7 +259,7 @@ export component Navigation inherits Rectangle {
             }
 
             if Globals.navigation_mode == NavigationMode.Tree : TreeNavigation {
-                site_tree: site_tree;
+                navigation: navigation;
             }
         }
 

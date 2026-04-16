@@ -3,7 +3,7 @@
 
 import { Palette } from "std-widgets.slint";
 
-import { SiteTreeDirType } from "model.slint";
+import { NavigationItemType } from "model.slint";
 
 export component SizableIcon inherits Image {
     in property <float> size: 1;
@@ -19,37 +19,49 @@ export component DefaultIcon inherits SizableIcon {
 }
 
 export component DirIcon inherits Image {
-    in property <SiteTreeDirType> type;
+    in property <NavigationItemType> type;
 
-    function custom_color(type: SiteTreeDirType) -> color {
-        if type == SiteTreeDirType.Artist { return #264653; }
-        if type == SiteTreeDirType.Catalog { return #2a9d8f; }
-        if type == SiteTreeDirType.Multitrack { return #e9c46a; }
-        if type == SiteTreeDirType.Site { return #e76f51; }
-        if type == SiteTreeDirType.SiteGroup { return #e76f51; }
-        if type == SiteTreeDirType.Track { return #f4a261; }
-        if type == SiteTreeDirType.TrackGroup { return #f4a261; }
+    function custom_color(type: NavigationItemType) -> color {
+        if type == NavigationItemType.Artist { return #264653; }
+        if type == NavigationItemType.Catalog { return #2a9d8f; }
+        if type == NavigationItemType.Multitrack { return #e9c46a; }
+        if type == NavigationItemType.Site { return #e76f51; }
+        if type == NavigationItemType.SiteGroup { return #e76f51; }
+        if type == NavigationItemType.Track { return #f4a261; }
+        if type == NavigationItemType.TrackGroup { return #f4a261; }
 
         Palette.foreground
     }
 
-    function custom_description(type: SiteTreeDirType) -> string {
-        if type == SiteTreeDirType.Artist { return @tr("Artist"); }
-        if type == SiteTreeDirType.Catalog { return @tr("Catalog"); }
-        if type == SiteTreeDirType.Multitrack { return @tr("Multitrack"); }
-        if type == SiteTreeDirType.Site { return @tr("Site"); }
-        if type == SiteTreeDirType.SiteGroup { return @tr("SiteGroup"); }
-        if type == SiteTreeDirType.Track { return @tr("Track"); }
-        if type == SiteTreeDirType.TrackGroup { return @tr("Track Group"); }
+    function custom_description(type: NavigationItemType) -> string {
+        if type == NavigationItemType.Artist { return @tr("Artist"); }
+        if type == NavigationItemType.Catalog { return @tr("Catalog"); }
+        if type == NavigationItemType.Multitrack { return @tr("Multitrack"); }
+        if type == NavigationItemType.Site { return @tr("Site"); }
+        if type == NavigationItemType.SiteGroup { return @tr("SiteGroup"); }
+        if type == NavigationItemType.Track { return @tr("Track"); }
+        if type == NavigationItemType.TrackGroup { return @tr("Track Group"); }
 
         ""
+    }
+
+    function custom_source(type: NavigationItemType) -> image {
+        if type == NavigationItemType.Artist { return @image-url("icons/artist.svg"); }
+        if type == NavigationItemType.Catalog { return @image-url("icons/catalog.svg"); }
+        if type == NavigationItemType.Multitrack { return @image-url("icons/multitrack.svg"); }
+        if type == NavigationItemType.Site { return @image-url("icons/directory.svg"); }
+        if type == NavigationItemType.SiteGroup { return @image-url("icons/directory.svg"); }
+        if type == NavigationItemType.Track { return @image-url("icons/track.svg"); }
+        if type == NavigationItemType.TrackGroup { return @image-url("icons/directory.svg"); }
+
+        @image-url("icons/directory.svg")
     }
 
     accessible-description: custom_description(type);
     colorize: custom_color(type);
     preferred-height: 16px;
     preferred-width: 16px;
-    source: @image-url("icons/directory.svg");
+    source: custom_source(type);
 }
 
 export component FoldedIcon inherits Image {

@@ -15,24 +15,23 @@ import {
 import {
     ActivePane,
     Folding,
-    SiteTreeDirType,
-    SiteTreeListItemData
+    FlatNavigationItemData
 } from "model.slint";
 
 import { Group } from "./group.slint";
 
-export component SiteTreeListItem inherits HorizontalLayout {
+export component FlatNavigationItem inherits HorizontalLayout {
     in property <bool> active;
-    in property <SiteTreeListItemData> list_item;
+    in property <FlatNavigationItemData> flat_item;
 
     function view() {
         Globals.view(
             ActivePane.Locals,
-            list_item.source_path
+            flat_item.source_path
         );
     }
 
-    if !list_item.filtered : Rectangle {
+    if !flat_item.filtered : Rectangle {
         border-radius: 3px;
 
         states [
@@ -58,7 +57,7 @@ export component SiteTreeListItem inherits HorizontalLayout {
         HorizontalLayout {
             alignment: space-between;
             padding-bottom: 0.2rem;
-            padding-left: list_item.depth * 1rem + 0.2rem;
+            padding-left: flat_item.depth * 1rem + 0.2rem;
             padding-right: 0.2rem;
             padding-top: 0.2rem;
 
@@ -67,17 +66,17 @@ export component SiteTreeListItem inherits HorizontalLayout {
 
                 Rectangle {
                     DirIcon {
-                        type: list_item.type;
+                        type: flat_item.type;
                     }
 
-                    if list_item.folding != Folding.Unfoldable : TouchArea {
-                        clicked => Globals.flat_navigation_toggle_folded(list_item.source_path);
+                    if flat_item.folding != Folding.Unfoldable : TouchArea {
+                        clicked => Globals.flat_navigation_toggle_folded(flat_item.source_path);
                     }
 
-                    // if list_item.folding != Folding.Unfoldable : TouchArea {
-                    //     folded: list_item.folding == Folding.Folded;
+                    // if flat_item.folding != Folding.Unfoldable : TouchArea {
+                    //     folded: flat_item.folding == Folding.Folded;
 
-                    //     clicked => Globals.toggle_folded(list_item.source_path);
+                    //     clicked => Globals.toggle_folded(flat_item.source_path);
                     // }
                 }
 
@@ -86,20 +85,20 @@ export component SiteTreeListItem inherits HorizontalLayout {
 
                     Text {
                         font-weight: active ? 600 : 400;
-                        text: list_item.label;
+                        text: flat_item.label;
                     }
                 }
 
-                if list_item.errors > 0 : ErrorIcon { }
-                if list_item.homepage : HomepageIcon { }
-                if list_item.offline : OfflineIcon { }
-                if list_item.unlisted : UnlistedIcon { }
+                if flat_item.errors > 0 : ErrorIcon { }
+                if flat_item.homepage : HomepageIcon { }
+                if flat_item.offline : OfflineIcon { }
+                if flat_item.unlisted : UnlistedIcon { }
             }
 
-            if list_item.groups.length > 0 : HorizontalLayout {
+            if flat_item.groups.length > 0 : HorizontalLayout {
                 spacing: 0.25rem;
 
-                for group in list_item.groups : Group {
+                for group in flat_item.groups : Group {
                     group: group;
                 }
             }

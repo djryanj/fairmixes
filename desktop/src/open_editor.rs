@@ -42,10 +42,10 @@ use crate::build;
 use crate::create_artist;
 use crate::create_catalog;
 use crate::fold;
+use crate::navigation_data;
 use crate::open_url;
 use crate::persist;
 use crate::preprocess;
-use crate::site_tree;
 use crate::view;
 use crate::watch;
 
@@ -165,31 +165,31 @@ fn show_site_window(
 
     // Register site tree
 
-    let site_tree_data = site_tree(&gui_context.context, &site);
+    let navigation_data = navigation_data(&gui_context.context, &site);
 
-    site_window.set_site_tree(site_tree_data);
+    site_window.set_navigation(navigation_data);
 
     let site_window_weak = site_window.as_weak();
-    site_window.on_filter_site_tree(move |query| {
+    site_window.on_filter_navigation(move |query| {
         let site_window = site_window_weak.unwrap();
-        let site_tree_data = site_window.get_site_tree();
+        let navigation_data = site_window.get_navigation();
 
-        for (row_index, artist) in site_tree_data.artists.iter().enumerate() {
+        for (row_index, artist) in navigation_data.artists.iter().enumerate() {
             let mut artist_cloned = artist.clone();
             artist_cloned.filtered = !artist.label.as_str().contains(query.as_str());
-            site_tree_data.artists.set_row_data(row_index, artist_cloned);
+            navigation_data.artists.set_row_data(row_index, artist_cloned);
         }
 
-        for (row_index, dir) in site_tree_data.dirs.iter().enumerate() {
-            let mut dir_cloned = dir.clone();
-            dir_cloned.filtered = !dir.label.as_str().contains(query.as_str());
-            site_tree_data.dirs.set_row_data(row_index, dir_cloned);
-        }
-
-        for (row_index, release) in site_tree_data.releases.iter().enumerate() {
+        for (row_index, release) in navigation_data.releases.iter().enumerate() {
             let mut release_cloned = release.clone();
             release_cloned.filtered = !release.label.as_str().contains(query.as_str());
-            site_tree_data.releases.set_row_data(row_index, release_cloned);
+            navigation_data.releases.set_row_data(row_index, release_cloned);
+        }
+
+        for (row_index, tree_item) in navigation_data.tree.iter().enumerate() {
+            let mut tree_item_cloned = tree_item.clone();
+            tree_item_cloned.filtered = !tree_item.label.as_str().contains(query.as_str());
+            navigation_data.tree.set_row_data(row_index, tree_item_cloned);
         }
     });
 

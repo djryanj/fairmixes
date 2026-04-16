@@ -45,6 +45,7 @@ use crate::{
     TrackData,
     TrackGroupData
 };
+use crate::navigation_data;
 use crate::spawn_popup;
 
 fn filesystem_error(error: ffs::Error, manifest_type: &str) {
@@ -484,6 +485,11 @@ pub fn persist_artist<R: Reporter + 'static>(
             let artist_data = ArtistData::from(&*artist);
             site_window.set_artist(artist_data);
 
+            let site = gui_context.site_ref();
+
+            let navigation_data = navigation_data(context, &site);
+            site_window.set_navigation(navigation_data);
+
             if let Err(error) = artist.write_manifest_to_disk(context) {
                 filesystem_error(error, "artist");
                 return false;
@@ -562,6 +568,11 @@ pub fn persist_catalog<R: Reporter + 'static>(
         Ok(catalog) => {
             let catalog_data = CatalogData::from(&*catalog);
             site_window.set_catalog(catalog_data);
+
+            let site = gui_context.site_ref();
+
+            let navigation_data = navigation_data(context, &site);
+            site_window.set_navigation(navigation_data);
 
             if let Err(error) = catalog.write_manifest_to_disk(context) {
                 filesystem_error(error, "catalog");
@@ -672,6 +683,11 @@ pub fn persist_multitrack<R: Reporter + 'static>(
         Ok(multitrack) => {
             let multitrack_data = MultitrackData::from(&*multitrack);
             site_window.set_multitrack(multitrack_data);
+
+            let site = gui_context.site_ref();
+
+            let navigation_data = navigation_data(context, &site);
+            site_window.set_navigation(navigation_data);
 
             if let Err(error) = multitrack.write_manifest_to_disk(context) {
                 filesystem_error(error, "multitrack");
@@ -819,6 +835,9 @@ pub fn persist_site<R: Reporter + 'static>(
             let site_data = SiteData::from(&gui_context.context, &*site);
             site_window.set_site(site_data);
 
+            let navigation_data = navigation_data(context, &site);
+            site_window.set_navigation(navigation_data);
+
             if let Err(error) = site.write_manifest_to_disk(context) {
                 filesystem_error(error, "site");
                 return false;
@@ -956,6 +975,11 @@ pub fn persist_site_group<R: Reporter + 'static>(
             let site_group_data = SiteGroupData::from(&*site_group);
             site_window.set_site_group(site_group_data);
 
+            let site = gui_context.site_ref();
+
+            let navigation_data = navigation_data(context, &site);
+            site_window.set_navigation(navigation_data);
+
             if let Err(error) = site_group.write_manifest_to_disk(context) {
                 filesystem_error(error, "defaults");
                 return false;
@@ -1041,6 +1065,11 @@ pub fn persist_track<R: Reporter + 'static>(
             let track_data = TrackData::from(&*track);
             site_window.set_track(track_data);
 
+            let site = gui_context.site_ref();
+
+            let navigation_data = navigation_data(context, &site);
+            site_window.set_navigation(navigation_data);
+
             if let Err(error) = track.write_manifest_to_disk(context) {
                 filesystem_error(error, "track");
                 return false;
@@ -1107,6 +1136,11 @@ pub fn persist_track_group<R: Reporter + 'static>(
         Ok(track_group) => {
             let track_group_data = TrackGroupData::from(&*track_group);
             site_window.set_track_group(track_group_data);
+
+            let site = gui_context.site_ref();
+
+            let navigation_data = navigation_data(context, &site);
+            site_window.set_navigation(navigation_data);
 
             if let Err(error) = track_group.write_manifest_to_disk(context) {
                 filesystem_error(error, "defaults");

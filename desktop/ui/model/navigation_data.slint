@@ -9,12 +9,7 @@ export enum Folding {
     Unfoldable
 }
 
-export enum NavigationMode {
-    Flat,
-    Tree
-}
-
-export enum SiteTreeDirType {
+export enum NavigationItemType {
     Artist,
     Catalog,
     Invalid,
@@ -26,20 +21,12 @@ export enum SiteTreeDirType {
     Valid
 }
 
-export struct SiteTreeDirData {
-    depth: int,
-    errors: int,
-    filtered: bool,
-    folding: Folding,
-    homepage: bool,
-    label: string,
-    offline: bool,
-    source_path: string,
-    type: SiteTreeDirType,
-    unlisted: bool
+export enum NavigationMode {
+    Flat,
+    Tree
 }
 
-export struct SiteTreeListItemData {
+export struct FlatNavigationItemData {
     depth: int,
     errors: int,
     filtered: bool,
@@ -49,15 +36,28 @@ export struct SiteTreeListItemData {
     label: string,
     offline: bool,
     source_path: string,
-    type: SiteTreeDirType,
+    type: NavigationItemType,
     unlisted: bool
 }
 
-export struct SiteTreeData {
-    artists: [SiteTreeListItemData],
-    catalogs: [SiteTreeListItemData],
-    dirs: [SiteTreeDirData],
-    invalid_dirs: [SiteTreeListItemData],
-    releases: [SiteTreeListItemData],
-    site: SiteTreeListItemData
+export struct TreeNavigationItemData {
+    depth: int,
+    errors: int,
+    filtered: bool,
+    folding: Folding,
+    homepage: bool,
+    label: string,
+    offline: bool,
+    source_path: string,
+    type: NavigationItemType,
+    unlisted: bool
+}
+
+export struct NavigationData {
+    artists: [FlatNavigationItemData],
+    catalogs: [FlatNavigationItemData],
+    invalid_dirs: [FlatNavigationItemData],
+    releases: [FlatNavigationItemData],
+    site: FlatNavigationItemData,
+    tree: [TreeNavigationItemData]
 }

@@ -52,50 +52,50 @@ pub fn bind_flat_navigation_toggle_folded<R: Reporter + 'static>(
     site_window.global::<Globals>().on_flat_navigation_toggle_folded(move |source_path_shared| {
         let site_window = site_window_weak.unwrap();
 
-        let site_tree_data = site_window.get_site_tree();
+        let navigation_data = site_window.get_navigation();
 
         let mut filter_releases = None;
 
         // Fold release list directories
-        for (row_index, list_item) in site_tree_data.releases.iter().enumerate() {
+        for (row_index, flat_item) in navigation_data.releases.iter().enumerate() {
             if let Some((filter, filter_depth)) = &filter_releases {
-                if list_item.depth < *filter_depth {
+                if flat_item.depth < *filter_depth {
                     // We hit a sibling (or a parent's sibling) of the element
                     // we folded/unfolded, meaning we can exit early
                     break;
-                } else if list_item.depth == *filter_depth {
-                    let mut list_item_cloned = list_item.clone();
+                } else if flat_item.depth == *filter_depth {
+                    let mut flat_item_cloned = flat_item.clone();
 
                     if *filter {
-                        list_item_cloned.filtered = true;
-                        list_item_cloned.folding.fold();
+                        flat_item_cloned.filtered = true;
+                        flat_item_cloned.folding.fold();
                     } else {
-                        list_item_cloned.filtered = false;
+                        flat_item_cloned.filtered = false;
                     }
 
-                    site_tree_data.releases.set_row_data(row_index, list_item_cloned);
-                } else /* if list_item.depth > *filter_depth */ {
+                    navigation_data.releases.set_row_data(row_index, flat_item_cloned);
+                } else /* if flat_item.depth > *filter_depth */ {
                     if *filter {
-                        let mut list_item_cloned = list_item.clone();
-                        list_item_cloned.filtered = true;
-                        list_item_cloned.folding.fold();
-                        site_tree_data.releases.set_row_data(row_index, list_item_cloned);
+                        let mut flat_item_cloned = flat_item.clone();
+                        flat_item_cloned.filtered = true;
+                        flat_item_cloned.folding.fold();
+                        navigation_data.releases.set_row_data(row_index, flat_item_cloned);
                     }
                 }
             }
 
-            if list_item.folding != Folding::Unfoldable {
-                if list_item.source_path == source_path_shared {
-                    let mut list_item_cloned = list_item.clone();
+            if flat_item.folding != Folding::Unfoldable {
+                if flat_item.source_path == source_path_shared {
+                    let mut flat_item_cloned = flat_item.clone();
 
-                    list_item_cloned.folding.toggle();
+                    flat_item_cloned.folding.toggle();
 
                     filter_releases = Some((
-                        list_item_cloned.folding.folded(),
-                        list_item_cloned.depth + 1
+                        flat_item_cloned.folding.folded(),
+                        flat_item_cloned.depth + 1
                     ));
 
-                    site_tree_data.releases.set_row_data(row_index, list_item_cloned);
+                    navigation_data.releases.set_row_data(row_index, flat_item_cloned);
                 }
             }
         }
@@ -112,49 +112,49 @@ pub fn bind_tree_navigation_toggle_folded<R: Reporter + 'static>(
     site_window.global::<Globals>().on_tree_navigation_toggle_folded(move |source_path_shared| {
         let site_window = site_window_weak.unwrap();
 
-        let site_tree_data = site_window.get_site_tree();
+        let navigation_data = site_window.get_navigation();
 
         let mut filter_tree_dirs = None;
 
-        for (row_index, list_item) in site_tree_data.dirs.iter().enumerate() {
+        for (row_index, tree_item) in navigation_data.tree.iter().enumerate() {
             if let Some((filter, filter_depth)) = &filter_tree_dirs {
-                if list_item.depth < *filter_depth {
+                if tree_item.depth < *filter_depth {
                     // We hit a sibling (or a parent's sibling) of the element
                     // we folded/unfolded, meaning we can exit early
                     break;
-                } else if list_item.depth == *filter_depth {
-                    let mut list_item_cloned = list_item.clone();
+                } else if tree_item.depth == *filter_depth {
+                    let mut tree_item_cloned = tree_item.clone();
 
                     if *filter {
-                        list_item_cloned.filtered = true;
-                        list_item_cloned.folding.fold();
+                        tree_item_cloned.filtered = true;
+                        tree_item_cloned.folding.fold();
                     } else {
-                        list_item_cloned.filtered = false;
+                        tree_item_cloned.filtered = false;
                     }
 
-                    site_tree_data.dirs.set_row_data(row_index, list_item_cloned);
-                } else /* if list_item.depth > *filter_depth */ {
+                    navigation_data.tree.set_row_data(row_index, tree_item_cloned);
+                } else /* if tree_item.depth > *filter_depth */ {
                     if *filter {
-                        let mut list_item_cloned = list_item.clone();
-                        list_item_cloned.filtered = true;
-                        list_item_cloned.folding.fold();
-                        site_tree_data.dirs.set_row_data(row_index, list_item_cloned);
+                        let mut tree_item_cloned = tree_item.clone();
+                        tree_item_cloned.filtered = true;
+                        tree_item_cloned.folding.fold();
+                        navigation_data.tree.set_row_data(row_index, tree_item_cloned);
                     }
                 }
             }
 
-            if list_item.folding != Folding::Unfoldable {
-                if list_item.source_path == source_path_shared {
-                    let mut list_item_cloned = list_item.clone();
+            if tree_item.folding != Folding::Unfoldable {
+                if tree_item.source_path == source_path_shared {
+                    let mut tree_item_cloned = tree_item.clone();
 
-                    list_item_cloned.folding.toggle();
+                    tree_item_cloned.folding.toggle();
 
                     filter_tree_dirs = Some((
-                        list_item_cloned.folding.folded(),
-                        list_item_cloned.depth + 1
+                        tree_item_cloned.folding.folded(),
+                        tree_item_cloned.depth + 1
                     ));
 
-                    site_tree_data.dirs.set_row_data(row_index, list_item_cloned);
+                    navigation_data.tree.set_row_data(row_index, tree_item_cloned);
                 }
             }
         }

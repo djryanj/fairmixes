@@ -15,21 +15,21 @@ import { Link } from "link.slint";
 import {
     ActivePane,
     Folding,
-    SiteTreeDirData
+    TreeNavigationItemData
 } from "model.slint";
 
-export component SiteTreeDir inherits HorizontalLayout {
+export component TreeNavigationItem inherits HorizontalLayout {
     in property <bool> active;
-    in property <SiteTreeDirData> site_tree_dir;
+    in property <TreeNavigationItemData> navigation_dir;
 
     function view() {
         Globals.view(
             ActivePane.Locals,
-            site_tree_dir.source_path
+            navigation_dir.source_path
         );
     }
 
-    if !site_tree_dir.filtered : Rectangle {
+    if !navigation_dir.filtered : Rectangle {
         border-radius: 3px;
 
         states [
@@ -55,7 +55,7 @@ export component SiteTreeDir inherits HorizontalLayout {
         HorizontalLayout {
             alignment: space-between;
             padding-bottom: 0.2rem;
-            padding-left: site_tree_dir.depth * 1rem + 0.2rem;
+            padding-left: navigation_dir.depth * 1rem + 0.2rem;
             padding-right: 0.2rem;
             padding-top: 0.2rem;
 
@@ -64,11 +64,11 @@ export component SiteTreeDir inherits HorizontalLayout {
 
                 Rectangle {
                     DirIcon {
-                        type: site_tree_dir.type;
+                        type: navigation_dir.type;
                     }
 
-                    if site_tree_dir.folding != Folding.Unfoldable : TouchArea {
-                        clicked => Globals.tree_navigation_toggle_folded(site_tree_dir.source_path);
+                    if navigation_dir.folding != Folding.Unfoldable : TouchArea {
+                        clicked => Globals.tree_navigation_toggle_folded(navigation_dir.source_path);
                     }
                 }
 
@@ -77,14 +77,14 @@ export component SiteTreeDir inherits HorizontalLayout {
 
                     Text {
                         font-weight: active ? 600 : 400;
-                        text: site_tree_dir.label;
+                        text: navigation_dir.label;
                     }
                 }
 
-                if site_tree_dir.errors > 0 : ErrorIcon { }
-                if site_tree_dir.homepage : HomepageIcon { }
-                if site_tree_dir.offline : OfflineIcon { }
-                if site_tree_dir.unlisted : UnlistedIcon { }
+                if navigation_dir.errors > 0 : ErrorIcon { }
+                if navigation_dir.homepage : HomepageIcon { }
+                if navigation_dir.offline : OfflineIcon { }
+                if navigation_dir.unlisted : UnlistedIcon { }
             }
         }
     }

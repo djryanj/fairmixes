@@ -23,18 +23,18 @@ use faircamp_core::{
 };
 
 use crate::{
+    FlatNavigationItemData,
     Folding,
     GroupData,
-    SiteTreeDirData,
-    SiteTreeDirType,
-    SiteTreeListItemData
+    NavigationItemType,
+    TreeNavigationItemData
 };
 
-impl SiteTreeListItemData {
+impl FlatNavigationItemData {
     pub fn from_artist(
         groups: Vec<GroupData>,
         artist: &Artist
-    ) -> SiteTreeListItemData {
+    ) -> FlatNavigationItemData {
         let errors = artist.local_error_count() as i32;
         let groups = ModelRc::from(Rc::new(VecModel::from(groups)));
         let homepage = artist.homepage();
@@ -43,7 +43,7 @@ impl SiteTreeListItemData {
         let source_path = SharedString::from(artist.source_path.filesystem_relative());
         let unlisted = artist.unlisted();
 
-        SiteTreeListItemData {
+        FlatNavigationItemData {
             depth: 0,
             errors,
             filtered: false,
@@ -53,7 +53,7 @@ impl SiteTreeListItemData {
             label,
             offline,
             source_path,
-            r#type: SiteTreeDirType::Artist,
+            r#type: NavigationItemType::Artist,
             unlisted
         }
     }
@@ -61,7 +61,7 @@ impl SiteTreeListItemData {
     pub fn from_catalog(
         groups: Vec<GroupData>,
         catalog: &Catalog
-    ) -> SiteTreeListItemData {
+    ) -> FlatNavigationItemData {
         let errors = catalog.local_error_count() as i32;
         let groups = ModelRc::from(Rc::new(VecModel::from(groups)));
         let homepage = catalog.homepage();
@@ -70,7 +70,7 @@ impl SiteTreeListItemData {
         let source_path = SharedString::from(catalog.source_path.filesystem_relative());
         let unlisted = catalog.unlisted();
 
-        SiteTreeListItemData {
+        FlatNavigationItemData {
             depth: 0,
             errors,
             filtered: false,
@@ -80,7 +80,7 @@ impl SiteTreeListItemData {
             label,
             offline,
             source_path,
-            r#type: SiteTreeDirType::Catalog,
+            r#type: NavigationItemType::Catalog,
             unlisted
         }
     }
@@ -88,12 +88,12 @@ impl SiteTreeListItemData {
     pub fn from_invalid_dir(
         groups: Vec<GroupData>,
         invalid_dir: &InvalidDir
-    ) -> SiteTreeListItemData {
+    ) -> FlatNavigationItemData {
         let groups = ModelRc::from(Rc::new(VecModel::from(groups)));
         let label = SharedString::from(invalid_dir.dir_name());
         let source_path = SharedString::from(invalid_dir.source_path.filesystem_relative());
 
-        SiteTreeListItemData {
+        FlatNavigationItemData {
             depth: 0,
             errors: 1,
             filtered: false,
@@ -103,7 +103,7 @@ impl SiteTreeListItemData {
             label,
             offline: false,
             source_path,
-            r#type: SiteTreeDirType::Invalid,
+            r#type: NavigationItemType::Invalid,
             unlisted: false
         }
     }
@@ -111,7 +111,7 @@ impl SiteTreeListItemData {
     pub fn from_multitrack(
         groups: Vec<GroupData>,
         multitrack: &Multitrack
-    ) -> SiteTreeListItemData {
+    ) -> FlatNavigationItemData {
         let errors = multitrack.local_error_count() as i32;
         let groups = ModelRc::from(Rc::new(VecModel::from(groups)));
         let homepage = multitrack.homepage();
@@ -120,7 +120,7 @@ impl SiteTreeListItemData {
         let source_path = SharedString::from(multitrack.source_path.filesystem_relative());
         let unlisted = multitrack.unlisted();
 
-        SiteTreeListItemData {
+        FlatNavigationItemData {
             depth: 0,
             errors,
             filtered: false,
@@ -130,16 +130,16 @@ impl SiteTreeListItemData {
             label,
             offline,
             source_path,
-            r#type: SiteTreeDirType::Multitrack,
+            r#type: NavigationItemType::Multitrack,
             unlisted
         }
     }
 
-    pub fn from_site(context: &Context, site: &Site) -> SiteTreeListItemData {
+    pub fn from_site(context: &Context, site: &Site) -> FlatNavigationItemData {
         let errors = site.local_error_count() as i32;
         let label = SharedString::from(site.title(context));
 
-        SiteTreeListItemData {
+        FlatNavigationItemData {
             depth: 0,
             errors,
             filtered: false,
@@ -149,7 +149,7 @@ impl SiteTreeListItemData {
             label,
             offline: false,
             source_path: SharedString::new(),
-            r#type: SiteTreeDirType::Site,
+            r#type: NavigationItemType::Site,
             unlisted: false
         }
     }
@@ -158,7 +158,7 @@ impl SiteTreeListItemData {
         depth: i32,
         groups: Vec<GroupData>,
         track: &Track
-    ) -> SiteTreeListItemData {
+    ) -> FlatNavigationItemData {
         let errors = track.local_error_count() as i32;
         let groups = ModelRc::from(Rc::new(VecModel::from(groups)));
         let homepage = track.homepage();
@@ -167,7 +167,7 @@ impl SiteTreeListItemData {
         let source_path = SharedString::from(track.source_path.filesystem_relative());
         let unlisted = track.unlisted();
 
-        SiteTreeListItemData {
+        FlatNavigationItemData {
             depth,
             errors,
             filtered: depth > 0,
@@ -177,17 +177,17 @@ impl SiteTreeListItemData {
             label,
             offline,
             source_path,
-            r#type: SiteTreeDirType::Track,
+            r#type: NavigationItemType::Track,
             unlisted
         }
     }
 }
 
-impl SiteTreeDirData {
+impl TreeNavigationItemData {
     pub fn from_artist(
         depth: i32,
         artist: &Artist
-    ) -> SiteTreeDirData {
+    ) -> TreeNavigationItemData {
         let errors = artist.local_error_count() as i32;
         let homepage = artist.homepage();
         let label = SharedString::from(artist.name());
@@ -195,7 +195,7 @@ impl SiteTreeDirData {
         let source_path = SharedString::from(artist.source_path.filesystem_relative());
         let unlisted = artist.unlisted();
 
-        SiteTreeDirData {
+        TreeNavigationItemData {
             depth,
             errors,
             filtered: depth > 1,
@@ -204,7 +204,7 @@ impl SiteTreeDirData {
             homepage,
             offline,
             source_path,
-            r#type: SiteTreeDirType::Artist,
+            r#type: NavigationItemType::Artist,
             unlisted
         }
     }
@@ -212,7 +212,7 @@ impl SiteTreeDirData {
     pub fn from_catalog(
         depth: i32,
         catalog: &Catalog
-    ) -> SiteTreeDirData {
+    ) -> TreeNavigationItemData {
         let errors = catalog.local_error_count() as i32;
         let homepage = catalog.homepage();
         let label = SharedString::from(catalog.title());
@@ -220,7 +220,7 @@ impl SiteTreeDirData {
         let source_path = SharedString::from(catalog.source_path.filesystem_relative());
         let unlisted = catalog.unlisted();
 
-        SiteTreeDirData {
+        TreeNavigationItemData {
             depth,
             errors,
             filtered: depth > 1,
@@ -229,7 +229,7 @@ impl SiteTreeDirData {
             homepage,
             offline,
             source_path,
-            r#type: SiteTreeDirType::Catalog,
+            r#type: NavigationItemType::Catalog,
             unlisted
         }
     }
@@ -237,11 +237,11 @@ impl SiteTreeDirData {
     pub fn from_invalid_dir(
         depth: i32,
         invalid_dir: &InvalidDir
-    ) -> SiteTreeDirData {
+    ) -> TreeNavigationItemData {
         let label = SharedString::from(invalid_dir.dir_name());
         let source_path = SharedString::from(invalid_dir.source_path.filesystem_relative());
 
-        SiteTreeDirData {
+        TreeNavigationItemData {
             depth,
             errors: 1,
             filtered: depth > 1,
@@ -250,7 +250,7 @@ impl SiteTreeDirData {
             label,
             offline: false,
             source_path,
-            r#type: SiteTreeDirType::Invalid,
+            r#type: NavigationItemType::Invalid,
             unlisted: false
         }
     }
@@ -258,7 +258,7 @@ impl SiteTreeDirData {
     pub fn from_multitrack(
         depth: i32,
         multitrack: &Multitrack
-    ) -> SiteTreeDirData {
+    ) -> TreeNavigationItemData {
         let errors = multitrack.local_error_count() as i32;
         let homepage = multitrack.homepage();
         let label = SharedString::from(multitrack.title());
@@ -266,7 +266,7 @@ impl SiteTreeDirData {
         let source_path = SharedString::from(multitrack.source_path.filesystem_relative());
         let unlisted = multitrack.unlisted();
 
-        SiteTreeDirData {
+        TreeNavigationItemData {
             depth,
             errors,
             filtered: depth > 1,
@@ -275,16 +275,16 @@ impl SiteTreeDirData {
             homepage,
             offline,
             source_path,
-            r#type: SiteTreeDirType::Multitrack,
+            r#type: NavigationItemType::Multitrack,
             unlisted
         }
     }
 
-    pub fn from_site(context: &Context, site: &Site) -> SiteTreeDirData {
+    pub fn from_site(context: &Context, site: &Site) -> TreeNavigationItemData {
         let errors = site.local_error_count() as i32;
         let label = SharedString::from(site.title(context));
 
-        SiteTreeDirData {
+        TreeNavigationItemData {
             depth: 0,
             errors,
             filtered: false,
@@ -293,7 +293,7 @@ impl SiteTreeDirData {
             homepage: false,
             offline: false,
             source_path: SharedString::new(),
-            r#type: SiteTreeDirType::Site,
+            r#type: NavigationItemType::Site,
             unlisted: false
         }
     }
@@ -301,12 +301,12 @@ impl SiteTreeDirData {
     pub fn from_site_group(
         depth: i32,
         site_group: &SiteGroup
-    ) -> SiteTreeDirData {
+    ) -> TreeNavigationItemData {
         let errors = site_group.local_error_count() as i32;
         let label = SharedString::from(site_group.dir_name());
         let source_path = SharedString::from(site_group.source_path.filesystem_relative());
 
-        SiteTreeDirData {
+        TreeNavigationItemData {
             depth,
             errors,
             filtered: depth > 1,
@@ -315,7 +315,7 @@ impl SiteTreeDirData {
             label,
             offline: false,
             source_path,
-            r#type: SiteTreeDirType::SiteGroup,
+            r#type: NavigationItemType::SiteGroup,
             unlisted: false
         }
     }
@@ -323,7 +323,7 @@ impl SiteTreeDirData {
     pub fn from_track(
         depth: i32,
         track: &Track
-    ) -> SiteTreeDirData {
+    ) -> TreeNavigationItemData {
         let errors = track.local_error_count() as i32;
         let homepage = track.homepage();
         let label = SharedString::from(track.title());
@@ -331,7 +331,7 @@ impl SiteTreeDirData {
         let source_path = SharedString::from(track.source_path.filesystem_relative());
         let unlisted = track.unlisted();
 
-        SiteTreeDirData {
+        TreeNavigationItemData {
             depth,
             errors,
             filtered: depth > 1,
@@ -340,7 +340,7 @@ impl SiteTreeDirData {
             homepage,
             offline,
             source_path,
-            r#type: SiteTreeDirType::Track,
+            r#type: NavigationItemType::Track,
             unlisted
         }
     }
@@ -348,12 +348,12 @@ impl SiteTreeDirData {
     pub fn from_track_group(
         depth: i32,
         track_group: &TrackGroup
-    ) -> SiteTreeDirData {
+    ) -> TreeNavigationItemData {
         let errors = track_group.local_error_count() as i32;
         let label = SharedString::from(track_group.dir_name());
         let source_path = SharedString::from(track_group.source_path.filesystem_relative());
 
-        SiteTreeDirData {
+        TreeNavigationItemData {
             depth,
             errors,
             filtered: true,
@@ -362,7 +362,7 @@ impl SiteTreeDirData {
             label,
             offline: false,
             source_path,
-            r#type: SiteTreeDirType::TrackGroup,
+            r#type: NavigationItemType::TrackGroup,
             unlisted: false
         }
     }
@@ -370,11 +370,11 @@ impl SiteTreeDirData {
     pub fn from_valid_dir(
         depth: i32,
         valid_dir: &ValidDir
-    ) -> SiteTreeDirData {
+    ) -> TreeNavigationItemData {
         let label = SharedString::from(valid_dir.dir_name());
         let source_path = SharedString::from(valid_dir.source_path.filesystem_relative());
 
-        SiteTreeDirData {
+        TreeNavigationItemData {
             depth,
             errors: 0,
             filtered: depth > 1,
@@ -383,7 +383,7 @@ impl SiteTreeDirData {
             label,
             offline: false,
             source_path,
-            r#type: SiteTreeDirType::Valid,
+            r#type: NavigationItemType::Valid,
             unlisted: false
         }
     }

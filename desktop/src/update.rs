@@ -23,7 +23,7 @@ use crate::{
     TrackData,
     TrackGroupData
 };
-use crate::site_tree;
+use crate::navigation_data;
 
 /// Update all visible state (used after we do an update triggered by a change
 /// on the filesystem, where we don't know what has changed as granularly, or
@@ -40,8 +40,6 @@ pub fn update<R: Reporter + 'static>(
 
     let update = move || {
         let site_window = site_window_weak.unwrap();
-
-        let site_tree_data = site_tree(&gui_context.context, &site);
 
         let active_view = site_window.get_active_view();
 
@@ -99,7 +97,8 @@ pub fn update<R: Reporter + 'static>(
             }
         }
 
-        site_window.set_site_tree(site_tree_data);
+        let navigation_data = navigation_data(&gui_context.context, &site);
+        site_window.set_navigation(navigation_data);
 
         site_window.invoke_notify_updated();
     };
