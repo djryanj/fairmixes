@@ -9,7 +9,7 @@ use slint::{
     VecModel
 };
 
-use faircamp_core::Multitrack;
+use faircamp_core::{Multitrack, Site};
 
 use crate::{
     IdBuilder,
@@ -20,14 +20,17 @@ use crate::{
     UnrecognizedOptionData
 };
 
-impl From<&Multitrack> for MultitrackData {
-    fn from(multitrack: &Multitrack) -> MultitrackData {
+impl MultitrackData {
+    pub fn from(multitrack: &Multitrack, site: &Site) -> MultitrackData {
         let display_title = multitrack.title().into();
         let source_path = SharedString::from(multitrack.source_path.filesystem_relative());
+
+        let derived_main_artists = multitrack.derived_main_artists(site);
 
         let id_builder = IdBuilder::new(ObjectId::Multitrack, source_path.clone());
 
         let locals = MultitrackOptionsData::with_default_chains(
+            derived_main_artists,
             &id_builder,
             &multitrack.default_chains.multitrack,
             &multitrack.manifest.locals,

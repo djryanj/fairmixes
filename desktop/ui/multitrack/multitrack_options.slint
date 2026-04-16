@@ -35,6 +35,12 @@ export component MultitrackOptions inherits Pane {
         option: multitrack_options.title;
     }
 
+    SplitLinesField {
+        docs: MultitrackDocs.artists;
+        label: @tr("Artists");
+        option: multitrack_options.artists;
+    }
+
     Field {
         docs: MultitrackDocs.permalink;
         label: @tr("Permalink");

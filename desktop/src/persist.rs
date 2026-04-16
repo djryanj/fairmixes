@@ -119,8 +119,13 @@ pub fn bind_persist_manifest<R: Reporter + 'static>(
 
                 match gui_context.update_artist(&mut mutation, &source_path) {
                     Ok(artist) => {
+                        let site = gui_context.site_ref();
+
                         let artist_data = ArtistData::from(&*artist);
+                        let navigation_data = navigation_data(context, &site);
+
                         site_window.set_artist(artist_data);
+                        site_window.set_navigation(navigation_data);
 
                         if let Err(error) = artist.write_manifest_to_disk(context) {
                             filesystem_error(error, "artist");
@@ -151,8 +156,13 @@ pub fn bind_persist_manifest<R: Reporter + 'static>(
 
                 match gui_context.update_catalog(&mut mutation, &source_path) {
                     Ok(catalog) => {
+                        let site = gui_context.site_ref();
+
                         let catalog_data = CatalogData::from(&*catalog);
+                        let navigation_data = navigation_data(context, &site);
+
                         site_window.set_catalog(catalog_data);
+                        site_window.set_navigation(navigation_data);
 
                         if let Err(error) = catalog.write_manifest_to_disk(context) {
                             filesystem_error(error, "catalog");
@@ -183,8 +193,13 @@ pub fn bind_persist_manifest<R: Reporter + 'static>(
 
                 match gui_context.update_multitrack(&mut mutation, &source_path) {
                     Ok(multitrack) => {
-                        let multitrack_data = MultitrackData::from(&*multitrack);
+                        let site = gui_context.site_ref();
+
+                        let multitrack_data = MultitrackData::from(&*multitrack, &site);
+                        let navigation_data = navigation_data(context, &site);
+
                         site_window.set_multitrack(multitrack_data);
+                        site_window.set_navigation(navigation_data);
 
                         if let Err(error) = multitrack.write_manifest_to_disk(context) {
                             filesystem_error(error, "multitrack");
@@ -215,8 +230,11 @@ pub fn bind_persist_manifest<R: Reporter + 'static>(
 
                 match gui_context.update_site(&mut mutation) {
                     Ok(site) => {
+                        let navigation_data = navigation_data(context, &site);
                         let site_data = SiteData::from(&gui_context.context, &*site);
+
                         site_window.set_site(site_data);
+                        site_window.set_navigation(navigation_data);
 
                         if let Err(error) = site.write_manifest_to_disk(context) {
                             filesystem_error(error, "site");
@@ -247,8 +265,13 @@ pub fn bind_persist_manifest<R: Reporter + 'static>(
 
                 match gui_context.update_site_group(&mut mutation, &source_path) {
                     Ok(site_group) => {
+                        let site = gui_context.site_ref();
+
+                        let navigation_data = navigation_data(context, &site);
                         let site_group_data = SiteGroupData::from(&*site_group);
+
                         site_window.set_site_group(site_group_data);
+                        site_window.set_navigation(navigation_data);
 
                         if let Err(error) = site_group.write_manifest_to_disk(context) {
                             filesystem_error(error, "defaults");
@@ -283,8 +306,13 @@ pub fn bind_persist_manifest<R: Reporter + 'static>(
 
                 match gui_context.update_track(&mut mutation, &source_path) {
                     Ok(track) => {
+                        let site = gui_context.site_ref();
+
+                        let navigation_data = navigation_data(context, &site);
                         let track_data = TrackData::from(&*track);
+
                         site_window.set_track(track_data);
+                        site_window.set_navigation(navigation_data);
 
                         if let Err(error) = track.write_manifest_to_disk(context) {
                             filesystem_error(error, "track");
@@ -315,8 +343,13 @@ pub fn bind_persist_manifest<R: Reporter + 'static>(
 
                 match gui_context.update_track_group(&mut mutation, &source_path) {
                     Ok(track_group) => {
+                        let site = gui_context.site_ref();
+
+                        let navigation_data = navigation_data(context, &site);
                         let track_group_data = TrackGroupData::from(&*track_group);
+
                         site_window.set_track_group(track_group_data);
+                        site_window.set_navigation(navigation_data);
 
                         if let Err(error) = track_group.write_manifest_to_disk(context) {
                             filesystem_error(error, "defaults");
@@ -482,12 +515,12 @@ pub fn persist_artist<R: Reporter + 'static>(
 
     match gui_context.update_artist(&mut mutation, &id.source_path()) {
         Ok(artist) => {
-            let artist_data = ArtistData::from(&*artist);
-            site_window.set_artist(artist_data);
-
             let site = gui_context.site_ref();
 
+            let artist_data = ArtistData::from(&*artist);
             let navigation_data = navigation_data(context, &site);
+
+            site_window.set_artist(artist_data);
             site_window.set_navigation(navigation_data);
 
             if let Err(error) = artist.write_manifest_to_disk(context) {
@@ -566,12 +599,12 @@ pub fn persist_catalog<R: Reporter + 'static>(
 
     match gui_context.update_catalog(&mut mutation, &id.source_path()) {
         Ok(catalog) => {
-            let catalog_data = CatalogData::from(&*catalog);
-            site_window.set_catalog(catalog_data);
-
             let site = gui_context.site_ref();
 
+            let catalog_data = CatalogData::from(&*catalog);
             let navigation_data = navigation_data(context, &site);
+
+            site_window.set_catalog(catalog_data);
             site_window.set_navigation(navigation_data);
 
             if let Err(error) = catalog.write_manifest_to_disk(context) {
@@ -608,6 +641,7 @@ pub fn persist_multitrack<R: Reporter + 'static>(
                 let locals = &mut multitrack_mut.manifest.locals;
 
                 match id.setting_id {
+                    SettingId::Artists => persist_value(index, &mut locals.artists, &value),
                     SettingId::CopyLink => persist_value(index, &mut locals.copy_link, &value),
                     SettingId::Cover => {
                         persist_value_extended(
@@ -684,12 +718,12 @@ pub fn persist_multitrack<R: Reporter + 'static>(
 
     match gui_context.update_multitrack(&mut mutation, &id.source_path()) {
         Ok(multitrack) => {
-            let multitrack_data = MultitrackData::from(&*multitrack);
-            site_window.set_multitrack(multitrack_data);
-
             let site = gui_context.site_ref();
 
+            let multitrack_data = MultitrackData::from(&*multitrack, &site);
             let navigation_data = navigation_data(context, &site);
+
+            site_window.set_multitrack(multitrack_data);
             site_window.set_navigation(navigation_data);
 
             if let Err(error) = multitrack.write_manifest_to_disk(context) {
@@ -838,10 +872,10 @@ pub fn persist_site<R: Reporter + 'static>(
 
     match gui_context.update_site(&mut mutation) {
         Ok(site) => {
-            let site_data = SiteData::from(&gui_context.context, &*site);
-            site_window.set_site(site_data);
-
             let navigation_data = navigation_data(context, &site);
+            let site_data = SiteData::from(&gui_context.context, &*site);
+
+            site_window.set_site(site_data);
             site_window.set_navigation(navigation_data);
 
             if let Err(error) = site.write_manifest_to_disk(context) {
@@ -981,12 +1015,12 @@ pub fn persist_site_group<R: Reporter + 'static>(
 
     match gui_context.update_site_group(&mut mutation, &id.source_path()) {
         Ok(site_group) => {
-            let site_group_data = SiteGroupData::from(&*site_group);
-            site_window.set_site_group(site_group_data);
-
             let site = gui_context.site_ref();
 
             let navigation_data = navigation_data(context, &site);
+            let site_group_data = SiteGroupData::from(&*site_group);
+
+            site_window.set_site_group(site_group_data);
             site_window.set_navigation(navigation_data);
 
             if let Err(error) = site_group.write_manifest_to_disk(context) {
@@ -1023,6 +1057,7 @@ pub fn persist_track<R: Reporter + 'static>(
                 let locals = &mut track_mut.manifest.locals;
 
                 match id.setting_id {
+                    SettingId::Artists => persist_value(index, &mut locals.artists, &value),
                     SettingId::CopyLink => persist_value(index, &mut locals.copy_link, &value),
                     SettingId::Cover => {
                         persist_value_extended(
@@ -1073,12 +1108,12 @@ pub fn persist_track<R: Reporter + 'static>(
 
     match gui_context.update_track(&mut mutation, &id.source_path()) {
         Ok(track) => {
-            let track_data = TrackData::from(&*track);
-            site_window.set_track(track_data);
-
             let site = gui_context.site_ref();
 
             let navigation_data = navigation_data(context, &site);
+            let track_data = TrackData::from(&*track);
+
+            site_window.set_track(track_data);
             site_window.set_navigation(navigation_data);
 
             if let Err(error) = track.write_manifest_to_disk(context) {
@@ -1147,12 +1182,12 @@ pub fn persist_track_group<R: Reporter + 'static>(
 
     match gui_context.update_track_group(&mut mutation, &id.source_path()) {
         Ok(track_group) => {
-            let track_group_data = TrackGroupData::from(&*track_group);
-            site_window.set_track_group(track_group_data);
-
             let site = gui_context.site_ref();
 
             let navigation_data = navigation_data(context, &site);
+            let track_group_data = TrackGroupData::from(&*track_group);
+
+            site_window.set_track_group(track_group_data);
             site_window.set_navigation(navigation_data);
 
             if let Err(error) = track_group.write_manifest_to_disk(context) {

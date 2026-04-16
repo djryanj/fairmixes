@@ -323,6 +323,85 @@ impl Multitrack {
         self.manifest.locals.date.value().copied()
     }
 
+    /// Returns the main artists for this multitrack only as automatically
+    /// derived from the tags on tracks, not taking into account an explicit
+    /// artists override in the multitrack manifest, but factoring in false
+    /// aliases specified for artists at the site level.
+    pub fn derived_main_artists(&self, site: &Site) -> Vec<String> {
+        let tracks = self.tracks_ref();
+
+        // If there is at least one track whose tags specify an "album
+        // artist", we collect the album artists from the tags of all
+        // tracks (additively), as our second choice
+        if tracks
+            .iter()
+            .any(|track| {
+                track.audio_view.as_ref().is_some_and(|audio_view|
+                    !audio_view.tag_meta.album_artists().is_empty()
+                )
+            })
+        {
+            let mut main_artists_from_album_artist_tags = Vec::new();
+
+            for track in &tracks {
+                if let Some(audio_view) = &track.audio_view {
+                    for artist in audio_view.tag_meta.album_artists() {
+                        if !main_artists_from_album_artist_tags.contains(artist) {
+                            main_artists_from_album_artist_tags.push(artist.clone());
+                        }
+                    }
+                }
+            }
+
+            return main_artists_from_album_artist_tags;
+        }
+
+        // As third choice we select the artist(s) that appear in the "artist"
+        // tag on the highest number of tracks.
+        struct TrackArtistAppearances {
+            artist: String,
+            count: usize
+        }
+
+        let mut track_artist_appearances: Vec<TrackArtistAppearances> = Vec::new();
+
+        for track in &tracks {
+            for track_artist in track.artists(site) {
+                if let Some(appearances) = &mut track_artist_appearances
+                    .iter_mut()
+                    .find(|appearances| appearances.artist == track_artist)
+                {
+                    appearances.count += 1;
+                } else {
+                    let appearances = TrackArtistAppearances {
+                        artist: track_artist,
+                        count: 1
+                    };
+
+                    track_artist_appearances.push(appearances);
+                }
+            }
+        }
+
+        // Sort most often occuring artist(s) to the start of the Vec
+        track_artist_appearances.sort_by(|a, b| b.count.cmp(&a.count));
+
+        let max_appearances = track_artist_appearances
+            .first()
+            .map(|appearances| appearances.count)
+            .unwrap_or(0);
+
+        let mut main_artists_from_most_recurring_artist_tags = Vec::new();
+
+        for appearances in track_artist_appearances {
+            if appearances.count == max_appearances {
+                main_artists_from_most_recurring_artist_tags.push(appearances.artist);
+            }
+        }
+
+        main_artists_from_most_recurring_artist_tags
+    }
+
     pub fn download_access(&self) -> DownloadAccess {
         self.manifest.locals.download_access
             .value()
@@ -369,13 +448,6 @@ impl Multitrack {
             .or(self.default_chains.multitrack.extra_downloads.closest())
             .copied()
             .unwrap_or(ExtraDownloads::default())
-    }
-
-    pub fn local_error_count(&self) -> usize {
-        let mut count = 0;
-        count += self.dir_errors.len();        
-        self.manifest.count_errors(&mut count);
-        count
     }
 
     pub fn feeds(&self) -> &Feeds {
@@ -483,6 +555,13 @@ impl Multitrack {
 
     pub fn links(&self) -> Vec<Link> {
         self.manifest.locals.links.values_cloned()
+    }
+
+    pub fn local_error_count(&self) -> usize {
+        let mut count = 0;
+        count += self.dir_errors.len();
+        self.manifest.count_errors(&mut count);
+        count
     }
 
     /// Whether an m3u playlist should be generated and provided for the

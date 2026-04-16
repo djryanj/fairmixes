@@ -63,7 +63,9 @@ pub fn bind_view<R: Reporter + 'static>(
                 site_window.set_active_view(ActiveView::InvalidDir);
             }
             Some(GetAny::Multitrack(multitrack)) => {
-                let multitrack_data = MultitrackData::from(&*multitrack);
+                let site = gui_context.site_ref();
+
+                let multitrack_data = MultitrackData::from(&*multitrack, &site);
 
                 site_window.set_multitrack(multitrack_data);
                 site_window.set_active_view(ActiveView::Multitrack);

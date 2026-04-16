@@ -38,6 +38,7 @@ pub fn update<R: Reporter + 'static>(
 
     let site = gui_context.site_ref();
 
+    let site_clone = Arc::clone(&site);
     let update = move || {
         let site_window = site_window_weak.unwrap();
 
@@ -65,7 +66,7 @@ pub fn update<R: Reporter + 'static>(
             }
             ActiveView::Multitrack => {
                 if let Some(GetAny::Multitrack(multitrack)) = site.get_any(&source_path) {
-                    let multitrack_data = MultitrackData::from(&*multitrack);
+                    let multitrack_data = MultitrackData::from(&*multitrack, &site_clone);
                     site_window.set_multitrack(multitrack_data);
                 }
             }

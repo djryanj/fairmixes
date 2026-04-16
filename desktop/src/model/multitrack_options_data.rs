@@ -23,11 +23,24 @@ use crate::{
 
 impl MultitrackOptionsData {
     pub fn with_default_chains(
+        derived_main_artists: Vec<String>,
         id: &IdBuilder,
         multitrack_default_chains: &MultitrackDefaultChains,
         multitrack_options: &MultitrackOptions
     ) -> MultitrackOptionsData {
         let id = id.with_context(ContextId::Locals);
+
+        let artists_tag_default = if derived_main_artists.is_empty() {
+            None
+        } else {
+            Some(derived_main_artists)
+        };
+
+        let artists = OptionData::with_tag_default(
+            artists_tag_default.as_ref(),
+            id.for_setting(SettingId::Artists),
+            &multitrack_options.artists
+        );
 
         let copy_link = OptionData::with_default_chain(
             &multitrack_default_chains.copy_link,
@@ -176,6 +189,7 @@ impl MultitrackOptionsData {
         );
 
         MultitrackOptionsData {
+            artists,
             copy_link,
             cover,
             cover_description,

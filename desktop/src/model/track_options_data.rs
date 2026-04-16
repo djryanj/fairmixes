@@ -31,6 +31,24 @@ impl TrackOptionsData {
     ) -> TrackOptionsData {
         let id = id.with_context(ContextId::Locals);
 
+        let artists_tag_default = tag_meta
+            .as_ref()
+            .and_then(|tag_meta| {
+                let artists = tag_meta.artists().as_ref();
+
+                if artists.is_empty() {
+                    None
+                } else {
+                    Some(artists.to_vec())
+                }
+            });
+
+        let artists = OptionData::with_tag_default(
+            artists_tag_default.as_ref(),
+            id.for_setting(SettingId::Artists),
+            &track_options.artists
+        );
+
         let copy_link = OptionData::with_default_chain(
             &track_default_chains.copy_link,
             id.for_setting(SettingId::CopyLink),
@@ -206,6 +224,7 @@ impl TrackOptionsData {
         );
 
         TrackOptionsData {
+            artists,
             copy_link,
             cover,
             cover_description,

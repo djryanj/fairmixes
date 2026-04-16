@@ -40,6 +40,12 @@ export component TrackOptions inherits Pane {
         option: track_options.title;
     }
 
+    SplitLinesField {
+        docs: TrackDocs.artists;
+        label: @tr("Artists");
+        option: track_options.artists;
+    }
+
     Field {
         docs: TrackDocs.permalink;
         label: @tr("Permalink");
