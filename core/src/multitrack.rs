@@ -42,16 +42,13 @@ use crate::{
     SourcePath,
     TagMapping,
     Theme,
-    ThemeFont,
-    ThemeMode,
     ThemePaint,
     Track,
     TrackDefaultChains,
     TrackDefaults,
     TrackNumber,
     UnrecognizedOptionError,
-    UpdateError,
-    Waveforms
+    UpdateError
 };
 
 mod multitrack_defaults;

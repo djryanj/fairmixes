@@ -84,7 +84,10 @@ impl TryFrom<&str> for PodcastCategory {
             if subcategory.contains('>') {
                 Err(())
             } else {
-                Ok(PodcastCategory::new(category.to_string(), Some(subcategory.to_string())))
+                let category = category.trim_end().to_string();
+                let subcategory = subcategory.trim_start().to_string();
+
+                Ok(PodcastCategory::new(category, Some(subcategory)))
             }
         } else {
             Ok(PodcastCategory::new(string.to_string(), None))

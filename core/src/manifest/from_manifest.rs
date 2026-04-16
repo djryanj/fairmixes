@@ -913,7 +913,7 @@ impl FromManifest for StreamingQuality {
                 if let Some(value) = result {
                     match StreamingQuality::try_from(value) {
                         Ok(streaming_quality) => return Ok(streaming_quality),
-                        Err(err) => {
+                        Err(()) => {
                             return Err(InvalidOptionError::BadValue {
                                 allowed_values: &StreamingQuality::ALL_KEYS
                             });
