@@ -37,6 +37,14 @@ export component MultitrackDefaults inherits Pane {
         option_values: ["true", "false"];
     }
 
+    Select {
+        docs: MultitrackDocs.embedding;
+        label: @tr("Embedding");
+        option: multitrack_defaults.embedding;
+        option_labels: ["Enabled", "Disabled"];
+        option_values: ["true", "false"];
+    }
+
     Field {
         docs: MultitrackDocs.more_label;
         label: @tr("'More'-Label (Label for additional content)");

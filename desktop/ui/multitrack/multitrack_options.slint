@@ -157,6 +157,14 @@ export component MultitrackOptions inherits Pane {
         option_values: ["true", "false"];
     }
 
+    Select {
+        docs: MultitrackDocs.embedding;
+        label: @tr("Embedding");
+        option: multitrack_options.embedding;
+        option_labels: ["Enabled", "Disabled"];
+        option_values: ["true", "false"];
+    }
+
     Checkbox {
         docs: MultitrackDocs.offline;
         label: @tr("Offline");

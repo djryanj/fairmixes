@@ -154,6 +154,14 @@ export component TrackOptions inherits Pane {
         option_values: ["true", "false"];
     }
 
+    Select {
+        docs: TrackDocs.embedding;
+        label: @tr("Embedding");
+        option: track_options.embedding;
+        option_labels: ["Enabled", "Disabled"];
+        option_values: ["true", "false"];
+    }
+
     Checkbox {
         docs: TrackDocs.offline;
         label: @tr("Offline");

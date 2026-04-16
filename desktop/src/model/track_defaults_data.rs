@@ -57,6 +57,13 @@ impl TrackDefaultsData {
             None
         );
 
+        let embedding = OptionData::with_default_chain(
+            &track_default_chains.embedding,
+            id.for_setting(SettingId::Embedding),
+            &track_defaults.embedding,
+            Some(false)
+        );
+
         let extra_downloads = OptionData::with_default_chain(
             &track_default_chains.extra_downloads,
             id.for_setting(SettingId::ExtraDownloads),
@@ -145,6 +152,7 @@ impl TrackDefaultsData {
             download_access,
             download_codes,
             download_formats,
+            embedding,
             extra_downloads,
             more_label,
             numbering,
@@ -188,6 +196,12 @@ impl TrackDefaultsData {
             id.for_setting(SettingId::DownloadFormats),
             &track_defaults.download_formats,
             None
+        );
+
+        let embedding = OptionData::without_default_chain2(
+            id.for_setting(SettingId::Embedding),
+            &track_defaults.embedding,
+            Some(false)
         );
 
         let extra_downloads = OptionData::without_default_chain2(
@@ -266,6 +280,7 @@ impl TrackDefaultsData {
             download_access,
             download_codes,
             download_formats,
+            embedding,
             extra_downloads,
             more_label,
             numbering,
