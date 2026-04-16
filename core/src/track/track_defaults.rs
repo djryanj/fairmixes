@@ -120,7 +120,7 @@ impl TrackDefaults {
         "numbering",
         "payment_info",
         "platform_integration",
-        "podcast_explicit",
+        "podcast.explicit",
         "price",
         "speed_controls",
         "streaming_quality",
