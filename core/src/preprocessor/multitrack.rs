@@ -183,6 +183,7 @@ pub fn preprocess_downloadable_files<R: Reporter>(
 
         let mut used_filenames_multitrack_level = HashSet::new();
 
+        // TODO: Revisit ordering of tracks (currently undefined?)
         for (track, number) in multitrack
             .tracks_ref()
             .iter()

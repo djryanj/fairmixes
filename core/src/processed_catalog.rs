@@ -359,6 +359,8 @@ pub struct ProcTrackWithMultitrackContext<'a> {
 }
 
 impl ProcArchive {
+    // TODO: It would be great if this could factor in bitrate for ranking
+    // (in a way comparable across different formats!)
     pub fn cmp_download_rank(
         a: &ProcArchive,
         b: &ProcArchive,
@@ -557,6 +559,8 @@ impl ProcAudioFormat {
         direction.orient(ordering)
     }
 
+    // TODO: Implement this as cmp(a, b) function that also compares the
+    // bitrate ranges when the format is the same
     pub fn download_rank(&self) -> u8 {
         match self {
             ProcAudioFormat::Opus { .. } => 1,

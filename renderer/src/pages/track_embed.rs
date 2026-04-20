@@ -39,6 +39,9 @@ pub fn track_embed_html(
     let track_prefix = TrackPrefix("../");
     let translations = &build.locale.translations;
 
+    // TODO: Right now we assume audio is always present - this will crash in
+    // the case of embeds being enabled but audio missing. Following up:
+    // Should embeds without audio be a thing? Why and how should this look?
     let audio_sources = track.audio.as_ref().unwrap().assets
         .iter()
         .filter(|audio_asset| audio_asset.stream)
@@ -64,6 +67,7 @@ pub fn track_embed_html(
         .join("\n");
 
     let track_title = &track.title;
+    // TODO: Don't assume it's always present (see above)
     let track_duration_seconds = track.audio.as_ref().unwrap().duration;
     let track_title_attribute_escaped = html_escape_inside_attribute(&track_title);
     let track_title_escaped = html_escape_outside_attribute(&track_title);

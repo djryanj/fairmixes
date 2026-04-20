@@ -127,6 +127,9 @@ impl HeuristicFilenameMeta {
         };
 
         for track in &mut *release_tracks {
+            // TODO: Here we are accessing audio_view as if we knew we
+            // are guaranteed to find it - is that actually sound? (e.g.
+            // because the caller makes sure all tracks have audio?)
             let audio_view = track.audio_view.as_ref().unwrap();
 
             let file_stem = audio_view.file_meta.path.file_stem().unwrap().to_string_lossy();
