@@ -78,22 +78,27 @@ export component SiteWindow inherits Window {
         Menu {
             title: @tr("Site");
             MenuItem {
-                property <string> shortcut: "Ctrl P";
-                title: @tr("Preprocess ({})", shortcut);
                 activated => preprocess();
+                shortcut: @keys(Control+P);
+                title: @tr("Preprocess");
             }
             MenuItem {
-                property <string> shortcut: "Ctrl B";
-                title: @tr("Build ({})", shortcut);
                 activated => build();
+                shortcut: @keys(Control+B);
+                title: @tr("Build");
+            }
+            MenuItem {
+                activated => close();
+                shortcut: @keys(Control+Q);
+                title: @tr("Close");
             }
         }
         Menu {
             title: @tr("View");
             MenuItem {
-                property <string> shortcut: "Ctrl L";
-                title: @tr("Log ({})", shortcut);
                 activated => view_log();
+                shortcut: @keys(Control+L);
+                title: @tr("Log");
             }
             MenuSeparator {}
             MenuItem {
@@ -120,53 +125,50 @@ export component SiteWindow inherits Window {
         Menu {
             title: @tr("Help");
             MenuItem {
-                title: @tr("Manual");
                 activated => Globals.open_url("https://simonrepp.com/faircamp/manual");
+                title: @tr("Manual");
             }
             MenuItem {
-                title: @tr("Video guides");
                 activated => Globals.open_url("https://simonrepp.com/video/faircamp");
+                title: @tr("Video guides");
             }
             MenuItem {
-                title: @tr("Website");
                 activated => Globals.open_url("https://simonrepp.com/faircamp");
+                title: @tr("Website");
             }
             MenuSeparator {}
             MenuItem {
-                title: @tr("Donate on ko-fi");
                 activated => Globals.open_url("https://ko-fi.com/simonrepp");
+                title: @tr("Donate on ko-fi");
             }
             MenuItem {
-                title: @tr("Donate on Liberapay");
                 activated => Globals.open_url("https://liberapay.com/simonrepp");
+                title: @tr("Donate on Liberapay");
             }
             MenuSeparator {}
             MenuItem {
-                title: @tr("About");
                 activated => about();
+                title: @tr("About");
             }
         }
     }
 
     FocusScope {
-        capture-key-pressed(event) => {
-            if (event.modifiers.control) {
-                if (event.text == "b") {
-                    build();
-                    return accept;
-                } else if (event.text == "l") {
-                    view_log();
-                    return accept;
-                } else if (event.text == "q") {
-                    close();
-                    return accept;
-                } else if (event.text == "p") {
-                    preprocess();
-                    return accept;
-                }
-            }
-
-            reject
+        KeyBinding {
+            activated => build();
+            keys: @keys(Control+B);
+        }
+        KeyBinding {
+            activated => view_log();
+            keys: @keys(Control+L);
+        }
+        KeyBinding {
+            activated => preprocess();
+            keys: @keys(Control+P);
+        }
+        KeyBinding {
+            activated => close();
+            keys: @keys(Control+Q);
         }
     }
 
