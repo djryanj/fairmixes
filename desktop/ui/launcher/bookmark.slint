@@ -7,21 +7,31 @@ import { SizableIcon } from "icons.slint";
 import { BookmarkData } from "model.slint";
 
 component IconButton inherits Rectangle {
-    callback clicked;
+    callback activated;
 
-    in property <string> description;
+    in property <string> label;
     in property <image> source;
-    out property <bool> has-hover: touch_area.has-hover;
 
-    opacity: touch_area.has-hover ? 1 : 0.5;
+    out property <bool> highlighted: focus_scope.has-focus || touch_area.has-hover;
+
+    accessible-action-default => activated();
+    accessible-role: button;
+    opacity: highlighted ? 1 : 0.5;
+
+    focus_scope := FocusScope {
+        KeyBinding {
+            activated => activated();
+            keys: @keys(Return);
+        }
+    }
 
     touch_area := TouchArea {
+        clicked => activated();
         mouse-cursor: pointer;
-        clicked => clicked();
     }
 
     SizableIcon {
-        accessible-description: description;
+        accessible-label: label;
         size: 1;
         source: source;
     }
@@ -34,19 +44,27 @@ export component Bookmark inherits Rectangle {
 
     in property <BookmarkData> bookmark;
 
-    property <bool> has_hover:
+    property <bool> highlighted:
+        focus_scope.has-focus ||
         touch_area.has-hover ||
-        open_in_file_manager_button.has-hover ||
-        remove_button.has-hover;
+        open_in_file_manager_button.highlighted ||
+        remove_button.highlighted;
 
-    background: Palette.foreground.with-alpha(has_hover ? 0.05 : 0);
+    accessible-action-default => open_in_editor();
+    accessible-role: button;
+    background: Palette.foreground.with-alpha(highlighted ? 0.05 : 0);
     border-radius: 5px;
 
-    FocusScope { }
+    focus_scope := FocusScope {
+        KeyBinding {
+            activated => open_in_editor();
+            keys: @keys(Return);
+        }
+    }
 
     touch_area := TouchArea {
-        mouse-cursor: pointer;
         clicked => open_in_editor();
+        mouse-cursor: pointer;
     }
 
     HorizontalLayout {
@@ -72,21 +90,19 @@ export component Bookmark inherits Rectangle {
         }
 
         HorizontalLayout {
-            opacity: has-hover ? 1 : 0;
+            opacity: highlighted ? 1 : 0;
             spacing: 0.7rem;
 
             open_in_file_manager_button := IconButton {
-                description: @tr("Open in file browser");
+                activated => open_in_file_manager();
+                label: @tr("Open in file browser");
                 source: @image-url("icons/directory.svg");
-
-                clicked => open_in_file_manager();
             }
 
             remove_button := IconButton {
-                description: @tr("Remove from list");
+                activated => remove();
+                label: @tr("Remove from list");
                 source: @image-url("icons/remove.svg");
-
-                clicked => remove();
             }
         }
     }

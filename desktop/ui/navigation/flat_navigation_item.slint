@@ -24,6 +24,10 @@ export component FlatNavigationItem inherits HorizontalLayout {
     in property <bool> active;
     in property <FlatNavigationItemData> flat_item;
 
+    function toggle_folded() {
+        Globals.flat_navigation_toggle_folded(flat_item.source_path);
+    }
+
     function view() {
         Globals.view(
             ActivePane.Locals,
@@ -34,11 +38,13 @@ export component FlatNavigationItem inherits HorizontalLayout {
     if !flat_item.filtered : Rectangle {
         border-radius: 3px;
 
+        property <bool> highlighted: focus_scope.has-focus || touch_area.has-hover;
+
         states [
             highlighted when active: {
                 background: Palette.foreground.with-alpha(0.1);
             }
-            hovered when !active && (focus_scope.has-focus || touch_area.has-hover): {
+            hovered when !active && highlighted: {
                 background: Palette.foreground.with-alpha(0.05);
             }
         ]
@@ -46,12 +52,30 @@ export component FlatNavigationItem inherits HorizontalLayout {
         accessible-action-default => view();
         accessible-role: button;
 
-        focus_scope := FocusScope { }
+        focus_scope := FocusScope {
+            // TODO: Left arrow should ideally only fold
+            KeyBinding {
+                activated => toggle_folded();
+                keys: @keys(LeftArrow);
+            }
+            KeyBinding {
+                activated => view();
+                keys: @keys(Return);
+            }
+            // TODO: Right arrow should ideally only unfold
+            KeyBinding {
+                activated => toggle_folded();
+                keys: @keys(RightArrow);
+            }
+            KeyBinding {
+                activated => toggle_folded();
+                keys: @keys(Space);
+            }
+        }
 
         touch_area := TouchArea {
-            mouse-cursor: pointer;
-
             clicked => view();
+            mouse-cursor: pointer;
         }
 
         HorizontalLayout {
@@ -70,13 +94,12 @@ export component FlatNavigationItem inherits HorizontalLayout {
                     }
 
                     if flat_item.folding != Folding.Unfoldable : TouchArea {
-                        clicked => Globals.flat_navigation_toggle_folded(flat_item.source_path);
+                        clicked => toggle_folded();
                     }
 
                     // if flat_item.folding != Folding.Unfoldable : TouchArea {
-                    //     folded: flat_item.folding == Folding.Folded;
-
                     //     clicked => Globals.toggle_folded(flat_item.source_path);
+                    //     folded: flat_item.folding == Folding.Folded;
                     // }
                 }
 

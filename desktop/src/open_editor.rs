@@ -391,8 +391,8 @@ fn show_site_window(
     // Bind on_toggle_folded handler that is called when the user
     // folds/unfolds things in the navigation sidebar
 
-    fold::bind_flat_navigation_toggle_folded(&gui_context, &site_window);
-    fold::bind_tree_navigation_toggle_folded(&gui_context, &site_window);
+    fold::bind_flat_navigation_toggle_folded(&site_window);
+    fold::bind_tree_navigation_toggle_folded(&site_window);
 
     // Bind on_view handler that is called when we navigate (e.g.) through the
     // site tree

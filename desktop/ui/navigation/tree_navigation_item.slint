@@ -20,23 +20,29 @@ import {
 
 export component TreeNavigationItem inherits HorizontalLayout {
     in property <bool> active;
-    in property <TreeNavigationItemData> navigation_dir;
+    in property <TreeNavigationItemData> tree_item;
+
+    function toggle_folded() {
+        Globals.tree_navigation_toggle_folded(tree_item.source_path);
+    }
 
     function view() {
         Globals.view(
             ActivePane.Locals,
-            navigation_dir.source_path
+            tree_item.source_path
         );
     }
 
-    if !navigation_dir.filtered : Rectangle {
+    if !tree_item.filtered : Rectangle {
         border-radius: 3px;
+
+        property <bool> highlighted: focus_scope.has-focus || touch_area.has-hover;
 
         states [
             highlighted when active: {
                 background: Palette.foreground.with-alpha(0.1);
             }
-            hovered when !active && (focus_scope.has-focus || touch_area.has-hover): {
+            hovered when !active && highlighted: {
                 background: Palette.foreground.with-alpha(0.05);
             }
         ]
@@ -44,18 +50,36 @@ export component TreeNavigationItem inherits HorizontalLayout {
         accessible-action-default => view();
         accessible-role: button;
 
-        focus_scope := FocusScope { }
+        focus_scope := FocusScope {
+            // TODO: Left arrow should ideally only fold
+            KeyBinding {
+                activated => toggle_folded();
+                keys: @keys(LeftArrow);
+            }
+            KeyBinding {
+                activated => view();
+                keys: @keys(Return);
+            }
+            // TODO: Right arrow should ideally only unfold
+            KeyBinding {
+                activated => toggle_folded();
+                keys: @keys(RightArrow);
+            }
+            KeyBinding {
+                activated => toggle_folded();
+                keys: @keys(Space);
+            }
+        }
 
         touch_area := TouchArea {
-            mouse-cursor: pointer;
-
             clicked => view();
+            mouse-cursor: pointer;
         }
 
         HorizontalLayout {
             alignment: space-between;
             padding-bottom: 0.2rem;
-            padding-left: navigation_dir.depth * 1rem + 0.2rem;
+            padding-left: tree_item.depth * 1rem + 0.2rem;
             padding-right: 0.2rem;
             padding-top: 0.2rem;
 
@@ -64,11 +88,11 @@ export component TreeNavigationItem inherits HorizontalLayout {
 
                 Rectangle {
                     DirIcon {
-                        type: navigation_dir.type;
+                        type: tree_item.type;
                     }
 
-                    if navigation_dir.folding != Folding.Unfoldable : TouchArea {
-                        clicked => Globals.tree_navigation_toggle_folded(navigation_dir.source_path);
+                    if tree_item.folding != Folding.Unfoldable : TouchArea {
+                        clicked => toggle_folded();
                     }
                 }
 
@@ -77,14 +101,14 @@ export component TreeNavigationItem inherits HorizontalLayout {
 
                     Text {
                         font-weight: active ? 600 : 400;
-                        text: navigation_dir.label;
+                        text: tree_item.label;
                     }
                 }
 
-                if navigation_dir.errors > 0 : ErrorIcon { }
-                if navigation_dir.homepage : HomepageIcon { }
-                if navigation_dir.offline : OfflineIcon { }
-                if navigation_dir.unlisted : UnlistedIcon { }
+                if tree_item.errors > 0 : ErrorIcon { }
+                if tree_item.homepage : HomepageIcon { }
+                if tree_item.offline : OfflineIcon { }
+                if tree_item.unlisted : UnlistedIcon { }
             }
         }
     }

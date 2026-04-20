@@ -10,12 +10,21 @@ import { ActivePane, GroupData } from "model.slint";
 export component Group inherits HorizontalLayout {
     in property <GroupData> group;
 
+    property <bool> highlighted: focus_scope.has-focus || touch_area.has-hover;
+
+    function view() {
+        Globals.view(
+            ActivePane.Locals,
+            group.source_path
+        );
+    }
+
     Rectangle {
         background: Palette.foreground.with-alpha(0.1);
         border-radius: 3px;
 
         HorizontalLayout {
-            opacity: touch_area.has-hover ? 1 : 0.8;
+            opacity: highlighted ? 1 : 0.8;
             padding-bottom: 0.2rem;
             padding-left: 0.4rem;
             padding-right: 0.4rem;
@@ -28,15 +37,16 @@ export component Group inherits HorizontalLayout {
             }
         }
 
-        touch_area := TouchArea {
-            mouse-cursor: pointer;
-
-            clicked => {
-                Globals.view(
-                    ActivePane.Locals,
-                    group.source_path
-                );
+        focus_scope := FocusScope {
+            KeyBinding {
+                activated => view();
+                keys: @keys(Return);
             }
+        }
+
+        touch_area := TouchArea {
+            clicked => view();
+            mouse-cursor: pointer;
         }
     }
 }

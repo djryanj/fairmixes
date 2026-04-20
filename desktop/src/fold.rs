@@ -8,8 +8,6 @@ use slint::{
     Model
 };
 
-use faircamp_core::Reporter;
-
 use crate::{
     Folding,
     Globals,
@@ -43,10 +41,7 @@ impl Folding {
     }
 }
 
-pub fn bind_flat_navigation_toggle_folded<R: Reporter + 'static>(
-    gui_context: &Arc<GuiContext<R>>,
-    site_window: &SiteWindow
-) {
+pub fn bind_flat_navigation_toggle_folded(site_window: &SiteWindow) {
     let site_window_weak = site_window.as_weak();
 
     site_window.global::<Globals>().on_flat_navigation_toggle_folded(move |source_path_shared| {
@@ -103,10 +98,7 @@ pub fn bind_flat_navigation_toggle_folded<R: Reporter + 'static>(
 }
 
 
-pub fn bind_tree_navigation_toggle_folded<R: Reporter + 'static>(
-    gui_context: &Arc<GuiContext<R>>,
-    site_window: &SiteWindow
-) {
+pub fn bind_tree_navigation_toggle_folded(site_window: &SiteWindow) {
     let site_window_weak = site_window.as_weak();
 
     site_window.global::<Globals>().on_tree_navigation_toggle_folded(move |source_path_shared| {

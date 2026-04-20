@@ -37,30 +37,40 @@ component Header inherits HorizontalLayout {
 }
 
 component HeaderAction inherits Rectangle {
-    callback clicked <=> touch_area.clicked;
+    callback activated;
 
     in property <image> icon;
     in property <bool> icon_only: false;
     in property <string> label;
 
-    focus_scope := FocusScope { }
+    property <bool> highlighted: focus_scope.has-focus || touch_area.has-hover;
+
+    accessible-action-default => activated();
+    accessible-label: label;
+    accessible-role: button;
+
+    focus_scope := FocusScope {
+        KeyBinding {
+            activated => activated();
+            keys: @keys(Return);
+        }
+    }
 
     touch_area := TouchArea {
+        clicked => activated();
         mouse-cursor: pointer;
     }
 
     HorizontalLayout {
-        opacity: focus_scope.has-focus || touch_area.has-hover ? 1 : 0.8;
+        accessible-role: none;
+        opacity: highlighted ? 1 : 0.8;
         spacing: 0.2rem;
 
         if icon_only : SizableIcon {
-            accessible-role: button;
-            accessible-description: label;
             source: icon;
         }
 
         if !icon_only : SizableIcon {
-            accessible-role: none;
             source: icon;
         }
 
@@ -96,7 +106,7 @@ component FlatNavigation inherits VerticalLayout {
                         icon: @image-url("icons/index.svg");
                         label: @tr("Flat");
 
-                        clicked => {
+                        activated => {
                             Globals.navigation_mode = NavigationMode.Tree;
                         }
                     }
@@ -117,7 +127,7 @@ component FlatNavigation inherits VerticalLayout {
                         icon_only: true;
                         label: @tr("Create catalog");
 
-                        clicked => {
+                        activated => {
                             create_catalog();
                         }
                     }
@@ -138,7 +148,7 @@ component FlatNavigation inherits VerticalLayout {
                         icon_only: true;
                         label: @tr("Create artist");
 
-                        clicked => {
+                        activated => {
                             create_artist();
                         }
                     }
@@ -159,7 +169,7 @@ component FlatNavigation inherits VerticalLayout {
                         icon_only: true;
                         label: @tr("Add release");
 
-                        clicked => {
+                        activated => {
                             create_release();
                         }
                     }
@@ -199,16 +209,16 @@ component TreeNavigation inherits VerticalLayout {
                         icon: @image-url("icons/index.svg");
                         label: @tr("Tree");
 
-                        clicked => {
+                        activated => {
                             Globals.navigation_mode = NavigationMode.Flat;
                         }
                     }
             }
 
             if navigation.tree.length > 0 : VerticalLayout {
-                for navigation_dir in navigation.tree : TreeNavigationItem {
-                    active: Globals.active_source_path == navigation_dir.source_path;
-                    navigation_dir: navigation_dir;
+                for tree_item in navigation.tree : TreeNavigationItem {
+                    active: Globals.active_source_path == tree_item.source_path;
+                    tree_item: tree_item;
                 }
             }
 

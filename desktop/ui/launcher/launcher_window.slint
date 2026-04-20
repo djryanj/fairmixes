@@ -11,18 +11,27 @@ import { Bookmark } from "./bookmark.slint";
 import { LanguageSelector } from "./language_selector.slint";
 
 component BookmarkAction inherits Rectangle {
-    callback clicked;
+    callback activated;
 
     in property <string> text;
 
-    background: Palette.foreground.with-alpha(touch_area.has-hover ? 0.05 : 0);
+    property <bool> highlighted: focus_scope.has-focus || touch_area.has-hover;
+
+    accessible-action-default => activated();
+    accessible-role: button;
+    background: Palette.foreground.with-alpha(highlighted ? 0.05 : 0);
     border-radius: 5px;
 
-    FocusScope { }
+    focus_scope := FocusScope {
+        KeyBinding {
+            activated => activated();
+            keys: @keys(Return);
+        }
+    }
 
     touch_area := TouchArea {
+        clicked => activated();
         mouse-cursor: pointer;
-        clicked => clicked();
     }
 
     HorizontalLayout {
@@ -87,13 +96,13 @@ export component LauncherWindow inherits Window {
             BookmarkAction {
                 text: @tr("Open existing site");
 
-                clicked => open_existing_site();
+                activated => open_existing_site();
             }
 
             BookmarkAction {
                 text: @tr("Create new site");
 
-                clicked => create_new_site();
+                activated => create_new_site();
             }
         }
 
@@ -110,20 +119,16 @@ export component LauncherWindow inherits Window {
                 HorizontalLayout {
                     spacing: 8px;
                     Link {
+                        // TODO: Introduce a slint module that provides all
+                        // these static urls in one spot? (use here and
+                        // everywhere, e.g. also in menu bar)
+                        clicked => Globals.open_url("https://simonrepp.com/faircamp");
                         text: @tr("Website");
-                        clicked => {
-                            // TODO: Introduce a slint module that provides all
-                            // these static urls in one spot? (use here and
-                            // everywhere, e.g. also in menu bar)
-                            Globals.open_url("https://simonrepp.com/faircamp");
-                        }
                     }
 
                     Link {
+                        clicked => Globals.open_url("https://simonrepp.com/faircamp/#donate");
                         text: @tr("Donate");
-                        clicked => {
-                            Globals.open_url("https://simonrepp.com/faircamp/#donate");
-                        }
                     }
                 }
             }

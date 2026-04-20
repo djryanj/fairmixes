@@ -14,7 +14,7 @@ export component SizableIcon inherits Image {
 }
 
 export component DefaultIcon inherits SizableIcon {
-    accessible-description: @tr("Default");
+    accessible-label: @tr("Default");
     source: @image-url("icons/default.svg");
 }
 
@@ -57,7 +57,7 @@ export component DirIcon inherits Image {
         @image-url("icons/directory.svg")
     }
 
-    accessible-description: custom_description(type);
+    accessible-label: custom_description(type);
     colorize: custom_color(type);
     preferred-height: 16px;
     preferred-width: 16px;
@@ -69,7 +69,7 @@ export component FoldedIcon inherits Image {
 
     in property <bool> folded;
 
-    accessible-description: folded ? @tr("Folded") : @tr("Unfolded");
+    accessible-label: folded ? @tr("Folded") : @tr("Unfolded");
     colorize: Palette.foreground;
     preferred-height: 16px;
     preferred-width: 16px;
@@ -81,41 +81,41 @@ export component FoldedIcon inherits Image {
 }
 
 export component FolderIcon inherits SizableIcon {
-    accessible-description: @tr("Folder");
+    accessible-label: @tr("Folder");
     source: @image-url("icons/directory.svg");
 }
 
 export component ErrorIcon inherits SizableIcon {
-    accessible-description: @tr("Error");
+    accessible-label: @tr("Error");
     source: @image-url("icons/danger.svg");
 }
 
 export component ExternalIcon inherits SizableIcon {
-    accessible-description: @tr("External");
+    accessible-label: @tr("External");
     source: @image-url("icons/external.svg");
 }
 
 export component HomepageIcon inherits SizableIcon {
-    accessible-description: @tr("Homepage");
+    accessible-label: @tr("Homepage");
     source: @image-url("icons/homepage.svg");
 }
 
 export component OfflineIcon inherits SizableIcon {
-    accessible-description: @tr("Offline");
+    accessible-label: @tr("Offline");
     source: @image-url("icons/offline.svg");
 }
 
 export component RefreshIcon inherits SizableIcon {
-    accessible-description: @tr("Refresh");
+    accessible-label: @tr("Refresh");
     source: @image-url("icons/refresh.svg");
 }
 
 export component SuccessIcon inherits SizableIcon {
-    accessible-description: @tr("Success");
+    accessible-label: @tr("Success");
     source: @image-url("icons/success.svg");
 }
 
 export component UnlistedIcon inherits SizableIcon {
-    accessible-description: @tr("Unlisted");
+    accessible-label: @tr("Unlisted");
     source: @image-url("icons/unlisted.svg");
 }
