@@ -224,12 +224,14 @@ impl ToManifest for MultilineString {
         scope_prefix: &str
     ) -> String {
         let content = &self.content;
+        let scoped_key = format!("{scope_prefix}{key}");
 
-        // TODO: Escape key when key line collides with a line in the content
+        let embed_sequence = enolib::escaped_embed_sequence(&scoped_key, content);
+
         format!("\
-            -- {scope_prefix}{key}\n\
+            {embed_sequence}\n\
             {content}\n\
-            -- {scope_prefix}{key}\
+            {embed_sequence}\
         ")
     }
 }
@@ -285,21 +287,7 @@ impl ToManifest for Price {
         key: &str,
         scope_prefix: &str
     ) -> String {
-        // TODO: Do we still need the normalized formatting routine?
-        // let currency_code = &self.currency_code;
-        // let start = self.range.start;
-        // let end = self.range.end;
-
-        // let value = if start == end {
-        //     start.to_string()
-        // } else if end == f32::INFINITY {
-        //     format!("{start}+")
-        // } else {
-        //     format!("{start}-{end}")
-        // };
-
         let user_representation = &self.user_representation;
-
         format!("{scope_prefix}{key}: {user_representation}")
     }
 }
@@ -316,11 +304,14 @@ impl ToManifest for SiteMetadata {
             .collect::<Vec<_>>()
             .join("");
 
-        // TODO: Escape key when key line collides with a line in the content
+        let scoped_key = format!("{scope_prefix}{key}");
+
+        let embed_sequence = enolib::escaped_embed_sequence(&scoped_key, content);
+
         format!("\
-            -- {scope_prefix}{key}\n\
+            {embed_sequence}\n\
             {content}\n\
-            -- {scope_prefix}{key}\
+            {embed_sequence}\
         ")
     }
 }
@@ -364,12 +355,14 @@ impl ToManifest for Synopsis {
         scope_prefix: &str
     ) -> String {
         let content = &self.content;
+        let scoped_key = format!("{scope_prefix}{key}");
 
-        // TODO: Escape key when key line collides with a line in the content
+        let embed_sequence = enolib::escaped_embed_sequence(&scoped_key, content);
+
         format!("\
-            -- {scope_prefix}{key}\n\
+            {embed_sequence}\n\
             {content}\n\
-            -- {scope_prefix}{key}\
+            {embed_sequence}\
         ")
     }
 }
@@ -512,10 +505,10 @@ impl ToManifest for Vec<Link> {
         let mut out = format!("{scope_prefix}{key}:");
 
         for link in self {
-            let label = &link.label;
+            let label_escaped = enolib::escaped_non_embed_key(&link.label);
             let target = &link.target;
 
-            out.push_str(&format!("\n{label} = {target}"));
+            out.push_str(&format!("\n{label_escaped} = {target}"));
         }
 
         out

@@ -1967,8 +1967,8 @@ checksum = "66b7e2430c6dff6a955451e2cfc438f09cea1965a9d6f87f7e3b90decc014099"
 
 [[package]]
 name = "enolib"
-version = "0.6.0"
-source = "git+https://codeberg.org/simonrepp/enolib-rs?tag=0.6.0#f77df0fe59c632fc4197a6d8cebeeacd91647192"
+version = "0.7.0"
+source = "git+https://codeberg.org/simonrepp/enolib-rs?tag=0.7.0#a9fc8461a9687be8114ff409ed0d8f42eeb2a360"
 
 [[package]]
 name = "enumflags2"

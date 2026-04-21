@@ -33,7 +33,7 @@ clap = { features = ["string"], version = "4.5.59" }
 claxon = "0.4.3"
 dirs = "6.0.0"
 dunce = "1.0.5"
-enolib = { git = "https://codeberg.org/simonrepp/enolib-rs", tag = "0.6.0" }
+enolib = { git = "https://codeberg.org/simonrepp/enolib-rs", tag = "0.7.0" }
 env_logger = "0.11.9"
 hound = "3.5.1"
 id3 = "1.16.3"
