@@ -141,6 +141,8 @@ fn show_site_window(
 
     watch(Arc::clone(&gui_context), watcher_bypass_receiver);
 
+    site_window.on_close(|| slint::quit_event_loop().unwrap());
+
     site_window.window().on_close_requested(|| {
         slint::quit_event_loop().unwrap();
         CloseRequestResponse::HideWindow
