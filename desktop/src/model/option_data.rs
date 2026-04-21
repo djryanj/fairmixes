@@ -19,11 +19,11 @@ use crate::{
     Id,
     InvalidOptionData,
     OptionData,
-    ToFormString
+    ToEditor
 };
 
 impl OptionData {
-    pub fn with_default_chain<S: Scoping, T: ToFormString>(
+    pub fn with_default_chain<S: Scoping, T: ToEditor>(
         default_chain: &DefaultChain<T>,
         id: Id,
         setting: &Setting<S, T>,
@@ -46,7 +46,7 @@ impl OptionData {
         let valid = setting
             .values()
             .into_iter()
-            .map(|value| value.to_form_string())
+            .map(|value| value.to_editor())
             .collect::<Vec<_>>();
 
         OptionData {
@@ -57,7 +57,7 @@ impl OptionData {
         }
     }
 
-    pub fn without_default_chain2<S: Scoping, T: ToFormString>(
+    pub fn without_default_chain2<S: Scoping, T: ToEditor>(
         id: Id,
         setting: &Setting<S, T>,
         system_default: Option<T>
@@ -75,7 +75,7 @@ impl OptionData {
         let valid = setting
             .values()
             .into_iter()
-            .map(|value| value.to_form_string())
+            .map(|value| value.to_editor())
             .collect::<Vec<_>>();
 
         OptionData {
@@ -86,7 +86,7 @@ impl OptionData {
         }
     }
 
-    pub fn without_default_chain<S: Scoping, T: ToFormString>(
+    pub fn without_default_chain<S: Scoping, T: ToEditor>(
         id: Id,
         setting: &Setting<S, T>
     ) -> OptionData where {
@@ -98,7 +98,7 @@ impl OptionData {
         let valid = setting
             .values()
             .into_iter()
-            .map(|value| value.to_form_string())
+            .map(|value| value.to_editor())
             .collect::<Vec<_>>();
 
         OptionData {
@@ -109,7 +109,7 @@ impl OptionData {
         }
     }
 
-    pub fn with_tag_default<S: Scoping, T: ToFormString>(
+    pub fn with_tag_default<S: Scoping, T: ToEditor>(
         default: Option<&T>,
         id: Id,
         setting: &Setting<S, T>
@@ -127,7 +127,7 @@ impl OptionData {
         let valid = setting
             .values()
             .into_iter()
-            .map(|value| value.to_form_string())
+            .map(|value| value.to_editor())
             .collect::<Vec<_>>();
 
         OptionData {

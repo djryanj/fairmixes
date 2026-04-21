@@ -40,7 +40,7 @@ pub struct ArtistOptions {
     pub image: Setting<MaybeScopedSetting, ImageReference>,
     pub image_description: Setting<MaybeScopedSetting, MultilineString>,
     pub internal_page: Setting<MaybeScopedSetting, bool>,
-    pub links: Setting<MaybeScopedSetting, Link>,
+    pub links: Setting<MaybeScopedSetting, Vec<Link>>,
     pub m3u: Setting<MaybeScopedSetting, bool>,
     pub more: Setting<MaybeScopedSetting, MultilineString>,
     pub more_label: Setting<MaybeScopedSetting, String>,

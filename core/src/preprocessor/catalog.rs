@@ -94,7 +94,7 @@ pub fn preprocess_catalog<R: Reporter>(
         feed_image,
         feeds: catalog.feeds().clone(),
         image,
-        links: catalog.links(),
+        links: catalog.links().to_vec(),
         m3u: catalog.m3u(),
         more,
         more_label: catalog.more_label().cloned(),

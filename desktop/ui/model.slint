@@ -28,8 +28,6 @@ export { InvalidDirData } from "model/invalid_dir_data.slint";
 export { LogLineData } from "model/log_line_data.slint";
 export {
     DefaultChainLinkData,
-    MultiDefaultChainLinkData,
-    MultiOptionData,
     InvalidOptionData,
     OptionData,
     SettingVecStringData,
@@ -46,7 +44,8 @@ export {
 export {
     ActivePane,
     ActiveView,
-    SiteData
+    SiteData,
+    SiteLanguagesData
 } from "model/site_data.slint";
 export { SiteOptionsData } from "model/site_options_data.slint";
 export { SiteGroupData } from "model/site_group_data.slint";
@@ -65,3 +64,8 @@ export { TrackGroupData } from "model/track_group_data.slint";
 export { TrackOptionsData } from "model/track_options_data.slint";
 export { UnrecognizedOptionData } from "model/unrecognized_option_data.slint";
 export { ValidDirData } from "model/valid_dir_data.slint";
+
+export struct AttributeData {
+    key: string,
+    value: string
+}

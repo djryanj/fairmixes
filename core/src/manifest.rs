@@ -19,12 +19,7 @@ mod from_manifest_extended;
 mod setting;
 mod to_manifest;
 
-pub use default_chain::{
-    DefaultChain,
-    DefaultChainLink,
-    MultiDefaultChain,
-    MultiDefaultChainLink
-};
+pub use default_chain::{DefaultChain, DefaultChainLink};
 pub use emitter::Emitter;
 pub use from_manifest::FromManifest;
 pub use from_manifest_extended::FromManifestExtended;

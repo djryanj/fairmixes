@@ -47,6 +47,11 @@ impl CatalogOptionsData {
             &catalog_options.image_description
         );
 
+        let links = OptionData::without_default_chain(
+            id.for_setting(SettingId::Links),
+            &catalog_options.links
+        );
+
         let m3u = OptionData::with_default_chain(
             &catalog_default_chains.m3u,
             id.for_setting(SettingId::M3u),
@@ -115,6 +120,7 @@ impl CatalogOptionsData {
             image,
             image_description,
             homepage,
+            links,
             m3u,
             more,
             more_label,

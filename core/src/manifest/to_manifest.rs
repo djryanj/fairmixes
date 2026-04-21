@@ -217,47 +217,6 @@ impl ToManifest for ImageReference {
     }
 }
 
-impl ToManifest for Link {
-    fn to_manifest(
-        &self,
-        key: &str,
-        scope_prefix: &str
-    ) -> String {
-        match self {
-            Link::Anchor { id, label } => {
-                format!("\
-                    {scope_prefix}{key}:\n\
-                    label = {label}\n\
-                    url = {id}
-                ")
-            }
-            Link::Full { hidden, label, rel_me, url } => {
-                if label.is_none() && !hidden && !rel_me {
-                    format!("{scope_prefix}{key}: {url}")
-                } else {
-                    let mut out = format!("{scope_prefix}{key}:");
-
-                    if let Some(label) = label {
-                        out.push_str(&format!("\nlabel = {label}"));
-                    }
-
-                    out.push_str(&format!("\nurl = {url}"));
-
-                    if *rel_me {
-                        if *hidden {
-                            out.push_str("\nverification = rel-me-hidden");
-                        } else {
-                            out.push_str("\nverification = rel-me");
-                        }
-                    }
-
-                    out
-                }
-            }
-        }
-    }
-}
-
 impl ToManifest for MultilineString {
     fn to_manifest(
         &self,
@@ -538,6 +497,25 @@ impl ToManifest for Vec<DownloadFormat> {
             let key = audio_format.key();
 
             out.push_str(&format!("\n- {key}"));
+        }
+
+        out
+    }
+}
+
+impl ToManifest for Vec<Link> {
+    fn to_manifest(
+        &self,
+        key: &str,
+        scope_prefix: &str
+    ) -> String {
+        let mut out = format!("{scope_prefix}{key}:");
+
+        for link in self {
+            let label = &link.label;
+            let target = &link.target;
+
+            out.push_str(&format!("\n{label} = {target}"));
         }
 
         out

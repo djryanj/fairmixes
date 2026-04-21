@@ -51,7 +51,7 @@ pub struct TrackOptions {
     pub extra_downloads: Setting<MaybeScopedSetting, bool>,
     pub extras_label: Setting<MaybeScopedSetting, String>,
     pub homepage: Setting<MaybeScopedSetting, Flag>,
-    pub links: Setting<MaybeScopedSetting, Link>,
+    pub links: Setting<MaybeScopedSetting, Vec<Link>>,
     pub more: Setting<MaybeScopedSetting, MultilineString>,
     pub more_label: Setting<MaybeScopedSetting, String>,
     pub number: Setting<MaybeScopedSetting, u32>,

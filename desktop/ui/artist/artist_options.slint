@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import {
+    AttributesField,
     Checkbox,
     Field,
     ImageField,
@@ -74,6 +75,14 @@ export component ArtistOptions inherits Pane {
         docs: ArtistDocs.image_description;
         label: @tr("Image Description");
         option: artist_options.image_description;
+    }
+
+    AttributesField {
+        docs: ArtistDocs.links;
+        key_label: @tr("Label (e.g. 'Website')");
+        label: @tr("Links");
+        option: artist_options.links;
+        value_label: @tr("Url or anchor (e.g. 'https://example.com' or '#example')");
     }
 
     MultilineField {

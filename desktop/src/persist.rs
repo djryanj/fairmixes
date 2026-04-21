@@ -486,6 +486,7 @@ pub fn persist_artist<R: Reporter + 'static>(
                         )
                     }
                     SettingId::ImageDescription => persist_value(index, &mut locals.image_description, &value),
+                    SettingId::Links => persist_value(index, &mut locals.links, &value),
                     SettingId::M3u => persist_value(index, &mut locals.m3u, &value),
                     SettingId::More => persist_value(index, &mut locals.more, &value),
                     SettingId::MoreLabel => persist_value(index, &mut locals.more_label, &value),
@@ -570,6 +571,7 @@ pub fn persist_catalog<R: Reporter + 'static>(
                         )
                     }
                     SettingId::ImageDescription => persist_value(index, &mut locals.image_description, &value),
+                    SettingId::Links => persist_value(index, &mut locals.links, &value),
                     SettingId::M3u => persist_value(index, &mut locals.m3u, &value),
                     SettingId::More => persist_value(index, &mut locals.more, &value),
                     SettingId::MoreLabel => persist_value(index, &mut locals.more_label, &value),
@@ -659,6 +661,7 @@ pub fn persist_multitrack<R: Reporter + 'static>(
                     SettingId::Embedding => persist_value(index, &mut locals.embedding, &value),
                     SettingId::ExtraDownloads => persist_value(index, &mut locals.extra_downloads, &value),
                     SettingId::Homepage => persist_value(index, &mut locals.homepage, &value),
+                    SettingId::Links => persist_value(index, &mut locals.links, &value),
                     SettingId::M3u => persist_value(index, &mut locals.m3u, &value),
                     SettingId::More => persist_value(index, &mut locals.more, &value),
                     SettingId::MoreLabel => persist_value(index, &mut locals.more_label, &value),
@@ -808,6 +811,7 @@ pub fn persist_site<R: Reporter + 'static>(
                     SettingId::CleanUrls => persist_value(index, &mut locals.clean_urls, &value),
                     SettingId::FaircampSignature => persist_value(index, &mut locals.faircamp_signature, &value),
                     // SettingId::Favicon => persist_value(index, &mut locals.favicon, &value),
+                    SettingId::Language => persist_value(index, &mut locals.language, &value),
                     // SettingId::Metadata => persist_value(index, &mut locals.metadata, &value),
                     SettingId::Title => persist_value(index, &mut locals.title, &value),
                     _ => unimplemented!()
@@ -1080,6 +1084,7 @@ pub fn persist_track<R: Reporter + 'static>(
                     SettingId::Embedding => persist_value(index, &mut locals.embedding, &value),
                     SettingId::ExtraDownloads => persist_value(index, &mut locals.extra_downloads, &value),
                     SettingId::Homepage => persist_value(index, &mut locals.homepage, &value),
+                    SettingId::Links => persist_value(index, &mut locals.links, &value),
                     SettingId::More => persist_value(index, &mut locals.more, &value),
                     SettingId::MoreLabel => persist_value(index, &mut locals.more_label, &value),
                     SettingId::Number => persist_value(index, &mut locals.number, &value),

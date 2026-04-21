@@ -254,7 +254,7 @@ pub fn preprocess_track<R: Reporter>(
         extra_downloads: track.extra_downloads(),
         extras,
         homepage: track.homepage(),
-        links: track.links(),
+        links: track.links().to_vec(),
         more,
         more_label: track.more_label().cloned(),
         number,

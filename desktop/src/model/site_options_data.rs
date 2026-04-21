@@ -28,6 +28,12 @@ impl SiteOptionsData {
             &site_options.clean_urls
         );
 
+        let language = OptionData::without_default_chain2(
+            id.for_setting(SettingId::Language),
+            &site_options.language,
+            Some(String::from("en"))
+        );
+
         let faircamp_signature = OptionData::without_default_chain(
             id.for_setting(SettingId::FaircampSignature),
             &site_options.faircamp_signature
@@ -42,6 +48,7 @@ impl SiteOptionsData {
             base_url,
             clean_urls,
             faircamp_signature,
+            language,
             title
         }
     }

@@ -1,0 +1,271 @@
+// SPDX-FileCopyrightText: 2026 Simon Repp
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+use chrono::NaiveDate;
+use slint::SharedString;
+
+use faircamp_core::{
+    CoverGenerator,
+    DownloadAccess,
+    DownloadCodes,
+    DownloadFormat,
+    DownloadLinks,
+    ExtraDownloads,
+    Flag,
+    ImageReference,
+    Link,
+    MultilineString,
+    Permalink,
+    PlatformIntegration,
+    PodcastCategory,
+    Presentation,
+    Price,
+    SiteUrl,
+    StreamingQuality,
+    Synopsis,
+    TagAgenda,
+    ThemeFont,
+    ThemeMode,
+    ThemePaint,
+    TrackNumbering,
+    Waveforms
+};
+
+pub trait ToEditor {
+    fn to_editor(&self) -> SharedString;
+}
+
+pub trait ToEditorVecString {
+    fn to_editor_vec_string(&self) -> Vec<SharedString>;
+}
+
+impl ToEditorVecString for DownloadCodes {
+    fn to_editor_vec_string(&self) -> Vec<SharedString> {
+        self.0
+            .iter()
+            .map(|string| string.into())
+            .collect::<Vec<_>>()
+    }
+}
+
+impl ToEditorVecString for Vec<String> {
+    fn to_editor_vec_string(&self) -> Vec<SharedString> {
+        self
+            .iter()
+            .map(|string| string.into())
+            .collect::<Vec<_>>()
+    }
+}
+
+impl ToEditor for CoverGenerator {
+    fn to_editor(&self) -> SharedString {
+        SharedString::from(self.key())
+    }
+}
+
+impl ToEditor for bool {
+    fn to_editor(&self) -> SharedString {
+        if *self {
+            SharedString::from("true")
+        } else {
+            SharedString::from("false")
+        }
+    }
+}
+
+impl ToEditor for DownloadAccess {
+    fn to_editor(&self) -> SharedString {
+        SharedString::from(self.key())
+    }
+}
+
+impl ToEditor for DownloadCodes {
+    fn to_editor(&self) -> SharedString {
+        self.0
+            .iter()
+            .map(|string| string.to_string())
+            .collect::<Vec<_>>()
+            .join("\n")
+            .into()
+    }
+}
+
+impl ToEditor for DownloadLinks {
+    fn to_editor(&self) -> SharedString {
+        self.0
+            .iter()
+            .map(|string| string.to_string())
+            .collect::<Vec<_>>()
+            .join("\n")
+            .into()
+    }
+}
+
+impl ToEditor for ExtraDownloads {
+    fn to_editor(&self) -> SharedString {
+        let string: &str = self.into();
+        SharedString::from(string)
+    }
+}
+
+impl ToEditor for Flag {
+    fn to_editor(&self) -> SharedString {
+        SharedString::from("checked")
+    }
+}
+
+impl ToEditor for ImageReference {
+    fn to_editor(&self) -> SharedString {
+        SharedString::from(&self.user_path)
+    }
+}
+
+impl ToEditor for MultilineString {
+    fn to_editor(&self) -> SharedString {
+        SharedString::from(self.content.as_str())
+    }
+}
+
+impl ToEditor for NaiveDate {
+    fn to_editor(&self) -> SharedString {
+        SharedString::from(&self.to_string())
+    }
+}
+
+impl ToEditor for Permalink {
+    fn to_editor(&self) -> SharedString {
+        SharedString::from(self.value.as_str())
+    }
+}
+
+impl ToEditor for PlatformIntegration {
+    fn to_editor(&self) -> SharedString {
+        SharedString::from(self.key())
+    }
+}
+
+impl ToEditor for Presentation {
+    fn to_editor(&self) -> SharedString {
+        SharedString::from(self.key())
+    }
+}
+
+impl ToEditor for Price {
+    fn to_editor(&self) -> SharedString {
+        SharedString::from(&self.user_representation)
+    }
+}
+
+impl ToEditor for SiteUrl {
+    fn to_editor(&self) -> SharedString {
+        SharedString::from(&self.user_representation)
+    }
+}
+
+impl ToEditor for StreamingQuality {
+    fn to_editor(&self) -> SharedString {
+        SharedString::from(self.key())
+    }
+}
+
+impl ToEditor for String {
+    fn to_editor(&self) -> SharedString {
+        SharedString::from(self.as_str())
+    }
+}
+
+impl ToEditor for Synopsis {
+    fn to_editor(&self) -> SharedString {
+        SharedString::from(self.content.as_str())
+    }
+}
+
+impl ToEditor for TagAgenda {
+    fn to_editor(&self) -> SharedString {
+        // TODO: Figure out implementation
+        SharedString::from("")
+    }
+}
+
+impl ToEditor for ThemeFont {
+    fn to_editor(&self) -> SharedString {
+        SharedString::from(self.key())
+    }
+}
+
+impl ToEditor for ThemeMode {
+    fn to_editor(&self) -> SharedString {
+        SharedString::from(self.key())
+    }
+}
+
+impl ToEditor for ThemePaint {
+    fn to_editor(&self) -> SharedString {
+        // TODO: Implement
+        SharedString::from("TODO")
+    }
+}
+
+impl ToEditor for TrackNumbering {
+    fn to_editor(&self) -> SharedString {
+        SharedString::from(self.key())
+    }
+}
+
+impl ToEditor for u32 {
+    fn to_editor(&self) -> SharedString {
+        SharedString::from(&self.to_string())
+    }
+}
+
+impl ToEditor for Vec<DownloadFormat> {
+    fn to_editor(&self) -> SharedString {
+        self
+            .iter()
+            .map(|download_format| download_format.key())
+            .collect::<Vec<_>>()
+            .join(",")
+            .into()
+    }
+}
+
+impl ToEditor for Vec<Link> {
+    // Serializes to interleaved key/value lines, e.g.:
+    // "Foo\nhttps://example.com/foo\nBar\nhttps://example.com/bar"
+    fn to_editor(&self) -> SharedString {
+        self
+            .iter()
+            .map(|link| {
+                let label = &link.label;
+                let target = &link.target;
+
+                format!("{label}\n{target}")
+            })
+            .collect::<Vec<_>>()
+            .join("\n")
+            .into()
+    }
+}
+
+impl ToEditor for Vec<PodcastCategory> {
+    fn to_editor(&self) -> SharedString {
+        self
+            .iter()
+            .map(|podcast_category| podcast_category.into())
+            .collect::<Vec<String>>()
+            .join("\n")
+            .into()
+    }
+}
+
+impl ToEditor for Vec<String> {
+    fn to_editor(&self) -> SharedString {
+        self.join("\n").into()
+    }
+}
+
+impl ToEditor for Waveforms {
+    fn to_editor(&self) -> SharedString {
+        SharedString::from(self.key())
+    }
+}

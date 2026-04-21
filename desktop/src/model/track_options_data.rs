@@ -106,6 +106,11 @@ impl TrackOptionsData {
             &track_options.homepage
         );
 
+        let links = OptionData::without_default_chain(
+            id.for_setting(SettingId::Links),
+            &track_options.links
+        );
+
         let more = OptionData::without_default_chain(
             id.for_setting(SettingId::More),
             &track_options.more
@@ -241,6 +246,7 @@ impl TrackOptionsData {
             embedding,
             extra_downloads,
             homepage,
+            links,
             more,
             more_label,
             number,

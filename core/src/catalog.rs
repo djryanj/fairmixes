@@ -165,8 +165,11 @@ impl Catalog {
             .map(|multiline_string| &multiline_string.content)
     }
 
-    pub fn links(&self) -> Vec<Link> {
-        self.manifest.locals.links.values_cloned()
+    pub fn links(&self) -> &[Link] {
+        self.manifest.locals.links
+            .value()
+            .map(|vec| vec.as_slice())
+            .unwrap_or(&[])
     }
 
     /// Whether an m3u playlist should be generated and provided for the

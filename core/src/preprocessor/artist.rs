@@ -99,7 +99,7 @@ pub fn preprocess_artist<R: Reporter>(
         homepage: artist.homepage(),
         image,
         internal_page: artist.internal_page(),
-        links: artist.links(),
+        links: artist.links().to_vec(),
         m3u: artist.m3u(),
         more,
         more_label: artist.more_label().cloned(),

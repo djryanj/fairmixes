@@ -23,8 +23,6 @@ use super::{
     FromManifest,
     FromManifestExtended,
     InvalidOptionError,
-    MultiDefaultChain,
-    MultiDefaultChainLink,
     ToManifest
 };
 
@@ -291,21 +289,6 @@ impl<S: Scoping, T: Clone> Setting<S, T> {
         self.valid
             .last()
             .map(|valid| valid.value().clone())
-    }
-
-    pub fn multi_propagate(&self, origin: &Origin) -> MultiDefaultChain<T> {
-        let values = self.values_cloned();
-
-        if values.is_empty() {
-            MultiDefaultChain::empty()
-        } else {
-            let multi_default_chain_link = MultiDefaultChainLink {
-                origin: origin.clone(),
-                values
-            };
-
-            MultiDefaultChain::from(multi_default_chain_link)
-        }
     }
 
     pub fn propagate(&self, origin: &Origin) -> DefaultChain<T> {

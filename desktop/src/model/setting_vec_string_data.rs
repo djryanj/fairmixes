@@ -20,12 +20,12 @@ use crate::{
     InvalidOptionData,
     SettingVecStringData,
     ToEditorVecString,
-    ToFormString,
+    ToEditor,
     ValidVecStringData
 };
 
 impl SettingVecStringData {
-    pub fn with_default_chain2<S: Scoping, T: ToEditorVecString + ToFormString>(
+    pub fn with_default_chain2<S: Scoping, T: ToEditorVecString + ToEditor>(
         default_chain: &DefaultChain<T>,
         id: Id,
         setting: &Setting<S, T>,
@@ -59,7 +59,7 @@ impl SettingVecStringData {
         }
     }
 
-    pub fn with_default_chain<S: Scoping, T: ToEditorVecString + ToFormString>(
+    pub fn with_default_chain<S: Scoping, T: ToEditorVecString + ToEditor>(
         default_chain: &DefaultChain<T>,
         id: Id,
         setting: &Setting<S, T>
@@ -88,7 +88,7 @@ impl SettingVecStringData {
         }
     }
 
-    pub fn without_default_chain2<S: Scoping, T: ToEditorVecString + ToFormString>(
+    pub fn without_default_chain2<S: Scoping, T: ToEditorVecString + ToEditor>(
         id: Id,
         setting: &Setting<S, T>,
         system_default: Option<T>

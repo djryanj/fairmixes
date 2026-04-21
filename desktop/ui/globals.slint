@@ -3,11 +3,13 @@
 
 import {
     ActivePane,
+    AttributeData,
     ContextId,
     Id,
     NavigationMode,
     ObjectId,
-    OptionData
+    OptionData,
+    SiteLanguagesData
 } from "model.slint";
 
 export global Globals  {
@@ -44,6 +46,11 @@ export global Globals  {
     );
 
     callback select_image(id: Id) -> bool;
+
+    pure callback deserialize_attributes(string: string) -> [AttributeData];
+    pure callback extend_attributes(attributes: [AttributeData]) -> [AttributeData];
+    pure callback serialize_attributes(attributes: [AttributeData]) -> string;
+    pure callback validate_links(attributes: [AttributeData]) -> bool;
 
     pure callback split_lines(values: [string]) -> string;
     pure callback unsplit_lines(value: string) -> [string];
@@ -124,4 +131,6 @@ export global Globals  {
     in-out property <int> max_synopsis_chars;
 
     in-out property <NavigationMode> navigation_mode: NavigationMode.Flat;
+
+    in-out property <SiteLanguagesData> site_languages;
 }

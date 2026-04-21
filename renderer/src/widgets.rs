@@ -332,27 +332,17 @@ pub fn embed_code(embed_url: &str, title: &str) -> (String, String) {
 /// Generic link with icon as we render it in the "actions" section on various
 /// pages
 pub fn link_action(link: &Link, translations: &Translations) -> String {
-    match link {
-        Link::Anchor { id, label } => {
-            let more_icon = icons::more(None);
-            let e_label = html_escape_outside_attribute(label);
-            format!(r#"<a href="{id}">{more_icon} {e_label}</a>"#)
-        }
-        Link::Full { hidden, rel_me, url, .. } => {
-            // TODO: Technically the label "External link" is not 100% accurate, as this
-            //       might also be a full link pointing to _this_ site itself.
-            let external_icon = icons::external(&translations.external_link);
-            let rel_me = if *rel_me { r#"rel="me""# } else { "" };
+    let e_label = html_escape_outside_attribute(&link.label);
+    let target = &link.target;
 
-            if *hidden {
-                format!(r#"<a href="{url}" {rel_me} style="display: none;">hidden</a>"#)
-            } else {
-                let e_label = html_escape_outside_attribute(&link.label());
-                formatdoc!(r#"
-                    <a href="{url}" {rel_me} target="_blank">{external_icon} <span>{e_label}</span></a>
-                "#)
-            }
-        }
+    if link.anchor {
+        let more_icon = icons::more(None);
+        format!(r#"<a href="{target}">{more_icon} {e_label}</a>"#)
+    } else {
+        // Technically the label "External link" is not 100% accurate, as this
+        // might also be a full link pointing to _this_ site itself.
+        let external_icon = icons::external(&translations.external_link);
+        format!(r#" <a href="{target}" target="_blank">{external_icon} <span>{e_label}</span></a>"#)
     }
 }
 

@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import {
+    AttributesField,
     Checkbox,
     Field,
     ImageField,
@@ -55,6 +56,14 @@ export component CatalogOptions inherits Pane {
         docs: CatalogDocs.image_description;
         label: @tr("Image Description");
         option: catalog_options.image_description;
+    }
+
+    AttributesField {
+        docs: CatalogDocs.links;
+        key_label: @tr("Label (e.g. 'Website')");
+        label: @tr("Links");
+        option: catalog_options.links;
+        value_label: @tr("Url or anchor (e.g. 'https://example.com' or '#example')");
     }
 
     // TODO: (Conditionally) hint at markdown support where applicable

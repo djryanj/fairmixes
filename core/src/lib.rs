@@ -156,8 +156,6 @@ pub use manifest::{
     MaybeScoped,
     MaybeScopedInvalid,
     MaybeScopedSetting,
-    MultiDefaultChain,
-    MultiDefaultChainLink,
     MultilineString,
     ScopedSetting,
     Scoping,

@@ -13,6 +13,7 @@ use faircamp_core::{
     ExtraDownloads,
     Flag,
     ImageReference,
+    Link,
     MultilineString,
     Permalink,
     PlatformIntegration,
@@ -174,6 +175,24 @@ impl FromEditor for ThemePaint {
 impl FromEditor for u32 {
     fn from_editor(string: &str) -> u32 {
         string.parse().unwrap()
+    }
+}
+
+impl FromEditor for Vec<Link> {
+    fn from_editor(string: &str) -> Vec<Link> {
+        let mut lines = string.lines().peekable();
+        let mut links = Vec::new();
+
+        while lines.peek().is_some() {
+            let label = lines.next().unwrap().trim();
+            let target = lines.next().unwrap().trim();
+
+            let link = Link::new(label, target).unwrap();
+
+            links.push(link);
+        }
+
+        links
     }
 }
 

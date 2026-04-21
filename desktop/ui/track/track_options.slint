@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import {
+    AttributesField,
     Checkbox,
     DownloadFormats,
     Field,
@@ -70,6 +71,20 @@ export component TrackOptions inherits Pane {
         docs: TrackDocs.cover_description;
         label: @tr("Cover Description");
         option: track_options.cover_description;
+    }
+
+    AttributesField {
+        docs: TrackDocs.links;
+        key_label: @tr("Label (e.g. 'Website')");
+        label: @tr("Links");
+        option: track_options.links;
+        value_label: @tr("Url or anchor (e.g. 'https://example.com' or '#example')");
+    }
+
+    MultilineField {
+        docs: TrackDocs.more;
+        label: @tr("More");
+        option: track_options.more;
     }
 
     Field {

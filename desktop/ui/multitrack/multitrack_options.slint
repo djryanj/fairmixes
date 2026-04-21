@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import {
+    AttributesField,
     Checkbox,
     Date,
     DownloadFormats,
@@ -65,6 +66,26 @@ export component MultitrackOptions inherits Pane {
         docs: MultitrackDocs.cover_description;
         label: @tr("Cover Description");
         option: multitrack_options.cover_description;
+    }
+
+    AttributesField {
+        docs: MultitrackDocs.links;
+        key_label: @tr("Label (e.g. 'Website')");
+        label: @tr("Links");
+        option: multitrack_options.links;
+        value_label: @tr("Url or anchor (e.g. 'https://example.com' or '#example')");
+    }
+
+    MultilineField {
+        docs: MultitrackDocs.more;
+        label: @tr("More");
+        option: multitrack_options.more;
+    }
+
+    Field {
+        docs: MultitrackDocs.more_label;
+        label: @tr("'More'-Label (Label for additional content)");
+        option: multitrack_options.more_label;
     }
 
     Date {

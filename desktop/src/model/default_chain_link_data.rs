@@ -8,24 +8,20 @@ use slint::{
     VecModel
 };
 
-use faircamp_core::{
-    DefaultChainLink,
-    MultiDefaultChainLink
-};
+use faircamp_core::DefaultChainLink;
 
 use crate::{
     OriginData,
     DefaultChainLinkData,
-    MultiDefaultChainLinkData,
-    ToFormString
+    ToEditor
 };
 
 impl DefaultChainLinkData {
-    pub fn from_system_default<T: ToFormString>(
+    pub fn from_system_default<T: ToEditor>(
         value: T
     ) -> DefaultChainLinkData {
         let origin = OriginData::from_system_default();
-        let value = value.to_form_string();
+        let value = value.to_editor();
 
         DefaultChainLinkData {
             origin,
@@ -33,11 +29,11 @@ impl DefaultChainLinkData {
         }
     }
 
-    pub fn from_tag<T: ToFormString>(
+    pub fn from_tag<T: ToEditor>(
         value: &T
     ) -> DefaultChainLinkData {
         let origin = OriginData::from_tag();
-        let value = value.to_form_string();
+        let value = value.to_editor();
 
         DefaultChainLinkData {
             origin,
@@ -46,33 +42,16 @@ impl DefaultChainLinkData {
     }
 }
 
-impl<T: ToFormString> From<&DefaultChainLink<T>> for DefaultChainLinkData {
+impl<T: ToEditor> From<&DefaultChainLink<T>> for DefaultChainLinkData {
     fn from(
         default_chain_link: &DefaultChainLink<T>
     ) -> DefaultChainLinkData {
         let origin = OriginData::from(&default_chain_link.origin);
-        let value = default_chain_link.value.to_form_string();
+        let value = default_chain_link.value.to_editor();
 
         DefaultChainLinkData {
             origin,
             value
-        }
-    }
-}
-
-impl<T: ToFormString> From<&MultiDefaultChainLink<T>> for MultiDefaultChainLinkData {
-    fn from(
-        default_chain_link: &MultiDefaultChainLink<T>
-    ) -> MultiDefaultChainLinkData {
-        let origin = OriginData::from(&default_chain_link.origin);
-        let values = default_chain_link.values
-            .iter()
-            .map(|value| value.to_form_string())
-            .collect::<Vec<_>>();
-
-        MultiDefaultChainLinkData {
-            origin,
-            values: ModelRc::from(Rc::new(VecModel::from(values)))
         }
     }
 }

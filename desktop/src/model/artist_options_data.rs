@@ -65,6 +65,11 @@ impl ArtistOptionsData {
             &artist_options.image_description
         );
 
+        let links = OptionData::without_default_chain(
+            id.for_setting(SettingId::Links),
+            &artist_options.links
+        );
+
         let m3u = OptionData::with_default_chain(
             &artist_default_chains.m3u,
             id.for_setting(SettingId::M3u),
@@ -139,6 +144,7 @@ impl ArtistOptionsData {
             homepage,
             image,
             image_description,
+            links,
             m3u,
             more,
             more_label,

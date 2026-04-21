@@ -5,8 +5,10 @@ import {
     Checkbox,
     Field,
     MultilineField,
+    Select,
     Validation
 } from "form.slint";
+import { Globals } from "globals.slint";
 import { SiteOptionsData, UnrecognizedOptionData } from "model.slint";
 import { Pane } from "pane.slint";
 import { UnrecognizedOptions } from "unrecognized_options.slint";
@@ -22,16 +24,24 @@ export component SiteOptions inherits Pane {
     }
 
     Field {
+        docs: SiteDocs.title;
+        label: @tr("Title");
+        option: site_options.title;
+    }
+
+    Field {
         docs: SiteDocs.base_url;
         label: @tr("Public site address");
         option: site_options.base_url;
         validation: Validation.Url;
     }
 
-    Field {
-        docs: SiteDocs.title;
-        label: @tr("Title");
-        option: site_options.title;
+    Select {
+        docs: SiteDocs.language;
+        label: @tr("Language");
+        option: site_options.language;
+        option_labels: Globals.site_languages.labels;
+        option_values: Globals.site_languages.values;
     }
 
     Checkbox {

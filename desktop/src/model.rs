@@ -12,7 +12,6 @@ mod group_data;
 mod id;
 mod invalid_dir_data;
 mod invalid_option_data;
-mod multi_option_data;
 mod multitrack_data;
 mod multitrack_defaults_data;
 mod multitrack_options_data;

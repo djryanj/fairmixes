@@ -104,6 +104,11 @@ impl MultitrackOptionsData {
             &multitrack_options.homepage
         );
 
+        let links = OptionData::without_default_chain(
+            id.for_setting(SettingId::Links),
+            &multitrack_options.links
+        );
+
         let m3u = OptionData::with_default_chain(
             &multitrack_default_chains.m3u,
             id.for_setting(SettingId::M3u),
@@ -207,6 +212,7 @@ impl MultitrackOptionsData {
             embedding,
             extra_downloads,
             homepage,
+            links,
             m3u,
             more,
             more_label,

@@ -54,7 +54,7 @@ pub struct MultitrackOptions {
     pub extras_label: Setting<MaybeScopedSetting, String>,
     pub feeds: Setting<MaybeScopedSetting, Feeds>,
     pub homepage: Setting<MaybeScopedSetting, Flag>,
-    pub links: Setting<MaybeScopedSetting, Link>,
+    pub links: Setting<MaybeScopedSetting, Vec<Link>>,
     pub m3u: Setting<MaybeScopedSetting, bool>,
     pub more: Setting<MaybeScopedSetting, MultilineString>,
     pub more_label: Setting<MaybeScopedSetting, String>,

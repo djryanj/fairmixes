@@ -258,8 +258,11 @@ impl Track {
         self.manifest.locals.homepage.is_set() || false
     }
 
-    pub fn links(&self) -> Vec<Link> {
-        self.manifest.locals.links.values_cloned()
+    pub fn links(&self) -> &[Link] {
+        self.manifest.locals.links
+            .value()
+            .map(|vec| vec.as_slice())
+            .unwrap_or(&[])
     }
 
     pub fn local_error_count(&self) -> usize {

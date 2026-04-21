@@ -9,21 +9,9 @@ export struct DefaultChainLinkData {
     value: string
 }
 
-export struct MultiDefaultChainLinkData {
-    origin: OriginData,
-    values: [string]
-}
-
 export struct InvalidOptionData {
     content: string,
     error: string
-}
-
-export struct MultiOptionData {
-    default_chain: [MultiDefaultChainLinkData],
-    id: Id,
-    invalid: [InvalidOptionData],
-    valid: [string]
 }
 
 export struct OptionData {

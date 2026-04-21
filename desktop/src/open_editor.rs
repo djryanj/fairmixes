@@ -20,6 +20,7 @@ use url::Url;
 use faircamp_core::{
     Cache,
     Context,
+    Link,
     Permalink,
     PodcastCategory,
     Price,
@@ -29,12 +30,14 @@ use faircamp_core::{
 };
 
 use crate::{
+    AttributeData,
     Globals,
     GuiContext,
     GuiReporter,
     LogWindow,
     ObjectId,
     SiteData,
+    SiteLanguagesData,
     SiteWindow
 };
 use crate::about;
@@ -301,6 +304,82 @@ fn show_site_window(
         -1
     });
 
+    site_window.global::<Globals>().on_deserialize_attributes(move |string| {
+        let mut lines = string.lines().peekable();
+        let mut attributes = Vec::new();
+
+        while lines.peek().is_some() {
+            let key = lines.next().unwrap().into();
+            let value = lines.next().unwrap().into();
+
+            let attribute = AttributeData {
+                key,
+                value
+            };
+
+            attributes.push(attribute);
+        }
+
+        if attributes.is_empty() {
+            let attribute = AttributeData {
+                key: SharedString::new(),
+                value: SharedString::new()
+            };
+
+            attributes.push(attribute);
+        }
+
+        ModelRc::from(Rc::new(VecModel::from(attributes)))
+    });
+
+    site_window.global::<Globals>().on_extend_attributes(move |attributes| {
+        let mut extended_attributes = attributes
+            .iter()
+            .map(|attribute| {
+                attribute
+            })
+            .collect::<Vec<_>>();
+
+        let attribute = AttributeData {
+            key: SharedString::new(),
+            value: SharedString::new()
+        };
+
+        extended_attributes.push(attribute);
+
+        ModelRc::from(Rc::new(VecModel::from(extended_attributes)))
+    });
+
+    site_window.global::<Globals>().on_serialize_attributes(move |attributes| {
+        attributes
+            .iter()
+            .filter_map(|attribute| {
+                let key = attribute.key.trim();
+                let value = attribute.value.trim();
+
+                if key.is_empty() && value.is_empty() {
+                    None
+                } else {
+                    Some(format!("{key}\n{value}"))
+                }
+            })
+            .collect::<Vec<_>>()
+            .join("\n")
+            .into()
+    });
+
+    site_window.global::<Globals>().on_validate_links(move |attributes| {
+        attributes
+            .iter()
+            .all(|attribute| {
+                let label = attribute.key.trim();
+                let target = attribute.value.trim();
+
+                (label.is_empty() && target.is_empty()) ||
+                (!label.is_empty() && !target.is_empty() && Link::new(label, target).is_ok())
+            })
+    });
+
     site_window.global::<Globals>().on_split_lines(move |values| {
         values
             .iter()
@@ -354,6 +433,9 @@ fn show_site_window(
     });
 
     site_window.global::<Globals>().set_max_synopsis_chars(Synopsis::MAX_CHARS as i32);
+
+    let site_languages_data = SiteLanguagesData::from_faircamp_translations();
+    site_window.global::<Globals>().set_site_languages(site_languages_data);
 
     site_window.global::<Globals>().on_validate_permalink(move |permalink| {
         // TODO: Cross-validation against all other permalinks?! (Will require

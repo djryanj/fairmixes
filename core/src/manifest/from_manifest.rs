@@ -427,187 +427,6 @@ impl FromManifest for Feeds {
     }
 }
 
-impl FromManifest for Link {
-    fn from_manifest(
-        element: &dyn RootElement
-    ) -> Result<Link, InvalidOptionError> {
-        if let Ok(field) = element.as_field() {
-            if let Ok(result) = field.value() {
-                if let Some(value) = result {
-                    if value.starts_with('#') {
-                        fn message(data: &CustomMessageData, key: &str, scope: &DerivedScope) -> String {
-                            let value = data.string();
-
-                            // TODO: Translation PoC? (at least the general scaffolding, need not translate everything yet)
-                            formatdoc!(r#"
-                                For internal, anchor-only links it is mandatory to provide a label, therefore please use the extended form as a field with attributes, e.g.:
-
-                                {scope}{key}:
-                                label = Some label
-                                url = {value}
-                            "#)
-                        }
-
-                        let data = CustomMessageData::String(value.into());
-
-                        return Err(InvalidOptionError::CustomMessage { data, message });
-                    } else {
-                        match Url::parse(value) {
-                            Ok(_) => {
-                                let link = Link::url(value);
-                                return Ok(link);
-                            }
-                            Err(err) => {
-                                fn message(data: &CustomMessageData, _key: &str, _scope: &DerivedScope) -> String {
-                                    let err = data.string();
-
-                                    formatdoc!(r##"
-                                        The url supplied for the link seems to be malformed ({err}).
-                                        Full urls (e.g. "https://example.com") and internal references (e.g. "#example") are supported.
-                                    "##)
-                                }
-
-                                let data = CustomMessageData::String(err.to_string());
-
-                                return Err(InvalidOptionError::CustomMessage { data, message });
-                            }
-                        }
-                    }
-                } else if let Ok(attributes) = field.attributes() {
-                    let mut hidden = false;
-                    let mut label = None;
-                    let mut rel_me = false;
-                    let mut url = None;
-
-                    for attribute in attributes {
-                        match attribute.key() {
-                            "label" => {
-                                if let Some(value) = attribute.value() {
-                                    label = Some(value.to_string());
-                                }
-                            }
-                            "url" => {
-                                if let Some(value) = attribute.value() {
-                                    if value.starts_with('#') {
-                                        url = Some(value.to_string());
-                                    } else {
-                                        match Url::parse(value) {
-                                            Ok(_) => url = Some(value.to_string()),
-                                            Err(err) => {
-                                                fn message(data: &CustomMessageData, _key: &str, _scope: &DerivedScope) -> String {
-                                                    let err = data.string();
-
-                                                    formatdoc!(r##"
-                                                        The url supplied for the link seems to be malformed ({err}).
-                                                        Full urls (e.g. "https://example.com") and internal references (e.g. "#example") are supported.
-                                                    "##)
-                                                }
-
-                                                let data = CustomMessageData::String(err.to_string());
-
-                                                return Err(InvalidOptionError::CustomMessage { data, message });
-                                            }
-                                        }
-                                    }
-                                }
-                            }
-                            "verification" => {
-                                if let Some(value) = attribute.value() {
-                                    match value {
-                                        "rel-me" => {
-                                            hidden = false;
-                                            rel_me = true;
-                                        }
-                                        "rel-me-hidden" => {
-                                            hidden = true;
-                                            rel_me = true;
-                                        }
-                                        _ => {
-                                            fn message(data: &CustomMessageData, _key: &str, _scope: &DerivedScope) -> String {
-                                                let value = data.string();
-
-                                                format!("The verification attribute value '{value}' is not recognized, allowed are 'rel-me' and 'rel-me-hidden'")
-                                            }
-
-                                            let data = CustomMessageData::String(value.into());
-
-                                            return Err(InvalidOptionError::CustomMessage { data, message });
-                                        }
-                                    }
-                                }
-                            }
-                            _ => {
-                                // TODO: BadAttribute variant?
-                                // Originally this was:
-                                // let message = format!("The attribute '{other}' is not recognized here (supported attributes are 'label', 'url' and 'verification'");
-                                return Err(InvalidOptionError::BadValue {
-                                    allowed_values: &["label", "url", "verification"]
-                                });
-                            }
-                        }
-                    }
-
-                    if let Some(url) = url {
-                        if url.starts_with('#') {
-                            if hidden || rel_me {
-                                fn message(data: &CustomMessageData, _key: &str, _scope: &DerivedScope) -> String {
-                                    let url = data.string();
-                                    format!("For internal, anchor-only links the verification option is not supported, please remove it from your link to '{url}'.")
-                                }
-
-                                let data = CustomMessageData::String(url.into());
-
-                                return Err(InvalidOptionError::CustomMessage { data, message });
-                            } else if label.is_none() {
-                                fn message(data: &CustomMessageData, key: &str, scope: &DerivedScope) -> String {
-                                    let url = data.string();
-                                    formatdoc!(r#"
-                                        For internal, anchor-only links it is mandatory to provide a label, therefore please use the extended form as a field with attributes, e.g.:
-
-                                        {scope}{key}:
-                                        label = Some label
-                                        url = {url}
-                                    "#)
-                                }
-
-                                let data = CustomMessageData::String(url.into());
-
-                                return Err(InvalidOptionError::CustomMessage { data, message });
-                            } else {
-                                let link = Link::anchor(url, label.unwrap());
-                                return Ok(link);
-                            }
-                        } else {
-                            let link = Link::full(hidden, label, rel_me, url);
-                            return Ok(link);
-                        }
-                    } else {
-                        fn message(_data: &CustomMessageData, key: &str, scope: &DerivedScope) -> String {
-                            formatdoc!(r#"
-                                The link option must supply an url attribute at least, e.g.:
-
-                                {scope}{key}:
-                                url = https://example.com
-                            "#)
-                        }
-
-                        let data = CustomMessageData::None;
-
-                        return Err(InvalidOptionError::CustomMessage { data, message });
-                    }
-                }
-            }
-        }
-
-        // TODO: Implement
-        fn examples(_key: &str, _scope: &DerivedScope) -> String {
-            format!("")
-        }
-
-        Err(InvalidOptionError::NoFieldWithAttributes { examples })
-    }
-}
-
 impl FromManifest for MultilineString {
     fn from_manifest(
         element: &dyn RootElement
@@ -1258,6 +1077,73 @@ impl FromManifest for Vec<DownloadFormat> {
         }
 
         Err(InvalidOptionError::NoFieldWithItems { examples })
+    }
+}
+
+impl FromManifest for Vec<Link> {
+    fn from_manifest(
+        element: &dyn RootElement
+    ) -> Result<Vec<Link>, InvalidOptionError> {
+        if let Ok(field) = element.as_field() {
+            if let Ok(attributes) = field.attributes() {
+                let vec = attributes
+                    .iter()
+                    .map(|attribute| {
+                        let label = attribute.key();
+
+                        if let Some(value) = attribute.value() {
+                           match Link::new(label, value) {
+                                Ok(link) => Ok(link),
+                                Err(err) => {
+                                    fn message(data: &CustomMessageData, _key: &str, _scope: &DerivedScope) -> String {
+                                        let err = data.string();
+
+                                        formatdoc!(r##"
+                                            The url supplied for the link seems to be malformed ({err}).
+                                            Full urls (e.g. "https://example.com") and internal references (e.g. "#example") are supported.
+                                        "##)
+                                    }
+
+                                    let data = CustomMessageData::String(err.to_string());
+
+                                    Err(InvalidOptionError::CustomMessage { data, message })
+                                }
+                            }
+                        } else {
+                            fn message(_data: &CustomMessageData, key: &str, scope: &DerivedScope) -> String {
+                                formatdoc!(r#"
+                                    The {scope}{key} setting must always supply urls or anchors, e.g.:
+
+                                    {scope}{key}:
+                                    URL Example = https://example.com
+                                    Anchor example = #anchor
+                                    `Example: Escaped Label` = https://example.com/escaped
+                                "#)
+                            }
+
+                            let data = CustomMessageData::None;
+
+                            Err(InvalidOptionError::CustomMessage { data, message })
+                        }
+                    })
+                    .collect::<Result<Vec<_>, _>>()?;
+
+                return Ok(vec);
+            }
+        }
+
+        fn examples(key: &str, scope: &DerivedScope) -> String {
+            format!("
+                {scope}{key} needs to be provided as a field with attributes, e.g.:
+
+                {scope}{key}:
+                URL Example = https://example.com
+                Anchor example = #anchor
+                `Example: Escaped Label` = https://example.com/escaped
+            ")
+        }
+
+        Err(InvalidOptionError::NoFieldWithAttributes { examples })
     }
 }
 
