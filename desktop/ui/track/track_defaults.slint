@@ -5,11 +5,11 @@ import {
     Checkbox,
     DownloadFormats,
     Field,
+    FieldValidation,
     MultilineField,
     Select,
     SplitLineValidation,
-    SplitLinesField,
-    Validation
+    SplitLinesField
 } from "form.slint";
 import { TrackDefaultsData } from "model.slint";
 import { Pane, Section } from "pane.slint";
@@ -97,7 +97,7 @@ export component TrackDefaults inherits Pane {
         docs: TrackDocs.price;
         label: @tr("Price");
         option: track_defaults.price;
-        validation: Validation.Price;
+        validation: FieldValidation.Price;
     }
 
     MultilineField {

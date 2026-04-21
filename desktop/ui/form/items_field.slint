@@ -1,0 +1,317 @@
+// SPDX-FileCopyrightText: 2026 Simon Repp
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+import { Button, LineEdit } from "std-widgets.slint";
+
+import { DocsLink } from "docs_link.slint";
+import { Globals } from "globals.slint";
+import { DocsData, OptionData } from "model.slint";
+import { SavedHint } from "saved_hint.slint";
+
+import { Default } from "./default.slint";
+
+export enum ItemsFieldValidation {
+    Assets
+}
+
+component Item inherits HorizontalLayout {
+    callback edited(value: string);
+    callback extend;
+    callback save;
+
+    in property <bool> initial_focus;
+    in property <string> value;
+    in property <string> value_label;
+
+    spacing: 1rem;
+
+    line_edit := LineEdit {
+        edited(text) => edited(text);
+        placeholder-text: value_label;
+        text: value;
+
+        key-pressed(event) => {
+            if event.text == Key.Return {
+                if event.modifiers.control {
+                    save();
+                } else {
+                    extend();
+                }
+
+                accept
+            } else {
+                reject
+            }
+        }
+    }
+
+    Timer {
+        interval: 1ms;
+        triggered => {
+            if initial_focus {
+                line_edit.focus();
+            }
+
+            self.stop();
+        }
+    }
+}
+
+export component ItemsField inherits VerticalLayout {
+    in property <DocsData> docs;
+    in property <string> label;
+    in property <OptionData> option;
+    in property <ItemsFieldValidation> validation;
+    in property <string> value_label;
+
+    property <string> active_valid: option.valid.length > 0 ? option.valid[option.valid.length - 1] : "";
+    property <int> active_valid_index: option.valid.length > 0 ? option.valid.length - 1 : 0;
+    property <[string]> items: Globals.deserialize_items(active_valid);
+    property <bool> edit_intent: false;
+    property <bool> edit_mode: edit_intent || (active_valid.is-empty && option.default_chain.length == 0);
+    property <[string]> empty_items: [""];
+    property <string> validation_error;
+
+    function extend() {
+        items = Globals.extend_items(items);
+    }
+
+    function save() {
+        if validation == ItemsFieldValidation.Assets {
+            // TODO: As an iterative improvement, move validation to
+            // the item level (here and elsewhere)
+            let user_path = Globals.validate_assets(items);
+
+            if user_path.is-empty {
+                validation_error = "";
+            } else {
+                validation_error = @tr("Invalid: One of the assets could not be found ({})", user_path);
+                return;
+            }
+        }
+
+        let serialized = Globals.serialize_items(items);
+
+        if serialized.is-empty {
+            if active_valid.is-empty {
+                saved_hint.trigger();
+                edit_intent = false;
+            } else {
+                let success = Globals.persist_set(
+                    option.id,
+                    active_valid_index,
+                    ""
+                );
+
+                if success {
+                    saved_hint.trigger();
+                    edit_intent = false;
+                }
+            }
+        } else {
+            let success = Globals.persist_set(
+                option.id,
+                active_valid_index,
+                serialized
+            );
+
+            if success {
+                saved_hint.trigger();
+                edit_intent = false;
+            }
+        }
+    }
+
+    spacing: 1rem;
+
+    HorizontalLayout {
+        alignment: space-between;
+
+        HorizontalLayout {
+            spacing: 1rem;
+
+            Text {
+                font-size: 1rem;
+                font-weight: 600;
+                text: label;
+            }
+
+            saved_hint := SavedHint { }
+        }
+
+        DocsLink {
+            docs: docs;
+        }
+    }
+
+    for valid[index] in option.valid : HorizontalLayout {
+        if index != active_valid_index: HorizontalLayout {
+            alignment: start;
+            spacing: 1rem;
+
+            Text {
+                text: @tr("Unused setting (overridden by a subsequent re-declaration):");
+            }
+
+            Text {
+                text: valid;
+            }
+
+            Button {
+                text: @tr("Discard");
+
+                clicked => {
+                    Globals.persist_set(
+                        option.id,
+                        index,
+                        ""
+                    );
+                }
+            }
+        }
+    }
+
+    if !edit_mode : VerticalLayout {
+        if !active_valid.is-empty : VerticalLayout {
+            spacing: 1rem;
+
+            for item in Globals.deserialize_items(active_valid) : HorizontalLayout {
+                alignment: start;
+                spacing: 0.5rem;
+
+                Text {
+                    text: item;
+                }
+            }
+
+            Button {
+                text: @tr("Edit");
+
+                clicked => {
+                    edit_intent = true;
+                }
+            }
+        }
+
+        if active_valid.is-empty && option.default_chain.length > 0 : HorizontalLayout {
+            spacing: 1rem;
+
+            Default {
+                default_chain: option.default_chain;
+                horizontal-stretch: 1;
+                id: option.id;
+
+                override => {
+                    edit_intent = true;
+                }
+            }
+
+            Button {
+                text: @tr("Override");
+
+                clicked => {
+                    edit_intent = true;
+                }
+            }
+        }
+    }
+
+    if edit_mode : VerticalLayout {
+        spacing: 0.5rem;
+
+        for item[index] in items : Item {
+            extend => extend();
+            initial_focus: edit_intent && index == 0;
+            save => save();
+            value: item;
+            value_label: value_label;
+
+            edited(value) => {
+                items[index] = value;
+                edit_intent = true;
+            }
+        }
+
+        HorizontalLayout {
+            spacing: 1rem;
+
+            if edit_intent : Button {
+                clicked => extend();
+                text: @tr("Extend");
+            }
+
+            if edit_intent : Button {
+                clicked => save();
+                text: @tr("Save");
+            }
+
+            if edit_intent : Button {
+                text: @tr("Cancel");
+
+                clicked => {
+                    edit_intent = false;
+                    items = Globals.deserialize_items(active_valid);
+                    validation_error = "";
+                }
+            }
+
+            if edit_intent : Button {
+                text: option.default_chain.length > 0 ? @tr("Revert"): @tr("Discard");
+
+                clicked => {
+                    if active_valid.is-empty {
+                        edit_intent = false;
+                        items = empty_items;
+                    } else {
+                        let success = Globals.persist_set(
+                            option.id,
+                            active_valid_index,
+                            ""
+                        );
+
+                        if success {
+                            saved_hint.trigger();
+                            edit_intent = false;
+                            items = empty_items;
+                            validation_error = "";
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    if !validation_error.is-empty: Text {
+        color: red;
+        text: validation_error;
+    }
+
+    for invalid_option[index] in option.invalid: HorizontalLayout {
+        spacing: 1rem;
+
+        VerticalLayout {
+            spacing: 0.5rem;
+
+            Text {
+                color: red;
+                text: invalid_option.error;
+            }
+
+            Text {
+                text: invalid_option.content;
+            }
+        }
+
+        Button {
+            text: @tr("Discard");
+
+            clicked => {
+                Globals.persist_set(
+                    option.id,
+                    -1 - index,
+                    ""
+                );
+            }
+        }
+    }
+}

@@ -278,15 +278,10 @@ impl ToManifest for SiteMetadata {
         key: &str,
         scope_prefix: &str
     ) -> String {
-        let content = &self.tokens
-            .iter()
-            .map(|token| token.source_text())
-            .collect::<Vec<_>>()
-            .join("");
-
+        let content = self.source_text();
         let scoped_key = format!("{scope_prefix}{key}");
 
-        let embed_sequence = enolib::escaped_embed_sequence(&scoped_key, content);
+        let embed_sequence = enolib::escaped_embed_sequence(&scoped_key, &content);
 
         format!("\
             {embed_sequence}\n\
@@ -521,12 +516,8 @@ impl ToManifest for Vec<SiteAsset> {
         let mut out = format!("{scope_prefix}{key}:");
 
         for site_asset in self {
-            // TODO: We lose the relative path as given by the user when we
-            // read it, so we need to store that from now on so we can write
-            // it back.
-            let path = site_asset.path.display();
-
-            out.push_str(&format!("\n- {path}"));
+            let user_path = &site_asset.user_path;
+            out.push_str(&format!("\n- {user_path}"));
         }
 
         out

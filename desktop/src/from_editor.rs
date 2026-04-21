@@ -20,6 +20,8 @@ use faircamp_core::{
     PodcastCategory,
     Presentation,
     Price,
+    SiteAsset,
+    SiteMetadata,
     SiteUrl,
     SourcePath,
     StreamingQuality,
@@ -120,6 +122,12 @@ impl FromEditor for Presentation {
 impl FromEditor for Price {
     fn from_editor(string: &str) -> Price {
         Price::try_from(string).unwrap()
+    }
+}
+
+impl FromEditor for SiteMetadata {
+    fn from_editor(string: &str) -> SiteMetadata {
+        SiteMetadata::parse(string).unwrap()
     }
 }
 
@@ -275,5 +283,39 @@ impl FromEditorExtended for ImageReference {
         }
 
         unreachable!();
+    }
+}
+
+impl FromEditorExtended for Vec<SiteAsset> {
+    fn from_editor_extended(
+        cache: &Mutex<Cache>,
+        context: &Context,
+        source_path: &SourcePath,
+        string: &str
+    ) -> Vec<SiteAsset> {
+        // Technically source_path is always the root path ("") here given
+        // that the assets setting only exists on the site itself. We're
+        // still implementing this in a generically applicable fashion.
+        let absolute_dir = context.site_dir.join(source_path.filesystem_relative());
+
+        string
+            .lines()
+            .filter_map(|line| {
+                let line_trimmed = line.trim();
+
+                if line_trimmed.is_empty() {
+                    None
+                } else {
+                    let absolute_path = absolute_dir.join(line_trimmed);
+                    let user_path = line_trimmed.to_string();
+
+                    // TODO: This is actually fallible and at some point we
+                    // should handle that too.
+                    let site_asset = SiteAsset::new(absolute_path, user_path);
+
+                    Some(site_asset)
+                }
+            })
+            .collect::<Vec<_>>()
     }
 }

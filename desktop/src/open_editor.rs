@@ -26,6 +26,7 @@ use faircamp_core::{
     Price,
     Processing,
     Site,
+    SiteMetadata,
     Synopsis
 };
 
@@ -304,6 +305,8 @@ fn show_site_window(
         -1
     });
 
+    // AttributesField-related globals
+
     site_window.global::<Globals>().on_deserialize_attributes(move |string| {
         let mut lines = string.lines().peekable();
         let mut attributes = Vec::new();
@@ -335,9 +338,6 @@ fn show_site_window(
     site_window.global::<Globals>().on_extend_attributes(move |attributes| {
         let mut extended_attributes = attributes
             .iter()
-            .map(|attribute| {
-                attribute
-            })
             .collect::<Vec<_>>();
 
         let attribute = AttributeData {
@@ -379,6 +379,69 @@ fn show_site_window(
                 (!label.is_empty() && !target.is_empty() && Link::new(label, target).is_ok())
             })
     });
+
+    // ItemsField-related globals
+
+    site_window.global::<Globals>().on_deserialize_items(move |string| {
+        let mut items = Vec::new();
+
+        for line in string.lines() {
+            items.push(SharedString::from(line));
+        }
+
+        if items.is_empty() {
+            items.push(SharedString::new());
+        }
+
+        ModelRc::from(Rc::new(VecModel::from(items)))
+    });
+
+    site_window.global::<Globals>().on_extend_items(move |items| {
+        let mut extended_items = items
+            .iter()
+            .collect::<Vec<_>>();
+
+        extended_items.push(SharedString::new());
+
+        ModelRc::from(Rc::new(VecModel::from(extended_items)))
+    });
+
+    site_window.global::<Globals>().on_serialize_items(move |items| {
+        items
+            .iter()
+            .filter_map(|item| {
+                let value = item.trim();
+
+                if value.is_empty() {
+                    None
+                } else {
+                    Some(value.to_string())
+                }
+            })
+            .collect::<Vec<_>>()
+            .join("\n")
+            .into()
+    });
+
+    let gui_context_clone = Arc::clone(&gui_context);
+    site_window.global::<Globals>().on_validate_assets(move |items| {
+        items
+            .iter()
+            .find_map(|item| {
+                let user_path = item.trim();
+
+                if !user_path.is_empty() &&
+                    !gui_context_clone.context.site_dir.join(user_path).exists()
+                {
+                    Some(user_path.into())
+                } else {
+                    None
+                }
+            })
+            .unwrap_or(SharedString::new())
+    });
+
+    // end ItemsField-related
 
     site_window.global::<Globals>().on_split_lines(move |values| {
         values
@@ -430,6 +493,14 @@ fn show_site_window(
                     PodcastCategory::try_from(line_trimmed).is_ok()
                 }
             })
+    });
+
+    site_window.global::<Globals>().on_validate_site_metadata(move |value| {
+        SiteMetadata::parse(&value)
+            .err()
+            .as_deref()
+            .unwrap_or("")
+            .into()
     });
 
     site_window.global::<Globals>().set_max_synopsis_chars(Synopsis::MAX_CHARS as i32);

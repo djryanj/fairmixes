@@ -318,7 +318,9 @@ impl FromManifestExtended for Vec<SiteAsset> {
                                 let absolute_path = dir.join(value);
 
                                 if absolute_path.exists() {
-                                    let site_asset = SiteAsset::new(absolute_path);
+                                    let user_path = value.to_string();
+                                    let site_asset = SiteAsset::new(absolute_path, user_path);
+
                                     Ok(site_asset)
                                 } else {
                                     fn message(data: &CustomMessageData, _key: &str, _scope: &DerivedScope) -> String {

@@ -4,7 +4,6 @@
 use chrono::NaiveDate;
 use enolib::RootElement;
 use indoc::formatdoc;
-use url::Url;
 
 use crate::{
     CacheOptimization,

@@ -6,12 +6,13 @@ import {
     Checkbox,
     DownloadFormats,
     Field,
+    FieldValidation,
     ImageField,
     MultilineField,
+    MultilineFieldValidation,
     Select,
     SplitLineValidation,
-    SplitLinesField,
-    Validation
+    SplitLinesField
 } from "form.slint";
 import { TrackOptionsData, UnrecognizedOptionData } from "model.slint";
 import { Pane, Section } from "pane.slint";
@@ -51,14 +52,14 @@ export component TrackOptions inherits Pane {
         docs: TrackDocs.permalink;
         label: @tr("Permalink");
         option: track_options.permalink;
-        validation: Validation.Permalink;
+        validation: FieldValidation.Permalink;
     }
 
     MultilineField {
         docs: TrackDocs.synopsis;
         label: @tr("Synopsis");
         option: track_options.synopsis;
-        validation: Validation.Synopsis;
+        validation: MultilineFieldValidation.Synopsis;
     }
 
     ImageField {
@@ -148,7 +149,7 @@ export component TrackOptions inherits Pane {
         docs: TrackDocs.price;
         label: @tr("Price");
         option: track_options.price;
-        validation: Validation.Price;
+        validation: FieldValidation.Price;
     }
 
     MultilineField {

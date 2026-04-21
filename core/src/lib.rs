@@ -112,7 +112,7 @@ use procedural_cover::{
     ProceduralCoverSnapshot
 };
 use site_defaults::{SiteDefaultChains, SiteDefaults};
-use site_metadata::{SiteAsset, SiteMetadata, SiteMetadataToken};
+use site_metadata::SiteMetadataToken;
 use source_file_signature::{FileMeta, SourceHash};
 use tags::ImageEmbed;
 
@@ -222,6 +222,7 @@ pub use site::{
 };
 pub use site_group::SiteGroup;
 pub use scope::{DerivedScope, Scope};
+pub use site_metadata::{SiteAsset, SiteMetadata};
 pub use site_subdir::SiteSubdir;
 pub use site_url::SiteUrl;
 pub use sort::SortDirection;

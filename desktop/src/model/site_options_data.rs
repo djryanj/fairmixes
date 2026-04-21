@@ -18,6 +18,11 @@ impl SiteOptionsData {
     ) -> SiteOptionsData {
         let id = id.with_context(ContextId::Locals);
 
+        let assets = OptionData::without_default_chain(
+            id.for_setting(SettingId::Assets),
+            &site_options.assets
+        );
+
         let base_url = OptionData::without_default_chain(
             id.for_setting(SettingId::BaseUrl),
             &site_options.base_url
@@ -44,17 +49,24 @@ impl SiteOptionsData {
             &site_options.faircamp_signature
         );
 
+        let metadata = OptionData::without_default_chain(
+            id.for_setting(SettingId::Metadata),
+            &site_options.metadata
+        );
+
         let title = OptionData::without_default_chain(
             id.for_setting(SettingId::Title),
             &site_options.title
         );
 
         SiteOptionsData {
+            assets,
             base_url,
             clean_urls,
             disable_favicon,
             faircamp_signature,
             language,
+            metadata,
             title
         }
     }

@@ -5,10 +5,11 @@ import {
     AttributesField,
     Checkbox,
     Field,
+    FieldValidation,
     ImageField,
     MultilineField,
-    Select,
-    Validation
+    MultilineFieldValidation,
+    Select
 } from "form.slint";
 import { CatalogOptionsData, UnrecognizedOptionData } from "model.slint";
 import { Pane } from "pane.slint";
@@ -36,14 +37,14 @@ export component CatalogOptions inherits Pane {
         docs: CatalogDocs.permalink;
         label: @tr("Permalink");
         option: catalog_options.permalink;
-        validation: Validation.Permalink;
+        validation: FieldValidation.Permalink;
     }
 
     MultilineField {
         docs: CatalogDocs.synopsis;
         label: @tr("Synopsis");
         option: catalog_options.synopsis;
-        validation: Validation.Synopsis;
+        validation: MultilineFieldValidation.Synopsis;
     }
 
     ImageField {

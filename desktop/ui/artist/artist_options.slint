@@ -5,11 +5,12 @@ import {
     AttributesField,
     Checkbox,
     Field,
+    FieldValidation,
     ImageField,
     MultilineField,
+    MultilineFieldValidation,
     Select,
-    SplitLinesField,
-    Validation
+    SplitLinesField
 } from "form.slint";
 import { ArtistOptionsData, UnrecognizedOptionData } from "model.slint";
 import { Pane } from "pane.slint";
@@ -49,7 +50,7 @@ export component ArtistOptions inherits Pane {
         docs: ArtistDocs.permalink;
         label: @tr("Permalink");
         option: artist_options.permalink;
-        validation: Validation.Permalink;
+        validation: FieldValidation.Permalink;
     }
 
     Field {
@@ -62,7 +63,7 @@ export component ArtistOptions inherits Pane {
         docs: ArtistDocs.synopsis;
         label: @tr("Synopsis");
         option: artist_options.synopsis;
-        validation: Validation.Synopsis;
+        validation: MultilineFieldValidation.Synopsis;
     }
 
     ImageField {

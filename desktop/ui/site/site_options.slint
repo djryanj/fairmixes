@@ -4,9 +4,12 @@
 import {
     Checkbox,
     Field,
+    FieldValidation,
+    ItemsField,
+    ItemsFieldValidation,
     MultilineField,
-    Select,
-    Validation
+    MultilineFieldValidation,
+    Select
 } from "form.slint";
 import { Globals } from "globals.slint";
 import { SiteOptionsData, UnrecognizedOptionData } from "model.slint";
@@ -33,7 +36,7 @@ export component SiteOptions inherits Pane {
         docs: SiteDocs.base_url;
         label: @tr("Public site address");
         option: site_options.base_url;
-        validation: Validation.Url;
+        validation: FieldValidation.Url;
     }
 
     Select {
@@ -60,5 +63,20 @@ export component SiteOptions inherits Pane {
         docs: SiteDocs.clean_urls;
         label: @tr("Clean URLs");
         option: site_options.clean_urls;
+    }
+
+    ItemsField {
+        docs: SiteDocs.assets;
+        label: @tr("Site-wide Assets");
+        option: site_options.assets;
+        validation: ItemsFieldValidation.Assets;
+        value_label: @tr("Relative path to an asset (e.g. 'custom.css')");
+    }
+
+    MultilineField {
+        docs: SiteDocs.metadata;
+        label: @tr("Site-wide Metadata");
+        option: site_options.metadata;
+        validation: MultilineFieldValidation.SiteMetadata;
     }
 }

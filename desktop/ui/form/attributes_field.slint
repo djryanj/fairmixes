@@ -3,10 +3,8 @@
 
 import { Button, LineEdit } from "std-widgets.slint";
 
-import { Debounced } from "debounced.slint";
 import { DocsLink } from "docs_link.slint";
 import { Globals } from "globals.slint";
-import { Link } from "link.slint";
 import { AttributeData, DocsData, OptionData } from "model.slint";
 import { SavedHint } from "saved_hint.slint";
 
@@ -22,7 +20,7 @@ component Attribute inherits HorizontalLayout {
     callback save;
     callback value_edited(value: string);
 
-    in-out property <AttributeData> attribute;
+    in property <AttributeData> attribute;
 
     in property <bool> initial_focus;
     in property <string> key_label;
@@ -86,7 +84,6 @@ export component AttributesField inherits VerticalLayout {
     in property <DocsData> docs;
     in property <string> key_label;
     in property <string> label;
-    in property <bool> large;
     in property <OptionData> option;
     in property <AttributesValidation> validation;
     in property <string> value_label;
@@ -96,6 +93,7 @@ export component AttributesField inherits VerticalLayout {
     property <[AttributeData]> attributes: Globals.deserialize_attributes(active_valid);
     property <bool> edit_intent: false;
     property <bool> edit_mode: edit_intent || (active_valid.is-empty && option.default_chain.length == 0);
+    property <[AttributeData]> empty_attributes: [{ key: "", value: "" }];
     property <string> validation_error;
 
     function extend() {
@@ -307,7 +305,7 @@ export component AttributesField inherits VerticalLayout {
                 clicked => {
                     if active_valid.is-empty {
                         edit_intent = false;
-                        attributes = [];
+                        attributes = empty_attributes;
                     } else {
                         let success = Globals.persist_set(
                             option.id,
@@ -318,7 +316,7 @@ export component AttributesField inherits VerticalLayout {
                         if success {
                             saved_hint.trigger();
                             edit_intent = false;
-                            attributes = [];
+                            attributes = empty_attributes;
                             validation_error = "";
                         }
                     }

@@ -52,6 +52,11 @@ export global Globals  {
     pure callback serialize_attributes(attributes: [AttributeData]) -> string;
     pure callback validate_links(attributes: [AttributeData]) -> bool;
 
+    pure callback deserialize_items(string: string) -> [string];
+    pure callback extend_items(items: [string]) -> [string];
+    pure callback serialize_items(items: [string]) -> string;
+    pure callback validate_assets(items: [string]) -> string;
+
     pure callback split_lines(values: [string]) -> string;
     pure callback unsplit_lines(value: string) -> [string];
 
@@ -74,6 +79,8 @@ export global Globals  {
     pure callback validate_permalink(permalink: string) -> string;
 
     pure callback validate_price(price: string) -> string;
+
+    pure callback validate_site_metadata(metadata: string) -> string;
 
     /// In case of error returns the count of characters
     pure callback validate_synopsis(synopsis: string) -> int;

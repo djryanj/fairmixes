@@ -20,6 +20,8 @@ use faircamp_core::{
     PodcastCategory,
     Presentation,
     Price,
+    SiteAsset,
+    SiteMetadata,
     SiteUrl,
     StreamingQuality,
     Synopsis,
@@ -35,6 +37,8 @@ pub trait ToEditor {
     fn to_editor(&self) -> SharedString;
 }
 
+// TODO: Soon-ish decide if we want to reactivate the SettingVecString
+// thing, otherwise remove this and everything else that is attached
 pub trait ToEditorVecString {
     fn to_editor_vec_string(&self) -> Vec<SharedString>;
 }
@@ -156,6 +160,12 @@ impl ToEditor for Price {
     }
 }
 
+impl ToEditor for SiteMetadata {
+    fn to_editor(&self) -> SharedString {
+        SharedString::from(&self.source_text())
+    }
+}
+
 impl ToEditor for SiteUrl {
     fn to_editor(&self) -> SharedString {
         SharedString::from(&self.user_representation)
@@ -253,6 +263,17 @@ impl ToEditor for Vec<PodcastCategory> {
             .iter()
             .map(|podcast_category| podcast_category.into())
             .collect::<Vec<String>>()
+            .join("\n")
+            .into()
+    }
+}
+
+impl ToEditor for Vec<SiteAsset> {
+    fn to_editor(&self) -> SharedString {
+        self
+            .iter()
+            .map(|site_asset| site_asset.user_path.as_str())
+            .collect::<Vec<_>>()
             .join("\n")
             .into()
     }

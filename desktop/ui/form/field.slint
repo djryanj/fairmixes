@@ -10,11 +10,10 @@ import { SavedHint } from "saved_hint.slint";
 
 import { Default } from "./default.slint";
 
-export enum Validation {
+export enum FieldValidation {
     None,
     Permalink,
     Price,
-    Synopsis,
     Url
 }
 
@@ -23,7 +22,7 @@ export component Field inherits VerticalLayout {
     in property <string> label;
     in property <InputType> input_type: text;
     in property <OptionData> option;
-    in property <Validation> validation: Validation.None;
+    in property <FieldValidation> validation: FieldValidation.None;
 
     property <string> active_valid: option.valid.length > 0 ? option.valid[option.valid.length - 1] : "";
     property <int> active_valid_index: option.valid.length > 0 ? option.valid.length - 1 : 0;
@@ -186,7 +185,7 @@ export component Field inherits VerticalLayout {
             edited(text) => {
                 edit_intent = true;
 
-                if validation == Validation.Permalink {
+                if validation == FieldValidation.Permalink {
                     let suggestion = Globals.validate_permalink(text);
 
                     if suggestion.is_empty {
@@ -194,7 +193,7 @@ export component Field inherits VerticalLayout {
                     } else {
                         validation_error = @tr("Invalid permalink, a valid version would be '{}'", suggestion);
                     }
-                } else if validation == Validation.Price {
+                } else if validation == FieldValidation.Price {
                     let error = Globals.validate_price(text);
 
                     if error.is_empty {
@@ -202,7 +201,7 @@ export component Field inherits VerticalLayout {
                     } else {
                         validation_error = @tr("Invalid price syntax ({})", error);
                     }
-                } else if validation == Validation.Url {
+                } else if validation == FieldValidation.Url {
                     let error = Globals.validate_url(text);
 
                     if error.is_empty {

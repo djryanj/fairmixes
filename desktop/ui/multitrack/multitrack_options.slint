@@ -7,12 +7,13 @@ import {
     Date,
     DownloadFormats,
     Field,
+    FieldValidation,
     ImageField,
     MultilineField,
+    MultilineFieldValidation,
     Select,
     SplitLineValidation,
-    SplitLinesField,
-    Validation
+    SplitLinesField
 } from "form.slint";
 import { MultitrackOptionsData, UnrecognizedOptionData } from "model.slint";
 import { Pane, Section } from "pane.slint";
@@ -46,14 +47,14 @@ export component MultitrackOptions inherits Pane {
         docs: MultitrackDocs.permalink;
         label: @tr("Permalink");
         option: multitrack_options.permalink;
-        validation: Validation.Permalink;
+        validation: FieldValidation.Permalink;
     }
 
     MultilineField {
         docs: MultitrackDocs.synopsis;
         label: @tr("Synopsis");
         option: multitrack_options.synopsis;
-        validation: Validation.Synopsis;
+        validation: MultilineFieldValidation.Synopsis;
     }
 
     ImageField {
@@ -149,7 +150,7 @@ export component MultitrackOptions inherits Pane {
         docs: MultitrackDocs.price;
         label: @tr("Price (for an archive with all tracks)");
         option: multitrack_options.price;
-        validation: Validation.Price;
+        validation: FieldValidation.Price;
     }
 
     MultilineField {

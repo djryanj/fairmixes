@@ -5,11 +5,11 @@ import {
     Checkbox,
     DownloadFormats,
     Field,
+    FieldValidation,
     MultilineField,
     Select,
     SplitLineValidation,
-    SplitLinesField,
-    Validation
+    SplitLinesField
 } from "form.slint";
 import { MultitrackDefaultsData } from "model.slint";
 import { Pane, Section } from "pane.slint";
@@ -106,7 +106,7 @@ export component MultitrackDefaults inherits Pane {
         docs: MultitrackDocs.price;
         label: @tr("Price (for an archive with all tracks)");
         option: multitrack_defaults.price;
-        validation: Validation.Price;
+        validation: FieldValidation.Price;
     }
 
     MultilineField {

@@ -805,14 +805,23 @@ pub fn persist_site<R: Reporter + 'static>(
                 let locals = &mut site_mut.manifest.locals;
 
                 match id.setting_id {
-                    // SettingId::Assets => persist_value(index, &mut locals.assets, &value),
+                    SettingId::Assets => {
+                        persist_value_extended(
+                            &gui_context.cache,
+                            &gui_context.context,
+                            index,
+                            &mut locals.assets,
+                            &SourcePath::root_path(),
+                            &value
+                        )
+                    }
                     SettingId::BaseUrl => persist_value(index, &mut locals.base_url, &value),
                     // SettingId::CacheOptimization => persist_value(index, &mut locals.cache_optimization, &value),
                     SettingId::CleanUrls => persist_value(index, &mut locals.clean_urls, &value),
                     SettingId::DisableFavicon => persist_value(index, &mut locals.disable_favicon, &value),
                     SettingId::FaircampSignature => persist_value(index, &mut locals.faircamp_signature, &value),
                     SettingId::Language => persist_value(index, &mut locals.language, &value),
-                    // SettingId::Metadata => persist_value(index, &mut locals.metadata, &value),
+                    SettingId::Metadata => persist_value(index, &mut locals.metadata, &value),
                     SettingId::Title => persist_value(index, &mut locals.title, &value),
                     _ => unimplemented!()
                 }
