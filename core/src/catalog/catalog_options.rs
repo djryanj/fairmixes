@@ -4,6 +4,7 @@
 use std::path::Path;
 use std::sync::Mutex;
 
+use chrono::{DateTime, Utc};
 use enolib::RootElement;
 
 use crate::{
@@ -36,6 +37,7 @@ pub struct CatalogOptions {
     pub homepage: Setting<MaybeScopedSetting, Flag>,
     pub image: Setting<MaybeScopedSetting, ImageReference>,
     pub image_description: Setting<MaybeScopedSetting, MultilineString>,
+    pub last_update: Setting<MaybeScopedSetting, DateTime<Utc>>,
     pub links: Setting<MaybeScopedSetting, Vec<Link>>,
     pub m3u: Setting<MaybeScopedSetting, bool>,
     pub more: Setting<MaybeScopedSetting, MultilineString>,
@@ -57,6 +59,7 @@ impl CatalogOptions {
         "homepage",
         "image",
         "image_description",
+        "last_update",
         "links",
         "m3u",
         "more",
@@ -77,6 +80,7 @@ impl CatalogOptions {
         self.homepage.emit(emitter);
         self.image.emit(emitter);
         self.image_description.emit(emitter);
+        self.last_update.emit(emitter);
         self.links.emit(emitter);
         self.m3u.emit(emitter);
         self.more.emit(emitter);
@@ -100,6 +104,7 @@ impl CatalogOptions {
             homepage: Setting::new("homepage", scope),
             image: Setting::new("image", scope),
             image_description: Setting::new("image_description", scope),
+            last_update: Setting::new("last_update", scope),
             links: Setting::new("links", scope),
             m3u: Setting::new("m3u", scope),
             more: Setting::new("more", scope),
@@ -138,6 +143,7 @@ impl CatalogOptions {
                 )
             }
             "image_description" => self.image_description.from_manifest(element, explicit_scope),
+            "last_update" => self.last_update.from_manifest(element, explicit_scope),
             "links" => self.links.from_manifest(element, explicit_scope),
             "m3u" => self.m3u.from_manifest(element, explicit_scope),
             "more" => self.more.from_manifest(element, explicit_scope),
@@ -181,6 +187,7 @@ impl ErrorCollector for CatalogOptions {
         self.homepage.collect_errors(errors, source_path);
         self.image.collect_errors(errors, source_path);
         self.image_description.collect_errors(errors, source_path);
+        self.last_update.collect_errors(errors, source_path);
         self.links.collect_errors(errors, source_path);
         self.m3u.collect_errors(errors, source_path);
         self.more.collect_errors(errors, source_path);
@@ -201,6 +208,7 @@ impl ErrorCollector for CatalogOptions {
         self.homepage.count_errors(count);
         self.image.count_errors(count);
         self.image_description.count_errors(count);
+        self.last_update.count_errors(count);
         self.links.count_errors(count);
         self.m3u.count_errors(count);
         self.more.count_errors(count);

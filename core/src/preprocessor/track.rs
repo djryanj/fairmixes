@@ -262,6 +262,7 @@ pub fn preprocess_track<R: Reporter>(
         permalink: track.permalink(multitrack).value,
         platform_integration: track.platform_integration(),
         podcast_explicit: track.podcast_explicit(),
+        release_date: track.release_date(),
         speed_controls: track.speed_controls(),
         synopsis: track.synopsis().cloned(),
         theme: track_theme,

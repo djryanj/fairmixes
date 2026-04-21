@@ -106,6 +106,11 @@ impl TrackOptionsData {
             &track_options.homepage
         );
 
+        let last_update = OptionData::without_default_chain(
+            id.for_setting(SettingId::LastUpdate),
+            &track_options.last_update
+        );
+
         let links = OptionData::without_default_chain(
             id.for_setting(SettingId::Links),
             &track_options.links
@@ -181,6 +186,11 @@ impl TrackOptionsData {
             Some(Price::default())
         );
 
+        let release_date = OptionData::without_default_chain(
+            id.for_setting(SettingId::ReleaseDate),
+            &track_options.release_date
+        );
+
         let speed_controls = OptionData::with_default_chain(
             &track_default_chains.speed_controls,
             id.for_setting(SettingId::SpeedControls),
@@ -246,6 +256,7 @@ impl TrackOptionsData {
             embedding,
             extra_downloads,
             homepage,
+            last_update,
             links,
             more,
             more_label,
@@ -257,6 +268,7 @@ impl TrackOptionsData {
             platform_integration,
             podcast_explicit,
             price,
+            release_date,
             speed_controls,
             streaming_quality,
             synopsis,

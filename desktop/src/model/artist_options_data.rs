@@ -65,6 +65,11 @@ impl ArtistOptionsData {
             &artist_options.image_description
         );
 
+        let last_update = OptionData::without_default_chain(
+            id.for_setting(SettingId::LastUpdate),
+            &artist_options.last_update
+        );
+
         let links = OptionData::without_default_chain(
             id.for_setting(SettingId::Links),
             &artist_options.links
@@ -144,6 +149,7 @@ impl ArtistOptionsData {
             homepage,
             image,
             image_description,
+            last_update,
             links,
             m3u,
             more,

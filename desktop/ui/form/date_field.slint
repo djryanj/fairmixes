@@ -1,0 +1,279 @@
+// SPDX-FileCopyrightText: 2026 Simon Repp
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+import { Button, DatePickerPopup, LineEdit } from "std-widgets.slint";
+
+import { DocsLink } from "docs_link.slint";
+import { Globals } from "globals.slint";
+import { DocsData, OptionData } from "model.slint";
+import { SavedHint } from "saved_hint.slint";
+
+import { Default } from "./default.slint";
+
+// TODO: Currently still a non-functional draft, needs further work
+
+export component DateField inherits VerticalLayout {
+    in property <DocsData> docs;
+    in property <string> label;
+    in property <OptionData> option;
+
+    property <string> active_valid: option.valid.length > 0 ? option.valid[option.valid.length - 1] : "";
+    property <int> active_valid_index: option.valid.length > 0 ? option.valid.length - 1 : 0;
+
+    // User-side edit state: If the user clicks "Edit" to request edit mode or
+    // actively begins editing when already provided with edit mode (when the
+    // setting is empty to begin with), we register that the user intends to
+    // edit, from which we derive that both edit mode and save/cancel
+    // controls need to be provided.
+    property <bool> edit_intent: false;
+
+    // Internal, derived state: Whether to provide edit controls based on if
+    // the user declared an intent to edit (through the edit button), or the
+    // setting is empty and we therefore want to proactively offer edit mode
+    // to the user, regardless of prior interaction.
+    property <bool> edit_mode: edit_intent || (active_valid.is-empty && option.default_chain.length == 0);
+
+    function save(text: string) {
+        if text.is-empty {
+            if active_valid.is-empty {
+                saved_hint.trigger();
+                edit_intent = false;
+            } else {
+                let success = Globals.persist_set(
+                    option.id,
+                    active_valid_index,
+                    ""
+                );
+
+                if success {
+                    saved_hint.trigger();
+                    edit_intent = false;
+                }
+            }
+        } else {
+            let success = Globals.persist_set(
+                option.id,
+                active_valid_index,
+                text
+            );
+
+            if success {
+                saved_hint.trigger();
+                edit_intent = false;
+            }
+        }
+    }
+
+    spacing: 1rem;
+
+    HorizontalLayout {
+        alignment: space-between;
+
+        HorizontalLayout {
+            spacing: 1rem;
+
+            Text {
+                font-size: 1rem;
+                font-weight: 600;
+                text: label;
+            }
+
+            saved_hint := SavedHint { }
+        }
+
+        DocsLink {
+            docs: docs;
+        }
+    }
+
+    for valid[index] in option.valid : HorizontalLayout {
+        if index != active_valid_index: HorizontalLayout {
+            alignment: start;
+            spacing: 1rem;
+
+            Text {
+                text: @tr("Unused setting (overridden by a subsequent re-declaration):");
+            }
+
+            Text {
+                text: valid;
+            }
+
+            Button {
+                text: @tr("Discard");
+
+                clicked => {
+                    Globals.persist_set(
+                        option.id,
+                        index,
+                        ""
+                    );
+                }
+            }
+        }
+    }
+
+    if !edit_mode : VerticalLayout {
+        if !active_valid.is-empty : HorizontalLayout {
+            spacing: 1rem;
+
+            LineEdit {
+                enabled: false;
+                read-only: true;
+                text: active_valid;
+            }
+
+            Button {
+                text: @tr("Edit");
+
+                clicked => {
+                    edit_intent = true;
+                }
+            }
+        }
+
+        if active_valid.is-empty && option.default_chain.length > 0 : HorizontalLayout {
+            spacing: 1rem;
+
+            Default {
+                default_chain: option.default_chain;
+                horizontal-stretch: 1;
+                id: option.id;
+
+                override => {
+                    edit_intent = true;
+                }
+            }
+
+            Button {
+                text: @tr("Override");
+
+                clicked => {
+                    edit_intent = true;
+                }
+            }
+        }
+    }
+
+    if edit_mode : HorizontalLayout {
+        spacing: 1rem;
+
+        line_edit := LineEdit {
+            opacity: edit_intent ? 1 : 0.5;
+            text: active_valid;
+
+            accepted(text) => {
+                save(text);
+            };
+
+            edited(text) => {
+                edit_intent = true;
+                date_picker.show();
+            }
+
+            key-pressed(event) => {
+                if event.text == Key.Escape {
+                    edit_intent = false;
+                    line_edit.text = active_valid;
+
+                    accept
+                } else {
+                    reject
+                }
+            }
+        }
+
+        if edit_intent : Button {
+            text: @tr("Save");
+
+            clicked => save(line_edit.text);
+        }
+
+        if edit_intent : Button {
+            text: @tr("Cancel");
+
+            clicked => {
+                edit_intent = false;
+                line_edit.text = active_valid;
+            }
+        }
+
+        if edit_intent : Button {
+            text: option.default_chain.length > 0 ? @tr("Revert"): @tr("Discard");
+
+            clicked => {
+                if active_valid.is-empty {
+                    edit_intent = false;
+                    line_edit.text = "";
+                } else {
+                    let success = Globals.persist_set(
+                        option.id,
+                        active_valid_index,
+                        ""
+                    );
+
+                    if success {
+                        saved_hint.trigger();
+                        edit_intent = false;
+                        line_edit.text = "";
+                    }
+                }
+            }
+        }
+
+        Timer {
+            interval: 1ms;
+            triggered => {
+                if edit_intent {
+                    line_edit.focus();
+                    line_edit.set-selection-offsets(0, 65536);
+                }
+
+                self.stop();
+            }
+        }
+    }
+
+    for invalid[index] in option.invalid: HorizontalLayout {
+        spacing: 1rem;
+
+        VerticalLayout {
+            spacing: 0.5rem;
+
+            Text {
+                color: red;
+                text: invalid.error;
+            }
+
+            Text {
+                text: invalid.content;
+            }
+        }
+
+        Button {
+            text: @tr("Discard");
+
+            clicked => {
+                Globals.persist_set(
+                    option.id,
+                    -1 - index,
+                    ""
+                );
+            }
+        }
+    }
+
+    date_picker := DatePickerPopup {
+        x: (root.width - self.width) / 2;
+        y: (root.height - self.height ) / 2;
+        close-policy: PopupClosePolicy.no-auto-close;
+
+        accepted(date) => {
+            date_picker.close();
+        }
+
+        canceled => {
+            date_picker.close();
+        }
+    }
+}

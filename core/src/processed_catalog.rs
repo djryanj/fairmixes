@@ -204,7 +204,6 @@ pub struct ProcMultitrack {
     pub asset_basename: String,
     pub copy_link: bool,
     pub cover: Option<ProcCover>,
-    pub date: Option<NaiveDate>,
     pub download_access: DownloadAccessBundle,
     pub embedding: bool,
     pub extra_downloads: ExtraDownloads,
@@ -223,6 +222,7 @@ pub struct ProcMultitrack {
     pub permalink: String,
     pub platform_integration: PlatformIntegration,
     pub podcast: ProcPodcastMeta,
+    pub release_date: Option<NaiveDate>,
     pub speed_controls: bool,
     pub support_artists: Vec<String>,
     pub synopsis: Option<String>,
@@ -342,6 +342,7 @@ pub struct ProcTrack {
     pub permalink: String,
     pub platform_integration: PlatformIntegration,
     pub podcast_explicit: bool,
+    pub release_date: Option<NaiveDate>,
     pub speed_controls: bool,
     pub synopsis: Option<String>,
     pub theme: ProcTheme,
@@ -1261,17 +1262,10 @@ impl<'a> ProcReleaseRef<'a> {
         direction.orient(ordering)
     }
 
-    // TODO: We don't have proper release_date (or publish_date) fields on
-    // both release and track yet - this is just to sketch out possibilities
     pub fn latest_release_date(&self) -> Option<NaiveDate> {
         match self {
-            ProcReleaseRef::Multitrack(multitrack) => {
-                // TODO: Technically the sort date only for now, follow up
-                multitrack.date
-            }
-            ProcReleaseRef::Track(_) => {
-                None
-            }
+            ProcReleaseRef::Multitrack(multitrack) => multitrack.release_date,
+            ProcReleaseRef::Track(track) => track.release_date
         }
     }
 }

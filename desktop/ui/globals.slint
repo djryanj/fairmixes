@@ -65,6 +65,9 @@ export global Globals  {
     callback flat_navigation_toggle_folded(source_path: string);
     callback tree_navigation_toggle_folded(source_path: string);
 
+    pure callback validate_date(value: string) -> string;
+    pure callback validate_datetime(value: string) -> string;
+
     // TODO: Return line number (and potentially additonal context) regarding
     // why it didn't validate
     pure callback validate_download_codes(lines: string) -> bool;

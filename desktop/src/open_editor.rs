@@ -6,6 +6,7 @@ use std::rc::Rc;
 use std::sync::{Arc, Mutex};
 use std::thread;
 
+use chrono::{DateTime, NaiveDate};
 use rfd::FileDialog;
 use slint::{
     CloseRequestResponse,
@@ -469,6 +470,20 @@ fn show_site_window(
             .collect::<Vec<_>>();
 
         ModelRc::from(Rc::new(VecModel::from(values)))
+    });
+
+    site_window.global::<Globals>().on_validate_date(move |value| {
+        match NaiveDate::parse_from_str(&value, "%Y-%m-%d") {
+            Ok(_) => SharedString::new(),
+            Err(err) => SharedString::from(err.to_string())
+        }
+    });
+
+    site_window.global::<Globals>().on_validate_datetime(move |value| {
+        match DateTime::parse_from_rfc3339(&value) {
+            Ok(_) => SharedString::new(),
+            Err(err) => SharedString::from(err.to_string())
+        }
     });
 
     site_window.global::<Globals>().on_validate_download_codes(move |value| {

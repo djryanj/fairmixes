@@ -4,7 +4,7 @@
 import {
     AttributesField,
     Checkbox,
-    Date,
+    DateField,
     DownloadFormats,
     Field,
     FieldValidation,
@@ -77,6 +77,20 @@ export component MultitrackOptions inherits Pane {
         value_label: @tr("Url or anchor (e.g. 'https://example.com' or '#example')");
     }
 
+    Field {
+        docs: MultitrackDocs.release_date;
+        label: @tr("Release Date");
+        option: multitrack_options.release_date;
+        validation: FieldValidation.Date;
+    }
+
+    Field {
+        docs: MultitrackDocs.last_update;
+        label: @tr("Last Update");
+        option: multitrack_options.last_update;
+        validation: FieldValidation.DateTime;
+    }
+
     MultilineField {
         docs: MultitrackDocs.more;
         label: @tr("More");
@@ -87,12 +101,6 @@ export component MultitrackOptions inherits Pane {
         docs: MultitrackDocs.more_label;
         label: @tr("'More'-Label (Label for additional content)");
         option: multitrack_options.more_label;
-    }
-
-    Date {
-        docs: MultitrackDocs.date;
-        label: @tr("Date");
-        option: multitrack_options.date;
     }
 
     Section {

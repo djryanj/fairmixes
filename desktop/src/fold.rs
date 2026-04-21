@@ -11,7 +11,6 @@ use slint::{
 use crate::{
     Folding,
     Globals,
-    GuiContext,
     SiteWindow
 };
 

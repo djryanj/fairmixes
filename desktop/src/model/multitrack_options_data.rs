@@ -58,12 +58,6 @@ impl MultitrackOptionsData {
             id.for_setting(SettingId::CoverDescription),
             &multitrack_options.cover_description
         );
-
-        let date = OptionData::without_default_chain(
-            id.for_setting(SettingId::Date),
-            &multitrack_options.date
-        );
-
         let download_access = OptionData::with_default_chain(
             &multitrack_default_chains.download_access,
             id.for_setting(SettingId::DownloadAccess),
@@ -102,6 +96,11 @@ impl MultitrackOptionsData {
         let homepage = OptionData::without_default_chain(
             id.for_setting(SettingId::Homepage),
             &multitrack_options.homepage
+        );
+
+        let last_update = OptionData::without_default_chain(
+            id.for_setting(SettingId::LastUpdate),
+            &multitrack_options.last_update
         );
 
         let links = OptionData::without_default_chain(
@@ -172,6 +171,11 @@ impl MultitrackOptionsData {
             Some(Price::default())
         );
 
+        let release_date = OptionData::without_default_chain(
+            id.for_setting(SettingId::ReleaseDate),
+            &multitrack_options.release_date
+        );
+
         let synopsis = OptionData::without_default_chain(
             id.for_setting(SettingId::Synopsis),
             &multitrack_options.synopsis
@@ -205,13 +209,13 @@ impl MultitrackOptionsData {
             copy_link,
             cover,
             cover_description,
-            date,
             download_access,
             download_codes,
             download_formats,
             embedding,
             extra_downloads,
             homepage,
+            last_update,
             links,
             m3u,
             more,
@@ -223,6 +227,7 @@ impl MultitrackOptionsData {
             podcast,
             presentation,
             price,
+            release_date,
             synopsis,
             theme,
             title,

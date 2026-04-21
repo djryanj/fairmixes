@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Simon Repp
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-use chrono::NaiveDate;
+use chrono::{DateTime, NaiveDate, Utc};
 use slint::SharedString;
 
 use faircamp_core::{
@@ -61,12 +61,6 @@ impl ToEditorVecString for Vec<String> {
     }
 }
 
-impl ToEditor for CoverGenerator {
-    fn to_editor(&self) -> SharedString {
-        SharedString::from(self.key())
-    }
-}
-
 impl ToEditor for bool {
     fn to_editor(&self) -> SharedString {
         if *self {
@@ -74,6 +68,18 @@ impl ToEditor for bool {
         } else {
             SharedString::from("false")
         }
+    }
+}
+
+impl ToEditor for CoverGenerator {
+    fn to_editor(&self) -> SharedString {
+        SharedString::from(self.key())
+    }
+}
+
+impl ToEditor for DateTime<Utc> {
+    fn to_editor(&self) -> SharedString {
+        SharedString::from(self.to_rfc3339())
     }
 }
 
@@ -132,7 +138,7 @@ impl ToEditor for MultilineString {
 
 impl ToEditor for NaiveDate {
     fn to_editor(&self) -> SharedString {
-        SharedString::from(&self.to_string())
+        SharedString::from(self.format("%Y-%m-%d").to_string())
     }
 }
 

@@ -2,6 +2,8 @@ version = 1
 
 [[annotations]]
 path = [
+    "artist.svg",
+    "catalog.svg",
     "chevron_down.svg",
     "chevron_right.svg",
     "create.svg",
@@ -9,10 +11,14 @@ path = [
     "default.svg",
     "directory.svg",
     "external.svg",
+    "homepage.svg",
     "index.svg",
+    "multitrack.svg",
     "offline.svg",
     "refresh.svg",
+    "remove.svg",
     "success.svg",
+    "track.svg",
     "unlisted.svg"
 ]
 SPDX-FileCopyrightText = "2026 Simon Repp"

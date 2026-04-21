@@ -316,10 +316,6 @@ impl Multitrack {
             .map(|multiline_string| &multiline_string.content)
     }
 
-    pub fn date(&self) -> Option<NaiveDate> {
-        self.manifest.locals.date.value().copied()
-    }
-
     /// Returns the main artists for this multitrack only as automatically
     /// derived from the tags on tracks, not taking into account an explicit
     /// artists override in the multitrack manifest, but factoring in false
@@ -952,6 +948,10 @@ impl Multitrack {
         }
 
         Ok(Arc::new(multitrack))
+    }
+
+    pub fn release_date(&self) -> Option<NaiveDate> {
+        self.manifest.locals.release_date.value().copied()
     }
 
     pub fn speed_controls(&self) -> bool {

@@ -4,6 +4,8 @@
 use std::path::Path;
 use std::sync::Mutex;
 
+use chrono::{DateTime, NaiveDate, Utc};
+
 use faircamp_core::{
     Cache,
     Context,
@@ -67,6 +69,12 @@ impl FromEditor for CoverGenerator {
     }
 }
 
+impl FromEditor for DateTime<Utc> {
+    fn from_editor(string: &str) -> DateTime<Utc> {
+        DateTime::parse_from_rfc3339(string).unwrap().into()
+    }
+}
+
 impl FromEditor for DownloadAccess {
     fn from_editor(string: &str) -> DownloadAccess {
         DownloadAccess::try_from(string).unwrap()
@@ -98,6 +106,12 @@ impl FromEditor for Flag {
 impl FromEditor for MultilineString {
     fn from_editor(string: &str) -> MultilineString {
         MultilineString::new(string)
+    }
+}
+
+impl FromEditor for NaiveDate {
+    fn from_editor(string: &str) -> NaiveDate {
+        NaiveDate::parse_from_str(string, "%Y-%m-%d").unwrap()
     }
 }
 

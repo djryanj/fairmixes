@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Simon Repp
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-use chrono::NaiveDate;
+use chrono::{DateTime, NaiveDate, Utc};
 
 use crate::{
     CacheOptimization,
@@ -88,6 +88,17 @@ impl ToManifest for CoverGenerator {
         scope_prefix: &str
     ) -> String {
         let value = self.key();
+        format!("{scope_prefix}{key}: {value}")
+    }
+}
+
+impl ToManifest for DateTime<Utc> {
+    fn to_manifest(
+        &self,
+        key: &str,
+        scope_prefix: &str
+    ) -> String {
+        let value = self.to_rfc3339();
         format!("{scope_prefix}{key}: {value}")
     }
 }
@@ -222,8 +233,7 @@ impl ToManifest for NaiveDate {
         key: &str,
         scope_prefix: &str
     ) -> String {
-        // TODO: Check if format string is correct
-        let value = self.format("%Y-%M-%D");
+        let value = self.format("%Y-%m-%d");
         format!("{scope_prefix}{key}: {value}")
     }
 }

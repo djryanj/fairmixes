@@ -47,6 +47,11 @@ impl CatalogOptionsData {
             &catalog_options.image_description
         );
 
+        let last_update = OptionData::without_default_chain(
+            id.for_setting(SettingId::LastUpdate),
+            &catalog_options.last_update
+        );
+
         let links = OptionData::without_default_chain(
             id.for_setting(SettingId::Links),
             &catalog_options.links
@@ -120,6 +125,7 @@ impl CatalogOptionsData {
             image,
             image_description,
             homepage,
+            last_update,
             links,
             m3u,
             more,

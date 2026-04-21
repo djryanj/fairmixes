@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Simon Repp
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-use chrono::NaiveDate;
+use chrono::{DateTime, NaiveDate, Utc};
 use enolib::RootElement;
 use indoc::formatdoc;
 
@@ -158,6 +158,49 @@ impl FromManifest for CoverGenerator {
 
                 The available options are {options}
             ")
+        }
+
+        Err(InvalidOptionError::NoFieldWithValue { examples })
+    }
+}
+
+impl FromManifest for DateTime<Utc> {
+    fn from_manifest(
+        element: &dyn RootElement
+    ) -> Result<DateTime<Utc>, InvalidOptionError> {
+        if let Ok(field) = element.as_field() {
+            if let Ok(result) = field.value() {
+                if let Some(value) = result {
+                    match DateTime::parse_from_rfc3339(value) {
+                        Ok(date) => return Ok(date.into()),
+                        Err(err) => {
+                            fn message(data: &CustomMessageData, key: &str, scope: &DerivedScope) -> String {
+                                let err = data.string();
+
+                                formatdoc!(r#"
+                                    {scope}{key} needs to be supplied as a RFC 3339 date-and-time string, e.g.:
+
+                                    {scope}{key}: 1996-12-19T16:39:57-08:00
+
+                                    The date supplied was malformed ({err}).
+                                "#)
+                            }
+
+                            let data = CustomMessageData::String(err.to_string());
+
+                            return Err(InvalidOptionError::CustomMessage { data, message });
+                        }
+                    }
+                }
+            }
+        }
+
+        fn examples(key: &str, scope: &DerivedScope) -> String {
+            formatdoc!(r#"
+                {scope}{key} needs to be provided as a field with a value, for instance:
+
+                {scope}{key}: 1996-12-19T16:39:57-08:00
+            "#)
         }
 
         Err(InvalidOptionError::NoFieldWithValue { examples })
@@ -454,44 +497,6 @@ impl FromManifest for MultilineString {
     }
 }
 
-impl FromManifest for SiteMetadata {
-    fn from_manifest(
-        element: &dyn RootElement
-    ) -> Result<SiteMetadata, InvalidOptionError> {
-        if let Ok(field) = element.as_embed() {
-            if let Some(value) = field.value() {
-                match SiteMetadata::parse(value) {
-                    Ok(site_metadata) => {
-                        return Ok(site_metadata);
-                    }
-                    Err(err) => {
-                        fn message(data: &CustomMessageData, _key: &str, _scope: &DerivedScope) -> String {
-                            let err = data.string();
-                            format!("The given site_metadata has (an) issue(s): {err}")
-                        }
-
-                        let data = CustomMessageData::String(err.to_string());
-
-                        return Err(InvalidOptionError::CustomMessage { data, message });
-                    }
-                }
-            }
-        }
-
-        fn examples(key: &str, scope: &DerivedScope) -> String {
-            formatdoc!(r#"
-                {scope}{key} needs to be provided as an embed, for instance:
-
-                -- {scope}{key}
-                <link href="{{styles.css}}" rel="stylesheet">
-                -- {scope}{key}
-            "#)
-        }
-
-        Err(InvalidOptionError::NoEmbed { examples })
-    }
-}
-
 impl FromManifest for NaiveDate {
     fn from_manifest(
         element: &dyn RootElement
@@ -506,7 +511,7 @@ impl FromManifest for NaiveDate {
                                 let err = data.string();
 
                                 formatdoc!(r#"
-                                    {scope}date needs to be supplied in a YYYY-MM-DD format, e.g.:
+                                    {scope}{key} needs to be supplied in a YYYY-MM-DD format, e.g.:
 
                                     {scope}{key}: 1999-12-31
 
@@ -523,9 +528,12 @@ impl FromManifest for NaiveDate {
             }
         }
 
-        // TODO: Implement
-        fn examples(_key: &str, _scope: &DerivedScope) -> String {
-            format!("")
+        fn examples(key: &str, scope: &DerivedScope) -> String {
+            formatdoc!(r#"
+                {scope}{key} needs to be provided as a field with a value, for instance:
+
+                {scope}{key}: 1999-12-31
+            "#)
         }
 
         Err(InvalidOptionError::NoFieldWithValue { examples })
@@ -683,6 +691,44 @@ impl FromManifest for Price {
         }
 
         Err(InvalidOptionError::NoFieldWithValue { examples })
+    }
+}
+
+impl FromManifest for SiteMetadata {
+    fn from_manifest(
+        element: &dyn RootElement
+    ) -> Result<SiteMetadata, InvalidOptionError> {
+        if let Ok(field) = element.as_embed() {
+            if let Some(value) = field.value() {
+                match SiteMetadata::parse(value) {
+                    Ok(site_metadata) => {
+                        return Ok(site_metadata);
+                    }
+                    Err(err) => {
+                        fn message(data: &CustomMessageData, _key: &str, _scope: &DerivedScope) -> String {
+                            let err = data.string();
+                            format!("The given site_metadata has (an) issue(s): {err}")
+                        }
+
+                        let data = CustomMessageData::String(err.to_string());
+
+                        return Err(InvalidOptionError::CustomMessage { data, message });
+                    }
+                }
+            }
+        }
+
+        fn examples(key: &str, scope: &DerivedScope) -> String {
+            formatdoc!(r#"
+                {scope}{key} needs to be provided as an embed, for instance:
+
+                -- {scope}{key}
+                <link href="{{styles.css}}" rel="stylesheet">
+                -- {scope}{key}
+            "#)
+        }
+
+        Err(InvalidOptionError::NoEmbed { examples })
     }
 }
 

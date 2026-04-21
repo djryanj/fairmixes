@@ -4,6 +4,7 @@
 use std::path::PathBuf;
 use std::sync::{Arc, Mutex};
 
+use chrono::NaiveDate;
 use log::info;
 
 use faircamp_util::ffs;
@@ -562,6 +563,10 @@ impl Track {
         self.manifest.content = emitter.emit();
 
         Ok(())
+    }
+
+    pub fn release_date(&self) -> Option<NaiveDate> {
+        self.manifest.locals.release_date.value().copied()
     }
 
     pub fn speed_controls(&self) -> bool {

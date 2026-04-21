@@ -11,6 +11,8 @@ import { SavedHint } from "saved_hint.slint";
 import { Default } from "./default.slint";
 
 export enum FieldValidation {
+    Date,
+    DateTime,
     None,
     Permalink,
     Price,
@@ -185,7 +187,23 @@ export component Field inherits VerticalLayout {
             edited(text) => {
                 edit_intent = true;
 
-                if validation == FieldValidation.Permalink {
+                if validation == FieldValidation.Date {
+                    let error = Globals.validate_date(text);
+
+                    if error.is_empty {
+                        validation_error = "";
+                    } else {
+                        validation_error = @tr("Invalid date '{}'", error);
+                    }
+                } else if validation == FieldValidation.DateTime {
+                    let error = Globals.validate_datetime(text);
+
+                    if error.is_empty {
+                        validation_error = "";
+                    } else {
+                        validation_error = @tr("Invalid datetime '{}'", error);
+                    }
+                } else if validation == FieldValidation.Permalink {
                     let suggestion = Globals.validate_permalink(text);
 
                     if suggestion.is_empty {

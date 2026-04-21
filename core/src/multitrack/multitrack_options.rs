@@ -4,7 +4,7 @@
 use std::path::Path;
 use std::sync::Mutex;
 
-use chrono::NaiveDate;
+use chrono::{DateTime, NaiveDate, Utc};
 use enolib::RootElement;
 
 use crate::{
@@ -44,7 +44,6 @@ pub struct MultitrackOptions {
     pub copy_link: Setting<MaybeScopedSetting, bool>,
     pub cover: Setting<MaybeScopedSetting, ImageReference>,
     pub cover_description: Setting<MaybeScopedSetting, MultilineString>,
-    pub date: Setting<MaybeScopedSetting, NaiveDate>,
     pub download_access: Setting<MaybeScopedSetting, DownloadAccess>,
     pub download_codes: Setting<MaybeScopedSetting, DownloadCodes>,
     pub download_formats: Setting<MaybeScopedSetting, Vec<DownloadFormat>>,
@@ -54,6 +53,7 @@ pub struct MultitrackOptions {
     pub extras_label: Setting<MaybeScopedSetting, String>,
     pub feeds: Setting<MaybeScopedSetting, Feeds>,
     pub homepage: Setting<MaybeScopedSetting, Flag>,
+    pub last_update: Setting<MaybeScopedSetting, DateTime<Utc>>,
     pub links: Setting<MaybeScopedSetting, Vec<Link>>,
     pub m3u: Setting<MaybeScopedSetting, bool>,
     pub more: Setting<MaybeScopedSetting, MultilineString>,
@@ -65,6 +65,7 @@ pub struct MultitrackOptions {
     pub podcast: PodcastOptions,
     pub presentation: Setting<MaybeScopedSetting, Presentation>,
     pub price: Setting<MaybeScopedSetting, Price>,
+    pub release_date: Setting<MaybeScopedSetting, NaiveDate>,
     pub speed_controls: Setting<MaybeScopedSetting, bool>,
     pub synopsis: Setting<MaybeScopedSetting, Synopsis>,
     pub theme: ThemeOptions,
@@ -79,7 +80,6 @@ impl MultitrackOptions {
         "copy_link",
         "cover",
         "cover_description",
-        "date",
         "download_access",
         "download_codes",
         "download_formats",
@@ -89,6 +89,7 @@ impl MultitrackOptions {
         "extras_label",
         "feeds",
         "homepage",
+        "last_update",
         "links",
         "m3u",
         "more",
@@ -100,6 +101,7 @@ impl MultitrackOptions {
         "podcast",
         "presentation",
         "price",
+        "release_date",
         "speed_controls",
         "synopsis",
         "theme",
@@ -113,7 +115,6 @@ impl MultitrackOptions {
         self.copy_link.emit(emitter);
         self.cover.emit(emitter);
         self.cover_description.emit(emitter);
-        self.date.emit(emitter);
         self.download_access.emit(emitter);
         self.download_codes.emit(emitter);
         self.download_formats.emit(emitter);
@@ -123,6 +124,7 @@ impl MultitrackOptions {
         self.extras_label.emit(emitter);
         self.feeds.emit(emitter);
         self.homepage.emit(emitter);
+        self.last_update.emit(emitter);
         self.links.emit(emitter);
         self.m3u.emit(emitter);
         self.more.emit(emitter);
@@ -134,6 +136,7 @@ impl MultitrackOptions {
         self.podcast.emit(emitter);
         self.presentation.emit(emitter);
         self.price.emit(emitter);
+        self.release_date.emit(emitter);
         self.speed_controls.emit(emitter);
         self.synopsis.emit(emitter);
         self.theme.emit(emitter);
@@ -150,7 +153,6 @@ impl MultitrackOptions {
             copy_link: Setting::new("copy_link", scope),
             cover: Setting::new("cover", scope),
             cover_description: Setting::new("cover_description", scope),
-            date: Setting::new("date", scope),
             download_access: Setting::new("download_access", scope),
             download_codes: Setting::new("download_codes", scope),
             download_formats: Setting::new("download_formats", scope),
@@ -160,6 +162,7 @@ impl MultitrackOptions {
             extras_label: Setting::new("extras_label", scope),
             feeds: Setting::new("feeds", scope),
             homepage: Setting::new("homepage", scope),
+            last_update: Setting::new("last_update", scope),
             links: Setting::new("links", scope),
             m3u: Setting::new("m3u", scope),
             more: Setting::new("more", scope),
@@ -171,6 +174,7 @@ impl MultitrackOptions {
             podcast: PodcastOptions::new(scope),
             presentation: Setting::new("presentation", scope),
             price: Setting::new("price", scope),
+            release_date: Setting::new("release_date", scope),
             speed_controls: Setting::new("speed_controls", scope),
             synopsis: Setting::new("synopsis", scope),
             theme: ThemeOptions::new(scope),
@@ -202,7 +206,6 @@ impl MultitrackOptions {
                 )
             }
             "cover_description" => self.cover_description.from_manifest(element, explicit_scope),
-            "date" => self.date.from_manifest(element, explicit_scope),
             "download_access" => self.download_access.from_manifest(element, explicit_scope),
             "download_codes" => self.download_codes.from_manifest(element, explicit_scope),
             "download_formats" => self.download_formats.from_manifest(element, explicit_scope),
@@ -212,6 +215,7 @@ impl MultitrackOptions {
             "extras_label" => self.extras_label.from_manifest(element, explicit_scope),
             "feeds" => self.feeds.from_manifest(element, explicit_scope),
             "homepage" => self.homepage.from_manifest(element, explicit_scope),
+            "last_update" => self.last_update.from_manifest(element, explicit_scope),
             "links" => self.links.from_manifest(element, explicit_scope),
             "m3u" => self.m3u.from_manifest(element, explicit_scope),
             "more" => self.more.from_manifest(element, explicit_scope),
@@ -223,6 +227,7 @@ impl MultitrackOptions {
             "presentation" => self.presentation.from_manifest(element, explicit_scope),
             "price" => self.price.from_manifest(element, explicit_scope),
             "speed_controls" => self.speed_controls.from_manifest(element, explicit_scope),
+            "release_date" => self.release_date.from_manifest(element, explicit_scope),
             "synopsis" => self.synopsis.from_manifest(element, explicit_scope),
             "title" => self.title.from_manifest(element, explicit_scope),
             "unlisted" => self.unlisted.from_manifest(element, explicit_scope),
@@ -259,7 +264,6 @@ impl ErrorCollector for MultitrackOptions {
         self.copy_link.collect_errors(errors, source_path);
         self.cover.collect_errors(errors, source_path);
         self.cover_description.collect_errors(errors, source_path);
-        self.date.collect_errors(errors, source_path);
         self.download_access.collect_errors(errors, source_path);
         self.download_codes.collect_errors(errors, source_path);
         self.download_formats.collect_errors(errors, source_path);
@@ -269,6 +273,7 @@ impl ErrorCollector for MultitrackOptions {
         self.extras_label.collect_errors(errors, source_path);
         self.feeds.collect_errors(errors, source_path);
         self.homepage.collect_errors(errors, source_path);
+        self.last_update.collect_errors(errors, source_path);
         self.links.collect_errors(errors, source_path);
         self.m3u.collect_errors(errors, source_path);
         self.more.collect_errors(errors, source_path);
@@ -280,6 +285,7 @@ impl ErrorCollector for MultitrackOptions {
         self.podcast.collect_errors(errors, source_path);
         self.presentation.collect_errors(errors, source_path);
         self.price.collect_errors(errors, source_path);
+        self.release_date.collect_errors(errors, source_path);
         self.speed_controls.collect_errors(errors, source_path);
         self.synopsis.collect_errors(errors, source_path);
         self.theme.collect_errors(errors, source_path);
@@ -293,7 +299,6 @@ impl ErrorCollector for MultitrackOptions {
         self.copy_link.count_errors(count);
         self.cover.count_errors(count);
         self.cover_description.count_errors(count);
-        self.date.count_errors(count);
         self.download_access.count_errors(count);
         self.download_codes.count_errors(count);
         self.download_formats.count_errors(count);
@@ -303,6 +308,7 @@ impl ErrorCollector for MultitrackOptions {
         self.extras_label.count_errors(count);
         self.feeds.count_errors(count);
         self.homepage.count_errors(count);
+        self.last_update.count_errors(count);
         self.links.count_errors(count);
         self.m3u.count_errors(count);
         self.more.count_errors(count);
@@ -314,6 +320,7 @@ impl ErrorCollector for MultitrackOptions {
         self.podcast.count_errors(count);
         self.presentation.count_errors(count);
         self.price.count_errors(count);
+        self.release_date.count_errors(count);
         self.speed_controls.count_errors(count);
         self.synopsis.count_errors(count);
         self.theme.count_errors(count);

@@ -67,6 +67,13 @@ export component CatalogOptions inherits Pane {
         value_label: @tr("Url or anchor (e.g. 'https://example.com' or '#example')");
     }
 
+    Field {
+        docs: CatalogDocs.last_update;
+        label: @tr("Last Update");
+        option: catalog_options.last_update;
+        validation: FieldValidation.DateTime;
+    }
+
     // TODO: (Conditionally) hint at markdown support where applicable
     MultilineField {
         docs: CatalogDocs.more;

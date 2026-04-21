@@ -86,6 +86,13 @@ export component ArtistOptions inherits Pane {
         value_label: @tr("Url or anchor (e.g. 'https://example.com' or '#example')");
     }
 
+    Field {
+        docs: ArtistDocs.last_update;
+        label: @tr("Last Update");
+        option: artist_options.last_update;
+        validation: FieldValidation.DateTime;
+    }
+
     MultilineField {
         docs: ArtistDocs.more;
         label: @tr("More");

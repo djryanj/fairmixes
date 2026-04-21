@@ -4,6 +4,7 @@
 use std::path::Path;
 use std::sync::Mutex;
 
+use chrono::{DateTime, NaiveDate, Utc};
 use enolib::RootElement;
 
 use crate::{
@@ -51,6 +52,7 @@ pub struct TrackOptions {
     pub extra_downloads: Setting<MaybeScopedSetting, bool>,
     pub extras_label: Setting<MaybeScopedSetting, String>,
     pub homepage: Setting<MaybeScopedSetting, Flag>,
+    pub last_update: Setting<MaybeScopedSetting, DateTime<Utc>>,
     pub links: Setting<MaybeScopedSetting, Vec<Link>>,
     pub more: Setting<MaybeScopedSetting, MultilineString>,
     pub more_label: Setting<MaybeScopedSetting, String>,
@@ -62,6 +64,7 @@ pub struct TrackOptions {
     pub platform_integration: Setting<MaybeScopedSetting, PlatformIntegration>,
     pub podcast_explicit: Setting<MaybeScopedSetting, bool>,
     pub price: Setting<MaybeScopedSetting, Price>,
+    pub release_date: Setting<MaybeScopedSetting, NaiveDate>,
     pub speed_controls: Setting<MaybeScopedSetting, bool>,
     pub streaming_quality: Setting<MaybeScopedSetting, StreamingQuality>,
     pub synopsis: Setting<MaybeScopedSetting, Synopsis>,
@@ -86,6 +89,7 @@ impl TrackOptions {
         "extra_downloads",
         "extras_label",
         "homepage",
+        "last_update",
         "links",
         "more",
         "more_label",
@@ -97,6 +101,7 @@ impl TrackOptions {
         "platform_integration",
         "podcast.explicit",
         "price",
+        "release_date",
         "speed_controls",
         "streaming_quality",
         "synopsis",
@@ -120,6 +125,7 @@ impl TrackOptions {
         self.extra_downloads.emit(emitter);
         self.extras_label.emit(emitter);
         self.homepage.emit(emitter);
+        self.last_update.emit(emitter);
         self.links.emit(emitter);
         self.more.emit(emitter);
         self.more_label.emit(emitter);
@@ -131,6 +137,7 @@ impl TrackOptions {
         self.platform_integration.emit(emitter);
         self.podcast_explicit.emit(emitter);
         self.price.emit(emitter);
+        self.release_date.emit(emitter);
         self.speed_controls.emit(emitter);
         self.streaming_quality.emit(emitter);
         self.synopsis.emit(emitter);
@@ -157,6 +164,7 @@ impl TrackOptions {
             extra_downloads: Setting::new("extra_downloads", scope),
             extras_label: Setting::new("extras_label", scope),
             homepage: Setting::new("homepage", scope),
+            last_update: Setting::new("last_update", scope),
             links: Setting::new("links", scope),
             more: Setting::new("more", scope),
             more_label: Setting::new("more_label", scope),
@@ -168,6 +176,7 @@ impl TrackOptions {
             platform_integration: Setting::new("platform_integration", scope),
             podcast_explicit: Setting::new("podcast.explicit", scope),
             price: Setting::new("price", scope),
+            release_date: Setting::new("release_date", scope),
             speed_controls: Setting::new("speed_controls", scope),
             streaming_quality: Setting::new("streaming_quality", scope),
             synopsis: Setting::new("synopsis", scope),
@@ -209,6 +218,7 @@ impl TrackOptions {
             "extra_downloads" => self.extra_downloads.from_manifest(element, explicit_scope),
             "extras_label" => self.extras_label.from_manifest(element, explicit_scope),
             "homepage" => self.homepage.from_manifest(element, explicit_scope),
+            "last_update" => self.last_update.from_manifest(element, explicit_scope),
             "links" => self.links.from_manifest(element, explicit_scope),
             "more" => self.more.from_manifest(element, explicit_scope),
             "number" => self.number.from_manifest(element, explicit_scope),
@@ -220,6 +230,7 @@ impl TrackOptions {
             "platform_integration" => self.platform_integration.from_manifest(element, explicit_scope),
             "podcast.explicit" => self.podcast_explicit.from_manifest(element, explicit_scope),
             "price" => self.price.from_manifest(element, explicit_scope),
+            "release_date" => self.release_date.from_manifest(element, explicit_scope),
             "speed_controls" => self.speed_controls.from_manifest(element, explicit_scope),
             "streaming_quality" => self.streaming_quality.from_manifest(element, explicit_scope),
             "synopsis" => self.synopsis.from_manifest(element, explicit_scope),
@@ -266,6 +277,7 @@ impl ErrorCollector for TrackOptions {
         self.extra_downloads.collect_errors(errors, source_path);
         self.extras_label.collect_errors(errors, source_path);
         self.homepage.collect_errors(errors, source_path);
+        self.last_update.collect_errors(errors, source_path);
         self.links.collect_errors(errors, source_path);
         self.more.collect_errors(errors, source_path);
         self.more_label.collect_errors(errors, source_path);
@@ -277,6 +289,7 @@ impl ErrorCollector for TrackOptions {
         self.platform_integration.collect_errors(errors, source_path);
         self.podcast_explicit.collect_errors(errors, source_path);
         self.price.collect_errors(errors, source_path);
+        self.release_date.collect_errors(errors, source_path);
         self.speed_controls.collect_errors(errors, source_path);
         self.streaming_quality.collect_errors(errors, source_path);
         self.synopsis.collect_errors(errors, source_path);
@@ -300,6 +313,7 @@ impl ErrorCollector for TrackOptions {
         self.extra_downloads.count_errors(count);
         self.extras_label.count_errors(count);
         self.homepage.count_errors(count);
+        self.last_update.count_errors(count);
         self.links.count_errors(count);
         self.more.count_errors(count);
         self.more_label.count_errors(count);
@@ -311,6 +325,7 @@ impl ErrorCollector for TrackOptions {
         self.platform_integration.count_errors(count);
         self.podcast_explicit.count_errors(count);
         self.price.count_errors(count);
+        self.release_date.count_errors(count);
         self.speed_controls.count_errors(count);
         self.streaming_quality.count_errors(count);
         self.synopsis.count_errors(count);

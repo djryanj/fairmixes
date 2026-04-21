@@ -1,13 +1,6 @@
 // SPDX-FileCopyrightText: 2026 Simon Repp
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-use std::rc::Rc;
-
-use slint::{
-    ModelRc,
-    VecModel
-};
-
 use faircamp_core::DefaultChainLink;
 
 use crate::{

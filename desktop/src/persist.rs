@@ -486,6 +486,7 @@ pub fn persist_artist<R: Reporter + 'static>(
                         )
                     }
                     SettingId::ImageDescription => persist_value(index, &mut locals.image_description, &value),
+                    SettingId::LastUpdate => persist_value(index, &mut locals.last_update, &value),
                     SettingId::Links => persist_value(index, &mut locals.links, &value),
                     SettingId::M3u => persist_value(index, &mut locals.m3u, &value),
                     SettingId::More => persist_value(index, &mut locals.more, &value),
@@ -571,6 +572,7 @@ pub fn persist_catalog<R: Reporter + 'static>(
                         )
                     }
                     SettingId::ImageDescription => persist_value(index, &mut locals.image_description, &value),
+                    SettingId::LastUpdate => persist_value(index, &mut locals.last_update, &value),
                     SettingId::Links => persist_value(index, &mut locals.links, &value),
                     SettingId::M3u => persist_value(index, &mut locals.m3u, &value),
                     SettingId::More => persist_value(index, &mut locals.more, &value),
@@ -661,6 +663,7 @@ pub fn persist_multitrack<R: Reporter + 'static>(
                     SettingId::Embedding => persist_value(index, &mut locals.embedding, &value),
                     SettingId::ExtraDownloads => persist_value(index, &mut locals.extra_downloads, &value),
                     SettingId::Homepage => persist_value(index, &mut locals.homepage, &value),
+                    SettingId::LastUpdate => persist_value(index, &mut locals.last_update, &value),
                     SettingId::Links => persist_value(index, &mut locals.links, &value),
                     SettingId::M3u => persist_value(index, &mut locals.m3u, &value),
                     SettingId::More => persist_value(index, &mut locals.more, &value),
@@ -673,6 +676,7 @@ pub fn persist_multitrack<R: Reporter + 'static>(
                     SettingId::PodcastExplicit => persist_value(index, &mut locals.podcast.explicit, &value),
                     SettingId::Presentation => persist_value(index, &mut locals.presentation, &value),
                     SettingId::Price => persist_value(index, &mut locals.price, &value),
+                    SettingId::ReleaseDate => persist_value(index, &mut locals.release_date, &value),
                     SettingId::Synopsis => persist_value(index, &mut locals.synopsis, &value),
                     SettingId::ThemeCoverGenerator => persist_value(index, &mut locals.theme.cover_generator, &value),
                     SettingId::ThemeDark => persist_value(index, &mut locals.theme.dark, &value),
@@ -1093,6 +1097,7 @@ pub fn persist_track<R: Reporter + 'static>(
                     SettingId::Embedding => persist_value(index, &mut locals.embedding, &value),
                     SettingId::ExtraDownloads => persist_value(index, &mut locals.extra_downloads, &value),
                     SettingId::Homepage => persist_value(index, &mut locals.homepage, &value),
+                    SettingId::LastUpdate => persist_value(index, &mut locals.last_update, &value),
                     SettingId::Links => persist_value(index, &mut locals.links, &value),
                     SettingId::More => persist_value(index, &mut locals.more, &value),
                     SettingId::MoreLabel => persist_value(index, &mut locals.more_label, &value),
@@ -1104,6 +1109,7 @@ pub fn persist_track<R: Reporter + 'static>(
                     SettingId::PlatformIntegration => persist_value(index, &mut locals.platform_integration, &value),
                     SettingId::PodcastExplicit => persist_value(index, &mut locals.podcast_explicit, &value),
                     SettingId::Price => persist_value(index, &mut locals.price, &value),
+                    SettingId::ReleaseDate => persist_value(index, &mut locals.release_date, &value),
                     SettingId::SpeedControls => persist_value(index, &mut locals.speed_controls, &value),
                     SettingId::StreamingQuality => persist_value(index, &mut locals.streaming_quality, &value),
                     SettingId::Synopsis => persist_value(index, &mut locals.synopsis, &value),

@@ -4,6 +4,7 @@
 import {
     AttributesField,
     Checkbox,
+    DateField,
     DownloadFormats,
     Field,
     FieldValidation,
@@ -80,6 +81,20 @@ export component TrackOptions inherits Pane {
         label: @tr("Links");
         option: track_options.links;
         value_label: @tr("Url or anchor (e.g. 'https://example.com' or '#example')");
+    }
+
+    Field {
+        docs: TrackDocs.release_date;
+        label: @tr("Release Date");
+        option: track_options.release_date;
+        validation: FieldValidation.Date;
+    }
+
+    Field {
+        docs: TrackDocs.last_update;
+        label: @tr("Last Update");
+        option: track_options.last_update;
+        validation: FieldValidation.DateTime;
     }
 
     MultilineField {
