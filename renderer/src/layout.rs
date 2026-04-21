@@ -351,7 +351,8 @@ impl Layout {
             add_extra_meta(r#"<meta name="robots" content="noindex, nofollow">"#);
         }
 
-        if let Some(favicon_tags) = favicon::header_tags(build, &site.favicon, root_prefix) {
+        if site.favicon {
+            let favicon_tags = favicon::header_tags(build, root_prefix);
             add_extra_meta(&favicon_tags);
         }
 

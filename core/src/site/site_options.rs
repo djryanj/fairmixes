@@ -14,7 +14,6 @@ use crate::{
     Error,
     ErrorCollector,
     Flag,
-    Favicon,
     MaybeScopedSetting,
     Scope,
     Setting,
@@ -34,8 +33,8 @@ pub struct SiteOptions {
     pub base_url: Setting<MaybeScopedSetting, SiteUrl>,
     pub cache_optimization: Setting<MaybeScopedSetting, CacheOptimization>,
     pub clean_urls: Setting<MaybeScopedSetting, Flag>,
+    pub disable_favicon: Setting<MaybeScopedSetting, Flag>,
     pub faircamp_signature: Setting<MaybeScopedSetting, Flag>,
-    pub favicon: Setting<MaybeScopedSetting, Favicon>,
     pub language: Setting<MaybeScopedSetting, String>,
     /// Arbitrary html content with interpolated filenames like {{example.css}}
     /// specified through the site_metadata option that is injected into the
@@ -50,8 +49,8 @@ impl SiteOptions {
         "base_url",
         "cache_optimization",
         "clean_urls",
+        "disable_favicon",
         "faircamp_signature",
-        "favicon",
         "language",
         "metadata",
         "title"
@@ -62,8 +61,8 @@ impl SiteOptions {
         self.base_url.emit(emitter);
         self.cache_optimization.emit(emitter);
         self.clean_urls.emit(emitter);
+        self.disable_favicon.emit(emitter);
         self.faircamp_signature.emit(emitter);
-        self.favicon.emit(emitter);
         self.language.emit(emitter);
         self.metadata.emit(emitter);
         self.title.emit(emitter);
@@ -77,8 +76,8 @@ impl SiteOptions {
             base_url: Setting::new("base_url", scope),
             cache_optimization: Setting::new("cache_optimization", scope),
             clean_urls: Setting::new("clean_urls", scope),
+            disable_favicon: Setting::new("disable_favicon", scope),
             faircamp_signature: Setting::new("faircamp_signature", scope),
-            favicon: Setting::new("favicon", scope),
             language: Setting::new("language", scope),
             metadata: Setting::new("metadata", scope),
             title: Setting::new("title", scope)
@@ -107,16 +106,8 @@ impl SiteOptions {
             "base_url" => self.base_url.from_manifest(element, explicit_scope),
             "cache_optimization" => self.cache_optimization.from_manifest(element, explicit_scope),
             "clean_urls" => self.clean_urls.from_manifest(element, explicit_scope),
+            "disable_favicon" => self.disable_favicon.from_manifest(element, explicit_scope),
             "faircamp_signature" => self.faircamp_signature.from_manifest(element, explicit_scope),
-            "favicon" => {
-                self.favicon.from_manifest_extended(
-                    cache,
-                    context,
-                    dir,
-                    element,
-                    explicit_scope
-                )
-            }
             "language" => self.language.from_manifest(element, explicit_scope),
             "metadata" => self.metadata.from_manifest(element, explicit_scope),
             "title" => self.title.from_manifest(element, explicit_scope),
@@ -141,8 +132,8 @@ impl ErrorCollector for SiteOptions {
         self.base_url.collect_errors(errors, source_path);
         self.cache_optimization.collect_errors(errors, source_path);
         self.clean_urls.collect_errors(errors, source_path);
+        self.disable_favicon.collect_errors(errors, source_path);
         self.faircamp_signature.collect_errors(errors, source_path);
-        self.favicon.collect_errors(errors, source_path);
         self.language.collect_errors(errors, source_path);
         self.metadata.collect_errors(errors, source_path);
         self.title.collect_errors(errors, source_path);
@@ -153,8 +144,8 @@ impl ErrorCollector for SiteOptions {
         self.base_url.count_errors(count);
         self.cache_optimization.count_errors(count);
         self.clean_urls.count_errors(count);
+        self.disable_favicon.count_errors(count);
         self.faircamp_signature.count_errors(count);
-        self.favicon.count_errors(count);
         self.language.count_errors(count);
         self.metadata.count_errors(count);
         self.title.count_errors(count);

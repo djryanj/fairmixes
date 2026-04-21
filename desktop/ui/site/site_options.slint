@@ -51,6 +51,12 @@ export component SiteOptions inherits Pane {
     }
 
     Checkbox {
+        docs: SiteDocs.disable_favicon;
+        label: @tr("Disable default favicon");
+        option: site_options.disable_favicon;
+    }
+
+    Checkbox {
         docs: SiteDocs.clean_urls;
         label: @tr("Clean URLs");
         option: site_options.clean_urls;

@@ -32,20 +32,9 @@ pub fn render_site(
     // (for css/favicon/js assets) being available, hence these are first
     // second thing we compute.
 
-    favicon::write(
-        build,
-        &site.favicon
-    )?;
-
-    scripts::generate(
-        build,
-        site
-    )?;
-
-    styles::generate(
-        build,
-        site
-    )?;
+    favicon::write(build)?;
+    scripts::generate(build, site)?;
+    styles::generate(build, site)?;
 
     // Render feeds, image, pages, etc. for artists
     for artist in &site.artists {

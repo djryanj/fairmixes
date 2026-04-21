@@ -21,7 +21,6 @@ use crate::{
     Emitter,
     Error,
     FairDir,
-    Favicon,
     InvalidDir,
     Locale,
     Manifest,
@@ -423,10 +422,8 @@ impl Site {
         self.manifest.locals.faircamp_signature.is_set()
     }
 
-    pub fn favicon(&self) -> &Favicon {
-        self.manifest.locals.favicon
-            .value()
-            .unwrap_or(&Favicon::Default)
+    pub fn favicon(&self) -> bool {
+        !self.manifest.locals.disable_favicon.is_set()
     }
 
     pub fn get_any(&self, source_path: &SourcePath) -> Option<GetAny> {

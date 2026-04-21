@@ -1218,9 +1218,14 @@ impl FromManifest for Vec<String> {
             }
         }
 
-        // TODO: Implement here and elsewhere
-        fn examples(_key: &str, _scope: &DerivedScope) -> String {
-            format!("")
+        fn examples(key: &str, scope: &DerivedScope) -> String {
+            format!("
+                {scope}{key} needs to be provided as a field with items, e.g.:
+
+                {scope}{key}:
+                - Example item
+                - Another example item
+            ")
         }
 
         Err(InvalidOptionError::NoFieldWithItems { examples })

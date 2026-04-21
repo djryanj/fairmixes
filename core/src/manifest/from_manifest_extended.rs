@@ -11,7 +11,6 @@ use crate::{
     Cache,
     Context,
     DerivedScope,
-    Favicon,
     ImageReference,
     SiteAsset,
     ThemePaint
@@ -29,61 +28,6 @@ pub trait FromManifestExtended where Self: Sized {
         dir: &Path,
         element: &dyn RootElement
     ) -> Result<Self, InvalidOptionError>;
-}
-
-impl FromManifestExtended for Favicon {
-    fn from_manifest_extended(
-        _cache: &Mutex<Cache>,
-        _context: &Context,
-        dir: &Path,
-        element: &dyn RootElement
-    ) -> Result<Favicon, InvalidOptionError> {
-        if let Ok(field) = element.as_field() {
-            if let Ok(result) = field.value() {
-                if let Some(value) = result {
-                    if value == "none" {
-                        return Ok(Favicon::None);
-                    } else {
-                        let absolute_path = dir.join(value);
-
-                        if absolute_path.exists() {
-                            match Favicon::custom(absolute_path) {
-                                Ok(favicon) => return Ok(favicon),
-                                Err(err) => {
-                                    fn message(data: &CustomMessageData, _key: &str, _scope: &DerivedScope) -> String {
-                                        data.string().to_string()
-                                    }
-
-                                    let data = CustomMessageData::String(err.to_string());
-
-                                    return Err(InvalidOptionError::CustomMessage { data, message });
-                                }
-                            }
-                        } else {
-                            fn message(data: &CustomMessageData, _key: &str, _scope: &DerivedScope) -> String {
-                                let absolute_path = data.string();
-                                format!("The referenced file {absolute_path} was not found.")
-                            }
-
-                            let data = CustomMessageData::String(absolute_path.display().to_string());
-
-                            return Err(InvalidOptionError::CustomMessage { data, message });
-                        }
-                    }
-                }
-            }
-        }
-
-        fn examples(key: &str, scope: &DerivedScope) -> String {
-            formatdoc!("
-                {scope}{key} needs to be provided as a field with a value (relative path to an .ico/.png file), e.g.:
-
-                {scope}{key}: favicon.png
-            ")
-        }
-
-        Err(InvalidOptionError::NoFieldWithValue { examples })
-    }
 }
 
 impl FromManifestExtended for ImageReference {

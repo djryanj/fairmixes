@@ -28,6 +28,11 @@ impl SiteOptionsData {
             &site_options.clean_urls
         );
 
+        let disable_favicon = OptionData::without_default_chain(
+            id.for_setting(SettingId::DisableFavicon),
+            &site_options.disable_favicon
+        );
+
         let language = OptionData::without_default_chain2(
             id.for_setting(SettingId::Language),
             &site_options.language,
@@ -47,6 +52,7 @@ impl SiteOptionsData {
         SiteOptionsData {
             base_url,
             clean_urls,
+            disable_favicon,
             faircamp_signature,
             language,
             title

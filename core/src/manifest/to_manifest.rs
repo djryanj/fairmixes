@@ -11,7 +11,6 @@ use crate::{
     DownloadFormat,
     DownloadLinks,
     ExtraDownloads,
-    Favicon,
     Feeds,
     Flag,
     ImageReference,
@@ -89,25 +88,6 @@ impl ToManifest for CoverGenerator {
         scope_prefix: &str
     ) -> String {
         let value = self.key();
-        format!("{scope_prefix}{key}: {value}")
-    }
-}
-
-impl ToManifest for Favicon {
-    fn to_manifest(
-        &self,
-        key: &str,
-        scope_prefix: &str
-    ) -> String {
-        let value = match self {
-            Favicon::None => String::from("none"),
-            // TODO: We lose the relative path on reading, need to keep it
-            Favicon::Custom { absolute_path, .. } => absolute_path.to_string_lossy().to_string(),
-            // TODO: This is not covered on the reading side because we previously
-            // didn't need it.
-            Favicon::Default => unreachable!()
-        };
-
         format!("{scope_prefix}{key}: {value}")
     }
 }
