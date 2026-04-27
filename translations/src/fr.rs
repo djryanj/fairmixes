@@ -1,3 +1,4 @@
+// SPDX-FileCopyrightText: 2026 Jérémie Bertrand
 // SPDX-FileCopyrightText: 2026 Khawla A.G.
 // SPDX-FileCopyrightText: 2025 Élie Khalil
 // SPDX-FileCopyrightText: 2024 sknob
@@ -13,6 +14,7 @@ pub const FR: Translations = Translations {
     audio_format_flac: Reviewed("Sans perte et compacté. Idéal pour l’archivage."),
     audio_format_mp3: Reviewed("Compression inefficace. Adapté si la compatibilité avec d’anciens lecteurs est nécessaire."),
     audio_format_opus_frugal: Reviewed("Excellente compression, qualité acceptable. Bon choix en cas d’espace limité."),
+    audio_format_opus_generic: Reviewed("Excellente compression, bon choix pour l'écoute."),
     audio_format_opus_hifi: Reviewed("Excellente compression, qualité élevée. Meilleur choix pour l’écoute hors ligne."),
     audio_format_opus_standard: Reviewed("Excellente compression, qualité standard. Bon choix pour l’écoute hors ligne."),
     audio_format_uncompressed: Reviewed("Fichiers volumineux non compactés. Réservé à la création audio."),
