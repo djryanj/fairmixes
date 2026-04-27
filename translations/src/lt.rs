@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2024-2025 Vac
+// SPDX-FileCopyrightText: 2024-2026 Vac
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 use crate::{Reviewed, Translations};
@@ -9,6 +9,7 @@ pub const LT: Translations = Translations {
     audio_format_flac: Reviewed("Nenuostolingas ir suglaudintas. Geriausias pasirinkimas archyvavimui."),
     audio_format_mp3: Reviewed("Neveiksmingas glaudinimas. Tinkamas, jei reikia suderinamumo su senesniais leistuvėmis."),
     audio_format_opus_frugal: Reviewed("Puikus glaudinimas, taupi kokybė. Geras pasirinkimas, jei vietos nedaug."),
+    audio_format_opus_generic: Reviewed("Puikus glaudinimas. Tinkamas pasirinkimas klausymui."),
     audio_format_opus_hifi: Reviewed("Puikus glaudinimas, aukščiausia kokybė. Geriausias pasirinkimas klausytis neprisijungus."),
     audio_format_opus_standard: Reviewed("Puikus glaudinimas, standartinė kokybė. Geras pasirinkimas klausytis neprisijungus."),
     audio_format_uncompressed: Reviewed("Nesuglaudinti dideli failai. Tinkami tik garso įrašų kūrimui."),
