@@ -3,14 +3,15 @@
 
 import {
     Checkbox,
-    DownloadFormats,
     Field,
     FieldValidation,
     MultilineField,
+    PresetOrCustomSelection,
     Select,
     SplitLineValidation,
     SplitLinesField
 } from "form.slint";
+import { Globals } from "globals.slint";
 import { TrackDefaultsData } from "model.slint";
 import { Pane, Section } from "pane.slint";
 import { ThemeOptions } from "theme/theme_options.slint";
@@ -46,10 +47,14 @@ export component TrackDefaults inherits Pane {
         title: @tr("Download Settings");
     }
 
-    DownloadFormats {
+    PresetOrCustomSelection {
+        custom_labels: Globals.download_formats.labels;
+        custom_values: Globals.download_formats.values;
         docs: TrackDocs.download_formats;
         label: @tr("Download Formats (for separate track download)");
         option: track_defaults.download_formats;
+        preset_labels: ["None", "Select formats"];
+        preset_values: ["none", ""];
     }
 
     Select {

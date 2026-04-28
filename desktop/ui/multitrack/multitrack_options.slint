@@ -5,16 +5,17 @@ import {
     AttributesField,
     Checkbox,
     DateField,
-    DownloadFormats,
     Field,
     FieldValidation,
     ImageField,
     MultilineField,
     MultilineFieldValidation,
+    PresetOrCustomSelection,
     Select,
     SplitLineValidation,
     SplitLinesField
 } from "form.slint";
+import { Globals } from "globals.slint";
 import { MultitrackOptionsData, UnrecognizedOptionData } from "model.slint";
 import { Pane, Section } from "pane.slint";
 import { PodcastOptions } from "podcast/podcast_options.slint";
@@ -107,10 +108,14 @@ export component MultitrackOptions inherits Pane {
         title: @tr("Download Settings");
     }
 
-    DownloadFormats {
+    PresetOrCustomSelection {
+        custom_labels: Globals.download_formats.labels;
+        custom_values: Globals.download_formats.values;
         docs: MultitrackDocs.download_formats;
         label: @tr("Download Formats (for all tracks as an archive)");
         option: multitrack_options.download_formats;
+        preset_labels: ["None", "Select formats"];
+        preset_values: ["none", ""];
     }
 
     Select {

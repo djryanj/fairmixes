@@ -12,6 +12,8 @@ use faircamp_core::{
     CoverGenerator,
     DownloadAccess,
     DownloadCodes,
+    DownloadFormat,
+    DownloadFormats,
     ExtraDownloads,
     Flag,
     ImageReference,
@@ -84,6 +86,20 @@ impl FromEditor for DownloadAccess {
 impl FromEditor for DownloadCodes {
     fn from_editor(string: &str) -> DownloadCodes {
         DownloadCodes::from_multiline_unchecked(string)
+    }
+}
+
+impl FromEditor for DownloadFormats {
+    fn from_editor(string: &str) -> DownloadFormats {
+        if string == "none" {
+            DownloadFormats::None
+        } else {
+            string
+                .split(',')
+                .map(|format| DownloadFormat::try_from(format).unwrap())
+                .collect::<Vec<_>>()
+                .into()
+        }
     }
 }
 

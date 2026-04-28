@@ -227,7 +227,7 @@ impl Track {
         self.manifest.locals.download_formats
             .value()
             .or(self.default_chains.download_formats.closest())
-            .map(|vec| vec.as_slice())
+            .map(|download_formats| download_formats.as_slice())
             .unwrap_or(&[])
     }
 

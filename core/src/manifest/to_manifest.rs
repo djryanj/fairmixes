@@ -8,7 +8,7 @@ use crate::{
     CoverGenerator,
     DownloadAccess,
     DownloadCodes,
-    DownloadFormat,
+    DownloadFormats,
     DownloadLinks,
     ExtraDownloads,
     Feeds,
@@ -127,6 +127,29 @@ impl ToManifest for DownloadCodes {
         }
 
         out
+    }
+}
+
+impl ToManifest for DownloadFormats {
+    fn to_manifest(
+        &self,
+        key: &str,
+        scope_prefix: &str
+    ) -> String {
+        match self {
+            DownloadFormats::Custom(download_formats) => {
+                let mut out = format!("{scope_prefix}{key}:");
+
+                for download_format in download_formats {
+                    let string: &str = download_format.into();
+                    out.push_str(&format!("\n- {string}"));
+                }
+
+                out
+            }
+            DownloadFormats::None => format!("{scope_prefix}{key}: none")
+        }
+
     }
 }
 
@@ -459,25 +482,6 @@ impl ToManifest for TrackNumbering {
     ) -> String {
         let value = self.key();
         format!("{scope_prefix}{key}: {value}")
-    }
-}
-
-impl ToManifest for Vec<DownloadFormat> {
-    fn to_manifest(
-        &self,
-        key: &str,
-        scope_prefix: &str
-    ) -> String {
-        let mut out = format!("{scope_prefix}{key}:");
-
-        for download_format in self {
-            let audio_format = download_format.as_audio_format();
-            let key = audio_format.key();
-
-            out.push_str(&format!("\n- {key}"));
-        }
-
-        out
     }
 }
 

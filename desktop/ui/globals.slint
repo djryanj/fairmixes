@@ -6,14 +6,18 @@ import {
     AttributeData,
     ContextId,
     Id,
+    LabelsAndValues,
     NavigationMode,
     ObjectId,
-    OptionData,
-    SiteLanguagesData
+    OptionData
 } from "model.slint";
 
 export global Globals  {
+    pure callback apply_states(states: [bool], values: [string]) -> string;
+
     pure callback get_index(value: string, values: [string]) -> int;
+
+    pure callback get_states(value: string, values: [string]) -> [bool];
 
     pure callback image(path: string, source_path: string) -> image;
 
@@ -142,5 +146,6 @@ export global Globals  {
 
     in-out property <NavigationMode> navigation_mode: NavigationMode.Flat;
 
-    in-out property <SiteLanguagesData> site_languages;
+    in-out property <LabelsAndValues> download_formats;
+    in-out property <LabelsAndValues> site_languages;
 }

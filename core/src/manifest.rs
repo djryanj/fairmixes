@@ -10,7 +10,12 @@ use url::Url;
 
 use faircamp_util::ffs;
 
-use crate::{DerivedScope, Error, SourcePath};
+use crate::{
+    DerivedScope,
+    DownloadFormat,
+    Error,
+    SourcePath
+};
 
 mod default_chain;
 mod emitter;
@@ -50,6 +55,12 @@ pub enum CustomMessageData {
 
 #[derive(Clone, Debug)]
 pub struct DownloadCodes(pub Vec<String>);
+
+#[derive(Clone, Debug)]
+pub enum DownloadFormats {
+    Custom(Vec<DownloadFormat>),
+    None
+}
 
 #[derive(Clone, Debug)]
 pub struct DownloadLinks(pub Vec<String>);
@@ -213,6 +224,32 @@ impl Deref for DownloadCodes {
 
     fn deref(&self) -> &Vec<String> {
         &self.0
+    }
+}
+
+impl DownloadFormats {
+    pub fn as_slice(&self) -> &[DownloadFormat] {
+        match self {
+            DownloadFormats::Custom(download_formats) => download_formats.as_slice(),
+            DownloadFormats::None => &[]
+        }
+    }
+}
+
+impl From<Vec<DownloadFormat>> for DownloadFormats {
+    fn from(download_formats: Vec<DownloadFormat>) -> DownloadFormats {
+        DownloadFormats::Custom(download_formats)
+    }
+}
+
+impl TryFrom<&str> for DownloadFormats {
+    type Error = &'static [&'static str];
+
+    fn try_from(key: &str) -> Result<DownloadFormats, &'static [&'static str]> {
+        match key {
+            "none" => Ok(DownloadFormats::None),
+            _ => Err(&["none"])
+        }
     }
 }
 

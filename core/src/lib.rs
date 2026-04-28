@@ -148,6 +148,7 @@ pub use manifest::{
     DefaultChain,
     DefaultChainLink,
     DownloadCodes,
+    DownloadFormats,
     DownloadLinks,
     Flag,
     InvalidTypeTrait,

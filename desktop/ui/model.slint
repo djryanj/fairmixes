@@ -44,8 +44,7 @@ export {
 export {
     ActivePane,
     ActiveView,
-    SiteData,
-    SiteLanguagesData
+    SiteData
 } from "model/site_data.slint";
 export { SiteOptionsData } from "model/site_options_data.slint";
 export { SiteGroupData } from "model/site_group_data.slint";
@@ -68,4 +67,10 @@ export { ValidDirData } from "model/valid_dir_data.slint";
 export struct AttributeData {
     key: string,
     value: string
+}
+
+/// Adjacent keys and labels that can be used in selects and such
+export struct LabelsAndValues {
+    labels: [string],
+    values: [string]
 }

@@ -3,6 +3,7 @@
 
 use faircamp_core::{
     DownloadAccess,
+    DownloadFormats,
     PlatformIntegration,
     Price,
     StreamingQuality,
@@ -84,7 +85,7 @@ impl TrackOptionsData {
             &track_default_chains.download_formats,
             id.for_setting(SettingId::DownloadFormats),
             &track_options.download_formats,
-            None
+            Some(DownloadFormats::None)
         );
 
         let embedding = OptionData::with_default_chain(

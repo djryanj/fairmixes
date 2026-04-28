@@ -3,6 +3,7 @@
 
 use faircamp_core::{
     DownloadAccess,
+    DownloadFormats,
     ExtraDownloads,
     MultitrackDefaultChains,
     MultitrackOptions,
@@ -76,7 +77,7 @@ impl MultitrackOptionsData {
             &multitrack_default_chains.download_formats,
             id.for_setting(SettingId::DownloadFormats),
             &multitrack_options.download_formats,
-            None
+            Some(DownloadFormats::None)
         );
 
         let embedding = OptionData::with_default_chain(

@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Simon Repp
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+use std::collections::HashSet;
+
 use chrono::{DateTime, NaiveDate, Utc};
 use enolib::RootElement;
 use indoc::formatdoc;
@@ -12,6 +14,7 @@ use crate::{
     DownloadAccess,
     DownloadCodes,
     DownloadFormat,
+    DownloadFormats,
     DownloadLinks,
     ExtraDownloads,
     Feeds,
@@ -284,6 +287,73 @@ impl FromManifest for DownloadCodes {
         }
 
         Err(InvalidOptionError::NoFieldWithItems { examples })
+    }
+}
+
+impl FromManifest for DownloadFormats {
+    fn from_manifest(
+        element: &dyn RootElement
+    ) -> Result<DownloadFormats, InvalidOptionError> {
+        if let Ok(field) = element.as_field() {
+            if let Ok(result) = field.value() {
+                if let Some(value) = result {
+                    return DownloadFormats::try_from(value)
+                        .map_err(|allowed_keys| {
+                            InvalidOptionError::BadValue {
+                                allowed_values: allowed_keys
+                            }
+                        });
+                }
+            } else if let Ok(items) = field.items() {
+                let mut formats_set = HashSet::new();
+
+                for item in items {
+                    if let Some(value) = item.value() {
+                        match DownloadFormat::try_from(value) {
+                            Ok(download_format) => {
+                                formats_set.insert(download_format);
+                            }
+                            Err(allowed_keys) => {
+                                let error = InvalidOptionError::BadValue {
+                                    allowed_values: allowed_keys
+                                };
+
+                                return Err(error);
+                            }
+                        }
+                    }
+                }
+
+                let formats_vec = formats_set
+                    .drain()
+                    .collect::<Vec<_>>();
+
+                return Ok(formats_vec.into());
+            }
+        }
+
+        fn message(_data: &CustomMessageData, key: &str, scope: &DerivedScope) -> String {
+            formatdoc!(r#"
+                {scope}{key} needs to be supplied in one of two forms:
+
+                1. A field with the value 'none':
+
+                {scope}{key}: none
+
+                2. A field with a list of formats (All available formats: 'aac', 'aiff', 'alac', 'flac', 'mp3', 'ogg_vorbis', 'opus_48', 'opus_96', 'opus_128', 'original' and 'wav'), e.g.:
+
+                {scope}{key}:
+                - mp3
+                - opus_128
+
+                {scope}{key}:
+                - flac
+            "#)
+        }
+
+        let data = CustomMessageData::None;
+
+        Err(InvalidOptionError::CustomMessage { data, message })
     }
 }
 
@@ -1082,46 +1152,6 @@ impl FromManifest for u32 {
         }
 
         Err(InvalidOptionError::NoFieldWithValue { examples })
-    }
-}
-
-impl FromManifest for Vec<DownloadFormat> {
-    fn from_manifest(
-        element: &dyn RootElement
-    ) -> Result<Vec<DownloadFormat>, InvalidOptionError> {
-        if let Ok(field) = element.as_field() {
-            if let Ok(items) = field.items() {
-                let vec = items
-                    .iter()
-                    .filter_map(|item| {
-                        item
-                            .value()
-                            .map(|value| {
-                                match DownloadFormat::from_key(value) {
-                                    Some(format) => Ok(format),
-                                    None => {
-                                        // TODO: BadItem variant?
-                                        // Originally this was:
-                                        //    let message = format!("The download format '{value}' is not supported (All available formats: 'aac', 'aiff', 'alac', 'flac', 'mp3', 'ogg_vorbis', 'opus', 'opus_48', 'opus_96', 'opus_128' and 'wav')");
-                                        Err(InvalidOptionError::BadValue {
-                                            allowed_values: &["aac", "aiff", "alac", "flac", "mp3", "ogg_vorbis", "opus", "opus_48", "opus_96", "opus_128", "wav"]
-                                        })
-                                    }
-                                }
-                            })
-                    })
-                    .collect::<Result<Vec<_>, _>>()?;
-
-                return Ok(vec);
-            }
-        }
-
-        // TODO: Implement
-        fn examples(_key: &str, _scope: &DerivedScope) -> String {
-            format!("")
-        }
-
-        Err(InvalidOptionError::NoFieldWithItems { examples })
     }
 }
 

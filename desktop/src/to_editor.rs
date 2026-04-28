@@ -8,7 +8,7 @@ use faircamp_core::{
     CoverGenerator,
     DownloadAccess,
     DownloadCodes,
-    DownloadFormat,
+    DownloadFormats,
     DownloadLinks,
     ExtraDownloads,
     Flag,
@@ -97,6 +97,22 @@ impl ToEditor for DownloadCodes {
             .collect::<Vec<_>>()
             .join("\n")
             .into()
+    }
+}
+
+impl ToEditor for DownloadFormats {
+    fn to_editor(&self) -> SharedString {
+        match self {
+            DownloadFormats::Custom(download_formats) => {
+                download_formats
+                    .iter()
+                    .map(|download_format| download_format.into())
+                    .collect::<Vec<&str>>()
+                    .join(",")
+                    .into()
+            }
+            DownloadFormats::None => SharedString::from("none")
+        }
     }
 }
 
@@ -231,17 +247,6 @@ impl ToEditor for TrackNumbering {
 impl ToEditor for u32 {
     fn to_editor(&self) -> SharedString {
         SharedString::from(&self.to_string())
-    }
-}
-
-impl ToEditor for Vec<DownloadFormat> {
-    fn to_editor(&self) -> SharedString {
-        self
-            .iter()
-            .map(|download_format| download_format.key())
-            .collect::<Vec<_>>()
-            .join(",")
-            .into()
     }
 }
 

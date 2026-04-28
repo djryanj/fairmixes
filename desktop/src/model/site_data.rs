@@ -18,7 +18,6 @@ use crate::{
     MultitrackDefaultsData,
     ObjectId,
     SiteData,
-    SiteLanguagesData,
     SiteOptionsData,
     TrackDefaultsData,
     UnrecognizedOptionData
@@ -71,23 +70,6 @@ impl SiteData {
             multitrack_defaults,
             track_defaults,
             unrecognized_options: ModelRc::from(Rc::new(VecModel::from(unrecognized_options)))
-        }
-    }
-}
-
-impl SiteLanguagesData {
-    pub fn from_faircamp_translations() -> SiteLanguagesData {
-        let mut labels = Vec::new();
-        let mut values = Vec::new();
-
-        for language in faircamp_translations::all_languages() {
-            labels.push(language.name.into());
-            values.push(language.code.into());
-        }
-
-        SiteLanguagesData {
-            labels: ModelRc::from(Rc::new(VecModel::from(labels))),
-            values: ModelRc::from(Rc::new(VecModel::from(values)))
         }
     }
 }
