@@ -255,26 +255,21 @@ export component ItemsField inherits VerticalLayout {
                 }
             }
 
-            if edit_intent : Button {
-                text: option.default_chain.length > 0 ? @tr("Revert"): @tr("Discard");
+            if edit_intent && !active_valid.is-empty : Button {
+                text: @tr("Delete setting");
 
                 clicked => {
-                    if active_valid.is-empty {
+                    let success = Globals.persist_set(
+                        option.id,
+                        active_valid_index,
+                        ""
+                    );
+
+                    if success {
+                        saved_hint.trigger();
                         edit_intent = false;
                         items = empty_items;
-                    } else {
-                        let success = Globals.persist_set(
-                            option.id,
-                            active_valid_index,
-                            ""
-                        );
-
-                        if success {
-                            saved_hint.trigger();
-                            edit_intent = false;
-                            items = empty_items;
-                            validation_error = "";
-                        }
+                        validation_error = "";
                     }
                 }
             }

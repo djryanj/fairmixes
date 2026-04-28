@@ -38,7 +38,6 @@ pub const ZH_HANT_TW: Translations = Translations {
     extras: Unreviewed("額外的檔案"), // Translates literally to "extra files"
     failed: Unreviewed("失敗了"),
     feed: Unreviewed("消息來源"),
-    generic_rss: Unreviewed("一般的RSS"),
     image_descriptions: Unreviewed("圖像的文本描述"),
     image_descriptions_guide: Unreviewed("百萬多口人用屏幕閱讀器瀏覽網站因爲不能看到（或者看到看得夠好）。對屏幕閱讀器的用戶們沒有文本描述的圖像不可及，因此我們應該努力把這些人提供文本描述。<br><br>爲了知道怎麼加圖像的文本描述看Faircamp的README吧。做這個又簡單又善良。<br><br>爲了寫好的圖像文本描述，這些勸告可能很有用：<br>- 每個文本描述比沒有文本描述好，別害怕做得不正確。<br>- 寫簡明的文本描述。一方面寫每個被需要的信息，另一方面寫跟能一般短。<br>- 別解釋。描述什麼有、什麼爲明白有關，別更多分析。<br>- 有道理的時候可以用顏色。很多人只更遲成了盲目。不但明白且欣賞顏色。"),
     image_descriptions_permalink: Unreviewed("tu-xiang-de-wen-ben-miao-xu"),
@@ -55,6 +54,7 @@ pub const ZH_HANT_TW: Translations = Translations {
     next_track: Unreviewed("下一個音軌"),
     nothing_found_for_xxx: Unreviewed("沒有包括「{query}」的結果"),
     pause: Unreviewed("暫停"),
+    plain_rss: Unreviewed("一般的RSS"),
     play: Unreviewed("播放"),
     playback_position: Unreviewed("重放的位置"),
     player_closed: Unreviewed("播放器關着"),

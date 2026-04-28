@@ -5,10 +5,11 @@ use std::rc::Rc;
 
 use slint::{
     ModelRc,
+    SharedString,
     VecModel
 };
 
-use faircamp_core::{DownloadFormat};
+use faircamp_core::{DownloadFormat, Feeds};
 
 use crate::LabelsAndValues;
 
@@ -24,10 +25,21 @@ impl LabelsAndValues {
             values.push(string.into());
         }
 
-        LabelsAndValues {
-            labels: ModelRc::from(Rc::new(VecModel::from(labels))),
-            values: ModelRc::from(Rc::new(VecModel::from(values)))
+        LabelsAndValues::new(labels, values)
+    }
+
+    pub fn from_feed_types() -> LabelsAndValues {
+        let mut labels = Vec::new();
+        let mut values = Vec::new();
+
+        for feed in Feeds::ALL_TYPES {
+            let string: &str = feed.into();
+
+            labels.push(feed.label().into());
+            values.push(string.into());
         }
+
+        LabelsAndValues::new(labels, values)
     }
 
     pub fn from_faircamp_translations() -> LabelsAndValues {
@@ -39,6 +51,13 @@ impl LabelsAndValues {
             values.push(language.code.into());
         }
 
+        LabelsAndValues::new(labels, values)
+    }
+
+    fn new(
+        labels: Vec<SharedString>,
+        values: Vec<SharedString>
+    ) -> LabelsAndValues {
         LabelsAndValues {
             labels: ModelRc::from(Rc::new(VecModel::from(labels))),
             values: ModelRc::from(Rc::new(VecModel::from(values)))

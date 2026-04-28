@@ -2,7 +2,7 @@
 // SPDX-FileCopyrightText: 2025 Elx Cat
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-use crate::{Reviewed, Translations};
+use crate::{Reviewed, Translations, Unreviewed};
 
 pub const CA: Translations = Translations {
     audio_format_alac: Reviewed("Sense pèrdues i comprimit, si utilitzeu exclusivament productes d'Apple, trieu-lo per sobre de FLAC"),
@@ -37,7 +37,6 @@ pub const CA: Translations = Translations {
     extras: Reviewed("Extres"),
     failed: Reviewed("Ha fallat"),
     feed: Reviewed("Flux"),
-    generic_rss: Reviewed("RSS genèric"),
     image_descriptions: Reviewed("Descripcions d'imatge"),
     image_descriptions_guide: Reviewed("Milions de persones naveguen per la web utilitzant lectors de pantalla perquè no poden veure (o no prou bé). Les imatges sense descripcions textuals són inaccessibles per a elles, i per això hauríem de fer l'esforç de proporcionar descripcions de les imatges.<br><br>Consulteu el README de faircamp per saber com afegir descripcions d'imatges, és senzill i un acte d'amabilitat.<br><br>A continuació, es mostren alguns consells per escriure bones descripcions d'imatges:<br>- Qualsevol descripció és millor que no tenir-ne cap, no us preocupeu per fer-ho malament.<br>- Feu-la concisa. Escriviu tant com calgui, però alhora el més breu possible.<br>- No interpreteu. Descriviu què hi ha i que és rellevant per a la seva comprensió, no analitzeu més enllà d'això.<br>- Podeu utilitzar els colors on tingui sentit: moltes persones només van perdre la vista més tard i entenen i aprecien els colors."),
     image_descriptions_permalink: Reviewed("descripcions-d-imatges"),
@@ -54,6 +53,7 @@ pub const CA: Translations = Translations {
     next_track: Reviewed("Pista següent"),
     nothing_found_for_xxx: Reviewed(r#"No s'ha trobat res per a "{query}""#),
     pause: Reviewed("Pausar"),
+    plain_rss: Unreviewed("RSS genèric"),
     play: Reviewed("Reproduir"),
     playback_position: Reviewed("Posició de reproducció"),
     player_closed: Reviewed("Reproductor tancat"),

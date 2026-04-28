@@ -5,6 +5,7 @@ use faircamp_core::{
     DownloadAccess,
     DownloadFormats,
     ExtraDownloads,
+    Feeds,
     MultitrackDefaultChains,
     MultitrackOptions,
     PlatformIntegration,
@@ -92,6 +93,14 @@ impl MultitrackOptionsData {
             id.for_setting(SettingId::ExtraDownloads),
             &multitrack_options.extra_downloads,
             Some(ExtraDownloads::default())
+        );
+
+
+        let feeds = OptionData::with_default_chain(
+            &multitrack_default_chains.feeds,
+            id.for_setting(SettingId::Feeds),
+            &multitrack_options.feeds,
+            Some(Feeds::default())
         );
 
         let homepage = OptionData::without_default_chain(
@@ -215,6 +224,7 @@ impl MultitrackOptionsData {
             download_formats,
             embedding,
             extra_downloads,
+            feeds,
             homepage,
             last_update,
             links,

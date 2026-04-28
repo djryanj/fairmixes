@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2024-2025 Tommaso Croce
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-use crate::{Reviewed, Translations};
+use crate::{Reviewed, Translations, Unreviewed};
 
 pub const IT: Translations = Translations {
     audio_format_alac: Reviewed("Lossless e compresso, se utilizzi esclusivamente prodotti Apple scegli questo invece di FLAC"),
@@ -36,7 +36,6 @@ pub const IT: Translations = Translations {
     extras: Reviewed("Extra"),
     failed: Reviewed("Fallito"),
     feed: Reviewed("Feed"),
-    generic_rss: Reviewed("RSS generico"),
     image_descriptions: Reviewed("Descrizioni delle immagini"),
     image_descriptions_guide: Reviewed("\
 Milioni di persone navigano in rete utilizzando lettori di schermo \
@@ -67,6 +66,7 @@ Ecco alcuni consigli per scrivere buone descrizioni per le immagini:<br>\
     next_track: Reviewed("Brano successivo"),
     nothing_found_for_xxx: Reviewed("Nessun risultato trovato per '{query}'"),
     pause: Reviewed("Pausa"),
+    plain_rss: Unreviewed("RSS generico"),
     play: Reviewed("Riproduci"),
     playback_position: Reviewed("Posizione di riproduzione"),
     player_closed: Reviewed("Lettore audio chiuso"),

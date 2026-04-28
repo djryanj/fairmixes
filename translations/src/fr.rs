@@ -6,7 +6,7 @@
 // SPDX-FileCopyrightText: 2023 Deborah Pickett
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-use super::{Reviewed, Translations};
+use super::{Reviewed, Translations, Unreviewed};
 
 pub const FR: Translations = Translations {
     audio_format_alac: Reviewed("Sans perte et compressé. Si vous nous n'utilisez que des produits Apple, utilisez ce format plutôt que FLAC"),
@@ -42,7 +42,6 @@ pub const FR: Translations = Translations {
     extras: Reviewed("Suppléments"),
     failed: Reviewed("Échec"),
     feed: Reviewed("Flux RSS"),
-    generic_rss: Reviewed("RSS Générique"),
     image_descriptions: Reviewed("Descriptions des images"),
     image_descriptions_guide: Reviewed("Des millions des personnes naviguent sur le Web à l'aide de lecteurs d'écran parce qu'elles ne voient pas (ou pas assez bien). Les images sans descriptions textuelles leur sont inaccessibles, et c'est pourquoi nous devons faire l'effort de leur fournir des descriptions d'images. <br><br>Consultez le fichier README de Faircamp pour savoir comment ajouter des descriptions d'images. C'est facile et c'est faire preuve de bienveillance.<br><br>Voici quelques conseils pour rédiger de bonnes descriptions d'images :<br>- Une description quelle qu’elle soit vaut mieux que l’absence de description, et n’ayez pas peur de vous tromper.<br>- Soyez concis. Rédigez autant que nécessaire, tout en étant le plus bref que possible.<br>- N'interprétez pas. Décrivez ce qui est présent et pertinent pour la compréhension, n'analysez pas au-delà.<br>- Vous pouvez mentionner les couleurs lorsque ça a du sens, car beaucoup de gens qui ont perdu la vue comprennent et apprécient les couleurs."),
     image_descriptions_permalink: Reviewed("descriptions-des-images"),
@@ -59,6 +58,7 @@ pub const FR: Translations = Translations {
     next_track: Reviewed("Piste suivante"),
     nothing_found_for_xxx: Reviewed("'{query}' introuvable"),
     pause: Reviewed("Pause"),
+    plain_rss: Unreviewed("RSS Générique"),
     play: Reviewed("Lecture"),
     playback_position: Reviewed("Position de lecture"),
     player_closed: Reviewed("Lecteur fermé"),

@@ -474,6 +474,7 @@ pub fn persist_artist<R: Reporter + 'static>(
                     SettingId::CopyLink => persist_value(index, &mut locals.copy_link, &value),
                     SettingId::ExternalPage => persist_value(index, &mut locals.external_page, &value),
                     SettingId::FalseAliases => persist_value(index, &mut locals.false_aliases, &value),
+                    SettingId::Feeds => persist_value(index, &mut locals.feeds, &value),
                     SettingId::Homepage => persist_value(index, &mut locals.homepage, &value),
                     SettingId::Image => {
                         persist_value_extended(
@@ -560,6 +561,7 @@ pub fn persist_catalog<R: Reporter + 'static>(
 
                 match id.setting_id {
                     SettingId::CopyLink => persist_value(index, &mut locals.copy_link, &value),
+                    SettingId::Feeds => persist_value(index, &mut locals.feeds, &value),
                     SettingId::Homepage => persist_value(index, &mut locals.homepage, &value),
                     SettingId::Image => {
                         persist_value_extended(
@@ -663,6 +665,7 @@ pub fn persist_multitrack<R: Reporter + 'static>(
                     SettingId::DownloadFormats => persist_value(index, &mut locals.download_formats, &value),
                     SettingId::Embedding => persist_value(index, &mut locals.embedding, &value),
                     SettingId::ExtraDownloads => persist_value(index, &mut locals.extra_downloads, &value),
+                    SettingId::Feeds => persist_value(index, &mut locals.feeds, &value),
                     SettingId::Homepage => persist_value(index, &mut locals.homepage, &value),
                     SettingId::LastUpdate => persist_value(index, &mut locals.last_update, &value),
                     SettingId::Links => persist_value(index, &mut locals.links, &value),
@@ -772,6 +775,7 @@ pub fn persist_site<R: Reporter + 'static>(
 
                 match id.setting_id {
                     SettingId::CopyLink => persist_value(index, &mut artist_defaults.copy_link, &value),
+                    SettingId::Feeds => persist_value(index, &mut artist_defaults.feeds, &value),
                     SettingId::M3u => persist_value(index, &mut artist_defaults.m3u, &value),
                     SettingId::MoreLabel => persist_value(index, &mut artist_defaults.more_label, &value),
                     SettingId::PlatformIntegration => persist_value(index, &mut artist_defaults.platform_integration, &value),
@@ -792,6 +796,7 @@ pub fn persist_site<R: Reporter + 'static>(
 
                 match id.setting_id {
                     SettingId::CopyLink => persist_value(index, &mut catalog_defaults.copy_link, &value),
+                    SettingId::Feeds => persist_value(index, &mut catalog_defaults.feeds, &value),
                     SettingId::M3u => persist_value(index, &mut catalog_defaults.m3u, &value),
                     SettingId::MoreLabel => persist_value(index, &mut catalog_defaults.more_label, &value),
                     SettingId::PlatformIntegration => persist_value(index, &mut catalog_defaults.platform_integration, &value),
@@ -842,6 +847,7 @@ pub fn persist_site<R: Reporter + 'static>(
                     SettingId::DownloadFormats => persist_value(index, &mut multitrack_defaults.download_formats, &value),
                     SettingId::Embedding => persist_value(index, &mut multitrack_defaults.embedding, &value),
                     SettingId::ExtraDownloads => persist_value(index, &mut multitrack_defaults.extra_downloads, &value),
+                    SettingId::Feeds => persist_value(index, &mut multitrack_defaults.feeds, &value),
                     SettingId::M3u => persist_value(index, &mut multitrack_defaults.m3u, &value),
                     SettingId::MoreLabel => persist_value(index, &mut multitrack_defaults.more_label, &value),
                     SettingId::PaymentInfo => persist_value(index, &mut multitrack_defaults.payment_info, &value),
@@ -943,6 +949,7 @@ pub fn persist_site_group<R: Reporter + 'static>(
 
                 match id.setting_id {
                     SettingId::CopyLink => persist_value(index, &mut artist_defaults.copy_link, &value),
+                    SettingId::Feeds => persist_value(index, &mut artist_defaults.feeds, &value),
                     SettingId::M3u => persist_value(index, &mut artist_defaults.m3u, &value),
                     SettingId::MoreLabel => persist_value(index, &mut artist_defaults.more_label, &value),
                     SettingId::PlatformIntegration => persist_value(index, &mut artist_defaults.platform_integration, &value),
@@ -963,6 +970,7 @@ pub fn persist_site_group<R: Reporter + 'static>(
 
                 match id.setting_id {
                     SettingId::CopyLink => persist_value(index, &mut catalog_defaults.copy_link, &value),
+                    SettingId::Feeds => persist_value(index, &mut catalog_defaults.feeds, &value),
                     SettingId::M3u => persist_value(index, &mut catalog_defaults.m3u, &value),
                     SettingId::MoreLabel => persist_value(index, &mut catalog_defaults.more_label, &value),
                     SettingId::PlatformIntegration => persist_value(index, &mut catalog_defaults.platform_integration, &value),
@@ -988,6 +996,7 @@ pub fn persist_site_group<R: Reporter + 'static>(
                     SettingId::DownloadCodes => persist_value(index, &mut multitrack_defaults.download_codes, &value),
                     SettingId::DownloadFormats => persist_value(index, &mut multitrack_defaults.download_formats, &value),
                     SettingId::ExtraDownloads => persist_value(index, &mut multitrack_defaults.extra_downloads, &value),
+                    SettingId::Feeds => persist_value(index, &mut multitrack_defaults.feeds, &value),
                     SettingId::M3u => persist_value(index, &mut multitrack_defaults.m3u, &value),
                     SettingId::MoreLabel => persist_value(index, &mut multitrack_defaults.more_label, &value),
                     SettingId::PaymentInfo => persist_value(index, &mut multitrack_defaults.payment_info, &value),

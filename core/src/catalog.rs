@@ -137,11 +137,12 @@ impl Catalog {
         count
     }
 
-    pub fn feeds(&self) -> &Feeds {
+    pub fn feeds(&self) -> Feeds {
         self.manifest.locals.feeds
             .value()
             .or(self.default_chains.feeds.closest())
-            .unwrap_or(&Feeds::DEFAULT)
+            .cloned()
+            .unwrap_or(Feeds::default())
     }
 
     pub fn homepage(&self) -> bool {

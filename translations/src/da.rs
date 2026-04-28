@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2025 Morten Mosgaard
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-use crate::{Reviewed, Translations};
+use crate::{Reviewed, Translations, Unreviewed};
 
 pub const DA: Translations = Translations {
     audio_format_alac: Reviewed("Lossless og komprimeret, hvis du udelukkende bruger Apple produkter vælg dette over FLAC"),
@@ -36,7 +36,6 @@ pub const DA: Translations = Translations {
     extras: Reviewed("Extras"),
     failed: Reviewed("Mislykket"),
     feed: Reviewed("Feed"),
-    generic_rss: Reviewed("Generic RSS"),
     image_descriptions: Reviewed("Billedbeskrivelser"),
     image_descriptions_guide: Reviewed("Millioner af mennesker bruger skærmlæsere når de surfer på internettet, enten fordi de ikke kan se eller ikke ser godt nok. Billeder uden tekstbeskrivelser er utilgængelige for dem, og derfor bør vi gøre os umage for at give dem billedbeskrivelser. <br><br>Se faircamp README for at finde ud af, hvordan du tilføjer billedbeskrivelser. Det er nemt og en venlig gestus. <br><br>Her er nogle tips til at skrive gode billedbeskrivelser: <br> - Enhver beskrivelse er bedre end ingen beskrivelse, så vær ikke bekymret for at lave fejl. <br>- Vær kortfattet. Skriv så meget som nødvendigt, men hold det samtidig så kort som muligt. <br>- Fortolk ikke. Beskriv, hvad der er der, og hvad der er relevant for forståelsen. Analyser ikke ud over det. <br>- Du kan bruge farver, hvor det giver mening – mange mennesker har først mistet synet senere i livet og forstår og værdsætter farver."),
     image_descriptions_permalink: Reviewed("billedbeskrivelser"),
@@ -53,6 +52,7 @@ pub const DA: Translations = Translations {
     next_track: Reviewed("Næste nummer"),
     nothing_found_for_xxx: Reviewed("Intet fundet om '{query}'"),
     pause: Reviewed("Pause"),
+    plain_rss: Unreviewed("Plain RSS"),
     play: Reviewed("Play"),
     playback_position: Reviewed("Playback position"),
     player_closed: Reviewed("Afspiller lukket"),

@@ -53,8 +53,8 @@ export component TrackDefaults inherits Pane {
         docs: TrackDocs.download_formats;
         label: @tr("Download Formats (for separate track download)");
         option: track_defaults.download_formats;
-        preset_labels: ["None", "Select formats"];
-        preset_values: ["none", ""];
+        preset_labels: Globals.download_format_presets.labels;
+        preset_values: Globals.download_format_presets.values;
     }
 
     Select {

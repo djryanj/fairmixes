@@ -11,6 +11,7 @@ use faircamp_core::{
     DownloadFormats,
     DownloadLinks,
     ExtraDownloads,
+    Feeds,
     Flag,
     ImageReference,
     Link,
@@ -41,15 +42,6 @@ pub trait ToEditor {
 // thing, otherwise remove this and everything else that is attached
 pub trait ToEditorVecString {
     fn to_editor_vec_string(&self) -> Vec<SharedString>;
-}
-
-impl ToEditorVecString for DownloadCodes {
-    fn to_editor_vec_string(&self) -> Vec<SharedString> {
-        self.0
-            .iter()
-            .map(|string| string.into())
-            .collect::<Vec<_>>()
-    }
 }
 
 impl ToEditorVecString for Vec<String> {
@@ -131,6 +123,26 @@ impl ToEditor for ExtraDownloads {
     fn to_editor(&self) -> SharedString {
         let string: &str = self.into();
         SharedString::from(string)
+    }
+}
+
+impl ToEditor for Feeds {
+    fn to_editor(&self) -> SharedString {
+        match self {
+            Feeds::All => SharedString::from("all"),
+            Feeds::Custom(feeds) => {
+                feeds
+                    .iter()
+                    .map(|feed| feed.into())
+                    .collect::<Vec<&str>>()
+                    .join(",")
+                    .into()
+            }
+            Feeds::Disabled => SharedString::from("disabled"),
+            Feeds::Media => SharedString::from("media"),
+            Feeds::Podcast => SharedString::from("podcast"),
+            Feeds::Textual => SharedString::from("textual")
+        }
     }
 }
 

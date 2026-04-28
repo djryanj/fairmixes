@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2024-2025 atomkarinca
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-use crate::{Reviewed, Translations};
+use crate::{Reviewed, Translations, Unreviewed};
 
 pub const TR: Translations = Translations {
     audio_format_alac: Reviewed("Kayıpsız ve sıkıştırılmış, eğer yalnızca Apple ürünleri kullanıyorsanız FLAC yerine bunu seçin"),
@@ -36,7 +36,6 @@ pub const TR: Translations = Translations {
     extras: Reviewed("Ekstralar"),
     failed: Reviewed("Başarısız oldu"),
     feed: Reviewed("Kaynak"),
-    generic_rss: Reviewed("Basit RSS"),
     image_descriptions: Reviewed("Görüntü Açıklamaları"),
     image_descriptions_guide: Reviewed("\
 Milyonlarca insan, göremedikleri için (ya da yeterince \
@@ -69,6 +68,7 @@ Kaliteli görüntü açıklamaları yazmak için birkaç öneri:<br>\
     next_track: Reviewed("Sonraki Parça"),
     nothing_found_for_xxx: Reviewed("'{query}' için sonuç bulunamadı"),
     pause: Reviewed("Duraklat"),
+    plain_rss: Unreviewed("Basit RSS"),
     play: Reviewed("Oynat"),
     playback_position: Reviewed("Oynatma pozisyonu"),
     player_closed: Reviewed("Oynatıcı kapalı"),

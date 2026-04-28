@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2024-2025 Denys Nykula
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-use crate::{Reviewed, Translations};
+use crate::{Reviewed, Translations, Unreviewed};
 
 pub const UK: Translations = Translations {
     audio_format_alac: Reviewed("Стиснення без втрат. Якщо користуєтесь лише пристроями Apple, оберіть це замість FLAC"),
@@ -36,7 +36,6 @@ pub const UK: Translations = Translations {
     extras: Reviewed("Додатки"),
     failed: Reviewed("Помилка"),
     feed: Reviewed("Стрічка"),
-    generic_rss: Reviewed("Звичайна RSS"),
     image_descriptions: Reviewed("Описи зображень"),
     image_descriptions_guide: Reviewed("\
 Мільйони людей використовують веб за допомогою програм \
@@ -68,6 +67,7 @@ pub const UK: Translations = Translations {
     next_track: Reviewed("Наступна доріжка"),
     nothing_found_for_xxx: Reviewed("«{query}» не знайдено'"),
     pause: Reviewed("Призупинити"),
+    plain_rss: Unreviewed("Звичайна RSS"),
     play: Reviewed("Відтворити"),
     playback_position: Reviewed("Зараз відтворюється"),
     player_closed: Reviewed("Програвач закрито"),

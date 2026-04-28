@@ -9,9 +9,11 @@ import {
     ImageField,
     MultilineField,
     MultilineFieldValidation,
+    PresetOrCustomSelection,
     Select,
     SplitLinesField
 } from "form.slint";
+import { Globals } from "globals.slint";
 import { ArtistOptionsData, UnrecognizedOptionData } from "model.slint";
 import { Pane } from "pane.slint";
 import { PodcastOptions } from "podcast/podcast_options.slint";
@@ -145,6 +147,16 @@ export component ArtistOptions inherits Pane {
         option: artist_options.platform_integration;
         option_labels: ["Link Previews", "Content Embeds (coming soon)", "Disabled"];
         option_values: ["link_previews", "content_embeds", "disabled"];
+    }
+
+    PresetOrCustomSelection {
+        custom_labels: Globals.feed_types.labels;
+        custom_values: Globals.feed_types.values;
+        docs: ArtistDocs.feeds;
+        label: @tr("Feeds");
+        option: artist_options.feeds;
+        preset_labels: Globals.feed_presets.labels;
+        preset_values: Globals.feed_presets.values;
     }
 
     PodcastOptions {

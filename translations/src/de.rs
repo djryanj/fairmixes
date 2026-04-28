@@ -39,7 +39,6 @@ pub const DE: Translations = Translations {
     extras: Reviewed("Extras"),
     failed: Reviewed("Fehler"),
     feed: Reviewed("Feed"),
-    generic_rss: Reviewed("Generisches RSS"),
     image_descriptions: Reviewed("Bildbeschreibungen"),
     image_descriptions_guide: Reviewed("\
 Millionen Menschen bewegen sich mit Screen Readern \
@@ -71,6 +70,7 @@ Hier ein paar Tipps zum Schreiben guter Bildbeschreibungen:<br>\
     next_track: Reviewed("Nächster Track"),
     nothing_found_for_xxx: Reviewed("Nichts für '{query}' gefunden"),
     pause: Reviewed("Pausieren"),
+    plain_rss: Reviewed("Normales RSS"),
     play: Reviewed("Abspielen"),
     playback_position: Reviewed("Wiedergabeposition"),
     player_closed: Reviewed("Player geschlossen"),

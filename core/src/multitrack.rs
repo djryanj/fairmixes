@@ -443,11 +443,12 @@ impl Multitrack {
             .unwrap_or(ExtraDownloads::default())
     }
 
-    pub fn feeds(&self) -> &Feeds {
+    pub fn feeds(&self) -> Feeds {
         self.manifest.locals.feeds
             .value()
             .or(self.default_chains.multitrack.feeds.closest())
-            .unwrap_or(&Feeds::DEFAULT)
+            .cloned()
+            .unwrap_or(Feeds::default())
     }
 
     /// Computes a signature for this multitrack (which factors in the

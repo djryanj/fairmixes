@@ -1,7 +1,13 @@
 // SPDX-FileCopyrightText: 2026 Simon Repp
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { Checkbox, Field, Select } from "form.slint";
+import {
+    Checkbox,
+    Field,
+    PresetOrCustomSelection,
+    Select
+} from "form.slint";
+import { Globals } from "globals.slint";
 import { CatalogDefaultsData } from "model.slint";
 import { Pane } from "pane.slint";
 import { PodcastOptions } from "podcast/podcast_options.slint";
@@ -40,6 +46,16 @@ export component CatalogDefaults inherits Pane {
         option: catalog_defaults.platform_integration;
         option_labels: ["Link Previews", "Content Embeds (coming soon)", "Disabled"];
         option_values: ["link_previews", "content_embeds", "disabled"];
+    }
+
+    PresetOrCustomSelection {
+        custom_labels: Globals.feed_types.labels;
+        custom_values: Globals.feed_types.values;
+        docs: CatalogDocs.feeds;
+        label: @tr("Feeds");
+        option: catalog_defaults.feeds;
+        preset_labels: Globals.feed_presets.labels;
+        preset_values: Globals.feed_presets.values;
     }
 
     PodcastOptions {

@@ -4,6 +4,7 @@
 use faircamp_core::{
     CatalogDefaultChains,
     CatalogDefaults,
+    Feeds,
     PlatformIntegration
 };
 
@@ -30,6 +31,13 @@ impl CatalogDefaultsData {
             id.for_setting(SettingId::CopyLink),
             &catalog_defaults.copy_link,
             Some(true)
+        );
+
+        let feeds = OptionData::with_default_chain(
+            &catalog_default_chains.feeds,
+            id.for_setting(SettingId::Feeds),
+            &catalog_defaults.feeds,
+            Some(Feeds::default())
         );
 
         let m3u = OptionData::with_default_chain(
@@ -68,6 +76,7 @@ impl CatalogDefaultsData {
 
         CatalogDefaultsData {
             copy_link,
+            feeds,
             m3u,
             more_label,
             platform_integration,
@@ -86,6 +95,12 @@ impl CatalogDefaultsData {
             id.for_setting(SettingId::CopyLink),
             &catalog_defaults.copy_link,
             Some(true)
+        );
+
+        let feeds = OptionData::without_default_chain2(
+            id.for_setting(SettingId::Feeds),
+            &catalog_defaults.feeds,
+            Some(Feeds::default())
         );
 
         let m3u = OptionData::without_default_chain2(
@@ -118,6 +133,7 @@ impl CatalogDefaultsData {
 
         CatalogDefaultsData {
             copy_link,
+            feeds,
             m3u,
             more_label,
             platform_integration,

@@ -95,7 +95,7 @@ pub fn preprocess_artist<R: Reporter>(
         copy_link: artist.copy_link(),
         external_page: artist.external_page().cloned(),
         feed_image,
-        feeds: artist.feeds().clone(),
+        feeds: artist.feeds().into(),
         homepage: artist.homepage(),
         image,
         internal_page: artist.internal_page(),

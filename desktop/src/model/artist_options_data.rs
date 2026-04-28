@@ -4,6 +4,7 @@
 use faircamp_core::{
     ArtistDefaultChains,
     ArtistOptions,
+    Feeds,
     PlatformIntegration
 };
 
@@ -48,6 +49,13 @@ impl ArtistOptionsData {
             id.for_setting(SettingId::FalseAliases),
             &artist_options.false_aliases,
             None
+        );
+
+        let feeds = OptionData::with_default_chain(
+            &artist_default_chains.feeds,
+            id.for_setting(SettingId::Feeds),
+            &artist_options.feeds,
+            Some(Feeds::default())
         );
 
         let homepage = OptionData::without_default_chain(
@@ -146,6 +154,7 @@ impl ArtistOptionsData {
             copy_link,
             external_page,
             false_aliases,
+            feeds,
             homepage,
             image,
             image_description,

@@ -149,7 +149,6 @@ impl ToManifest for DownloadFormats {
             }
             DownloadFormats::None => format!("{scope_prefix}{key}: none")
         }
-
     }
 }
 
@@ -180,42 +179,28 @@ impl ToManifest for ExtraDownloads {
     }
 }
 
-// TODO: For types like Feeds/Link we always know the key,
-// so we could for instance introduce a differentation in traits
-// between "KeyedToManifest" and "ToManifest" (at some point)
 impl ToManifest for Feeds {
     fn to_manifest(
         &self,
         key: &str,
         scope_prefix: &str
     ) -> String {
-        // TODO: We lose the exact mapping between what's in the manifest
-        // and what we store in Feeds at runtime. It would make sense to
-        // turn Feeds into a proper enum that lets us retain this information,
-        // but first see how the graphical interface will represent it because
-        // that will inform the decision greatly too.
-        if !self.any_requested() {
-            format!("{scope_prefix}{key}: disabled")
-        } else {
-            let mut out = format!("{scope_prefix}{key}:");
+        match self {
+            Feeds::All => format!("{scope_prefix}{key}: all"),
+            Feeds::Custom(feeds) => {
+                let mut out = format!("{scope_prefix}{key}:");
 
-            if self.atom {
-                out.push_str(&format!("\n- atom"));
+                for feed in feeds {
+                    let string: &str = feed.into();
+                    out.push_str(&format!("\n- {string}"));
+                }
+
+                out
             }
-
-            if self.generic_rss {
-                out.push_str(&format!("\n- generic_rss"));
-            }
-
-            if self.media_rss {
-                out.push_str(&format!("\n- media_rss"));
-            }
-
-            if self.podcast_rss {
-                out.push_str(&format!("\n- podcast_rss"));
-            }
-
-            out
+            Feeds::Disabled => format!("{scope_prefix}{key}: disabled"),
+            Feeds::Media => format!("{scope_prefix}{key}: media"),
+            Feeds::Podcast => format!("{scope_prefix}{key}: podcast"),
+            Feeds::Textual => format!("{scope_prefix}{key}: textual")
         }
     }
 }

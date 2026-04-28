@@ -120,8 +120,8 @@ export component TrackOptions inherits Pane {
         docs: TrackDocs.download_formats;
         label: @tr("Download Formats");
         option: track_options.download_formats;
-        preset_labels: ["None", "Select formats"];
-        preset_values: ["none", ""];
+        preset_labels: Globals.download_format_presets.labels;
+        preset_values: Globals.download_format_presets.values;
     }
 
     Select {

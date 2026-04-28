@@ -4,7 +4,7 @@
 use indoc::formatdoc;
 
 use faircamp_core::{
-    Feeds,
+    ProcFeeds,
     ProcSite,
     ProcSiteMetadata,
     ProcSiteMetadataToken,
@@ -46,7 +46,7 @@ pub struct Layout {
 
 pub enum RelatedFeeds<'a> {
     Available {
-        feeds: &'a Feeds,
+        feeds: &'a ProcFeeds,
         prefix: Prefix<'a>
     },
     NotAvailable
@@ -452,7 +452,7 @@ impl Layout {
 
 impl<'a> RelatedFeeds<'a> {
     pub fn available(
-        feeds: &'a Feeds,
+        feeds: &'a ProcFeeds,
         prefix: Prefix<'a>
     ) -> RelatedFeeds<'a> {
         RelatedFeeds::Available {

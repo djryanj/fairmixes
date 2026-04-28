@@ -13,12 +13,12 @@
 use indoc::formatdoc;
 
 use faircamp_core::{
-    Feeds,
     PodcastCategory,
     ProcAudioAsset,
     ProcAudio,
     ProcAudioFormat,
     ProcFeedImage,
+    ProcFeeds,
     ProcSite,
     SiteUrl
 };
@@ -37,8 +37,8 @@ use crate::paths::{
     page_index_url
 };
 
-use super::generic_rss;
 use super::media_rss;
+use super::plain_rss;
 use super::podcast_rss;
 
 pub struct RssChannel<'a> {
@@ -72,18 +72,18 @@ pub struct RssItemAudio<'a> {
     pub url: String
 }
 
-/// Render up to three RSS feed (xml) files (Generic RSS, Media RSS, Podcast
+/// Render up to three RSS feed (xml) files (Media RSS, Plain RSS, Podcast
 /// RSS), as enabled
 pub fn render_feeds(
     base_url: &SiteUrl,
     build: &Build,
-    feeds: &Feeds,
+    feeds: &ProcFeeds,
     prefix: Option<Prefix>,
     rss_channel: &RssChannel,
     site: &ProcSite
 ) -> Result<(), ffs::Error> {
-    if feeds.generic_rss {
-        generic_rss::render_generic_rss(
+    if feeds.media_rss {
+        media_rss::render_media_rss(
             base_url,
             build,
             prefix,
@@ -92,8 +92,8 @@ pub fn render_feeds(
         )?;
     }
 
-    if feeds.media_rss {
-        media_rss::render_media_rss(
+    if feeds.plain_rss {
+        plain_rss::render_plain_rss(
             base_url,
             build,
             prefix,

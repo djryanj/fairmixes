@@ -1,8 +1,6 @@
 // SPDX-FileCopyrightText: 2026 Simon Repp
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-use std::collections::HashSet;
-
 use chrono::{DateTime, NaiveDate, Utc};
 use enolib::RootElement;
 use indoc::formatdoc;
@@ -17,6 +15,7 @@ use crate::{
     DownloadFormats,
     DownloadLinks,
     ExtraDownloads,
+    Feed,
     Feeds,
     Link,
     Permalink,
@@ -305,13 +304,15 @@ impl FromManifest for DownloadFormats {
                         });
                 }
             } else if let Ok(items) = field.items() {
-                let mut formats_set = HashSet::new();
+                let mut download_formats = Vec::new();
 
                 for item in items {
                     if let Some(value) = item.value() {
                         match DownloadFormat::try_from(value) {
                             Ok(download_format) => {
-                                formats_set.insert(download_format);
+                                if !download_formats.contains(&download_format) {
+                                    download_formats.push(download_format);
+                                }
                             }
                             Err(allowed_keys) => {
                                 let error = InvalidOptionError::BadValue {
@@ -324,11 +325,7 @@ impl FromManifest for DownloadFormats {
                     }
                 }
 
-                let formats_vec = formats_set
-                    .drain()
-                    .collect::<Vec<_>>();
-
-                return Ok(formats_vec.into());
+                return Ok(download_formats.into());
             }
         }
 
@@ -451,91 +448,61 @@ impl FromManifest for Feeds {
         if let Ok(field) = element.as_field() {
             if let Ok(result) = field.value() {
                 if let Some(value) = result {
-                    match value {
-                        "all" => {
-                            return Ok(Feeds::ALL);
-                        }
-                        "atom" => {
-                            return Ok(Feeds::ATOM_ONLY);
-                        }
-                        "disabled" => {
-                            return Ok(Feeds::DISABLED);
-                        }
-                        "generic_rss" => {
-                            return Ok(Feeds::GENERIC_RSS_ONLY);
-                        }
-                        "media_rss" => {
-                            return Ok(Feeds::MEDIA_RSS_ONLY);
-                        }
-                        "podcast_rss" => {
-                            return Ok(Feeds::PODCAST_RSS_ONLY);
-                        }
-                        _ => {
-                            // TODO: BadAttribute variant?
-                            // Originally this was:
-                            // let message = format!(This feeds option was not recognized (supported values are 'all', 'atom', 'generic_rss', 'media_rss', 'podcast_rss' and 'disabled');
-                            return Err(InvalidOptionError::BadValue {
-                                allowed_values: &["all", "atom", "generic_rss", "media_rss", "podcast_rss", "disabled"]
-                            });
-                        }
-                    }
+                    return Feeds::try_from(value)
+                        .map_err(|available_keys| {
+                            InvalidOptionError::BadValue {
+                                allowed_values: available_keys
+                            }
+                        });
                 }
             } else if let Ok(items) = field.items() {
-                let mut feeds = Feeds::DISABLED;
+                let mut feeds = Vec::new();
 
                 for item in items {
                     if let Some(value) = item.value() {
-                        match value {
-                            "all" => {
-                                feeds.atom = true;
-                                feeds.media_rss = true;
-                                feeds.podcast_rss = true;
+                        match Feed::try_from(value) {
+                            Ok(feed) => {
+                                if !feeds.contains(&feed) {
+                                    feeds.push(feed);
+                                }
                             }
-                            "atom" => {
-                                feeds.atom = true;
-                            }
-                            "disabled" => {
-                                feeds.atom = false;
-                                feeds.media_rss = false;
-                                feeds.podcast_rss = false;
-                            }
-                            "generic_rss" => {
-                                feeds.generic_rss = true;
-                            }
-                            "media_rss" => {
-                                feeds.media_rss = true;
-                            }
-                            "podcast_rss" => {
-                                feeds.podcast_rss = true;
-                            }
-                            _ => {
-                                return Err(InvalidOptionError::BadValue {
-                                    allowed_values: &["all", "atom", "generic_rss", "media_rss", "podcast_rss", "disabled"]
-                                });
+                            Err(allowed_keys) => {
+                                let error = InvalidOptionError::BadValue {
+                                    allowed_values: allowed_keys
+                                };
+
+                                return Err(error);
                             }
                         }
                     }
                 }
 
-                return Ok(feeds);
+                return Ok(feeds.into());
             }
         }
 
-        fn examples(key: &str, scope: &DerivedScope) -> String {
-            formatdoc!("
-                {scope}{key} needs to be provided either as a field with a value (e.g. '{scope}{key}: all', with available options being 'all', 'atom', 'generic_rss', 'media_rss', 'podcast_rss' and 'disabled') or as a field with items, e.g.:
+        fn message(_data: &CustomMessageData, key: &str, scope: &DerivedScope) -> String {
+            formatdoc!(r#"
+                {scope}{key} needs to be supplied in one of two forms:
+
+                1. A field with the value 'all', 'disabled', 'media', 'podcast', or 'textual', e.g.:
+
+                {scope}{key}: podcast
+
+                2. A field with a list of feed types (Available types: 'atom', 'media_rss', 'plain_rss' and 'podcast_rss'), e.g.:
+
+                {scope}{key}:
+                - atom
+                - podcast_rss
 
                 {scope}{key}:
                 - media_rss
-                - podcast_rss
-
-                (available options here being: 'atom', 'generic_rss', 'media_rss' and 'podcast_rss')
-            ")
+            "#)
         }
 
-        // TODO: Actually "NoFieldWithValueOrFieldWithAttributes", follow up
-        // with this topic/design question in general
-        Err(InvalidOptionError::NoFieldWithValue { examples })
+        let data = CustomMessageData::None;
+
+        Err(InvalidOptionError::CustomMessage { data, message })
     }
 }
 

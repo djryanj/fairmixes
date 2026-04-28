@@ -139,7 +139,7 @@ pub use download_format::DownloadFormat;
 pub use downloads::{DownloadAccess, DownloadAccessBundle};
 pub use error::Error;
 pub use extra_downloads::ExtraDownloads;
-pub use feeds::Feeds;
+pub use feeds::{Feed, Feeds};
 pub use idle_subdir::IdleSubdir;
 pub use image::{FeedImageAsset, ImageReference};
 pub use link::Link;
@@ -195,6 +195,7 @@ pub use processed_catalog::{
     ProcCoverAsset,
     ProcExtra,
     ProcFeedImage,
+    ProcFeeds,
     ProcPodcastMeta,
     ProcMultitrack,
     ProcRelease,

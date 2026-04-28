@@ -13,7 +13,7 @@ use crate::{
 /// A higher-level audio format representation that only covers
 /// all audio formats that can be enabled for download. Routinely
 /// "casted" to the more generic AudioFormat where needed.
-#[derive(Clone, Copy, Debug, Deserialize, Eq, Hash, PartialEq, Serialize)]
+#[derive(Clone, Copy, Debug, Deserialize, PartialEq, Serialize)]
 pub enum DownloadFormat {
     Aac,
     Aiff,

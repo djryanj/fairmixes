@@ -4,7 +4,7 @@
 
 // Simplified Chinese, using Mandarin for pronunciation-based permalinks and PRC Official Putonghua dialect when needed for character choice
 
-use crate::{Reviewed, Translations};
+use crate::{Reviewed, Translations, Unreviewed};
 
 pub const ZH_HANS_CN: Translations = Translations {
     audio_format_alac: Reviewed("无损压缩格式，如果你只使用苹果产品，请选择此格式而非 FLAC"),
@@ -39,7 +39,6 @@ pub const ZH_HANS_CN: Translations = Translations {
     extras: Reviewed("附加内容"),
     failed: Reviewed("失败"),
     feed: Reviewed("订阅源"),
-    generic_rss: Reviewed("通用 RSS"),
     image_descriptions: Reviewed("图片描述"),
     image_descriptions_guide: Reviewed("数百万用户使用屏幕阅读器浏览网页，因为他们无法看见（或视力不足）。没有文本描述的图片对他们来说是无法访问的，因此我们应该尽力为图片添加描述。<br><br>请查阅 faircamp 的 README 了解如何添加图片描述，这很简单且是一种善举。<br><br>以下是一些撰写良好图片描述的建议：<br>
     - 有描述总比没有好，不用担心写得不完美。<br>
@@ -60,6 +59,7 @@ pub const ZH_HANS_CN: Translations = Translations {
     next_track: Reviewed("下一首"),
     nothing_found_for_xxx: Reviewed("未找到包含「{query}」的结果"),
     pause: Reviewed("暂停"),
+    plain_rss: Unreviewed("通用 RSS"),
     play: Reviewed("播放"),
     playback_position: Reviewed("播放位置"),
     player_closed: Reviewed("播放器已关闭"),

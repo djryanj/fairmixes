@@ -114,8 +114,8 @@ export component MultitrackOptions inherits Pane {
         docs: MultitrackDocs.download_formats;
         label: @tr("Download Formats (for all tracks as an archive)");
         option: multitrack_options.download_formats;
-        preset_labels: ["None", "Select formats"];
-        preset_values: ["none", ""];
+        preset_labels: Globals.download_format_presets.labels;
+        preset_values: Globals.download_format_presets.values;
     }
 
     Select {
@@ -232,6 +232,16 @@ export component MultitrackOptions inherits Pane {
         option: multitrack_options.platform_integration;
         option_labels: ["Link Previews", "Content Embeds (coming soon)", "Disabled"];
         option_values: ["link_previews", "content_embeds", "disabled"];
+    }
+
+    PresetOrCustomSelection {
+        custom_labels: Globals.feed_types.labels;
+        custom_values: Globals.feed_types.values;
+        docs: MultitrackDocs.feeds;
+        label: @tr("Feeds");
+        option: multitrack_options.feeds;
+        preset_labels: Globals.feed_presets.labels;
+        preset_values: Globals.feed_presets.values;
     }
 
     PodcastOptions {

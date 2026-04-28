@@ -4,7 +4,7 @@
 use indoc::formatdoc;
 
 use faircamp_core::{
-    Feeds,
+    ProcFeeds,
     ProcSite,
     ProcTheme,
     SiteUrl
@@ -62,7 +62,7 @@ pub fn feed_choice(
 pub fn subscribe_html(
     base_url: &SiteUrl,
     build: &Build,
-    feeds: &Feeds,
+    feeds: &ProcFeeds,
     prefix: Option<Prefix>,
     root_prefix: RootPrefix,
     site: &ProcSite,
@@ -91,12 +91,12 @@ pub fn subscribe_html(
         feed_choices.push(r_feed_choice);
     }
 
-    if feeds.generic_rss {
+    if feeds.media_rss {
         let r_feed_choice = feed_choice(
             base_url,
-            feeds::GENERIC_RSS_FILENAME,
+            feeds::MEDIA_RSS_FILENAME,
             &icons::rss(None),
-            &translations.generic_rss,
+            "Media RSS",
             prefix,
             translations
         );
@@ -104,12 +104,12 @@ pub fn subscribe_html(
         feed_choices.push(r_feed_choice);
     }
 
-    if feeds.media_rss {
+    if feeds.plain_rss {
         let r_feed_choice = feed_choice(
             base_url,
-            feeds::MEDIA_RSS_FILENAME,
+            feeds::PLAIN_RSS_FILENAME,
             &icons::rss(None),
-            "Media RSS",
+            &translations.plain_rss,
             prefix,
             translations
         );

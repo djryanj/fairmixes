@@ -92,7 +92,7 @@ pub fn preprocess_catalog<R: Reporter>(
     let proc_catalog = ProcCatalog {
         copy_link: catalog.copy_link(),
         feed_image,
-        feeds: catalog.feeds().clone(),
+        feeds: catalog.feeds().into(),
         image,
         links: catalog.links().to_vec(),
         m3u: catalog.m3u(),

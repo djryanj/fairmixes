@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2025 N4ta
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-use crate::{Reviewed, Translations};
+use crate::{Reviewed, Translations, Unreviewed};
 
 pub const PT_PT: Translations = Translations {
     audio_format_alac: Reviewed("Comprimido e sem perda de dados, se tú usas exclusivamente produtos da Apple, escolhe este em vez de FLAC"),
@@ -36,7 +36,6 @@ pub const PT_PT: Translations = Translations {
     extras: Reviewed("Extras"),
     failed: Reviewed("Fracasso"),
     feed: Reviewed("Feed"),
-    generic_rss: Reviewed("RSS genérico"),
     image_descriptions: Reviewed("Descrições das Imagens"),
     image_descriptions_guide: Reviewed("Milhões de pessoas usam a internet utilizando leitores de ecrã porque não conseguem ver (ou bem o suficiente). Imagens sem descrições de texto são inacessíveis para elas, e é por isto que nos devemos esforçar para providenciar descrições de imagens para elas.<br><br>Consulta o README do faircamp para como adicionar descrições a imagens, é um ato simples de gentileza.<br><br>Aqui estão algumas dicas para escrever boas descrições de imagem:<br>- Qualquer descrição é melhor que nenhuma descrição, não te preocupes se fizeres mal.<br>- Fá-as concisas. Escreve quanto precisares, mas, ao mesmo tempo, o mínimo possível.<br>- Não interpretes. Descreve o que está na imagem e relevante para a compreensão, não analises mais que isso.<br>- Podes usar cores onde faz sentido - bastantes pessoas só perderam a visão mais tarde e percebem e apreciam cores."),
     image_descriptions_permalink: Reviewed("descricoes-de-imagem"),
@@ -53,6 +52,7 @@ pub const PT_PT: Translations = Translations {
     next_track: Reviewed("Próxima Faixa"),
     nothing_found_for_xxx: Reviewed("Nada encontrado para '{query}'"),
     pause: Reviewed("Pausar"),
+    plain_rss: Unreviewed("RSS genérico"),
     play: Reviewed("Reproduzir"),
     playback_position: Reviewed("Posição de playback"),
     player_closed: Reviewed("Reprodutor de áudio fechado"),

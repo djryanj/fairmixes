@@ -13,11 +13,11 @@ use faircamp_util::ffs;
 use crate::{Build, Prefix};
 use crate::paths::file_url;
 
-use super::GENERIC_RSS_FILENAME;
+use super::PLAIN_RSS_FILENAME;
 use super::rss::{RssChannel, RssItem};
 use super::rss::render_rss;
 
-pub fn render_generic_rss(
+pub fn render_plain_rss(
     base_url: &SiteUrl,
     build: &Build,
     prefix: Option<Prefix>,
@@ -25,14 +25,14 @@ pub fn render_generic_rss(
     site: &ProcSite
 ) -> Result<(), ffs::Error> {
     let rss_feed_path = if let Some(prefix) = prefix {
-        format!("{prefix}{GENERIC_RSS_FILENAME}")
+        format!("{prefix}{PLAIN_RSS_FILENAME}")
     } else {
-        GENERIC_RSS_FILENAME.to_string()
+        PLAIN_RSS_FILENAME.to_string()
     };
 
     let rss_feed_url = file_url(base_url, rss_feed_path);
 
-    // The generic RSS feed just re-uses the generic RSS base markup in the
+    // The plain RSS feed just re-uses the RSS base markup in the
     // rss module, adding nothing at all.
     let channel_extensions = "";
 
@@ -51,16 +51,16 @@ pub fn render_generic_rss(
     );
 
     let path = if let Some(prefix) = prefix {
-        build.dir.join(prefix.as_str()).join(GENERIC_RSS_FILENAME)
+        build.dir.join(prefix.as_str()).join(PLAIN_RSS_FILENAME)
     } else {
-        build.dir.join(GENERIC_RSS_FILENAME)
+        build.dir.join(PLAIN_RSS_FILENAME)
     };
 
     ffs::write(path, xml)
 }
 
 pub fn render_item_extensions(_rss_item: &RssItem) -> Result<String, ()> {
-    // The generic RSS feed just re-uses the generic RSS base markup in the
+    // The plain RSS feed just re-uses the RSS base markup in the
     // rss module, adding nothing at all.
     Ok(String::new())
 }

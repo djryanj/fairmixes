@@ -4,6 +4,7 @@
 use faircamp_core::{
     ArtistDefaultChains,
     ArtistDefaults,
+    Feeds,
     PlatformIntegration
 };
 
@@ -30,6 +31,13 @@ impl ArtistDefaultsData {
             id.for_setting(SettingId::CopyLink),
             &artist_defaults.copy_link,
             Some(true)
+        );
+
+        let feeds = OptionData::with_default_chain(
+            &artist_default_chains.feeds,
+            id.for_setting(SettingId::Feeds),
+            &artist_defaults.feeds,
+            Some(Feeds::default())
         );
 
         let m3u = OptionData::with_default_chain(
@@ -67,6 +75,7 @@ impl ArtistDefaultsData {
 
         ArtistDefaultsData {
             copy_link,
+            feeds,
             m3u,
             more_label,
             platform_integration,
@@ -85,6 +94,12 @@ impl ArtistDefaultsData {
             id.for_setting(SettingId::CopyLink),
             &artist_defaults.copy_link,
             Some(true)
+        );
+
+        let feeds = OptionData::without_default_chain2(
+            id.for_setting(SettingId::Feeds),
+            &artist_defaults.feeds,
+            Some(Feeds::default())
         );
 
         let m3u = OptionData::without_default_chain2(
@@ -117,6 +132,7 @@ impl ArtistDefaultsData {
 
         ArtistDefaultsData {
             copy_link,
+            feeds,
             m3u,
             more_label,
             platform_integration,

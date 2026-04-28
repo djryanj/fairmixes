@@ -4,6 +4,7 @@
 use faircamp_core::{
     CatalogDefaultChains,
     CatalogOptions,
+    Feeds,
     PlatformIntegration
 };
 
@@ -30,6 +31,13 @@ impl CatalogOptionsData {
             id.for_setting(SettingId::CopyLink),
             &catalog_options.copy_link,
             Some(true)
+        );
+
+        let feeds = OptionData::with_default_chain(
+            &catalog_default_chains.feeds,
+            id.for_setting(SettingId::Feeds),
+            &catalog_options.feeds,
+            Some(Feeds::default())
         );
 
         let homepage = OptionData::without_default_chain(
@@ -122,6 +130,7 @@ impl CatalogOptionsData {
 
         CatalogOptionsData {
             copy_link,
+            feeds,
             image,
             image_description,
             homepage,

@@ -15,6 +15,8 @@ use faircamp_core::{
     DownloadFormat,
     DownloadFormats,
     ExtraDownloads,
+    Feed,
+    Feeds,
     Flag,
     ImageReference,
     Link,
@@ -106,6 +108,25 @@ impl FromEditor for DownloadFormats {
 impl FromEditor for ExtraDownloads {
     fn from_editor(string: &str) -> ExtraDownloads {
         ExtraDownloads::try_from(string).unwrap()
+    }
+}
+
+impl FromEditor for Feeds {
+    fn from_editor(string: &str) -> Feeds {
+        match string {
+            "all" => Feeds::All,
+            "disabled" => Feeds::Disabled,
+            "media" => Feeds::Media,
+            "podcast" => Feeds::Podcast,
+            "textual" => Feeds::Textual,
+            _ => {
+                string
+                    .split(',')
+                    .map(|format| Feed::try_from(format).unwrap())
+                    .collect::<Vec<_>>()
+                    .into()
+            }
+        }
     }
 }
 

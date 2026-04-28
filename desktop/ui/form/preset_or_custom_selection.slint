@@ -31,15 +31,20 @@ export component PresetOrCustomSelection inherits VerticalLayout {
         if preset_value.is-empty {
             let active_custom_values = Globals.apply_states(custom_states, custom_values);
 
-            let success = Globals.persist_set(
-                option.id,
-                active_valid_index,
-                active_custom_values
-            );
-
-            if success {
+            if active_custom_values.is-empty && active_valid.is-empty {
                 saved_hint.trigger();
                 edit_intent = false;
+            } else {
+                let success = Globals.persist_set(
+                    option.id,
+                    active_valid_index,
+                    active_custom_values
+                );
+
+                if success {
+                    saved_hint.trigger();
+                    edit_intent = false;
+                }
             }
         } else {
             let success = Globals.persist_set(
@@ -191,23 +196,19 @@ export component PresetOrCustomSelection inherits VerticalLayout {
                 }
             }
 
-            if edit_intent : Button {
-                text: option.default_chain.length > 0 ? @tr("Revert"): @tr("Discard");
+            if edit_intent && !active_valid.is-empty : Button {
+                text: @tr("Delete setting");
 
                 clicked => {
-                    if active_valid.is-empty {
-                        edit_intent = false;
-                    } else {
-                        let success = Globals.persist_set(
-                            option.id,
-                            active_valid_index,
-                            ""
-                        );
+                    let success = Globals.persist_set(
+                        option.id,
+                        active_valid_index,
+                        ""
+                    );
 
-                        if success {
-                            saved_hint.trigger();
-                            edit_intent = false;
-                        }
+                    if success {
+                        saved_hint.trigger();
+                        edit_intent = false;
                     }
                 }
             }

@@ -311,21 +311,12 @@ fn show_site_window(
     });
 
     site_window.global::<Globals>().on_get_index(move |value, values| {
-        // With highest precedence, return the index that matches the value
         for (index, iterated_value) in values.iter().enumerate() {
-            if value == iterated_value {
+            if !value.is_empty() && value == iterated_value {
                 return index as i32;
             }
         }
 
-        // With medium precedence, return the index where the value is empty
-        for (index, iterated_value) in values.iter().enumerate() {
-            if iterated_value == "" {
-                return index as i32;
-            }
-        }
-
-        // With lowest precedence, fall back to the index of the first item
         0
     });
 
@@ -556,11 +547,14 @@ fn show_site_window(
 
     site_window.global::<Globals>().set_max_synopsis_chars(Synopsis::MAX_CHARS as i32);
 
-    let site_languages_data = LabelsAndValues::from_faircamp_translations();
-    site_window.global::<Globals>().set_site_languages(site_languages_data);
-
     let download_formats_data = LabelsAndValues::from_download_formats();
     site_window.global::<Globals>().set_download_formats(download_formats_data);
+
+    let feed_types_data = LabelsAndValues::from_feed_types();
+    site_window.global::<Globals>().set_feed_types(feed_types_data);
+
+    let site_languages_data = LabelsAndValues::from_faircamp_translations();
+    site_window.global::<Globals>().set_site_languages(site_languages_data);
 
     site_window.global::<Globals>().on_validate_permalink(move |permalink| {
         // TODO: Cross-validation against all other permalinks?! (Will require
