@@ -21,6 +21,7 @@ use url::Url;
 use faircamp_core::{
     Cache,
     Context,
+    FilesystemSafeString,
     Link,
     Permalink,
     PodcastCategory,
@@ -555,6 +556,13 @@ fn show_site_window(
 
     let site_languages_data = LabelsAndValues::from_faircamp_translations();
     site_window.global::<Globals>().set_site_languages(site_languages_data);
+
+    site_window.global::<Globals>().on_validate_filesystem_safe_string(move |string| {
+        match FilesystemSafeString::validate(string.as_str()) {
+            Ok(()) => SharedString::new(),
+            Err(valid_suggestion) => SharedString::from(valid_suggestion)
+        }
+    });
 
     site_window.global::<Globals>().on_validate_permalink(move |permalink| {
         // TODO: Cross-validation against all other permalinks?! (Will require

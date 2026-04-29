@@ -219,6 +219,7 @@ pub struct ProcMultitrack {
     /// Additional files that are included in the download archive,
     /// such as additional images, liner notes, etc.
     pub extras: Vec<ProcExtra>,
+    pub extras_label: Option<String>,
     pub feed_image: Option<ProcFeedImage>,
     pub feeds: ProcFeeds,
     pub homepage: bool,
@@ -342,6 +343,7 @@ pub struct ProcTrack {
     pub embedding: bool,
     pub extra_downloads: bool,
     pub extras: Vec<ProcExtra>,
+    pub extras_label: Option<String>,
     pub homepage: bool,
     pub links: Vec<Link>,
     pub more: Option<HtmlAndStripped>,

@@ -13,6 +13,7 @@ use crate::{
     AudioMeta,
     Context,
     Cache,
+    Locale,
     ReleaseRef,
     Processing,
     ProcArtist,
@@ -146,6 +147,9 @@ pub fn preprocess<R: Reporter>(
     processing: &Processing<R>,
     site: &Site
 ) -> Result<ProcSite, ffs::Error> {
+    let language_code = site.language();
+    let locale = Locale::from_code(&language_code);
+
     let catalogs = site.catalogs_ref()
         .iter()
         .map(|catalog| {
@@ -193,6 +197,7 @@ pub fn preprocess<R: Reporter>(
                         build_invocation_time,
                         cache,
                         context,
+                        &locale,
                         multitrack,
                         processing,
                         site
@@ -259,7 +264,7 @@ pub fn preprocess<R: Reporter>(
         feature_support_artists: site.feature_support_artists,
         favicon: site.favicon().clone(),
         label_mode: site.label_mode,
-        language_code: site.locale.language_code.clone(),
+        language_code,
         releases,
         show_support_artists: site.show_support_artists,
         site_assets,

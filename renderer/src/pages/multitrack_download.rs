@@ -180,9 +180,17 @@ pub fn multitrack_download_html(
             String::new()
         };
 
-        let t_extras = &translations.extras;
+        let extras_label = multitrack.extras_label
+            .as_deref()
+            .unwrap_or(*translations.extras);
+
+        let e_extras_label = html_escape_outside_attribute(extras_label);
+
+        // TODO: The cover_entry should probably be moved outside of the "extras"
+        // section (and be its own thing), because extras_label could now refer
+        // solely to stuff that does not include the cover (e.g. "Lyrics")
         formatdoc!(r#"
-            <div class="download_group">{t_extras}</div>
+            <div class="download_group">{e_extras_label}</div>
 
             <div class="download_formats" style="margin-bottom: 1rem;">
                 {cover_entry}

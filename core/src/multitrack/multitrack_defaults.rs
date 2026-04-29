@@ -19,6 +19,7 @@ use crate::{
     ErrorCollector,
     ExtraDownloads,
     Feeds,
+    FilesystemSafeString,
     MultilineString,
     Origin,
     PlatformIntegration,
@@ -52,6 +53,7 @@ pub struct MultitrackDefaultChains {
     pub download_links: DefaultChain<DownloadLinks>,
     pub embedding: DefaultChain<bool>,
     pub extra_downloads: DefaultChain<ExtraDownloads>,
+    pub extras_label: DefaultChain<FilesystemSafeString>,
     pub feeds: DefaultChain<Feeds>,
     pub m3u: DefaultChain<bool>,
     pub more_label: DefaultChain<String>,
@@ -74,6 +76,7 @@ pub struct MultitrackDefaults {
     pub download_links: Setting<ScopedSetting, DownloadLinks>,
     pub embedding: Setting<ScopedSetting, bool>,
     pub extra_downloads: Setting<ScopedSetting, ExtraDownloads>,
+    pub extras_label: Setting<ScopedSetting, FilesystemSafeString>,
     pub feeds: Setting<ScopedSetting, Feeds>,
     pub m3u: Setting<ScopedSetting, bool>,
     pub more_label: Setting<ScopedSetting, String>,
@@ -110,6 +113,7 @@ impl MultitrackDefaultChains {
             download_links: self.download_links.merge(&defaults.download_links, origin),
             embedding: self.embedding.merge(&defaults.embedding, origin),
             extra_downloads: self.extra_downloads.merge(&defaults.extra_downloads, origin),
+            extras_label: self.extras_label.merge(&defaults.extras_label, origin),
             feeds: self.feeds.merge(&defaults.feeds, origin),
             m3u: self.m3u.merge(&defaults.m3u, origin),
             more_label: self.more_label.merge(&defaults.more_label, origin),
@@ -134,6 +138,7 @@ impl MultitrackDefaults {
         "download_links",
         "embedding",
         "extra_downloads",
+        "extras_label",
         "feeds",
         "m3u",
         "more_label",
@@ -155,6 +160,7 @@ impl MultitrackDefaults {
         self.download_links.emit(emitter);
         self.embedding.emit(emitter);
         self.extra_downloads.emit(emitter);
+        self.extras_label.emit(emitter);
         self.feeds.emit(emitter);
         self.m3u.emit(emitter);
         self.more_label.emit(emitter);
@@ -179,6 +185,7 @@ impl MultitrackDefaults {
             download_links: Setting::new("download_links", scope),
             embedding: Setting::new("embedding", scope),
             extra_downloads: Setting::new("extra_downloads", scope),
+            extras_label: Setting::new("extras_label", scope),
             feeds: Setting::new("feeds", scope),
             m3u: Setting::new("m3u", scope),
             more_label: Setting::new("more_label", scope),
@@ -202,6 +209,7 @@ impl MultitrackDefaults {
             download_links: self.download_links.propagate(origin),
             embedding: self.embedding.propagate(origin),
             extra_downloads: self.extra_downloads.propagate(origin),
+            extras_label: self.extras_label.propagate(origin),
             feeds: self.feeds.propagate(origin),
             m3u: self.m3u.propagate(origin),
             more_label: self.more_label.propagate(origin),
@@ -232,6 +240,7 @@ impl MultitrackDefaults {
             "download_links" => self.download_links.from_manifest(element),
             "embedding" => self.embedding.from_manifest(element),
             "extra_downloads" => self.extra_downloads.from_manifest(element),
+            "extras_label" => self.extras_label.from_manifest(element),
             "feeds" => self.feeds.from_manifest(element),
             "m3u" => self.m3u.from_manifest(element),
             "more_label" => self.more_label.from_manifest(element),
@@ -275,6 +284,7 @@ impl ErrorCollector for MultitrackDefaults {
         self.download_links.collect_errors(errors, source_path);
         self.embedding.collect_errors(errors, source_path);
         self.extra_downloads.collect_errors(errors, source_path);
+        self.extras_label.collect_errors(errors, source_path);
         self.feeds.collect_errors(errors, source_path);
         self.m3u.collect_errors(errors, source_path);
         self.more_label.collect_errors(errors, source_path);
@@ -296,6 +306,7 @@ impl ErrorCollector for MultitrackDefaults {
         self.download_links.count_errors(count);
         self.embedding.count_errors(count);
         self.extra_downloads.count_errors(count);
+        self.extras_label.count_errors(count);
         self.feeds.count_errors(count);
         self.m3u.count_errors(count);
         self.more_label.count_errors(count);

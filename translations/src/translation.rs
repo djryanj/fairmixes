@@ -51,7 +51,7 @@ impl Translation {
 impl Deref for Translation {
     type Target = &'static str;
 
-    fn deref(&self) -> &Self::Target {
+    fn deref(&self) -> &&'static str {
         match self {
             Reviewed(value) => value,
             Unreviewed(value) => value,

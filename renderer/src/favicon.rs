@@ -21,7 +21,7 @@ const FAVICON_SVG: &[u8; 1109] = include_bytes!("../../assets/favicon.svg");
 
 const FAVICON_SVG_FILENAME: &str = "favicon.svg";
 
-pub fn header_tags(build: &Build, root_prefix: RootPrefix) -> String {
+pub fn header_tags(root_prefix: RootPrefix) -> String {
     let favicon_dark_png_hash = AssetHashes::FAVICON_DARK_PNG;
     let favicon_light_png_hash = AssetHashes::FAVICON_LIGHT_PNG;
     let favicon_svg_hash = AssetHashes::FAVICON_SVG;

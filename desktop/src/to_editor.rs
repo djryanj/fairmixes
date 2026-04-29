@@ -12,6 +12,7 @@ use faircamp_core::{
     DownloadLinks,
     ExtraDownloads,
     Feeds,
+    FilesystemSafeString,
     Flag,
     ImageReference,
     Link,
@@ -143,6 +144,12 @@ impl ToEditor for Feeds {
             Feeds::Podcast => SharedString::from("podcast"),
             Feeds::Textual => SharedString::from("textual")
         }
+    }
+}
+
+impl ToEditor for FilesystemSafeString {
+    fn to_editor(&self) -> SharedString {
+        SharedString::from(&**self)
     }
 }
 

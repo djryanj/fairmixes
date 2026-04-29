@@ -17,6 +17,7 @@ use crate::{
     Emitter,
     Error,
     ErrorCollector,
+    FilesystemSafeString,
     MultilineString,
     Origin,
     PlatformIntegration,
@@ -42,6 +43,7 @@ pub struct TrackDefaultChains {
     pub download_links: DefaultChain<DownloadLinks>,
     pub embedding: DefaultChain<bool>,
     pub extra_downloads: DefaultChain<bool>,
+    pub extras_label: DefaultChain<FilesystemSafeString>,
     pub more_label: DefaultChain<String>,
     pub numbering: DefaultChain<TrackNumbering>,
     pub payment_info: DefaultChain<MultilineString>,
@@ -64,6 +66,7 @@ pub struct TrackDefaults {
     pub download_links: Setting<ScopedSetting, DownloadLinks>,
     pub embedding: Setting<ScopedSetting, bool>,
     pub extra_downloads: Setting<ScopedSetting, bool>,
+    pub extras_label: Setting<ScopedSetting, FilesystemSafeString>,
     pub more_label: Setting<ScopedSetting, String>,
     pub numbering: Setting<ScopedSetting, TrackNumbering>,
     pub payment_info: Setting<ScopedSetting, MultilineString>,
@@ -92,6 +95,7 @@ impl TrackDefaultChains {
             download_links: self.download_links.merge(&defaults.download_links, origin),
             embedding: self.embedding.merge(&defaults.embedding, origin),
             extra_downloads: self.extra_downloads.merge(&defaults.extra_downloads, origin),
+            extras_label: self.extras_label.merge(&defaults.extras_label, origin),
             more_label: self.more_label.merge(&defaults.more_label, origin),
             numbering: self.numbering.merge(&defaults.numbering, origin),
             payment_info: self.payment_info.merge(&defaults.payment_info, origin),
@@ -116,6 +120,7 @@ impl TrackDefaults {
         "download_links",
         "embedding",
         "extra_downloads",
+        "extras_label",
         "more_label",
         "numbering",
         "payment_info",
@@ -137,6 +142,7 @@ impl TrackDefaults {
         self.download_links.emit(emitter);
         self.embedding.emit(emitter);
         self.extra_downloads.emit(emitter);
+        self.extras_label.emit(emitter);
         self.more_label.emit(emitter);
         self.numbering.emit(emitter);
         self.payment_info.emit(emitter);
@@ -161,6 +167,7 @@ impl TrackDefaults {
             download_links: Setting::new("download_links", scope),
             embedding: Setting::new("embedding", scope),
             extra_downloads: Setting::new("extra_downloads", scope),
+            extras_label: Setting::new("extras_label", scope),
             more_label: Setting::new("more_label", scope),
             numbering: Setting::new("numbering", scope),
             payment_info: Setting::new("payment_info", scope),
@@ -184,6 +191,7 @@ impl TrackDefaults {
             download_links: self.download_links.propagate(origin),
             embedding: self.embedding.propagate(origin),
             extra_downloads: self.extra_downloads.propagate(origin),
+            extras_label: self.extras_label.propagate(origin),
             more_label: self.more_label.propagate(origin),
             numbering: self.numbering.propagate(origin),
             payment_info: self.payment_info.propagate(origin),
@@ -214,6 +222,7 @@ impl TrackDefaults {
             "download_links" => self.download_links.from_manifest(element),
             "embedding" => self.embedding.from_manifest(element),
             "extra_downloads" => self.extra_downloads.from_manifest(element),
+            "extras_label" => self.extras_label.from_manifest(element),
             "numbering" => self.numbering.from_manifest(element),
             "more_label" => self.more_label.from_manifest(element),
             "payment_info" => self.payment_info.from_manifest(element),
@@ -257,6 +266,7 @@ impl ErrorCollector for TrackDefaults {
         self.download_links.collect_errors(errors, source_path);
         self.embedding.collect_errors(errors, source_path);
         self.extra_downloads.collect_errors(errors, source_path);
+        self.extras_label.collect_errors(errors, source_path);
         self.more_label.collect_errors(errors, source_path);
         self.numbering.collect_errors(errors, source_path);
         self.payment_info.collect_errors(errors, source_path);
@@ -278,6 +288,7 @@ impl ErrorCollector for TrackDefaults {
         self.download_links.count_errors(count);
         self.embedding.count_errors(count);
         self.extra_downloads.count_errors(count);
+        self.extras_label.count_errors(count);
         self.more_label.count_errors(count);
         self.numbering.count_errors(count);
         self.payment_info.count_errors(count);

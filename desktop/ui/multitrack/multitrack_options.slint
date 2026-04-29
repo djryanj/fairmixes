@@ -100,7 +100,7 @@ export component MultitrackOptions inherits Pane {
 
     Field {
         docs: MultitrackDocs.more_label;
-        label: @tr("'More'-Label (Label for additional content)");
+        label: @tr("More-Label (Label for additional content)");
         option: multitrack_options.more_label;
     }
 
@@ -124,6 +124,13 @@ export component MultitrackOptions inherits Pane {
         option: multitrack_options.extra_downloads;
         option_labels: ["Bundled", "Separate", "Bundled & Separate", "Disabled"];
         option_values: ["bundled", "separate", "bundled+separate", "disabled"];
+    }
+
+    Field {
+        docs: MultitrackDocs.extras_label;
+        label: @tr("Extras-Label (Label for additional downloadable files)");
+        option: multitrack_options.extras_label;
+        validation: FieldValidation.FilesystemSafeString;
     }
 
     Select {

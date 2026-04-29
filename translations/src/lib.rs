@@ -123,6 +123,8 @@ fn check_translations() {
     ];
 
     for translations in LOCALES {
+        // Ensure translations that should contain replacable placeholders
+        // contain all that they are supposed to
         assert!(&translations.audio_player_widget_for_xxx.contains("{title}"));
         assert!(&translations.javascript_is_disabled_listen_at_xxx.contains("{link}"));
         assert!(&translations.nothing_found_for_xxx.contains("{query}"));
@@ -144,6 +146,8 @@ fn check_translations() {
 
         let disallowed_char = |c: char| !c.is_ascii_alphanumeric() && c != '-';
 
+        // Ensure that translated permalinks adhere to the character usage
+        // constraints (alphanumeric plus dashes)
         assert!(!&translations.downloads_permalink.contains(disallowed_char));
         assert!(!&translations.image_descriptions_permalink.contains(disallowed_char));
         assert!(!&translations.purchase_permalink.contains(disallowed_char));

@@ -72,6 +72,8 @@ export global Globals  {
     pure callback validate_date(value: string) -> string;
     pure callback validate_datetime(value: string) -> string;
 
+    pure callback validate_filesystem_safe_string(string: string) -> string;
+
     // TODO: Return line number (and potentially additonal context) regarding
     // why it didn't validate
     pure callback validate_download_codes(lines: string) -> bool;
@@ -80,7 +82,7 @@ export global Globals  {
     // why it didn't validate
     pure callback validate_podcast_categories(lines: string) -> bool;
 
-    /// Used by Permalink components to validate the input (returns
+    /// Used by the Field component to validate the input (returns
     /// an empty string for valid permalinks, otherwise a possible
     /// valid alternative to the invalid input)
     pure callback validate_permalink(permalink: string) -> string;

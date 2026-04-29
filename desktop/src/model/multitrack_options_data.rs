@@ -95,6 +95,12 @@ impl MultitrackOptionsData {
             Some(ExtraDownloads::default())
         );
 
+        let extras_label = OptionData::with_default_chain(
+            &multitrack_default_chains.extras_label,
+            id.for_setting(SettingId::ExtrasLabel),
+            &multitrack_options.extras_label,
+            None
+        );
 
         let feeds = OptionData::with_default_chain(
             &multitrack_default_chains.feeds,
@@ -224,6 +230,7 @@ impl MultitrackOptionsData {
             download_formats,
             embedding,
             extra_downloads,
+            extras_label,
             feeds,
             homepage,
             last_update,

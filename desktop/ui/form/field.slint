@@ -13,6 +13,7 @@ import { Default } from "./default.slint";
 export enum FieldValidation {
     Date,
     DateTime,
+    FilesystemSafeString,
     None,
     Permalink,
     Price,
@@ -202,6 +203,14 @@ export component Field inherits VerticalLayout {
                         validation_error = "";
                     } else {
                         validation_error = @tr("Invalid datetime '{}'", error);
+                    }
+                } else if validation == FieldValidation.FilesystemSafeString {
+                    let suggestion = Globals.validate_filesystem_safe_string(text);
+
+                    if suggestion.is_empty {
+                        validation_error = "";
+                    } else {
+                        validation_error = @tr("This string is not safe for use in the filesystem, an allowed version would be '{}'", suggestion);
                     }
                 } else if validation == FieldValidation.Permalink {
                     let suggestion = Globals.validate_permalink(text);

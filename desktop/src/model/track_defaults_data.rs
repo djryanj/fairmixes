@@ -72,6 +72,13 @@ impl TrackDefaultsData {
             Some(true)
         );
 
+        let extras_label = OptionData::with_default_chain(
+            &track_default_chains.extras_label,
+            id.for_setting(SettingId::ExtrasLabel),
+            &track_defaults.extras_label,
+            None
+        );
+
         let more_label = OptionData::with_default_chain(
             &track_default_chains.more_label,
             id.for_setting(SettingId::MoreLabel),
@@ -155,6 +162,7 @@ impl TrackDefaultsData {
             download_formats,
             embedding,
             extra_downloads,
+            extras_label,
             more_label,
             numbering,
             payment_info,
@@ -209,6 +217,12 @@ impl TrackDefaultsData {
             id.for_setting(SettingId::ExtraDownloads),
             &track_defaults.extra_downloads,
             Some(true)
+        );
+
+        let extras_label = OptionData::without_default_chain2(
+            id.for_setting(SettingId::ExtrasLabel),
+            &track_defaults.extras_label,
+            None
         );
 
         let more_label = OptionData::without_default_chain2(
@@ -283,6 +297,7 @@ impl TrackDefaultsData {
             download_formats,
             embedding,
             extra_downloads,
+            extras_label,
             more_label,
             numbering,
             payment_info,

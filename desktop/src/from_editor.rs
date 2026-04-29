@@ -17,6 +17,7 @@ use faircamp_core::{
     ExtraDownloads,
     Feed,
     Feeds,
+    FilesystemSafeString,
     Flag,
     ImageReference,
     Link,
@@ -127,6 +128,12 @@ impl FromEditor for Feeds {
                     .into()
             }
         }
+    }
+}
+
+impl FromEditor for FilesystemSafeString {
+    fn from_editor(string: &str) -> FilesystemSafeString {
+        FilesystemSafeString::try_from(string).unwrap()
     }
 }
 

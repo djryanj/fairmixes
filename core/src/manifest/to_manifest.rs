@@ -12,6 +12,7 @@ use crate::{
     DownloadLinks,
     ExtraDownloads,
     Feeds,
+    FilesystemSafeString,
     Flag,
     ImageReference,
     Link,
@@ -202,6 +203,16 @@ impl ToManifest for Feeds {
             Feeds::Podcast => format!("{scope_prefix}{key}: podcast"),
             Feeds::Textual => format!("{scope_prefix}{key}: textual")
         }
+    }
+}
+
+impl ToManifest for FilesystemSafeString {
+    fn to_manifest(
+        &self,
+        key: &str,
+        scope_prefix: &str
+    ) -> String {
+        format!("{scope_prefix}{key}: {self}")
     }
 }
 

@@ -73,6 +73,13 @@ impl MultitrackDefaultsData {
             Some(ExtraDownloads::default())
         );
 
+        let extras_label = OptionData::with_default_chain(
+            &multitrack_default_chains.extras_label,
+            id.for_setting(SettingId::ExtrasLabel),
+            &multitrack_defaults.extras_label,
+            None
+        );
+
         let feeds = OptionData::with_default_chain(
             &multitrack_default_chains.feeds,
             id.for_setting(SettingId::Feeds),
@@ -148,6 +155,7 @@ impl MultitrackDefaultsData {
             download_formats,
             embedding,
             extra_downloads,
+            extras_label,
             feeds,
             m3u,
             more_label,
@@ -201,6 +209,12 @@ impl MultitrackDefaultsData {
             id.for_setting(SettingId::ExtraDownloads),
             &multitrack_defaults.extra_downloads,
             Some(ExtraDownloads::default())
+        );
+
+        let extras_label = OptionData::without_default_chain2(
+            id.for_setting(SettingId::ExtrasLabel),
+            &multitrack_defaults.extras_label,
+            None
         );
 
         let feeds = OptionData::without_default_chain2(
@@ -268,6 +282,7 @@ impl MultitrackDefaultsData {
             download_formats,
             embedding,
             extra_downloads,
+            extras_label,
             feeds,
             m3u,
             more_label,

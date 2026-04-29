@@ -39,7 +39,7 @@ export component TrackDefaults inherits Pane {
 
     Field {
         docs: TrackDocs.more_label;
-        label: @tr("'More'-Label (Label for additional content)");
+        label: @tr("More-Label (Label for additional content)");
         option: track_defaults.more_label;
     }
 
@@ -63,6 +63,13 @@ export component TrackDefaults inherits Pane {
         option: track_defaults.extra_downloads;
         option_labels: ["Enabled", "Disabled"];
         option_values: ["true", "false"];
+    }
+
+    Field {
+        docs: TrackDocs.extras_label;
+        label: @tr("Extras-Label (Label for additional downloadable files)");
+        option: track_defaults.extras_label;
+        validation: FieldValidation.FilesystemSafeString;
     }
 
     Select {

@@ -352,7 +352,7 @@ impl Layout {
         }
 
         if site.favicon {
-            let favicon_tags = favicon::header_tags(build, root_prefix);
+            let favicon_tags = favicon::header_tags(root_prefix);
             add_extra_meta(&favicon_tags);
         }
 

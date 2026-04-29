@@ -255,6 +255,17 @@ impl Track {
             .unwrap_or(true)
     }
 
+    /// Optional custom label for any additional files that are supplied
+    /// alongside the track. This affects both the folder name used for
+    /// extras inside of download archives, as well as the labelling on the
+    /// website for these files. By default it's "Extras".
+    pub fn extras_label(&self) -> Option<&String> {
+        self.manifest.locals.extras_label
+            .value()
+            .or(self.default_chains.extras_label.closest())
+            .map(|filesystem_safe_string| &**filesystem_safe_string)
+    }
+
     pub fn homepage(&self) -> bool {
         self.manifest.locals.homepage.is_set() || false
     }

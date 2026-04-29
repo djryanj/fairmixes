@@ -25,6 +25,7 @@ use crate::{
     Cache,
     Context,
     DownloadAccessBundle,
+    Locale,
     Multitrack,
     MutateStale,
     Processing,
@@ -117,6 +118,7 @@ pub fn preprocess_downloadable_files<R: Reporter>(
     build_invocation_time: DateTime<Utc>,
     cache: &Mutex<Cache>,
     context: &Context,
+    locale: &Locale,
     multitrack: &Multitrack,
     processing: &Processing<R>,
     site: &Site
@@ -129,6 +131,7 @@ pub fn preprocess_downloadable_files<R: Reporter>(
 
     let archives = multitrack.get_or_create_archives(
         cache,
+        locale,
         site
     );
 
@@ -248,14 +251,11 @@ pub fn preprocess_downloadable_files<R: Reporter>(
             {
                 let mut used_filenames_track_level = HashSet::new();
 
-                let t_extras = &site.locale.translations.extras;
+                let extras_label = track.extras_label()
+                    .map(|string| string.as_str())
+                    .unwrap_or(*locale.translations.extras);
 
-                // TODO: The translation of "Extras" inside the multitrack
-                // download archive depending on the site.locale
-                // implies that the locale (or more correct/efficient
-                // yet, the resolved translation itself) needs to be factored
-                // into the dependency graph (i.e. signature) of the archive.
-                let extra_dirname = format!("{track_basename} ({t_extras})");
+                let extra_dirname = format!("{track_basename} ({extras_label})");
 
                 zip_writer.add_directory(&extra_dirname, options).unwrap();
 
@@ -425,6 +425,7 @@ pub fn preprocess_multitrack<R: Reporter>(
     build_invocation_time: DateTime<Utc>,
     cache: &Mutex<Cache>,
     context: &Context,
+    locale: &Locale,
     multitrack: &Multitrack,
     processing: &Processing<R>,
     site: &Site
@@ -546,6 +547,7 @@ pub fn preprocess_multitrack<R: Reporter>(
         build_invocation_time,
         cache,
         context,
+        locale,
         multitrack,
         processing,
         site
@@ -592,6 +594,7 @@ pub fn preprocess_multitrack<R: Reporter>(
         embedding: multitrack.embedding(),
         extra_downloads: multitrack.extra_downloads().clone(),
         extras,
+        extras_label: multitrack.extras_label().cloned(),
         feed_image,
         feeds: multitrack.feeds().into(),
         homepage: multitrack.homepage(),

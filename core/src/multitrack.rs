@@ -27,6 +27,7 @@ use crate::{
     FileMeta,
     ImageView,
     Link,
+    Locale,
     Manifest,
     MultitrackSubdir,
     Origin,
@@ -395,12 +396,21 @@ impl Multitrack {
         main_artists_from_most_recurring_artist_tags
     }
 
+    pub fn dir_name(&self) -> &str {
+        self.source_path.final_dir_unchecked()
+    }
+
     pub fn download_access(&self) -> DownloadAccess {
         self.manifest.locals.download_access
             .value()
             .copied()
             .or(self.default_chains.multitrack.download_access.closest().copied())
             .unwrap_or(DownloadAccess::Free)
+    }
+
+    pub fn download_assets_available(&self) -> bool {
+        !self.download_formats().is_empty() ||
+        (self.extra_downloads().enabled() && !self.extras.is_empty())
     }
 
     pub fn download_codes(&self) -> &[String] {
@@ -425,6 +435,20 @@ impl Multitrack {
             .or(self.default_chains.multitrack.download_links.closest())
             .map(|vec| vec.as_slice())
             .unwrap_or(&[])
+    }
+
+    /// Optional custom label for any additional files that are supplied
+    /// alongside the multitrack release. This affects the labelling on the
+    /// website for these files. By default it's "Extras". For now this
+    /// does *not* affect how (multitrack-level) extras are written to the
+    /// download archives, because they are simply placed in the root of
+    /// the archive rather than placed in their own directory (as is done
+    /// for bundled track extras though).
+    pub fn extras_label(&self) -> Option<&String> {
+        self.manifest.locals.extras_label
+            .value()
+            .or(self.default_chains.multitrack.extras_label.closest())
+            .map(|filesystem_safe_string| &**filesystem_safe_string)
     }
 
     pub fn embedding(&self) -> bool {
@@ -462,6 +486,7 @@ impl Multitrack {
     pub fn get_or_create_archives(
         &self,
         cache: &Mutex<Cache>,
+        locale: &Locale,
         site: &Site
     ) -> Arc<Archives> {
         let mut hasher = DefaultHasher::new();
@@ -526,21 +551,19 @@ impl Multitrack {
                 let mut extras_sorted = track.extras.clone();
                 extras_sorted.sort_by(|a, b| a.sanitized_filename.cmp(&b.sanitized_filename));
                 extras_sorted.hash(&mut hasher);
+
+                let extras_label = track
+                    .extras_label()
+                    .map(|string| string.as_str())
+                    .unwrap_or(&**locale.translations.extras);
+
+                extras_label.hash(&mut hasher);
             }
         }
 
         let signature = hasher.finish();
 
         cache.lock().unwrap().get_or_create_archives(signature)
-    }
-
-    pub fn dir_name(&self) -> &str {
-        self.source_path.final_dir_unchecked()
-    }
-
-    pub fn download_assets_available(&self) -> bool {
-        !self.download_formats().is_empty() ||
-        (self.extra_downloads().enabled() && !self.extras.is_empty())
     }
 
     pub fn homepage(&self) -> bool {

@@ -59,7 +59,6 @@ pub struct Site {
     pub feature_support_artists: bool,
     // TODO: Can we drop this?
     pub label_mode: bool,
-    pub locale: Locale,
     pub main_artists: Vec<Arc<Artist>>,
     pub manifest: Manifest<SiteDefaults, SiteOptions>,
     pub show_support_artists: bool,
@@ -523,6 +522,13 @@ impl Site {
         errors
     }
 
+    pub fn language(&self) -> String {
+        self.manifest.locals.language
+            .value()
+            .cloned()
+            .unwrap_or_else(|| String::from("en"))
+    }
+
     pub fn local_error_count(&self) -> usize {
         let mut count = 0;
         count += self.dir_errors.len();        
@@ -549,7 +555,6 @@ impl Site {
             dirs: Vec::new(),
             feature_support_artists: false,
             label_mode: false,
-            locale: Locale::default(),
             main_artists: Vec::new(),
             manifest,
             show_support_artists: false,

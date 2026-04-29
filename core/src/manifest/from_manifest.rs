@@ -17,6 +17,7 @@ use crate::{
     ExtraDownloads,
     Feed,
     Feeds,
+    FilesystemSafeString,
     Link,
     Permalink,
     PlatformIntegration,
@@ -506,6 +507,43 @@ impl FromManifest for Feeds {
     }
 }
 
+impl FromManifest for FilesystemSafeString {
+    fn from_manifest(
+        element: &dyn RootElement
+    ) -> Result<FilesystemSafeString, InvalidOptionError> {
+        if let Ok(field) = element.as_field() {
+            if let Ok(result) = field.value() {
+                if let Some(value) = result {
+                    return FilesystemSafeString::try_from(value)
+                        .map_err(|valid_suggestion| {
+                            fn message(data: &CustomMessageData, _key: &str, _scope: &DerivedScope) -> String {
+                                let (invalid_string, valid_suggestion) = data.double_string();
+                                formatdoc!("'{invalid_string}' is not safe for use in the filesystem, an allowed version would be '{valid_suggestion}'")
+                            }
+
+                            let data = CustomMessageData::DoubleString((
+                                value.to_string(),
+                                valid_suggestion.to_string()
+                            ));
+
+                            InvalidOptionError::CustomMessage { data, message }
+                        });
+                }
+            }
+        }
+
+        fn examples(key: &str, scope: &DerivedScope) -> String {
+            formatdoc!(r#"
+                {scope}{key} needs to be provided as a field with a value, for instance:
+
+                {scope}{key}: Example
+            "#)
+        }
+
+        Err(InvalidOptionError::NoFieldWithValue { examples })
+    }
+}
+
 impl FromManifest for MultilineString {
     fn from_manifest(
         element: &dyn RootElement
@@ -604,9 +642,12 @@ impl FromManifest for Permalink {
             }
         }
 
-        // TODO: Implement
-        fn examples(_key: &str, _scope: &DerivedScope) -> String {
-            format!("")
+        fn examples(key: &str, scope: &DerivedScope) -> String {
+            formatdoc!(r#"
+                {scope}{key} needs to be provided as a field with a value, for instance:
+
+                {scope}{key}: example-permalink
+            "#)
         }
 
         Err(InvalidOptionError::NoFieldWithValue { examples })
