@@ -11,6 +11,7 @@ use crate::{
     DownloadFormats,
     DownloadLink,
     EnabledBool,
+    ExternalUrl,
     ExtraDownloads,
     Feeds,
     FilesystemSafeString,
@@ -148,6 +149,16 @@ impl ToManifest for EnabledBool {
     ) -> String {
         let value = if self.into() { "enabled" } else { "disabled" };
         format!("{scope_prefix}{key}: {value}")
+    }
+}
+
+impl ToManifest for ExternalUrl {
+    fn to_manifest(
+        &self,
+        key: &str,
+        scope_prefix: &str
+    ) -> String {
+        format!("{scope_prefix}{key}: {self}")
     }
 }
 

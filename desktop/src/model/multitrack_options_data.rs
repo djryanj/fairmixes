@@ -96,6 +96,11 @@ impl MultitrackOptionsData {
             Some(EnabledBool::Disabled)
         );
 
+        let external_page = OptionData::without_default_chain(
+            id.for_setting(SettingId::ExternalPage),
+            &multitrack_options.external_page
+        );
+
         let extra_downloads = OptionData::with_default_chain(
             &multitrack_default_chains.extra_downloads,
             id.for_setting(SettingId::ExtraDownloads),
@@ -238,6 +243,7 @@ impl MultitrackOptionsData {
             download_formats,
             download_links,
             embedding,
+            external_page,
             extra_downloads,
             extras_label,
             feeds,

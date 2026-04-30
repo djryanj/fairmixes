@@ -104,6 +104,11 @@ impl TrackOptionsData {
             Some(EnabledBool::Disabled)
         );
 
+        let external_page = OptionData::without_default_chain(
+            id.for_setting(SettingId::ExternalPage),
+            &track_options.external_page
+        );
+
         let extra_downloads = OptionData::with_default_chain(
             &track_default_chains.extra_downloads,
             id.for_setting(SettingId::ExtraDownloads),
@@ -144,7 +149,8 @@ impl TrackOptionsData {
             &track_options.more_label,
             // TODO: Would be great to have "More" here as the system default,
             // but for this we need to access translations, which might be a
-            // whole lot of work.
+            // whole lot of work. Also applies elsewhere and for extras_label
+            // as well.
             None
         );
 
@@ -272,6 +278,7 @@ impl TrackOptionsData {
             download_formats,
             download_links,
             embedding,
+            external_page,
             extra_downloads,
             extras_label,
             homepage,

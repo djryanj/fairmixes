@@ -60,6 +60,7 @@ export component ArtistOptions inherits Pane {
         docs: ArtistDocs.external_page;
         label: @tr("External Page");
         option: artist_options.external_page;
+        validation: FieldValidation.Url;
     }
 
     MultilineField {

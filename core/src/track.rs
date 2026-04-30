@@ -248,6 +248,16 @@ impl Track {
             .unwrap_or(false)
     }
 
+    /// This is only set when the external_page option is specified in the
+    /// track manifest. Its presence indicates that we don't generate
+    /// an internal track page, but instead link to the track on
+    /// an external page.
+    pub fn external_page(&self) -> Option<&String> {
+        self.manifest.locals.external_page
+            .value()
+            .map(|external_url| external_url.as_string())
+    }
+
     pub fn extra_downloads(&self) -> bool {
         self.manifest.locals.extra_downloads
             .value()

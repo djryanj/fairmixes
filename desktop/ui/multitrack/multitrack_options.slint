@@ -52,6 +52,13 @@ export component MultitrackOptions inherits Pane {
         validation: FieldValidation.Permalink;
     }
 
+    Field {
+        docs: MultitrackDocs.external_page;
+        label: @tr("External Page");
+        option: multitrack_options.external_page;
+        validation: FieldValidation.Url;
+    }
+
     MultilineField {
         docs: MultitrackDocs.synopsis;
         label: @tr("Synopsis");

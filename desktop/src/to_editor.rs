@@ -11,6 +11,7 @@ use faircamp_core::{
     DownloadFormats,
     DownloadLink,
     EnabledBool,
+    ExternalUrl,
     ExtraDownloads,
     Feeds,
     FilesystemSafeString,
@@ -107,6 +108,12 @@ impl ToEditor for EnabledBool {
             EnabledBool::Disabled => SharedString::from("disabled"),
             EnabledBool::Enabled => SharedString::from("enabled")
         }
+    }
+}
+
+impl ToEditor for ExternalUrl {
+    fn to_editor(&self) -> SharedString {
+        SharedString::from(self.as_str())
     }
 }
 

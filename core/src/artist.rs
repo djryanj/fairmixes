@@ -156,12 +156,14 @@ impl Artist {
         count
     }
 
-    /// This is only set when an external_page option is specified for an
-    /// artist in a manifest. Its presence indicates that we don't generate
-    /// an internal (featured) artist page, but instead link to the artist on
+    /// This is only set when the external_page option is specified in the
+    /// artist manifest. Its presence indicates that we don't generate
+    /// an internal artist page, but instead link to the artist on
     /// an external page.
     pub fn external_page(&self) -> Option<&String> {
-        self.manifest.locals.external_page.value()
+        self.manifest.locals.external_page
+            .value()
+            .map(|external_url| external_url.as_string())
     }
 
     /// If an artist is found on a release/track under one of their false

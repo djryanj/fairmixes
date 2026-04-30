@@ -14,6 +14,7 @@ use crate::{
     EnabledBool,
     Error,
     ErrorCollector,
+    ExternalUrl,
     Flag,
     Feeds,
     ImageReference,
@@ -36,7 +37,7 @@ use crate::{
 pub struct ArtistOptions {
     pub aliases: Setting<MaybeScopedSetting, Vec<String>>,
     pub copy_link: Setting<MaybeScopedSetting, EnabledBool>,
-    pub external_page: Setting<MaybeScopedSetting, String>,
+    pub external_page: Setting<MaybeScopedSetting, ExternalUrl>,
     pub false_aliases: Setting<MaybeScopedSetting, Vec<String>>,
     pub feeds: Setting<MaybeScopedSetting, Feeds>,
     pub homepage: Setting<MaybeScopedSetting, Flag>,

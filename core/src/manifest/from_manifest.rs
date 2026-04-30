@@ -15,6 +15,7 @@ use crate::{
     DownloadFormats,
     DownloadLink,
     EnabledBool,
+    ExternalUrl,
     ExtraDownloads,
     Feed,
     Feeds,
@@ -355,6 +356,44 @@ impl FromManifest for DownloadFormats {
         let data = CustomMessageData::None;
 
         Err(InvalidOptionError::CustomMessage { data, message })
+    }
+}
+
+impl FromManifest for ExternalUrl {
+    fn from_manifest(
+        element: &dyn RootElement
+    ) -> Result<ExternalUrl, InvalidOptionError> {
+        if let Ok(field) = element.as_field() {
+            if let Ok(result) = field.value() {
+                if let Some(value) = result {
+                    return ExternalUrl::try_from(value)
+                        .map_err(|err| {
+                            fn message(data: &CustomMessageData, key: &str, scope: &DerivedScope) -> String {
+                                let err = data.string();
+
+                                formatdoc!(r##"
+                                    The url supplied for {scope}{key} seems to be malformed ({err}).
+                                    Only full urls (e.g. "https://example.com") are supported.
+                                "##)
+                            }
+
+                            let data = CustomMessageData::String(err.to_string());
+
+                            InvalidOptionError::CustomMessage { data, message }
+                        });
+                }
+            }
+        }
+
+        fn examples(key: &str, scope: &DerivedScope) -> String {
+            formatdoc!(r#"
+                {scope}{key} needs to be provided as a field with a URL value, for instance:
+
+                {scope}{key}: https://example.com
+            "#)
+        }
+
+        Err(InvalidOptionError::NoFieldWithValue { examples })
     }
 }
 
@@ -772,10 +811,11 @@ impl FromManifest for SiteUrl {
                     match SiteUrl::parse(value) {
                         Ok(site_url) => return Ok(site_url),
                         Err(err) => {
-                            fn message(data: &CustomMessageData, _key: &str, _scope: &DerivedScope) -> String {
+                            fn message(data: &CustomMessageData, key: &str, scope: &DerivedScope) -> String {
                                 let err = data.string();
+
                                 formatdoc!(r##"
-                                    The url supplied for base_url seems to be malformed ({err}).
+                                    The url supplied for {scope}{key} seems to be malformed ({err}).
                                     Only full urls (e.g. "https://example.com") are supported.
                                 "##)
                             }
@@ -789,9 +829,12 @@ impl FromManifest for SiteUrl {
             }
         }
 
-        // TODO: Implement
-        fn examples(_key: &str, _scope: &DerivedScope) -> String {
-            format!("")
+        fn examples(key: &str, scope: &DerivedScope) -> String {
+            formatdoc!(r#"
+                {scope}{key} needs to be provided as a field with a URL value, for instance:
+
+                {scope}{key}: https://example.com
+            "#)
         }
 
         Err(InvalidOptionError::NoFieldWithValue { examples })

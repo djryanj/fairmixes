@@ -438,6 +438,16 @@ impl Multitrack {
             .unwrap_or(&[])
     }
 
+    /// This is only set when the external_page option is specified in the
+    /// multitrack manifest. Its presence indicates that we don't generate
+    /// an internal multitrack page, but instead link to the multitrack on
+    /// an external page.
+    pub fn external_page(&self) -> Option<&String> {
+        self.manifest.locals.external_page
+            .value()
+            .map(|external_url| external_url.as_string())
+    }
+
     /// Optional custom label for any additional files that are supplied
     /// alongside the multitrack release. This affects the labelling on the
     /// website for these files. By default it's "Extras". For now this

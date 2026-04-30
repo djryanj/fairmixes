@@ -18,6 +18,7 @@ use crate::{
     EnabledBool,
     Error,
     ErrorCollector,
+    ExternalUrl,
     FilesystemSafeString,
     Flag,
     ImageReference,
@@ -52,6 +53,7 @@ pub struct TrackOptions {
     pub download_formats: Setting<MaybeScopedSetting, DownloadFormats>,
     pub download_links: Setting<MaybeScopedSetting, Vec<DownloadLink>>,
     pub embedding: Setting<MaybeScopedSetting, EnabledBool>,
+    pub external_page: Setting<MaybeScopedSetting, ExternalUrl>,
     pub extra_downloads: Setting<MaybeScopedSetting, EnabledBool>,
     pub extras_label: Setting<MaybeScopedSetting, FilesystemSafeString>,
     pub homepage: Setting<MaybeScopedSetting, Flag>,
@@ -89,6 +91,7 @@ impl TrackOptions {
         "download_formats",
         "download_links",
         "embedding",
+        "external_page",
         "extra_downloads",
         "extras_label",
         "homepage",
@@ -125,6 +128,7 @@ impl TrackOptions {
         self.download_formats.emit(emitter);
         self.download_links.emit(emitter);
         self.embedding.emit(emitter);
+        self.external_page.emit(emitter);
         self.extra_downloads.emit(emitter);
         self.extras_label.emit(emitter);
         self.homepage.emit(emitter);
@@ -164,6 +168,7 @@ impl TrackOptions {
             download_formats: Setting::new("download_formats", scope),
             download_links: Setting::new("download_links", scope),
             embedding: Setting::new("embedding", scope),
+            external_page: Setting::new("external_page", scope),
             extra_downloads: Setting::new("extra_downloads", scope),
             extras_label: Setting::new("extras_label", scope),
             homepage: Setting::new("homepage", scope),
@@ -218,6 +223,7 @@ impl TrackOptions {
             "download_formats" => self.download_formats.from_manifest(element, explicit_scope),
             "download_links" => self.download_links.from_manifest(element, explicit_scope),
             "embedding" => self.embedding.from_manifest(element, explicit_scope),
+            "external_page" => self.external_page.from_manifest(element, explicit_scope),
             "extra_downloads" => self.extra_downloads.from_manifest(element, explicit_scope),
             "extras_label" => self.extras_label.from_manifest(element, explicit_scope),
             "homepage" => self.homepage.from_manifest(element, explicit_scope),
@@ -277,6 +283,7 @@ impl ErrorCollector for TrackOptions {
         self.download_formats.collect_errors(errors, source_path);
         self.download_links.collect_errors(errors, source_path);
         self.embedding.collect_errors(errors, source_path);
+        self.external_page.collect_errors(errors, source_path);
         self.extra_downloads.collect_errors(errors, source_path);
         self.extras_label.collect_errors(errors, source_path);
         self.homepage.collect_errors(errors, source_path);
@@ -313,6 +320,7 @@ impl ErrorCollector for TrackOptions {
         self.download_formats.count_errors(count);
         self.download_links.count_errors(count);
         self.embedding.count_errors(count);
+        self.external_page.count_errors(count);
         self.extra_downloads.count_errors(count);
         self.extras_label.count_errors(count);
         self.homepage.count_errors(count);

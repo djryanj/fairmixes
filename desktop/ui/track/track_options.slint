@@ -58,6 +58,13 @@ export component TrackOptions inherits Pane {
         validation: FieldValidation.Permalink;
     }
 
+    Field {
+        docs: TrackDocs.external_page;
+        label: @tr("External Page");
+        option: track_options.external_page;
+        validation: FieldValidation.Url;
+    }
+
     MultilineField {
         docs: TrackDocs.synopsis;
         label: @tr("Synopsis");

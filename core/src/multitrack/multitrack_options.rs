@@ -18,6 +18,7 @@ use crate::{
     EnabledBool,
     Error,
     ErrorCollector,
+    ExternalUrl,
     ExtraDownloads,
     FilesystemSafeString,
     Flag,
@@ -51,6 +52,7 @@ pub struct MultitrackOptions {
     pub download_formats: Setting<MaybeScopedSetting, DownloadFormats>,
     pub download_links: Setting<MaybeScopedSetting, Vec<DownloadLink>>,
     pub embedding: Setting<MaybeScopedSetting, EnabledBool>,
+    pub external_page: Setting<MaybeScopedSetting, ExternalUrl>,
     pub extra_downloads: Setting<MaybeScopedSetting, ExtraDownloads>,
     pub extras_label: Setting<MaybeScopedSetting, FilesystemSafeString>,
     pub feeds: Setting<MaybeScopedSetting, Feeds>,
@@ -87,6 +89,7 @@ impl MultitrackOptions {
         "download_formats",
         "download_links",
         "embedding",
+        "external_page",
         "extra_downloads",
         "extras_label",
         "feeds",
@@ -122,6 +125,7 @@ impl MultitrackOptions {
         self.download_formats.emit(emitter);
         self.download_links.emit(emitter);
         self.embedding.emit(emitter);
+        self.external_page.emit(emitter);
         self.extra_downloads.emit(emitter);
         self.extras_label.emit(emitter);
         self.feeds.emit(emitter);
@@ -160,6 +164,7 @@ impl MultitrackOptions {
             download_formats: Setting::new("download_formats", scope),
             download_links: Setting::new("download_links", scope),
             embedding: Setting::new("embedding", scope),
+            external_page: Setting::new("external_page", scope),
             extra_downloads: Setting::new("extra_downloads", scope),
             extras_label: Setting::new("extras_label", scope),
             feeds: Setting::new("feeds", scope),
@@ -213,6 +218,7 @@ impl MultitrackOptions {
             "download_formats" => self.download_formats.from_manifest(element, explicit_scope),
             "download_links" => self.download_links.from_manifest(element, explicit_scope),
             "embedding" => self.embedding.from_manifest(element, explicit_scope),
+            "external_page" => self.external_page.from_manifest(element, explicit_scope),
             "extra_downloads" => self.extra_downloads.from_manifest(element, explicit_scope),
             "extras_label" => self.extras_label.from_manifest(element, explicit_scope),
             "feeds" => self.feeds.from_manifest(element, explicit_scope),
@@ -271,6 +277,7 @@ impl ErrorCollector for MultitrackOptions {
         self.download_formats.collect_errors(errors, source_path);
         self.download_links.collect_errors(errors, source_path);
         self.embedding.collect_errors(errors, source_path);
+        self.external_page.collect_errors(errors, source_path);
         self.extra_downloads.collect_errors(errors, source_path);
         self.extras_label.collect_errors(errors, source_path);
         self.feeds.collect_errors(errors, source_path);
@@ -306,6 +313,7 @@ impl ErrorCollector for MultitrackOptions {
         self.download_formats.count_errors(count);
         self.download_links.count_errors(count);
         self.embedding.count_errors(count);
+        self.external_page.count_errors(count);
         self.extra_downloads.count_errors(count);
         self.extras_label.count_errors(count);
         self.feeds.count_errors(count);

@@ -16,6 +16,7 @@ use faircamp_core::{
     DownloadFormats,
     DownloadLink,
     EnabledBool,
+    ExternalUrl,
     ExtraDownloads,
     Feed,
     Feeds,
@@ -104,6 +105,12 @@ impl FromEditor for EnabledBool {
             "enabled" => EnabledBool::Enabled,
             _ => unimplemented!()
         }
+    }
+}
+
+impl FromEditor for ExternalUrl {
+    fn from_editor(string: &str) -> ExternalUrl {
+        ExternalUrl::try_from(string).unwrap()
     }
 }
 
