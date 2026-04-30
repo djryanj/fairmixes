@@ -7,10 +7,12 @@ import { DocsLink } from "docs_link.slint";
 import { Globals } from "globals.slint";
 import { AttributeData, DocsData, OptionData } from "model.slint";
 import { SavedHint } from "saved_hint.slint";
+import { Validation } from "validation.slint";
 
 import { Default } from "./default.slint";
 
-export enum AttributesValidation {
+export enum AttributesFieldValidation {
+    DownloadLinks,
     Links
 }
 
@@ -85,7 +87,7 @@ export component AttributesField inherits VerticalLayout {
     in property <string> key_label;
     in property <string> label;
     in property <OptionData> option;
-    in property <AttributesValidation> validation;
+    in property <AttributesFieldValidation> validation;
     in property <string> value_label;
 
     property <string> active_valid: option.valid.length > 0 ? option.valid[option.valid.length - 1] : "";
@@ -251,8 +253,14 @@ export component AttributesField inherits VerticalLayout {
 
                 edit_intent = true;
 
-                if validation == AttributesValidation.Links {
-                    if Globals.validate_links(attributes) {
+                if validation == AttributesFieldValidation.DownloadLinks {
+                    if Validation.validate_download_links(attributes) {
+                        validation_error = "";
+                    } else {
+                        validation_error = @tr("Invalid: Make sure all links have both a label and a valid URL target (valid url or anchor)");
+                    }
+                } else if validation == AttributesFieldValidation.Links {
+                    if Validation.validate_links(attributes) {
                         validation_error = "";
                     } else {
                         validation_error = @tr("Invalid: Make sure all links have both a label and a valid target (valid url or anchor)");
@@ -265,8 +273,14 @@ export component AttributesField inherits VerticalLayout {
 
                 edit_intent = true;
 
-                if validation == AttributesValidation.Links {
-                    if Globals.validate_links(attributes) {
+                if validation == AttributesFieldValidation.DownloadLinks {
+                    if Validation.validate_download_links(attributes) {
+                        validation_error = "";
+                    } else {
+                        validation_error = @tr("Invalid: Make sure all links have both a label and a valid URL target (valid url or anchor)");
+                    }
+                } else if validation == AttributesFieldValidation.Links {
+                    if Validation.validate_links(attributes) {
                         validation_error = "";
                     } else {
                         validation_error = @tr("Invalid: Make sure all links have both a label and a valid target (valid url or anchor)");

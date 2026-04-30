@@ -87,16 +87,18 @@ pub fn track_html(
             }
         }
         DownloadAccessBundle::Disabled => None,
-        DownloadAccessBundle::External { links } => {
+        DownloadAccessBundle::External { download_links } => {
             let external_icon = icons::external(&translations.external_link);
             let t_download = &translations.download;
 
+            // TODO: Implement label+url handling (currently discarding label
+            // and only using url)
             // TODO: Implement link-drop down button or separate landing page
-            // for multiple download links
-            let link = &links[0];
+            // for multiple download download_links
+            let url = &download_links[0].url;
 
             Some(formatdoc!(r#"
-                <a href="{link}" target="_blank">
+                <a href="{url}" target="_blank">
                     {external_icon}
                     <span>{t_download}</span>
                 </a>

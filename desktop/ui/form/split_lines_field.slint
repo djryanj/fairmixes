@@ -11,6 +11,7 @@ import {
     ValidVecStringData
 } from "model.slint";
 import { SavedHint } from "saved_hint.slint";
+import { Validation } from "validation.slint";
 
 import { Default } from "./default.slint";
 
@@ -89,11 +90,11 @@ export component SplitLinesField inherits VerticalLayout {
 
     function validate(text: string) -> bool {
         if validation == SplitLineValidation.DownloadCodes {
-            return Globals.validate_download_codes(text);
+            return Validation.validate_download_codes(text);
         }
 
         if validation == SplitLineValidation.PodcastCategories {
-            return Globals.validate_podcast_categories(text);
+            return Validation.validate_podcast_categories(text);
         }
 
         true

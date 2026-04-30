@@ -3,6 +3,7 @@
 
 import {
     AttributesField,
+    AttributesFieldValidation,
     Checkbox,
     DateField,
     Field,
@@ -81,6 +82,7 @@ export component TrackOptions inherits Pane {
         key_label: @tr("Label (e.g. 'Website')");
         label: @tr("Links");
         option: track_options.links;
+        validation: AttributesFieldValidation.Links;
         value_label: @tr("Url or anchor (e.g. 'https://example.com' or '#example')");
     }
 
@@ -164,6 +166,15 @@ export component TrackOptions inherits Pane {
         label: @tr("Download Codes");
         option: track_options.download_codes;
         validation: SplitLineValidation.DownloadCodes;
+    }
+
+    AttributesField {
+        docs: TrackDocs.download_links;
+        key_label: @tr("Label (e.g. 'Media Archive')");
+        label: @tr("Links");
+        option: track_options.download_links;
+        validation: AttributesFieldValidation.DownloadLinks;
+        value_label: @tr("Url (e.g. 'https://example.com')");
     }
 
     MultilineField {

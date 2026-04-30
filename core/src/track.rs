@@ -17,6 +17,7 @@ use crate::{
     DerivedScope,
     DownloadAccess,
     DownloadFormat,
+    DownloadLink,
     Emitter,
     Error,
     Extra,
@@ -231,7 +232,7 @@ impl Track {
             .unwrap_or(&[])
     }
 
-    pub fn download_links(&self) -> &[String] {
+    pub fn download_links(&self) -> &[DownloadLink] {
         self.manifest.locals.download_links
             .value()
             .or(self.default_chains.download_links.closest())

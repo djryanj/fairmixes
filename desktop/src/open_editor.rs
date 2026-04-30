@@ -6,7 +6,6 @@ use std::rc::Rc;
 use std::sync::{Arc, Mutex};
 use std::thread;
 
-use chrono::{DateTime, NaiveDate};
 use rfd::FileDialog;
 use slint::{
     CloseRequestResponse,
@@ -16,20 +15,12 @@ use slint::{
     SharedString,
     VecModel
 };
-use url::Url;
 
 use faircamp_core::{
     Cache,
     Context,
-    FilesystemSafeString,
-    Link,
-    Permalink,
-    PodcastCategory,
-    Price,
     Processing,
-    Site,
-    SiteMetadata,
-    Synopsis
+    Site
 };
 
 use crate::{
@@ -52,6 +43,7 @@ use crate::navigation_data;
 use crate::open_url;
 use crate::persist;
 use crate::preprocess;
+use crate::validation;
 use crate::view;
 use crate::watch;
 
@@ -170,6 +162,10 @@ fn show_site_window(
     let errors_model = Rc::new(VecModel::from(errors.clone()));
 
     site_window.set_errors(errors_model.into());
+
+    // Bind validation callbacks and properties
+
+    validation::bind(&gui_context, &site_window);
 
     // Register site tree
 
@@ -397,18 +393,6 @@ fn show_site_window(
             .into()
     });
 
-    site_window.global::<Globals>().on_validate_links(move |attributes| {
-        attributes
-            .iter()
-            .all(|attribute| {
-                let label = attribute.key.trim();
-                let target = attribute.value.trim();
-
-                (label.is_empty() && target.is_empty()) ||
-                (!label.is_empty() && !target.is_empty() && Link::new(label, target).is_ok())
-            })
-    });
-
     // ItemsField-related globals
 
     site_window.global::<Globals>().on_deserialize_items(move |string| {
@@ -452,24 +436,6 @@ fn show_site_window(
             .into()
     });
 
-    let gui_context_clone = Arc::clone(&gui_context);
-    site_window.global::<Globals>().on_validate_assets(move |items| {
-        items
-            .iter()
-            .find_map(|item| {
-                let user_path = item.trim();
-
-                if !user_path.is_empty() &&
-                    !gui_context_clone.context.site_dir.join(user_path).exists()
-                {
-                    Some(user_path.into())
-                } else {
-                    None
-                }
-            })
-            .unwrap_or(SharedString::new())
-    });
-
     // end ItemsField-related
 
     site_window.global::<Globals>().on_split_lines(move |values| {
@@ -498,56 +464,6 @@ fn show_site_window(
         ModelRc::from(Rc::new(VecModel::from(values)))
     });
 
-    site_window.global::<Globals>().on_validate_date(move |value| {
-        match NaiveDate::parse_from_str(&value, "%Y-%m-%d") {
-            Ok(_) => SharedString::new(),
-            Err(err) => SharedString::from(err.to_string())
-        }
-    });
-
-    site_window.global::<Globals>().on_validate_datetime(move |value| {
-        match DateTime::parse_from_rfc3339(&value) {
-            Ok(_) => SharedString::new(),
-            Err(err) => SharedString::from(err.to_string())
-        }
-    });
-
-    site_window.global::<Globals>().on_validate_download_codes(move |value| {
-        value
-            .chars()
-            .all(|c: char|
-                c.is_ascii_alphanumeric() ||
-                c == '-' ||
-                c == '_' ||
-                c == '\n' ||
-                c == '\r'
-            )
-    });
-
-    site_window.global::<Globals>().on_validate_podcast_categories(move |value| {
-        value
-            .lines()
-            .all(|line| {
-                let line_trimmed = line.trim();
-
-                if line_trimmed.is_empty() {
-                    true
-                } else {
-                    PodcastCategory::try_from(line_trimmed).is_ok()
-                }
-            })
-    });
-
-    site_window.global::<Globals>().on_validate_site_metadata(move |value| {
-        SiteMetadata::parse(&value)
-            .err()
-            .as_deref()
-            .unwrap_or("")
-            .into()
-    });
-
-    site_window.global::<Globals>().set_max_synopsis_chars(Synopsis::MAX_CHARS as i32);
-
     let download_formats_data = LabelsAndValues::from_download_formats();
     site_window.global::<Globals>().set_download_formats(download_formats_data);
 
@@ -556,46 +472,6 @@ fn show_site_window(
 
     let site_languages_data = LabelsAndValues::from_faircamp_translations();
     site_window.global::<Globals>().set_site_languages(site_languages_data);
-
-    site_window.global::<Globals>().on_validate_filesystem_safe_string(move |string| {
-        match FilesystemSafeString::validate(string.as_str()) {
-            Ok(()) => SharedString::new(),
-            Err(valid_suggestion) => SharedString::from(valid_suggestion)
-        }
-    });
-
-    site_window.global::<Globals>().on_validate_permalink(move |permalink| {
-        // TODO: Cross-validation against all other permalinks?! (Will require
-        // more complex error return semantics, potentially using a struct?)
-        // Also: This is currently a pure callback (context does not matter),
-        // but as soon as we validate against the entire site it becomes
-        // somewhat impure .. consider possible implications
-        match Permalink::validate(permalink.as_str()) {
-            Ok(()) => SharedString::new(),
-            Err(valid_suggestion) => SharedString::from(valid_suggestion)
-        }
-    });
-
-    site_window.global::<Globals>().on_validate_price(move |price| {
-        match Price::try_from(price.as_str()) {
-            Ok(_) => SharedString::new(),
-            Err(err) => SharedString::from(err.to_string())
-        }
-    });
-
-    site_window.global::<Globals>().on_validate_synopsis(move |synopsis| {
-        match Synopsis::try_from(synopsis.as_str()) {
-            Ok(_) => 0,
-            Err(chars_count) => chars_count as i32
-        }
-    });
-
-    site_window.global::<Globals>().on_validate_url(move |url| {
-        match Url::parse(url.as_str()) {
-            Ok(_) => SharedString::new(),
-            Err(err) => SharedString::from(err.to_string())
-        }
-    });
 
     // Bind on_toggle_folded handler that is called when the user
     // folds/unfolds things in the navigation sidebar

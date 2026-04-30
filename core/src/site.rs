@@ -22,7 +22,6 @@ use crate::{
     Error,
     FairDir,
     InvalidDir,
-    Locale,
     Manifest,
     Multitrack,
     MultitrackSubdir,

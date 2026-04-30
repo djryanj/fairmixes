@@ -27,6 +27,7 @@ mod reporter;
 mod site_bookmark;
 mod to_editor;
 mod update;
+mod validation;
 mod view;
 mod watcher;
 

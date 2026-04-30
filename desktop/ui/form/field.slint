@@ -7,6 +7,7 @@ import { DocsLink } from "docs_link.slint";
 import { Globals } from "globals.slint";
 import { DocsData, OptionData } from "model.slint";
 import { SavedHint } from "saved_hint.slint";
+import { Validation } from "validation.slint";
 
 import { Default } from "./default.slint";
 
@@ -189,7 +190,7 @@ export component Field inherits VerticalLayout {
                 edit_intent = true;
 
                 if validation == FieldValidation.Date {
-                    let error = Globals.validate_date(text);
+                    let error = Validation.validate_date(text);
 
                     if error.is_empty {
                         validation_error = "";
@@ -197,7 +198,7 @@ export component Field inherits VerticalLayout {
                         validation_error = @tr("Invalid date '{}'", error);
                     }
                 } else if validation == FieldValidation.DateTime {
-                    let error = Globals.validate_datetime(text);
+                    let error = Validation.validate_datetime(text);
 
                     if error.is_empty {
                         validation_error = "";
@@ -205,7 +206,7 @@ export component Field inherits VerticalLayout {
                         validation_error = @tr("Invalid datetime '{}'", error);
                     }
                 } else if validation == FieldValidation.FilesystemSafeString {
-                    let suggestion = Globals.validate_filesystem_safe_string(text);
+                    let suggestion = Validation.validate_filesystem_safe_string(text);
 
                     if suggestion.is_empty {
                         validation_error = "";
@@ -213,7 +214,7 @@ export component Field inherits VerticalLayout {
                         validation_error = @tr("This string is not safe for use in the filesystem, an allowed version would be '{}'", suggestion);
                     }
                 } else if validation == FieldValidation.Permalink {
-                    let suggestion = Globals.validate_permalink(text);
+                    let suggestion = Validation.validate_permalink(text);
 
                     if suggestion.is_empty {
                         validation_error = "";
@@ -221,7 +222,7 @@ export component Field inherits VerticalLayout {
                         validation_error = @tr("Invalid permalink, a valid version would be '{}'", suggestion);
                     }
                 } else if validation == FieldValidation.Price {
-                    let error = Globals.validate_price(text);
+                    let error = Validation.validate_price(text);
 
                     if error.is_empty {
                         validation_error = "";
@@ -229,7 +230,7 @@ export component Field inherits VerticalLayout {
                         validation_error = @tr("Invalid price syntax ({})", error);
                     }
                 } else if validation == FieldValidation.Url {
-                    let error = Globals.validate_url(text);
+                    let error = Validation.validate_url(text);
 
                     if error.is_empty {
                         validation_error = "";

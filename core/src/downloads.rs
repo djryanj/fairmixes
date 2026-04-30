@@ -3,7 +3,7 @@
 
 use serde::{Deserialize, Serialize};
 
-use crate::Price;
+use crate::{DownloadLink, Price};
 
 /// This is the "proto-version" of DownloadAccessBundle, which for us stores just
 /// the general setting that is supplied through "release_download_access"
@@ -28,7 +28,7 @@ pub enum DownloadAccessBundle {
     },
     Disabled,
     External {
-        links: Vec<String>
+        download_links: Vec<DownloadLink>
     },
     Free,
     Paycurtain {
@@ -80,7 +80,7 @@ impl DownloadAccessBundle {
     pub fn assemble(
         download_access: DownloadAccess,
         download_codes: &[String],
-        download_links: &[String],
+        download_links: &[DownloadLink],
         payment_info: Option<&String>,
         price: Price,
         unlock_info: Option<&String>
@@ -92,7 +92,7 @@ impl DownloadAccessBundle {
             },
             DownloadAccess::Disabled => DownloadAccessBundle::Disabled,
             DownloadAccess::External => DownloadAccessBundle::External {
-                links: download_links.to_vec()
+                download_links: download_links.to_vec()
             },
             DownloadAccess::Free => DownloadAccessBundle::Free,
             DownloadAccess::Paycurtain => DownloadAccessBundle::Paycurtain {

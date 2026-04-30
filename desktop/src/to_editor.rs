@@ -9,7 +9,7 @@ use faircamp_core::{
     DownloadAccess,
     DownloadCodes,
     DownloadFormats,
-    DownloadLinks,
+    DownloadLink,
     ExtraDownloads,
     Feeds,
     FilesystemSafeString,
@@ -106,17 +106,6 @@ impl ToEditor for DownloadFormats {
             }
             DownloadFormats::None => SharedString::from("none")
         }
-    }
-}
-
-impl ToEditor for DownloadLinks {
-    fn to_editor(&self) -> SharedString {
-        self.0
-            .iter()
-            .map(|string| string.to_string())
-            .collect::<Vec<_>>()
-            .join("\n")
-            .into()
     }
 }
 
@@ -266,6 +255,24 @@ impl ToEditor for TrackNumbering {
 impl ToEditor for u32 {
     fn to_editor(&self) -> SharedString {
         SharedString::from(&self.to_string())
+    }
+}
+
+impl ToEditor for Vec<DownloadLink> {
+    // Serializes to interleaved key/value lines, e.g.:
+    // "Foo\nhttps://example.com/foo\nBar\nhttps://example.com/bar"
+    fn to_editor(&self) -> SharedString {
+        self
+            .iter()
+            .map(|download_link| {
+                let label = &download_link.label;
+                let url = &download_link.url;
+
+                format!("{label}\n{url}")
+            })
+            .collect::<Vec<_>>()
+            .join("\n")
+            .into()
     }
 }
 

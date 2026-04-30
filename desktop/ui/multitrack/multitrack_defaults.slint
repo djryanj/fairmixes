@@ -2,6 +2,8 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import {
+    AttributesField,
+    AttributesFieldValidation,
     Checkbox,
     Field,
     FieldValidation,
@@ -106,6 +108,15 @@ export component MultitrackDefaults inherits Pane {
         label: @tr("Download codes (for all tracks as an archive)");
         option: multitrack_defaults.download_codes;
         validation: SplitLineValidation.DownloadCodes;
+    }
+
+    AttributesField {
+        docs: MultitrackDocs.download_links;
+        key_label: @tr("Label (e.g. 'Media Archive')");
+        label: @tr("Links");
+        option: multitrack_defaults.download_links;
+        validation: AttributesFieldValidation.DownloadLinks;
+        value_label: @tr("Url (e.g. 'https://example.com')");
     }
 
     MultilineField {

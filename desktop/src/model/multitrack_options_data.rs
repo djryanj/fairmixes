@@ -81,6 +81,13 @@ impl MultitrackOptionsData {
             Some(DownloadFormats::None)
         );
 
+        let download_links = OptionData::with_default_chain(
+            &multitrack_default_chains.download_links,
+            id.for_setting(SettingId::DownloadLinks),
+            &multitrack_options.download_links,
+            None
+        );
+
         let embedding = OptionData::with_default_chain(
             &multitrack_default_chains.embedding,
             id.for_setting(SettingId::Embedding),
@@ -228,6 +235,7 @@ impl MultitrackOptionsData {
             download_access,
             download_codes,
             download_formats,
+            download_links,
             embedding,
             extra_downloads,
             extras_label,

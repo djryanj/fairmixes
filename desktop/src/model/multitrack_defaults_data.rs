@@ -59,6 +59,13 @@ impl MultitrackDefaultsData {
             Some(DownloadFormats::None)
         );
 
+        let download_links = OptionData::with_default_chain(
+            &multitrack_default_chains.download_links,
+            id.for_setting(SettingId::DownloadLinks),
+            &multitrack_defaults.download_links,
+            None
+        );
+
         let embedding = OptionData::with_default_chain(
             &multitrack_default_chains.embedding,
             id.for_setting(SettingId::Embedding),
@@ -153,6 +160,7 @@ impl MultitrackDefaultsData {
             download_access,
             download_codes,
             download_formats,
+            download_links,
             embedding,
             extra_downloads,
             extras_label,
@@ -196,6 +204,12 @@ impl MultitrackDefaultsData {
         let download_formats = OptionData::without_default_chain2(
             id.for_setting(SettingId::DownloadFormats),
             &multitrack_defaults.download_formats,
+            None
+        );
+
+        let download_links = OptionData::without_default_chain2(
+            id.for_setting(SettingId::DownloadLinks),
+            &multitrack_defaults.download_links,
             None
         );
 
@@ -280,6 +294,7 @@ impl MultitrackDefaultsData {
             download_access,
             download_codes,
             download_formats,
+            download_links,
             embedding,
             extra_downloads,
             extras_label,

@@ -13,7 +13,7 @@ use crate::{
     DownloadCodes,
     DownloadFormat,
     DownloadFormats,
-    DownloadLinks,
+    DownloadLink,
     ExtraDownloads,
     Feed,
     Feeds,
@@ -352,57 +352,6 @@ impl FromManifest for DownloadFormats {
         let data = CustomMessageData::None;
 
         Err(InvalidOptionError::CustomMessage { data, message })
-    }
-}
-
-impl FromManifest for DownloadLinks {
-    fn from_manifest(
-        element: &dyn RootElement
-    ) -> Result<DownloadLinks, InvalidOptionError> {
-        if let Ok(field) = element.as_field() {
-            if let Ok(items) = field.items() {
-                let vec = items
-                    .iter()
-                    .filter_map(|item| {
-                        item
-                            .value()
-                            .map(|value| {
-                                match DownloadLinks::validate_single(value) {
-                                    Ok(()) => Ok(value.to_string()),
-                                    Err(err) => {
-                                        fn message(data: &CustomMessageData, _key: &str, _scope: &DerivedScope) -> String {
-                                            let err = data.string();
-
-                                            formatdoc!(r##"
-                                                The download url supplied seems to be malformed ({err}).
-                                                Only full urls (e.g. "https://example.com") are supported.
-                                            "##)
-                                        }
-                                        let data = CustomMessageData::String(err);
-
-                                        return Err(InvalidOptionError::CustomMessage { data, message });
-                                    }
-                                }
-                            })
-                    })
-                    .collect::<Result<_, _>>()?;
-
-                let download_links = DownloadLinks(vec);
-                return Ok(download_links);
-            }
-        }
-
-        fn examples(key: &str, scope: &DerivedScope) -> String {
-            formatdoc!("
-                {scope}{key} needs to be provided as a field with items, e.g.:
-
-                {scope}{key}:
-                - https://example.com/download/album-x/
-                - https://example.com/download/full-collection/
-            ")
-        }
-
-        Err(InvalidOptionError::NoFieldWithItems { examples })
     }
 }
 
@@ -1160,6 +1109,69 @@ impl FromManifest for u32 {
         }
 
         Err(InvalidOptionError::NoFieldWithValue { examples })
+    }
+}
+
+impl FromManifest for Vec<DownloadLink> {
+    fn from_manifest(
+        element: &dyn RootElement
+    ) -> Result<Vec<DownloadLink>, InvalidOptionError> {
+        if let Ok(field) = element.as_field() {
+            if let Ok(attributes) = field.attributes() {
+                let vec = attributes
+                    .iter()
+                    .map(|attribute| {
+                        let label = attribute.key();
+
+                        if let Some(value) = attribute.value() {
+                           DownloadLink::new(label, value)
+                                .map_err(|err| {
+                                    fn message(data: &CustomMessageData, _key: &str, _scope: &DerivedScope) -> String {
+                                        let err = data.string();
+
+                                        formatdoc!(r##"
+                                            The download link supplied seems to be malformed ({err}).
+                                            Only full urls (e.g. "https://example.com") are supported.
+                                        "##)
+                                    }
+
+                                    let data = CustomMessageData::String(err.to_string());
+
+                                    InvalidOptionError::CustomMessage { data, message }
+                                })
+                        } else {
+                            fn message(_data: &CustomMessageData, key: &str, scope: &DerivedScope) -> String {
+                                formatdoc!(r#"
+                                    The {scope}{key} setting must always supply urls, e.g.:
+
+                                    {scope}{key}:
+                                    Album = https://example.com/album/
+                                    Entire collection = https://example.com/entire-collection/
+                                "#)
+                            }
+
+                            let data = CustomMessageData::None;
+
+                            Err(InvalidOptionError::CustomMessage { data, message })
+                        }
+                    })
+                    .collect::<Result<Vec<_>, _>>()?;
+
+                return Ok(vec);
+            }
+        }
+
+        fn examples(key: &str, scope: &DerivedScope) -> String {
+            format!("
+                {scope}{key} needs to be provided as a field with attributes, e.g.:
+
+                {scope}{key}:
+                Album = https://example.com/album/
+                Entire collection = https://example.com/entire-collection/
+            ")
+        }
+
+        Err(InvalidOptionError::NoFieldWithAttributes { examples })
     }
 }
 

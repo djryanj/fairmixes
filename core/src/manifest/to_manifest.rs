@@ -9,7 +9,7 @@ use crate::{
     DownloadAccess,
     DownloadCodes,
     DownloadFormats,
-    DownloadLinks,
+    DownloadLink,
     ExtraDownloads,
     Feeds,
     FilesystemSafeString,
@@ -150,22 +150,6 @@ impl ToManifest for DownloadFormats {
             }
             DownloadFormats::None => format!("{scope_prefix}{key}: none")
         }
-    }
-}
-
-impl ToManifest for DownloadLinks {
-    fn to_manifest(
-        &self,
-        key: &str,
-        scope_prefix: &str
-    ) -> String {
-        let mut out = format!("{scope_prefix}{key}:");
-
-        for item in &**self {
-            out.push_str(&format!("\n- {item}"));
-        }
-
-        out
     }
 }
 
@@ -478,6 +462,25 @@ impl ToManifest for TrackNumbering {
     ) -> String {
         let value = self.key();
         format!("{scope_prefix}{key}: {value}")
+    }
+}
+
+impl ToManifest for Vec<DownloadLink> {
+    fn to_manifest(
+        &self,
+        key: &str,
+        scope_prefix: &str
+    ) -> String {
+        let mut out = format!("{scope_prefix}{key}:");
+
+        for download_link in self {
+            let label_escaped = enolib::escaped_non_embed_key(&download_link.label);
+            let url = &download_link.url;
+
+            out.push_str(&format!("\n{label_escaped} = {url}"));
+        }
+
+        out
     }
 }
 

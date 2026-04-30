@@ -3,6 +3,7 @@
 
 import {
     AttributesField,
+    AttributesFieldValidation,
     Checkbox,
     DateField,
     Field,
@@ -75,6 +76,7 @@ export component MultitrackOptions inherits Pane {
         key_label: @tr("Label (e.g. 'Website')");
         label: @tr("Links");
         option: multitrack_options.links;
+        validation: AttributesFieldValidation.Links;
         value_label: @tr("Url or anchor (e.g. 'https://example.com' or '#example')");
     }
 
@@ -158,6 +160,15 @@ export component MultitrackOptions inherits Pane {
         label: @tr("Download codes (for all tracks as an archive)");
         option: multitrack_options.download_codes;
         validation: SplitLineValidation.DownloadCodes;
+    }
+
+    AttributesField {
+        docs: MultitrackDocs.download_links;
+        key_label: @tr("Label (e.g. 'Media Archive')");
+        label: @tr("Links");
+        option: multitrack_options.download_links;
+        validation: AttributesFieldValidation.DownloadLinks;
+        value_label: @tr("Url (e.g. 'https://example.com')");
     }
 
     MultilineField {

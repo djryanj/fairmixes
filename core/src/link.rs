@@ -4,6 +4,8 @@
 use serde::{Deserialize, Serialize};
 use url::Url;
 
+/// Links support both full URLs (e.g. https://example.com) as well as anchor
+/// references (e.g. #example) as their target
 #[derive(Clone, Debug, Deserialize, Serialize)]
 pub struct Link {
     pub anchor: bool,

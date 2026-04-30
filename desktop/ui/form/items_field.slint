@@ -7,6 +7,7 @@ import { DocsLink } from "docs_link.slint";
 import { Globals } from "globals.slint";
 import { DocsData, OptionData } from "model.slint";
 import { SavedHint } from "saved_hint.slint";
+import { Validation } from "validation.slint";
 
 import { Default } from "./default.slint";
 
@@ -80,7 +81,7 @@ export component ItemsField inherits VerticalLayout {
         if validation == ItemsFieldValidation.Assets {
             // TODO: As an iterative improvement, move validation to
             // the item level (here and elsewhere)
-            let user_path = Globals.validate_assets(items);
+            let user_path = Validation.validate_assets(items);
 
             if user_path.is-empty {
                 validation_error = "";

@@ -8,6 +8,7 @@ import { DocsLink } from "docs_link.slint";
 import { Globals } from "globals.slint";
 import { DocsData, OptionData } from "model.slint";
 import { SavedHint } from "saved_hint.slint";
+import { Validation } from "validation.slint";
 
 import { Default } from "./default.slint";
 
@@ -169,7 +170,7 @@ export component MultilineField inherits VerticalLayout {
                 edit_intent = true;
 
                 if validation == MultilineFieldValidation.SiteMetadata {
-                    let parse_error = Globals.validate_site_metadata(text);
+                    let parse_error = Validation.validate_site_metadata(text);
 
                     if parse_error.is-empty {
                         validation_error = "";
@@ -177,7 +178,7 @@ export component MultilineField inherits VerticalLayout {
                         validation_error = @tr("The site metadata is invalid ({})", parse_error);
                     }
                 } else if validation == MultilineFieldValidation.Synopsis {
-                    let chars_count = Globals.validate_synopsis(text);
+                    let chars_count = Validation.validate_synopsis(text);
 
                     if chars_count == 0 {
                         validation_error = "";

@@ -1,0 +1,43 @@
+// SPDX-FileCopyrightText: 2026 Simon Repp
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+import { AttributeData } from "model.slint";
+
+export global Validation  {
+    pure callback validate_assets(items: [string]) -> string;
+
+    pure callback validate_date(value: string) -> string;
+
+    pure callback validate_datetime(value: string) -> string;
+    // TODO: Return line number (and potentially additonal context) regarding
+    // why it didn't validate
+    pure callback validate_download_codes(lines: string) -> bool;
+
+    pure callback validate_download_links(attributes: [AttributeData]) -> bool;
+
+    pure callback validate_filesystem_safe_string(string: string) -> string;
+
+    pure callback validate_links(attributes: [AttributeData]) -> bool;
+
+    /// Used by the Field component to validate the input (returns
+    /// an empty string for valid permalinks, otherwise a possible
+    /// valid alternative to the invalid input)
+    pure callback validate_permalink(permalink: string) -> string;
+
+    // TODO: Return line number (and potentially additonal context) regarding
+    // why it didn't validate
+    pure callback validate_podcast_categories(lines: string) -> bool;
+
+    pure callback validate_price(price: string) -> string;
+
+    pure callback validate_site_metadata(metadata: string) -> string;
+
+    /// In case of error returns the count of characters
+    pure callback validate_synopsis(synopsis: string) -> int;
+
+    /// Used by Url components to validate the input (returns
+    /// an error message, or an empty string if it's a valid url)
+    pure callback validate_url(url: string) -> string;
+
+    in-out property <int> max_synopsis_chars;
+}

@@ -3,6 +3,7 @@
 
 import {
     AttributesField,
+    AttributesFieldValidation,
     Checkbox,
     Field,
     FieldValidation,
@@ -66,6 +67,7 @@ export component CatalogOptions inherits Pane {
         key_label: @tr("Label (e.g. 'Website')");
         label: @tr("Links");
         option: catalog_options.links;
+        validation: AttributesFieldValidation.Links;
         value_label: @tr("Url or anchor (e.g. 'https://example.com' or '#example')");
     }
 

@@ -88,6 +88,13 @@ impl TrackOptionsData {
             Some(DownloadFormats::None)
         );
 
+        let download_links = OptionData::with_default_chain(
+            &track_default_chains.download_links,
+            id.for_setting(SettingId::DownloadLinks),
+            &track_options.download_links,
+            None
+        );
+
         let embedding = OptionData::with_default_chain(
             &track_default_chains.embedding,
             id.for_setting(SettingId::Embedding),
@@ -261,6 +268,7 @@ impl TrackOptionsData {
             download_access,
             download_codes,
             download_formats,
+            download_links,
             embedding,
             extra_downloads,
             extras_label,

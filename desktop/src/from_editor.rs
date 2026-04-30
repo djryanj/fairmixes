@@ -14,6 +14,7 @@ use faircamp_core::{
     DownloadCodes,
     DownloadFormat,
     DownloadFormats,
+    DownloadLink,
     ExtraDownloads,
     Feed,
     Feeds,
@@ -241,6 +242,24 @@ impl FromEditor for ThemePaint {
 impl FromEditor for u32 {
     fn from_editor(string: &str) -> u32 {
         string.parse().unwrap()
+    }
+}
+
+impl FromEditor for Vec<DownloadLink> {
+    fn from_editor(string: &str) -> Vec<DownloadLink> {
+        let mut lines = string.lines().peekable();
+        let mut download_links = Vec::new();
+
+        while lines.peek().is_some() {
+            let label = lines.next().unwrap().trim();
+            let url = lines.next().unwrap().trim();
+
+            let link = DownloadLink::new(label, url).unwrap();
+
+            download_links.push(link);
+        }
+
+        download_links
     }
 }
 

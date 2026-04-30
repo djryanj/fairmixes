@@ -17,6 +17,7 @@ mod decode;
 mod deploy;
 mod directory;
 mod download_format;
+mod download_link;
 mod downloads;
 mod error;
 mod extra_downloads;
@@ -137,6 +138,7 @@ pub use debug::debug_site;
 pub use deploy::deploy;
 pub use directory::{InvalidDir, ValidDir};
 pub use download_format::DownloadFormat;
+pub use download_link::DownloadLink;
 pub use downloads::{DownloadAccess, DownloadAccessBundle};
 pub use error::Error;
 pub use extra_downloads::ExtraDownloads;
@@ -151,7 +153,6 @@ pub use manifest::{
     DefaultChainLink,
     DownloadCodes,
     DownloadFormats,
-    DownloadLinks,
     Flag,
     InvalidTypeTrait,
     MaybeScoped,
