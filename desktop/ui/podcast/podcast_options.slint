@@ -2,9 +2,9 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import {
-    Select,
-    SplitLineValidation,
-    SplitLinesField
+    ExplicitContent,
+    SplitLinesField,
+    SplitLinesFieldValidation
 } from "form.slint";
 import { PodcastDocsData, PodcastOptionsData } from "model.slint";
 import { Section } from "pane.slint";
@@ -25,14 +25,11 @@ export component PodcastOptions inherits VerticalLayout {
         docs: PodcastDocs.categories;
         label: @tr("Categories");
         option: podcast_options.categories;
-        validation: SplitLineValidation.PodcastCategories;
+        validation: SplitLinesFieldValidation.PodcastCategories;
     }
 
-    Select {
+    ExplicitContent {
         docs: PodcastDocs.explicit;
-        label: @tr("Explicit content");
         option: podcast_options.explicit;
-        option_labels: ["Contains explicit language or adult content", "No explicit content"];
-        option_values: ["yes", "no"];
     }
 }

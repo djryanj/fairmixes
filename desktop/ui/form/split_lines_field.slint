@@ -15,7 +15,7 @@ import { Validation } from "validation.slint";
 
 import { Default } from "./default.slint";
 
-export enum SplitLineValidation {
+export enum SplitLinesFieldValidation {
     None,
     DownloadCodes,
     PodcastCategories
@@ -25,7 +25,7 @@ export component SplitLinesField inherits VerticalLayout {
     in property <DocsData> docs;
     in property <string> label;
     in property <OptionData> option;
-    in property <SplitLineValidation> validation: SplitLineValidation.None;
+    in property <SplitLinesFieldValidation> validation: SplitLinesFieldValidation.None;
 
     property <string> active_valid: option.valid.length > 0 ? option.valid[option.valid.length - 1] : "";
     property <int> active_valid_index: option.valid.length > 0 ? option.valid.length - 1 : 0;
@@ -50,9 +50,9 @@ export component SplitLinesField inherits VerticalLayout {
     property <string> validation_error;
 
     function requirements_text() -> string {
-        if validation == SplitLineValidation.None { return @tr("Put each on its own line"); }
-        if validation == SplitLineValidation.DownloadCodes { return @tr("Put each code on its own line, use only the characters A-Z, a-z, 0-9, dashes (-) and underscores (_)."); }
-        if validation == SplitLineValidation.PodcastCategories { return @tr("Put each category on its own line, using the form 'Category' or 'Category > Subcategory', e.g.: 'Arts' or 'Arts > Visual Arts'."); }
+        if validation == SplitLinesFieldValidation.None { return @tr("Put each on its own line"); }
+        if validation == SplitLinesFieldValidation.DownloadCodes { return @tr("Put each code on its own line, use only the characters A-Z, a-z, 0-9, dashes (-) and underscores (_)."); }
+        if validation == SplitLinesFieldValidation.PodcastCategories { return @tr("Put each category on its own line, using the form 'Category' or 'Category > Subcategory', e.g.: 'Arts' or 'Arts > Visual Arts'."); }
 
         ""
     }
@@ -89,11 +89,11 @@ export component SplitLinesField inherits VerticalLayout {
     }
 
     function validate(text: string) -> bool {
-        if validation == SplitLineValidation.DownloadCodes {
+        if validation == SplitLinesFieldValidation.DownloadCodes {
             return Validation.validate_download_codes(text);
         }
 
-        if validation == SplitLineValidation.PodcastCategories {
+        if validation == SplitLinesFieldValidation.PodcastCategories {
             return Validation.validate_podcast_categories(text);
         }
 

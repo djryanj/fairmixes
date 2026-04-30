@@ -2,21 +2,41 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import {
-    AttributesField,
-    AttributesFieldValidation,
-    Checkbox,
+    Artists,
+    CopyLink,
     DateField,
+    DownloadAccess,
+    DownloadCodes,
+    DownloadFormats,
+    DownloadLinks,
+    Embedding,
+    ExternalPage,
+    ExtraDownloadsMultitrack,
+    ExtrasLabel,
+    Feeds,
     Field,
-    FieldValidation,
+    Homepage,
     ImageField,
+    LastUpdate,
+    Links,
+    LocalPage,
+    M3UPlaylist,
+    More,
+    MoreLabel,
     MultilineField,
-    MultilineFieldValidation,
-    PresetOrCustomSelection,
-    Select,
-    SplitLineValidation,
-    SplitLinesField
+    Offline,
+    PaymentInfo,
+    Permalink,
+    PlatformIntegration,
+    Presentation,
+    Price,
+    ReleaseDate,
+    Searchable,
+    Synopsis,
+    Title,
+    Unlisted,
+    UnlockInfo
 } from "form.slint";
-import { Globals } from "globals.slint";
 import { MultitrackOptionsData, UnrecognizedOptionData } from "model.slint";
 import { Pane, Section } from "pane.slint";
 import { PodcastOptions } from "podcast/podcast_options.slint";
@@ -33,37 +53,29 @@ export component MultitrackOptions inherits Pane {
         unrecognized_options: unrecognized_options;
     }
 
-    Field {
+    Title {
         docs: MultitrackDocs.title;
-        label: @tr("Title");
         option: multitrack_options.title;
     }
 
-    SplitLinesField {
+    Artists {
         docs: MultitrackDocs.artists;
-        label: @tr("Artists");
         option: multitrack_options.artists;
     }
 
-    Field {
+    Permalink {
         docs: MultitrackDocs.permalink;
-        label: @tr("Permalink");
         option: multitrack_options.permalink;
-        validation: FieldValidation.Permalink;
     }
 
-    Field {
+    ExternalPage {
         docs: MultitrackDocs.external_page;
-        label: @tr("External Page");
         option: multitrack_options.external_page;
-        validation: FieldValidation.Url;
     }
 
-    MultilineField {
+    Synopsis {
         docs: MultitrackDocs.synopsis;
-        label: @tr("Synopsis");
         option: multitrack_options.synopsis;
-        validation: MultilineFieldValidation.Synopsis;
     }
 
     ImageField {
@@ -78,38 +90,28 @@ export component MultitrackOptions inherits Pane {
         option: multitrack_options.cover_description;
     }
 
-    AttributesField {
+    Links {
         docs: MultitrackDocs.links;
-        key_label: @tr("Label (e.g. 'Website')");
-        label: @tr("Links");
         option: multitrack_options.links;
-        validation: AttributesFieldValidation.Links;
-        value_label: @tr("Url or anchor (e.g. 'https://example.com' or '#example')");
     }
 
-    Field {
+    ReleaseDate {
         docs: MultitrackDocs.release_date;
-        label: @tr("Release Date");
         option: multitrack_options.release_date;
-        validation: FieldValidation.Date;
     }
 
-    Field {
+    LastUpdate {
         docs: MultitrackDocs.last_update;
-        label: @tr("Last Update");
         option: multitrack_options.last_update;
-        validation: FieldValidation.DateTime;
     }
 
-    MultilineField {
+    More {
         docs: MultitrackDocs.more;
-        label: @tr("More");
         option: multitrack_options.more;
     }
 
-    Field {
+    MoreLabel {
         docs: MultitrackDocs.more_label;
-        label: @tr("More-Label (Label for additional content)");
         option: multitrack_options.more_label;
     }
 
@@ -117,83 +119,48 @@ export component MultitrackOptions inherits Pane {
         title: @tr("Download Settings");
     }
 
-    PresetOrCustomSelection {
-        custom_labels: Globals.download_formats.labels;
-        custom_values: Globals.download_formats.values;
+    DownloadFormats {
         docs: MultitrackDocs.download_formats;
-        label: @tr("Download Formats (for all tracks as an archive)");
         option: multitrack_options.download_formats;
-        preset_labels: Globals.download_format_presets.labels;
-        preset_values: Globals.download_format_presets.values;
     }
 
-    Select {
+    ExtraDownloadsMultitrack {
         docs: MultitrackDocs.extra_downloads;
-        label: @tr("Extra Downloads");
         option: multitrack_options.extra_downloads;
-        option_labels: ["Bundled", "Separate", "Bundled & Separate", "Disabled"];
-        option_values: ["bundled", "separate", "bundled+separate", "disabled"];
     }
 
-    Field {
+    ExtrasLabel {
         docs: MultitrackDocs.extras_label;
-        label: @tr("Extras-Label (Label for additional downloadable files)");
         option: multitrack_options.extras_label;
-        validation: FieldValidation.FilesystemSafeString;
     }
 
-    Select {
+    DownloadAccess {
         docs: MultitrackDocs.download_access;
-        label: @tr("Download Access");
         option: multitrack_options.download_access;
-        option_labels: [
-            "Code (Specify one or more download codes)",
-            "Disabled",
-            "External (Specify one or more external download links)",
-            "Free",
-            "Paycurtain (Specify instructions for external, voluntary payment)"
-        ];
-        option_values: [
-            "code",
-            "disabled",
-            "external",
-            "free",
-            "paycurtain"
-        ];
     }
 
-    SplitLinesField {
+    DownloadCodes {
         docs: MultitrackDocs.download_codes;
-        label: @tr("Download codes (for all tracks as an archive)");
         option: multitrack_options.download_codes;
-        validation: SplitLineValidation.DownloadCodes;
     }
 
-    AttributesField {
+    DownloadLinks {
         docs: MultitrackDocs.download_links;
-        key_label: @tr("Label (e.g. 'Media Archive')");
-        label: @tr("Download Links");
         option: multitrack_options.download_links;
-        validation: AttributesFieldValidation.DownloadLinks;
-        value_label: @tr("Url (e.g. 'https://example.com')");
     }
 
-    MultilineField {
+    UnlockInfo {
         docs: MultitrackDocs.unlock_info;
-        label: @tr("Unlock Info");
         option: multitrack_options.unlock_info;
     }
 
-    Field {
+    Price {
         docs: MultitrackDocs.price;
-        label: @tr("Price (for an archive with all tracks)");
         option: multitrack_options.price;
-        validation: FieldValidation.Price;
     }
 
-    MultilineField {
+    PaymentInfo {
         docs: MultitrackDocs.payment_info;
-        label: @tr("Payment Info");
         option: multitrack_options.payment_info;
     }
 
@@ -201,94 +168,59 @@ export component MultitrackOptions inherits Pane {
         title: @tr("General Settings");
     }
 
-    Select {
+    M3UPlaylist {
         docs: MultitrackDocs.m3u;
-        label: @tr("M3U Playlist");
         option: multitrack_options.m3u;
-        option_labels: ["Enabled", "Disabled"];
-        option_values: ["enabled", "disabled"];
     }
 
-    Select {
+    CopyLink {
         docs: MultitrackDocs.copy_link;
-        label: @tr("Copy Link (Dedicated button to let users copy the URL)");
         option: multitrack_options.copy_link;
-        option_labels: ["Enabled", "Disabled"];
-        option_values: ["enabled", "disabled"];
     }
 
-    Select {
+    Embedding {
         docs: MultitrackDocs.embedding;
-        label: @tr("Embedding");
         option: multitrack_options.embedding;
-        option_labels: ["Enabled", "Disabled"];
-        option_values: ["enabled", "disabled"];
     }
 
-    Checkbox {
+    Offline {
         docs: MultitrackDocs.offline;
-        label: @tr("Offline");
         option: multitrack_options.offline;
     }
 
-    Checkbox {
+    Unlisted {
         docs: MultitrackDocs.unlisted;
-        label: @tr("Unlisted");
         option: multitrack_options.unlisted;
     }
 
-    Checkbox {
+    Homepage {
         docs: MultitrackDocs.homepage;
-        label: @tr("Homepage");
         option: multitrack_options.homepage;
     }
 
-    Select {
+    LocalPage {
         docs: MultitrackDocs.local_page;
-        label: @tr("Local Page");
         option: multitrack_options.local_page;
-        option_labels: [
-            @tr("Render a local page within the site"),
-            @tr("Disable page generation")
-        ];
-        option_values: ["yes", "no"];
     }
 
-    Select {
+    Searchable {
         docs: MultitrackDocs.searchable;
-        label: @tr("Searchable");
         option: multitrack_options.searchable;
-        option_labels: [
-            @tr("Include in the global browse/search navigation"),
-            @tr("Exclude from the global browse/search navigation")
-        ];
-        option_values: ["yes", "no"];
     }
 
-    Select {
+    Presentation {
         docs: MultitrackDocs.presentation;
-        label: @tr("Presentation");
         option: multitrack_options.presentation;
-        option_labels: ["Album", "Podcast"];
-        option_values: ["album", "podcast"];
     }
 
-    Select {
+    PlatformIntegration {
         docs: MultitrackDocs.platform_integration;
-        label: @tr("Platform Integration");
         option: multitrack_options.platform_integration;
-        option_labels: ["Link Previews", "Content Embeds (coming soon)", "Disabled"];
-        option_values: ["link_previews", "content_embeds", "disabled"];
     }
 
-    PresetOrCustomSelection {
-        custom_labels: Globals.feed_types.labels;
-        custom_values: Globals.feed_types.values;
+    Feeds {
         docs: MultitrackDocs.feeds;
-        label: @tr("Feeds");
         option: multitrack_options.feeds;
-        preset_labels: Globals.feed_presets.labels;
-        preset_values: Globals.feed_presets.values;
     }
 
     PodcastOptions {

@@ -153,34 +153,4 @@ export global Globals  {
     in-out property <LabelsAndValues> download_formats;
     in-out property <LabelsAndValues> feed_types;
     in-out property <LabelsAndValues> site_languages;
-
-    out property <LabelsAndValues> download_format_presets: {
-        labels: [
-            @tr("None"),
-            @tr("Select formats")
-        ],
-        values: [
-            "none",
-            ""
-        ]
-    };
-
-    out property <LabelsAndValues> feed_presets: {
-        labels: [
-            @tr("Textual feeds only (Atom & Plain RSS)"),
-            @tr("Media feeds only (Media RSS & Podcast RSS)"),
-            @tr("Podcast feed only (Podcast RSS)"),
-            @tr("Enable all feeds"),
-            @tr("Disable all feeds"),
-            @tr("Custom configuration")
-        ],
-        values: [
-            "textual",
-            "media",
-            "podcast",
-            "all",
-            "disabled",
-            ""
-        ]
-    };
 }

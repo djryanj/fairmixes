@@ -2,18 +2,27 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import {
-    AttributesField,
-    AttributesFieldValidation,
-    Checkbox,
-    Field,
-    FieldValidation,
-    MultilineField,
-    PresetOrCustomSelection,
-    Select,
-    SplitLineValidation,
-    SplitLinesField
+    CopyLink,
+    DownloadAccess,
+    DownloadCodes,
+    DownloadFormats,
+    DownloadLinks,
+    Embedding,
+    ExplicitContent,
+    ExtraDownloadsTrack,
+    ExtrasLabel,
+    LocalPage,
+    MoreLabel,
+    Numbering,
+    PaymentInfo,
+    PlatformIntegration,
+    Price,
+    Searchable,
+    SpeedControls,
+    StreamingQuality,
+    Tags,
+    UnlockInfo
 } from "form.slint";
-import { Globals } from "globals.slint";
 import { TrackDefaultsData } from "model.slint";
 import { Pane, Section } from "pane.slint";
 import { ThemeOptions } from "theme/theme_options.slint";
@@ -23,25 +32,18 @@ import { TrackDocs } from "./track_docs.slint";
 export component TrackDefaults inherits Pane {
     in property <TrackDefaultsData> track_defaults;
 
-    Select {
+    CopyLink {
         docs: TrackDocs.copy_link;
-        label: @tr("Copy Link (Dedicated button to let users copy the URL)");
         option: track_defaults.copy_link;
-        option_labels: ["Enabled", "Disabled"];
-        option_values: ["enabled", "disabled"];
     }
 
-    Select {
+    Embedding {
         docs: TrackDocs.embedding;
-        label: @tr("Embedding");
         option: track_defaults.embedding;
-        option_labels: ["Enabled", "Disabled"];
-        option_values: ["enabled", "disabled"];
     }
 
-    Field {
+    MoreLabel {
         docs: TrackDocs.more_label;
-        label: @tr("More-Label (Label for additional content)");
         option: track_defaults.more_label;
     }
 
@@ -49,83 +51,48 @@ export component TrackDefaults inherits Pane {
         title: @tr("Download Settings");
     }
 
-    PresetOrCustomSelection {
-        custom_labels: Globals.download_formats.labels;
-        custom_values: Globals.download_formats.values;
+    DownloadFormats {
         docs: TrackDocs.download_formats;
-        label: @tr("Download Formats (for separate track download)");
         option: track_defaults.download_formats;
-        preset_labels: Globals.download_format_presets.labels;
-        preset_values: Globals.download_format_presets.values;
     }
 
-    Select {
+    ExtraDownloadsTrack {
         docs: TrackDocs.extra_downloads;
-        label: @tr("Extra Downloads");
         option: track_defaults.extra_downloads;
-        option_labels: ["Enabled", "Disabled"];
-        option_values: ["enabled", "disabled"];
     }
 
-    Field {
+    ExtrasLabel {
         docs: TrackDocs.extras_label;
-        label: @tr("Extras-Label (Label for additional downloadable files)");
         option: track_defaults.extras_label;
-        validation: FieldValidation.FilesystemSafeString;
     }
 
-    Select {
+    DownloadAccess {
         docs: TrackDocs.download_access;
-        label: @tr("Download Access");
         option: track_defaults.download_access;
-        option_labels: [
-            "Code (Specify one or more download codes)",
-            "Disabled",
-            "External (Specify one or more external download links)",
-            "Free",
-            "Paycurtain (Specify instructions for external, voluntary payment)"
-        ];
-        option_values: [
-            "code",
-            "disabled",
-            "external",
-            "free",
-            "paycurtain"
-        ];
     }
 
-    SplitLinesField {
+    DownloadCodes {
         docs: TrackDocs.download_codes;
-        label: @tr("Download codes (for separate track download)");
         option: track_defaults.download_codes;
-        validation: SplitLineValidation.DownloadCodes;
     }
 
-    AttributesField {
+    DownloadLinks {
         docs: TrackDocs.download_links;
-        key_label: @tr("Label (e.g. 'Media Archive')");
-        label: @tr("Download Links");
         option: track_defaults.download_links;
-        validation: AttributesFieldValidation.DownloadLinks;
-        value_label: @tr("Url (e.g. 'https://example.com')");
     }
 
-    MultilineField {
+    UnlockInfo {
         docs: TrackDocs.unlock_info;
-        label: @tr("Unlock Info");
         option: track_defaults.unlock_info;
     }
 
-    Field {
+    Price {
         docs: TrackDocs.price;
-        label: @tr("Price");
         option: track_defaults.price;
-        validation: FieldValidation.Price;
     }
 
-    MultilineField {
+    PaymentInfo {
         docs: TrackDocs.payment_info;
-        label: @tr("Payment Info");
         option: track_defaults.payment_info;
     }
 
@@ -133,98 +100,44 @@ export component TrackDefaults inherits Pane {
         title: @tr("Extended Track Settings");
     }
 
-    Select {
+    StreamingQuality {
         docs: TrackDocs.streaming_quality;
-        label: @tr("Streaming Quality");
         option: track_defaults.streaming_quality;
-        option_labels: [
-            @tr("Standard (higher fidelity, slower loading)"),
-            @tr("Frugal (lower fidelity, faster loading)"),
-            @tr("Original (use source audio as provided)")
-        ];
-        option_values: [
-            "standard",
-            "frugal",
-            "original"
-        ];
     }
 
-    Select {
+    SpeedControls {
         docs: TrackDocs.speed_controls;
-        label: @tr("Speed Controls");
         option: track_defaults.speed_controls;
-        option_labels: ["Allow listeners to adjust playback speed", "No speed controls"];
-        option_values: ["enabled", "disabled"];
     }
 
-    Field {
+    Tags {
         docs: TrackDocs.tags;
-        label: @tr("Tagging Behavior");
         option: track_defaults.tags;
     }
 
-    Select {
+    Numbering {
         docs: TrackDocs.numbering;
-        label: @tr("Numbering");
         option: track_defaults.numbering;
-        option_labels: [
-            @tr("Arabic (1, 2, 3)"),
-            @tr("Arabic Dotted (1., 2., 3.)"),
-            @tr("Arabic Padded (01, 02, 03)"),
-            @tr("Disabled (Hide track numbers)"),
-            @tr("Hexadecimal (0x1, 0x2, 0x3)"),
-            @tr("Hexadecimal Padded (0x01, 0x02, 0x03)"),
-            @tr("Roman (I, II, III)"),
-            @tr("Roman Dotted (I., II., III.)")
-        ];
-        option_values: [
-            "arabic",
-            "arabic-dotted",
-            "arabic-padded",
-            "disabled",
-            "hexadecimal",
-            "hexadecimal-padded",
-            "roman",
-            "roman-dotted"
-        ];
     }
 
-    Select {
+    LocalPage {
         docs: TrackDocs.local_page;
-        label: @tr("Local Page");
         option: track_defaults.local_page;
-        option_labels: [
-            @tr("Render a local page within the site"),
-            @tr("Disable page generation")
-        ];
-        option_values: ["yes", "no"];
     }
 
-    Select {
+    Searchable {
         docs: TrackDocs.searchable;
-        label: @tr("Searchable");
         option: track_defaults.searchable;
-        option_labels: [
-            @tr("Include in the global browse/search navigation"),
-            @tr("Exclude from the global browse/search navigation")
-        ];
-        option_values: ["yes", "no"];
     }
 
-    Select {
+    PlatformIntegration {
         docs: TrackDocs.platform_integration;
-        label: @tr("Platform Integration");
         option: track_defaults.platform_integration;
-        option_labels: ["Link Previews", "Content Embeds (coming soon)", "Disabled"];
-        option_values: ["link_previews", "content_embeds", "disabled"];
     }
 
-    Select {
+    ExplicitContent {
         docs: TrackDocs.podcast_explicit;
-        label: @tr("Explicit content");
         option: track_defaults.podcast_explicit;
-        option_labels: ["Contains explicit language or adult content", "No explicit content"];
-        option_values: ["yes", "no"];
     }
 
     ThemeOptions {

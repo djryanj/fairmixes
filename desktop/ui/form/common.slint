@@ -1,0 +1,368 @@
+// SPDX-FileCopyrightText: 2026 Simon Repp
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+import { Globals } from "globals.slint";
+
+import { Checkbox } from "./checkbox.slint";
+import { AttributesField, AttributesFieldValidation } from "./attributes_field.slint";
+import { Field, FieldValidation } from "./field.slint";
+import { MultilineField, MultilineFieldValidation } from "./multiline_field.slint";
+import { PresetOrCustomSelection } from "./preset_or_custom_selection.slint";
+import { Select } from "./select.slint";
+import { SplitLinesField, SplitLinesFieldValidation } from "./split_lines_field.slint";
+
+export component Artists inherits SplitLinesField {
+    label: @tr("Artists");
+}
+
+export component DownloadAccess inherits Select {
+    label: @tr("Download Access");
+
+    option_labels: [
+        @tr("Code (Specify one or more download codes)"),
+        @tr("Disabled"),
+        @tr("External (Specify one or more external download links)"),
+        @tr("Free"),
+        @tr("Paycurtain (Specify instructions for external, voluntary payment)")
+    ];
+
+    option_values: [
+        "code",
+        "disabled",
+        "external",
+        "free",
+        "paycurtain"
+    ];
+}
+
+export component CopyLink inherits Select {
+    label: @tr("Copy Link (Dedicated button to let users copy the URL)");
+
+    option_labels: [
+        @tr("Enabled"),
+        @tr("Disabled")
+    ];
+
+    option_values: [
+        "enabled",
+        "disabled"
+    ];
+}
+
+export component DownloadCodes inherits SplitLinesField {
+    label: @tr("Download codes (for separate track download)");
+    validation: SplitLinesFieldValidation.DownloadCodes;
+}
+
+export component DownloadFormats inherits PresetOrCustomSelection {
+    custom_labels: Globals.download_formats.labels;
+    custom_values: Globals.download_formats.values;
+    label: @tr("Download Formats");
+
+    preset_labels: [
+        @tr("None"),
+        @tr("Select formats")
+    ];
+
+    preset_values: [
+        "none",
+        ""
+    ];
+}
+
+export component DownloadLinks inherits AttributesField {
+    key_label: @tr("Label (e.g. 'Media Archive')");
+    label: @tr("Download Links");
+    validation: AttributesFieldValidation.DownloadLinks;
+    value_label: @tr("Url (e.g. 'https://example.com')");
+}
+
+export component Embedding inherits Select {
+    label: @tr("Embedding");
+
+    option_labels: [
+        @tr("Enabled"),
+        @tr("Disabled")
+    ];
+
+    option_values: [
+        "enabled",
+        "disabled"
+    ];
+}
+
+export component ExplicitContent inherits Select {
+    label: @tr("Explicit content");
+
+    option_labels: [
+        @tr("Contains explicit language or adult content"),
+        @tr("No explicit content")
+    ];
+
+    option_values: [
+        "yes",
+        "no"
+    ];
+}
+
+export component ExternalPage inherits Field {
+    label: @tr("External Page");
+    validation: FieldValidation.Url;
+}
+
+export component ExtraDownloadsMultitrack inherits Select {
+    label: @tr("Extra Downloads");
+
+    option_labels: [
+        @tr("Bundled"),
+        @tr("Separate"),
+        @tr("Bundled & Separate"),
+        @tr("Disabled")
+    ];
+
+    option_values: [
+        "bundled",
+        "separate",
+        "bundled+separate",
+        "disabled"
+    ];
+}
+
+export component ExtraDownloadsTrack inherits Select {
+    label: @tr("Extra Downloads");
+
+    option_labels: [
+        @tr("Enabled"),
+        @tr("Disabled")
+    ];
+
+    option_values: [
+        "enabled",
+        "disabled"
+    ];
+}
+
+export component ExtrasLabel inherits Field {
+    label: @tr("Extras-Label (Label for additional downloadable files)");
+    validation: FieldValidation.FilesystemSafeString;
+}
+
+export component Feeds inherits PresetOrCustomSelection {
+    custom_labels: Globals.feed_types.labels;
+    custom_values: Globals.feed_types.values;
+    label: @tr("Feeds");
+
+    preset_labels: [
+        @tr("Textual feeds only (Atom & Plain RSS)"),
+        @tr("Media feeds only (Media RSS & Podcast RSS)"),
+        @tr("Podcast feed only (Podcast RSS)"),
+        @tr("Enable all feeds"),
+        @tr("Disable all feeds"),
+        @tr("Custom configuration")
+    ];
+
+    preset_values: [
+        "textual",
+        "media",
+        "podcast",
+        "all",
+        "disabled",
+        ""
+    ];
+}
+
+export component Homepage inherits Checkbox {
+    label: @tr("Homepage");
+}
+
+export component LastUpdate inherits Field {
+    label: @tr("Last Update");
+    validation: FieldValidation.DateTime;
+}
+
+export component Links inherits AttributesField {
+    key_label: @tr("Label (e.g. 'Website')");
+    label: @tr("Links");
+    validation: AttributesFieldValidation.Links;
+    value_label: @tr("Url or anchor (e.g. 'https://example.com' or '#example')");
+}
+
+export component LocalPage inherits Select {
+    label: @tr("Local Page");
+
+    option_labels: [
+        @tr("Render a local page within the site"),
+        @tr("Disable page generation")
+    ];
+
+    option_values: [
+        "yes",
+        "no"
+    ];
+}
+
+export component M3UPlaylist inherits Select {
+    label: @tr("M3U Playlist");
+
+    option_labels: [
+        @tr("Enabled"),
+        @tr("Disabled")
+    ];
+
+    option_values: [
+        "enabled",
+        "disabled"
+    ];
+}
+
+export component More inherits Field {
+    label: @tr("More");
+}
+
+export component MoreLabel inherits Field {
+    label: @tr("More-Label (Label for additional content)");
+}
+
+export component Numbering inherits Select {
+    label: @tr("Numbering");
+
+    option_labels: [
+        @tr("Arabic (1, 2, 3)"),
+        @tr("Arabic Dotted (1., 2., 3.)"),
+        @tr("Arabic Padded (01, 02, 03)"),
+        @tr("Disabled (Hide track numbers)"),
+        @tr("Hexadecimal (0x1, 0x2, 0x3)"),
+        @tr("Hexadecimal Padded (0x01, 0x02, 0x03)"),
+        @tr("Roman (I, II, III)"),
+        @tr("Roman Dotted (I., II., III.)")
+    ];
+
+    option_values: [
+        "arabic",
+        "arabic-dotted",
+        "arabic-padded",
+        "disabled",
+        "hexadecimal",
+        "hexadecimal-padded",
+        "roman",
+        "roman-dotted"
+    ];
+}
+
+export component PlatformIntegration inherits Select {
+    label: @tr("Platform Integration");
+
+    option_labels: [
+        @tr("Link Previews"),
+        @tr("Content Embeds (coming soon)"),
+        @tr("Disabled")
+    ];
+
+    option_values: [
+        "link_previews",
+        "content_embeds",
+        "disabled"
+    ];
+}
+
+export component Price inherits Field {
+    label: @tr("Price");
+    validation: FieldValidation.Price;
+}
+
+export component Offline inherits Checkbox {
+    label: @tr("Offline");
+}
+
+export component PaymentInfo inherits MultilineField {
+    label: @tr("Payment Info");
+}
+
+export component Permalink inherits Field {
+    label: @tr("Permalink");
+    validation: FieldValidation.Permalink;
+}
+
+export component Presentation inherits Select {
+    label: @tr("Presentation");
+
+    option_labels: [
+        @tr("Album"),
+        @tr("Podcast")
+    ];
+
+    option_values: [
+        "album",
+        "podcast"
+    ];
+}
+
+export component ReleaseDate inherits Field {
+    label: @tr("Release Date");
+    validation: FieldValidation.Date;
+}
+
+export component Searchable inherits Select {
+    label: @tr("Searchable");
+
+    option_labels: [
+        @tr("Include in the global browse/search navigation"),
+        @tr("Exclude from the global browse/search navigation")
+    ];
+
+    option_values: [
+        "yes",
+        "no"
+    ];
+}
+
+export component SpeedControls inherits Select {
+    label: @tr("Speed Controls");
+
+    option_labels: [
+        @tr("Allow listeners to adjust playback speed"),
+        @tr("No speed controls")
+    ];
+
+    option_values: [
+        "enabled",
+        "disabled"
+    ];
+}
+
+export component StreamingQuality inherits Select {
+    label: @tr("Streaming Quality");
+
+    option_labels: [
+        @tr("Standard (higher fidelity, slower loading)"),
+        @tr("Frugal (lower fidelity, faster loading)"),
+        @tr("Original (use source audio as provided)")
+    ];
+
+    option_values: [
+        "standard",
+        "frugal",
+        "original"
+    ];
+}
+
+export component Synopsis inherits MultilineField {
+    label: @tr("Synopsis");
+    validation: MultilineFieldValidation.Synopsis;
+}
+
+export component Tags inherits Field {
+    label: @tr("Tagging Behavior");
+}
+
+export component Title inherits Field {
+    label: @tr("Title");
+}
+
+export component Unlisted inherits Checkbox {
+    label: @tr("Unlisted");
+}
+
+export component UnlockInfo inherits MultilineField {
+    label: @tr("Unlock Info");
+}

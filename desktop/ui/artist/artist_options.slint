@@ -2,19 +2,28 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import {
-    AttributesField,
-    AttributesFieldValidation,
-    Checkbox,
+    CopyLink,
+    ExternalPage,
+    Feeds,
     Field,
     FieldValidation,
+    Homepage,
     ImageField,
+    LastUpdate,
+    Links,
+    LocalPage,
+    M3UPlaylist,
+    More,
+    MoreLabel,
     MultilineField,
-    MultilineFieldValidation,
-    PresetOrCustomSelection,
-    Select,
-    SplitLinesField
+    Offline,
+    Permalink,
+    PlatformIntegration,
+    Searchable,
+    SplitLinesField,
+    Synopsis,
+    Unlisted
 } from "form.slint";
-import { Globals } from "globals.slint";
 import { ArtistOptionsData, UnrecognizedOptionData } from "model.slint";
 import { Pane, Section } from "pane.slint";
 import { PodcastOptions } from "podcast/podcast_options.slint";
@@ -49,25 +58,19 @@ export component ArtistOptions inherits Pane {
         option: artist_options.false_aliases;
     }
 
-    Field {
+    Permalink {
         docs: ArtistDocs.permalink;
-        label: @tr("Permalink");
         option: artist_options.permalink;
-        validation: FieldValidation.Permalink;
     }
 
-    Field {
+    ExternalPage {
         docs: ArtistDocs.external_page;
-        label: @tr("External Page");
         option: artist_options.external_page;
-        validation: FieldValidation.Url;
     }
 
-    MultilineField {
+    Synopsis {
         docs: ArtistDocs.synopsis;
-        label: @tr("Synopsis");
         option: artist_options.synopsis;
-        validation: MultilineFieldValidation.Synopsis;
     }
 
     ImageField {
@@ -82,31 +85,23 @@ export component ArtistOptions inherits Pane {
         option: artist_options.image_description;
     }
 
-    AttributesField {
+    Links {
         docs: ArtistDocs.links;
-        key_label: @tr("Label (e.g. 'Website')");
-        label: @tr("Links");
         option: artist_options.links;
-        validation: AttributesFieldValidation.Links;
-        value_label: @tr("Url or anchor (e.g. 'https://example.com' or '#example')");
     }
 
-    Field {
+    LastUpdate {
         docs: ArtistDocs.last_update;
-        label: @tr("Last Update");
         option: artist_options.last_update;
-        validation: FieldValidation.DateTime;
     }
 
-    MultilineField {
+    More {
         docs: ArtistDocs.more;
-        label: @tr("More");
         option: artist_options.more;
     }
 
-    Field {
+    MoreLabel {
         docs: ArtistDocs.more_label;
-        label: @tr("More-Label (Label for additional content)");
         option: artist_options.more_label;
     }
 
@@ -114,78 +109,49 @@ export component ArtistOptions inherits Pane {
         title: @tr("General Settings");
     }
 
-    Select {
+    M3UPlaylist {
         docs: ArtistDocs.m3u;
-        label: @tr("M3U Playlist");
         option: artist_options.m3u;
-        option_labels: ["Enabled", "Disabled"];
-        option_values: ["enabled", "disabled"];
     }
 
-    Select {
+    CopyLink {
         docs: ArtistDocs.copy_link;
-        label: @tr("Copy Link (Dedicated button to let users copy the URL)");
         option: artist_options.copy_link;
-        option_labels: ["Enabled", "Disabled"];
-        option_values: ["enabled", "disabled"];
     }
 
-    Checkbox {
+    Offline {
         docs: ArtistDocs.offline;
-        label: @tr("Offline");
         option: artist_options.offline;
     }
 
-    Checkbox {
+    Unlisted {
         docs: ArtistDocs.unlisted;
-        label: @tr("Unlisted");
         option: artist_options.unlisted;
     }
 
-    Checkbox {
+    Homepage {
         docs: ArtistDocs.homepage;
-        label: @tr("Homepage");
         option: artist_options.homepage;
     }
 
-    Select {
+    LocalPage {
         docs: ArtistDocs.local_page;
-        label: @tr("Local Page");
         option: artist_options.local_page;
-        option_labels: [
-            @tr("Render a local page within the site"),
-            @tr("Disable page generation")
-        ];
-        option_values: ["yes", "no"];
     }
 
-    Select {
+    Searchable {
         docs: ArtistDocs.searchable;
-        label: @tr("Searchable");
         option: artist_options.searchable;
-        option_labels: [
-            @tr("Include in the global browse/search navigation"),
-            @tr("Exclude from the global browse/search navigation")
-        ];
-        option_values: ["yes", "no"];
     }
 
-    Select {
+    PlatformIntegration {
         docs: ArtistDocs.platform_integration;
-        label: @tr("Platform Integration");
         option: artist_options.platform_integration;
-        option_labels: ["Link Previews", "Content Embeds (coming soon)", "Disabled"];
-        option_values: ["link_previews", "content_embeds", "disabled"];
     }
 
-    PresetOrCustomSelection {
-        custom_labels: Globals.feed_types.labels;
-        custom_values: Globals.feed_types.values;
+    Feeds {
         docs: ArtistDocs.feeds;
-        label: @tr("Feeds");
         option: artist_options.feeds;
-        preset_labels: Globals.feed_presets.labels;
-        preset_values: Globals.feed_presets.values;
     }
 
     PodcastOptions {

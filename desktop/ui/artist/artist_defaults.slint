@@ -2,10 +2,13 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import {
-    Checkbox,
-    Field,
-    PresetOrCustomSelection,
-    Select
+    CopyLink,
+    Feeds,
+    LocalPage,
+    M3UPlaylist,
+    MoreLabel,
+    PlatformIntegration,
+    Searchable
 } from "form.slint";
 import { Globals } from "globals.slint";
 import { ArtistDefaultsData } from "model.slint";
@@ -18,66 +21,39 @@ import { ArtistDocs } from "./artist_docs.slint";
 export component ArtistDefaults inherits Pane {
     in property <ArtistDefaultsData> artist_defaults;
 
-    Select {
+    M3UPlaylist {
         docs: ArtistDocs.m3u;
-        label: @tr("M3U Playlist");
         option: artist_defaults.m3u;
-        option_labels: ["Enabled", "Disabled"];
-        option_values: ["enabled", "disabled"];
     }
 
-    Select {
+    CopyLink {
         docs: ArtistDocs.copy_link;
-        label: @tr("Copy Link (Dedicated button to let users copy the URL)");
         option: artist_defaults.copy_link;
-        option_labels: ["Enabled", "Disabled"];
-        option_values: ["enabled", "disabled"];
     }
 
-    Field {
+    MoreLabel {
         docs: ArtistDocs.more_label;
-        label: @tr("More-Label (Label for additional content)");
         option: artist_defaults.more_label;
     }
 
-    Select {
+    LocalPage {
         docs: ArtistDocs.local_page;
-        label: @tr("Local Page");
         option: artist_defaults.local_page;
-        option_labels: [
-            @tr("Render a local page within the site"),
-            @tr("Disable page generation")
-        ];
-        option_values: ["yes", "no"];
     }
 
-    Select {
+    Searchable {
         docs: ArtistDocs.searchable;
-        label: @tr("Searchable");
         option: artist_defaults.searchable;
-        option_labels: [
-            @tr("Include in the global browse/search navigation"),
-            @tr("Exclude from the global browse/search navigation")
-        ];
-        option_values: ["yes", "no"];
     }
 
-    Select {
+    PlatformIntegration {
         docs: ArtistDocs.platform_integration;
-        label: @tr("Platform Integration");
         option: artist_defaults.platform_integration;
-        option_labels: ["Link Previews", "Content Embeds (coming soon)", "Disabled"];
-        option_values: ["link_previews", "content_embeds", "disabled"];
     }
 
-    PresetOrCustomSelection {
-        custom_labels: Globals.feed_types.labels;
-        custom_values: Globals.feed_types.values;
+    Feeds {
         docs: ArtistDocs.feeds;
-        label: @tr("Feeds");
         option: artist_defaults.feeds;
-        preset_labels: Globals.feed_presets.labels;
-        preset_values: Globals.feed_presets.values;
     }
 
     PodcastOptions {

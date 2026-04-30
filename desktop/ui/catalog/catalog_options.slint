@@ -2,18 +2,24 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import {
-    AttributesField,
-    AttributesFieldValidation,
-    Checkbox,
+    CopyLink,
+    Feeds,
     Field,
-    FieldValidation,
+    Homepage,
     ImageField,
+    LastUpdate,
+    Links,
+    LocalPage,
+    M3UPlaylist,
+    MoreLabel,
     MultilineField,
-    MultilineFieldValidation,
-    PresetOrCustomSelection,
-    Select
+    Offline,
+    Permalink,
+    PlatformIntegration,
+    Searchable,
+    Synopsis,
+    Unlisted
 } from "form.slint";
-import { Globals } from "globals.slint";
 import { CatalogOptionsData, UnrecognizedOptionData } from "model.slint";
 import { Pane, Section } from "pane.slint";
 import { PodcastOptions } from "podcast/podcast_options.slint";
@@ -36,18 +42,14 @@ export component CatalogOptions inherits Pane {
         option: catalog_options.title;
     }
 
-    Field {
+    Permalink {
         docs: CatalogDocs.permalink;
-        label: @tr("Permalink");
         option: catalog_options.permalink;
-        validation: FieldValidation.Permalink;
     }
 
-    MultilineField {
+    Synopsis {
         docs: CatalogDocs.synopsis;
-        label: @tr("Synopsis");
         option: catalog_options.synopsis;
-        validation: MultilineFieldValidation.Synopsis;
     }
 
     ImageField {
@@ -62,20 +64,14 @@ export component CatalogOptions inherits Pane {
         option: catalog_options.image_description;
     }
 
-    AttributesField {
+    Links {
         docs: CatalogDocs.links;
-        key_label: @tr("Label (e.g. 'Website')");
-        label: @tr("Links");
         option: catalog_options.links;
-        validation: AttributesFieldValidation.Links;
-        value_label: @tr("Url or anchor (e.g. 'https://example.com' or '#example')");
     }
 
-    Field {
+    LastUpdate {
         docs: CatalogDocs.last_update;
-        label: @tr("Last Update");
         option: catalog_options.last_update;
-        validation: FieldValidation.DateTime;
     }
 
     // TODO: (Conditionally) hint at markdown support where applicable
@@ -85,9 +81,8 @@ export component CatalogOptions inherits Pane {
         option: catalog_options.more;
     }
 
-    Field {
+    MoreLabel {
         docs: CatalogDocs.more_label;
-        label: @tr("More-Label (Label for additional content)");
         option: catalog_options.more_label;
     }
 
@@ -95,78 +90,49 @@ export component CatalogOptions inherits Pane {
         title: @tr("General Settings");
     }
 
-    Select {
+    M3UPlaylist {
         docs: CatalogDocs.m3u;
-        label: @tr("M3U Playlist");
         option: catalog_options.m3u;
-        option_labels: ["Enabled", "Disabled"];
-        option_values: ["enabled", "disabled"];
     }
 
-    Select {
+    CopyLink {
         docs: CatalogDocs.copy_link;
-        label: @tr("Copy Link (Dedicated button to let users copy the URL)");
         option: catalog_options.copy_link;
-        option_labels: ["Enabled", "Disabled"];
-        option_values: ["enabled", "disabled"];
     }
 
-    Checkbox {
+    Offline {
         docs: CatalogDocs.offline;
-        label: @tr("Offline");
         option: catalog_options.offline;
     }
 
-    Checkbox {
+    Unlisted {
         docs: CatalogDocs.unlisted;
-        label: @tr("Unlisted");
         option: catalog_options.unlisted;
     }
 
-    Checkbox {
+    Homepage {
         docs: CatalogDocs.homepage;
-        label: @tr("Homepage");
         option: catalog_options.homepage;
     }
 
-    Select {
+    LocalPage {
         docs: CatalogDocs.local_page;
-        label: @tr("Local Page");
         option: catalog_options.local_page;
-        option_labels: [
-            @tr("Render a local page within the site"),
-            @tr("Disable page generation")
-        ];
-        option_values: ["yes", "no"];
     }
 
-    Select {
+    Searchable {
         docs: CatalogDocs.searchable;
-        label: @tr("Searchable");
         option: catalog_options.searchable;
-        option_labels: [
-            @tr("Include in the global browse/search navigation"),
-            @tr("Exclude from the global browse/search navigation")
-        ];
-        option_values: ["yes", "no"];
     }
 
-    Select {
+    PlatformIntegration {
         docs: CatalogDocs.platform_integration;
-        label: @tr("Platform Integration");
         option: catalog_options.platform_integration;
-        option_labels: ["Link Previews", "Content Embeds (coming soon)", "Disabled"];
-        option_values: ["link_previews", "content_embeds", "disabled"];
     }
 
-    PresetOrCustomSelection {
-        custom_labels: Globals.feed_types.labels;
-        custom_values: Globals.feed_types.values;
+    Feeds {
         docs: CatalogDocs.feeds;
-        label: @tr("Feeds");
         option: catalog_options.feeds;
-        preset_labels: Globals.feed_presets.labels;
-        preset_values: Globals.feed_presets.values;
     }
 
     PodcastOptions {
