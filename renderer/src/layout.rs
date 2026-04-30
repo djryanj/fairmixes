@@ -291,7 +291,7 @@ impl Layout {
             let faircamp_icon = icons::faircamp(None);
 
             formatdoc!(r#"
-                <a class="faircamp_signature" href="https://simonrepp.com/faircamp/" target="_blank">
+                <a class="faircamp_signature" href="https://faircamp.org" target="_blank">
                     {faircamp_icon}
                     <span>Faircamp {VERSION_WITHOUT_PATCH}</span>
                 </a>

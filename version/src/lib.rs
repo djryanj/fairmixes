@@ -8,10 +8,10 @@
 //! For instance to build the manual for version "2.0.0~pre1":
 //! "FAIRCAMP_VERSION=2.0.0~pre1 cargo run --bin faircamp-manual -- [output_path]"
 
-/// The link https://simonrepp.com/faircamp/changes/[major.minor.patch]/ for
+/// The link https://faircamp.org/changes/[major.minor.patch]/ for
 /// regular tag-based releases. If the version is being overridden using
 /// FAIRCAMP_VERSION, it falls back to the more generic release notes index
-/// page (https://simonrepp.com/faircamp/changes/).
+/// page (https://faircamp.org/changes/).
 pub const CHANGES_URL: &str = env!("FAIRCAMP_CHANGES_URL");
 
 /// 7-digit short commit hash or "unknown revision"

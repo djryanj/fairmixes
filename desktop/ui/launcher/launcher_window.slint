@@ -122,12 +122,12 @@ export component LauncherWindow inherits Window {
                         // TODO: Introduce a slint module that provides all
                         // these static urls in one spot? (use here and
                         // everywhere, e.g. also in menu bar)
-                        clicked => Globals.open_url("https://simonrepp.com/faircamp");
+                        clicked => Globals.open_url("https://faircamp.org");
                         text: @tr("Website");
                     }
 
                     Link {
-                        clicked => Globals.open_url("https://simonrepp.com/faircamp/#donate");
+                        clicked => Globals.open_url("https://faircamp.org/#donate");
                         text: @tr("Donate");
                     }
                 }

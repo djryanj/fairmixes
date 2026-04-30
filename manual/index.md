@@ -1,5 +1,5 @@
 <!--
-    SPDX-FileCopyrightText: 2023-2025 Simon Repp
+    SPDX-FileCopyrightText: 2023-2026 Simon Repp
     SPDX-License-Identifier: CC0-1.0
 -->
 
@@ -31,7 +31,7 @@ list of all available options for each type of manifest.
 
 ## More resources
 
-See the [website](https://simonrepp.com/faircamp) for further community
+See the [website](https://faircamp.org) for further community
 resources, a feature overview, screenshots, and a list of faircamp sites to
 explore.
 

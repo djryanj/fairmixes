@@ -384,7 +384,7 @@ Faircamp currently ships with these languages:
 - Ukrainian `uk`
 
 You can easily contribute additional or improved language translations by
-going to the [translation website](https://simonrepp.com/faircamp/translate/)
+going to the [translation website](https://faircamp.org/translate/)
 and following the instructions. No account and no special knowledge is needed,
 all that is required is a little bit of your time and your will to help out.
 

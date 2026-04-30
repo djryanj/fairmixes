@@ -208,7 +208,7 @@ pub fn render_feed(
         <?xml version="1.0" encoding="utf-8"?>
         <feed xmlns="http://www.w3.org/2005/Atom">
             {authors}
-            <generator uri="https://simonrepp.com/faircamp" version="{VERSION_WITH_PATCH}">
+            <generator uri="https://faircamp.org" version="{VERSION_WITH_PATCH}">
                 Faircamp {VERSION_WITH_PATCH_AND_REVISION}
             </generator>
             <id>{id}</id>

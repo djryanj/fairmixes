@@ -225,7 +225,7 @@ fn layout(body: &str, docs: &Docs, active_page: &Page) -> String {
                             {reference}
 
                             <span>More Resources</span>
-                            <a href="https://simonrepp.com/faircamp/" target="_blank">Website</a>
+                            <a href="https://faircamp.org" target="_blank">Website</a>
                             <a href="https://codeberg.org/simonrepp/faircamp/" target="_blank">Source Code</a>
                         </div>
                     </nav>

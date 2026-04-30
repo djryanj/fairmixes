@@ -10,7 +10,7 @@ There are two steps:
 1. Install build/runtime dependencies (usually a single command, different on each system)
 2. Check out the repository and invoke the build/install command (always the same)
 
-For building the [manual](https://simonrepp.com/faircamp/manual) or internal
+For building the [docs](https://faircamp.org/docs) or internal
 code documentation, see the sections at the end of the document.
 
 ## 1. Install build/runtime dependencies

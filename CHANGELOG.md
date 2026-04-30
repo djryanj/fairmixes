@@ -1,5 +1,5 @@
 <!--
-    SPDX-FileCopyrightText: 2023-2025 Simon Repp
+    SPDX-FileCopyrightText: 2023-2026 Simon Repp
     SPDX-License-Identifier: CC0-1.0
 -->
 
@@ -46,7 +46,7 @@ Traditional/Mandarin/Taiwan dialect (zh-hant-tw).
 Oliver is not a native speaker - "just" a very skilled and highly commited polyglot! -
 so if you happen to be a native speaker and want to contribute on top of his efforts,
 you are warmly invited to review and improve the translations on Faircamp's dedicated
-[translation page](https://simonrepp.com/faircamp/translate)!
+[translation page](https://faircamp.org/translate)!
 
 - Add Chinese (Simplified, Mandarin, Mainland China) ([`ace0702`](https://codeberg.org/simonrepp/faircamp/commit/ace070213f32e4232228a5986162c553ac7ca343))
 - Add Chinese (Traditional, Mandarin, Taiwan) ([`20316d4`](https://codeberg.org/simonrepp/faircamp/commit/20316d4b22d2d3e55d032e3e074d66187b260caf))
@@ -90,15 +90,15 @@ Released on July 30, 2025
 
 ### Support for anchor/id references in the link option
 
-<video alt="A video showing how a generic link on a faircamp release page can now jump to an arbitrary section on the page, or even jump trigger playback of a specific track and timecode" autoplay controls loop muted playsinline src="https://simonrepp.com/faircamp/changes/1.5.0/links.mp4"></video>
+<video alt="A video showing how a generic link on a faircamp release page can now jump to an arbitrary section on the page, or even jump trigger playback of a specific track and timecode" autoplay controls loop muted playsinline src="https://faircamp.org/changes/1.5.0/links.mp4"></video>
 
 The new anchor/id references in action
 
-Before this release, the [link](https://simonrepp.com/faircamp/manual/releases-release-eno.html#link) option only supported full urls like "https://example.com".
-1.5 now supports "#some-id" style internal page references, either for linking to anchors that you manually place in your [more](https://simonrepp.com/faircamp/manual/releases-release-eno.html#more)
-section, or for using faircamp's [timecode/track linking](https://simonrepp.com/faircamp/manual/linking-to-timecodes-tracks.html) directly from the link option.
+Before this release, the [link](https://faircamp.org/docs/latest/releases-release-eno.html#link) option only supported full urls like "https://example.com".
+1.5 now supports "#some-id" style internal page references, either for linking to anchors that you manually place in your [more](https://faircamp.org/docs/latest/releases-release-eno.html#more)
+section, or for using faircamp's [timecode/track linking](https://faircamp.org/docs/latest/linking-to-timecodes-tracks.html) directly from the link option.
 
-![A screenshot of the markup in the release.eno manifest that sets up what was shown in the video earlier, with three sections pointed out specifically:  link: label = Lyrics url = #lyrics  link: label = Jump to 0:20 in track 3  url = #track=3&time=20s  <a id="lyrics"></a> ## Lyrics  This release has no lyrics at all, but just for the sake of demonstration ...  Roses are red Violets are blue A great lyricist Slumbers in you](https://simonrepp.com/faircamp/changes/1.5.0/links.png)
+![A screenshot of the markup in the release.eno manifest that sets up what was shown in the video earlier, with three sections pointed out specifically:  link: label = Lyrics url = #lyrics  link: label = Jump to 0:20 in track 3  url = #track=3&time=20s  <a id="lyrics"></a> ## Lyrics  This release has no lyrics at all, but just for the sake of demonstration ...  Roses are red Violets are blue A great lyricist Slumbers in you](https://faircamp.org/changes/1.5.0/links.png)
 
 The markup inside a release.eno manifest used for the demo above
 

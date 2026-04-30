@@ -36,7 +36,7 @@ use style::{
     RED
 };
 
-const MANUAL_URL: &str = "https://simonrepp.com/faircamp/manual/";
+const DOCS_URL: &str = "https://faircamp.org/docs";
 
 #[derive(PartialEq)]
 pub enum PostBuildAction {
@@ -54,8 +54,8 @@ fn handle(args: ArgMatches) -> ExitCode {
     // Handle --manual invocations
 
     if args.get_flag("manual") {
-        if webbrowser::open(MANUAL_URL).is_err() {
-            eprintln!("Could not open browser for displaying the manual");
+        if webbrowser::open(DOCS_URL).is_err() {
+            eprintln!("Could not open browser for displaying the docs");
             return ExitCode::FAILURE;
         } else {
             return ExitCode::SUCCESS;
