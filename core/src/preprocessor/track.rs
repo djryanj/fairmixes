@@ -256,6 +256,7 @@ pub fn preprocess_track<R: Reporter>(
         extras,
         homepage: track.homepage(),
         links: track.links().to_vec(),
+        local_page: track.local_page(),
         more,
         more_label: track.more_label().cloned(),
         number,

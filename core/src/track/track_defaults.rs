@@ -46,12 +46,14 @@ pub struct TrackDefaultChains {
     pub embedding: DefaultChain<EnabledBool>,
     pub extra_downloads: DefaultChain<EnabledBool>,
     pub extras_label: DefaultChain<FilesystemSafeString>,
+    pub local_page: DefaultChain<YesBool>,
     pub more_label: DefaultChain<String>,
     pub numbering: DefaultChain<TrackNumbering>,
     pub payment_info: DefaultChain<MultilineString>,
     pub platform_integration: DefaultChain<PlatformIntegration>,
     pub podcast_explicit: DefaultChain<YesBool>,
     pub price: DefaultChain<Price>,
+    pub searchable: DefaultChain<YesBool>,
     pub speed_controls: DefaultChain<EnabledBool>,
     pub streaming_quality: DefaultChain<StreamingQuality>,
     pub tags: DefaultChain<TagAgenda>,
@@ -69,12 +71,14 @@ pub struct TrackDefaults {
     pub embedding: Setting<ScopedSetting, EnabledBool>,
     pub extra_downloads: Setting<ScopedSetting, EnabledBool>,
     pub extras_label: Setting<ScopedSetting, FilesystemSafeString>,
+    pub local_page: Setting<ScopedSetting, YesBool>,
     pub more_label: Setting<ScopedSetting, String>,
     pub numbering: Setting<ScopedSetting, TrackNumbering>,
     pub payment_info: Setting<ScopedSetting, MultilineString>,
     pub platform_integration: Setting<ScopedSetting, PlatformIntegration>,
     pub podcast_explicit: Setting<ScopedSetting, YesBool>,
     pub price: Setting<ScopedSetting, Price>,
+    pub searchable: Setting<ScopedSetting, YesBool>,
     pub speed_controls: Setting<ScopedSetting, EnabledBool>,
     pub streaming_quality: Setting<ScopedSetting, StreamingQuality>,
     pub tags: Setting<ScopedSetting, TagAgenda>,
@@ -98,12 +102,14 @@ impl TrackDefaultChains {
             embedding: self.embedding.merge(&defaults.embedding, origin),
             extra_downloads: self.extra_downloads.merge(&defaults.extra_downloads, origin),
             extras_label: self.extras_label.merge(&defaults.extras_label, origin),
+            local_page: self.local_page.merge(&defaults.local_page, origin),
             more_label: self.more_label.merge(&defaults.more_label, origin),
             numbering: self.numbering.merge(&defaults.numbering, origin),
             payment_info: self.payment_info.merge(&defaults.payment_info, origin),
             platform_integration: self.platform_integration.merge(&defaults.platform_integration, origin),
             podcast_explicit: self.podcast_explicit.merge(&defaults.podcast_explicit, origin),
             price: self.price.merge(&defaults.price, origin),
+            searchable: self.searchable.merge(&defaults.searchable, origin),
             speed_controls: self.speed_controls.merge(&defaults.speed_controls, origin),
             streaming_quality: self.streaming_quality.merge(&defaults.streaming_quality, origin),
             tags: self.tags.merge(&defaults.tags, origin),
@@ -123,12 +129,14 @@ impl TrackDefaults {
         "embedding",
         "extra_downloads",
         "extras_label",
+        "local_page",
         "more_label",
         "numbering",
         "payment_info",
         "platform_integration",
         "podcast.explicit",
         "price",
+        "searchable",
         "speed_controls",
         "streaming_quality",
         "tags",
@@ -145,12 +153,14 @@ impl TrackDefaults {
         self.embedding.emit(emitter);
         self.extra_downloads.emit(emitter);
         self.extras_label.emit(emitter);
+        self.local_page.emit(emitter);
         self.more_label.emit(emitter);
         self.numbering.emit(emitter);
         self.payment_info.emit(emitter);
         self.platform_integration.emit(emitter);
         self.podcast_explicit.emit(emitter);
         self.price.emit(emitter);
+        self.searchable.emit(emitter);
         self.speed_controls.emit(emitter);
         self.streaming_quality.emit(emitter);
         self.tags.emit(emitter);
@@ -170,12 +180,14 @@ impl TrackDefaults {
             embedding: Setting::new("embedding", scope),
             extra_downloads: Setting::new("extra_downloads", scope),
             extras_label: Setting::new("extras_label", scope),
+            local_page: Setting::new("local_page", scope),
             more_label: Setting::new("more_label", scope),
             numbering: Setting::new("numbering", scope),
             payment_info: Setting::new("payment_info", scope),
             platform_integration: Setting::new("platform_integration", scope),
             podcast_explicit: Setting::new("podcast.explicit", scope),
             price: Setting::new("price", scope),
+            searchable: Setting::new("searchable", scope),
             speed_controls: Setting::new("speed_controls", scope),
             streaming_quality: Setting::new("streaming_quality", scope),
             tags: Setting::new("tags", scope),
@@ -194,12 +206,14 @@ impl TrackDefaults {
             embedding: self.embedding.propagate(origin),
             extra_downloads: self.extra_downloads.propagate(origin),
             extras_label: self.extras_label.propagate(origin),
+            local_page: self.local_page.propagate(origin),
             more_label: self.more_label.propagate(origin),
             numbering: self.numbering.propagate(origin),
             payment_info: self.payment_info.propagate(origin),
             platform_integration: self.platform_integration.propagate(origin),
             podcast_explicit: self.podcast_explicit.propagate(origin),
             price: self.price.propagate(origin),
+            searchable: self.searchable.propagate(origin),
             speed_controls: self.speed_controls.propagate(origin),
             streaming_quality: self.streaming_quality.propagate(origin),
             tags: self.tags.propagate(origin),
@@ -226,11 +240,13 @@ impl TrackDefaults {
             "extra_downloads" => self.extra_downloads.from_manifest(element),
             "extras_label" => self.extras_label.from_manifest(element),
             "numbering" => self.numbering.from_manifest(element),
+            "local_page" => self.local_page.from_manifest(element),
             "more_label" => self.more_label.from_manifest(element),
             "payment_info" => self.payment_info.from_manifest(element),
             "platform_integration" => self.platform_integration.from_manifest(element),
             "podcast.explicit" => self.podcast_explicit.from_manifest(element),
             "price" => self.price.from_manifest(element),
+            "searchable" => self.searchable.from_manifest(element),
             "speed_controls" => self.speed_controls.from_manifest(element),
             "streaming_quality" => self.streaming_quality.from_manifest(element),
             "tags" => self.tags.from_manifest(element),
@@ -269,12 +285,14 @@ impl ErrorCollector for TrackDefaults {
         self.embedding.collect_errors(errors, source_path);
         self.extra_downloads.collect_errors(errors, source_path);
         self.extras_label.collect_errors(errors, source_path);
+        self.local_page.collect_errors(errors, source_path);
         self.more_label.collect_errors(errors, source_path);
         self.numbering.collect_errors(errors, source_path);
         self.payment_info.collect_errors(errors, source_path);
         self.platform_integration.collect_errors(errors, source_path);
         self.podcast_explicit.collect_errors(errors, source_path);
         self.price.collect_errors(errors, source_path);
+        self.searchable.collect_errors(errors, source_path);
         self.speed_controls.collect_errors(errors, source_path);
         self.streaming_quality.collect_errors(errors, source_path);
         self.tags.collect_errors(errors, source_path);
@@ -291,12 +309,14 @@ impl ErrorCollector for TrackDefaults {
         self.embedding.count_errors(count);
         self.extra_downloads.count_errors(count);
         self.extras_label.count_errors(count);
+        self.local_page.count_errors(count);
         self.more_label.count_errors(count);
         self.numbering.count_errors(count);
         self.payment_info.count_errors(count);
         self.platform_integration.count_errors(count);
         self.podcast_explicit.count_errors(count);
         self.price.count_errors(count);
+        self.searchable.count_errors(count);
         self.speed_controls.count_errors(count);
         self.streaming_quality.count_errors(count);
         self.tags.count_errors(count);

@@ -550,13 +550,20 @@ impl FromManifest for MultilineString {
             }
         }
 
-        // TODO: Implement
         // TODO: We won't be able to give usecase-specific examples here because
         // we lack the context ("Is this a string that goes into the xxx
         // option? Or is it a string that goes into a yyy option?") Maybe
         // we can still extend our abstractions/generics to somehow allow this
-        fn examples(_key: &str, _scope: &DerivedScope) -> String {
-            format!("")
+        fn examples(key: &str, scope: &DerivedScope) -> String {
+            formatdoc!(r#"
+                {scope}{key} needs to be provided as an embed, for instance:
+
+                -- {scope}{key}
+                Content that can span
+                any number of lines
+                ...
+                -- {scope}{key}
+            "#)
         }
 
         Err(InvalidOptionError::NoEmbed { examples })
@@ -704,10 +711,13 @@ impl FromManifest for Presentation {
             }
         }
 
-        // TODO: Implement
-        // let message = "presentation needs to be provided as a field with a value, e.g.: 'presentation: podcast'";
-        fn examples(_key: &str, _scope: &DerivedScope) -> String {
-            format!("")
+        fn examples(key: &str, scope: &DerivedScope) -> String {
+            formatdoc!("
+                {scope}{key} needs to be provided as a field with the value 'album' or 'podcast', e.g.:
+
+                {scope}{key}: album
+                {scope}{key}: podcast
+            ")
         }
 
         Err(InvalidOptionError::NoFieldWithValue { examples })
@@ -1064,14 +1074,12 @@ impl FromManifest for ThemeMode {
             }
         }
 
-        // TODO: Implement
-        // let message = indoc!("
-        //     theme.mode needs to be provided as a field, e.g.:
+        fn examples(key: &str, scope: &DerivedScope) -> String {
+            formatdoc!("
+                {scope}{key} needs to be provided as a field with the value 'adaptive', 'dark' or 'light', e.g.:
 
-        //     theme.mode: adaptive
-        // ");
-        fn examples(_key: &str, _scope: &DerivedScope) -> String {
-            format!("")
+                {scope}{key}: dark
+            ")
         }
 
         Err(InvalidOptionError::NoFieldWithValue { examples })
@@ -1149,9 +1157,12 @@ impl FromManifest for u32 {
             }
         }
 
-        // TODO: Implement
-        fn examples(_key: &str, _scope: &DerivedScope) -> String {
-            format!("")
+        fn examples(key: &str, scope: &DerivedScope) -> String {
+            formatdoc!(r#"
+                {scope}{key} needs to be supplied as a field with a numerical value, e.g.:
+
+                {scope}{key}: 13
+            "#)
         }
 
         Err(InvalidOptionError::NoFieldWithValue { examples })
@@ -1392,14 +1403,12 @@ impl FromManifest for Waveforms {
             }
         }
 
-        // TODO: Implement
-        // let message = formatdoc!("
-        //     theme.waveforms needs to be provided as a field, e.g.:
+        fn examples(key: &str, scope: &DerivedScope) -> String {
+            formatdoc!("
+                {scope}{key} needs to be provided as a field with the value 'absolute', 'relative' or 'disabled', e.g.:
 
-        //     theme.waveforms: absolute
-        // ");
-        fn examples(_key: &str, _scope: &DerivedScope) -> String {
-            format!("")
+                {scope}{key}: relative
+            ")
         }
 
         Err(InvalidOptionError::NoFieldWithValue { examples })

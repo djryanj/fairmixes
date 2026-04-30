@@ -88,6 +88,13 @@ impl TrackDefaultsData {
             None
         );
 
+        let local_page = OptionData::with_default_chain(
+            &track_default_chains.local_page,
+            id.for_setting(SettingId::LocalPage),
+            &track_defaults.local_page,
+            Some(YesBool::Yes)
+        );
+
         let more_label = OptionData::with_default_chain(
             &track_default_chains.more_label,
             id.for_setting(SettingId::MoreLabel),
@@ -128,6 +135,13 @@ impl TrackDefaultsData {
             id.for_setting(SettingId::Price),
             &track_defaults.price,
             Some(Price::default())
+        );
+
+        let searchable = OptionData::with_default_chain(
+            &track_default_chains.searchable,
+            id.for_setting(SettingId::Searchable),
+            &track_defaults.searchable,
+            Some(YesBool::Yes)
         );
 
         let speed_controls = OptionData::with_default_chain(
@@ -173,12 +187,14 @@ impl TrackDefaultsData {
             embedding,
             extra_downloads,
             extras_label,
+            local_page,
             more_label,
             numbering,
             payment_info,
             platform_integration,
             podcast_explicit,
             price,
+            searchable,
             speed_controls,
             streaming_quality,
             tags,
@@ -241,6 +257,12 @@ impl TrackDefaultsData {
             None
         );
 
+        let local_page = OptionData::without_default_chain2(
+            id.for_setting(SettingId::LocalPage),
+            &track_defaults.local_page,
+            Some(YesBool::Yes)
+        );
+
         let more_label = OptionData::without_default_chain2(
             id.for_setting(SettingId::MoreLabel),
             &track_defaults.more_label,
@@ -275,6 +297,12 @@ impl TrackDefaultsData {
             id.for_setting(SettingId::Price),
             &track_defaults.price,
             Some(Price::default())
+        );
+
+        let searchable = OptionData::without_default_chain2(
+            id.for_setting(SettingId::Searchable),
+            &track_defaults.searchable,
+            Some(YesBool::Yes)
         );
 
         let speed_controls = OptionData::without_default_chain2(
@@ -315,12 +343,14 @@ impl TrackDefaultsData {
             embedding,
             extra_downloads,
             extras_label,
+            local_page,
             more_label,
             numbering,
             payment_info,
             platform_integration,
             podcast_explicit,
             price,
+            searchable,
             speed_controls,
             streaming_quality,
             tags,

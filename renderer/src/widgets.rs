@@ -411,7 +411,7 @@ pub fn list_multitrack_artists(
                 continue;
             }
 
-            if artist.internal_page() {
+            if artist.local_page() {
                 let permalink = artist.permalink().unwrap();
 
                 let artist_link = format!(r#"<a href="{root_prefix}{permalink}{index_suffix}">{name_escaped}</a>"#);
@@ -582,7 +582,7 @@ pub fn list_track_artists(
                 continue;
             }
 
-            if artist.internal_page() {
+            if artist.local_page() {
                 let permalink = artist.permalink().unwrap();
 
                 let artist_link = format!(r#"<a href="{root_prefix}{permalink}{index_suffix}">{name_escaped}</a>"#);

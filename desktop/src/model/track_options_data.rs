@@ -138,6 +138,13 @@ impl TrackOptionsData {
             &track_options.links
         );
 
+        let local_page = OptionData::with_default_chain(
+            &track_default_chains.local_page,
+            id.for_setting(SettingId::LocalPage),
+            &track_options.local_page,
+            Some(YesBool::Yes)
+        );
+
         let more = OptionData::without_default_chain(
             id.for_setting(SettingId::More),
             &track_options.more
@@ -214,6 +221,13 @@ impl TrackOptionsData {
             &track_options.release_date
         );
 
+        let searchable = OptionData::with_default_chain(
+            &track_default_chains.searchable,
+            id.for_setting(SettingId::Searchable),
+            &track_options.searchable,
+            Some(YesBool::Yes)
+        );
+
         let speed_controls = OptionData::with_default_chain(
             &track_default_chains.speed_controls,
             id.for_setting(SettingId::SpeedControls),
@@ -284,6 +298,7 @@ impl TrackOptionsData {
             homepage,
             last_update,
             links,
+            local_page,
             more,
             more_label,
             number,
@@ -295,6 +310,7 @@ impl TrackOptionsData {
             podcast_explicit,
             price,
             release_date,
+            searchable,
             speed_controls,
             streaming_quality,
             synopsis,

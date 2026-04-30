@@ -6,7 +6,8 @@ use faircamp_core::{
     CatalogDefaults,
     EnabledBool,
     Feeds,
-    PlatformIntegration
+    PlatformIntegration,
+    YesBool
 };
 
 use crate::{
@@ -41,6 +42,13 @@ impl CatalogDefaultsData {
             Some(Feeds::default())
         );
 
+        let local_page = OptionData::with_default_chain(
+            &catalog_default_chains.local_page,
+            id.for_setting(SettingId::LocalPage),
+            &catalog_defaults.local_page,
+            Some(YesBool::Yes)
+        );
+
         let m3u = OptionData::with_default_chain(
             &catalog_default_chains.m3u,
             id.for_setting(SettingId::M3u),
@@ -68,6 +76,14 @@ impl CatalogDefaultsData {
             &catalog_defaults.podcast,
 
         );
+
+        let searchable = OptionData::with_default_chain(
+            &catalog_default_chains.searchable,
+            id.for_setting(SettingId::Searchable),
+            &catalog_defaults.searchable,
+            Some(YesBool::Yes)
+        );
+
         let theme = ThemeOptionsData::from_defaults(
             &id,
             &catalog_default_chains.theme,
@@ -78,10 +94,12 @@ impl CatalogDefaultsData {
         CatalogDefaultsData {
             copy_link,
             feeds,
+            local_page,
             m3u,
             more_label,
             platform_integration,
             podcast,
+            searchable,
             theme
         }
     }
@@ -102,6 +120,12 @@ impl CatalogDefaultsData {
             id.for_setting(SettingId::Feeds),
             &catalog_defaults.feeds,
             Some(Feeds::default())
+        );
+
+        let local_page = OptionData::without_default_chain2(
+            id.for_setting(SettingId::LocalPage),
+            &catalog_defaults.local_page,
+            Some(YesBool::Yes)
         );
 
         let m3u = OptionData::without_default_chain2(
@@ -127,6 +151,12 @@ impl CatalogDefaultsData {
             &catalog_defaults.podcast
         );
 
+        let searchable = OptionData::without_default_chain2(
+            id.for_setting(SettingId::Searchable),
+            &catalog_defaults.searchable,
+            Some(YesBool::Yes)
+        );
+
         let theme = ThemeOptionsData::without_default_chains(
             &id,
             &catalog_defaults.theme
@@ -135,10 +165,12 @@ impl CatalogDefaultsData {
         CatalogDefaultsData {
             copy_link,
             feeds,
+            local_page,
             m3u,
             more_label,
             platform_integration,
             podcast,
+            searchable,
             theme
         }
     }

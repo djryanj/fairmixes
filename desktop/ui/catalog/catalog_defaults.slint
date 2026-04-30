@@ -41,6 +41,28 @@ export component CatalogDefaults inherits Pane {
     }
 
     Select {
+        docs: CatalogDocs.local_page;
+        label: @tr("Local Page");
+        option: catalog_defaults.local_page;
+        option_labels: [
+            @tr("Render a local page within the site"),
+            @tr("Disable page generation")
+        ];
+        option_values: ["yes", "no"];
+    }
+
+    Select {
+        docs: CatalogDocs.searchable;
+        label: @tr("Searchable");
+        option: catalog_defaults.searchable;
+        option_labels: [
+            @tr("Include in the global browse/search navigation"),
+            @tr("Exclude from the global browse/search navigation")
+        ];
+        option_values: ["yes", "no"];
+    }
+
+    Select {
         docs: CatalogDocs.platform_integration;
         label: @tr("Platform Integration");
         option: catalog_defaults.platform_integration;

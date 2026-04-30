@@ -68,7 +68,7 @@ impl AtomAuthor {
     ) -> AtomAuthor {
         let name = artist.name.clone();
 
-        let uri = if artist.internal_page {
+        let uri = if artist.local_page {
             let page_url = page_index_url(base_url, &artist.permalink, site);
             Some(page_url)
         } else if let Some(external_url) = &artist.external_page {
@@ -95,7 +95,7 @@ impl AtomAuthor {
 
         let name = artist_name.to_string();
 
-        let uri = if artist.internal_page() {
+        let uri = if artist.local_page() {
             let page_url = page_index_url(base_url, &artist.permalink().unwrap(), site);
             Some(page_url)
         } else if let Some(external_url) = artist.external_page() {

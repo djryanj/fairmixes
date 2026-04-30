@@ -28,7 +28,8 @@ use crate::{
     SourcePath,
     Synopsis,
     ThemeOptions,
-    UnrecognizedOptionError
+    UnrecognizedOptionError,
+    YesBool
 };
 
 #[derive(Clone, Debug)]
@@ -40,6 +41,7 @@ pub struct CatalogOptions {
     pub image_description: Setting<MaybeScopedSetting, MultilineString>,
     pub last_update: Setting<MaybeScopedSetting, DateTime<Utc>>,
     pub links: Setting<MaybeScopedSetting, Vec<Link>>,
+    pub local_page: Setting<MaybeScopedSetting, YesBool>,
     pub m3u: Setting<MaybeScopedSetting, EnabledBool>,
     pub more: Setting<MaybeScopedSetting, MultilineString>,
     pub more_label: Setting<MaybeScopedSetting, String>,
@@ -47,6 +49,7 @@ pub struct CatalogOptions {
     pub permalink: Setting<MaybeScopedSetting, Permalink>,
     pub platform_integration: Setting<MaybeScopedSetting, PlatformIntegration>,
     pub podcast: PodcastOptions,
+    pub searchable: Setting<MaybeScopedSetting, YesBool>,
     pub synopsis: Setting<MaybeScopedSetting, Synopsis>,
     pub theme: ThemeOptions,
     pub title: Setting<MaybeScopedSetting, String>,
@@ -62,6 +65,7 @@ impl CatalogOptions {
         "image_description",
         "last_update",
         "links",
+        "local_page",
         "m3u",
         "more",
         "more_label",
@@ -69,6 +73,7 @@ impl CatalogOptions {
         "permalink",
         "platform_integration",
         "podcast",
+        "searchable",
         "synopsis",
         "theme",
         "title",
@@ -83,6 +88,7 @@ impl CatalogOptions {
         self.image_description.emit(emitter);
         self.last_update.emit(emitter);
         self.links.emit(emitter);
+        self.local_page.emit(emitter);
         self.m3u.emit(emitter);
         self.more.emit(emitter);
         self.more_label.emit(emitter);
@@ -90,6 +96,7 @@ impl CatalogOptions {
         self.permalink.emit(emitter);
         self.platform_integration.emit(emitter);
         self.podcast.emit(emitter);
+        self.searchable.emit(emitter);
         self.synopsis.emit(emitter);
         self.theme.emit(emitter);
         self.title.emit(emitter);
@@ -107,6 +114,7 @@ impl CatalogOptions {
             image_description: Setting::new("image_description", scope),
             last_update: Setting::new("last_update", scope),
             links: Setting::new("links", scope),
+            local_page: Setting::new("local_page", scope),
             m3u: Setting::new("m3u", scope),
             more: Setting::new("more", scope),
             more_label: Setting::new("more_label", scope),
@@ -114,6 +122,7 @@ impl CatalogOptions {
             permalink: Setting::new("permalink", scope),
             platform_integration: Setting::new("platform_integration", scope),
             podcast: PodcastOptions::new(scope),
+            searchable: Setting::new("searchable", scope),
             synopsis: Setting::new("synopsis", scope),
             theme: ThemeOptions::new(scope),
             title: Setting::new("title", scope),
@@ -146,12 +155,14 @@ impl CatalogOptions {
             "image_description" => self.image_description.from_manifest(element, explicit_scope),
             "last_update" => self.last_update.from_manifest(element, explicit_scope),
             "links" => self.links.from_manifest(element, explicit_scope),
+            "local_page" => self.local_page.from_manifest(element, explicit_scope),
             "m3u" => self.m3u.from_manifest(element, explicit_scope),
             "more" => self.more.from_manifest(element, explicit_scope),
             "more_label" => self.more_label.from_manifest(element, explicit_scope),
             "offline" => self.offline.from_manifest(element, explicit_scope),
             "permalink" => self.permalink.from_manifest(element, explicit_scope),
             "platform_integration" => self.platform_integration.from_manifest(element, explicit_scope),
+            "searchable" => self.searchable.from_manifest(element, explicit_scope),
             "synopsis" => self.synopsis.from_manifest(element, explicit_scope),
             "title" => self.title.from_manifest(element, explicit_scope),
             "unlisted" => self.unlisted.from_manifest(element, explicit_scope),
@@ -190,6 +201,7 @@ impl ErrorCollector for CatalogOptions {
         self.image_description.collect_errors(errors, source_path);
         self.last_update.collect_errors(errors, source_path);
         self.links.collect_errors(errors, source_path);
+        self.local_page.collect_errors(errors, source_path);
         self.m3u.collect_errors(errors, source_path);
         self.more.collect_errors(errors, source_path);
         self.more_label.collect_errors(errors, source_path);
@@ -197,6 +209,7 @@ impl ErrorCollector for CatalogOptions {
         self.permalink.collect_errors(errors, source_path);
         self.platform_integration.collect_errors(errors, source_path);
         self.podcast.collect_errors(errors, source_path);
+        self.searchable.collect_errors(errors, source_path);
         self.synopsis.collect_errors(errors, source_path);
         self.theme.collect_errors(errors, source_path);
         self.title.collect_errors(errors, source_path);
@@ -211,6 +224,7 @@ impl ErrorCollector for CatalogOptions {
         self.image_description.count_errors(count);
         self.last_update.count_errors(count);
         self.links.count_errors(count);
+        self.local_page.count_errors(count);
         self.m3u.count_errors(count);
         self.more.count_errors(count);
         self.more_label.count_errors(count);
@@ -218,6 +232,7 @@ impl ErrorCollector for CatalogOptions {
         self.permalink.count_errors(count);
         self.platform_integration.count_errors(count);
         self.podcast.count_errors(count);
+        self.searchable.count_errors(count);
         self.synopsis.count_errors(count);
         self.theme.count_errors(count);
         self.title.count_errors(count);

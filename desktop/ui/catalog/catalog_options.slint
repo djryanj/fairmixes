@@ -15,7 +15,7 @@ import {
 } from "form.slint";
 import { Globals } from "globals.slint";
 import { CatalogOptionsData, UnrecognizedOptionData } from "model.slint";
-import { Pane } from "pane.slint";
+import { Pane, Section } from "pane.slint";
 import { PodcastOptions } from "podcast/podcast_options.slint";
 import { ThemeOptions } from "theme/theme_options.slint";
 import { UnrecognizedOptions } from "unrecognized_options.slint";
@@ -91,6 +91,10 @@ export component CatalogOptions inherits Pane {
         option: catalog_options.more_label;
     }
 
+    Section {
+        title: @tr("General Settings");
+    }
+
     Select {
         docs: CatalogDocs.m3u;
         label: @tr("M3U Playlist");
@@ -123,6 +127,28 @@ export component CatalogOptions inherits Pane {
         docs: CatalogDocs.homepage;
         label: @tr("Homepage");
         option: catalog_options.homepage;
+    }
+
+    Select {
+        docs: CatalogDocs.local_page;
+        label: @tr("Local Page");
+        option: catalog_options.local_page;
+        option_labels: [
+            @tr("Render a local page within the site"),
+            @tr("Disable page generation")
+        ];
+        option_values: ["yes", "no"];
+    }
+
+    Select {
+        docs: CatalogDocs.searchable;
+        label: @tr("Searchable");
+        option: catalog_options.searchable;
+        option_labels: [
+            @tr("Include in the global browse/search navigation"),
+            @tr("Exclude from the global browse/search navigation")
+        ];
+        option_values: ["yes", "no"];
     }
 
     Select {

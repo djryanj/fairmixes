@@ -214,15 +214,15 @@ impl Artist {
             .map(|multiline_string| &multiline_string.content)
     }
 
-    pub fn internal_page(&self) -> bool {
-        self.manifest.locals.internal_page.is_set() || true
-    }
-
     pub fn links(&self) -> &[Link] {
         self.manifest.locals.links
             .value()
             .map(|vec| vec.as_slice())
             .unwrap_or(&[])
+    }
+
+    pub fn local_page(&self) -> bool {
+        self.manifest.locals.local_page.is_set() || true
     }
 
     /// Whether an m3u playlist should be generated and provided for the

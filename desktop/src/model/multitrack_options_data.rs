@@ -11,7 +11,8 @@ use faircamp_core::{
     MultitrackOptions,
     PlatformIntegration,
     Presentation,
-    Price
+    Price,
+    YesBool
 };
 
 use crate::{
@@ -137,6 +138,13 @@ impl MultitrackOptionsData {
             &multitrack_options.links
         );
 
+        let local_page = OptionData::with_default_chain(
+            &multitrack_default_chains.local_page,
+            id.for_setting(SettingId::LocalPage),
+            &multitrack_options.local_page,
+            Some(YesBool::Yes)
+        );
+
         let m3u = OptionData::with_default_chain(
             &multitrack_default_chains.m3u,
             id.for_setting(SettingId::M3u),
@@ -205,6 +213,13 @@ impl MultitrackOptionsData {
             &multitrack_options.release_date
         );
 
+        let searchable = OptionData::with_default_chain(
+            &multitrack_default_chains.searchable,
+            id.for_setting(SettingId::Searchable),
+            &multitrack_options.searchable,
+            Some(YesBool::Yes)
+        );
+
         let synopsis = OptionData::without_default_chain(
             id.for_setting(SettingId::Synopsis),
             &multitrack_options.synopsis
@@ -250,6 +265,7 @@ impl MultitrackOptionsData {
             homepage,
             last_update,
             links,
+            local_page,
             m3u,
             more,
             more_label,
@@ -261,6 +277,7 @@ impl MultitrackOptionsData {
             presentation,
             price,
             release_date,
+            searchable,
             synopsis,
             theme,
             title,

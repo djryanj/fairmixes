@@ -288,6 +288,10 @@ impl Track {
             .unwrap_or(&[])
     }
 
+    pub fn local_page(&self) -> bool {
+        self.manifest.locals.local_page.is_set() || true
+    }
+
     pub fn local_error_count(&self) -> usize {
         let mut count = 0;
         count += self.dir_errors.len();

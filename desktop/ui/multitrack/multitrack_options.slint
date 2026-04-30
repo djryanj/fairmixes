@@ -172,7 +172,7 @@ export component MultitrackOptions inherits Pane {
     AttributesField {
         docs: MultitrackDocs.download_links;
         key_label: @tr("Label (e.g. 'Media Archive')");
-        label: @tr("Links");
+        label: @tr("Download Links");
         option: multitrack_options.download_links;
         validation: AttributesFieldValidation.DownloadLinks;
         value_label: @tr("Url (e.g. 'https://example.com')");
@@ -241,6 +241,28 @@ export component MultitrackOptions inherits Pane {
         docs: MultitrackDocs.homepage;
         label: @tr("Homepage");
         option: multitrack_options.homepage;
+    }
+
+    Select {
+        docs: MultitrackDocs.local_page;
+        label: @tr("Local Page");
+        option: multitrack_options.local_page;
+        option_labels: [
+            @tr("Render a local page within the site"),
+            @tr("Disable page generation")
+        ];
+        option_values: ["yes", "no"];
+    }
+
+    Select {
+        docs: MultitrackDocs.searchable;
+        label: @tr("Searchable");
+        option: multitrack_options.searchable;
+        option_labels: [
+            @tr("Include in the global browse/search navigation"),
+            @tr("Exclude from the global browse/search navigation")
+        ];
+        option_values: ["yes", "no"];
     }
 
     Select {

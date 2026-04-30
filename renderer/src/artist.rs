@@ -117,11 +117,11 @@ pub fn render_artist(
         }
     }
 
-    // TODO: Should this condition be `artist.internal_page && !artist.external_page` ?
-    // (If so potentially implement this by merging internal_page and external_page into
+    // TODO: Should this condition be `artist.local_page && !artist.external_page` ?
+    // (If so potentially implement this by merging local_page and external_page into
     // a single `page: Page::Index|Internal|External(url)` property?)
     // Write artist page
-    if artist.internal_page {
+    if artist.local_page {
         let render = |
             artist_prefix: ArtistPrefix,
             index_dir: &Path,

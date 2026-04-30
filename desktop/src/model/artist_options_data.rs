@@ -6,7 +6,8 @@ use faircamp_core::{
     ArtistOptions,
     EnabledBool,
     Feeds,
-    PlatformIntegration
+    PlatformIntegration,
+    YesBool
 };
 
 use crate::{
@@ -84,6 +85,13 @@ impl ArtistOptionsData {
             &artist_options.links
         );
 
+        let local_page = OptionData::with_default_chain(
+            &artist_default_chains.local_page,
+            id.for_setting(SettingId::LocalPage),
+            &artist_options.local_page,
+            Some(YesBool::Yes)
+        );
+
         let m3u = OptionData::with_default_chain(
             &artist_default_chains.m3u,
             id.for_setting(SettingId::M3u),
@@ -128,6 +136,13 @@ impl ArtistOptionsData {
             Some(PlatformIntegration::default())
         );
 
+        let searchable = OptionData::with_default_chain(
+            &artist_default_chains.searchable,
+            id.for_setting(SettingId::Searchable),
+            &artist_options.searchable,
+            Some(YesBool::Yes)
+        );
+
         let synopsis = OptionData::without_default_chain(
             id.for_setting(SettingId::Synopsis),
             &artist_options.synopsis
@@ -161,6 +176,7 @@ impl ArtistOptionsData {
             image_description,
             last_update,
             links,
+            local_page,
             m3u,
             more,
             more_label,
@@ -169,6 +185,7 @@ impl ArtistOptionsData {
             permalink,
             platform_integration,
             podcast,
+            searchable,
             synopsis,
             theme,
             unlisted

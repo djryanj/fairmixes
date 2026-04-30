@@ -154,9 +154,9 @@ impl<'a> ArtistLookup<'a> {
         }
     }
 
-    pub fn internal_page(&self) -> bool {
+    pub fn local_page(&self) -> bool {
         match self {
-            ArtistLookup::Found(artist) => artist.internal_page,
+            ArtistLookup::Found(artist) => artist.local_page,
             ArtistLookup::NotFound(_) => false
         }
     }

@@ -6,7 +6,8 @@ use faircamp_core::{
     CatalogOptions,
     EnabledBool,
     Feeds,
-    PlatformIntegration
+    PlatformIntegration,
+    YesBool
 };
 
 use crate::{
@@ -66,6 +67,13 @@ impl CatalogOptionsData {
             &catalog_options.links
         );
 
+        let local_page = OptionData::with_default_chain(
+            &catalog_default_chains.local_page,
+            id.for_setting(SettingId::LocalPage),
+            &catalog_options.local_page,
+            Some(YesBool::Yes)
+        );
+
         let m3u = OptionData::with_default_chain(
             &catalog_default_chains.m3u,
             id.for_setting(SettingId::M3u),
@@ -100,6 +108,13 @@ impl CatalogOptionsData {
             id.for_setting(SettingId::PlatformIntegration),
             &catalog_options.platform_integration,
             Some(PlatformIntegration::default())
+        );
+
+        let searchable = OptionData::with_default_chain(
+            &catalog_default_chains.searchable,
+            id.for_setting(SettingId::Searchable),
+            &catalog_options.searchable,
+            Some(YesBool::Yes)
         );
 
         let synopsis = OptionData::without_default_chain(
@@ -137,6 +152,7 @@ impl CatalogOptionsData {
             homepage,
             last_update,
             links,
+            local_page,
             m3u,
             more,
             more_label,
@@ -144,6 +160,7 @@ impl CatalogOptionsData {
             permalink,
             platform_integration,
             podcast,
+            searchable,
             synopsis,
             theme,
             title,

@@ -37,7 +37,8 @@ use crate::{
     SourcePath,
     Synopsis,
     ThemeOptions,
-    UnrecognizedOptionError
+    UnrecognizedOptionError,
+    YesBool
 };
 
 #[derive(Clone, Debug)]
@@ -59,6 +60,7 @@ pub struct MultitrackOptions {
     pub homepage: Setting<MaybeScopedSetting, Flag>,
     pub last_update: Setting<MaybeScopedSetting, DateTime<Utc>>,
     pub links: Setting<MaybeScopedSetting, Vec<Link>>,
+    pub local_page: Setting<MaybeScopedSetting, YesBool>,
     pub m3u: Setting<MaybeScopedSetting, EnabledBool>,
     pub more: Setting<MaybeScopedSetting, MultilineString>,
     pub more_label: Setting<MaybeScopedSetting, String>,
@@ -70,6 +72,7 @@ pub struct MultitrackOptions {
     pub presentation: Setting<MaybeScopedSetting, Presentation>,
     pub price: Setting<MaybeScopedSetting, Price>,
     pub release_date: Setting<MaybeScopedSetting, NaiveDate>,
+    pub searchable: Setting<MaybeScopedSetting, YesBool>,
     pub speed_controls: Setting<MaybeScopedSetting, EnabledBool>,
     pub synopsis: Setting<MaybeScopedSetting, Synopsis>,
     pub theme: ThemeOptions,
@@ -96,6 +99,7 @@ impl MultitrackOptions {
         "homepage",
         "last_update",
         "links",
+        "local_page",
         "m3u",
         "more",
         "more_label",
@@ -107,6 +111,7 @@ impl MultitrackOptions {
         "presentation",
         "price",
         "release_date",
+        "searchable",
         "speed_controls",
         "synopsis",
         "theme",
@@ -132,6 +137,7 @@ impl MultitrackOptions {
         self.homepage.emit(emitter);
         self.last_update.emit(emitter);
         self.links.emit(emitter);
+        self.local_page.emit(emitter);
         self.m3u.emit(emitter);
         self.more.emit(emitter);
         self.more_label.emit(emitter);
@@ -143,6 +149,7 @@ impl MultitrackOptions {
         self.presentation.emit(emitter);
         self.price.emit(emitter);
         self.release_date.emit(emitter);
+        self.searchable.emit(emitter);
         self.speed_controls.emit(emitter);
         self.synopsis.emit(emitter);
         self.theme.emit(emitter);
@@ -171,6 +178,7 @@ impl MultitrackOptions {
             homepage: Setting::new("homepage", scope),
             last_update: Setting::new("last_update", scope),
             links: Setting::new("links", scope),
+            local_page: Setting::new("local_page", scope),
             m3u: Setting::new("m3u", scope),
             more: Setting::new("more", scope),
             more_label: Setting::new("more_label", scope),
@@ -182,6 +190,7 @@ impl MultitrackOptions {
             presentation: Setting::new("presentation", scope),
             price: Setting::new("price", scope),
             release_date: Setting::new("release_date", scope),
+            searchable: Setting::new("searchable", scope),
             speed_controls: Setting::new("speed_controls", scope),
             synopsis: Setting::new("synopsis", scope),
             theme: ThemeOptions::new(scope),
@@ -225,6 +234,7 @@ impl MultitrackOptions {
             "homepage" => self.homepage.from_manifest(element, explicit_scope),
             "last_update" => self.last_update.from_manifest(element, explicit_scope),
             "links" => self.links.from_manifest(element, explicit_scope),
+            "local_page" => self.local_page.from_manifest(element, explicit_scope),
             "m3u" => self.m3u.from_manifest(element, explicit_scope),
             "more" => self.more.from_manifest(element, explicit_scope),
             "more_label" => self.more_label.from_manifest(element, explicit_scope),
@@ -234,6 +244,7 @@ impl MultitrackOptions {
             "platform_integration" => self.platform_integration.from_manifest(element, explicit_scope),
             "presentation" => self.presentation.from_manifest(element, explicit_scope),
             "price" => self.price.from_manifest(element, explicit_scope),
+            "searchable" => self.searchable.from_manifest(element, explicit_scope),
             "speed_controls" => self.speed_controls.from_manifest(element, explicit_scope),
             "release_date" => self.release_date.from_manifest(element, explicit_scope),
             "synopsis" => self.synopsis.from_manifest(element, explicit_scope),
@@ -284,6 +295,7 @@ impl ErrorCollector for MultitrackOptions {
         self.homepage.collect_errors(errors, source_path);
         self.last_update.collect_errors(errors, source_path);
         self.links.collect_errors(errors, source_path);
+        self.local_page.collect_errors(errors, source_path);
         self.m3u.collect_errors(errors, source_path);
         self.more.collect_errors(errors, source_path);
         self.more_label.collect_errors(errors, source_path);
@@ -295,6 +307,7 @@ impl ErrorCollector for MultitrackOptions {
         self.presentation.collect_errors(errors, source_path);
         self.price.collect_errors(errors, source_path);
         self.release_date.collect_errors(errors, source_path);
+        self.searchable.collect_errors(errors, source_path);
         self.speed_controls.collect_errors(errors, source_path);
         self.synopsis.collect_errors(errors, source_path);
         self.theme.collect_errors(errors, source_path);
@@ -320,6 +333,7 @@ impl ErrorCollector for MultitrackOptions {
         self.homepage.count_errors(count);
         self.last_update.count_errors(count);
         self.links.count_errors(count);
+        self.local_page.count_errors(count);
         self.m3u.count_errors(count);
         self.more.count_errors(count);
         self.more_label.count_errors(count);
@@ -331,6 +345,7 @@ impl ErrorCollector for MultitrackOptions {
         self.presentation.count_errors(count);
         self.price.count_errors(count);
         self.release_date.count_errors(count);
+        self.searchable.count_errors(count);
         self.speed_controls.count_errors(count);
         self.synopsis.count_errors(count);
         self.theme.count_errors(count);

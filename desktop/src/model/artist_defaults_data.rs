@@ -6,7 +6,8 @@ use faircamp_core::{
     ArtistDefaults,
     EnabledBool,
     Feeds,
-    PlatformIntegration
+    PlatformIntegration,
+    YesBool
 };
 
 use crate::{
@@ -41,6 +42,13 @@ impl ArtistDefaultsData {
             Some(Feeds::default())
         );
 
+        let local_page = OptionData::with_default_chain(
+            &artist_default_chains.local_page,
+            id.for_setting(SettingId::LocalPage),
+            &artist_defaults.local_page,
+            Some(YesBool::Yes)
+        );
+
         let m3u = OptionData::with_default_chain(
             &artist_default_chains.m3u,
             id.for_setting(SettingId::M3u),
@@ -68,6 +76,13 @@ impl ArtistDefaultsData {
             &artist_defaults.podcast
         );
 
+        let searchable = OptionData::with_default_chain(
+            &artist_default_chains.searchable,
+            id.for_setting(SettingId::Searchable),
+            &artist_defaults.searchable,
+            Some(YesBool::Yes)
+        );
+
         let theme = ThemeOptionsData::from_defaults(
             &id,
             &artist_default_chains.theme,
@@ -77,10 +92,12 @@ impl ArtistDefaultsData {
         ArtistDefaultsData {
             copy_link,
             feeds,
+            local_page,
             m3u,
             more_label,
             platform_integration,
             podcast,
+            searchable,
             theme
         }
     }
@@ -101,6 +118,12 @@ impl ArtistDefaultsData {
             id.for_setting(SettingId::Feeds),
             &artist_defaults.feeds,
             Some(Feeds::default())
+        );
+
+        let local_page = OptionData::without_default_chain2(
+            id.for_setting(SettingId::LocalPage),
+            &artist_defaults.local_page,
+            Some(YesBool::Yes)
         );
 
         let m3u = OptionData::without_default_chain2(
@@ -126,6 +149,12 @@ impl ArtistDefaultsData {
             &artist_defaults.podcast
         );
 
+        let searchable = OptionData::without_default_chain2(
+            id.for_setting(SettingId::Searchable),
+            &artist_defaults.searchable,
+            Some(YesBool::Yes)
+        );
+
         let theme = ThemeOptionsData::without_default_chains(
             &id,
             &artist_defaults.theme
@@ -134,10 +163,12 @@ impl ArtistDefaultsData {
         ArtistDefaultsData {
             copy_link,
             feeds,
+            local_page,
             m3u,
             more_label,
             platform_integration,
             podcast,
+            searchable,
             theme
         }
     }

@@ -114,7 +114,7 @@ pub fn generate_browser_js(
         });
 
         for artist in public_artists_asc_by_name {
-            if artist.searchable && (artist.internal_page || artist.external_page.is_some()) {
+            if artist.searchable && (artist.local_page || artist.external_page.is_some()) {
                 let artist_js = artist_js_object(artist);
                 artists.push(artist_js);
             }

@@ -40,10 +40,10 @@ pub fn generate(
     generate_site_css(build)?;
 
     for artist in &site.artists {
-        // TODO: Should this condition be `artist.internal_page && !artist.external_page` ?
-        // (If so potentially implement this by merging internal_page and external_page into
+        // TODO: Should this condition be `artist.local_page && !artist.external_page` ?
+        // (If so potentially implement this by merging local_page and external_page into
         // a single `page: Page::Internal|External(url)` property?)
-        if artist.internal_page {
+        if artist.local_page {
             generate_theme_css(
                 build,
                 &artist.theme

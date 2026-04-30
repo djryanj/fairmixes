@@ -11,7 +11,8 @@ use faircamp_core::{
     MultitrackDefaults,
     PlatformIntegration,
     Presentation,
-    Price
+    Price,
+    YesBool
 };
 
 use crate::{
@@ -95,6 +96,13 @@ impl MultitrackDefaultsData {
             Some(Feeds::default())
         );
 
+        let local_page = OptionData::with_default_chain(
+            &multitrack_default_chains.local_page,
+            id.for_setting(SettingId::LocalPage),
+            &multitrack_defaults.local_page,
+            Some(YesBool::Yes)
+        );
+
         let m3u = OptionData::with_default_chain(
             &multitrack_default_chains.m3u,
             id.for_setting(SettingId::M3u),
@@ -143,6 +151,13 @@ impl MultitrackDefaultsData {
             Some(Price::default())
         );
 
+        let searchable = OptionData::with_default_chain(
+            &multitrack_default_chains.searchable,
+            id.for_setting(SettingId::Searchable),
+            &multitrack_defaults.searchable,
+            Some(YesBool::Yes)
+        );
+
         let theme = ThemeOptionsData::from_defaults(
             &id,
             &multitrack_default_chains.theme,
@@ -166,6 +181,7 @@ impl MultitrackDefaultsData {
             extra_downloads,
             extras_label,
             feeds,
+            local_page,
             m3u,
             more_label,
             payment_info,
@@ -173,6 +189,7 @@ impl MultitrackDefaultsData {
             podcast,
             presentation,
             price,
+            searchable,
             theme,
             unlock_info
         }
@@ -238,6 +255,12 @@ impl MultitrackDefaultsData {
             Some(Feeds::default())
         );
 
+        let local_page = OptionData::without_default_chain2(
+            id.for_setting(SettingId::LocalPage),
+            &multitrack_defaults.local_page,
+            Some(YesBool::Yes)
+        );
+
         let m3u = OptionData::without_default_chain2(
             id.for_setting(SettingId::M3u),
             &multitrack_defaults.m3u,
@@ -279,6 +302,12 @@ impl MultitrackDefaultsData {
             &multitrack_defaults.podcast
         );
 
+        let searchable = OptionData::without_default_chain2(
+            id.for_setting(SettingId::Searchable),
+            &multitrack_defaults.searchable,
+            Some(YesBool::Yes)
+        );
+
         let theme = ThemeOptionsData::without_default_chains(
             &id,
             &multitrack_defaults.theme
@@ -300,6 +329,7 @@ impl MultitrackDefaultsData {
             extra_downloads,
             extras_label,
             feeds,
+            local_page,
             m3u,
             more_label,
             payment_info,
@@ -307,6 +337,7 @@ impl MultitrackDefaultsData {
             podcast,
             presentation,
             price,
+            searchable,
             theme,
             unlock_info
         }

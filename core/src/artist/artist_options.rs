@@ -43,9 +43,9 @@ pub struct ArtistOptions {
     pub homepage: Setting<MaybeScopedSetting, Flag>,
     pub image: Setting<MaybeScopedSetting, ImageReference>,
     pub image_description: Setting<MaybeScopedSetting, MultilineString>,
-    pub internal_page: Setting<MaybeScopedSetting, YesBool>,
     pub last_update: Setting<MaybeScopedSetting, DateTime<Utc>>,
     pub links: Setting<MaybeScopedSetting, Vec<Link>>,
+    pub local_page: Setting<MaybeScopedSetting, YesBool>,
     pub m3u: Setting<MaybeScopedSetting, EnabledBool>,
     pub more: Setting<MaybeScopedSetting, MultilineString>,
     pub more_label: Setting<MaybeScopedSetting, String>,
@@ -70,9 +70,9 @@ impl ArtistOptions {
         "homepage",
         "image",
         "image_description",
-        "internal_page",
         "last_update",
         "links",
+        "local_page",
         "m3u",
         "more",
         "more_label",
@@ -96,9 +96,9 @@ impl ArtistOptions {
         self.homepage.emit(emitter);
         self.image.emit(emitter);
         self.image_description.emit(emitter);
-        self.internal_page.emit(emitter);
         self.last_update.emit(emitter);
         self.links.emit(emitter);
+        self.local_page.emit(emitter);
         self.m3u.emit(emitter);
         self.more.emit(emitter);
         self.more_label.emit(emitter);
@@ -125,9 +125,9 @@ impl ArtistOptions {
             homepage: Setting::new("homepage", scope),
             image: Setting::new("image", scope),
             image_description: Setting::new("image_description", scope),
-            internal_page: Setting::new("internal_page", scope),
             last_update: Setting::new("last_update", scope),
             links: Setting::new("links", scope),
+            local_page: Setting::new("local_page", scope),
             m3u: Setting::new("m3u", scope),
             more: Setting::new("more", scope),
             more_label: Setting::new("more_label", scope),
@@ -169,9 +169,9 @@ impl ArtistOptions {
                 )
             }
             "image_description" => self.image_description.from_manifest(element, explicit_scope),
-            "internal_page" => self.internal_page.from_manifest(element, explicit_scope),
             "last_update" => self.last_update.from_manifest(element, explicit_scope),
             "links" => self.links.from_manifest(element, explicit_scope),
+            "local_page" => self.local_page.from_manifest(element, explicit_scope),
             "m3u" => self.m3u.from_manifest(element, explicit_scope),
             "more" => self.more.from_manifest(element, explicit_scope),
             "more_label" => self.more_label.from_manifest(element, explicit_scope),
@@ -218,9 +218,9 @@ impl ErrorCollector for ArtistOptions {
         self.homepage.collect_errors(errors, source_path);
         self.image.collect_errors(errors, source_path);
         self.image_description.collect_errors(errors, source_path);
-        self.internal_page.collect_errors(errors, source_path);
         self.last_update.collect_errors(errors, source_path);
         self.links.collect_errors(errors, source_path);
+        self.local_page.collect_errors(errors, source_path);
         self.m3u.collect_errors(errors, source_path);
         self.more.collect_errors(errors, source_path);
         self.more_label.collect_errors(errors, source_path);
@@ -244,9 +244,9 @@ impl ErrorCollector for ArtistOptions {
         self.homepage.count_errors(count);
         self.image.count_errors(count);
         self.image_description.count_errors(count);
-        self.internal_page.count_errors(count);
         self.last_update.count_errors(count);
         self.links.count_errors(count);
+        self.local_page.count_errors(count);
         self.m3u.count_errors(count);
         self.more.count_errors(count);
         self.more_label.count_errors(count);

@@ -104,7 +104,7 @@ export component TrackDefaults inherits Pane {
     AttributesField {
         docs: TrackDocs.download_links;
         key_label: @tr("Label (e.g. 'Media Archive')");
-        label: @tr("Links");
+        label: @tr("Download Links");
         option: track_defaults.download_links;
         validation: AttributesFieldValidation.DownloadLinks;
         value_label: @tr("Url (e.g. 'https://example.com')");
@@ -187,6 +187,28 @@ export component TrackDefaults inherits Pane {
             "roman",
             "roman-dotted"
         ];
+    }
+
+    Select {
+        docs: TrackDocs.local_page;
+        label: @tr("Local Page");
+        option: track_defaults.local_page;
+        option_labels: [
+            @tr("Render a local page within the site"),
+            @tr("Disable page generation")
+        ];
+        option_values: ["yes", "no"];
+    }
+
+    Select {
+        docs: TrackDocs.searchable;
+        label: @tr("Searchable");
+        option: track_defaults.searchable;
+        option_labels: [
+            @tr("Include in the global browse/search navigation"),
+            @tr("Exclude from the global browse/search navigation")
+        ];
+        option_values: ["yes", "no"];
     }
 
     Select {
