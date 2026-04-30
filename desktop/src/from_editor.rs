@@ -15,6 +15,7 @@ use faircamp_core::{
     DownloadFormat,
     DownloadFormats,
     DownloadLink,
+    EnabledBool,
     ExtraDownloads,
     Feed,
     Feeds,
@@ -38,7 +39,8 @@ use faircamp_core::{
     ThemeMode,
     ThemePaint,
     TrackNumbering,
-    Waveforms
+    Waveforms,
+    YesBool
 };
 
 /// Note that we expect the passed string to be valid for conversion, i.e. all
@@ -55,18 +57,6 @@ pub trait FromEditorExtended {
         source_path: &SourcePath,
         string: &str
     ) -> Self;
-}
-
-impl FromEditor for bool {
-    /// Ensure only "true" or "false" are passed to this, everything else is
-    /// not supported/specified.
-    fn from_editor(string: &str) -> bool {
-        match string {
-            "true" => true,
-            "false" => false,
-            _ => unimplemented!()
-        }
-    }
 }
 
 impl FromEditor for CoverGenerator {
@@ -103,6 +93,16 @@ impl FromEditor for DownloadFormats {
                 .map(|format| DownloadFormat::try_from(format).unwrap())
                 .collect::<Vec<_>>()
                 .into()
+        }
+    }
+}
+
+impl FromEditor for EnabledBool {
+    fn from_editor(string: &str) -> EnabledBool {
+        match string {
+            "disabled" => EnabledBool::Disabled,
+            "enabled" => EnabledBool::Enabled,
+            _ => unimplemented!()
         }
     }
 }
@@ -394,5 +394,15 @@ impl FromEditorExtended for Vec<SiteAsset> {
                 }
             })
             .collect::<Vec<_>>()
+    }
+}
+
+impl FromEditor for YesBool {
+    fn from_editor(string: &str) -> YesBool {
+        match string {
+            "no" => YesBool::No,
+            "yes" => YesBool::Yes,
+            _ => unimplemented!()
+        }
     }
 }

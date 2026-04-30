@@ -4,6 +4,7 @@
 use faircamp_core::{
     CatalogDefaultChains,
     CatalogOptions,
+    EnabledBool,
     Feeds,
     PlatformIntegration
 };
@@ -30,7 +31,7 @@ impl CatalogOptionsData {
             &catalog_default_chains.copy_link,
             id.for_setting(SettingId::CopyLink),
             &catalog_options.copy_link,
-            Some(true)
+            Some(EnabledBool::Enabled)
         );
 
         let feeds = OptionData::with_default_chain(
@@ -69,7 +70,7 @@ impl CatalogOptionsData {
             &catalog_default_chains.m3u,
             id.for_setting(SettingId::M3u),
             &catalog_options.m3u,
-            Some(false)
+            Some(EnabledBool::Disabled)
         );
 
         let more = OptionData::without_default_chain(

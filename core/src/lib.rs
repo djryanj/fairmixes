@@ -153,6 +153,7 @@ pub use manifest::{
     DefaultChainLink,
     DownloadCodes,
     DownloadFormats,
+    EnabledBool,
     Flag,
     InvalidTypeTrait,
     MaybeScoped,
@@ -163,7 +164,8 @@ pub use manifest::{
     Scoping,
     Setting,
     Synopsis,
-    UnrecognizedOption
+    UnrecognizedOption,
+    YesBool
 };
 pub use multitrack::{
     Multitrack,

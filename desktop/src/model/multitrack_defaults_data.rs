@@ -4,6 +4,7 @@
 use faircamp_core::{
     DownloadAccess,
     DownloadFormats,
+    EnabledBool,
     ExtraDownloads,
     Feeds,
     MultitrackDefaultChains,
@@ -35,7 +36,7 @@ impl MultitrackDefaultsData {
             &multitrack_default_chains.copy_link,
             id.for_setting(SettingId::CopyLink),
             &multitrack_defaults.copy_link,
-            Some(true)
+            Some(EnabledBool::Enabled)
         );
 
         let download_access = OptionData::with_default_chain(
@@ -70,7 +71,7 @@ impl MultitrackDefaultsData {
             &multitrack_default_chains.embedding,
             id.for_setting(SettingId::Embedding),
             &multitrack_defaults.embedding,
-            Some(false)
+            Some(EnabledBool::Disabled)
         );
 
         let extra_downloads = OptionData::with_default_chain(
@@ -98,7 +99,7 @@ impl MultitrackDefaultsData {
             &multitrack_default_chains.m3u,
             id.for_setting(SettingId::M3u),
             &multitrack_defaults.m3u,
-            Some(false)
+            Some(EnabledBool::Disabled)
         );
 
         let more_label = OptionData::with_default_chain(
@@ -186,7 +187,7 @@ impl MultitrackDefaultsData {
         let copy_link = OptionData::without_default_chain2(
             id.for_setting(SettingId::CopyLink),
             &multitrack_defaults.copy_link,
-            Some(true)
+            Some(EnabledBool::Enabled)
         );
 
         let download_access = OptionData::without_default_chain2(
@@ -216,7 +217,7 @@ impl MultitrackDefaultsData {
         let embedding = OptionData::without_default_chain2(
             id.for_setting(SettingId::Embedding),
             &multitrack_defaults.embedding,
-            Some(false)
+            Some(EnabledBool::Disabled)
         );
 
         let extra_downloads = OptionData::without_default_chain2(
@@ -240,7 +241,7 @@ impl MultitrackDefaultsData {
         let m3u = OptionData::without_default_chain2(
             id.for_setting(SettingId::M3u),
             &multitrack_defaults.m3u,
-            Some(false)
+            Some(EnabledBool::Disabled)
         );
 
         let more_label = OptionData::without_default_chain2(

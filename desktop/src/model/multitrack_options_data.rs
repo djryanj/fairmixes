@@ -4,6 +4,7 @@
 use faircamp_core::{
     DownloadAccess,
     DownloadFormats,
+    EnabledBool,
     ExtraDownloads,
     Feeds,
     MultitrackDefaultChains,
@@ -48,7 +49,7 @@ impl MultitrackOptionsData {
             &multitrack_default_chains.copy_link,
             id.for_setting(SettingId::CopyLink),
             &multitrack_options.copy_link,
-            Some(true)
+            Some(EnabledBool::Enabled)
         );
 
         let cover = OptionData::without_default_chain(
@@ -92,7 +93,7 @@ impl MultitrackOptionsData {
             &multitrack_default_chains.embedding,
             id.for_setting(SettingId::Embedding),
             &multitrack_options.embedding,
-            Some(false)
+            Some(EnabledBool::Disabled)
         );
 
         let extra_downloads = OptionData::with_default_chain(
@@ -135,7 +136,7 @@ impl MultitrackOptionsData {
             &multitrack_default_chains.m3u,
             id.for_setting(SettingId::M3u),
             &multitrack_options.m3u,
-            Some(false)
+            Some(EnabledBool::Disabled)
         );
 
         let more = OptionData::without_default_chain(

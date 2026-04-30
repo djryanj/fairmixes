@@ -4,7 +4,8 @@
 use faircamp_core::{
     PodcastDefaultChains,
     PodcastDefaults,
-    PodcastOptions
+    PodcastOptions,
+    YesBool
 };
 
 use crate::{
@@ -31,7 +32,7 @@ impl PodcastOptionsData {
             &podcast_default_chains.explicit,
             id.for_setting(SettingId::PodcastExplicit),
             &podcast_defaults.explicit,
-            Some(false)
+            Some(YesBool::No)
         );
 
         PodcastOptionsData {
@@ -56,7 +57,7 @@ impl PodcastOptionsData {
             &podcast_default_chains.explicit,
             id.for_setting(SettingId::PodcastExplicit),
             &podcast_options.explicit,
-            Some(false)
+            Some(YesBool::No)
         );
 
         PodcastOptionsData {
@@ -77,7 +78,7 @@ impl PodcastOptionsData {
         let explicit = OptionData::without_default_chain2(
             id.for_setting(SettingId::PodcastExplicit),
             &podcast_defaults.explicit,
-            Some(false)
+            Some(YesBool::No)
         );
 
         PodcastOptionsData {

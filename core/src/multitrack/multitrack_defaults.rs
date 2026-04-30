@@ -15,6 +15,7 @@ use crate::{
     DownloadFormats,
     DownloadLink,
     Emitter,
+    EnabledBool,
     Error,
     ErrorCollector,
     ExtraDownloads,
@@ -46,46 +47,46 @@ pub struct MultitrackAndTrackDefaultChains {
 
 #[derive(Clone, Debug)]
 pub struct MultitrackDefaultChains {
-    pub copy_link: DefaultChain<bool>,
+    pub copy_link: DefaultChain<EnabledBool>,
     pub download_access: DefaultChain<DownloadAccess>,
     pub download_codes: DefaultChain<DownloadCodes>,
     pub download_formats: DefaultChain<DownloadFormats>,
     pub download_links: DefaultChain<Vec<DownloadLink>>,
-    pub embedding: DefaultChain<bool>,
+    pub embedding: DefaultChain<EnabledBool>,
     pub extra_downloads: DefaultChain<ExtraDownloads>,
     pub extras_label: DefaultChain<FilesystemSafeString>,
     pub feeds: DefaultChain<Feeds>,
-    pub m3u: DefaultChain<bool>,
+    pub m3u: DefaultChain<EnabledBool>,
     pub more_label: DefaultChain<String>,
     pub payment_info: DefaultChain<MultilineString>,
     pub platform_integration: DefaultChain<PlatformIntegration>,
     pub podcast: PodcastDefaultChains,
     pub presentation: DefaultChain<Presentation>,
     pub price: DefaultChain<Price>,
-    pub speed_controls: DefaultChain<bool>,
+    pub speed_controls: DefaultChain<EnabledBool>,
     pub theme: ThemeDefaultChains,
     pub unlock_info: DefaultChain<MultilineString>
 }
 
 #[derive(Clone, Debug)]
 pub struct MultitrackDefaults {
-    pub copy_link: Setting<ScopedSetting, bool>,
+    pub copy_link: Setting<ScopedSetting, EnabledBool>,
     pub download_access: Setting<ScopedSetting, DownloadAccess>,
     pub download_codes: Setting<ScopedSetting, DownloadCodes>,
     pub download_formats: Setting<ScopedSetting, DownloadFormats>,
     pub download_links: Setting<ScopedSetting, Vec<DownloadLink>>,
-    pub embedding: Setting<ScopedSetting, bool>,
+    pub embedding: Setting<ScopedSetting, EnabledBool>,
     pub extra_downloads: Setting<ScopedSetting, ExtraDownloads>,
     pub extras_label: Setting<ScopedSetting, FilesystemSafeString>,
     pub feeds: Setting<ScopedSetting, Feeds>,
-    pub m3u: Setting<ScopedSetting, bool>,
+    pub m3u: Setting<ScopedSetting, EnabledBool>,
     pub more_label: Setting<ScopedSetting, String>,
     pub payment_info: Setting<ScopedSetting, MultilineString>,
     pub platform_integration: Setting<ScopedSetting, PlatformIntegration>,
     pub podcast: PodcastDefaults,
     pub presentation: Setting<ScopedSetting, Presentation>,
     pub price: Setting<ScopedSetting, Price>,
-    pub speed_controls: Setting<ScopedSetting, bool>,
+    pub speed_controls: Setting<ScopedSetting, EnabledBool>,
     pub theme: ThemeDefaults,
     pub unlock_info: Setting<ScopedSetting, MultilineString>
 }

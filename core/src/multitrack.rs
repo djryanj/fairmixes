@@ -297,7 +297,7 @@ impl Multitrack {
         self.manifest.locals.copy_link
             .value()
             .or(self.default_chains.multitrack.copy_link.closest())
-            .copied()
+            .map(|enabled_bool| enabled_bool.into())
             .unwrap_or(true)
     }
 
@@ -456,7 +456,7 @@ impl Multitrack {
         self.manifest.locals.embedding
             .value()
             .or(self.default_chains.multitrack.embedding.closest())
-            .copied()
+            .map(|enabled_bool| enabled_bool.into())
             .unwrap_or(false)
     }
 
@@ -591,7 +591,7 @@ impl Multitrack {
         self.manifest.locals.m3u
             .value()
             .or(self.default_chains.multitrack.m3u.closest())
-            .copied()
+            .map(|enabled_bool| enabled_bool.into())
             .unwrap_or(false)
     }
 
@@ -717,7 +717,7 @@ impl Multitrack {
         self.manifest.locals.podcast.explicit
             .value()
             .or(self.default_chains.multitrack.podcast.explicit.closest())
-            .copied()
+            .map(|yes_bool| yes_bool.into())
             .unwrap_or(false)
     }
 
@@ -983,7 +983,7 @@ impl Multitrack {
         self.manifest.locals.speed_controls
             .value()
             .or(self.default_chains.multitrack.speed_controls.closest())
-            .copied()
+            .map(|enabled_bool| enabled_bool.into())
             .unwrap_or(true)
     }
 
@@ -1026,7 +1026,7 @@ impl Multitrack {
         let round_corners = self.manifest.locals.theme.round_corners
             .value()
             .or(self.default_chains.multitrack.theme.round_corners.closest())
-            .copied()
+            .map(|enabled_bool| enabled_bool.into())
             .unwrap_or(false);
 
         let waveforms = self.manifest.locals.theme.waveforms

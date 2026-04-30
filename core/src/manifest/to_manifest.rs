@@ -10,6 +10,7 @@ use crate::{
     DownloadCodes,
     DownloadFormats,
     DownloadLink,
+    EnabledBool,
     ExtraDownloads,
     Feeds,
     FilesystemSafeString,
@@ -32,7 +33,8 @@ use crate::{
     ThemeMode,
     ThemePaint,
     TrackNumbering,
-    Waveforms
+    Waveforms,
+    YesBool
 };
 
 /// We implement this for settings that we want to write back into a manifest.
@@ -53,21 +55,6 @@ impl ToManifest for Flag {
         scope_prefix: &str
     ) -> String {
         format!("{scope_prefix}{key}")
-    }
-}
-
-// TODO: We might need to differentiate between different
-// serialization formats for bool (e.g. "yes/no" vs. "enabled/disabled")
-// but this could nicely be done by replacing bool with custom types like
-// YesNo::Yes|No or EnabledDisabled::Enabled|Disabled (proper name needed of course)
-impl ToManifest for bool {
-    fn to_manifest(
-        &self,
-        key: &str,
-        scope_prefix: &str
-    ) -> String {
-        let value = if *self { "enabled" } else { "disabled" };
-        format!("{scope_prefix}{key}: {value}")
     }
 }
 
@@ -150,6 +137,17 @@ impl ToManifest for DownloadFormats {
             }
             DownloadFormats::None => format!("{scope_prefix}{key}: none")
         }
+    }
+}
+
+impl ToManifest for EnabledBool {
+    fn to_manifest(
+        &self,
+        key: &str,
+        scope_prefix: &str
+    ) -> String {
+        let value = if self.into() { "enabled" } else { "disabled" };
+        format!("{scope_prefix}{key}: {value}")
     }
 }
 
@@ -570,6 +568,17 @@ impl ToManifest for Waveforms {
         scope_prefix: &str
     ) -> String {
         let value = self.key();
+        format!("{scope_prefix}{key}: {value}")
+    }
+}
+
+impl ToManifest for YesBool {
+    fn to_manifest(
+        &self,
+        key: &str,
+        scope_prefix: &str
+    ) -> String {
+        let value = if self.into() { "yes" } else { "no" };
         format!("{scope_prefix}{key}: {value}")
     }
 }

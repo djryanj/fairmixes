@@ -183,7 +183,7 @@ impl Track {
         self.manifest.locals.copy_link
             .value()
             .or(self.default_chains.copy_link.closest())
-            .copied()
+            .map(|enabled_bool| enabled_bool.into())
             .unwrap_or(true)
     }
 
@@ -244,7 +244,7 @@ impl Track {
         self.manifest.locals.embedding
             .value()
             .or(self.default_chains.embedding.closest())
-            .copied()
+            .map(|enabled_bool| enabled_bool.into())
             .unwrap_or(false)
     }
 
@@ -252,7 +252,7 @@ impl Track {
         self.manifest.locals.extra_downloads
             .value()
             .or(self.default_chains.extra_downloads.closest())
-            .copied()
+            .map(|enabled_bool| enabled_bool.into())
             .unwrap_or(true)
     }
 
@@ -395,7 +395,7 @@ impl Track {
         self.manifest.locals.podcast_explicit
             .value()
             .or(self.default_chains.podcast_explicit.closest())
-            .copied()
+            .map(|yes_bool| yes_bool.into())
             .unwrap_or(false)
     }
 
@@ -585,7 +585,7 @@ impl Track {
         self.manifest.locals.speed_controls
             .value()
             .or(self.default_chains.speed_controls.closest())
-            .copied()
+            .map(|enabled_bool| enabled_bool.into())
             .unwrap_or(true)
     }
 
@@ -649,7 +649,7 @@ impl Track {
         let round_corners = self.manifest.locals.theme.round_corners
             .value()
             .or(self.default_chains.theme.round_corners.closest())
-            .copied()
+            .map(|enabled_bool| enabled_bool.into())
             .unwrap_or(false);
 
         let waveforms = self.manifest.locals.theme.waveforms

@@ -11,6 +11,7 @@ use crate::{
     Cache,
     Context,
     Emitter,
+    EnabledBool,
     Error,
     ErrorCollector,
     Flag,
@@ -27,23 +28,24 @@ use crate::{
     SourcePath,
     Synopsis,
     ThemeOptions,
-    UnrecognizedOptionError
+    UnrecognizedOptionError,
+    YesBool
 };
 
 #[derive(Clone, Debug)]
 pub struct ArtistOptions {
     pub aliases: Setting<MaybeScopedSetting, Vec<String>>,
-    pub copy_link: Setting<MaybeScopedSetting, bool>,
+    pub copy_link: Setting<MaybeScopedSetting, EnabledBool>,
     pub external_page: Setting<MaybeScopedSetting, String>,
     pub false_aliases: Setting<MaybeScopedSetting, Vec<String>>,
     pub feeds: Setting<MaybeScopedSetting, Feeds>,
     pub homepage: Setting<MaybeScopedSetting, Flag>,
     pub image: Setting<MaybeScopedSetting, ImageReference>,
     pub image_description: Setting<MaybeScopedSetting, MultilineString>,
-    pub internal_page: Setting<MaybeScopedSetting, bool>,
+    pub internal_page: Setting<MaybeScopedSetting, YesBool>,
     pub last_update: Setting<MaybeScopedSetting, DateTime<Utc>>,
     pub links: Setting<MaybeScopedSetting, Vec<Link>>,
-    pub m3u: Setting<MaybeScopedSetting, bool>,
+    pub m3u: Setting<MaybeScopedSetting, EnabledBool>,
     pub more: Setting<MaybeScopedSetting, MultilineString>,
     pub more_label: Setting<MaybeScopedSetting, String>,
     pub name: Setting<MaybeScopedSetting, String>,
@@ -51,7 +53,7 @@ pub struct ArtistOptions {
     pub permalink: Setting<MaybeScopedSetting, Permalink>,
     pub platform_integration: Setting<MaybeScopedSetting, PlatformIntegration>,
     pub podcast: PodcastOptions,
-    pub searchable: Setting<MaybeScopedSetting, bool>,
+    pub searchable: Setting<MaybeScopedSetting, YesBool>,
     pub synopsis: Setting<MaybeScopedSetting, Synopsis>,
     pub theme: ThemeOptions,
     pub unlisted: Setting<MaybeScopedSetting, Flag>

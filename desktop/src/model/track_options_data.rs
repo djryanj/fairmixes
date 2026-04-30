@@ -4,6 +4,7 @@
 use faircamp_core::{
     DownloadAccess,
     DownloadFormats,
+    EnabledBool,
     PlatformIntegration,
     Price,
     StreamingQuality,
@@ -11,7 +12,8 @@ use faircamp_core::{
     TagMeta,
     TrackDefaultChains,
     TrackNumbering,
-    TrackOptions
+    TrackOptions,
+    YesBool
 };
 
 use crate::{
@@ -54,7 +56,7 @@ impl TrackOptionsData {
             &track_default_chains.copy_link,
             id.for_setting(SettingId::CopyLink),
             &track_options.copy_link,
-            Some(true)
+            Some(EnabledBool::Enabled)
         );
 
         let cover = OptionData::without_default_chain(
@@ -99,14 +101,14 @@ impl TrackOptionsData {
             &track_default_chains.embedding,
             id.for_setting(SettingId::Embedding),
             &track_options.embedding,
-            Some(false)
+            Some(EnabledBool::Disabled)
         );
 
         let extra_downloads = OptionData::with_default_chain(
             &track_default_chains.extra_downloads,
             id.for_setting(SettingId::ExtraDownloads),
             &track_options.extra_downloads,
-            Some(true)
+            Some(EnabledBool::Enabled)
         );
 
         let extras_label = OptionData::with_default_chain(
@@ -191,7 +193,7 @@ impl TrackOptionsData {
             &track_default_chains.podcast_explicit,
             id.for_setting(SettingId::PodcastExplicit),
             &track_options.podcast_explicit,
-            Some(false)
+            Some(YesBool::No)
         );
 
         let price = OptionData::with_default_chain(
@@ -210,7 +212,7 @@ impl TrackOptionsData {
             &track_default_chains.speed_controls,
             id.for_setting(SettingId::SpeedControls),
             &track_options.speed_controls,
-            Some(false)
+            Some(EnabledBool::Disabled)
         );
 
         let streaming_quality = OptionData::with_default_chain(

@@ -4,6 +4,7 @@
 use faircamp_core::{
     ArtistDefaultChains,
     ArtistOptions,
+    EnabledBool,
     Feeds,
     PlatformIntegration
 };
@@ -36,7 +37,7 @@ impl ArtistOptionsData {
             &artist_default_chains.copy_link,
             id.for_setting(SettingId::CopyLink),
             &artist_options.copy_link,
-            Some(true)
+            Some(EnabledBool::Enabled)
         );
 
         let external_page = OptionData::without_default_chain2(
@@ -87,7 +88,7 @@ impl ArtistOptionsData {
             &artist_default_chains.m3u,
             id.for_setting(SettingId::M3u),
             &artist_options.m3u,
-            Some(false)
+            Some(EnabledBool::Disabled)
         );
 
         let more = OptionData::without_default_chain(

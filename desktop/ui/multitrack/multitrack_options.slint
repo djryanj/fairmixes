@@ -199,7 +199,7 @@ export component MultitrackOptions inherits Pane {
         label: @tr("M3U Playlist");
         option: multitrack_options.m3u;
         option_labels: ["Enabled", "Disabled"];
-        option_values: ["true", "false"];
+        option_values: ["enabled", "disabled"];
     }
 
     Select {
@@ -207,7 +207,7 @@ export component MultitrackOptions inherits Pane {
         label: @tr("Copy Link (Dedicated button to let users copy the URL)");
         option: multitrack_options.copy_link;
         option_labels: ["Enabled", "Disabled"];
-        option_values: ["true", "false"];
+        option_values: ["enabled", "disabled"];
     }
 
     Select {
@@ -215,7 +215,7 @@ export component MultitrackOptions inherits Pane {
         label: @tr("Embedding");
         option: multitrack_options.embedding;
         option_labels: ["Enabled", "Disabled"];
-        option_values: ["true", "false"];
+        option_values: ["enabled", "disabled"];
     }
 
     Checkbox {

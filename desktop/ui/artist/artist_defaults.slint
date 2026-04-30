@@ -23,7 +23,7 @@ export component ArtistDefaults inherits Pane {
         label: @tr("M3U Playlist");
         option: artist_defaults.m3u;
         option_labels: ["Enabled", "Disabled"];
-        option_values: ["true", "false"];
+        option_values: ["enabled", "disabled"];
     }
 
     Select {
@@ -31,7 +31,7 @@ export component ArtistDefaults inherits Pane {
         label: @tr("Copy Link (Dedicated button to let users copy the URL)");
         option: artist_defaults.copy_link;
         option_labels: ["Enabled", "Disabled"];
-        option_values: ["true", "false"];
+        option_values: ["enabled", "disabled"];
     }
 
     Field {

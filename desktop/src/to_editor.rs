@@ -10,6 +10,7 @@ use faircamp_core::{
     DownloadCodes,
     DownloadFormats,
     DownloadLink,
+    EnabledBool,
     ExtraDownloads,
     Feeds,
     FilesystemSafeString,
@@ -32,7 +33,8 @@ use faircamp_core::{
     ThemeMode,
     ThemePaint,
     TrackNumbering,
-    Waveforms
+    Waveforms,
+    YesBool
 };
 
 pub trait ToEditor {
@@ -51,16 +53,6 @@ impl ToEditorVecString for Vec<String> {
             .iter()
             .map(|string| string.into())
             .collect::<Vec<_>>()
-    }
-}
-
-impl ToEditor for bool {
-    fn to_editor(&self) -> SharedString {
-        if *self {
-            SharedString::from("true")
-        } else {
-            SharedString::from("false")
-        }
     }
 }
 
@@ -105,6 +97,15 @@ impl ToEditor for DownloadFormats {
                     .into()
             }
             DownloadFormats::None => SharedString::from("none")
+        }
+    }
+}
+
+impl ToEditor for EnabledBool {
+    fn to_editor(&self) -> SharedString {
+        match self {
+            EnabledBool::Disabled => SharedString::from("disabled"),
+            EnabledBool::Enabled => SharedString::from("enabled")
         }
     }
 }
@@ -325,5 +326,14 @@ impl ToEditor for Vec<String> {
 impl ToEditor for Waveforms {
     fn to_editor(&self) -> SharedString {
         SharedString::from(self.key())
+    }
+}
+
+impl ToEditor for YesBool {
+    fn to_editor(&self) -> SharedString {
+        match self {
+            YesBool::No => SharedString::from("no"),
+            YesBool::Yes => SharedString::from("yes")
+        }
     }
 }

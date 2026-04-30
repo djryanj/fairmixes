@@ -16,7 +16,8 @@ use crate::{
     ScopedSetting,
     Setting,
     SourcePath,
-    UnrecognizedOptionError
+    UnrecognizedOptionError,
+    YesBool
 };
 
 // We expect(unused) because rustc does not factor in construction in
@@ -37,19 +38,19 @@ pub struct PodcastCategory {
 #[derive(Clone, Debug)]
 pub struct PodcastDefaults {
     pub categories: Setting<ScopedSetting, Vec<PodcastCategory>>,
-    pub explicit: Setting<ScopedSetting, bool>
+    pub explicit: Setting<ScopedSetting, YesBool>
 }
 
 #[derive(Clone, Debug)]
 pub struct PodcastDefaultChains {
     pub categories: DefaultChain<Vec<PodcastCategory>>,
-    pub explicit: DefaultChain<bool>
+    pub explicit: DefaultChain<YesBool>
 }
 
 #[derive(Clone, Debug)]
 pub struct PodcastOptions {
     pub categories: Setting<MaybeScopedSetting, Vec<PodcastCategory>>,
-    pub explicit: Setting<MaybeScopedSetting, bool>
+    pub explicit: Setting<MaybeScopedSetting, YesBool>
 }
 
 impl PodcastCategory {

@@ -14,6 +14,7 @@ use crate::{
     DownloadFormat,
     DownloadFormats,
     DownloadLink,
+    EnabledBool,
     ExtraDownloads,
     Feed,
     Feeds,
@@ -33,7 +34,8 @@ use crate::{
     ThemeFont,
     ThemeMode,
     TrackNumbering,
-    Waveforms
+    Waveforms,
+    YesBool
 };
 
 use super::{
@@ -86,6 +88,36 @@ impl FromManifest for CacheOptimization {
     }
 }
 
+impl FromManifest for EnabledBool {
+    fn from_manifest(
+        element: &dyn RootElement
+    ) -> Result<EnabledBool, InvalidOptionError> {
+        if let Ok(field) = element.as_field() {
+            if let Ok(result) = field.value() {
+                if let Some(value) = result {
+                    return EnabledBool::try_from(value)
+                        .map_err(|allowed_keys| {
+                            InvalidOptionError::BadValue {
+                                allowed_values: allowed_keys
+                            }
+                        });
+                }
+            }
+        }
+
+        fn examples(key: &str, scope: &DerivedScope) -> String {
+            formatdoc!("
+                {scope}{key} needs to be provided as a field with the value 'enabled' or 'disabled', e.g.:
+
+                {scope}{key}: enabled
+                {scope}{key}: disabled
+            ")
+        }
+
+        Err(InvalidOptionError::NoFieldWithValue { examples })
+    }
+}
+
 impl FromManifest for Flag {
     fn from_manifest(
         element: &dyn RootElement
@@ -95,35 +127,6 @@ impl FromManifest for Flag {
         } else {
             Err(InvalidOptionError::NoFlag)
         }
-    }
-}
-
-impl FromManifest for bool {
-    fn from_manifest(
-        element: &dyn RootElement
-    ) -> Result<bool, InvalidOptionError> {
-        if let Ok(field) = element.as_field() {
-            if let Ok(result) = field.value() {
-                if let Some(value) = result {
-                    match value {
-                        "enabled" => return Ok(true),
-                        "disabled" => return Ok(false),
-                        _ => {
-                            return Err(InvalidOptionError::BadValue {
-                                allowed_values: &["enabled", "disabled"]
-                            });
-                        }
-                    }
-                }
-            }
-        }
-
-        // TODO: Implement
-        fn examples(_key: &str, _scope: &DerivedScope) -> String {
-            format!("")
-        }
-
-        Err(InvalidOptionError::NoFieldWithValue { examples })
     }
 }
 
@@ -1354,6 +1357,36 @@ impl FromManifest for Waveforms {
         // ");
         fn examples(_key: &str, _scope: &DerivedScope) -> String {
             format!("")
+        }
+
+        Err(InvalidOptionError::NoFieldWithValue { examples })
+    }
+}
+
+impl FromManifest for YesBool {
+    fn from_manifest(
+        element: &dyn RootElement
+    ) -> Result<YesBool, InvalidOptionError> {
+        if let Ok(field) = element.as_field() {
+            if let Ok(result) = field.value() {
+                if let Some(value) = result {
+                    return YesBool::try_from(value)
+                        .map_err(|allowed_keys| {
+                            InvalidOptionError::BadValue {
+                                allowed_values: allowed_keys
+                            }
+                        });
+                }
+            }
+        }
+
+        fn examples(key: &str, scope: &DerivedScope) -> String {
+            formatdoc!("
+                {scope}{key} needs to be provided as a field with the value 'yes' or 'no', e.g.:
+
+                {scope}{key}: yes
+                {scope}{key}: no
+            ")
         }
 
         Err(InvalidOptionError::NoFieldWithValue { examples })

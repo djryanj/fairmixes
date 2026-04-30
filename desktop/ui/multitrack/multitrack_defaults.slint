@@ -29,7 +29,7 @@ export component MultitrackDefaults inherits Pane {
         label: @tr("M3U Playlist");
         option: multitrack_defaults.m3u;
         option_labels: ["Enabled", "Disabled"];
-        option_values: ["true", "false"];
+        option_values: ["enabled", "disabled"];
     }
 
     Select {
@@ -37,7 +37,7 @@ export component MultitrackDefaults inherits Pane {
         label: @tr("Copy Link (Dedicated button to let users copy the URL)");
         option: multitrack_defaults.copy_link;
         option_labels: ["Enabled", "Disabled"];
-        option_values: ["true", "false"];
+        option_values: ["enabled", "disabled"];
     }
 
     Select {
@@ -45,7 +45,7 @@ export component MultitrackDefaults inherits Pane {
         label: @tr("Embedding");
         option: multitrack_defaults.embedding;
         option_labels: ["Enabled", "Disabled"];
-        option_values: ["true", "false"];
+        option_values: ["enabled", "disabled"];
     }
 
     Field {

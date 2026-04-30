@@ -11,6 +11,7 @@ use crate::{
     Context,
     CoverGenerator,
     Emitter,
+    EnabledBool,
     Error,
     MaybeScopedSetting,
     Scope,
@@ -30,7 +31,7 @@ pub struct ThemeOptions {
     pub font: Setting<MaybeScopedSetting, ThemeFont>,
     pub mode: Setting<MaybeScopedSetting, ThemeMode>,
     pub light: Setting<MaybeScopedSetting, ThemePaint>,
-    pub round_corners: Setting<MaybeScopedSetting, bool>,
+    pub round_corners: Setting<MaybeScopedSetting, EnabledBool>,
     pub waveforms: Setting<MaybeScopedSetting, Waveforms>
 }
 

@@ -122,7 +122,7 @@ impl Catalog {
         self.manifest.locals.copy_link
             .value()
             .or(self.default_chains.copy_link.closest())
-            .copied()
+            .map(|enabled_bool| enabled_bool.into())
             .unwrap_or(true)
     }
 
@@ -179,7 +179,7 @@ impl Catalog {
         self.manifest.locals.m3u
             .value()
             .or(self.default_chains.m3u.closest())
-            .copied()
+            .map(|enabled_bool| enabled_bool.into())
             .unwrap_or(false)
     }
 
@@ -287,7 +287,7 @@ impl Catalog {
         self.manifest.locals.podcast.explicit
             .value()
             .or(self.default_chains.podcast.explicit.closest())
-            .copied()
+            .map(|yes_bool| yes_bool.into())
             .unwrap_or(false)
     }
 
@@ -387,7 +387,7 @@ impl Catalog {
         let round_corners = self.manifest.locals.theme.round_corners
             .value()
             .or(self.default_chains.theme.round_corners.closest())
-            .copied()
+            .map(|yes_bool| yes_bool.into())
             .unwrap_or(false);
 
         let waveforms = self.manifest.locals.theme.waveforms

@@ -114,7 +114,7 @@ export component ArtistOptions inherits Pane {
         label: @tr("M3U Playlist");
         option: artist_options.m3u;
         option_labels: ["Enabled", "Disabled"];
-        option_values: ["true", "false"];
+        option_values: ["enabled", "disabled"];
     }
 
     Select {
@@ -122,7 +122,7 @@ export component ArtistOptions inherits Pane {
         label: @tr("Copy Link (Dedicated button to let users copy the URL)");
         option: artist_options.copy_link;
         option_labels: ["Enabled", "Disabled"];
-        option_values: ["true", "false"];
+        option_values: ["enabled", "disabled"];
     }
 
     Checkbox {

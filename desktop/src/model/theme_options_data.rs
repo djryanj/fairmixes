@@ -3,6 +3,7 @@
 
 use faircamp_core::{
     CoverGenerator,
+    EnabledBool,
     ThemeDefaultChains,
     ThemeDefaults,
     ThemeFont,
@@ -64,7 +65,7 @@ impl ThemeOptionsData {
             &theme_default_chains.round_corners,
             id.for_setting(SettingId::ThemeRoundCorners),
             &theme_defaults.round_corners,
-            Some(false)
+            Some(EnabledBool::Disabled)
         );
 
         let waveforms = OptionData::with_default_chain(
@@ -129,7 +130,7 @@ impl ThemeOptionsData {
             &theme_default_chains.round_corners,
             id.for_setting(SettingId::ThemeRoundCorners),
             &theme_options.round_corners,
-            Some(false)
+            Some(EnabledBool::Disabled)
         );
 
         let waveforms = OptionData::with_default_chain(
@@ -187,7 +188,7 @@ impl ThemeOptionsData {
         let round_corners = OptionData::without_default_chain2(
             id.for_setting(SettingId::ThemeRoundCorners),
             &theme_defaults.round_corners,
-            Some(false)
+            Some(EnabledBool::Disabled)
         );
 
         let waveforms = OptionData::without_default_chain2(

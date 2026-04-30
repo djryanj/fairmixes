@@ -131,7 +131,7 @@ export component TrackOptions inherits Pane {
         label: @tr("Extra Downloads");
         option: track_options.extra_downloads;
         option_labels: ["Enabled", "Disabled"];
-        option_values: ["true", "false"];
+        option_values: ["enabled", "disabled"];
     }
 
     Field {
@@ -205,7 +205,7 @@ export component TrackOptions inherits Pane {
         label: @tr("Copy Link (Dedicated button to let users copy the URL)");
         option: track_options.copy_link;
         option_labels: ["Enabled", "Disabled"];
-        option_values: ["true", "false"];
+        option_values: ["enabled", "disabled"];
     }
 
     Select {
@@ -213,7 +213,7 @@ export component TrackOptions inherits Pane {
         label: @tr("Embedding");
         option: track_options.embedding;
         option_labels: ["Enabled", "Disabled"];
-        option_values: ["true", "false"];
+        option_values: ["enabled", "disabled"];
     }
 
     Checkbox {
@@ -247,7 +247,7 @@ export component TrackOptions inherits Pane {
         label: @tr("Explicit content");
         option: track_options.podcast_explicit;
         option_labels: ["Contains explicit language or adult content", "No explicit content"];
-        option_values: ["true", "false"];
+        option_values: ["yes", "no"];
     }
 
     ThemeOptions {
@@ -279,7 +279,7 @@ export component TrackOptions inherits Pane {
         label: @tr("Speed Controls");
         option: track_options.speed_controls;
         option_labels: ["Allow listeners to adjust playback speed", "No speed controls"];
-        option_values: ["true", "false"];
+        option_values: ["enabled", "disabled"];
     }
 
     Field {

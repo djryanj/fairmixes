@@ -12,6 +12,7 @@ use crate::{
     CoverGenerator,
     DefaultChain,
     Emitter,
+    EnabledBool,
     Error,
     Origin,
     Scope,
@@ -32,7 +33,7 @@ pub struct ThemeDefaultChains {
     pub font: DefaultChain<ThemeFont>,
     pub mode: DefaultChain<ThemeMode>,
     pub light: DefaultChain<ThemePaint>,
-    pub round_corners: DefaultChain<bool>,
+    pub round_corners: DefaultChain<EnabledBool>,
     pub waveforms: DefaultChain<Waveforms>
 }
 
@@ -43,7 +44,7 @@ pub struct ThemeDefaults {
     pub font: Setting<ScopedSetting, ThemeFont>,
     pub mode: Setting<ScopedSetting, ThemeMode>,
     pub light: Setting<ScopedSetting, ThemePaint>,
-    pub round_corners: Setting<ScopedSetting, bool>,
+    pub round_corners: Setting<ScopedSetting, EnabledBool>,
     pub waveforms: Setting<ScopedSetting, Waveforms>
 }
 

@@ -15,6 +15,7 @@ use crate::{
     DownloadFormats,
     DownloadLink,
     Emitter,
+    EnabledBool,
     Error,
     ErrorCollector,
     FilesystemSafeString,
@@ -34,7 +35,8 @@ use crate::{
     TagAgenda,
     ThemeOptions,
     TrackNumbering,
-    UnrecognizedOptionError
+    UnrecognizedOptionError,
+    YesBool
 };
 
 #[derive(Clone, Debug)]
@@ -42,15 +44,15 @@ pub struct TrackOptions {
     /// Names/aliases that should be mapped to this track, as specified as an
     /// override in the manifest
     pub artists: Setting<MaybeScopedSetting, Vec<String>>,
-    pub copy_link: Setting<MaybeScopedSetting, bool>,
+    pub copy_link: Setting<MaybeScopedSetting, EnabledBool>,
     pub cover: Setting<MaybeScopedSetting, ImageReference>,
     pub cover_description: Setting<MaybeScopedSetting, MultilineString>,
     pub download_access: Setting<MaybeScopedSetting, DownloadAccess>,
     pub download_codes: Setting<MaybeScopedSetting, DownloadCodes>,
     pub download_formats: Setting<MaybeScopedSetting, DownloadFormats>,
     pub download_links: Setting<MaybeScopedSetting, Vec<DownloadLink>>,
-    pub embedding: Setting<MaybeScopedSetting, bool>,
-    pub extra_downloads: Setting<MaybeScopedSetting, bool>,
+    pub embedding: Setting<MaybeScopedSetting, EnabledBool>,
+    pub extra_downloads: Setting<MaybeScopedSetting, EnabledBool>,
     pub extras_label: Setting<MaybeScopedSetting, FilesystemSafeString>,
     pub homepage: Setting<MaybeScopedSetting, Flag>,
     pub last_update: Setting<MaybeScopedSetting, DateTime<Utc>>,
@@ -63,10 +65,10 @@ pub struct TrackOptions {
     pub payment_info: Setting<MaybeScopedSetting, MultilineString>,
     pub permalink: Setting<MaybeScopedSetting, Permalink>,
     pub platform_integration: Setting<MaybeScopedSetting, PlatformIntegration>,
-    pub podcast_explicit: Setting<MaybeScopedSetting, bool>,
+    pub podcast_explicit: Setting<MaybeScopedSetting, YesBool>,
     pub price: Setting<MaybeScopedSetting, Price>,
     pub release_date: Setting<MaybeScopedSetting, NaiveDate>,
-    pub speed_controls: Setting<MaybeScopedSetting, bool>,
+    pub speed_controls: Setting<MaybeScopedSetting, EnabledBool>,
     pub streaming_quality: Setting<MaybeScopedSetting, StreamingQuality>,
     pub synopsis: Setting<MaybeScopedSetting, Synopsis>,
     pub tags: Setting<MaybeScopedSetting, TagAgenda>,

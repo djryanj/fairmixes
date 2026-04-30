@@ -11,6 +11,7 @@ use crate::{
     Context,
     DefaultChain,
     Emitter,
+    EnabledBool,
     Error,
     ErrorCollector,
     Feeds,
@@ -29,9 +30,9 @@ use crate::{
 
 #[derive(Clone, Debug)]
 pub struct ArtistDefaultChains {
-    pub copy_link: DefaultChain<bool>,
+    pub copy_link: DefaultChain<EnabledBool>,
     pub feeds: DefaultChain<Feeds>,
-    pub m3u: DefaultChain<bool>,
+    pub m3u: DefaultChain<EnabledBool>,
     pub more_label: DefaultChain<String>,
     pub platform_integration: DefaultChain<PlatformIntegration>,
     pub podcast: PodcastDefaultChains,
@@ -40,9 +41,9 @@ pub struct ArtistDefaultChains {
 
 #[derive(Clone, Debug)]
 pub struct ArtistDefaults {
-    pub copy_link: Setting<ScopedSetting, bool>,
+    pub copy_link: Setting<ScopedSetting, EnabledBool>,
     pub feeds: Setting<ScopedSetting, Feeds>,
-    pub m3u: Setting<ScopedSetting, bool>,
+    pub m3u: Setting<ScopedSetting, EnabledBool>,
     pub more_label: Setting<ScopedSetting, String>,
     pub platform_integration: Setting<ScopedSetting, PlatformIntegration>,
     pub podcast: PodcastDefaults,

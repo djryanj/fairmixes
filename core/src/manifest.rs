@@ -61,6 +61,12 @@ pub enum DownloadFormats {
     None
 }
 
+#[derive(Clone, Copy, Debug)]
+pub enum EnabledBool {
+    Disabled,
+    Enabled
+}
+
 pub trait ErrorCollector {
     fn collect_errors(&self, errors: &mut Vec<Error>, source_path: &SourcePath);
     fn count_errors(&self, count: &mut usize);
@@ -153,6 +159,12 @@ pub enum UnrecognizedOptionError {
     }
 }
 
+#[derive(Clone, Copy, Debug)]
+pub enum YesBool {
+    No,
+    Yes
+}
+
 impl Comment {
     pub fn new(line: String, line_number: u32) -> Comment {
         Comment {
@@ -184,6 +196,27 @@ impl CustomMessageData {
             *number
         } else {
             panic!("usize requested from CustomMessageData, but it was not stored with that type");
+        }
+    }
+}
+
+impl Into<bool> for &EnabledBool {
+    fn into(self) -> bool {
+        match self {
+            EnabledBool::Disabled => false,
+            EnabledBool::Enabled => true
+        }
+    }
+}
+
+impl TryFrom<&str> for EnabledBool {
+    type Error = &'static [&'static str];
+
+    fn try_from(key: &str) -> Result<EnabledBool, &'static [&'static str]> {
+        match key {
+            "disabled" => Ok(EnabledBool::Disabled),
+            "enabled" => Ok(EnabledBool::Enabled),
+            _ => Err(&["disabled", "enabled"])
         }
     }
 }
@@ -546,6 +579,27 @@ impl UnrecognizedOptionError {
     ) -> UnrecognizedOptionError {
         UnrecognizedOptionError::BadScope {
             allowed_scopes
+        }
+    }
+}
+
+impl Into<bool> for &YesBool {
+    fn into(self) -> bool {
+        match self {
+            YesBool::No => false,
+            YesBool::Yes => true
+        }
+    }
+}
+
+impl TryFrom<&str> for YesBool {
+    type Error = &'static [&'static str];
+
+    fn try_from(key: &str) -> Result<YesBool, &'static [&'static str]> {
+        match key {
+            "no" => Ok(YesBool::No),
+            "yes" => Ok(YesBool::Yes),
+            _ => Err(&["no", "yes"])
         }
     }
 }

@@ -11,6 +11,7 @@ use crate::{
     Cache,
     Context,
     Emitter,
+    EnabledBool,
     Error,
     ErrorCollector,
     Flag,
@@ -32,14 +33,14 @@ use crate::{
 
 #[derive(Clone, Debug)]
 pub struct CatalogOptions {
-    pub copy_link: Setting<MaybeScopedSetting, bool>,
+    pub copy_link: Setting<MaybeScopedSetting, EnabledBool>,
     pub feeds: Setting<MaybeScopedSetting, Feeds>,
     pub homepage: Setting<MaybeScopedSetting, Flag>,
     pub image: Setting<MaybeScopedSetting, ImageReference>,
     pub image_description: Setting<MaybeScopedSetting, MultilineString>,
     pub last_update: Setting<MaybeScopedSetting, DateTime<Utc>>,
     pub links: Setting<MaybeScopedSetting, Vec<Link>>,
-    pub m3u: Setting<MaybeScopedSetting, bool>,
+    pub m3u: Setting<MaybeScopedSetting, EnabledBool>,
     pub more: Setting<MaybeScopedSetting, MultilineString>,
     pub more_label: Setting<MaybeScopedSetting, String>,
     pub offline: Setting<MaybeScopedSetting, Flag>,
