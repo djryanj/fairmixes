@@ -3,29 +3,25 @@
 
 import { ProgressIndicator } from "std-widgets.slint";
 
-export component Launching inherits HorizontalLayout {
+export component Launching inherits VerticalLayout {
     alignment: center;
+    spacing: 2rem;
 
-    VerticalLayout {
+    HorizontalLayout {
         alignment: center;
-        spacing: 2rem;
 
-        HorizontalLayout {
-            alignment: center;
-
-            Text {
-                text: @tr("Loading your site ...");
-            }
+        Text {
+            text: @tr("Loading your site ...");
         }
+    }
 
-        HorizontalLayout {
-            alignment: center;
+    HorizontalLayout {
+        alignment: center;
 
-            ProgressIndicator {
-                height: 1rem;
-                indeterminate: true;
-                width: 30rem;
-            }
+        ProgressIndicator {
+            height: 1rem;
+            indeterminate: true;
+            width: 30rem;
         }
     }
 }

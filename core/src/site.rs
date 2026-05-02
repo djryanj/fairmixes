@@ -61,7 +61,6 @@ pub struct Site {
     pub main_artists: Vec<Arc<Artist>>,
     pub manifest: Manifest<SiteDefaults, SiteOptions>,
     pub show_support_artists: bool,
-    pub unrecoverable_errors: Vec<String>,
     // TODO: Split into actual options (and move these into SiteOptions),
     // only transfer into url_salt at preprocessing or so
     //
@@ -557,7 +556,6 @@ impl Site {
             main_artists: Vec::new(),
             manifest,
             show_support_artists: false,
-            unrecoverable_errors: Vec::new(),
             // Changing this can invalidate urls of already deployed faircamp
             // sites, handle with care.
             url_salt: String::from("")
@@ -691,30 +689,6 @@ impl Site {
             context,
             processing
         )?;
-
-        if let Err(errors) = site.detect_artist_name_collisions() {
-            for error in errors {
-                site.unrecoverable_errors.push(error);
-            }
-        }
-
-        if let Err(errors) = site.validate_permalinks() {
-            for error in errors {
-                site.unrecoverable_errors.push(error);
-            }
-        }
-
-        // TODO: Figure out resolution in place (this mixes together things in the manifest
-        // with intermediate processing ... probably needs to be untangled somehow)
-        //
-        // if let Some(site_metadata) = &mut site.metadata() {
-        //     if let Err(missing_filenames) = site_metadata.resolve_filename_references(site.assets()) {
-        //         for filename in &missing_filenames {
-        //             let error = format!("The filename reference '{{{}}}' inside site_metadata could not be resolved.", filename);
-        //             site.unrecoverable_errors.push(error);
-        //         }
-        //     }
-        // }
 
         Ok(site)
     }
@@ -929,6 +903,24 @@ impl Site {
         }
     }
 
+    pub fn unrecoverable_errors(&self) -> Vec<String> {
+        let mut unrecoverable_errors = Vec::new();
+
+        if let Err(errors) = self.detect_artist_name_collisions() {
+            for error in errors {
+                unrecoverable_errors.push(error);
+            }
+        }
+
+        if let Err(errors) = self.validate_permalinks() {
+            for error in errors {
+                unrecoverable_errors.push(error);
+            }
+        }
+
+        unrecoverable_errors
+    }
+
     /// Resets and reloads the manifest from the passed content string in
     /// memory only - this notably does not write the manifest file to disk.
     pub fn update_manifest_in_memory(
@@ -1100,23 +1092,10 @@ impl Site {
                         indoc!(r#"
                             When two artist permalinks are in conflict, a likely cause is that it is actually one and the same artist,
                             whose name has just been spelled differently on different releases or tracks (e.g. "Alice" being spelled as
-                            "alice" or "Älicë" too). In such cases there are three possible solutions:
+                            "alice" or "Älicë" too). In such cases there are two possible solutions:
 
                             1. Unify/correct the tags to use the same spelling on all audio files (e.g. using a tag editor)
-
-                            2. Expliclity define the artist in an artist.eno manifest, defining aliases for them:
-
-                               name: Alice
-                               aliases:
-                               - alice
-                               - Älicë
-
-                            3. Explicitly define the artist in a catalog.eno manifest using a shortcut artist definition with aliases:
-
-                               artist:
-                               name = Alice
-                               alias = alice
-                               alias = Älicë
+                            2. Expliclity define the artist, adding an alias or false alias for each spelling.
 
                             If in your case there are actually two separate artists whose permalinks just happen to conflict,
                             use the 'permalink: example' option to manually specify a permalink on at least one of them to

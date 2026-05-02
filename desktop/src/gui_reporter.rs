@@ -44,7 +44,7 @@ impl GuiReporterReceiver {
     }
 
     pub fn receive(&mut self) -> Option<&[ProcessingMessage]> {
-        let mut previous_len = self.messages.len();
+        let previous_len = self.messages.len();
 
         while let Ok(message) = self.receiver.try_recv() {
             self.messages.push(message);

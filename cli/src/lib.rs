@@ -268,8 +268,10 @@ fn handle(args: ArgMatches) -> ExitCode {
         return ExitCode::SUCCESS;
     }
 
-    if !site.unrecoverable_errors.is_empty() {
-        for error in &site.unrecoverable_errors {
+    let unrecoverable_errors = site.unrecoverable_errors();
+
+    if !unrecoverable_errors.is_empty() {
+        for error in &unrecoverable_errors {
             eprintln!("{error}");
         }
 

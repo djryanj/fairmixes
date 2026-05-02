@@ -7,6 +7,7 @@ mod artist_options_data;
 mod catalog_data;
 mod catalog_defaults_data;
 mod catalog_options_data;
+mod dashboard_data;
 mod default_chain_link_data;
 mod group_data;
 mod id;

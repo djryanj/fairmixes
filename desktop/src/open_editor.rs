@@ -6,7 +6,6 @@ use std::rc::Rc;
 use std::sync::{Arc, Mutex};
 use std::thread;
 
-use chrono::{DateTime, Local};
 use indoc::formatdoc;
 use rfd::FileDialog;
 use slint::{
@@ -29,7 +28,9 @@ use faircamp_core::{
 
 use crate::{
     ActiveMode,
+    ActiveView,
     AttributeData,
+    DashboardData,
     EditorActions,
     EditorState,
     EditorWindow,
@@ -39,8 +40,7 @@ use crate::{
     GuiReporterSender,
     LabelsAndValues,
     LogLineData,
-    ObjectId,
-    SiteData
+    ObjectId
 };
 use crate::about;
 use crate::build;
@@ -188,22 +188,6 @@ fn activate_editor_window(
 
     editor_state.set_window_title(window_title.into());
 
-    // TODO: These errors are actually already granularly shown for each object (?)
-    // We can probably move away from this and replace this with only the global
-    // errors in the sense of permalink conflicts and such (currently missing)
-    // TODO: Maybe some kind of "dashboard" would be great to accomodate all of that,
-    // plus recommendations, stats etc.
-    let errors: Vec<SharedString> = site.global_errors()
-        .iter()
-        // TODO: Utilize the entire Error (i.e. create a matching "ErrorData"
-        // struct on the slint side and pass and use that)
-        .map(|error| error.text().into())
-        .collect::<Vec<SharedString>>();
-
-    let errors_model = Rc::new(VecModel::from(errors.clone()));
-
-    editor_window.set_errors(errors_model.into());
-
     // Bind validation callbacks and properties
 
     validation::bind(&editor_window, &gui_context);
@@ -238,11 +222,6 @@ fn activate_editor_window(
             navigation_data.tree.set_row_data(row_index, tree_item_cloned);
         }
     });
-
-    // Register site settings
-
-    let site_data = SiteData::from(&gui_context.context, &*site);
-    editor_state.set_site(site_data);
 
     persist::bind_persist_manifest(
         &editor_window,
@@ -533,6 +512,7 @@ fn activate_editor_window(
     // site tree
 
     view::bind_view(&editor_window, &gui_context);
+    view::bind_view_dashboard(&editor_window, &gui_context);
 
     // Set up various handlers
 
@@ -637,5 +617,9 @@ fn activate_editor_window(
         }
     });
 
+    let dashboard_data = DashboardData::from(&gui_context.context, &*site);
+
+    editor_state.set_dashboard(dashboard_data);
+    editor_state.set_active_view(ActiveView::Dashboard);
     editor_state.set_active_mode(ActiveMode::Edit);
 }

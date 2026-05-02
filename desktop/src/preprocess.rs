@@ -15,8 +15,7 @@ use crate::{
     EditorActions,
     EditorState,
     EditorWindow,
-    GuiContext,
-    GuiReporterSender
+    GuiContext
 };
 use crate::popup;
 

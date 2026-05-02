@@ -4,6 +4,7 @@
 import { Artist } from "artist/artist.slint";
 import { Build } from "build/build.slint";
 import { Catalog } from "catalog/catalog.slint";
+import { Dashboard } from "dashboard.slint";
 import { Globals } from "globals.slint";
 import { InvalidDir } from "invalid_dir/invalid_dir.slint";
 import { Launching } from "launching.slint";
@@ -24,8 +25,6 @@ import { EditorState } from "./editor_state.slint";
 export component EditorWindow inherits Window {
     callback notify_saved <=> notifications.notify_saved;
     callback notify_updated <=> notifications.notify_updated;
-
-    in property <[string]> errors;
 
     preferred-height: 720px;
     icon: @image-url("../../../assets/favicon.svg");
@@ -148,6 +147,7 @@ export component EditorWindow inherits Window {
 
             if EditorState.active_view == ActiveView.Artist : Artist {}
             if EditorState.active_view == ActiveView.Catalog : Catalog {}
+            if EditorState.active_view == ActiveView.Dashboard : Dashboard {}
             if EditorState.active_view == ActiveView.InvalidDir : InvalidDir {}
             if EditorState.active_view == ActiveView.Multitrack : Multitrack {}
             if EditorState.active_view == ActiveView.TrackGroup : TrackGroup {}

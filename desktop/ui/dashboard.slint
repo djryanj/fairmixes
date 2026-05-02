@@ -1,0 +1,39 @@
+// SPDX-FileCopyrightText: 2026 Simon Repp
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+import { EditorState } from "editor/editor_state.slint";
+import { Pane, Section } from "pane.slint";
+
+// TODO: Recommendations, stats (?)
+
+export component Dashboard inherits Rectangle {
+    Pane {
+        Section {
+            title: @tr("Dashboard");
+        }
+
+        if EditorState.dashboard.unrecoverable_errors.length > 0 : VerticalLayout {
+            spacing: 1rem;
+
+            Section {
+                title: @tr("Errors");
+            }
+
+            for error in EditorState.dashboard.unrecoverable_errors : Text {
+                text: error;
+            }
+        }
+
+        if EditorState.dashboard.errors.length > 0 : VerticalLayout {
+            spacing: 1rem;
+
+            Section {
+                title: @tr("Errors");
+            }
+
+            for error in EditorState.dashboard.errors : Text {
+                text: error;
+            }
+        }
+    }
+}

@@ -1,0 +1,71 @@
+// SPDX-FileCopyrightText: 2026 Simon Repp
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+import { Palette } from "std-widgets.slint";
+
+import { HomepageIcon } from "icons.slint";
+
+export component VirtualNavigationItem inherits HorizontalLayout {
+    callback activated;
+
+    in property <bool> active;
+    in property <string> label;
+
+    Rectangle {
+        border-radius: 3px;
+
+        property <bool> highlighted: focus_scope.has-focus || touch_area.has-hover;
+
+        states [
+            highlighted when active: {
+                background: Palette.foreground.with-alpha(0.1);
+            }
+            hovered when !active && highlighted: {
+                background: Palette.foreground.with-alpha(0.05);
+            }
+        ]
+
+        accessible-action-default => activated();
+        accessible-role: button;
+
+        focus_scope := FocusScope {
+            KeyBinding {
+                activated => activated();
+                keys: @keys(Return);
+            }
+        }
+
+        touch_area := TouchArea {
+            clicked => activated();
+            mouse-cursor: pointer;
+        }
+
+        HorizontalLayout {
+            alignment: space-between;
+            padding-bottom: 0.2rem;
+            padding-left: 0.2rem;
+            padding-right: 0.2rem;
+            padding-top: 0.2rem;
+
+            HorizontalLayout {
+                spacing: 0.3rem;
+
+                HomepageIcon {
+                    accessible-label: @tr("Dashboard");
+                }
+
+                VerticalLayout {
+                    alignment: center;
+
+                    Text {
+                        font-weight: active ? 600 : 400;
+                        text: label;
+                    }
+                }
+
+                // TODO: Some way to hint at global errors
+                // if errors > 0 : ErrorIcon { }
+            }
+        }
+    }
+}

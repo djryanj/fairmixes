@@ -11,6 +11,7 @@ use crate::{
     ActiveView,
     ArtistData,
     CatalogData,
+    DashboardData,
     EditorState,
     GuiContext,
     MultitrackData,
@@ -56,6 +57,10 @@ pub fn update(
                     let catalog_data = CatalogData::from(&*catalog);
                     editor_state.set_catalog(catalog_data);
                 }
+            }
+            ActiveView::Dashboard => {
+                let dashboard_data = DashboardData::from(&gui_context.context, &*site);
+                editor_state.set_dashboard(dashboard_data);
             }
             ActiveView::InvalidDir => {
                 // TODO: Implement
