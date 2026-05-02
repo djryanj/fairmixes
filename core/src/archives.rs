@@ -100,7 +100,7 @@ impl Archives {
             let signature = self.signature;
 
             let message = format!("Removed cached archive ({format}) with signature {signature}.");
-            processing.reporter.report(ProcessingMessageCategory::Cache, message);
+            processing.report(ProcessingMessageCategory::Cache, message);
         }
 
         if retained_formats.is_empty() {

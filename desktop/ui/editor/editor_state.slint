@@ -8,6 +8,7 @@ import {
     ArtistData,
     CatalogData,
     InvalidDirData,
+    LogLineData,
     MultitrackData,
     NavigationData,
     NavigationMode,
@@ -26,6 +27,10 @@ export global EditorState {
     in property <ActivePane> active_pane: ActivePane.Locals;
     in property <string> active_source_path;
     in property <ActiveView> active_view: ActiveView.Site;
+
+    in property <[string]> computations;
+    in property <[LogLineData]> log;
+    in property <bool> show_log;
 
     in property <ArtistData> artist;
     in property <CatalogData> catalog;

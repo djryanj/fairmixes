@@ -78,7 +78,7 @@ impl ProceduralCover {
             let signature = self.signature;
 
             let message = format!("Removed cached procedural cover assets with signature {signature}.");
-            processing.reporter.report(ProcessingMessageCategory::Cache, message);
+            processing.report(ProcessingMessageCategory::Cache, message);
 
             ffs::remove_file(cache_dir.join(&mutable.asset_120.filename))?;
             ffs::remove_file(cache_dir.join(&mutable.asset_240.filename))?;

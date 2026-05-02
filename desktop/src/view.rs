@@ -9,11 +9,7 @@ use slint::{
     SharedString
 };
 
-use faircamp_core::{
-    GetAny,
-    Reporter,
-    SourcePath
-};
+use faircamp_core::{GetAny, SourcePath};
 
 use crate::{
     ActiveView,
@@ -33,9 +29,9 @@ use crate::{
 };
 use crate::popup;
 
-pub fn bind_view<R: Reporter + 'static>(
+pub fn bind_view(
     editor_window: &EditorWindow,
-    gui_context: &Arc<GuiContext<R>>
+    gui_context: &Arc<GuiContext>
 ) {
     let gui_context = Arc::clone(&gui_context);
     let editor_actions = editor_window.global::<EditorActions>();

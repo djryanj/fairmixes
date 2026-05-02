@@ -8,7 +8,7 @@ pub struct Cancelled;
 
 pub struct Processing<R: Reporter> {
     pub cancel_request: Mutex<Option<()>>,
-    pub reporter: R
+    reporter: R
 }
 
 #[derive(Clone)]
@@ -52,6 +52,14 @@ impl<R: Reporter> Processing<R> {
             cancel_request: Mutex::new(None),
             reporter
         }
+    }
+
+    pub fn report(
+        &self,
+        category: ProcessingMessageCategory,
+        message: impl Into<String>
+    ) {
+        self.reporter.report(category, message);
     }
 
     /// Clears the cancel request flag (for usage at the start of a build)

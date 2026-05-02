@@ -5,8 +5,6 @@ use std::sync::Arc;
 
 use slint::ComponentHandle;
 
-use faircamp_core::Reporter;
-
 use crate::{
     CreateCatalog,
     GuiContext,
@@ -14,10 +12,10 @@ use crate::{
     EditorWindow
 };
 
-pub fn bind_create_catalog<R: Reporter + 'static>(
+pub fn bind_create_catalog(
     editor_actions: &EditorActions,
     editor_window: &EditorWindow,
-    gui_context: &Arc<GuiContext<R>>
+    gui_context: &Arc<GuiContext>
 ) {
     // let gui_context_moving = Arc::clone(&gui_context);
     // let editor_window_weak = editor_window.as_weak();

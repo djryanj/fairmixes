@@ -18,7 +18,6 @@ use faircamp_core::{
     Permalink,
     PodcastCategory,
     Price,
-    Reporter,
     SiteMetadata,
     Synopsis
 };
@@ -29,9 +28,9 @@ use crate::{
     Validation
 };
 
-pub fn bind<R: Reporter + 'static>(
+pub fn bind(
     editor_window: &EditorWindow,
-    gui_context: &Arc<GuiContext<R>>
+    gui_context: &Arc<GuiContext>
 ) {
     let validation = editor_window.global::<Validation>();
 

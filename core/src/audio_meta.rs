@@ -37,7 +37,7 @@ impl AudioMeta {
         relative_path: &Path
     ) -> Result<(AudioMeta, Vec<u8>), String> {
         let message = format!("{:?} (Decoding and peak generation)", relative_path);
-        processing.reporter.report(ProcessingMessageCategory::AudioAnalysis, message);
+        processing.report(ProcessingMessageCategory::AudioAnalysis, message);
 
         let absolute_path = context.site_dir.join(relative_path);
 

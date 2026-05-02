@@ -7,7 +7,6 @@ use std::sync::Arc;
 use sanitize_filename::sanitize;
 use slint::ComponentHandle;
 
-use faircamp_core::Reporter;
 use faircamp_util::deduplicate_filename;
 
 use crate::{
@@ -19,10 +18,10 @@ use crate::{
     GuiContext
 };
 
-pub fn bind_create_artist<R: Reporter + 'static>(
+pub fn bind_create_artist(
     editor_actions: &EditorActions,
     editor_window: &EditorWindow,
-    gui_context: &Arc<GuiContext<R>>
+    gui_context: &Arc<GuiContext>
 ) {
     let gui_context_moving = Arc::clone(&gui_context);
     let editor_window_weak = editor_window.as_weak();

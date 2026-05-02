@@ -18,10 +18,14 @@ export component Launching inherits HorizontalLayout {
             }
         }
 
-        ProgressIndicator {
-            height: 1rem;
-            indeterminate: true;
-            width: 30rem;
+        HorizontalLayout {
+            alignment: center;
+
+            ProgressIndicator {
+                height: 1rem;
+                indeterminate: true;
+                width: 30rem;
+            }
         }
     }
 }

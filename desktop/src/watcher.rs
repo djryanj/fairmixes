@@ -17,11 +17,7 @@ use notify::{
     Watcher
 };
 
-use faircamp_core::{
-    GetAny,
-    Reporter,
-    SourcePath
-};
+use faircamp_core::{GetAny, SourcePath};
 
 use crate::GuiContext;
 use crate::update;
@@ -62,8 +58,8 @@ impl WatcherBypass {
     }
 }
 
-fn manifest_noop<R: Reporter + 'static>(
-    gui_context: &GuiContext<R>,
+fn manifest_noop(
+    gui_context: &GuiContext,
     path: &Path
 ) -> bool {
     enum ManifestType {
@@ -173,8 +169,8 @@ fn manifest_noop<R: Reporter + 'static>(
 /// Watches the site directory on disk for changes (e.g. such that were
 /// externally done in a file manager by the user) and triggers updates to
 /// the internal site tree.
-pub fn watch<R: Reporter + 'static>(
-    gui_context: Arc<GuiContext<R>>,
+pub fn watch(
+    gui_context: Arc<GuiContext>,
     watcher_bypass_receiver: Receiver<WatcherBypass>
 ) {
     thread::spawn(move || {

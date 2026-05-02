@@ -132,7 +132,7 @@ impl Audio {
                 let path_display = view.file_meta.path.display();
                 let message = format!("Removed expired cache view for {path_display}.");
 
-                processing.reporter.report(ProcessingMessageCategory::Cache, message);
+                processing.report(ProcessingMessageCategory::Cache, message);
 
                 false
             } else {
@@ -165,7 +165,7 @@ impl Audio {
 
                 let format = processed_audio.format;
                 let message = format!("Removed cached processed audio ({format}) {views_context}.");
-                processing.reporter.report(ProcessingMessageCategory::Cache, message);
+                processing.report(ProcessingMessageCategory::Cache, message);
             }
         }
 
@@ -363,7 +363,7 @@ impl AudioView {
 
             let audio_file_path_display = self.file_meta.path.display();
             let message = format!("{audio_file_path_display} ({audio_format}, {tag_mapping})");
-            processing.reporter.report(ProcessingMessageCategory::AudioProcessing, message);
+            processing.report(ProcessingMessageCategory::AudioProcessing, message);
 
             ffmpeg::process(
                 cover_path,

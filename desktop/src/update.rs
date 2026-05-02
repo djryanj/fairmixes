@@ -5,11 +5,7 @@ use std::sync::Arc;
 
 use slint::ComponentHandle;
 
-use faircamp_core::{
-    GetAny,
-    Reporter,
-    SourcePath
-};
+use faircamp_core::{GetAny, SourcePath};
 
 use crate::{
     ActiveView,
@@ -29,8 +25,8 @@ use crate::navigation_data;
 /// on the filesystem, where we don't know what has changed as granularly, or
 /// respectively, where it would be very costly to implement granular
 /// updates)
-pub fn update<R: Reporter + 'static>(
-    gui_context: &Arc<GuiContext<R>>
+pub fn update(
+    gui_context: &Arc<GuiContext>
 ) {
     let gui_context = Arc::clone(&gui_context);
 

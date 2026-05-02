@@ -6,6 +6,7 @@ use std::rc::Rc;
 use std::sync::{Arc, Mutex};
 use std::thread;
 
+use chrono::{DateTime, Local};
 use indoc::formatdoc;
 use rfd::FileDialog;
 use slint::{
@@ -22,6 +23,7 @@ use faircamp_core::{
     Cache,
     Context,
     Processing,
+    ProcessingMessageCategory,
     Site
 };
 
@@ -33,9 +35,10 @@ use crate::{
     EditorWindow,
     Globals,
     GuiContext,
-    GuiReporter,
+    GuiReporterReceiver,
+    GuiReporterSender,
     LabelsAndValues,
-    LogWindow,
+    LogLineData,
     ObjectId,
     SiteData
 };
@@ -44,6 +47,7 @@ use crate::build;
 use crate::create_artist;
 use crate::create_catalog;
 use crate::fold;
+use crate::gui_reporter;
 use crate::navigation_data;
 use crate::open_url;
 use crate::persist;
@@ -89,8 +93,9 @@ pub fn open_editor(site_dir: PathBuf) {
             site_dir
         };
 
-        let reporter = GuiReporter::new();
-        let processing = Processing::new(reporter);
+        let (reporter_receiver, reporter_sender) = gui_reporter();
+
+        let processing = Processing::new(reporter_sender);
 
         let cache = match Cache::retrieve(
             &context,
@@ -141,6 +146,7 @@ pub fn open_editor(site_dir: PathBuf) {
                 context,
                 editor_window_weak,
                 processing,
+                reporter_receiver,
                 site
             );
         };
@@ -153,7 +159,8 @@ fn activate_editor_window(
     cache: Mutex<Cache>,
     context: Context,
     editor_window_weak: Weak<EditorWindow>,
-    processing: Processing<GuiReporter>,
+    processing: Processing<GuiReporterSender>,
+    mut reporter_receiver: GuiReporterReceiver,
     site: Arc<Site>
 ) {
     let editor_window = editor_window_weak.unwrap();
@@ -561,17 +568,72 @@ fn activate_editor_window(
         }
     });
 
-    editor_actions.on_view_log({
-        let gui_context_moving = Arc::clone(&gui_context);
+    let editor_window_weak = editor_window.as_weak();
+    globals.on_update_log(move || {
+        let received = reporter_receiver.receive();
 
-        move || {
-            let log_window = LogWindow::new().unwrap();
+        if let Some(new_messages) = received {
+            let editor_window = editor_window_weak.unwrap();
+            let editor_state = editor_window.global::<EditorState>();
 
-            log_window.show().unwrap();
+            let log = editor_state.get_log();
 
-            let log_window_weak = log_window.as_weak();
+            let mut new_log = log
+                .iter()
+                .collect::<Vec<_>>();
 
-            gui_context_moving.processing.reporter.set_log_window(Some(log_window_weak.clone()));
+            for message in new_messages {
+                let text = (&message.text).into();
+                let timestamp = message.timestamp.format("%H:%M").to_string().into();
+
+                let category = match message.category {
+                    ProcessingMessageCategory::ArchiveProcessing => {
+                        SharedString::from("Archive processing")
+                    }
+                    ProcessingMessageCategory::AudioAnalysis => {
+                        SharedString::from("Audio analysis")
+                    }
+                    ProcessingMessageCategory::AudioProcessing => {
+                        SharedString::from("Audio processing")
+                    }
+                    ProcessingMessageCategory::Cache => {
+                        SharedString::from("Cache")
+                    }
+                    ProcessingMessageCategory::ImageGeneration => {
+                        SharedString::from("Image generation")
+                    }
+                    ProcessingMessageCategory::ImageProcessing => {
+                        SharedString::from("Image processing")
+                    }
+                    ProcessingMessageCategory::Warning => {
+                        SharedString::from("Warning")
+                    }
+                };
+
+                let log_line = LogLineData {
+                    category,
+                    text,
+                    timestamp
+                };
+
+                new_log.push(log_line);
+            }
+
+            editor_state.set_log(ModelRc::from(Rc::new(VecModel::from(new_log))));
+
+            let offset = if reporter_receiver.messages.len() > 5 {
+                reporter_receiver.messages.len() - 5
+            } else {
+                0
+            };
+
+            let computations = reporter_receiver.messages
+                .iter()
+                .skip(offset)
+                .map(|message| SharedString::from(&message.text))
+                .collect::<Vec<_>>();
+
+            editor_state.set_computations(ModelRc::from(Rc::new(VecModel::from(computations))));
         }
     });
 

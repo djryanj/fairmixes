@@ -18,7 +18,6 @@ use faircamp_core::{
     Multitrack,
     Origin,
     Processing,
-    Reporter,
     Site,
     SiteGroup,
     SiteSubdir,
@@ -30,20 +29,21 @@ use faircamp_core::{
 
 use crate::{
     EditorWindow,
+    GuiReporterSender,
     WatcherBypass
 };
 use crate::popup;
 
-pub struct GuiContext<R: Reporter + Send> {
+pub struct GuiContext {
     pub cache: Mutex<Cache>,
     pub context: Context,
     pub editor_window_weak: Weak<EditorWindow>,
-    pub processing: Processing<R>,
+    pub processing: Processing<GuiReporterSender>,
     site: Mutex<Arc<Site>>,
     pub watcher_bypass_sender: Sender<WatcherBypass>
 }
 
-impl<R: Reporter> GuiContext<R> {
+impl GuiContext {
     // Send a temporary ignore memo to the watcher thread via mpsc channel, so
     // that a modified or newly created file/directory (the passed path) does
     // not trigger a (noop) update
@@ -77,9 +77,9 @@ impl<R: Reporter> GuiContext<R> {
         cache: Mutex<Cache>,
         context: Context,
         editor_window_weak: Weak<EditorWindow>,
-        processing: Processing<R>,
+        processing: Processing<GuiReporterSender>,
         site: Arc<Site>
-    ) -> (GuiContext<R>, Receiver<WatcherBypass>) {
+    ) -> (GuiContext, Receiver<WatcherBypass>) {
         let (watcher_bypass_sender, watcher_bypass_receiver) = channel();
         let site = Mutex::new(site);
 

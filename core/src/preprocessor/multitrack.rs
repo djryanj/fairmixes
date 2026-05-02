@@ -175,7 +175,7 @@ pub fn preprocess_downloadable_files<R: Reporter>(
 
         let title = multitrack.title();
         let message = format!("Creating download archive for multitrack '{title}' ({audio_format})");
-        processing.reporter.report(ProcessingMessageCategory::ArchiveProcessing, message);
+        processing.report(ProcessingMessageCategory::ArchiveProcessing, message);
 
         let zip_file = File::create(context.cache_dir.join(&cached_archive_filename)).unwrap();
         let mut zip_writer = ZipWriter::new(zip_file);

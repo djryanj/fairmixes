@@ -1,8 +1,10 @@
 // SPDX-FileCopyrightText: 2026 Simon Repp
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { ScrollView } from "std-widgets.slint";
+import { Palette, ScrollView } from "std-widgets.slint";
 
+import { EditorState } from "editor/editor_state.slint";
+import { Globals } from "globals.slint";
 import { LogLineData } from "model.slint";
 
 component LogLine inherits HorizontalLayout {
@@ -25,11 +27,13 @@ component LogLine inherits HorizontalLayout {
     }
 }
 
-export component LogWindow inherits Window {
-    in-out property <[LogLineData]> log_lines;
+export component Log inherits VerticalLayout {
+    max-height: 25rem;
 
-    preferred-height: 720px;
-    preferred-width: 1280px;
+    Rectangle {
+        background: Palette.foreground.with-alpha(0.1);
+        height: 1px;
+    }
 
     ScrollView {
         // property <bool> autoscroll: true;
@@ -42,7 +46,7 @@ export component LogWindow inherits Window {
             padding: 5px;
             spacing: 2px;
 
-            for log_line in log_lines : LogLine {
+            for log_line in EditorState.log : LogLine {
                 log_line: log_line;
             }
         }
@@ -50,5 +54,10 @@ export component LogWindow inherits Window {
         // scrolled => {
         //     autoscroll = false;
         // }
+    }
+
+    Timer {
+        interval: 250ms;
+        triggered => Globals.update_log();
     }
 }

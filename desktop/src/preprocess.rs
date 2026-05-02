@@ -16,13 +16,13 @@ use crate::{
     EditorState,
     EditorWindow,
     GuiContext,
-    GuiReporter
+    GuiReporterSender
 };
 use crate::popup;
 
 pub fn bind_preprocess(
     editor_window: &EditorWindow,
-    gui_context: &Arc<GuiContext<GuiReporter>>
+    gui_context: &Arc<GuiContext>
 ) {
     let editor_actions = editor_window.global::<EditorActions>();
     let editor_window_weak = editor_window.as_weak();

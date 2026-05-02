@@ -117,7 +117,7 @@ impl TagMeta {
         relative_path: &Path
     ) -> Result<TagMeta, ffs::Error> {
         let message = format!("{:?} (Reading tag metadata)", relative_path);
-        processing.reporter.report(ProcessingMessageCategory::AudioAnalysis, message);
+        processing.report(ProcessingMessageCategory::AudioAnalysis, message);
 
         let absolute_path = context.site_dir.join(relative_path);
 

@@ -141,7 +141,7 @@ impl Image {
                 let path_display = view.file_meta.path.display();
                 let message = format!("Removed expired cache view for {path_display}.");
 
-                processing.reporter.report(ProcessingMessageCategory::Cache, message);
+                processing.report(ProcessingMessageCategory::Cache, message);
 
                 false
             } else {
@@ -168,7 +168,7 @@ impl Image {
                 ffs::remove_file(cache_dir.join(mutable.background_asset.take().unwrap().filename))?;
 
                 let message = format!("Removed cached background image asset {views_context}.");
-                processing.reporter.report(ProcessingMessageCategory::Cache, message);
+                processing.report(ProcessingMessageCategory::Cache, message);
             }
             Some(false) => keep_container = true,
             None => ()
@@ -181,7 +181,7 @@ impl Image {
                 ffs::remove_file(cache_dir.join(mutable.feed_asset.take().unwrap().filename))?;
 
                 let message = format!("Removed cached feed image asset {views_context}.");
-                processing.reporter.report(ProcessingMessageCategory::Cache, message);
+                processing.report(ProcessingMessageCategory::Cache, message);
             }
             Some(false) => keep_container = true,
             None => ()
@@ -198,7 +198,7 @@ impl Image {
                     let width = asset.width;
                     let message = format!("Removed cached artist image asset {views_context} {height}x{width}.");
 
-                    processing.reporter.report(ProcessingMessageCategory::Cache, message);
+                    processing.report(ProcessingMessageCategory::Cache, message);
                 }
             }
             Some(false) => keep_container = true,
@@ -215,7 +215,7 @@ impl Image {
                     let edge_size = asset.edge_size;
                     let message = format!("Removed cached cover image asset {views_context} {edge_size}x{edge_size}.");
 
-                    processing.reporter.report(ProcessingMessageCategory::Cache, message);
+                    processing.report(ProcessingMessageCategory::Cache, message);
                 }
             }
             Some(false) => keep_container = true,
@@ -323,7 +323,7 @@ impl ImageMutable {
             processing.cancellation_checkpoint::<PreprocessingError>()?;
 
             let message = format!("{:?} for usage as an artist image", &source_path);
-            processing.reporter.report(ProcessingMessageCategory::ImageProcessing, message);
+            processing.report(ProcessingMessageCategory::ImageProcessing, message);
 
             let absolute_source_path = context.site_dir.join(source_path);
             let dynamic_image = open_opaque(&absolute_source_path);
@@ -428,7 +428,7 @@ impl ImageMutable {
             processing.cancellation_checkpoint::<PreprocessingError>()?;
 
             let message = format!("{:?} for usage as a background image", &source_path);
-            processing.reporter.report(ProcessingMessageCategory::ImageProcessing, message);
+            processing.report(ProcessingMessageCategory::ImageProcessing, message);
 
             let absolute_source_path = context.site_dir.join(source_path);
             let dynamic_image = open_opaque(&absolute_source_path);
@@ -506,7 +506,7 @@ impl ImageMutable {
             processing.cancellation_checkpoint::<PreprocessingError>()?;
 
             let message = format!("{:?} for usage as a cover image", source_path);
-            processing.reporter.report(ProcessingMessageCategory::ImageProcessing, message);
+            processing.report(ProcessingMessageCategory::ImageProcessing, message);
 
             let absolute_source_path = context.site_dir.join(source_path);
             let dynamic_image = open_opaque(&absolute_source_path);
@@ -577,7 +577,7 @@ impl ImageMutable {
             processing.cancellation_checkpoint::<PreprocessingError>()?;
 
             let message = format!("{:?} for usage as a feed image", &source_path);
-            processing.reporter.report(ProcessingMessageCategory::ImageProcessing, message);
+            processing.report(ProcessingMessageCategory::ImageProcessing, message);
 
             let absolute_source_path = context.site_dir.join(source_path);
             let dynamic_image = open_opaque(&absolute_source_path);

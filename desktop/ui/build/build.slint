@@ -5,6 +5,7 @@ import { Button, ProgressIndicator } from "std-widgets.slint";
 
 import { EditorActions } from "editor/editor_actions.slint";
 import { EditorState } from "editor/editor_state.slint";
+import { Globals } from "globals.slint";
 
 export component Build inherits HorizontalLayout {
     property <bool> cancel_requested: false;
@@ -23,10 +24,27 @@ export component Build inherits HorizontalLayout {
             }
         }
 
-        ProgressIndicator {
-            height: 1rem;
-            indeterminate: true;
-            width: 30rem;
+        HorizontalLayout {
+            alignment: center;
+
+            ProgressIndicator {
+                height: 1rem;
+                indeterminate: true;
+                width: 30rem;
+            }
+        }
+
+        if EditorState.computations.length > 0 : VerticalLayout {
+            spacing: 0.2rem;
+
+            for computation in EditorState.computations : HorizontalLayout {
+                alignment: center;
+
+                Text {
+                    font-size: 0.9rem;
+                    text: computation;
+                }
+            }
         }
 
         VerticalLayout {
@@ -48,6 +66,13 @@ export component Build inherits HorizontalLayout {
                 text: cancel_requested ?
                     @tr("Cancellation may take a few moments – multiple parallel computation steps might need to finish first.") :
                     @tr("You can safely cancel at any point – progress is continuously saved and the next build will continue where the previous one left off.");
+            }
+        }
+
+        Timer {
+            interval: 50ms; // 20 updates per second
+            triggered => {
+                Globals.update_log();
             }
         }
     }

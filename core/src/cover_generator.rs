@@ -113,7 +113,7 @@ impl CoverGenerator {
 
         let generate_for_size = |edge_size: u32| -> ProceduralCoverAsset {
             let message = format!("Procedural Cover for {title} in the style '{generator_name}' at {edge_size} pixel edge size");
-            processing.reporter.report(ProcessingMessageCategory::ImageGeneration, message);
+            processing.report(ProcessingMessageCategory::ImageGeneration, message);
 
             let filename = format!("{}.png", uid());
             let output_path = context.cache_dir.join(&filename);

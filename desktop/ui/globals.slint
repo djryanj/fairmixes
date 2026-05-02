@@ -51,6 +51,8 @@ export global Globals  {
 
     callback select_image(id: Id) -> bool;
 
+    callback update_log();
+
     pure callback deserialize_attributes(string: string) -> [AttributeData];
     pure callback extend_attributes(attributes: [AttributeData]) -> [AttributeData];
     pure callback serialize_attributes(attributes: [AttributeData]) -> string;

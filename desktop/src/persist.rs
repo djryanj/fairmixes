@@ -15,7 +15,6 @@ use faircamp_core::{
     Catalog,
     Context,
     Multitrack,
-    Reporter,
     Scoping,
     Setting,
     Site,
@@ -89,9 +88,9 @@ fn not_found_error(manifest_type: &str, source_path: &str) {
 // and worked ...) Maybe we can even prevent having to specify this over and
 // over by specifying the bound in one spot (with the trait definiton?), and
 // maybe specifying it tied to some dynamic lifetime rather than static.
-pub fn bind_persist_manifest<R: Reporter + 'static>(
+pub fn bind_persist_manifest(
     editor_window: &EditorWindow,
-    gui_context: &Arc<GuiContext<R>>
+    gui_context: &Arc<GuiContext>
 ) {
     let gui_context = Arc::clone(&gui_context);
 
@@ -378,9 +377,9 @@ pub fn bind_persist_manifest<R: Reporter + 'static>(
     });
 }
 
-pub fn bind_persist_set<R: Reporter + 'static>(
+pub fn bind_persist_set(
     editor_window: &EditorWindow,
-    gui_context: &Arc<GuiContext<R>>
+    gui_context: &Arc<GuiContext>
 ) {
     let gui_context = Arc::clone(gui_context);
     let editor_window_weak = editor_window.as_weak();
@@ -459,9 +458,9 @@ pub fn bind_persist_set<R: Reporter + 'static>(
     });
 }
 
-pub fn persist_artist<R: Reporter + 'static>(
+pub fn persist_artist(
     editor_state: EditorState,
-    gui_context: &Arc<GuiContext<R>>,
+    gui_context: &Arc<GuiContext>,
     id: Id,
     index: i32,
     value: SharedString
@@ -551,9 +550,9 @@ pub fn persist_artist<R: Reporter + 'static>(
     true
 }
 
-pub fn persist_catalog<R: Reporter + 'static>(
+pub fn persist_catalog(
     editor_state: EditorState,
-    gui_context: &Arc<GuiContext<R>>,
+    gui_context: &Arc<GuiContext>,
     id: Id,
     index: i32,
     value: SharedString
@@ -640,9 +639,9 @@ pub fn persist_catalog<R: Reporter + 'static>(
     true
 }
 
-pub fn persist_multitrack<R: Reporter + 'static>(
+pub fn persist_multitrack(
     editor_state: EditorState,
-    gui_context: &Arc<GuiContext<R>>,
+    gui_context: &Arc<GuiContext>,
     id: Id,
     index: i32,
     value: SharedString
@@ -775,9 +774,9 @@ pub fn persist_multitrack<R: Reporter + 'static>(
     true
 }
 
-pub fn persist_site<R: Reporter + 'static>(
+pub fn persist_site(
     editor_state: EditorState,
-    gui_context: &Arc<GuiContext<R>>,
+    gui_context: &Arc<GuiContext>,
     id: Id,
     index: i32,
     value: SharedString
@@ -960,9 +959,9 @@ pub fn persist_site<R: Reporter + 'static>(
     true
 }
 
-pub fn persist_site_group<R: Reporter + 'static>(
+pub fn persist_site_group(
     editor_state: EditorState,
-    gui_context: &Arc<GuiContext<R>>,
+    gui_context: &Arc<GuiContext>,
     id: Id,
     index: i32,
     value: SharedString
@@ -1117,9 +1116,9 @@ pub fn persist_site_group<R: Reporter + 'static>(
     true
 }
 
-pub fn persist_track<R: Reporter + 'static>(
+pub fn persist_track(
     editor_state: EditorState,
-    gui_context: &Arc<GuiContext<R>>,
+    gui_context: &Arc<GuiContext>,
     id: Id,
     index: i32,
     value: SharedString
@@ -1219,9 +1218,9 @@ pub fn persist_track<R: Reporter + 'static>(
     true
 }
 
-pub fn persist_track_group<R: Reporter + 'static>(
+pub fn persist_track_group(
     editor_state: EditorState,
-    gui_context: &Arc<GuiContext<R>>,
+    gui_context: &Arc<GuiContext>,
     id: Id,
     index: i32,
     value: SharedString

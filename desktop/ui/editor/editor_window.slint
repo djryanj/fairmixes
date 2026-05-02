@@ -7,6 +7,7 @@ import { Catalog } from "catalog/catalog.slint";
 import { Globals } from "globals.slint";
 import { InvalidDir } from "invalid_dir/invalid_dir.slint";
 import { Launching } from "launching.slint";
+import { Log } from "log/log.slint";
 import { Multitrack } from "multitrack/multitrack.slint";
 import { Navigation } from "navigation/navigation.slint";
 import { Notifications } from "notifications.slint";
@@ -30,6 +31,10 @@ export component EditorWindow inherits Window {
     icon: @image-url("../../../assets/favicon.svg");
     preferred-width: 1280px;
     title: EditorState.window_title;
+
+    function toggle_log() {
+        EditorState.show_log = !EditorState.show_log;
+    }
 
     MenuBar {
         Menu {
@@ -55,7 +60,8 @@ export component EditorWindow inherits Window {
         Menu {
             title: @tr("View");
             MenuItem {
-                activated => EditorActions.view_log();
+                activated => toggle_log();
+                checked: EditorState.show_log;
                 shortcut: @keys(Control+L);
                 title: @tr("Log");
             }
@@ -120,7 +126,7 @@ export component EditorWindow inherits Window {
             keys: @keys(Control+B);
         }
         KeyBinding {
-            activated => EditorActions.view_log();
+            activated => toggle_log();
             keys: @keys(Control+L);
         }
         KeyBinding {
@@ -133,25 +139,26 @@ export component EditorWindow inherits Window {
         }
     }
 
-    if EditorState.active_mode == ActiveMode.Build : Build {}
+    VerticalLayout {
+        if EditorState.active_mode == ActiveMode.Build : Build {}
+        if EditorState.active_mode == ActiveMode.Edit : HorizontalLayout {
+            spacing: 1rem;
 
-    if EditorState.active_mode == ActiveMode.Edit : HorizontalLayout {
-        spacing: 1rem;
+            Navigation {}
 
-        Navigation {}
-
-        if EditorState.active_view == ActiveView.Artist : Artist {}
-        if EditorState.active_view == ActiveView.Catalog : Catalog {}
-        if EditorState.active_view == ActiveView.InvalidDir : InvalidDir {}
-        if EditorState.active_view == ActiveView.Multitrack : Multitrack {}
-        if EditorState.active_view == ActiveView.TrackGroup : TrackGroup {}
-        if EditorState.active_view == ActiveView.Site : Site {}
-        if EditorState.active_view == ActiveView.SiteGroup : SiteGroup {}
-        if EditorState.active_view == ActiveView.Track : Track {}
-        if EditorState.active_view == ActiveView.ValidDir : ValidDir {}
+            if EditorState.active_view == ActiveView.Artist : Artist {}
+            if EditorState.active_view == ActiveView.Catalog : Catalog {}
+            if EditorState.active_view == ActiveView.InvalidDir : InvalidDir {}
+            if EditorState.active_view == ActiveView.Multitrack : Multitrack {}
+            if EditorState.active_view == ActiveView.TrackGroup : TrackGroup {}
+            if EditorState.active_view == ActiveView.Site : Site {}
+            if EditorState.active_view == ActiveView.SiteGroup : SiteGroup {}
+            if EditorState.active_view == ActiveView.Track : Track {}
+            if EditorState.active_view == ActiveView.ValidDir : ValidDir {}
+        }
+        if EditorState.active_mode == ActiveMode.Launch : Launching {}
+        if EditorState.show_log : Log {}
     }
-
-    if EditorState.active_mode == ActiveMode.Launch : Launching {}
 
     notifications := Notifications {}
 }

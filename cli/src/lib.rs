@@ -27,11 +27,11 @@ use faircamp_core::server;
 use faircamp_renderer::Stats;
 
 mod args;
-mod reporter;
+mod cli_reporter;
 mod style;
 
 use args::Edition;
-use reporter::CliReporter;
+use cli_reporter::CliReporter;
 use style::{
     BLUE,
     RED

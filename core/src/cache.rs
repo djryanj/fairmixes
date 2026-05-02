@@ -140,7 +140,7 @@ fn recompute_hash<R: Reporter>(
         if view.exists(context) {
             let path_display = view.file_meta.path.display();
             let message = format!("Recomputing hash for {path_display} with new algorithm.");
-            processing.reporter.report(ProcessingMessageCategory::Cache, message);
+            processing.report(ProcessingMessageCategory::Cache, message);
 
             let source_hash = SourceHash::new(&context.site_dir.join(&view.file_meta.path));
 
@@ -204,7 +204,7 @@ impl Cache {
             ffs::remove_dir_all(cache_dir)?;
 
             let message = String::from("Wiped cache");
-            processing.reporter.report(ProcessingMessageCategory::Cache, message);
+            processing.report(ProcessingMessageCategory::Cache, message);
         } else {
             let optimizer = CacheOptimizer::new(invocation_time, optimization);
 
@@ -266,7 +266,7 @@ impl Cache {
 
                 if file_type.is_dir() {
                     let message = format!("Removing incompatible cache directory {file_name} - it was probably created with a different version of faircamp.");
-                    processing.reporter.report(ProcessingMessageCategory::Cache, message);
+                    processing.report(ProcessingMessageCategory::Cache, message);
 
                     ffs::remove_dir_all(dir_entry.path())?;
                 } else if file_type.is_file() {
@@ -281,7 +281,7 @@ impl Cache {
                     }
                 } else {
                     let message = format!("Ignoring unsupported cache file {file_name} of type {file_type:?}");
-                    processing.reporter.report(ProcessingMessageCategory::Cache, message);
+                    processing.report(ProcessingMessageCategory::Cache, message);
                 }
             }
         }
@@ -297,7 +297,7 @@ impl Cache {
         for (file_name, used) in self.assets.drain() {
             if !used {
                 let message = format!("Removing orphaned cache asset ({file_name})");
-                processing.reporter.report(ProcessingMessageCategory::Cache, message);
+                processing.report(ProcessingMessageCategory::Cache, message);
 
                 ffs::remove_file(cache_dir.join(file_name))?;
             }
@@ -337,7 +337,7 @@ impl Cache {
             String::from("No cached assets identified as obsolete.")
         };
 
-        processing.reporter.report(ProcessingMessageCategory::Cache, message);
+        processing.report(ProcessingMessageCategory::Cache, message);
     }
 
     pub fn retrieve<R: Reporter>(
@@ -366,7 +366,7 @@ impl Cache {
         } else {
             if context.cache_dir.exists() {
                 let message = String::from("Existing cache data is in an incompatible format (from a different faircamp version), the cache will be purged and regenerated.");
-                processing.reporter.report(ProcessingMessageCategory::Cache, message);
+                processing.report(ProcessingMessageCategory::Cache, message);
 
                 ensure_empty_dir(&context.cache_dir)?;
             } else {
@@ -414,7 +414,7 @@ impl Cache {
             }
         } else {
             let message = format!("Removing incompatible archives cache snapshot ({file_name}) - it was probably created with a different version of faircamp.");
-            processing.reporter.report(ProcessingMessageCategory::Cache, message);
+            processing.report(ProcessingMessageCategory::Cache, message);
 
             ffs::remove_file(&snapshot_path)?;
         }
@@ -442,7 +442,7 @@ impl Cache {
                     }
                     None => {
                         let message = format!("Removing audio cache snapshot {file_name} because its hash was incompatible (from a different version of faircamp) and no files were available to recompute it.");
-                        processing.reporter.report(ProcessingMessageCategory::Cache, message);
+                        processing.report(ProcessingMessageCategory::Cache, message);
 
                         ffs::remove_file(snapshot_path)?;
 
@@ -471,7 +471,7 @@ impl Cache {
             self.audio.push(Arc::new(audio_snapshot.into_audio()));
         } else {
             let message = format!("Removing incompatible audio cache snapshot ({file_name}) - it was probably created with a different version of faircamp.");
-            processing.reporter.report(ProcessingMessageCategory::Cache, message);
+            processing.report(ProcessingMessageCategory::Cache, message);
 
             ffs::remove_file(&snapshot_path)?;
         }
@@ -499,7 +499,7 @@ impl Cache {
                     }
                     None => {
                         let message = format!("Removing image cache snapshot {file_name} because its hash was incompatible (from a different version of faircamp) and no files were available to recompute it.");
-                        processing.reporter.report(ProcessingMessageCategory::Cache, message);
+                        processing.report(ProcessingMessageCategory::Cache, message);
 
                         ffs::remove_file(snapshot_path)?;
 
@@ -578,7 +578,7 @@ impl Cache {
             }
         } else {
             let message = format!("Removing incompatible image cache snapshot ({file_name}) - it was probably created with a different version of faircamp.");
-            processing.reporter.report(ProcessingMessageCategory::Cache, message);
+            processing.report(ProcessingMessageCategory::Cache, message);
 
             ffs::remove_file(snapshot_path)?;
         }
@@ -618,7 +618,7 @@ impl Cache {
             }
         } else {
             let message = format!("Removing incompatible archives cache snapshot ({file_name}) - it was probably created with a different version of faircamp.");
-            processing.reporter.report(ProcessingMessageCategory::Cache, message);
+            processing.report(ProcessingMessageCategory::Cache, message);
 
             ffs::remove_file(&snapshot_path)?;
         }

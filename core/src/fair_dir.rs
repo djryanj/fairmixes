@@ -110,7 +110,7 @@ impl FairDir {
             if filename.starts_with('.') {
                 let message = format!("Ignoring hidden file '{filename}'");
 
-                processing.reporter.report(ProcessingMessageCategory::Warning, message);
+                processing.report(ProcessingMessageCategory::Warning, message);
 
                 continue
             }
@@ -127,7 +127,7 @@ impl FairDir {
                             let path_display = special_dir.display();
                             let message = format!("Ignoring special directory {path_display}");
 
-                            processing.reporter.report(ProcessingMessageCategory::Warning, message);
+                            processing.report(ProcessingMessageCategory::Warning, message);
 
                             continue 'dir_entry_iter;
                         }
@@ -140,7 +140,7 @@ impl FairDir {
                             let path_display = path.display();
                             let message = format!("Ignoring directory {path_display} and all below (excluded by pattern '{exclude_pattern}')");
 
-                            processing.reporter.report(ProcessingMessageCategory::Warning, message);
+                            processing.report(ProcessingMessageCategory::Warning, message);
 
                             continue 'dir_entry_iter;
                         }
@@ -157,7 +157,7 @@ impl FairDir {
                         let path_display = dir_entry_path.display();
                         let message = format!("Ignoring file {path_display} (excluded by pattern '{exclude_pattern}')");
 
-                        processing.reporter.report(ProcessingMessageCategory::Warning, message);
+                        processing.report(ProcessingMessageCategory::Warning, message);
 
                         continue 'dir_entry_iter
                     }
@@ -181,7 +181,7 @@ impl FairDir {
                         let path_display = dir_entry_path.display();
                         let message = format!("Ignoring file {path_display} (matches no include pattern)");
 
-                        processing.reporter.report(ProcessingMessageCategory::Warning, message);
+                        processing.report(ProcessingMessageCategory::Warning, message);
 
                         continue 'dir_entry_iter
                     }
@@ -231,12 +231,12 @@ impl FairDir {
                 let path_display = path.display();
                 let message = format!("Ignoring symlink '{path_display}'");
 
-                processing.reporter.report(ProcessingMessageCategory::Warning, message);
+                processing.report(ProcessingMessageCategory::Warning, message);
             } else {
                 let path_display = path.display();
                 let message = format!("Ignoring unsupported file '{path_display}'");
 
-                processing.reporter.report(ProcessingMessageCategory::Warning, message);
+                processing.report(ProcessingMessageCategory::Warning, message);
             }
         }
 
