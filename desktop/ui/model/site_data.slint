@@ -8,6 +8,12 @@ import { SiteOptionsData } from "./site_options_data.slint";
 import { TrackDefaultsData } from "./track_defaults_data.slint";
 import { UnrecognizedOptionData } from "./unrecognized_option_data.slint";
 
+export enum ActiveMode {
+    Build,
+    Edit,
+    Launch
+}
+
 export enum ActivePane {
     ArtistDefaults,
     CatalogDefaults,

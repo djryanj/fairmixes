@@ -4,6 +4,7 @@
 import { Button, Palette } from "std-widgets.slint";
 
 import { SizableIcon } from "icons.slint";
+import { LauncherActions } from "launcher/launcher_actions.slint";
 import { BookmarkData } from "model.slint";
 
 component IconButton inherits Rectangle {
@@ -38,22 +39,30 @@ component IconButton inherits Rectangle {
 }
 
 export component Bookmark inherits Rectangle {
-    callback open_in_editor;
-    callback open_in_file_manager;
-    callback remove;
-
     in property <BookmarkData> bookmark;
 
     property <bool> highlighted:
         focus_scope.has-focus ||
         touch_area.has-hover ||
-        open_in_file_manager_button.highlighted ||
+        open_in_file_browser_button.highlighted ||
         remove_button.highlighted;
 
     accessible-action-default => open_in_editor();
     accessible-role: button;
     background: Palette.foreground.with-alpha(highlighted ? 0.05 : 0);
     border-radius: 5px;
+
+    function open_in_editor() {
+        LauncherActions.open_editor(bookmark.path);
+    }
+
+    function open_in_file_browser() {
+        LauncherActions.open_file_browser(bookmark.path);
+    }
+
+    function remove() {
+        LauncherActions.remove_bookmark(bookmark.path);
+    }
 
     focus_scope := FocusScope {
         KeyBinding {
@@ -93,9 +102,9 @@ export component Bookmark inherits Rectangle {
             opacity: highlighted ? 1 : 0;
             spacing: 0.7rem;
 
-            open_in_file_manager_button := IconButton {
-                activated => open_in_file_manager();
-                label: @tr("Open in file browser");
+            open_in_file_browser_button := IconButton {
+                activated => open_in_file_browser();
+                label: @tr("Open in file manager");
                 source: @image-url("icons/directory.svg");
             }
 

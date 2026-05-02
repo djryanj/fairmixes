@@ -3,9 +3,9 @@
 
 import { ComboBox } from "std-widgets.slint";
 
-export component LanguageSelector inherits Rectangle {
-    callback switch(string);
+import { LauncherActions } from "./launcher_actions.slint";
 
+export component LanguageSelector inherits Rectangle {
     in property <string> active_language;
     in property <[string]> languages;
 
@@ -13,6 +13,6 @@ export component LanguageSelector inherits Rectangle {
         current-value: active_language;
         model: languages;
 
-        selected(language_code) => switch(language_code);
+        selected(language_code) => LauncherActions.change_language(language_code);
     }
 }

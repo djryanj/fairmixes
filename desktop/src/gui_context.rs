@@ -29,17 +29,17 @@ use faircamp_core::{
 };
 
 use crate::{
-    SiteWindow,
+    EditorWindow,
     WatcherBypass
 };
-use crate::spawn_popup;
+use crate::popup;
 
 pub struct GuiContext<R: Reporter + Send> {
     pub cache: Mutex<Cache>,
     pub context: Context,
+    pub editor_window_weak: Weak<EditorWindow>,
     pub processing: Processing<R>,
     site: Mutex<Arc<Site>>,
-    pub site_window_weak: Weak<SiteWindow>,
     pub watcher_bypass_sender: Sender<WatcherBypass>
 }
 
@@ -76,9 +76,9 @@ impl<R: Reporter> GuiContext<R> {
     pub fn new(
         cache: Mutex<Cache>,
         context: Context,
+        editor_window_weak: Weak<EditorWindow>,
         processing: Processing<R>,
-        site: Arc<Site>,
-        site_window_weak: Weak<SiteWindow>
+        site: Arc<Site>
     ) -> (GuiContext<R>, Receiver<WatcherBypass>) {
         let (watcher_bypass_sender, watcher_bypass_receiver) = channel();
         let site = Mutex::new(site);
@@ -86,9 +86,9 @@ impl<R: Reporter> GuiContext<R> {
         let gui_context = GuiContext {
             cache,
             context,
+            editor_window_weak,
             processing,
             site,
-            site_window_weak,
             watcher_bypass_sender
         };
 
@@ -169,7 +169,7 @@ impl<R: Reporter> GuiContext<R> {
                         ensuring that all relevant directories are (permanently) accessible.
                     ");
 
-                    spawn_popup(message);
+                    popup::spawn_from_side_thread(message);
                     return;
                 }
             }
@@ -198,7 +198,7 @@ impl<R: Reporter> GuiContext<R> {
                             ensuring that all relevant directories are (permanently) accessible.
                         ");
 
-                        spawn_popup(message);
+                        popup::spawn_from_side_thread(message);
                         return;
                     }
                 };
@@ -236,7 +236,7 @@ impl<R: Reporter> GuiContext<R> {
                             ensuring that all relevant directories are (permanently) accessible.
                         ");
 
-                        spawn_popup(message);
+                        popup::spawn_from_side_thread(message);
                         return;
                     }
                 } else {

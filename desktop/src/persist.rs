@@ -31,6 +31,8 @@ use crate::{
     ArtistData,
     CatalogData,
     ContextId,
+    EditorState,
+    EditorWindow,
     FromEditor,
     FromEditorExtended,
     Globals,
@@ -41,12 +43,11 @@ use crate::{
     SettingId,
     SiteData,
     SiteGroupData,
-    SiteWindow,
     TrackData,
     TrackGroupData
 };
 use crate::navigation_data;
-use crate::spawn_popup;
+use crate::popup;
 
 fn filesystem_error(error: ffs::Error, manifest_type: &str) {
     let message = formatdoc!("
@@ -60,7 +61,7 @@ fn filesystem_error(error: ffs::Error, manifest_type: &str) {
         application state.
     ");
 
-    spawn_popup(&message);
+    popup::spawn_from_slint_thread(&message);
 }
 
 fn invalid_manifest_error(manifest_type: &str) {
@@ -70,7 +71,7 @@ fn invalid_manifest_error(manifest_type: &str) {
         (your change was not saved).
     ");
 
-    spawn_popup(&message);
+    popup::spawn_from_slint_thread(&message);
 }
 
 fn not_found_error(manifest_type: &str, source_path: &str) {
@@ -80,7 +81,7 @@ fn not_found_error(manifest_type: &str, source_path: &str) {
         (your change was not saved).
     ");
 
-    spawn_popup(&message);
+    popup::spawn_from_slint_thread(&message);
 }
 
 // TODO: At some point find out why we need the 'static lifetime here
@@ -89,20 +90,22 @@ fn not_found_error(manifest_type: &str, source_path: &str) {
 // over by specifying the bound in one spot (with the trait definiton?), and
 // maybe specifying it tied to some dynamic lifetime rather than static.
 pub fn bind_persist_manifest<R: Reporter + 'static>(
-    gui_context: &Arc<GuiContext<R>>,
-    site_window: &SiteWindow
+    editor_window: &EditorWindow,
+    gui_context: &Arc<GuiContext<R>>
 ) {
     let gui_context = Arc::clone(&gui_context);
 
-    let site_window_weak = site_window.as_weak();
+    let editor_window_weak = editor_window.as_weak();
 
-    site_window.global::<Globals>().on_persist_manifest(move |
+    editor_window.global::<Globals>().on_persist_manifest(move |
         content,
         object_type,
         source_path_shared
     | {
+        let editor_window = editor_window_weak.unwrap();
+
         let context = &gui_context.context;
-        let site_window = site_window_weak.unwrap();
+        let editor_state = editor_window.global::<EditorState>();
         let source_path = SourcePath::new(source_path_shared.to_string());
 
         match object_type {
@@ -124,8 +127,8 @@ pub fn bind_persist_manifest<R: Reporter + 'static>(
                         let artist_data = ArtistData::from(&*artist);
                         let navigation_data = navigation_data(context, &site);
 
-                        site_window.set_artist(artist_data);
-                        site_window.set_navigation(navigation_data);
+                        editor_state.set_artist(artist_data);
+                        editor_state.set_navigation(navigation_data);
 
                         if let Err(error) = artist.write_manifest_to_disk(context) {
                             filesystem_error(error, "artist");
@@ -161,8 +164,8 @@ pub fn bind_persist_manifest<R: Reporter + 'static>(
                         let catalog_data = CatalogData::from(&*catalog);
                         let navigation_data = navigation_data(context, &site);
 
-                        site_window.set_catalog(catalog_data);
-                        site_window.set_navigation(navigation_data);
+                        editor_state.set_catalog(catalog_data);
+                        editor_state.set_navigation(navigation_data);
 
                         if let Err(error) = catalog.write_manifest_to_disk(context) {
                             filesystem_error(error, "catalog");
@@ -198,8 +201,8 @@ pub fn bind_persist_manifest<R: Reporter + 'static>(
                         let multitrack_data = MultitrackData::from(&*multitrack, &site);
                         let navigation_data = navigation_data(context, &site);
 
-                        site_window.set_multitrack(multitrack_data);
-                        site_window.set_navigation(navigation_data);
+                        editor_state.set_multitrack(multitrack_data);
+                        editor_state.set_navigation(navigation_data);
 
                         if let Err(error) = multitrack.write_manifest_to_disk(context) {
                             filesystem_error(error, "multitrack");
@@ -233,8 +236,8 @@ pub fn bind_persist_manifest<R: Reporter + 'static>(
                         let navigation_data = navigation_data(context, &site);
                         let site_data = SiteData::from(&gui_context.context, &*site);
 
-                        site_window.set_site(site_data);
-                        site_window.set_navigation(navigation_data);
+                        editor_state.set_site(site_data);
+                        editor_state.set_navigation(navigation_data);
 
                         if let Err(error) = site.write_manifest_to_disk(context) {
                             filesystem_error(error, "site");
@@ -270,8 +273,8 @@ pub fn bind_persist_manifest<R: Reporter + 'static>(
                         let navigation_data = navigation_data(context, &site);
                         let site_group_data = SiteGroupData::from(&*site_group);
 
-                        site_window.set_site_group(site_group_data);
-                        site_window.set_navigation(navigation_data);
+                        editor_state.set_site_group(site_group_data);
+                        editor_state.set_navigation(navigation_data);
 
                         if let Err(error) = site_group.write_manifest_to_disk(context) {
                             filesystem_error(error, "defaults");
@@ -311,8 +314,8 @@ pub fn bind_persist_manifest<R: Reporter + 'static>(
                         let navigation_data = navigation_data(context, &site);
                         let track_data = TrackData::from(&*track);
 
-                        site_window.set_track(track_data);
-                        site_window.set_navigation(navigation_data);
+                        editor_state.set_track(track_data);
+                        editor_state.set_navigation(navigation_data);
 
                         if let Err(error) = track.write_manifest_to_disk(context) {
                             filesystem_error(error, "track");
@@ -348,8 +351,8 @@ pub fn bind_persist_manifest<R: Reporter + 'static>(
                         let navigation_data = navigation_data(context, &site);
                         let track_group_data = TrackGroupData::from(&*track_group);
 
-                        site_window.set_track_group(track_group_data);
-                        site_window.set_navigation(navigation_data);
+                        editor_state.set_track_group(track_group_data);
+                        editor_state.set_navigation(navigation_data);
 
                         if let Err(error) = track_group.write_manifest_to_disk(context) {
                             filesystem_error(error, "defaults");
@@ -369,85 +372,86 @@ pub fn bind_persist_manifest<R: Reporter + 'static>(
             }
         }
 
-        site_window.invoke_notify_saved();
+        editor_window.invoke_notify_saved();
 
         true
     });
 }
 
 pub fn bind_persist_set<R: Reporter + 'static>(
-    gui_context: &Arc<GuiContext<R>>,
-    site_window: &SiteWindow
+    editor_window: &EditorWindow,
+    gui_context: &Arc<GuiContext<R>>
 ) {
     let gui_context = Arc::clone(gui_context);
-    let site_window_weak = site_window.as_weak();
+    let editor_window_weak = editor_window.as_weak();
 
-    site_window.global::<Globals>().on_persist_set(move |id, index, value| {
-        let site_window = site_window_weak.unwrap();
+    editor_window.global::<Globals>().on_persist_set(move |id, index, value| {
+        let editor_window = editor_window_weak.unwrap();
+        let editor_state = editor_window.global::<EditorState>();
 
         dbg!(&id, index, &value);
 
         match id.object_id {
             ObjectId::Artist => {
                 persist_artist(
+                    editor_state,
                     &gui_context,
                     id,
                     index,
-                    site_window,
                     value
                 )
             }
             ObjectId::Catalog => {
                 persist_catalog(
+                    editor_state,
                     &gui_context,
                     id,
                     index,
-                    site_window,
                     value
                 )
             }
             ObjectId::Multitrack => {
                 persist_multitrack(
+                    editor_state,
                     &gui_context,
                     id,
                     index,
-                    site_window,
                     value
                 )
             }
             ObjectId::Site => {
                 persist_site(
+                    editor_state,
                     &gui_context,
                     id,
                     index,
-                    site_window,
                     value
                 )
             }
             ObjectId::SiteGroup => {
                 persist_site_group(
+                    editor_state,
                     &gui_context,
                     id,
                     index,
-                    site_window,
                     value
                 )
             },
             ObjectId::Track => {
                 persist_track(
+                    editor_state,
                     &gui_context,
                     id,
                     index,
-                    site_window,
                     value
                 )
             }
             ObjectId::TrackGroup => {
                 persist_track_group(
+                    editor_state,
                     &gui_context,
                     id,
                     index,
-                    site_window,
                     value
                 )
             }
@@ -456,10 +460,10 @@ pub fn bind_persist_set<R: Reporter + 'static>(
 }
 
 pub fn persist_artist<R: Reporter + 'static>(
+    editor_state: EditorState,
     gui_context: &Arc<GuiContext<R>>,
     id: Id,
     index: i32,
-    site_window: SiteWindow,
     value: SharedString
 ) -> bool {
     let context = &gui_context.context;
@@ -525,8 +529,8 @@ pub fn persist_artist<R: Reporter + 'static>(
             let artist_data = ArtistData::from(&*artist);
             let navigation_data = navigation_data(context, &site);
 
-            site_window.set_artist(artist_data);
-            site_window.set_navigation(navigation_data);
+            editor_state.set_artist(artist_data);
+            editor_state.set_navigation(navigation_data);
 
             if let Err(error) = artist.write_manifest_to_disk(context) {
                 filesystem_error(error, "artist");
@@ -548,10 +552,10 @@ pub fn persist_artist<R: Reporter + 'static>(
 }
 
 pub fn persist_catalog<R: Reporter + 'static>(
+    editor_state: EditorState,
     gui_context: &Arc<GuiContext<R>>,
     id: Id,
     index: i32,
-    site_window: SiteWindow,
     value: SharedString
 ) -> bool {
     let context = &gui_context.context;
@@ -614,8 +618,8 @@ pub fn persist_catalog<R: Reporter + 'static>(
             let catalog_data = CatalogData::from(&*catalog);
             let navigation_data = navigation_data(context, &site);
 
-            site_window.set_catalog(catalog_data);
-            site_window.set_navigation(navigation_data);
+            editor_state.set_catalog(catalog_data);
+            editor_state.set_navigation(navigation_data);
 
             if let Err(error) = catalog.write_manifest_to_disk(context) {
                 filesystem_error(error, "catalog");
@@ -637,10 +641,10 @@ pub fn persist_catalog<R: Reporter + 'static>(
 }
 
 pub fn persist_multitrack<R: Reporter + 'static>(
+    editor_state: EditorState,
     gui_context: &Arc<GuiContext<R>>,
     id: Id,
     index: i32,
-    site_window: SiteWindow,
     value: SharedString
 ) -> bool {
     let context = &gui_context.context;
@@ -749,8 +753,8 @@ pub fn persist_multitrack<R: Reporter + 'static>(
             let multitrack_data = MultitrackData::from(&*multitrack, &site);
             let navigation_data = navigation_data(context, &site);
 
-            site_window.set_multitrack(multitrack_data);
-            site_window.set_navigation(navigation_data);
+            editor_state.set_multitrack(multitrack_data);
+            editor_state.set_navigation(navigation_data);
 
             if let Err(error) = multitrack.write_manifest_to_disk(context) {
                 filesystem_error(error, "multitrack");
@@ -772,10 +776,10 @@ pub fn persist_multitrack<R: Reporter + 'static>(
 }
 
 pub fn persist_site<R: Reporter + 'static>(
+    editor_state: EditorState,
     gui_context: &Arc<GuiContext<R>>,
     id: Id,
     index: i32,
-    site_window: SiteWindow,
     value: SharedString
 ) -> bool {
     let context = &gui_context.context;
@@ -929,8 +933,8 @@ pub fn persist_site<R: Reporter + 'static>(
             let navigation_data = navigation_data(context, &site);
             let site_data = SiteData::from(&gui_context.context, &*site);
 
-            site_window.set_site(site_data);
-            site_window.set_navigation(navigation_data);
+            editor_state.set_site(site_data);
+            editor_state.set_navigation(navigation_data);
 
             if let Err(error) = site.write_manifest_to_disk(context) {
                 filesystem_error(error, "site");
@@ -957,10 +961,10 @@ pub fn persist_site<R: Reporter + 'static>(
 }
 
 pub fn persist_site_group<R: Reporter + 'static>(
+    editor_state: EditorState,
     gui_context: &Arc<GuiContext<R>>,
     id: Id,
     index: i32,
-    site_window: SiteWindow,
     value: SharedString
 ) -> bool {
     let context = &gui_context.context;
@@ -1091,8 +1095,8 @@ pub fn persist_site_group<R: Reporter + 'static>(
             let navigation_data = navigation_data(context, &site);
             let site_group_data = SiteGroupData::from(&*site_group);
 
-            site_window.set_site_group(site_group_data);
-            site_window.set_navigation(navigation_data);
+            editor_state.set_site_group(site_group_data);
+            editor_state.set_navigation(navigation_data);
 
             if let Err(error) = site_group.write_manifest_to_disk(context) {
                 filesystem_error(error, "defaults");
@@ -1114,10 +1118,10 @@ pub fn persist_site_group<R: Reporter + 'static>(
 }
 
 pub fn persist_track<R: Reporter + 'static>(
+    editor_state: EditorState,
     gui_context: &Arc<GuiContext<R>>,
     id: Id,
     index: i32,
-    site_window: SiteWindow,
     value: SharedString
 ) -> bool {
     let context = &gui_context.context;
@@ -1193,8 +1197,8 @@ pub fn persist_track<R: Reporter + 'static>(
             let navigation_data = navigation_data(context, &site);
             let track_data = TrackData::from(&*track);
 
-            site_window.set_track(track_data);
-            site_window.set_navigation(navigation_data);
+            editor_state.set_track(track_data);
+            editor_state.set_navigation(navigation_data);
 
             if let Err(error) = track.write_manifest_to_disk(context) {
                 filesystem_error(error, "track");
@@ -1216,10 +1220,10 @@ pub fn persist_track<R: Reporter + 'static>(
 }
 
 pub fn persist_track_group<R: Reporter + 'static>(
+    editor_state: EditorState,
     gui_context: &Arc<GuiContext<R>>,
     id: Id,
     index: i32,
-    site_window: SiteWindow,
     value: SharedString
 ) -> bool {
     let context = &gui_context.context;
@@ -1272,8 +1276,8 @@ pub fn persist_track_group<R: Reporter + 'static>(
             let navigation_data = navigation_data(context, &site);
             let track_group_data = TrackGroupData::from(&*track_group);
 
-            site_window.set_track_group(track_group_data);
-            site_window.set_navigation(navigation_data);
+            editor_state.set_track_group(track_group_data);
+            editor_state.set_navigation(navigation_data);
 
             if let Err(error) = track_group.write_manifest_to_disk(context) {
                 filesystem_error(error, "defaults");

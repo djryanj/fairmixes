@@ -3,6 +3,7 @@
 
 import { Palette } from "std-widgets.slint";
 
+import { EditorActions } from "editor/editor_actions.slint";
 import { EditorColors } from "colors.slint";
 import { Globals } from "globals.slint";
 import { DefaultIcon } from "icons.slint";
@@ -93,7 +94,7 @@ component DefaultChainLink inherits HorizontalLayout {
             mouse-cursor: pointer;
 
             clicked => {
-                Globals.view(
+                EditorActions.view(
                     Globals.settingDefaultsPane(id),
                     default_chain_link.origin.source_path
                 );

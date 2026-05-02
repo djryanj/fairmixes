@@ -3,11 +3,10 @@
 
 use chrono::{DateTime, Utc};
 
-use faircamp_util::ffs;
-
 use crate::{
     Artist,
     Context,
+    PreprocessingError,
     Processing,
     ProcArtist,
     ProcArtistImage,
@@ -26,7 +25,7 @@ pub fn preprocess_artist<R: Reporter>(
     context: &Context,
     processing: &Processing<R>,
     site: &Site
-) -> Result<ProcArtist, ffs::Error> {
+) -> Result<ProcArtist, PreprocessingError> {
     let mut feed_image = None;
     let mut image = None;
 
@@ -42,7 +41,7 @@ pub fn preprocess_artist<R: Reporter>(
             context,
             processing,
             source_path
-        );
+        )?;
 
         image = Some(ProcArtistImage::from(
             artist_assets,
@@ -59,7 +58,7 @@ pub fn preprocess_artist<R: Reporter>(
                 context,
                 processing,
                 source_path
-            );
+            )?;
 
             feed_image = Some(ProcFeedImage::from(
                 content_hash,

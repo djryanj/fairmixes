@@ -5,7 +5,6 @@ use std::sync::Mutex;
 
 use chrono::{DateTime, Utc};
 
-use faircamp_util::ffs;
 use faircamp_util::url_safe_hash_base64;
 
 use crate::{
@@ -15,6 +14,7 @@ use crate::{
     Context,
     DownloadAccessBundle,
     Multitrack,
+    PreprocessingError,
     Processing,
     ProcAudio,
     ProcAudioAsset,
@@ -46,7 +46,7 @@ pub fn preprocess_track<R: Reporter>(
     site: &Site,
     tag_mapping_option: &Option<TagMapping>,
     track: &Track
-) -> Result<ProcTrack, ffs::Error> {
+) -> Result<ProcTrack, PreprocessingError> {
     // Preprocess track theme
     let track_theme = preprocess_theme(
         build_invocation_time,
@@ -68,7 +68,7 @@ pub fn preprocess_track<R: Reporter>(
             context,
             processing,
             source_path
-        );
+        )?;
 
         track_cover = Some(ProcCover::from(
             content_hash,

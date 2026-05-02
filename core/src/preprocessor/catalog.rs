@@ -3,11 +3,10 @@
 
 use chrono::{DateTime, Utc};
 
-use faircamp_util::ffs;
-
 use crate::{
     Catalog,
     Context,
+    PreprocessingError,
     Processing,
     ProcArtistImage,
     ProcCatalog,
@@ -26,7 +25,7 @@ pub fn preprocess_catalog<R: Reporter>(
     context: &Context,
     processing: &Processing<R>,
     site: &Site
-) -> Result<ProcCatalog, ffs::Error> {
+) -> Result<ProcCatalog, PreprocessingError> {
     // Preprocess catalog theme
     let catalog_theme = preprocess_theme(
         build_invocation_time,
@@ -49,7 +48,7 @@ pub fn preprocess_catalog<R: Reporter>(
             context,
             processing,
             source_path
-        );
+        )?;
 
         image = Some(ProcArtistImage::from(
             artist_assets,
@@ -66,7 +65,7 @@ pub fn preprocess_catalog<R: Reporter>(
                 context,
                 processing,
                 source_path
-            );
+            )?;
 
             feed_image = Some(ProcFeedImage::from(
                 content_hash,

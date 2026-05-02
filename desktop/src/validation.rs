@@ -25,15 +25,15 @@ use faircamp_core::{
 
 use crate::{
     GuiContext,
-    SiteWindow,
+    EditorWindow,
     Validation
 };
 
 pub fn bind<R: Reporter + 'static>(
-    gui_context: &Arc<GuiContext<R>>,
-    site_window: &SiteWindow
+    editor_window: &EditorWindow,
+    gui_context: &Arc<GuiContext<R>>
 ) {
-    let validation = site_window.global::<Validation>();
+    let validation = editor_window.global::<Validation>();
 
 	// Bind all validation related callbacks
 

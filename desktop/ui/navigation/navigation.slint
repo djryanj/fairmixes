@@ -7,8 +7,9 @@ import {
     ScrollView
 } from "std-widgets.slint";
 
+import { EditorActions } from "editor/editor_actions.slint";
+import { EditorState } from "editor/editor_state.slint";
 import { SizableIcon } from "icons.slint";
-import { Globals } from "globals.slint";
 import {
     FlatNavigationItemData,
     NavigationData,
@@ -84,11 +85,7 @@ component HeaderAction inherits Rectangle {
 }
 
 component FlatNavigation inherits VerticalLayout {
-    callback create_artist;
-    callback create_catalog;
-    callback create_release;
-
-    in property <NavigationData> navigation;
+    property <NavigationData> navigation: EditorState.navigation;
 
     ScrollView {
         horizontal-scrollbar-policy: always-off;
@@ -106,13 +103,13 @@ component FlatNavigation inherits VerticalLayout {
                         label: @tr("Flat");
 
                         activated => {
-                            Globals.navigation_mode = NavigationMode.Tree;
+                            EditorState.navigation_mode = NavigationMode.Tree;
                         }
                     }
                 }
 
                 FlatNavigationItem {
-                    active: Globals.active_source_path.is_empty;
+                    active: EditorState.active_source_path.is_empty;
                     flat_item: navigation.site;
                 }
             }
@@ -127,13 +124,13 @@ component FlatNavigation inherits VerticalLayout {
                         label: @tr("Create catalog");
 
                         activated => {
-                            create_catalog();
+                            EditorActions.create_catalog();
                         }
                     }
                 }
 
                 for flat_item in navigation.catalogs : FlatNavigationItem {
-                    active: Globals.active_source_path == flat_item.source_path;
+                    active: EditorState.active_source_path == flat_item.source_path;
                     flat_item: flat_item;
                 }
             }
@@ -148,13 +145,13 @@ component FlatNavigation inherits VerticalLayout {
                         label: @tr("Create artist");
 
                         activated => {
-                            create_artist();
+                            EditorActions.create_artist();
                         }
                     }
                 }
 
                 for flat_item in navigation.artists : FlatNavigationItem {
-                    active: Globals.active_source_path == flat_item.source_path;
+                    active: EditorState.active_source_path == flat_item.source_path;
                     flat_item: flat_item;
                 }
             }
@@ -169,13 +166,13 @@ component FlatNavigation inherits VerticalLayout {
                         label: @tr("Add release");
 
                         activated => {
-                            create_release();
+                            EditorActions.create_release();
                         }
                     }
                 }
 
                 for flat_item in navigation.releases : FlatNavigationItem {
-                    active: Globals.active_source_path == flat_item.source_path;
+                    active: EditorState.active_source_path == flat_item.source_path;
                     flat_item: flat_item;
                 }
             }
@@ -186,7 +183,7 @@ component FlatNavigation inherits VerticalLayout {
                 }
 
                 for flat_item in navigation.invalid_dirs : FlatNavigationItem {
-                    active: Globals.active_source_path == flat_item.source_path;
+                    active: EditorState.active_source_path == flat_item.source_path;
                     flat_item: flat_item;
                 }
             }
@@ -195,7 +192,7 @@ component FlatNavigation inherits VerticalLayout {
 }
 
 component TreeNavigation inherits VerticalLayout {
-    in property <NavigationData> navigation;
+    property <NavigationData> navigation: EditorState.navigation;
 
     ScrollView {
         VerticalLayout {
@@ -209,19 +206,19 @@ component TreeNavigation inherits VerticalLayout {
                         label: @tr("Tree");
 
                         activated => {
-                            Globals.navigation_mode = NavigationMode.Flat;
+                            EditorState.navigation_mode = NavigationMode.Flat;
                         }
                     }
             }
 
-            if navigation.tree.length > 0 : VerticalLayout {
-                for tree_item in navigation.tree : TreeNavigationItem {
-                    active: Globals.active_source_path == tree_item.source_path;
+            if EditorState.navigation.tree.length > 0 : VerticalLayout {
+                for tree_item in EditorState.navigation.tree : TreeNavigationItem {
+                    active: EditorState.active_source_path == tree_item.source_path;
                     tree_item: tree_item;
                 }
             }
 
-            if navigation.tree.length == 0 : Header {
+            if EditorState.navigation.tree.length == 0 : Header {
                 label: @tr("Nothing yet");
             }
         }
@@ -229,15 +226,6 @@ component TreeNavigation inherits VerticalLayout {
 }
 
 export component Navigation inherits Rectangle {
-    callback build;
-    callback create_artist;
-    callback create_catalog;
-    callback create_release;
-    callback filter(string);
-
-    in property <bool> build_enabled;
-    in property <NavigationData> navigation;
-
     max-width: 32rem;
     min-width: 24rem;
     preferred-width: 28rem;
@@ -256,27 +244,16 @@ export component Navigation inherits Rectangle {
 
             // LineEdit {
             //     placeholder-text: @tr("Filter");
-            //     edited(query) => filter(query);
+            //     edited(query) => EditorActions.filter_navigation(query);
             // }
 
-            if Globals.navigation_mode == NavigationMode.Flat : FlatNavigation {
-                navigation: navigation;
-
-                create_artist => create_artist();
-                create_catalog => create_catalog();
-                create_release => create_release();
-            }
-
-            if Globals.navigation_mode == NavigationMode.Tree : TreeNavigation {
-                navigation: navigation;
-            }
+            if EditorState.navigation_mode == NavigationMode.Flat : FlatNavigation {}
+            if EditorState.navigation_mode == NavigationMode.Tree : TreeNavigation {}
         }
 
         Button {
-            enabled: build_enabled;
+            clicked => EditorActions.build();
             text: "Build";
-
-            clicked => build();
         }
     }
 }

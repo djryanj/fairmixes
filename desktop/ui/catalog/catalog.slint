@@ -1,46 +1,41 @@
 // SPDX-FileCopyrightText: 2026 Simon Repp
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { Globals } from "globals.slint";
+import { EditorState } from "editor/editor_state.slint";
 import { Manifest } from "manifest.slint";
-import { ActivePane, CatalogData, ObjectId } from "model.slint";
+import { ActivePane, ObjectId } from "model.slint";
 import { PaneSwitcher } from "pane_switcher.slint";
 
 import { CatalogDocs } from "./catalog_docs.slint";
 import { CatalogOptions } from "./catalog_options.slint";
 
 export component Catalog inherits Rectangle {
-    in property <CatalogData> catalog;
-
-    if Globals.active_pane == ActivePane.Locals : CatalogOptions {
-        catalog_options: catalog.locals;
-        unrecognized_options: catalog.unrecognized_options;
-    }
+    if EditorState.active_pane == ActivePane.Locals : CatalogOptions {}
 
     // Manifest
-    if Globals.active_pane == ActivePane.Manifest : Manifest {
-        content: catalog.manifest;
+    if EditorState.active_pane == ActivePane.Manifest : Manifest {
+        content: EditorState.catalog.manifest;
         docs: CatalogDocs.manifest;
         label: @tr("Catalog manifest");
         object_id: ObjectId.Catalog;
-        source_path: catalog.source_path;
+        source_path: EditorState.catalog.source_path;
     }
 
     PaneSwitcher {
-        heading: @tr("Catalog: {}", catalog.display_title);
+        heading: @tr("Catalog: {}", EditorState.catalog.display_title);
         parent_width: parent.width;
-        source_path: catalog.source_path;
+        source_path: EditorState.catalog.source_path;
 
         panes: [
             @tr("Catalog Options"),
-            @tr("Catalog Manifest (artist.eno)")
+            @tr("Catalog Manifest (catalog.eno)")
         ];
 
         switched(pane) => {
             if pane == @tr("Catalog Options") {
-                Globals.active_pane = ActivePane.Locals;
-            } else if pane == @tr("Catalog Manifest (artist.eno)") {
-                Globals.active_pane = ActivePane.Manifest;
+                EditorState.active_pane = ActivePane.Locals;
+            } else if pane == @tr("Catalog Manifest (catalog.eno)") {
+                EditorState.active_pane = ActivePane.Manifest;
             }
         }
     }

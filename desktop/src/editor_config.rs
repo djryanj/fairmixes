@@ -6,21 +6,21 @@ use std::fs;
 use serde_derive::{Deserialize, Serialize};
 
 #[derive(Clone, Debug, Deserialize, Serialize)]
-pub struct EditorState {
+pub struct EditorConfig {
     pub language: String
 }
 
-impl EditorState {
-    pub const CONFIG_DIR_NAME: &str = "faircamp";
-    pub const CONFIG_FILE_NAME: &str = "editor.bincode";
+impl EditorConfig {
+    pub const DIR_NAME: &str = "faircamp";
+    pub const FILE_NAME: &str = "editor.bincode";
 
     /// Retrieves the editor state from the faircamp/ directory in the user
     /// system's config directory (or initializes a default state).
-    pub fn retrieve_or_initialize() -> EditorState {
+    pub fn retrieve_or_initialize() -> EditorConfig {
         if let Some(user_config_dir) = dirs::config_dir() {
             let config_file = user_config_dir
-                .join(EditorState::CONFIG_DIR_NAME)
-                .join(EditorState::CONFIG_FILE_NAME);
+                .join(EditorConfig::DIR_NAME)
+                .join(EditorConfig::FILE_NAME);
 
             if let Ok(serialized) = fs::read(&config_file) {
                 if let Ok(editor_state) = bincode::deserialize(&serialized) {
@@ -31,7 +31,7 @@ impl EditorState {
 
         let language = String::from("en");
 
-        EditorState {
+        EditorConfig {
             language
         }
     }
@@ -40,8 +40,8 @@ impl EditorState {
     /// system's config directory.
     pub fn persist(&self) {
         if let Some(user_config_dir) = dirs::config_dir() {
-            let config_dir = user_config_dir.join(EditorState::CONFIG_DIR_NAME);
-            let config_file = config_dir.join(EditorState::CONFIG_FILE_NAME);
+            let config_dir = user_config_dir.join(EditorConfig::DIR_NAME);
+            let config_file = config_dir.join(EditorConfig::FILE_NAME);
 
             let config_serialized = bincode::serialize(&self).unwrap();
 
@@ -56,8 +56,8 @@ impl EditorState {
     }
 }
 
-impl Default for EditorState {
-    fn default() -> EditorState {
-        EditorState::retrieve_or_initialize()
+impl Default for EditorConfig {
+    fn default() -> EditorConfig {
+        EditorConfig::retrieve_or_initialize()
     }
 }

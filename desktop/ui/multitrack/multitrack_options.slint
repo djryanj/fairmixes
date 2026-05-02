@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Simon Repp
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+import { EditorState } from "editor/editor_state.slint";
 import {
     Artists,
     CopyLink,
@@ -37,7 +38,6 @@ import {
     Unlisted,
     UnlockInfo
 } from "form.slint";
-import { MultitrackOptionsData, UnrecognizedOptionData } from "model.slint";
 import { Pane, Section } from "pane.slint";
 import { PodcastOptions } from "podcast/podcast_options.slint";
 import { ThemeOptions } from "theme/theme_options.slint";
@@ -46,73 +46,70 @@ import { UnrecognizedOptions } from "unrecognized_options.slint";
 import { MultitrackDocs } from "./multitrack_docs.slint";
 
 export component MultitrackOptions inherits Pane {
-    in property <MultitrackOptionsData> multitrack_options;
-    in property <[UnrecognizedOptionData]> unrecognized_options;
-
-    if unrecognized_options.length > 0 : UnrecognizedOptions {
-        unrecognized_options: unrecognized_options;
+    if EditorState.multitrack.unrecognized_options.length > 0 : UnrecognizedOptions {
+        unrecognized_options: EditorState.multitrack.unrecognized_options;
     }
 
     Title {
         docs: MultitrackDocs.title;
-        option: multitrack_options.title;
+        option: EditorState.multitrack.locals.title;
     }
 
     Artists {
         docs: MultitrackDocs.artists;
-        option: multitrack_options.artists;
+        option: EditorState.multitrack.locals.artists;
     }
 
     Permalink {
         docs: MultitrackDocs.permalink;
-        option: multitrack_options.permalink;
+        option: EditorState.multitrack.locals.permalink;
     }
 
     ExternalPage {
         docs: MultitrackDocs.external_page;
-        option: multitrack_options.external_page;
+        option: EditorState.multitrack.locals.external_page;
     }
 
     Synopsis {
         docs: MultitrackDocs.synopsis;
-        option: multitrack_options.synopsis;
+        option: EditorState.multitrack.locals.synopsis;
     }
 
     ImageField {
         docs: MultitrackDocs.cover;
         label: @tr("Cover");
-        option: multitrack_options.cover;
+        option: EditorState.multitrack.locals.cover;
     }
 
     MultilineField {
         docs: MultitrackDocs.cover_description;
         label: @tr("Cover Description");
-        option: multitrack_options.cover_description;
+        option: EditorState.multitrack.locals.cover_description;
     }
 
     Links {
         docs: MultitrackDocs.links;
-        option: multitrack_options.links;
+        option: EditorState.multitrack.locals.links;
     }
 
     ReleaseDate {
         docs: MultitrackDocs.release_date;
-        option: multitrack_options.release_date;
+        option: EditorState.multitrack.locals.release_date;
     }
 
     LastUpdate {
         docs: MultitrackDocs.last_update;
-        option: multitrack_options.last_update;
+        option: EditorState.multitrack.locals.last_update;
     }
 
     More {
         docs: MultitrackDocs.more;
-        option: multitrack_options.more;
+        option: EditorState.multitrack.locals.more;
     }
 
     MoreLabel {
         docs: MultitrackDocs.more_label;
-        option: multitrack_options.more_label;
+        option: EditorState.multitrack.locals.more_label;
     }
 
     Section {
@@ -121,47 +118,47 @@ export component MultitrackOptions inherits Pane {
 
     DownloadFormats {
         docs: MultitrackDocs.download_formats;
-        option: multitrack_options.download_formats;
+        option: EditorState.multitrack.locals.download_formats;
     }
 
     ExtraDownloadsMultitrack {
         docs: MultitrackDocs.extra_downloads;
-        option: multitrack_options.extra_downloads;
+        option: EditorState.multitrack.locals.extra_downloads;
     }
 
     ExtrasLabel {
         docs: MultitrackDocs.extras_label;
-        option: multitrack_options.extras_label;
+        option: EditorState.multitrack.locals.extras_label;
     }
 
     DownloadAccess {
         docs: MultitrackDocs.download_access;
-        option: multitrack_options.download_access;
+        option: EditorState.multitrack.locals.download_access;
     }
 
     DownloadCodes {
         docs: MultitrackDocs.download_codes;
-        option: multitrack_options.download_codes;
+        option: EditorState.multitrack.locals.download_codes;
     }
 
     DownloadLinks {
         docs: MultitrackDocs.download_links;
-        option: multitrack_options.download_links;
+        option: EditorState.multitrack.locals.download_links;
     }
 
     UnlockInfo {
         docs: MultitrackDocs.unlock_info;
-        option: multitrack_options.unlock_info;
+        option: EditorState.multitrack.locals.unlock_info;
     }
 
     Price {
         docs: MultitrackDocs.price;
-        option: multitrack_options.price;
+        option: EditorState.multitrack.locals.price;
     }
 
     PaymentInfo {
         docs: MultitrackDocs.payment_info;
-        option: multitrack_options.payment_info;
+        option: EditorState.multitrack.locals.payment_info;
     }
 
     Section {
@@ -170,64 +167,64 @@ export component MultitrackOptions inherits Pane {
 
     M3UPlaylist {
         docs: MultitrackDocs.m3u;
-        option: multitrack_options.m3u;
+        option: EditorState.multitrack.locals.m3u;
     }
 
     CopyLink {
         docs: MultitrackDocs.copy_link;
-        option: multitrack_options.copy_link;
+        option: EditorState.multitrack.locals.copy_link;
     }
 
     Embedding {
         docs: MultitrackDocs.embedding;
-        option: multitrack_options.embedding;
+        option: EditorState.multitrack.locals.embedding;
     }
 
     Offline {
         docs: MultitrackDocs.offline;
-        option: multitrack_options.offline;
+        option: EditorState.multitrack.locals.offline;
     }
 
     Unlisted {
         docs: MultitrackDocs.unlisted;
-        option: multitrack_options.unlisted;
+        option: EditorState.multitrack.locals.unlisted;
     }
 
     Homepage {
         docs: MultitrackDocs.homepage;
-        option: multitrack_options.homepage;
+        option: EditorState.multitrack.locals.homepage;
     }
 
     LocalPage {
         docs: MultitrackDocs.local_page;
-        option: multitrack_options.local_page;
+        option: EditorState.multitrack.locals.local_page;
     }
 
     Searchable {
         docs: MultitrackDocs.searchable;
-        option: multitrack_options.searchable;
+        option: EditorState.multitrack.locals.searchable;
     }
 
     Presentation {
         docs: MultitrackDocs.presentation;
-        option: multitrack_options.presentation;
+        option: EditorState.multitrack.locals.presentation;
     }
 
     PlatformIntegration {
         docs: MultitrackDocs.platform_integration;
-        option: multitrack_options.platform_integration;
+        option: EditorState.multitrack.locals.platform_integration;
     }
 
     Feeds {
         docs: MultitrackDocs.feeds;
-        option: multitrack_options.feeds;
+        option: EditorState.multitrack.locals.feeds;
     }
 
     PodcastOptions {
-        podcast_options: multitrack_options.podcast;
+        podcast_options: EditorState.multitrack.locals.podcast;
     }
 
     ThemeOptions {
-        theme_options: multitrack_options.theme;
+        theme_options: EditorState.multitrack.locals.theme;
     }
 }

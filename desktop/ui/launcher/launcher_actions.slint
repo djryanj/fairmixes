@@ -1,0 +1,13 @@
+// SPDX-FileCopyrightText: 2026 Simon Repp
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+export global LauncherActions {
+    callback change_language(language_code: string);
+    callback close;
+    callback create_site;
+    callback locate_site;
+    callback open_editor(site_dir: string);
+    callback open_file_browser(site_dir: string);
+    callback open_url(url: string);
+    callback remove_bookmark(site_dir: string);
+}

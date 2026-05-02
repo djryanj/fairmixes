@@ -1,0 +1,54 @@
+// SPDX-FileCopyrightText: 2026 Simon Repp
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+import { Button, ProgressIndicator } from "std-widgets.slint";
+
+import { EditorActions } from "editor/editor_actions.slint";
+import { EditorState } from "editor/editor_state.slint";
+
+export component Build inherits HorizontalLayout {
+    property <bool> cancel_requested: false;
+
+    alignment: center;
+
+    VerticalLayout {
+        alignment: center;
+        spacing: 2rem;
+
+        HorizontalLayout {
+            alignment: center;
+
+            Text {
+                text: cancel_requested ? @tr("Closing all active computations ...") : @tr("Building your site ...");
+            }
+        }
+
+        ProgressIndicator {
+            height: 1rem;
+            indeterminate: true;
+            width: 30rem;
+        }
+
+        VerticalLayout {
+            max-width: 15rem;
+            spacing: 1rem;
+
+            Button {
+                enabled: !cancel_requested;
+                text: cancel_requested ? @tr("Cancelled") : @tr("Cancel");
+
+                clicked => {
+                    cancel_requested = true;
+                    EditorActions.cancel_build();
+                }
+            }
+
+            Text {
+                font-size: 0.8rem;
+                text: cancel_requested ?
+                    @tr("Cancellation may take a few moments – multiple parallel computation steps might need to finish first.") :
+                    @tr("You can safely cancel at any point – progress is continuously saved and the next build will continue where the previous one left off.");
+            }
+        }
+    }
+}

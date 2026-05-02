@@ -1,0 +1,40 @@
+// SPDX-FileCopyrightText: 2026 Simon Repp
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+import {
+    ActiveMode,
+    ActivePane,
+    ActiveView,
+    ArtistData,
+    CatalogData,
+    InvalidDirData,
+    MultitrackData,
+    NavigationData,
+    NavigationMode,
+    SiteData,
+    SiteGroupData,
+    TrackData,
+    TrackGroupData,
+    ValidDirData
+} from "model.slint";
+
+export global EditorState {
+    in property <NavigationMode> navigation_mode: NavigationMode.Flat;
+    in property <string> window_title;
+
+    in property <ActiveMode> active_mode: ActiveMode.Launch;
+    in property <ActivePane> active_pane: ActivePane.Locals;
+    in property <string> active_source_path;
+    in property <ActiveView> active_view: ActiveView.Site;
+
+    in property <ArtistData> artist;
+    in property <CatalogData> catalog;
+    in property <InvalidDirData> invalid_dir;
+    in property <MultitrackData> multitrack;
+    in property <NavigationData> navigation;
+    in property <SiteData> site;
+    in property <SiteGroupData> site_group;
+    in property <TrackData> track;
+    in property <TrackGroupData> track_group;
+    in property <ValidDirData> valid_dir;
+}

@@ -64,11 +64,6 @@ export global Globals  {
     pure callback split_lines(values: [string]) -> string;
     pure callback unsplit_lines(value: string) -> [string];
 
-    /// Used by the sidebar list/tree view to request folding/unfolding for
-    /// a specific entry
-    callback flat_navigation_toggle_folded(source_path: string);
-    callback tree_navigation_toggle_folded(source_path: string);
-
     pure callback validate_date(value: string) -> string;
     pure callback validate_datetime(value: string) -> string;
 
@@ -97,8 +92,6 @@ export global Globals  {
     /// Used by Url components to validate the input (returns
     /// an error message, or an empty string if it's a valid url)
     pure callback validate_url(url: string) -> string;
-
-    callback view(pane: ActivePane, source_path: string);
 
     pure public function settingDefaultsPane(id: Id) -> ActivePane {
         if id.object_id == ObjectId.Artist {
@@ -140,13 +133,6 @@ export global Globals  {
             ActivePane.Locals
         }
     }
-
-    in-out property <ActivePane> active_pane: ActivePane.Locals;
-    in-out property <string> active_source_path;
-
-    in-out property <int> max_synopsis_chars;
-
-    in-out property <NavigationMode> navigation_mode: NavigationMode.Flat;
 
     // TODO: Move labels and values globals into own global scope (e.g. 'Enumerations.slint')
 

@@ -3,7 +3,7 @@
 
 import { Palette } from "std-widgets.slint";
 
-import { Globals } from "globals.slint";
+import { EditorActions } from "editor/editor_actions.slint";
 import {
     DirIcon,
     ErrorIcon,
@@ -22,11 +22,11 @@ export component TreeNavigationItem inherits HorizontalLayout {
     in property <TreeNavigationItemData> tree_item;
 
     function toggle_folded() {
-        Globals.tree_navigation_toggle_folded(tree_item.source_path);
+        EditorActions.tree_navigation_toggle_folded(tree_item.source_path);
     }
 
     function view() {
-        Globals.view(
+        EditorActions.view(
             ActivePane.Locals,
             tree_item.source_path
         );

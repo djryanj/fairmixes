@@ -20,6 +20,7 @@ use crate::{
     Context,
     FileMeta,
     MutateStale,
+    PreprocessingError,
     Processing,
     ProcessingMessageCategory,
     ReadStale,
@@ -315,10 +316,12 @@ impl ImageMutable {
         context: &Context,
         processing: &Processing<R>,
         source_path: &Path
-    ) -> &ArtistAssets {
+    ) -> Result<&ArtistAssets, PreprocessingError> {
         if let Some(assets) = self.artist_assets.as_mut() {
             assets.unmark_stale();
         } else {
+            processing.cancellation_checkpoint::<PreprocessingError>()?;
+
             let message = format!("{:?} for usage as an artist image", &source_path);
             processing.reporter.report(ProcessingMessageCategory::ImageProcessing, message);
 
@@ -407,7 +410,9 @@ impl ImageMutable {
             self.artist_assets.replace(artist_assets);
         }
 
-        self.artist_assets.as_ref().unwrap()
+        let artist_assets = self.artist_assets.as_ref().unwrap();
+
+        Ok(artist_assets)
     }
 
     pub fn background_asset<R: Reporter>(
@@ -416,10 +421,12 @@ impl ImageMutable {
         context: &Context,
         processing: &Processing<R>,
         source_path: &Path
-    ) -> &Asset {
+    ) -> Result<&Asset, PreprocessingError> {
         if let Some(asset) = self.background_asset.as_mut() {
             asset.unmark_stale();
         } else {
+            processing.cancellation_checkpoint::<PreprocessingError>()?;
+
             let message = format!("{:?} for usage as a background image", &source_path);
             processing.reporter.report(ProcessingMessageCategory::ImageProcessing, message);
 
@@ -439,7 +446,9 @@ impl ImageMutable {
             self.background_asset.replace(asset);
         }
 
-        self.background_asset.as_ref().unwrap()
+        let asset = self.background_asset.as_ref().unwrap();
+
+        Ok(asset)
     }
 
     fn compute_artist_asset(
@@ -490,10 +499,12 @@ impl ImageMutable {
         context: &Context,
         processing: &Processing<R>,
         source_path: &Path
-    ) -> &mut CoverAssets {
+    ) -> Result<&CoverAssets, PreprocessingError> {
         if let Some(assets) = self.cover_assets.as_mut() {
             assets.unmark_stale();
         } else {
+            processing.cancellation_checkpoint::<PreprocessingError>()?;
+
             let message = format!("{:?} for usage as a cover image", source_path);
             processing.reporter.report(ProcessingMessageCategory::ImageProcessing, message);
 
@@ -544,7 +555,9 @@ impl ImageMutable {
             self.cover_assets.replace(cover_assets);
         }
 
-        self.cover_assets.as_mut().unwrap()
+        let cover_assets = self.cover_assets.as_ref().unwrap();
+
+        Ok(cover_assets)
     }
 
     pub fn cover_assets_unchecked(&self) -> &CoverAssets {
@@ -557,10 +570,12 @@ impl ImageMutable {
         context: &Context,
         processing: &Processing<R>,
         source_path: &Path
-    ) -> &mut FeedImageAsset {
+    ) -> Result<&FeedImageAsset, PreprocessingError> {
         if let Some(asset) = self.feed_asset.as_mut() {
             asset.unmark_stale();
         } else {
+            processing.cancellation_checkpoint::<PreprocessingError>()?;
+
             let message = format!("{:?} for usage as a feed image", &source_path);
             processing.reporter.report(ProcessingMessageCategory::ImageProcessing, message);
 
@@ -580,7 +595,9 @@ impl ImageMutable {
             self.feed_asset.replace(feed_asset);
         }
 
-        self.feed_asset.as_mut().unwrap()
+        let feed_asset = self.feed_asset.as_ref().unwrap();
+
+        Ok(feed_asset)
     }
 
     /// Gets the computed feed asset. Only call(ed) at later points in the

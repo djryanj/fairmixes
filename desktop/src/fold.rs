@@ -7,9 +7,10 @@ use slint::{
 };
 
 use crate::{
-    Folding,
-    Globals,
-    SiteWindow
+    EditorActions,
+    EditorState,
+    EditorWindow,
+    Folding
 };
 
 impl Folding {
@@ -38,13 +39,15 @@ impl Folding {
     }
 }
 
-pub fn bind_flat_navigation_toggle_folded(site_window: &SiteWindow) {
-    let site_window_weak = site_window.as_weak();
+pub fn bind_flat_navigation_toggle_folded(editor_window: &EditorWindow) {
+    let editor_actions = editor_window.global::<EditorActions>();
+    let editor_window_weak = editor_window.as_weak();
 
-    site_window.global::<Globals>().on_flat_navigation_toggle_folded(move |source_path_shared| {
-        let site_window = site_window_weak.unwrap();
+    editor_actions.on_flat_navigation_toggle_folded(move |source_path_shared| {
+        let editor_window = editor_window_weak.unwrap();
+        let editor_state = editor_window.global::<EditorState>();
 
-        let navigation_data = site_window.get_navigation();
+        let navigation_data = editor_state.get_navigation();
 
         let mut filter_releases = None;
 
@@ -95,13 +98,15 @@ pub fn bind_flat_navigation_toggle_folded(site_window: &SiteWindow) {
 }
 
 
-pub fn bind_tree_navigation_toggle_folded(site_window: &SiteWindow) {
-    let site_window_weak = site_window.as_weak();
+pub fn bind_tree_navigation_toggle_folded(editor_window: &EditorWindow) {
+    let editor_actions = editor_window.global::<EditorActions>();
+    let editor_window_weak = editor_window.as_weak();
 
-    site_window.global::<Globals>().on_tree_navigation_toggle_folded(move |source_path_shared| {
-        let site_window = site_window_weak.unwrap();
+    editor_actions.on_tree_navigation_toggle_folded(move |source_path_shared| {
+        let editor_window = editor_window_weak.unwrap();
+        let editor_state = editor_window.global::<EditorState>();
 
-        let navigation_data = site_window.get_navigation();
+        let navigation_data = editor_state.get_navigation();
 
         let mut filter_tree_dirs = None;
 

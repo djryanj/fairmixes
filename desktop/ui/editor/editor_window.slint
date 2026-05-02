@@ -1,0 +1,157 @@
+// SPDX-FileCopyrightText: 2026 Simon Repp
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+import { Artist } from "artist/artist.slint";
+import { Build } from "build/build.slint";
+import { Catalog } from "catalog/catalog.slint";
+import { Globals } from "globals.slint";
+import { InvalidDir } from "invalid_dir/invalid_dir.slint";
+import { Launching } from "launching.slint";
+import { Multitrack } from "multitrack/multitrack.slint";
+import { Navigation } from "navigation/navigation.slint";
+import { Notifications } from "notifications.slint";
+import { Site } from "site/site.slint";
+import { SiteGroup } from "site_group/site_group.slint";
+import { Track } from "track/track.slint";
+import { TrackGroup } from "track_group/track_group.slint";
+import { ValidDir } from "valid_dir/valid_dir.slint";
+import { ActiveMode, ActiveView, NavigationMode } from "model.slint";
+
+import { EditorActions } from "./editor_actions.slint";
+import { EditorState } from "./editor_state.slint";
+
+export component EditorWindow inherits Window {
+    callback notify_saved <=> notifications.notify_saved;
+    callback notify_updated <=> notifications.notify_updated;
+
+    in property <[string]> errors;
+
+    preferred-height: 720px;
+    icon: @image-url("../../../assets/favicon.svg");
+    preferred-width: 1280px;
+    title: EditorState.window_title;
+
+    MenuBar {
+        Menu {
+            title: @tr("Site");
+            MenuItem {
+                activated => EditorActions.preprocess();
+                enabled: EditorState.active_mode == ActiveMode.Edit;
+                shortcut: @keys(Control+P);
+                title: @tr("Preprocess");
+            }
+            MenuItem {
+                activated => EditorActions.build();
+                enabled: EditorState.active_mode == ActiveMode.Edit;
+                shortcut: @keys(Control+B);
+                title: @tr("Build");
+            }
+            MenuItem {
+                activated => EditorActions.close();
+                shortcut: @keys(Control+Q);
+                title: @tr("Close");
+            }
+        }
+        Menu {
+            title: @tr("View");
+            MenuItem {
+                activated => EditorActions.view_log();
+                shortcut: @keys(Control+L);
+                title: @tr("Log");
+            }
+            MenuSeparator {}
+            MenuItem {
+                checked: EditorState.navigation_mode == NavigationMode.Flat;
+                enabled: EditorState.active_mode == ActiveMode.Edit;
+                title: @tr("Flat Navigation");
+
+                activated => {
+                    if EditorState.navigation_mode != NavigationMode.Flat {
+                        EditorState.navigation_mode = NavigationMode.Flat;
+                    }
+                }
+            }
+            MenuItem {
+                checked: EditorState.navigation_mode == NavigationMode.Tree;
+                enabled: EditorState.active_mode == ActiveMode.Edit;
+                title: @tr("Tree Navigation");
+
+                activated => {
+                    if EditorState.navigation_mode != NavigationMode.Tree {
+                        EditorState.navigation_mode = NavigationMode.Tree;
+                    }
+                }
+            }
+        }
+        Menu {
+            title: @tr("Help");
+            MenuItem {
+                activated => Globals.open_url("https://faircamp.org/docs");
+                title: @tr("Manual");
+            }
+            MenuItem {
+                activated => Globals.open_url("https://simonrepp.com/video/faircamp");
+                title: @tr("Video guides");
+            }
+            MenuItem {
+                activated => Globals.open_url("https://faircamp.org");
+                title: @tr("Website");
+            }
+            MenuSeparator {}
+            MenuItem {
+                activated => Globals.open_url("https://ko-fi.com/simonrepp");
+                title: @tr("Donate on ko-fi");
+            }
+            MenuItem {
+                activated => Globals.open_url("https://liberapay.com/simonrepp");
+                title: @tr("Donate on Liberapay");
+            }
+            MenuSeparator {}
+            MenuItem {
+                activated => EditorActions.show_about();
+                title: @tr("About");
+            }
+        }
+    }
+
+    FocusScope {
+        KeyBinding {
+            activated => EditorActions.build();
+            keys: @keys(Control+B);
+        }
+        KeyBinding {
+            activated => EditorActions.view_log();
+            keys: @keys(Control+L);
+        }
+        KeyBinding {
+            activated => EditorActions.preprocess();
+            keys: @keys(Control+P);
+        }
+        KeyBinding {
+            activated => EditorActions.close();
+            keys: @keys(Control+Q);
+        }
+    }
+
+    if EditorState.active_mode == ActiveMode.Build : Build {}
+
+    if EditorState.active_mode == ActiveMode.Edit : HorizontalLayout {
+        spacing: 1rem;
+
+        Navigation {}
+
+        if EditorState.active_view == ActiveView.Artist : Artist {}
+        if EditorState.active_view == ActiveView.Catalog : Catalog {}
+        if EditorState.active_view == ActiveView.InvalidDir : InvalidDir {}
+        if EditorState.active_view == ActiveView.Multitrack : Multitrack {}
+        if EditorState.active_view == ActiveView.TrackGroup : TrackGroup {}
+        if EditorState.active_view == ActiveView.Site : Site {}
+        if EditorState.active_view == ActiveView.SiteGroup : SiteGroup {}
+        if EditorState.active_view == ActiveView.Track : Track {}
+        if EditorState.active_view == ActiveView.ValidDir : ValidDir {}
+    }
+
+    if EditorState.active_mode == ActiveMode.Launch : Launching {}
+
+    notifications := Notifications {}
+}

@@ -15,7 +15,7 @@ use crate::{
     ActiveView,
     ArtistData,
     CatalogData,
-    Globals,
+    EditorState,
     GuiContext,
     MultitrackData,
     SiteData,
@@ -34,30 +34,31 @@ pub fn update<R: Reporter + 'static>(
 ) {
     let gui_context = Arc::clone(&gui_context);
 
-    let site_window_weak = gui_context.site_window_weak.clone();
+    let editor_window_weak = gui_context.editor_window_weak.clone();
 
     let site = gui_context.site_ref();
 
     let site_clone = Arc::clone(&site);
     let update = move || {
-        let site_window = site_window_weak.unwrap();
+        let editor_window = editor_window_weak.unwrap();
+        let editor_state = editor_window.global::<EditorState>();
 
-        let active_view = site_window.get_active_view();
+        let active_view = editor_state.get_active_view();
 
-        let active_source_path = site_window.global::<Globals>().get_active_source_path();
+        let active_source_path = editor_state.get_active_source_path();
         let source_path = SourcePath::new(active_source_path.as_str().to_string());
 
         match active_view {
             ActiveView::Artist => {
                 if let Some(GetAny::Artist(artist)) = site.get_any(&source_path) {
                     let artist_data = ArtistData::from(&*artist);
-                    site_window.set_artist(artist_data);
+                    editor_state.set_artist(artist_data);
                 }
             }
             ActiveView::Catalog => {
                 if let Some(GetAny::Catalog(catalog)) = site.get_any(&source_path) {
                     let catalog_data = CatalogData::from(&*catalog);
-                    site_window.set_catalog(catalog_data);
+                    editor_state.set_catalog(catalog_data);
                 }
             }
             ActiveView::InvalidDir => {
@@ -67,29 +68,29 @@ pub fn update<R: Reporter + 'static>(
             ActiveView::Multitrack => {
                 if let Some(GetAny::Multitrack(multitrack)) = site.get_any(&source_path) {
                     let multitrack_data = MultitrackData::from(&*multitrack, &site_clone);
-                    site_window.set_multitrack(multitrack_data);
+                    editor_state.set_multitrack(multitrack_data);
                 }
             }
             ActiveView::Site => {
                 let site_data = SiteData::from(&gui_context.context, &*site);
-                site_window.set_site(site_data);
+                editor_state.set_site(site_data);
             }
             ActiveView::SiteGroup => {
                 if let Some(GetAny::SiteGroup(site_group)) = site.get_any(&source_path) {
                     let site_group_data = SiteGroupData::from(&*site_group);
-                    site_window.set_site_group(site_group_data);
+                    editor_state.set_site_group(site_group_data);
                 }
             }
             ActiveView::Track => {
                 if let Some(GetAny::Track(track)) = site.get_any(&source_path) {
                     let track_data = TrackData::from(&*track);
-                    site_window.set_track(track_data);
+                    editor_state.set_track(track_data);
                 }
             }
             ActiveView::TrackGroup => {
                 if let Some(GetAny::TrackGroup(track_group)) = site.get_any(&source_path) {
                     let track_group_data = TrackGroupData::from(&*track_group);
-                    site_window.set_track_group(track_group_data);
+                    editor_state.set_track_group(track_group_data);
                 }
             }
             ActiveView::ValidDir => {
@@ -99,9 +100,9 @@ pub fn update<R: Reporter + 'static>(
         }
 
         let navigation_data = navigation_data(&gui_context.context, &site);
-        site_window.set_navigation(navigation_data);
+        editor_state.set_navigation(navigation_data);
 
-        site_window.invoke_notify_updated();
+        editor_window.invoke_notify_updated();
     };
 
     slint::invoke_from_event_loop(update).unwrap();

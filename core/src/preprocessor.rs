@@ -11,14 +11,13 @@ use faircamp_util::ffs;
 
 use crate::{
     AudioMeta,
+    Cancelled,
     Context,
     Cache,
     Locale,
     ReleaseRef,
     Processing,
-    ProcArtist,
     ProcBackgroundAsset,
-    ProcCatalog,
     ProcRelease,
     ProcSite,
     ProcSiteAsset,
@@ -45,6 +44,30 @@ use catalog::preprocess_catalog;
 use multitrack::preprocess_multitrack;
 use track::preprocess_track;
 
+#[derive(Debug)]
+pub enum PreprocessingError {
+    Cancelled,
+    DecodingError(String),
+    FilesystemError(ffs::Error)
+}
+
+impl From<Cancelled> for PreprocessingError {
+    fn from(_: Cancelled) -> PreprocessingError {
+        PreprocessingError::Cancelled
+    }
+}
+
+impl From<ffs::Error> for PreprocessingError {
+    fn from(error: ffs::Error) -> PreprocessingError {
+        PreprocessingError::FilesystemError(error)
+    }
+}
+
+impl From<String> for PreprocessingError {
+    fn from(error: String) -> PreprocessingError {
+        PreprocessingError::DecodingError(error)
+    }
+}
 /// For assets written directly to the filesystem we use a stricter max
 /// character limit to account for long path prefixes caused by excessive
 /// nesting.
@@ -100,7 +123,7 @@ pub fn ensure_meta_and_peaks<R: Reporter>(
     context: &Context,
     processing: &Processing<R>,
     track: &Track
-) -> Result<(), String> {
+) -> Result<(), PreprocessingError> {
     if let Some(audio_view) = &track.audio_view {
         let needs_extraction = {
             let audio_mutable = audio_view.mutable.lock().unwrap();
@@ -108,26 +131,25 @@ pub fn ensure_meta_and_peaks<R: Reporter>(
         };
 
         if needs_extraction {
-            match AudioMeta::extract(
+            processing.cancellation_checkpoint::<PreprocessingError>()?;
+
+            let (audio_meta, peaks) = AudioMeta::extract(
                 context,
                 audio_view.format_family,
                 processing,
                 &audio_view.file_meta.path
-            ) {
-                Ok((audio_meta, peaks)) => {
-                    let mut audio_mutable = audio_view.mutable.lock().unwrap();
+            )?;
 
-                    audio_mutable.meta = Some(audio_meta);
-                    audio_mutable.peaks = Some(peaks);
+            let mut audio_mutable = audio_view.mutable.lock().unwrap();
 
-                    let audio_mutable_snapshot = audio_mutable.clone();
+            audio_mutable.meta = Some(audio_meta);
+            audio_mutable.peaks = Some(peaks);
 
-                    audio_view
-                        .to_snapshot(audio_mutable_snapshot)
-                        .persist(&context.cache_dir);
-                }
-                Err(err) => return Err(err)
-            }
+            let audio_mutable_snapshot = audio_mutable.clone();
+
+            audio_view
+                .to_snapshot(audio_mutable_snapshot)
+                .persist(&context.cache_dir)?;
         }
     }
 
@@ -146,7 +168,7 @@ pub fn preprocess<R: Reporter>(
     context: &Context,
     processing: &Processing<R>,
     site: &Site
-) -> Result<ProcSite, ffs::Error> {
+) -> Result<ProcSite, PreprocessingError> {
     let language_code = site.language();
     let locale = Locale::from_code(&language_code);
 
@@ -161,7 +183,7 @@ pub fn preprocess<R: Reporter>(
                 site
             )
         })
-        .collect::<Result<Vec<ProcCatalog>, ffs::Error>>()?;
+        .collect::<Result<_, _>>()?;
 
     let artists = site.published_artists_ref()
         .iter()
@@ -174,7 +196,7 @@ pub fn preprocess<R: Reporter>(
                 site
             )
         })
-        .collect::<Result<Vec<ProcArtist>, ffs::Error>>()?;
+        .collect::<Result<_, _>>()?;
 
     let releases = site.releases_ref()
         .iter()
@@ -185,13 +207,13 @@ pub fn preprocess<R: Reporter>(
                     // them - potentially optimize
                     multitrack.tracks_ref()
                         .par_iter()
-                        .for_each(|track| {
+                        .try_for_each(|track| {
                             ensure_meta_and_peaks(
                                 context,
                                 processing,
                                 track
-                            );
-                        });
+                            )
+                        })?;
 
                     let proc_multitrack = preprocess_multitrack(
                         build_invocation_time,
@@ -212,7 +234,7 @@ pub fn preprocess<R: Reporter>(
                         context,
                         processing,
                         track
-                    );
+                    )?;
 
                     let number = TrackNumber(1);
 
@@ -245,7 +267,7 @@ pub fn preprocess<R: Reporter>(
                 }
             }
         })
-        .collect::<Result<Vec<ProcRelease>, ffs::Error>>()?;
+        .collect::<Result<_, PreprocessingError>>()?;
 
     let site_assets = site.assets()
         .iter()
@@ -281,7 +303,7 @@ fn preprocess_theme<R: Reporter>(
     context: &Context,
     processing: &Processing<R>,
     theme: Theme
-) -> Result<ProcTheme, ffs::Error> {
+) -> Result<ProcTheme, PreprocessingError> {
     let dark = match theme.mode {
         ThemeMode::Adaptive |
         ThemeMode::Dark => {
@@ -314,7 +336,7 @@ fn preprocess_theme<R: Reporter>(
 
     let proc_theme = ProcTheme {
         dark,
-        font: theme.font.clone(),
+        font: theme.font,
         light,
         round_corners: theme.round_corners,
         waveforms: theme.waveforms
@@ -328,7 +350,7 @@ fn preprocess_theme_paint<R: Reporter>(
     context: &Context,
     paint: &ThemePaint,
     processing: &Processing<R>
-) -> Result<ProcThemePaint, ffs::Error> {
+) -> Result<ProcThemePaint, PreprocessingError> {
     // Preprocess theme background image
     let background_image = match &paint.background_image {
         Some(image_view) => {
@@ -342,7 +364,7 @@ fn preprocess_theme_paint<R: Reporter>(
                 context,
                 processing,
                 source_path
-            );
+            )?;
 
             let path = context.cache_dir.join(&asset.filename);
             let size = asset.filesize_bytes;

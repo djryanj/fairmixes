@@ -182,7 +182,7 @@ export component MultilineField inherits VerticalLayout {
                     if chars_count == 0 {
                         validation_error = "";
                     } else {
-                        validation_error = @tr("Synopsis is too long ({} of max {} characters)", chars_count, Globals.max_synopsis_chars);
+                        validation_error = @tr("Synopsis is too long ({} of max {} characters)", chars_count, Validation.max_synopsis_chars);
                     }
                 }
             }

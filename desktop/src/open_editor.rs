@@ -6,6 +6,7 @@ use std::rc::Rc;
 use std::sync::{Arc, Mutex};
 use std::thread;
 
+use indoc::formatdoc;
 use rfd::FileDialog;
 use slint::{
     CloseRequestResponse,
@@ -13,7 +14,8 @@ use slint::{
     Model,
     ModelRc,
     SharedString,
-    VecModel
+    VecModel,
+    Weak
 };
 
 use faircamp_core::{
@@ -24,15 +26,18 @@ use faircamp_core::{
 };
 
 use crate::{
+    ActiveMode,
     AttributeData,
+    EditorActions,
+    EditorState,
+    EditorWindow,
     Globals,
     GuiContext,
     GuiReporter,
     LabelsAndValues,
     LogWindow,
     ObjectId,
-    SiteData,
-    SiteWindow
+    SiteData
 };
 use crate::about;
 use crate::build;
@@ -42,17 +47,33 @@ use crate::fold;
 use crate::navigation_data;
 use crate::open_url;
 use crate::persist;
+use crate::popup;
 use crate::preprocess;
 use crate::validation;
 use crate::view;
 use crate::watch;
 
 pub fn open_editor(site_dir: PathBuf) {
-    let log_window = LogWindow::new().unwrap();
+    let editor_window = EditorWindow::new().unwrap();
 
-    log_window.show().unwrap();
+    let editor_actions = editor_window.global::<EditorActions>();
+    let editor_state = editor_window.global::<EditorState>();
 
-    let log_window_weak = log_window.as_weak();
+    editor_actions.on_close(|| {
+        slint::quit_event_loop().unwrap()
+    });
+
+    editor_window.window().on_close_requested(|| {
+        slint::quit_event_loop().unwrap();
+        CloseRequestResponse::HideWindow
+    });
+
+    editor_state.set_active_mode(ActiveMode::Launch);
+    editor_state.set_window_title(SharedString::from("Launching Faircamp"));
+
+    editor_window.show().unwrap();
+
+    let editor_window_weak = editor_window.as_weak();
 
     thread::spawn(move || {
         let build_dir = site_dir.join(".faircamp_build");
@@ -71,39 +92,54 @@ pub fn open_editor(site_dir: PathBuf) {
         let reporter = GuiReporter::new();
         let processing = Processing::new(reporter);
 
-        processing.reporter.set_log_window(Some(log_window_weak.clone()));
-
-        // TODO: Handle error instead of unwrapping
-        let cache = Cache::retrieve(
+        let cache = match Cache::retrieve(
             &context,
             &processing
-        ).unwrap();
+        ) {
+            Ok(cache) => cache,
+            Err(error) => {
+                let cache_dir = context.cache_dir.display();
+                let message = formatdoc!("
+                    Cache retrieval failed due to an io error ({error}).
+                    This means that a file or folder inside the cache, or even the cache folder itself, could not be deleted or written to.
+                    Ensure that the cache directory {cache_dir} is accessible and writeable, then reopen the site in the editor.
+                ");
+
+                popup::spawn_from_side_thread(message);
+
+                return;
+            }
+        };
 
         let cache = Mutex::new(cache);
 
-        // TODO: Handle error instead of unwrap-ing (probably popup
-        // with recommendation to restart)
-        let site = Site::read(
+        let site = match Site::read(
             &cache,
             &context,
             &processing
-        ).unwrap();
+        ) {
+            Ok(site) => site,
+            Err(error) => {
+                let site_dir = context.site_dir.display();
+                let message = formatdoc!("
+                    Reading the site failed due to an io error ({error}).
+                    This means that a file or folder inside the site, or even the site folder itself, could not be read.
+                    Ensure that the site directory {site_dir} is accessible and readable, then reopen the site in the editor.
+                ");
 
-        if !site.unrecoverable_errors.is_empty() {
-            // TODO: Show these in the interface, do not enable build button,
-            // allow possibility to fix these!
-        }
+                popup::spawn_from_side_thread(message);
+
+                return;
+            }
+        };
 
         let site = Arc::new(site);
 
-        let log_window_weak_moving = log_window_weak.clone();
         let event_loop_closure = move || {
-            let log_window = log_window_weak_moving.unwrap();
-            log_window.hide().unwrap();
-
-            show_site_window(
+            activate_editor_window(
                 cache,
                 context,
+                editor_window_weak,
                 processing,
                 site
             );
@@ -113,39 +149,37 @@ pub fn open_editor(site_dir: PathBuf) {
     });
 }
 
-fn show_site_window(
+fn activate_editor_window(
     cache: Mutex<Cache>,
     context: Context,
+    editor_window_weak: Weak<EditorWindow>,
     processing: Processing<GuiReporter>,
     site: Arc<Site>
 ) {
-    let site_window = SiteWindow::new().unwrap();
+    let editor_window = editor_window_weak.unwrap();
+    let editor_actions = editor_window.global::<EditorActions>();
+    let editor_state = editor_window.global::<EditorState>();
 
-    let site_window_weak = site_window.as_weak();
+    let globals = editor_window.global::<Globals>();
 
+    let editor_window_weak = editor_window.as_weak();
     let (gui_context, watcher_bypass_receiver) = GuiContext::new(
         cache,
         context,
+        editor_window_weak,
         processing,
-        site.clone(),
-        site_window_weak
+        site.clone()
     );
 
     let gui_context = Arc::new(gui_context);
 
     watch(Arc::clone(&gui_context), watcher_bypass_receiver);
 
-    site_window.on_close(|| slint::quit_event_loop().unwrap());
-
-    site_window.window().on_close_requested(|| {
-        slint::quit_event_loop().unwrap();
-        CloseRequestResponse::HideWindow
-    });
-
     let site_title = site.title(&gui_context.context);
 
-    site_window.set_path(site_title.into());
-    site_window.show().unwrap();
+    let window_title = format!("{site_title} - Faircamp");
+
+    editor_state.set_window_title(window_title.into());
 
     // TODO: These errors are actually already granularly shown for each object (?)
     // We can probably move away from this and replace this with only the global
@@ -161,22 +195,23 @@ fn show_site_window(
 
     let errors_model = Rc::new(VecModel::from(errors.clone()));
 
-    site_window.set_errors(errors_model.into());
+    editor_window.set_errors(errors_model.into());
 
     // Bind validation callbacks and properties
 
-    validation::bind(&gui_context, &site_window);
+    validation::bind(&editor_window, &gui_context);
 
     // Register site tree
 
     let navigation_data = navigation_data(&gui_context.context, &site);
 
-    site_window.set_navigation(navigation_data);
+    editor_state.set_navigation(navigation_data);
 
-    let site_window_weak = site_window.as_weak();
-    site_window.on_filter_navigation(move |query| {
-        let site_window = site_window_weak.unwrap();
-        let navigation_data = site_window.get_navigation();
+    let editor_window_weak = editor_window.as_weak();
+    editor_actions.on_filter_navigation(move |query| {
+        let editor_window = editor_window_weak.unwrap();
+        let editor_state = editor_window.global::<EditorState>();
+        let navigation_data = editor_state.get_navigation();
 
         for (row_index, artist) in navigation_data.artists.iter().enumerate() {
             let mut artist_cloned = artist.clone();
@@ -200,13 +235,20 @@ fn show_site_window(
     // Register site settings
 
     let site_data = SiteData::from(&gui_context.context, &*site);
-    site_window.set_site(site_data);
+    editor_state.set_site(site_data);
 
-    persist::bind_persist_manifest(&gui_context, &site_window);
-    persist::bind_persist_set(&gui_context, &site_window);
+    persist::bind_persist_manifest(
+        &editor_window,
+        &gui_context
+    );
+
+    persist::bind_persist_set(
+        &editor_window,
+        &gui_context
+    );
 
     let gui_context_clone = Arc::clone(&gui_context);
-    site_window.global::<Globals>().on_image(move |path, source_path| {
+    globals.on_image(move |path, source_path| {
         let path = gui_context_clone.context.site_dir
             .join(source_path)
             .join(path);
@@ -222,8 +264,8 @@ fn show_site_window(
     });
 
     let gui_context_clone = Arc::clone(&gui_context);
-    let site_window_weak = site_window.as_weak();
-    site_window.global::<Globals>().on_select_image(move |id| {
+    let editor_window_weak = editor_window.as_weak();
+    globals.on_select_image(move |id| {
         let start_dir  = gui_context_clone.context.site_dir
             .join(&id.source_path);
 
@@ -233,43 +275,44 @@ fn show_site_window(
             .pick_file();
 
         if let Some(file) = file_option {
-            let site_window = site_window_weak.unwrap();
+            let editor_window = editor_window_weak.unwrap();
+            let editor_state = editor_window.global::<EditorState>();
             let value = SharedString::from(file.display().to_string());
 
             match id.object_id {
                 ObjectId::Artist => {
                     persist::persist_artist(
+                        editor_state,
                         &gui_context_clone,
                         id,
                         0,
-                        site_window,
                         value
                     )
                 }
                 ObjectId::Catalog => {
                     persist::persist_catalog(
+                        editor_state,
                         &gui_context_clone,
                         id,
                         0,
-                        site_window,
                         value
                     )
                 }
                 ObjectId::Multitrack => {
                     persist::persist_multitrack(
+                        editor_state,
                         &gui_context_clone,
                         id,
                         0,
-                        site_window,
                         value
                     )
                 }
                 ObjectId::Track => {
                     persist::persist_track(
+                        editor_state,
                         &gui_context_clone,
                         id,
                         0,
-                        site_window,
                         value
                     )
                 }
@@ -280,22 +323,22 @@ fn show_site_window(
         }
     });
 
-    site_window.global::<Globals>().on_open_in_file_browser({
+    globals.on_open_in_file_browser({
         let gui_context_moving = Arc::clone(&gui_context);
 
         move |source_path| {
             let path = gui_context_moving.context.site_dir.join(source_path);
 
             if let Err(err) = opener::open(&path) {
-                // TODO: Error pop-up or such
-                eprintln!("{err}");
+                let message = format!("Could not open file browser: {err}");
+                popup::spawn_from_slint_thread(&message);
             }
         }
     });
 
-    site_window.global::<Globals>().on_open_url(open_url);
+    globals.on_open_url(open_url);
 
-    site_window.global::<Globals>().on_apply_states(move |states, values| {
+    globals.on_apply_states(move |states, values| {
         let mut active_values = Vec::new();
 
         for (active, value) in states.iter().zip(values.iter()) {
@@ -307,7 +350,7 @@ fn show_site_window(
         active_values.join(",").into()
     });
 
-    site_window.global::<Globals>().on_get_index(move |value, values| {
+    globals.on_get_index(move |value, values| {
         for (index, iterated_value) in values.iter().enumerate() {
             if !value.is_empty() && value == iterated_value {
                 return index as i32;
@@ -317,7 +360,7 @@ fn show_site_window(
         0
     });
 
-    site_window.global::<Globals>().on_get_states(move |value, values| {
+    globals.on_get_states(move |value, values| {
         let active_values = value
             .split(',')
             .collect::<Vec<_>>();
@@ -332,7 +375,7 @@ fn show_site_window(
 
     // AttributesField-related globals
 
-    site_window.global::<Globals>().on_deserialize_attributes(move |string| {
+    globals.on_deserialize_attributes(move |string| {
         let mut lines = string.lines().peekable();
         let mut attributes = Vec::new();
 
@@ -360,7 +403,7 @@ fn show_site_window(
         ModelRc::from(Rc::new(VecModel::from(attributes)))
     });
 
-    site_window.global::<Globals>().on_extend_attributes(move |attributes| {
+    globals.on_extend_attributes(move |attributes| {
         let mut extended_attributes = attributes
             .iter()
             .collect::<Vec<_>>();
@@ -375,7 +418,7 @@ fn show_site_window(
         ModelRc::from(Rc::new(VecModel::from(extended_attributes)))
     });
 
-    site_window.global::<Globals>().on_serialize_attributes(move |attributes| {
+    globals.on_serialize_attributes(move |attributes| {
         attributes
             .iter()
             .filter_map(|attribute| {
@@ -395,7 +438,7 @@ fn show_site_window(
 
     // ItemsField-related globals
 
-    site_window.global::<Globals>().on_deserialize_items(move |string| {
+    globals.on_deserialize_items(move |string| {
         let mut items = Vec::new();
 
         for line in string.lines() {
@@ -409,7 +452,7 @@ fn show_site_window(
         ModelRc::from(Rc::new(VecModel::from(items)))
     });
 
-    site_window.global::<Globals>().on_extend_items(move |items| {
+    globals.on_extend_items(move |items| {
         let mut extended_items = items
             .iter()
             .collect::<Vec<_>>();
@@ -419,7 +462,7 @@ fn show_site_window(
         ModelRc::from(Rc::new(VecModel::from(extended_items)))
     });
 
-    site_window.global::<Globals>().on_serialize_items(move |items| {
+    globals.on_serialize_items(move |items| {
         items
             .iter()
             .filter_map(|item| {
@@ -438,7 +481,7 @@ fn show_site_window(
 
     // end ItemsField-related
 
-    site_window.global::<Globals>().on_split_lines(move |values| {
+    globals.on_split_lines(move |values| {
         values
             .iter()
             .map(|shared_string| shared_string.to_string())
@@ -447,7 +490,7 @@ fn show_site_window(
             .into()
     });
 
-    site_window.global::<Globals>().on_unsplit_lines(move |value| {
+    globals.on_unsplit_lines(move |value| {
         let values = value
             .lines()
             .filter_map(|line| {
@@ -465,56 +508,60 @@ fn show_site_window(
     });
 
     let download_formats_data = LabelsAndValues::from_download_formats();
-    site_window.global::<Globals>().set_download_formats(download_formats_data);
+    globals.set_download_formats(download_formats_data);
 
     let feed_types_data = LabelsAndValues::from_feed_types();
-    site_window.global::<Globals>().set_feed_types(feed_types_data);
+    globals.set_feed_types(feed_types_data);
 
     let site_languages_data = LabelsAndValues::from_faircamp_translations();
-    site_window.global::<Globals>().set_site_languages(site_languages_data);
+    globals.set_site_languages(site_languages_data);
 
     // Bind on_toggle_folded handler that is called when the user
     // folds/unfolds things in the navigation sidebar
 
-    fold::bind_flat_navigation_toggle_folded(&site_window);
-    fold::bind_tree_navigation_toggle_folded(&site_window);
+    fold::bind_flat_navigation_toggle_folded(&editor_window);
+    fold::bind_tree_navigation_toggle_folded(&editor_window);
 
     // Bind on_view handler that is called when we navigate (e.g.) through the
     // site tree
 
-    view::bind_view(&gui_context, &site_window);
+    view::bind_view(&editor_window, &gui_context);
 
     // Set up various handlers
 
-    about::bind_about(&site_window);
+    about::bind_show_about(&editor_actions);
 
     // Bind save notification callback
-    let site_window_weak = site_window.as_weak();
-    site_window.global::<Globals>().on_notify_saved(move || {
-        let site_window = site_window_weak.unwrap();
-        site_window.invoke_notify_saved();
+    let editor_window_weak = editor_window.as_weak();
+    globals.on_notify_saved(move || {
+        let editor_window = editor_window_weak.unwrap();
+        editor_window.invoke_notify_saved();
     });
 
-    site_window.on_build({
-        let gui_context_moving = Arc::clone(&gui_context);
+    build::bind_build(&editor_window, &gui_context);
+    preprocess::bind_preprocess(&editor_window, &gui_context);
+
+    create_artist::bind_create_artist(
+        &editor_actions,
+        &editor_window,
+        &gui_context
+    );
+
+    create_catalog::bind_create_catalog(
+        &editor_actions,
+        &editor_window,
+        &gui_context
+    );
+
+    editor_actions.on_cancel_build({
+        let gui_context = Arc::clone(&gui_context);
 
         move || {
-            build(&gui_context_moving);
+            gui_context.processing.cancel();
         }
     });
 
-    create_artist::bind_create_artist(&gui_context, &site_window);
-    create_catalog::bind_create_catalog(&gui_context, &site_window);
-
-    site_window.on_preprocess({
-        let gui_context_moving = Arc::clone(&gui_context);
-
-        move || {
-            preprocess(&gui_context_moving);
-        }
-    });
-
-    site_window.on_view_log({
+    editor_actions.on_view_log({
         let gui_context_moving = Arc::clone(&gui_context);
 
         move || {
@@ -528,5 +575,5 @@ fn show_site_window(
         }
     });
 
-    site_window.set_build_enabled(true);
+    editor_state.set_active_mode(ActiveMode::Edit);
 }

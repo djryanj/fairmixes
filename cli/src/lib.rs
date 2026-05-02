@@ -17,6 +17,7 @@ use faircamp_core::{
     Cache,
     CacheOptimization,
     Context,
+    PreprocessingError,
     Processing,
     Site
 };
@@ -319,24 +320,45 @@ fn handle(args: ArgMatches) -> ExitCode {
         &site
     ) {
         Ok(proc_site) => proc_site,
-        Err(err) => {
-            let build_dir = context.build_dir.display();
-            let cache_dir = context.cache_dir.display();
-            let site_dir = context.site_dir.display();
+        Err(preprocessing_error) => {
+            match preprocessing_error {
+                // TODO: In CLI operation the user can currently not (gracefully) cancel the build,
+                // we could intercept Ctrl+C and trigger processing.cancel to improve that a bit
+                PreprocessingError::Cancelled => (),
+                PreprocessingError::DecodingError(error) => {
+                    // TODO: We are likely missing context (e.g. which file) in the error message.
+                    // Follow up the cascade to see if that's the case and how we can enrich the error
+                    // with more context (probably a good occasion to turn DecodingError from a generic
+                    // From<String> type origin to a specific DecodingError type at the source already).
+                    let message = formatdoc!("
+                        Preprocessing failed due to an error that occured while decoding an audio file ({error}).
+                        Ensure that the file is readable and properly encoded, then try again.
+                    ");
 
-            // TODO: io errors in preprocessing might come from different
-            // areas (cache, site, build dir), it would be great if we
-            // concretely pinpointed to the exact source
-            let message = formatdoc!("
-                Preprocessing the site failed due to an io error ({err}).
-                This means that a file or folder operation inside the site,  cache or build directory failed.
-                Ensure that all three are accessible and readable/writable, then try again:
+                    eprintln!("{message}");
+                }
+                PreprocessingError::FilesystemError(error) => {
+                    let build_dir = context.build_dir.display();
+                    let cache_dir = context.cache_dir.display();
+                    let site_dir = context.site_dir.display();
 
-                Build directory: {build_dir}
-                Cache directory: {cache_dir}
-                Catalog directory: {site_dir}
-            ");
-            eprintln!("{message}");
+                    // TODO: io errors in preprocessing might come from different
+                    // areas (cache, site, build dir), it would be great if we
+                    // concretely pinpointed to the exact source
+                    let message = formatdoc!("
+                        Preprocessing the site failed due to an io error ({error}).
+                        This means that a file or folder operation inside the site,  cache or build directory failed.
+                        Ensure that all three are accessible and readable/writable, then try again:
+
+                        Build directory: {build_dir}
+                        Cache directory: {cache_dir}
+                        Catalog directory: {site_dir}
+                    ");
+
+                    eprintln!("{message}");
+                }
+            }
+
             return ExitCode::FAILURE;
         }
     };

@@ -22,6 +22,7 @@ use crate::{
     Context,
     FileMeta,
     MutateStale,
+    PreprocessingError,
     Processing,
     ProcessingMessageCategory,
     ReadStale,
@@ -319,7 +320,7 @@ impl AudioView {
         cover_path: Option<&PathBuf>,
         processing: &Processing<R>,
         tag_mapping: &TagMapping
-    ) -> Result<(PathBuf, u64), ffs::Error> {
+    ) -> Result<(PathBuf, u64), PreprocessingError> {
         if audio_format.requires_processing() || tag_mapping.requires_processing() {
             let tag_signature = generic_hash(tag_mapping);
 
@@ -353,6 +354,8 @@ impl AudioView {
             }
 
             // Second, when necessary, compute the requested material
+
+            processing.cancellation_checkpoint::<PreprocessingError>()?;
 
             let target_extension = audio_format.extension(self);
             let target_filestem = uid();

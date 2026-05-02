@@ -8,70 +8,106 @@ use chrono::Utc;
 use indoc::formatdoc;
 use slint::ComponentHandle;
 
-use crate::{
-    GuiContext,
-    GuiReporter,
-    LogWindow
-};
-use crate::spawn_popup;
+use faircamp_core::PreprocessingError;
 
-pub fn preprocess(gui_context: &Arc<GuiContext<GuiReporter>>) {
-    // TODO: Probably not needed, and gui_context above probably can be just a
-    // borrow (no arc?)
+use crate::{
+    ActiveMode,
+    EditorActions,
+    EditorState,
+    EditorWindow,
+    GuiContext,
+    GuiReporter
+};
+use crate::popup;
+
+pub fn bind_preprocess(
+    editor_window: &EditorWindow,
+    gui_context: &Arc<GuiContext<GuiReporter>>
+) {
+    let editor_actions = editor_window.global::<EditorActions>();
+    let editor_window_weak = editor_window.as_weak();
+
     let gui_context = Arc::clone(gui_context);
 
-    let invocation_time = Utc::now();
+    editor_actions.on_preprocess(move || {
+        let editor_window = editor_window_weak.unwrap();
+        let editor_state = editor_window.global::<EditorState>();
 
-    let log_window = LogWindow::new().unwrap();
+        gui_context.processing.reset();
 
-    log_window.show().unwrap();
+        editor_state.set_active_mode(ActiveMode::Build);
 
-    let log_window_weak = log_window.as_weak();
+        let invocation_time = Utc::now();
 
-    // TODO: Log window should probably be singleton (or multiple being registered)
-    gui_context.processing.reporter.set_log_window(Some(log_window_weak));
+        let gui_context = Arc::clone(&gui_context);
+        let editor_window_weak = editor_window.as_weak();
 
-    let site = gui_context.site_ref();
+        thread::spawn(move || {
+            let site = gui_context.site_ref();
 
-    thread::spawn(move || {
-        if let Err(err) = faircamp_core::preprocess(
-            invocation_time,
-            &gui_context.cache,
-            &gui_context.context,
-            &gui_context.processing,
-            &site
-        ) {
-            let build_dir = gui_context.context.build_dir.display();
-            let cache_dir = gui_context.context.cache_dir.display();
-            let site_dir = gui_context.context.site_dir.display();
+            let enable_edit_mode = move || {
+                let editor_window = editor_window_weak.unwrap();
+                let editor_state = editor_window.global::<EditorState>();
 
-            let message = formatdoc!("
-                Preprocessing the site failed due to an io error ({err}).
-                This means that a file or folder operation inside the site,  cache or build directory failed.
-                Ensure that all three are accessible and readable/writable, then try again:
+                editor_state.set_active_mode(ActiveMode::Edit);
+            };
 
-                Build directory: {build_dir}
-                Cache directory: {cache_dir}
-                Catalog directory: {site_dir}
-            ");
+            if let Err(preprocessing_error) = faircamp_core::preprocess(
+                invocation_time,
+                &gui_context.cache,
+                &gui_context.context,
+                &gui_context.processing,
+                &site
+            ) {
+                match preprocessing_error {
+                    PreprocessingError::Cancelled => (),
+                    PreprocessingError::DecodingError(error) => {
+                        let message = formatdoc!("
+                            Preprocessing failed due to an error that occured while decoding an audio file ({error}).
+                            Ensure that the file is readable and properly encoded, then try again.
+                        ");
 
-            spawn_popup(&message);
-        }
+                        popup::spawn_from_side_thread(&message);
+                    }
+                    PreprocessingError::FilesystemError(error) => {
+                        let build_dir = gui_context.context.build_dir.display();
+                        let cache_dir = gui_context.context.cache_dir.display();
+                        let site_dir = gui_context.context.site_dir.display();
 
-        if let Err(err) = gui_context.cache.lock().unwrap().optimize(
-            &gui_context.context.cache_dir,
-            invocation_time,
-            site.cache_optimization(),
-            &gui_context.processing
-        ) {
-            let cache_dir = gui_context.context.cache_dir.display();
-            let message = formatdoc!("
-                Cache optimization failed due to an io error ({err}).
-                This means that a file or folder inside the cache, or even the cache folder itself, could not be deleted or written to.
-                Ensure that the cache directory {cache_dir} is accessible and writeable, then try again.
-            ");
+                        let message = formatdoc!("
+                            Preprocessing the site failed due to an io error ({error}).
+                            This means that a file or folder operation inside the site,  cache or build directory failed.
+                            Ensure that all three are accessible and readable/writable, then try again:
 
-            spawn_popup(&message);
-        }
+                            Build directory: {build_dir}
+                            Cache directory: {cache_dir}
+                            Catalog directory: {site_dir}
+                        ");
+
+                        popup::spawn_from_side_thread(&message);
+                    }
+                };
+
+                slint::invoke_from_event_loop(enable_edit_mode).unwrap();
+
+                return;
+            }
+
+            if let Err(error) = gui_context.cache.lock().unwrap().optimize(
+                &gui_context.context.cache_dir,
+                invocation_time,
+                site.cache_optimization(),
+                &gui_context.processing
+            ) {
+                let cache_dir = gui_context.context.cache_dir.display();
+                let message = formatdoc!("
+                    Cache optimization failed due to an io error ({error}).
+                    This means that a file or folder inside the cache, or even the cache folder itself, could not be deleted or written to.
+                    Ensure that the cache directory {cache_dir} is accessible and writeable, then try again.
+                ");
+
+                popup::spawn_from_side_thread(&message);
+            }
+        });
     });
 }

@@ -5,13 +5,13 @@ use slint::ComponentHandle;
 
 use crate::{
     Globals,
-    SiteWindow,
+    EditorActions,
     SplashWindow
 };
 use crate::open_url;
 
-pub fn bind_about(site_window: &SiteWindow) {
-    site_window.on_about(move || {
+pub fn bind_show_about(editor_actions: &EditorActions) {
+    editor_actions.on_show_about(move || {
         let splash_window = SplashWindow::new().unwrap();
 
         splash_window.global::<Globals>().on_open_url(open_url);

@@ -3,7 +3,7 @@
 
 import { Palette } from "std-widgets.slint";
 
-import { Globals } from "globals.slint";
+import { EditorActions } from "editor/editor_actions.slint";
 import { ActivePane, GroupData } from "model.slint";
 
 export component Group inherits HorizontalLayout {
@@ -12,7 +12,7 @@ export component Group inherits HorizontalLayout {
     property <bool> highlighted: focus_scope.has-focus || touch_area.has-hover;
 
     function view() {
-        Globals.view(
+        EditorActions.view(
             ActivePane.Locals,
             group.source_path
         );

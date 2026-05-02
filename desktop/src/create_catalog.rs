@@ -10,17 +10,19 @@ use faircamp_core::Reporter;
 use crate::{
     CreateCatalog,
     GuiContext,
-    SiteWindow
+    EditorActions,
+    EditorWindow
 };
 
 pub fn bind_create_catalog<R: Reporter + 'static>(
-    gui_context: &Arc<GuiContext<R>>,
-    site_window: &SiteWindow
+    editor_actions: &EditorActions,
+    editor_window: &EditorWindow,
+    gui_context: &Arc<GuiContext<R>>
 ) {
     // let gui_context_moving = Arc::clone(&gui_context);
-    // let site_window_weak = site_window.as_weak();
+    // let editor_window_weak = editor_window.as_weak();
 
-    site_window.on_create_catalog(move || {
+    editor_actions.on_create_catalog(move || {
         let create_catalog = CreateCatalog::new().unwrap();
 
         let create_catalog_weak = create_catalog.as_weak();

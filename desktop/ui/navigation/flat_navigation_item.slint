@@ -3,7 +3,7 @@
 
 import { Palette } from "std-widgets.slint";
 
-import { Globals } from "globals.slint";
+import { EditorActions } from "editor/editor_actions.slint";
 import {
     DirIcon,
     ErrorIcon,
@@ -25,11 +25,11 @@ export component FlatNavigationItem inherits HorizontalLayout {
     in property <FlatNavigationItemData> flat_item;
 
     function toggle_folded() {
-        Globals.flat_navigation_toggle_folded(flat_item.source_path);
+        EditorActions.flat_navigation_toggle_folded(flat_item.source_path);
     }
 
     function view() {
-        Globals.view(
+        EditorActions.view(
             ActivePane.Locals,
             flat_item.source_path
         );
@@ -98,7 +98,7 @@ export component FlatNavigationItem inherits HorizontalLayout {
                     }
 
                     // if flat_item.folding != Folding.Unfoldable : TouchArea {
-                    //     clicked => Globals.toggle_folded(flat_item.source_path);
+                    //     clicked => EditorActions.toggle_folded(flat_item.source_path);
                     //     folded: flat_item.folding == Folding.Folded;
                     // }
                 }

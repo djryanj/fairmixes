@@ -1,35 +1,30 @@
 // SPDX-FileCopyrightText: 2026 Simon Repp
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { Globals } from "globals.slint";
+import { EditorState } from "editor/editor_state.slint";
 import { Manifest } from "manifest.slint";
-import { ArtistData, ActivePane, ObjectId } from "model.slint";
+import { ActivePane, ObjectId } from "model.slint";
 import { PaneSwitcher } from "pane_switcher.slint";
 
 import { ArtistDocs } from "./artist_docs.slint";
 import { ArtistOptions } from "./artist_options.slint";
 
 export component Artist inherits Rectangle {
-    in property <ArtistData> artist;
-
-    if Globals.active_pane == ActivePane.Locals : ArtistOptions {
-        artist_options: artist.locals;
-        unrecognized_options: artist.unrecognized_options;
-    }
+    if EditorState.active_pane == ActivePane.Locals : ArtistOptions {}
 
     // Manifest
-    if Globals.active_pane == ActivePane.Manifest : Manifest {
-        content: artist.manifest;
+    if EditorState.active_pane == ActivePane.Manifest : Manifest {
+        content: EditorState.artist.manifest;
         docs: ArtistDocs.manifest;
         label: @tr("Artist manifest");
         object_id: ObjectId.Artist;
-        source_path: artist.source_path;
+        source_path: EditorState.artist.source_path;
     }
 
     PaneSwitcher {
-        heading: @tr("Artist: {}", artist.display_name);
+        heading: @tr("Artist: {}", EditorState.artist.display_name);
         parent_width: parent.width;
-        source_path: artist.source_path;
+        source_path: EditorState.artist.source_path;
 
         panes: [
             @tr("Artist Options"),
@@ -38,9 +33,9 @@ export component Artist inherits Rectangle {
 
         switched(pane) => {
             if pane == @tr("Artist Options") {
-                Globals.active_pane = ActivePane.Locals;
+                EditorState.active_pane = ActivePane.Locals;
             } else if pane == @tr("Artist Manifest (artist.eno)") {
-                Globals.active_pane = ActivePane.Manifest;
+                EditorState.active_pane = ActivePane.Manifest;
             }
         }
     }

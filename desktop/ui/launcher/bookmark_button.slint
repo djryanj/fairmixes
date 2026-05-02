@@ -1,0 +1,41 @@
+// SPDX-FileCopyrightText: 2026 Simon Repp
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+import { Palette } from "std-widgets.slint";
+
+export component BookmarkButton inherits Rectangle {
+    callback activated;
+
+    in property <string> text;
+
+    property <bool> highlighted: focus_scope.has-focus || touch_area.has-hover;
+
+    accessible-action-default => activated();
+    accessible-role: button;
+    background: Palette.foreground.with-alpha(highlighted ? 0.05 : 0);
+    border-radius: 5px;
+
+    focus_scope := FocusScope {
+        KeyBinding {
+            activated => activated();
+            keys: @keys(Return);
+        }
+    }
+
+    touch_area := TouchArea {
+        clicked => activated();
+        mouse-cursor: pointer;
+    }
+
+    HorizontalLayout {
+        padding-bottom: 0.4rem;
+        padding-left: 0.6rem;
+        padding-right: 0.6rem;
+        padding-top: 0.4rem;
+        spacing: 1rem;
+
+        Text {
+            text: text;
+        }
+    }
+}

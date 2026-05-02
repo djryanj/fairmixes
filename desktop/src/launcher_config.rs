@@ -7,22 +7,22 @@ use std::sync::{Arc, Mutex};
 
 use serde_derive::{Deserialize, Serialize};
 
-use crate::{EditorState, SiteBookmark};
+use crate::{EditorConfig, SiteBookmark};
 
 #[derive(Debug, Deserialize, Serialize)]
-pub struct LauncherState {
+pub struct LauncherConfig {
     /// Editor state is serialized to its own config file, hence it is
     /// excluded from being de/serialized from/to the launcher state config
-    /// file. However, because EditorState's Default implementation delegates
+    /// file. However, because EditorConfig's Default implementation delegates
     /// to its retrieve_or_initialize() method, we still automatically
     /// deserialize the editor state from its own config file when we
     /// deserialize the launcher state!
     #[serde(skip)]
-    pub editor_state: Arc<Mutex<EditorState>>,
+    pub editor_config: Arc<Mutex<EditorConfig>>,
     pub site_bookmarks: Mutex<Vec<SiteBookmark>>
 }
 
-impl LauncherState {
+impl LauncherConfig {
     pub const CONFIG_DIR_NAME: &str = "faircamp";
     pub const CONFIG_FILE_NAME: &str = "launcher.bincode";
 
@@ -63,15 +63,15 @@ impl LauncherState {
     }
 
     pub fn get_language_code(&self) -> String {
-        self.editor_state.lock().unwrap().language.clone()
+        self.editor_config.lock().unwrap().language.clone()
     }
 
     /// Persists launcher state to a hyper8/ directory in the user
     /// system's config directory.
     pub fn persist(&self) {
         if let Some(user_config_dir) = dirs::config_dir() {
-            let config_dir = user_config_dir.join(LauncherState::CONFIG_DIR_NAME);
-            let config_file = config_dir.join(LauncherState::CONFIG_FILE_NAME);
+            let config_dir = user_config_dir.join(LauncherConfig::CONFIG_DIR_NAME);
+            let config_file = config_dir.join(LauncherConfig::CONFIG_FILE_NAME);
 
             let config_serialized = bincode::serialize(&self).unwrap();
 
@@ -95,11 +95,11 @@ impl LauncherState {
         self.persist();
     }
 
-    pub fn retrieve_or_initialize() -> LauncherState {
+    pub fn retrieve_or_initialize() -> LauncherConfig {
         if let Some(user_config_dir) = dirs::config_dir() {
             let config_file = user_config_dir
-                .join(LauncherState::CONFIG_DIR_NAME)
-                .join(LauncherState::CONFIG_FILE_NAME);
+                .join(LauncherConfig::CONFIG_DIR_NAME)
+                .join(LauncherConfig::CONFIG_FILE_NAME);
 
             if let Ok(serialized) = fs::read(&config_file) {
                 if let Ok(launcher_state) = bincode::deserialize(&serialized) {
@@ -108,16 +108,16 @@ impl LauncherState {
             }
         }
 
-        let editor_state = Arc::new(Mutex::new(EditorState::retrieve_or_initialize()));
+        let editor_config = Arc::new(Mutex::new(EditorConfig::retrieve_or_initialize()));
         let site_bookmarks = Mutex::new(Vec::new());
 
-        LauncherState {
-            editor_state,
+        LauncherConfig {
+            editor_config,
             site_bookmarks
         }
     }
 
     pub fn set_language(&self, language: String) {
-        self.editor_state.lock().unwrap().set_language(language);
+        self.editor_config.lock().unwrap().set_language(language);
     }
 }

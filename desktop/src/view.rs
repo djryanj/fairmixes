@@ -19,79 +19,83 @@ use crate::{
     ActiveView,
     ArtistData,
     CatalogData,
-    Globals,
+    EditorActions,
+    EditorState,
+    EditorWindow,
     GuiContext,
     InvalidDirData,
     MultitrackData,
     SiteData,
     SiteGroupData,
-    SiteWindow,
     TrackData,
     TrackGroupData,
     ValidDirData
 };
-use crate::spawn_popup;
+use crate::popup;
 
 pub fn bind_view<R: Reporter + 'static>(
-    gui_context: &Arc<GuiContext<R>>,
-    site_window: &SiteWindow
+    editor_window: &EditorWindow,
+    gui_context: &Arc<GuiContext<R>>
 ) {
     let gui_context = Arc::clone(&gui_context);
-    let site_window_weak = site_window.as_weak();
+    let editor_actions = editor_window.global::<EditorActions>();
+    let editor_window_weak = editor_window.as_weak();
 
-    site_window.global::<Globals>().on_view(move |pane, source_path_shared| {
-        let site_window = site_window_weak.unwrap();
+    editor_actions.on_view(move |pane, source_path_shared| {
+        let editor_window = editor_window_weak.unwrap();
+        let editor_state = editor_window.global::<EditorState>();
+
         let source_path = SourcePath::new(source_path_shared.as_str().to_string());
 
         match gui_context.get_any(&source_path) {
             Some(GetAny::Artist(artist)) => {
                 let artist_data = ArtistData::from(&*artist);
 
-                site_window.set_artist(artist_data);
-                site_window.set_active_view(ActiveView::Artist);
+                editor_state.set_artist(artist_data);
+                editor_state.set_active_view(ActiveView::Artist);
             }
             Some(GetAny::Catalog(catalog)) => {
                 let catalog_data = CatalogData::from(&*catalog);
 
-                site_window.set_catalog(catalog_data);
-                site_window.set_active_view(ActiveView::Catalog);
+                editor_state.set_catalog(catalog_data);
+                editor_state.set_active_view(ActiveView::Catalog);
             }
             Some(GetAny::InvalidDir(invalid_dir)) => {
                 let invalid_dir_data = InvalidDirData::from(&*invalid_dir);
 
-                site_window.set_invalid_dir(invalid_dir_data);
-                site_window.set_active_view(ActiveView::InvalidDir);
+                editor_state.set_invalid_dir(invalid_dir_data);
+                editor_state.set_active_view(ActiveView::InvalidDir);
             }
             Some(GetAny::Multitrack(multitrack)) => {
                 let site = gui_context.site_ref();
 
                 let multitrack_data = MultitrackData::from(&*multitrack, &site);
 
-                site_window.set_multitrack(multitrack_data);
-                site_window.set_active_view(ActiveView::Multitrack);
+                editor_state.set_multitrack(multitrack_data);
+                editor_state.set_active_view(ActiveView::Multitrack);
             }
             Some(GetAny::Site(site)) => {
                 let site_data = SiteData::from(&gui_context.context, &*site);
-                site_window.set_site(site_data);
-                site_window.set_active_view(ActiveView::Site);
+                editor_state.set_site(site_data);
+                editor_state.set_active_view(ActiveView::Site);
             }
             Some(GetAny::SiteGroup(site_group)) => {
                 let site_group_data = SiteGroupData::from(&*site_group);
 
-                site_window.set_site_group(site_group_data);
-                site_window.set_active_view(ActiveView::SiteGroup);
+                editor_state.set_site_group(site_group_data);
+                editor_state.set_active_view(ActiveView::SiteGroup);
             }
             Some(GetAny::Track(track)) => {
                 let track_data = TrackData::from(&*track);
 
-                site_window.set_track(track_data);
-                site_window.set_active_view(ActiveView::Track);
+                editor_state.set_track(track_data);
+                editor_state.set_active_view(ActiveView::Track);
             }
             Some(GetAny::TrackGroup(track_group)) => {
                 let track_group_data = TrackGroupData::from(&*track_group);
 
-                site_window.set_track_group(track_group_data);
-                site_window.set_active_view(ActiveView::TrackGroup);
+                editor_state.set_track_group(track_group_data);
+                editor_state.set_active_view(ActiveView::TrackGroup);
             }
             Some(GetAny::ValidDir(valid_dir)) => {
                 let valid_dir_data = {
@@ -102,9 +106,9 @@ pub fn bind_view<R: Reporter + 'static>(
                     }
                 };
 
-                site_window.set_valid_dir(valid_dir_data);
+                editor_state.set_valid_dir(valid_dir_data);
 
-                site_window.set_active_view(ActiveView::ValidDir);
+                editor_state.set_active_view(ActiveView::ValidDir);
             }
             None => {
                 let message = formatdoc!("
@@ -112,11 +116,11 @@ pub fn bind_view<R: Reporter + 'static>(
                     maybe it has been moved/renamed/removed in the meantime?
                 ");
 
-                spawn_popup(message);
+                popup::spawn_from_slint_thread(message);
             }
         }
 
-        site_window.global::<Globals>().set_active_source_path(source_path_shared);
-        site_window.global::<Globals>().set_active_pane(pane);
+        editor_state.set_active_source_path(source_path_shared);
+        editor_state.set_active_pane(pane);
     });
 }

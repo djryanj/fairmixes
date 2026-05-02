@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Simon Repp
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+import { EditorState } from "editor/editor_state.slint";
 import {
     CopyLink,
     ExternalPage,
@@ -24,7 +25,6 @@ import {
     Synopsis,
     Unlisted
 } from "form.slint";
-import { ArtistOptionsData, UnrecognizedOptionData } from "model.slint";
 import { Pane, Section } from "pane.slint";
 import { PodcastOptions } from "podcast/podcast_options.slint";
 import { ThemeOptions } from "theme/theme_options.slint";
@@ -33,76 +33,73 @@ import { UnrecognizedOptions } from "unrecognized_options.slint";
 import { ArtistDocs } from "./artist_docs.slint";
 
 export component ArtistOptions inherits Pane {
-    in property <ArtistOptionsData> artist_options;
-    in property <[UnrecognizedOptionData]> unrecognized_options;
-
-    if unrecognized_options.length > 0 : UnrecognizedOptions {
-        unrecognized_options: unrecognized_options;
+    if EditorState.artist.unrecognized_options.length > 0 : UnrecognizedOptions {
+        unrecognized_options: EditorState.artist.unrecognized_options;
     }
 
     Field {
         docs: ArtistDocs.name;
         label: @tr("Name");
-        option: artist_options.name;
+        option: EditorState.artist.locals.name;
     }
 
     SplitLinesField {
         docs: ArtistDocs.aliases;
         label: @tr("Aliases");
-        option: artist_options.aliases;
+        option: EditorState.artist.locals.aliases;
     }
 
     SplitLinesField {
         docs: ArtistDocs.false_aliases;
         label: @tr("False Aliases");
-        option: artist_options.false_aliases;
+        option: EditorState.artist.locals.false_aliases;
     }
 
     Permalink {
         docs: ArtistDocs.permalink;
-        option: artist_options.permalink;
+        option: EditorState.artist.locals.permalink;
     }
 
     ExternalPage {
         docs: ArtistDocs.external_page;
-        option: artist_options.external_page;
+        option: EditorState.artist.locals.external_page;
     }
 
     Synopsis {
         docs: ArtistDocs.synopsis;
-        option: artist_options.synopsis;
+        option: EditorState.artist.locals.synopsis;
     }
 
     ImageField {
         docs: ArtistDocs.image;
         label: @tr("Image");
-        option: artist_options.image;
+        option: EditorState.artist.locals.image;
     }
 
     MultilineField {
         docs: ArtistDocs.image_description;
         label: @tr("Image Description");
-        option: artist_options.image_description;
+        option: EditorState.artist.locals.image_description;
     }
 
     Links {
         docs: ArtistDocs.links;
-        option: artist_options.links;
+        option: EditorState.artist.locals.links;
     }
 
     LastUpdate {
         docs: ArtistDocs.last_update;
-        option: artist_options.last_update;
+        option: EditorState.artist.locals.last_update;
     }
 
     More {
         docs: ArtistDocs.more;
-        option: artist_options.more;
+        option: EditorState.artist.locals.more;
     }
 
     MoreLabel {
         docs: ArtistDocs.more_label;
-        option: artist_options.more_label;
+        option: EditorState.artist.locals.more_label;
     }
 
     Section {
@@ -111,54 +108,54 @@ export component ArtistOptions inherits Pane {
 
     M3UPlaylist {
         docs: ArtistDocs.m3u;
-        option: artist_options.m3u;
+        option: EditorState.artist.locals.m3u;
     }
 
     CopyLink {
         docs: ArtistDocs.copy_link;
-        option: artist_options.copy_link;
+        option: EditorState.artist.locals.copy_link;
     }
 
     Offline {
         docs: ArtistDocs.offline;
-        option: artist_options.offline;
+        option: EditorState.artist.locals.offline;
     }
 
     Unlisted {
         docs: ArtistDocs.unlisted;
-        option: artist_options.unlisted;
+        option: EditorState.artist.locals.unlisted;
     }
 
     Homepage {
         docs: ArtistDocs.homepage;
-        option: artist_options.homepage;
+        option: EditorState.artist.locals.homepage;
     }
 
     LocalPage {
         docs: ArtistDocs.local_page;
-        option: artist_options.local_page;
+        option: EditorState.artist.locals.local_page;
     }
 
     Searchable {
         docs: ArtistDocs.searchable;
-        option: artist_options.searchable;
+        option: EditorState.artist.locals.searchable;
     }
 
     PlatformIntegration {
         docs: ArtistDocs.platform_integration;
-        option: artist_options.platform_integration;
+        option: EditorState.artist.locals.platform_integration;
     }
 
     Feeds {
         docs: ArtistDocs.feeds;
-        option: artist_options.feeds;
+        option: EditorState.artist.locals.feeds;
     }
 
     PodcastOptions {
-        podcast_options: artist_options.podcast;
+        podcast_options: EditorState.artist.locals.podcast;
     }
 
     ThemeOptions {
-        theme_options: artist_options.theme;
+        theme_options: EditorState.artist.locals.theme;
     }
 }

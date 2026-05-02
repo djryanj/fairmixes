@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Simon Repp
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+import { EditorState } from "editor/editor_state.slint";
 import {
     CopyLink,
     Feeds,
@@ -29,61 +30,58 @@ import { UnrecognizedOptions } from "unrecognized_options.slint";
 import { CatalogDocs } from "./catalog_docs.slint";
 
 export component CatalogOptions inherits Pane {
-    in property <CatalogOptionsData> catalog_options;
-    in property <[UnrecognizedOptionData]> unrecognized_options;
-
-    if unrecognized_options.length > 0 : UnrecognizedOptions {
-        unrecognized_options: unrecognized_options;
+    if EditorState.catalog.unrecognized_options.length > 0 : UnrecognizedOptions {
+        unrecognized_options: EditorState.catalog.unrecognized_options;
     }
 
     Field {
         docs: CatalogDocs.title;
         label: @tr("Title");
-        option: catalog_options.title;
+        option: EditorState.catalog.locals.title;
     }
 
     Permalink {
         docs: CatalogDocs.permalink;
-        option: catalog_options.permalink;
+        option: EditorState.catalog.locals.permalink;
     }
 
     Synopsis {
         docs: CatalogDocs.synopsis;
-        option: catalog_options.synopsis;
+        option: EditorState.catalog.locals.synopsis;
     }
 
     ImageField {
         docs: CatalogDocs.image;
         label: @tr("Image");
-        option: catalog_options.image;
+        option: EditorState.catalog.locals.image;
     }
 
     MultilineField {
         docs: CatalogDocs.image_description;
         label: @tr("Image Description");
-        option: catalog_options.image_description;
+        option: EditorState.catalog.locals.image_description;
     }
 
     Links {
         docs: CatalogDocs.links;
-        option: catalog_options.links;
+        option: EditorState.catalog.locals.links;
     }
 
     LastUpdate {
         docs: CatalogDocs.last_update;
-        option: catalog_options.last_update;
+        option: EditorState.catalog.locals.last_update;
     }
 
     // TODO: (Conditionally) hint at markdown support where applicable
     MultilineField {
         docs: CatalogDocs.more;
         label: @tr("More");
-        option: catalog_options.more;
+        option: EditorState.catalog.locals.more;
     }
 
     MoreLabel {
         docs: CatalogDocs.more_label;
-        option: catalog_options.more_label;
+        option: EditorState.catalog.locals.more_label;
     }
 
     Section {
@@ -92,54 +90,54 @@ export component CatalogOptions inherits Pane {
 
     M3UPlaylist {
         docs: CatalogDocs.m3u;
-        option: catalog_options.m3u;
+        option: EditorState.catalog.locals.m3u;
     }
 
     CopyLink {
         docs: CatalogDocs.copy_link;
-        option: catalog_options.copy_link;
+        option: EditorState.catalog.locals.copy_link;
     }
 
     Offline {
         docs: CatalogDocs.offline;
-        option: catalog_options.offline;
+        option: EditorState.catalog.locals.offline;
     }
 
     Unlisted {
         docs: CatalogDocs.unlisted;
-        option: catalog_options.unlisted;
+        option: EditorState.catalog.locals.unlisted;
     }
 
     Homepage {
         docs: CatalogDocs.homepage;
-        option: catalog_options.homepage;
+        option: EditorState.catalog.locals.homepage;
     }
 
     LocalPage {
         docs: CatalogDocs.local_page;
-        option: catalog_options.local_page;
+        option: EditorState.catalog.locals.local_page;
     }
 
     Searchable {
         docs: CatalogDocs.searchable;
-        option: catalog_options.searchable;
+        option: EditorState.catalog.locals.searchable;
     }
 
     PlatformIntegration {
         docs: CatalogDocs.platform_integration;
-        option: catalog_options.platform_integration;
+        option: EditorState.catalog.locals.platform_integration;
     }
 
     Feeds {
         docs: CatalogDocs.feeds;
-        option: catalog_options.feeds;
+        option: EditorState.catalog.locals.feeds;
     }
 
     PodcastOptions {
-        podcast_options: catalog_options.podcast;
+        podcast_options: EditorState.catalog.locals.podcast;
     }
 
     ThemeOptions {
-        theme_options: catalog_options.theme;
+        theme_options: EditorState.catalog.locals.theme;
     }
 }

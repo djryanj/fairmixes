@@ -12,7 +12,6 @@ use sanitize_filename::sanitize;
 use zip::{CompressionMethod, ZipWriter};
 use zip::write::SimpleFileOptions;
 
-use faircamp_util::ffs;
 use faircamp_util::{
     deduplicate_filename,
     url_safe_hash_base64
@@ -28,6 +27,7 @@ use crate::{
     Locale,
     Multitrack,
     MutateStale,
+    PreprocessingError,
     Processing,
     ProcessingMessageCategory,
     ProcArchive,
@@ -36,7 +36,6 @@ use crate::{
     ProcFeedImage,
     ProcMultitrack,
     ProcPodcastMeta,
-    ProcTrack,
     Reporter,
     Site,
     TagMapping,
@@ -122,7 +121,7 @@ pub fn preprocess_downloadable_files<R: Reporter>(
     multitrack: &Multitrack,
     processing: &Processing<R>,
     site: &Site
-) -> Result<Vec<ProcArchive>, ffs::Error> {
+) -> Result<Vec<ProcArchive>, PreprocessingError> {
     if multitrack.download_access().disabled_or_external() {
         return Ok(Vec::new());
     }
@@ -169,6 +168,8 @@ pub fn preprocess_downloadable_files<R: Reporter>(
 
         // Second, compute and write zip archive for required format (to cache)
         // if not yet available
+
+        processing.cancellation_checkpoint::<PreprocessingError>()?;
 
         let cached_archive_filename = format!("{}.zip", uid());
 
@@ -261,6 +262,8 @@ pub fn preprocess_downloadable_files<R: Reporter>(
 
                 // Write track cover
                 if let Some(described_image) = track.manifest.locals.cover.value() {
+                    processing.cancellation_checkpoint::<PreprocessingError>()?;
+
                     let source_path = &described_image.file_meta.path;
 
                     let mut image_mutable = described_image.mutable.lock().unwrap();
@@ -278,7 +281,7 @@ pub fn preprocess_downloadable_files<R: Reporter>(
                         context,
                         processing,
                         source_path
-                    );
+                    )?;
 
                     let cover_filename = String::from("cover.jpg");
                     let cover_path = format!("{extra_dirname}/{cover_filename}");
@@ -302,6 +305,8 @@ pub fn preprocess_downloadable_files<R: Reporter>(
                 // Write track extras
                 if multitrack.extra_downloads().bundled() && track.extra_downloads() {
                     for extra in &track.extras {
+                        processing.cancellation_checkpoint::<PreprocessingError>()?;
+
                         let extra_filename = deduplicate_extra_filename(
                             &extra.sanitized_filename,
                             &used_filenames_track_level
@@ -326,6 +331,8 @@ pub fn preprocess_downloadable_files<R: Reporter>(
 
         // Write multitrack cover
         if let Some(described_image) = multitrack.manifest.locals.cover.value() {
+            processing.cancellation_checkpoint::<PreprocessingError>()?;
+
             let source_path = &described_image.file_meta.path;
 
             let mut image_mutable = described_image.mutable.lock().unwrap();
@@ -343,7 +350,7 @@ pub fn preprocess_downloadable_files<R: Reporter>(
                 context,
                 processing,
                 source_path
-            );
+            )?;
 
             let cover_filename = String::from("cover.jpg");
 
@@ -366,6 +373,8 @@ pub fn preprocess_downloadable_files<R: Reporter>(
         // Write multitrack extras
         if multitrack.extra_downloads().bundled() {
             for extra in &multitrack.extras {
+                processing.cancellation_checkpoint::<PreprocessingError>()?;
+
                 let extra_filename = deduplicate_extra_filename(
                     &extra.sanitized_filename,
                     &used_filenames_multitrack_level
@@ -383,6 +392,8 @@ pub fn preprocess_downloadable_files<R: Reporter>(
                 buffer.clear();
             }
         }
+
+        processing.cancellation_checkpoint::<PreprocessingError>()?;
 
         match zip_writer.finish() {
             Ok(_) => {
@@ -429,7 +440,7 @@ pub fn preprocess_multitrack<R: Reporter>(
     multitrack: &Multitrack,
     processing: &Processing<R>,
     site: &Site
-) -> Result<ProcMultitrack, ffs::Error> {
+) -> Result<ProcMultitrack, PreprocessingError> {
     // Preprocess multitrack theme
     let multitrack_theme = preprocess_theme(
         build_invocation_time,
@@ -454,7 +465,7 @@ pub fn preprocess_multitrack<R: Reporter>(
             context,
             processing,
             source_path
-        );
+        )?;
 
         multitrack_cover = Some(ProcCover::from(
             content_hash.clone(),
@@ -471,7 +482,7 @@ pub fn preprocess_multitrack<R: Reporter>(
                 context,
                 processing,
                 source_path
-            );
+            )?;
 
             feed_image = Some(ProcFeedImage::from(
                 content_hash,
@@ -507,12 +518,12 @@ pub fn preprocess_multitrack<R: Reporter>(
         // now? (could be trivial to re-use cover image(s) 1:1?)
     }
 
-    let track_pairs = multitrack_tracks
+    let tracks_and_numbers = multitrack_tracks
         .into_iter()
         .zip(TrackNumber(1))
         .collect::<Vec<(&Track, TrackNumber)>>();
 
-    let tracks = track_pairs
+    let tracks = tracks_and_numbers
         .par_iter()
         .map(|(track, number)| {
             let tag_mapping_option = if let Some(audio_view) = &track.audio_view {
@@ -541,7 +552,7 @@ pub fn preprocess_multitrack<R: Reporter>(
                 track
             )
         })
-        .collect::<Result<Vec<ProcTrack>, ffs::Error>>()?;
+        .collect::<Result<_, _>>()?;
 
     let archives = preprocess_downloadable_files(
         build_invocation_time,

@@ -13,18 +13,21 @@ use faircamp_util::deduplicate_filename;
 use crate::{
     ActiveView,
     CreateArtist,
-    GuiContext,
-    SiteWindow
+    EditorActions,
+    EditorState,
+    EditorWindow,
+    GuiContext
 };
 
 pub fn bind_create_artist<R: Reporter + 'static>(
-    gui_context: &Arc<GuiContext<R>>,
-    site_window: &SiteWindow
+    editor_actions: &EditorActions,
+    editor_window: &EditorWindow,
+    gui_context: &Arc<GuiContext<R>>
 ) {
     let gui_context_moving = Arc::clone(&gui_context);
-    let site_window_weak = site_window.as_weak();
+    let editor_window_weak = editor_window.as_weak();
 
-    site_window.on_create_artist(move || {
+    editor_actions.on_create_artist(move || {
         let create_artist = CreateArtist::new().unwrap();
 
         let create_artist_weak = create_artist.as_weak();
@@ -37,7 +40,7 @@ pub fn bind_create_artist<R: Reporter + 'static>(
 
         let gui_context_moving = Arc::clone(&gui_context_moving);
 
-        let site_window_weak = site_window_weak.clone();
+        let editor_window_weak = editor_window_weak.clone();
 
         create_artist.on_ok_clicked(move || {
             let create_artist = create_artist_weak.unwrap();
@@ -72,9 +75,9 @@ pub fn bind_create_artist<R: Reporter + 'static>(
 
             create_artist.hide().unwrap();
 
-            let site_window = site_window_weak.unwrap();
+            let editor_window = editor_window_weak.unwrap();
 
-            site_window.set_active_view(ActiveView::Artist);
+            editor_window.global::<EditorState>().set_active_view(ActiveView::Artist);
         });
 
         create_artist.show().unwrap();

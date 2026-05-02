@@ -1,0 +1,27 @@
+// SPDX-FileCopyrightText: 2026 Simon Repp
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+import { ProgressIndicator } from "std-widgets.slint";
+
+export component Launching inherits HorizontalLayout {
+    alignment: center;
+
+    VerticalLayout {
+        alignment: center;
+        spacing: 2rem;
+
+        HorizontalLayout {
+            alignment: center;
+
+            Text {
+                text: @tr("Loading your site ...");
+            }
+        }
+
+        ProgressIndicator {
+            height: 1rem;
+            indeterminate: true;
+            width: 30rem;
+        }
+    }
+}

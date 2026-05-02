@@ -26,6 +26,7 @@ use crate::{
     Image,
     ImageSnapshot,
     ImageView,
+    PreprocessingError,
     ProceduralCover,
     ProceduralCoverSnapshot,
     Processing,
@@ -797,7 +798,7 @@ impl Cache {
         processing: &Processing<R>,
         title: &str,
         tracks: &[&Track]
-    ) -> Result<Arc<ProceduralCover>, ffs::Error> {
+    ) -> Result<Arc<ProceduralCover>, PreprocessingError> {
         // Compute a signature for the needed cover, factoring in all data
         // that is used in the generation of the cover (cover generator and
         // tracks).
@@ -828,6 +829,8 @@ impl Cache {
         }
 
         // Otherwise generate the cover, persist it to cache and return it
+
+        processing.cancellation_checkpoint::<PreprocessingError>()?;
 
         let procedural_cover_mutable = cover_generator.generate(
             context,

@@ -3,59 +3,15 @@
 
 import { Button, ComboBox, HorizontalBox, Palette, VerticalBox } from "std-widgets.slint";
 
-import { Globals } from "globals.slint";
 import { Link } from "link.slint";
 import { BookmarkData } from "model.slint";
 
+import { LauncherActions } from "./launcher_actions.slint";
 import { Bookmark } from "./bookmark.slint";
+import { BookmarkButton } from "./bookmark_button.slint";
 import { LanguageSelector } from "./language_selector.slint";
 
-component BookmarkAction inherits Rectangle {
-    callback activated;
-
-    in property <string> text;
-
-    property <bool> highlighted: focus_scope.has-focus || touch_area.has-hover;
-
-    accessible-action-default => activated();
-    accessible-role: button;
-    background: Palette.foreground.with-alpha(highlighted ? 0.05 : 0);
-    border-radius: 5px;
-
-    focus_scope := FocusScope {
-        KeyBinding {
-            activated => activated();
-            keys: @keys(Return);
-        }
-    }
-
-    touch_area := TouchArea {
-        clicked => activated();
-        mouse-cursor: pointer;
-    }
-
-    HorizontalLayout {
-        padding-bottom: 0.4rem;
-        padding-left: 0.6rem;
-        padding-right: 0.6rem;
-        padding-top: 0.4rem;
-        spacing: 1rem;
-
-        Text {
-            text: text;
-        }
-    }
-}
-
 export component LauncherWindow inherits Window {
-    callback close;
-    callback create_new_site;
-    callback open_existing_site;
-    callback open_in_editor(path: string);
-    callback open_in_file_manager(path: string);
-    callback remove(path: string);
-    callback switch_language(string);
-
     in property <string> active_language;
     in property <[BookmarkData]> bookmarks;
     in property <[string]> languages;
@@ -68,7 +24,7 @@ export component LauncherWindow inherits Window {
 
     FocusScope {
         KeyBinding {
-            activated => close();
+            activated => LauncherActions.close();
             keys: @keys(Control+Q);
         }
     }
@@ -87,22 +43,16 @@ export component LauncherWindow inherits Window {
 
             for bookmark[i] in bookmarks : Bookmark {
                 bookmark: bookmark;
-
-                open_in_editor => open_in_editor(bookmark.path);
-                open_in_file_manager => open_in_file_manager(bookmark.path);
-                remove => remove(bookmark.path);
             }
 
-            BookmarkAction {
+            BookmarkButton {
+                activated => LauncherActions.locate_site();
                 text: @tr("Open existing site");
-
-                activated => open_existing_site();
             }
 
-            BookmarkAction {
+            BookmarkButton {
+                activated => LauncherActions.create_site();
                 text: @tr("Create new site");
-
-                activated => create_new_site();
             }
         }
 
@@ -122,12 +72,12 @@ export component LauncherWindow inherits Window {
                         // TODO: Introduce a slint module that provides all
                         // these static urls in one spot? (use here and
                         // everywhere, e.g. also in menu bar)
-                        clicked => Globals.open_url("https://faircamp.org");
+                        clicked => LauncherActions.open_url("https://faircamp.org");
                         text: @tr("Website");
                     }
 
                     Link {
-                        clicked => Globals.open_url("https://faircamp.org/#donate");
+                        clicked => LauncherActions.open_url("https://faircamp.org/#donate");
                         text: @tr("Donate");
                     }
                 }
@@ -149,7 +99,6 @@ export component LauncherWindow inherits Window {
                 LanguageSelector {
                     active_language: active_language;
                     languages: languages;
-                    switch(language) => switch_language(language);
                 }
             }
         }
@@ -158,7 +107,7 @@ export component LauncherWindow inherits Window {
     Rectangle {
         property <bool> highlighted: focus_scope.has-focus || touch_area.has-hover;
 
-        accessible-action-default => close();
+        accessible-action-default => LauncherActions.close();
         accessible-label: "Close";
         accessible-role: button;
 
@@ -182,7 +131,7 @@ export component LauncherWindow inherits Window {
         touch_area := TouchArea {
             mouse-cursor: pointer;
 
-            clicked => close();
+            clicked => LauncherActions.close();
         }
     }
 }

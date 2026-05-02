@@ -187,6 +187,7 @@ pub use podcast::{
     PodcastOptions
 };
 pub use preprocessor::preprocess;
+pub use preprocessor::PreprocessingError;
 pub use price::Price;
 pub use processed_catalog::{
     ProcArchive,
@@ -217,6 +218,7 @@ pub use processed_catalog::{
     ProcTrackWithMultitrackContext
 };
 pub use processing::{
+    Cancelled,
     Processing,
     ProcessingMessageCategory,
     Reporter
