@@ -156,7 +156,9 @@ pub fn bind_build(
                     // because it can only retain its localStorage state across
                     // pages if the origin (in this case http://localhost:xxxx/) is
                     // stable (and not file://...).
-                    server::serve_preview(&build_dir_moving, ip, port);
+                    if let Err(err) = server::serve_preview(&build_dir_moving, ip, port) {
+                        popup::spawn_from_side_thread(err);
+                    }
                 });
             } else {
                 // We don't need an actively running server to preview a build
