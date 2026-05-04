@@ -6,12 +6,13 @@ use std::fs;
 use std::net::IpAddr;
 use std::path::PathBuf;
 use std::process::ExitCode;
-use std::sync::Mutex;
+use std::sync::{Arc, Mutex};
 
 use anstream::{eprintln, println};
 use chrono::{DateTime, Utc};
 use clap::ArgMatches;
 use indoc::formatdoc;
+use std::sync::Barrier;
 
 use faircamp_core::{
     Cache,
@@ -425,13 +426,34 @@ fn handle(args: ArgMatches) -> ExitCode {
                 // because it can only retain its localStorage state across
                 // pages if the origin (in this case http://localhost:xxxx/) is
                 // stable (and not file://...).
-                if let Err(err) = server::serve_preview(
+                match server::serve_preview(
                     &context.build_dir,
                     ip,
                     port
                 ) {
-                    eprintln!("Could not open preview server: {err}");
-                    return ExitCode::FAILURE
+                    Ok(url) => {
+                        println!("Serving the site preview at {url} (open this address in your browser)");
+                        println!("Press Ctrl+C to shut down the preview server (e.g. to perform another build)");
+
+                        if webbrowser::open(&url).is_err() {
+                            eprintln!("
+                                Could not automatically open browser for previewing the site.
+                                You can manually open your browser with the address {url} instead.
+                            ");
+                        }
+
+                        // Wait for Ctrl+C using the ctrlc crate and Barrier-based blocking
+                        let barrier = Arc::new(Barrier::new(2));
+                        let barrier_clone = Arc::clone(&barrier);
+                        ctrlc::set_handler(move || { barrier_clone.wait(); }).unwrap();
+                        barrier.wait();
+
+                        return ExitCode::SUCCESS
+                    }
+                    Err(err) => {
+                        eprintln!("Could not open preview server: {err}");
+                        return ExitCode::FAILURE
+                    }
                 }
             } else {
                 // We don't need an actively running server to preview a build
@@ -445,7 +467,6 @@ fn handle(args: ArgMatches) -> ExitCode {
                         Could not automatically open browser for previewing the site.
                         You can manually open your browser with the address {url} instead.
                     ");
-                    return ExitCode::FAILURE
                 }
             }
         }

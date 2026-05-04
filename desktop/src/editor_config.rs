@@ -7,12 +7,21 @@ use serde_derive::{Deserialize, Serialize};
 
 #[derive(Clone, Debug, Deserialize, Serialize)]
 pub struct EditorConfig {
-    pub language: String
+    auto_preview: bool,
+    language: String
 }
 
 impl EditorConfig {
     pub const DIR_NAME: &str = "faircamp";
     pub const FILE_NAME: &str = "editor.bincode";
+
+    pub fn auto_preview(&self) -> bool {
+        self.auto_preview
+    }
+
+    pub fn language(&self) -> &str {
+        &self.language
+    }
 
     /// Retrieves the editor state from the faircamp/ directory in the user
     /// system's config directory (or initializes a default state).
@@ -29,9 +38,11 @@ impl EditorConfig {
             }
         }
 
+        let auto_preview = true;
         let language = String::from("en");
 
         EditorConfig {
+            auto_preview,
             language
         }
     }
@@ -48,6 +59,11 @@ impl EditorConfig {
             let _ = fs::create_dir(&config_dir);
             let _ = fs::write(&config_file, config_serialized);
         }
+    }
+
+    pub fn set_auto_preview(&mut self, auto_preview: bool) {
+        self.auto_preview = auto_preview;
+        self.persist();
     }
 
     pub fn set_language(&mut self, language: String) {

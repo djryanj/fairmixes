@@ -6,6 +6,7 @@ anstream.workspace = true
 anstyle.workspace = true
 chrono.workspace = true
 clap.workspace = true
+ctrlc.workspace = true
 dunce.workspace = true
 env_logger.workspace = true
 faircamp-core = { path = "../core" }

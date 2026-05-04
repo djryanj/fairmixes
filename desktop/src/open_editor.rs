@@ -32,6 +32,7 @@ use crate::{
     AttributeData,
     DashboardData,
     EditorActions,
+    EditorConfig,
     EditorState,
     EditorWindow,
     Globals,
@@ -53,11 +54,15 @@ use crate::open_url;
 use crate::persist;
 use crate::popup;
 use crate::preprocess;
+use crate::preview;
 use crate::validation;
 use crate::view;
 use crate::watch;
 
-pub fn open_editor(site_dir: PathBuf) {
+pub fn open_editor(
+    editor_config: Arc<Mutex<EditorConfig>>,
+    site_dir: PathBuf
+) {
     let editor_window = EditorWindow::new().unwrap();
 
     let editor_actions = editor_window.global::<EditorActions>();
@@ -144,6 +149,7 @@ pub fn open_editor(site_dir: PathBuf) {
             activate_editor_window(
                 cache,
                 context,
+                editor_config,
                 editor_window_weak,
                 processing,
                 reporter_receiver,
@@ -158,6 +164,7 @@ pub fn open_editor(site_dir: PathBuf) {
 fn activate_editor_window(
     cache: Mutex<Cache>,
     context: Context,
+    editor_config: Arc<Mutex<EditorConfig>>,
     editor_window_weak: Weak<EditorWindow>,
     processing: Processing<GuiReporterSender>,
     mut reporter_receiver: GuiReporterReceiver,
@@ -173,6 +180,7 @@ fn activate_editor_window(
     let (gui_context, watcher_bypass_receiver) = GuiContext::new(
         cache,
         context,
+        editor_config,
         editor_window_weak,
         processing,
         site.clone()
@@ -548,6 +556,14 @@ fn activate_editor_window(
         }
     });
 
+    editor_actions.on_preview({
+        let gui_context = Arc::clone(&gui_context);
+
+        move || {
+            preview(&gui_context);
+        }
+    });
+
     let editor_window_weak = editor_window.as_weak();
     globals.on_update_log(move || {
         let received = reporter_receiver.receive();
@@ -616,6 +632,19 @@ fn activate_editor_window(
             editor_state.set_computations(ModelRc::from(Rc::new(VecModel::from(computations))));
         }
     });
+
+    let editor_config = gui_context.editor_config.clone();
+    let editor_window_weak = editor_window.as_weak();
+    editor_actions.on_set_auto_preview(move |auto_preview| {
+        let editor_window = editor_window_weak.unwrap();
+        let editor_state = editor_window.global::<EditorState>();
+
+        editor_config.lock().unwrap().set_auto_preview(auto_preview);
+        editor_state.set_auto_preview(auto_preview);
+    });
+
+    let auto_preview = gui_context.editor_config.lock().unwrap().auto_preview();
+    editor_state.set_auto_preview(auto_preview);
 
     let dashboard_data = DashboardData::from(&gui_context.context, &*site);
 

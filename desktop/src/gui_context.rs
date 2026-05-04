@@ -26,8 +26,10 @@ use faircamp_core::{
     TrackGroup,
     UpdateError
 };
+use faircamp_core::server;
 
 use crate::{
+    EditorConfig,
     EditorWindow,
     GuiReporterSender,
     WatcherBypass
@@ -37,8 +39,10 @@ use crate::popup;
 pub struct GuiContext {
     pub cache: Mutex<Cache>,
     pub context: Context,
+    pub editor_config: Arc<Mutex<EditorConfig>>,
     pub editor_window_weak: Weak<EditorWindow>,
     pub processing: Processing<GuiReporterSender>,
+    preview_server_url: Mutex<Option<String>>,
     site: Mutex<Arc<Site>>,
     pub watcher_bypass_sender: Sender<WatcherBypass>
 }
@@ -76,6 +80,7 @@ impl GuiContext {
     pub fn new(
         cache: Mutex<Cache>,
         context: Context,
+        editor_config: Arc<Mutex<EditorConfig>>,
         editor_window_weak: Weak<EditorWindow>,
         processing: Processing<GuiReporterSender>,
         site: Arc<Site>
@@ -86,13 +91,19 @@ impl GuiContext {
         let gui_context = GuiContext {
             cache,
             context,
+            editor_config,
             editor_window_weak,
+            preview_server_url: Mutex::new(None),
             processing,
             site,
             watcher_bypass_sender
         };
 
         (gui_context, watcher_bypass_receiver)
+    }
+
+    pub fn preview_server_url(&self) -> Option<String> {
+        self.preview_server_url.lock().unwrap().clone()
     }
 
     /// Replace the immutable `Arc<Catalog>`, updating the site tree to a new
@@ -105,6 +116,23 @@ impl GuiContext {
     /// freely movable/usable reference to the site
     pub fn site_ref(&self) -> Arc<Site> {
         self.site.lock().unwrap().clone()
+    }
+
+    pub fn start_preview_server(&self) -> Result<String, String> {
+        // Potentially make these configurable through the graphical editor
+        // settings at some point
+        let ip = None;
+        let port = None;
+
+        let build_dir_moving = self.context.build_dir.clone();
+
+        match server::serve_preview(&build_dir_moving, ip, port) {
+            Ok(url) => {
+                *self.preview_server_url.lock().unwrap() = Some(url.clone());
+                Ok(url)
+            }
+            Err(err) => Err(err)
+        }
     }
 
     pub fn update_artist(

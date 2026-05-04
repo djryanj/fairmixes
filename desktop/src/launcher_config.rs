@@ -62,8 +62,8 @@ impl LauncherConfig {
         self.persist();
     }
 
-    pub fn get_language_code(&self) -> String {
-        self.editor_config.lock().unwrap().language.clone()
+    pub fn language(&self) -> String {
+        self.editor_config.lock().unwrap().language().to_string()
     }
 
     /// Persists launcher state to a hyper8/ directory in the user

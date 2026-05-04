@@ -16,7 +16,7 @@ export component Dashboard inherits Rectangle {
             spacing: 1rem;
 
             Section {
-                title: @tr("Errors");
+                title: @tr("Unrecoverable Errors");
             }
 
             for error in EditorState.dashboard.unrecoverable_errors : Text {

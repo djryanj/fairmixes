@@ -107,6 +107,8 @@ pub fn bind_preprocess(
 
                 popup::spawn_from_side_thread(&message);
             }
+
+            slint::invoke_from_event_loop(enable_edit_mode).unwrap();
         });
     });
 }

@@ -38,10 +38,20 @@ export component EditorWindow inherits Window {
     MenuBar {
         Menu {
             title: @tr("Site");
+
+            MenuItem {
+                activated => EditorActions.close();
+                shortcut: @keys(Control+Q);
+                title: @tr("Close");
+            }
+        }
+        Menu {
+            title: @tr("Build");
+
             MenuItem {
                 activated => EditorActions.preprocess();
                 enabled: EditorState.active_mode == ActiveMode.Edit;
-                shortcut: @keys(Control+P);
+                shortcut: @keys(Control+Shift+B);
                 title: @tr("Preprocess");
             }
             MenuItem {
@@ -51,13 +61,21 @@ export component EditorWindow inherits Window {
                 title: @tr("Build");
             }
             MenuItem {
-                activated => EditorActions.close();
-                shortcut: @keys(Control+Q);
-                title: @tr("Close");
+                activated => EditorActions.preview();
+                enabled: EditorState.active_mode == ActiveMode.Edit && EditorState.previewable;
+                shortcut: @keys(Control+P);
+                title: @tr("Preview");
+            }
+            MenuSeparator {}
+            MenuItem {
+                activated => EditorActions.set_auto_preview(!EditorState.auto_preview);
+                checked: EditorState.auto_preview;
+                title: @tr("Auto-preview each build");
             }
         }
         Menu {
             title: @tr("View");
+
             MenuItem {
                 activated => toggle_log();
                 checked: EditorState.show_log;
@@ -90,9 +108,10 @@ export component EditorWindow inherits Window {
         }
         Menu {
             title: @tr("Help");
+
             MenuItem {
                 activated => Globals.open_url("https://faircamp.org/docs");
-                title: @tr("Manual");
+                title: @tr("Documentation");
             }
             MenuItem {
                 activated => Globals.open_url("https://simonrepp.com/video/faircamp");
@@ -125,16 +144,24 @@ export component EditorWindow inherits Window {
             keys: @keys(Control+B);
         }
         KeyBinding {
-            activated => toggle_log();
-            keys: @keys(Control+L);
+            activated => EditorActions.close();
+            keys: @keys(Control+Q);
         }
         KeyBinding {
             activated => EditorActions.preprocess();
+            keys: @keys(Control+Shift+B);
+        }
+        KeyBinding {
+            activated => {
+                if EditorState.previewable {
+                    EditorActions.preview();
+                }
+            }
             keys: @keys(Control+P);
         }
         KeyBinding {
-            activated => EditorActions.close();
-            keys: @keys(Control+Q);
+            activated => toggle_log();
+            keys: @keys(Control+L);
         }
     }
 

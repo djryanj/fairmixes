@@ -20,6 +20,7 @@ use crate::{
     GuiContext
 };
 use crate::popup;
+use crate::preview;
 
 pub fn bind_build(
     editor_window: &EditorWindow,
@@ -46,8 +47,9 @@ pub fn bind_build(
         thread::spawn(move || {
             let site = gui_context.site_ref();
 
+            let editor_window_weak_clone = editor_window_weak.clone();
             let enable_edit_mode = move || {
-                let editor_window = editor_window_weak.unwrap();
+                let editor_window = editor_window_weak_clone.unwrap();
                 let editor_state = editor_window.global::<EditorState>();
 
                 editor_state.set_active_mode(ActiveMode::Edit);
@@ -117,9 +119,21 @@ pub fn bind_build(
                     ");
 
                     popup::spawn_from_side_thread(&message);
+
+                    slint::invoke_from_event_loop(enable_edit_mode).unwrap();
+
                     return;
                 }
             }
+
+            let editor_window_weak_clone = editor_window_weak.clone();
+            let enable_edit_mode_and_set_previewable = move || {
+                let editor_window = editor_window_weak_clone.unwrap();
+                let editor_state = editor_window.global::<EditorState>();
+
+                editor_state.set_active_mode(ActiveMode::Edit);
+                editor_state.set_previewable(true);
+            };
 
             if let Err(err) = gui_context.cache.lock().unwrap().optimize(
                 &gui_context.context.cache_dir,
@@ -135,50 +149,21 @@ pub fn bind_build(
                 ");
 
                 popup::spawn_from_side_thread(&message);
+
+                slint::invoke_from_event_loop(enable_edit_mode_and_set_previewable).unwrap();
+
                 return;
             }
+
+            slint::invoke_from_event_loop(enable_edit_mode_and_set_previewable).unwrap();
 
             if gui_context.processing.cancelled() {
-                slint::invoke_from_event_loop(enable_edit_mode).unwrap();
                 return;
             }
 
-            if site.clean_urls() || theming_widget {
-                let ip = None;
-                let port = None;
-
-                let build_dir_moving = gui_context.context.build_dir.clone();
-
-                thread::spawn(move || {
-                    // Here we serve the preview through an actual http server. In
-                    // the case of clean urls, so that /foo/ gets resolved
-                    // to /foo/index.html. In the case of the theming widget,
-                    // because it can only retain its localStorage state across
-                    // pages if the origin (in this case http://localhost:xxxx/) is
-                    // stable (and not file://...).
-                    if let Err(err) = server::serve_preview(&build_dir_moving, ip, port) {
-                        popup::spawn_from_side_thread(err);
-                    }
-                });
-            } else {
-                // We don't need an actively running server to preview a build
-                // without clean urls, we can just open everything directly in
-                // a browser.
-                let local_file_url = gui_context.context.build_dir.join("index.html");
-                let url = local_file_url.to_string_lossy();
-
-                if webbrowser::open(&url).is_err() {
-                    let message = formatdoc!("
-                        Could not automatically open browser for previewing the site.
-                        You can manually open your browser with the address {url} instead.
-                    ");
-
-                    popup::spawn_from_side_thread(&message);
-                    return;
-                }
+            if gui_context.editor_config.lock().unwrap().auto_preview() {
+                preview(&gui_context);
             }
-
-            slint::invoke_from_event_loop(enable_edit_mode).unwrap();
         });
     });
 }

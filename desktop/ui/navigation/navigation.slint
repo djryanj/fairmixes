@@ -3,6 +3,7 @@
 
 import {
     Button,
+    CheckBox,
     LineEdit,
     ScrollView
 } from "std-widgets.slint";
@@ -21,6 +22,27 @@ import {
 import { TreeNavigationItem } from "./tree_navigation_item.slint";
 import { FlatNavigationItem  } from "./flat_navigation_item.slint";
 import { VirtualNavigationItem  } from "./virtual_navigation_item.slint";
+
+component BuildPanel inherits VerticalLayout {
+    spacing: 0.5rem;
+
+    HorizontalLayout {
+        spacing: 0.5rem;
+
+        Button {
+            clicked => EditorActions.build();
+            horizontal-stretch: 0.8;
+            text: @tr("Build");
+        }
+
+        Button {
+            clicked => EditorActions.preview();
+            enabled: EditorState.previewable;
+            horizontal-stretch: 0.2;
+            text: @tr("Preview");
+        }
+    }
+}
 
 component Header inherits HorizontalLayout {
     in property <string> label;
@@ -271,9 +293,6 @@ export component Navigation inherits Rectangle {
             if EditorState.navigation_mode == NavigationMode.Tree : TreeNavigation {}
         }
 
-        Button {
-            clicked => EditorActions.build();
-            text: "Build";
-        }
+        BuildPanel {}
     }
 }

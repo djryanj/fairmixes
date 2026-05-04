@@ -55,7 +55,7 @@ pub fn run() {
 
     let launcher_actions = launcher_window.global::<LauncherActions>();
 
-    let active_language_code = launcher_config.get_language_code();
+    let active_language_code = launcher_config.language();
 
     slint::select_bundled_translation(&active_language_code).unwrap();
 
@@ -108,7 +108,12 @@ pub fn run() {
 
                 launcher_config_clone.add_bookmark(&dir);
 
-                open_editor(dir);
+                let editor_config = Arc::clone(&launcher_config_clone.editor_config);
+
+                open_editor(
+                    editor_config,
+                    dir
+                );
             }
         }
     });
@@ -126,7 +131,12 @@ pub fn run() {
 
                 launcher_config_clone.add_bookmark(&dir);
 
-                open_editor(dir);
+                let editor_config = Arc::clone(&launcher_config_clone.editor_config);
+
+                open_editor(
+                    editor_config,
+                    dir
+                );
             }
         }
     });
@@ -142,7 +152,13 @@ pub fn run() {
             let site_dir = PathBuf::from(path.as_str());
 
             launcher_config_clone.bump_bookmark(&site_dir);
-            open_editor(site_dir);
+
+            let editor_config = Arc::clone(&launcher_config_clone.editor_config);
+
+            open_editor(
+                editor_config,
+                site_dir
+            );
         }
     });
 
