@@ -46,6 +46,7 @@ mod processed_catalog;
 mod processing;
 mod rsync;
 mod scope;
+mod server_defaults;
 mod site;
 mod site_defaults;
 mod site_group;
@@ -223,6 +224,8 @@ pub use processing::{
     ProcessingMessageCategory,
     Reporter
 };
+pub use server_defaults::DEFAULT_IP;
+pub use server_defaults::{default_ports_display, default_ports_iter};
 pub use site::{
     GetAny,
     ReleaseArc,

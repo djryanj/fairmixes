@@ -2,21 +2,15 @@
 // SPDX-FileCopyrightText: 2025 Sandro Santilli
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-use std::net::{IpAddr, Ipv4Addr};
+use std::net::IpAddr;
 use std::path::{Path, PathBuf};
 
 use actix_files::Files;
 use actix_web::{App, HttpServer};
 use indoc::formatdoc;
 
-const DEFAULT_PREVIEW_IP: IpAddr = IpAddr::V4(Ipv4Addr::new(127, 0, 0, 1));
-const DEFAULT_PREVIEW_PORT: u16 = 8080;
-
-/// When DEFAULT_PREVIEW_PORT is unavailable, we try DEFAULT_PREVIEW_PORT + 1,
-/// then DEFAULT_PREVIEW_PORT + 2, etc., but after MAX_PORT_ATTEMPTS
-/// iterations we stop, as probably something is else is wrong then, rather
-/// than all ports taken.
-const MAX_PORT_ATTEMPTS: u16 = 10;
+use crate::DEFAULT_IP;
+use crate::{default_ports_display, default_ports_iter};
 
 #[actix_web::main]
 pub async fn serve_preview(
@@ -36,7 +30,7 @@ pub async fn serve_preview(
             .bind((ip, port))
     };
 
-    let ip = ip_requested.unwrap_or(DEFAULT_PREVIEW_IP);
+    let ip = ip_requested.unwrap_or(DEFAULT_IP);
 
     let (server, port_bound) = if let Some(port) = port_requested {
         match bind_server(build_dir.to_owned(), ip, port) {
@@ -47,22 +41,26 @@ pub async fn serve_preview(
             }
         }
     } else {
-        let mut port = DEFAULT_PREVIEW_PORT;
+        let mut default_ports = default_ports_iter().peekable();
 
         loop {
-            match bind_server(build_dir.to_owned(), ip, port) {
+            let port = default_ports.next().unwrap();
+
+            match bind_server(build_dir.to_path_buf(), ip, port) {
                 Ok(server) => break (server, port),
                 Err(err) => {
-                    if port > DEFAULT_PREVIEW_PORT + MAX_PORT_ATTEMPTS {
-                        let err = formatdoc!("
-                            Could not bind preview server to {ip} on any port in the range {DEFAULT_PREVIEW_PORT}-{port} (last error was {err}).
-                            Use --preview-port to manually set a port, --preview-ip to manually set an ip and/or check that no other issue is at play.
+                    if default_ports.peek().is_none() {
+                        let default_ports_display = default_ports_display();
+
+                        let message = formatdoc!("
+                            Could not bind preview server to {ip} on any of the default ports ({default_ports_display}).
+                            The last error was: {err}
+                            Inspect your system and ensure that at least one of the default ports is free to use by Faircamp.
+                            When running from the command line you can use --preview-port to manually set a port to work around this as well.
                         ");
 
-                        return Err(err);
+                        return Err(message);
                     }
-
-                    port += 1;
                 }
             }
         }
