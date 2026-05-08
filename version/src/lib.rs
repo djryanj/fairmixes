@@ -1,12 +1,12 @@
 // SPDX-FileCopyrightText: 2026 Simon Repp
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-//! Build any faircamp target (core, manual, etc.) with the environment variable
+//! Build any faircamp target (core, docs, etc.) with the environment variable
 //! FAIRCAMP_VERSION set to override the version that is displayed and reported
 //! in resulting builds.
 //!
-//! For instance to build the manual for version "2.0.0~pre1":
-//! "FAIRCAMP_VERSION=2.0.0~pre1 cargo run --bin faircamp-manual -- [output_path]"
+//! For instance to build the docs for version "3.0.0~pre1":
+//! "FAIRCAMP_VERSION=3.0.0~pre1 cargo run --bin faircamp-docs -- [output_path]"
 
 /// The link https://faircamp.org/changes/[major.minor.patch]/ for
 /// regular tag-based releases. If the version is being overridden using

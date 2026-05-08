@@ -16,7 +16,6 @@ use crate::{
     RootPrefix
 };
 use crate::artist_opengraph_image;
-use crate::icons;
 use crate::paths::{
     index_suffix,
     index_url
@@ -54,7 +53,7 @@ pub fn catalog_html(
     let r_more = match &catalog.more {
         Some(html_and_stripped) => {
             let more = &html_and_stripped.html;
-            let more_icon = icons::more(Some(&translations.more));
+            let more_icon = faircamp_icons::more(Some(&translations.more));
             let more_label = match &catalog.more_label {
                 Some(label) => label,
                 None => *translations.more
@@ -99,7 +98,7 @@ pub fn catalog_html(
     if catalog.feeds.any_requested() {
         let t_subscribe = &translations.subscribe;
         let t_subscribe_permalink = &translations.subscribe_permalink;
-        let feed_icon = icons::feed(&translations.feed);
+        let feed_icon = faircamp_icons::feed(&translations.feed);
 
         let subscribe_link = format!(r#"
             <a href="{root_prefix}{t_subscribe_permalink}{index_suffix}">
@@ -113,7 +112,7 @@ pub fn catalog_html(
 
     if site.base_url.is_some() && catalog.m3u {
         let t_m3u_playlist = &translations.m3u_playlist;
-        let stream_icon = icons::STREAM;
+        let stream_icon = faircamp_icons::STREAM;
 
         let m3u_playlist_link = formatdoc!(r#"
             <a href="{M3U_PLAYLIST_FILENAME}">

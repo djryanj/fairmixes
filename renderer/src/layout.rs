@@ -25,7 +25,6 @@ use crate::{
 };
 use crate::favicon;
 use crate::feeds;
-use crate::icons;
 use crate::paths::index_suffix;
 use crate::widgets::player_icon_templates;
 
@@ -288,7 +287,7 @@ impl Layout {
         let dir_attribute = if locale.text_direction.is_rtl() { r#"dir="rtl""# } else { "" };
 
         let faircamp_signature = if site.faircamp_signature {
-            let faircamp_icon = icons::faircamp(None);
+            let faircamp_icon = faircamp_icons::faircamp(None);
 
             formatdoc!(r#"
                 <a class="faircamp_signature" href="https://faircamp.org" target="_blank">
@@ -317,9 +316,9 @@ impl Layout {
 
             add_extra_meta(&clipboard_script_tag);
 
-            let copy_icon = icons::COPY;
-            let failed_icon = icons::failure(&translations.failed);
-            let success_icon = icons::success(&translations.copied);
+            let copy_icon = faircamp_icons::copy(None);
+            let failed_icon = faircamp_icons::failure(&translations.failed);
+            let success_icon = faircamp_icons::success(&translations.copied);
 
             templates.push_str(&format!(r#"
                 <template id="copy_icon">
@@ -343,7 +342,7 @@ impl Layout {
             templates.push_str(&player_icon_templates(translations));
         }
 
-        let browse_icon = icons::BROWSE;
+        let browse_icon = faircamp_icons::BROWSE;
         let browser_js_hash = build.asset_hashes.browser_js.as_ref().unwrap();
         let site_title = html_escape_outside_attribute(&site.title);
 
@@ -356,7 +355,7 @@ impl Layout {
             add_extra_meta(&favicon_tags);
         }
 
-        let faircamp_icon = icons::faircamp(Some("Faircamp"));
+        let faircamp_icon = faircamp_icons::faircamp(Some("Faircamp"));
 
         if let Some(meta) = &self.opengraph_meta {
             let opengraph_tags = meta.tags(site, language_code);
@@ -375,7 +374,7 @@ impl Layout {
         //       have anything to add to the title anyway? (that's in <title> already)
         let title_escaped_inside_attribute = html_escape_inside_attribute(title);
 
-        let close_icon = icons::failure(&translations.close);
+        let close_icon = faircamp_icons::failure(&translations.close);
 
         let t_browse = &translations.browse;
         let t_javascript_is_disabled_text = &translations.javascript_is_disabled_text;

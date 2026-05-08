@@ -18,7 +18,6 @@ use crate::{
     RootPrefix
 };
 use crate::artist_opengraph_image;
-use crate::icons;
 use crate::paths::{
     index_suffix,
     page_index_adaptive_url,
@@ -50,7 +49,7 @@ pub fn artist_html(
 
     let r_more = match &artist.more {
         Some(html_and_stripped) => {
-            let more_icon = icons::more(Some(&translations.more));
+            let more_icon = faircamp_icons::more(Some(&translations.more));
             let more_label = match &artist.more_label {
                 Some(label) => label,
                 None => *translations.more
@@ -107,7 +106,7 @@ pub fn artist_html(
     if artist.feeds.any_requested() {
         let t_subscribe = &translations.subscribe;
         let t_subscribe_permalink = &translations.subscribe_permalink;
-        let feed_icon = icons::feed(&translations.feed);
+        let feed_icon = faircamp_icons::feed(&translations.feed);
 
         let subscribe_link = format!(r#"
             <a href="{artist_prefix}{t_subscribe_permalink}{index_suffix}">

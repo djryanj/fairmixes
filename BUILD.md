@@ -140,17 +140,18 @@ cargo uninstall faircamp
 
 ## Additional build options
 
-Both the `faircamp` application and the `manual` can be built with an override
-package version, which is primarily used to distribute prerelase builds and
-documentation for testing with a temporary updated version such as `2.0.0~pre1`:
+All main build targets (desktop application, command line interface, docs) can
+be built with an override package version, which is primarily used to
+distribute prerelase builds and documentation for testing with a temporary
+updated version such as `3.0~pre1`:
 
 ```
-FAIRCAMP_VERSION=2.0.0~pre1 cargo build --package faircamp
+FAIRCAMP_VERSION=3.0~pre1 cargo build --package faircamp
 ```
 
-## Building the manual
+## Building the docs
 
-See the instructions in [`manual/README.md`](https://codeberg.org/simonrepp/faircamp/src/branch/main/manual/README.md).
+See the instructions in [`docs/README.md`](https://codeberg.org/simonrepp/faircamp/src/branch/main/docs/README.md).
 
 ## Building the internal code documentation
 

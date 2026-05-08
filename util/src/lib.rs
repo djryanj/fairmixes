@@ -172,6 +172,13 @@ pub fn html_escape_outside_attribute(string: &str) -> String {
           .replace('>', "&gt;")
 }
 
+/// Escapes `'` as `\'` and `\` as `\\`
+pub fn js_escape_inside_single_quoted_string(string: &str) -> String {
+    string
+        .replace('\\', "\\\\")
+        .replace('\'', "\\'")
+}
+
 /// Returns the passed url without http(s):// and without trailing slash.
 pub fn trim_scheme_and_trailing_slash(url: &str) -> &str {
     match url.split_once("://") {

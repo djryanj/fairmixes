@@ -62,8 +62,9 @@ likely intentional and/or known for the time being.
 Building faircamp from source is pretty straight-forward, see the instructions
 in [`BUILD.md`](https://codeberg.org/simonrepp/faircamp/src/branch/main/BUILD.md).
 
-Building the manual is also trivial: It's a subcrate located in the
-[`manual`](https://codeberg.org/simonrepp/faircamp/src/branch/main/manual) folder in this repository, just follow its `README.md`.
+Building the docs is also trivial: It's a subcrate located in the
+[`docs`](https://codeberg.org/simonrepp/faircamp/src/branch/main/docs) folder in
+this repository, just follow its `README.md`.
 
 ## Licensing
 
@@ -74,6 +75,6 @@ Documentation is licensed under the [CC0-1.0](https://creativecommons.org/public
 Builds generated with faircamp re-distribute the [Barlow](https://tribby.com/fonts/barlow/) font,
 licensed under the [OFL-1.1](https://scripts.sil.org/cms/scripts/page.php?site_id=nrsi&id=OFL).
 
-The faircamp manual re-distributes the [Fira Mono](https://github.com/mozilla/Fira) and
+The faircamp docs re-distribute the [Fira Mono](https://github.com/mozilla/Fira) and
 [Titillium Web](http://nta.accademiadiurbino.it/titillium/) fonts, licensed under the
 [OFL-1.1](https://scripts.sil.org/cms/scripts/page.php?site_id=nrsi&id=OFL).

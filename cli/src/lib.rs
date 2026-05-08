@@ -53,9 +53,9 @@ pub enum PostBuildAction {
 fn handle(args: ArgMatches) -> ExitCode {
     let invocation_time = Utc::now();
 
-    // Handle --manual invocations
+    // Handle --docs invocations
 
-    if args.get_flag("manual") {
+    if args.get_flag("docs") {
         if webbrowser::open(DOCS_URL).is_err() {
             eprintln!("Could not open browser for displaying the docs");
             return ExitCode::FAILURE;

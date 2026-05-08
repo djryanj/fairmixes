@@ -19,7 +19,6 @@ use crate::{
     RootPrefix
 };
 use crate::feeds;
-use crate::icons;
 use crate::paths::file_url;
 use crate::widgets::copy_button;
 
@@ -82,7 +81,7 @@ pub fn subscribe_html(
         let r_feed_choice = feed_choice(
             base_url,
             feeds::ATOM_FILENAME,
-            icons::ATOM,
+            faircamp_icons::ATOM,
             "Atom",
             prefix,
             translations
@@ -95,7 +94,7 @@ pub fn subscribe_html(
         let r_feed_choice = feed_choice(
             base_url,
             feeds::MEDIA_RSS_FILENAME,
-            &icons::rss(None),
+            &faircamp_icons::rss(None),
             "Media RSS",
             prefix,
             translations
@@ -108,7 +107,7 @@ pub fn subscribe_html(
         let r_feed_choice = feed_choice(
             base_url,
             feeds::PLAIN_RSS_FILENAME,
-            &icons::rss(None),
+            &faircamp_icons::rss(None),
             &translations.plain_rss,
             prefix,
             translations
@@ -121,7 +120,7 @@ pub fn subscribe_html(
         let r_feed_choice = feed_choice(
             base_url,
             feeds::PODCAST_RSS_FILENAME,
-            &icons::rss(None),
+            &faircamp_icons::rss(None),
             "Podcast RSS",
             prefix,
             translations

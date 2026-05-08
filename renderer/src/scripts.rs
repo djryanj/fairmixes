@@ -30,10 +30,3 @@ pub fn generate(
 
     Ok(())
 }
-
-/// Escapes `'` as `\'` and `\` as `\\`
-fn js_escape_inside_single_quoted_string(string: &str) -> String {
-    string
-        .replace('\\', "\\\\")
-        .replace('\'', "\\'")
-}

@@ -9,7 +9,6 @@ use indoc::formatdoc;
 use slint::ComponentHandle;
 
 use faircamp_core::PreprocessingError;
-use faircamp_core::server;
 use faircamp_renderer::Stats;
 
 use crate::{

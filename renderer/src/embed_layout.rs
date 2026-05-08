@@ -16,7 +16,6 @@ use crate::{
     Build,
     RootPrefix
 };
-use crate::icons;
 use crate::widgets::player_icon_templates;
 
 pub struct EmbedLayout;
@@ -39,7 +38,7 @@ impl EmbedLayout {
         let embeds_css_hash = AssetHashes::EMBEDS_CSS;
         let embeds_js_hash = build.asset_hashes.embeds_js.as_ref().unwrap();
 
-        let external_icon = icons::external(&translations.external_link);
+        let external_icon = faircamp_icons::external(&translations.external_link);
 
         let lang = &locale.language_code;
 

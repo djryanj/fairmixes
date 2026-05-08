@@ -1,0 +1,91 @@
+const rootPrefix = document.querySelector('.search').dataset.rootPrefix;
+const searchInput = document.querySelector('.search input');
+const searchResults = document.querySelector('.search div');
+
+let searchMessage;
+
+function initSearch() {
+    for (const item of searchItems) {
+        const link = document.createElement('a');
+        link.href = `${rootPrefix}${item.url}`;
+
+        const title = document.createElement('span');
+        title.textContent = item.title;
+        link.append(title);
+
+        if (item.default) {
+            const settingBadge = document.createElement('span');
+            settingBadge.classList.add('badge', 'default');
+            settingBadge.textContent = 'Default-able';
+            link.append(settingBadge);
+        } else if (item.setting) {
+            const settingBadge = document.createElement('span');
+            settingBadge.classList.add('badge', 'local');
+            settingBadge.textContent = 'Local-only';
+            link.append(settingBadge);
+        }
+
+        const section = document.createElement('span');
+        section.textContent = item.section;
+        link.append(section);
+
+        item.element = link;
+
+        searchResults.append(link);
+    }
+
+    searchMessage = document.createElement('div');
+    searchMessage.style.display = 'none';
+    searchResults.append(searchMessage);
+}
+
+function search(query) {
+    if (query.length) {
+        if (query.length < 2) {
+            for (const item of searchItems) {
+                item.element.style.display = 'none';
+            }
+
+            searchMessage.textContent = 'Enter at least 2 characters';
+            searchMessage.style.display = null;
+        } else {
+            const regexp = new RegExp(query.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i');
+
+            let anyShown = false;
+
+            for (const item of searchItems) {
+                const show = regexp.test(item.title);
+                item.element.style.display = show ? null : 'none';
+                anyShown ||= show;
+            }
+
+            if (anyShown) {
+                searchMessage.style.display = 'none';
+            } else {
+                searchMessage.textContent = 'Nothing found';
+                searchMessage.style.display = null;
+            }
+        }
+
+        searchResults.classList.add('active');
+    } else {
+        searchResults.classList.remove('active');
+    }
+}
+
+searchInput.addEventListener('input', event => {
+    if (!searchResults.childElementCount) {
+        initSearch();
+    }
+
+    const query = searchInput.value.trim();
+
+    search(query);
+})
+
+searchInput.addEventListener('keydown', event => {
+    if (event.key === 'Escape') {
+        searchInput.value = '';
+        search('');
+    }
+})

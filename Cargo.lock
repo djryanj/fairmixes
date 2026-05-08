@@ -2208,15 +2208,24 @@ dependencies = [
 ]
 
 [[package]]
-name = "faircamp-manual"
+name = "faircamp-docs"
 version = "1.7.0"
 dependencies = [
+ "base64",
  "enolib",
+ "faircamp-icons",
  "faircamp-util",
  "faircamp-version",
  "indoc",
  "pulldown-cmark",
  "slug",
+]
+
+[[package]]
+name = "faircamp-icons"
+version = "1.7.0"
+dependencies = [
+ "indoc",
 ]
 
 [[package]]
@@ -2226,6 +2235,7 @@ dependencies = [
  "base64",
  "chrono",
  "faircamp-core",
+ "faircamp-icons",
  "faircamp-translations",
  "faircamp-util",
  "faircamp-version",
@@ -5777,9 +5787,9 @@ dependencies = [
 
 [[package]]
 name = "pulldown-cmark"
-version = "0.13.0"
+version = "0.13.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "1e8bbe1a966bd2f362681a44f6edce3c2310ac21e4d5067a6e7ec396297a6ea0"
+checksum = "7c3a14896dfa883796f1cb410461aef38810ea05f2b2c33c5aded3649095fdad"
 dependencies = [
  "bitflags 2.11.0",
  "getopts",

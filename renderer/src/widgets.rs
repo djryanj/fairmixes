@@ -40,7 +40,6 @@ use crate::paths::{
     cover_image_160_target_filename,
     index_html_suffix
 };
-use crate::icons;
 
 // With this we are able to store the (visible) length of each name
 // (for determining truncation), while holding a rendered form of the
@@ -226,7 +225,7 @@ pub fn compact_track_identifier(
 /// A button enriched with data attributes that client scripting can use
 /// to copy the content (embed code or link) to clipboard and display success/failure state.
 pub fn copy_button(content_key: &str, content_value: &str, label: &str) -> String {
-    let copy_icon = icons::COPY;
+    let copy_icon = faircamp_icons::copy(None);
     formatdoc!(r##"
         <button data-{content_key}="{content_value}" data-copy>
             <span class="icon">{copy_icon}</span>
@@ -336,12 +335,12 @@ pub fn link_action(link: &Link, translations: &Translations) -> String {
     let target = &link.target;
 
     if link.anchor {
-        let more_icon = icons::more(None);
+        let more_icon = faircamp_icons::more(None);
         format!(r#"<a href="{target}">{more_icon} {e_label}</a>"#)
     } else {
         // Technically the label "External link" is not 100% accurate, as this
         // might also be a full link pointing to _this_ site itself.
-        let external_icon = icons::external(&translations.external_link);
+        let external_icon = faircamp_icons::external(&translations.external_link);
         format!(r#" <a href="{target}" target="_blank">{external_icon} <span>{e_label}</span></a>"#)
     }
 }
@@ -724,9 +723,9 @@ pub fn multitrack_cover_image_tiny_decorative(
 /// These are rendered alongside the release player and provide prepared and translated
 /// icons for the client side script to use.
 pub fn player_icon_templates(translations: &Translations) -> String {
-    let pause_icon = icons::pause(&translations.pause);
-    let play_icon = icons::play(&translations.play);
-    let loading_icon = icons::loading(&translations.loading);
+    let pause_icon = faircamp_icons::pause(&translations.pause);
+    let play_icon = faircamp_icons::play(&translations.play);
+    let loading_icon = faircamp_icons::loading(&translations.loading);
 
     formatdoc!(r#"
         <template id="pause_icon">
@@ -1053,7 +1052,7 @@ pub fn unlisted_badge(build: &Build) -> String {
 /// Markup for volume controls as used/shared by the release, track and
 /// embedded players
 pub fn volume_controls(translations: &Translations) -> String {
-    let volume_icon = icons::VOLUME;
+    let volume_icon = faircamp_icons::VOLUME;
     let t_volume = &translations.volume;
 
     formatdoc!(r#"

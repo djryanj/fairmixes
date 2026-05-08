@@ -73,6 +73,11 @@ pub fn parse(edition: Edition) -> ArgMatches {
         .help(r#"Configures the deploy destination (passed to rsync as [DEST] argument), e.g. "user@example.com:/var/www/example.com/music/""#)
         .long("deploy-destination");
 
+    let docs = Arg::new("docs")
+        .action(ArgAction::SetTrue)
+        .help("Opens the faircamp docs in your browser, does not do anything else.")
+        .long("docs");
+
     let exclude = Arg::new("exclude")
         .help(indoc!("
             Excludes all file paths that contain the specified pattern from being
@@ -103,11 +108,6 @@ pub fn parse(edition: Edition) -> ArgMatches {
             case-sensitive string comparison - no glob/regex.
         "))
         .long("include");
-
-    let manual = Arg::new("manual")
-        .action(ArgAction::SetTrue)
-        .help("Opens the faircamp manual in your browser, does not do anything else.")
-        .long("manual");
 
     let no_clean_urls = Arg::new("no-clean-urls")
         .action(ArgAction::SetTrue)
@@ -145,7 +145,7 @@ pub fn parse(edition: Edition) -> ArgMatches {
         .value_parser(value_parser!(PathBuf));
 
     if site_dir_required {
-        site_dir = site_dir.required_unless_present_any(["manual", "render-tree"]);
+        site_dir = site_dir.required_unless_present_any(["docs", "render-tree"]);
     }
 
     let theming_widget = Arg::new("theming-widget")
@@ -183,11 +183,11 @@ pub fn parse(edition: Edition) -> ArgMatches {
         .arg(debug_translations)
         .arg(deploy)
         .arg(deploy_destination)
+        .arg(docs)
         .arg(exclude)
         .arg(export_tree)
         .arg(ignore_errors)
         .arg(include)
-        .arg(manual)
         .arg(no_clean_urls)
         .arg(optimize_cache)
         .arg(preview)

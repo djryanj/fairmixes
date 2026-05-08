@@ -23,7 +23,6 @@ use crate::{
     RootPrefix,
     TrackPrefix
 };
-use crate::icons;
 use crate::paths::page_index_url;
 use crate::widgets::SPEED_CONTROLS;
 use crate::widgets::volume_controls;
@@ -87,7 +86,7 @@ pub fn track_embed_html(
     let speed_controls = if track.speed_controls { SPEED_CONTROLS } else { "" };
     let r_volume_controls = volume_controls(translations);
 
-    let play_icon = icons::play(&translations.play);
+    let play_icon = faircamp_icons::play(&translations.play);
     let t_playback_position = &translations.playback_position;
     let body = formatdoc!(r##"
         {track_rendered}

@@ -12,7 +12,10 @@ use faircamp_core::{
     SortDirection
 };
 use faircamp_util::ffs;
-use faircamp_util::url_safe_hash_base64;
+use faircamp_util::{
+    js_escape_inside_single_quoted_string,
+    url_safe_hash_base64
+};
 
 use crate::Build;
 use crate::paths::{
@@ -21,8 +24,6 @@ use crate::paths::{
     multitrack_page_prefix,
     track_page_prefix
 };
-
-use super::js_escape_inside_single_quoted_string;
 
 const BROWSER_JS: &str = include_str!(env!("FAIRCAMP_BROWSER_JS"));
 const BROWSER_JS_FILENAME: &str = "browser.js";

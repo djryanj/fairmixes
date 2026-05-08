@@ -4,11 +4,12 @@
 use indoc::formatdoc;
 
 use faircamp_util::ffs;
-use faircamp_util::url_safe_hash_base64;
+use faircamp_util::{
+    js_escape_inside_single_quoted_string,
+    url_safe_hash_base64
+};
 
 use crate::Build;
-
-use super::js_escape_inside_single_quoted_string;
 
 const PLAYER_JS: &str = include_str!(env!("FAIRCAMP_PLAYER_JS"));
 const PLAYER_JS_FILENAME: &str = "player.js";

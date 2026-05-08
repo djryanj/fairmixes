@@ -1,0 +1,815 @@
+<!--
+    SPDX-FileCopyrightText: 2025-2026 Simon Repp
+    SPDX-FileCopyrightText: 2025 marqh
+    SPDX-License-Identifier: CC0-1.0
+-->
+
+# Track
+
+Track manifests are an optional way to specify metadata and settings at the
+track level. A `track.eno` manifest **must** be placed inside a track
+directory. To set up a track directory simply take the audio file of the
+respective track and put it into its own directory (the naming of that
+directory is entirely up to you, it does not affect anything). That is then
+your track directory, where you also put the `track.eno` manifest in. For
+example:
+
+```folder_example
+Example EP/
+    cover.jpg
+    multitrack.eno
+    01 First Track/
+        cover.jpg
+        track.eno
+        01 First Track.mp3
+    02 Second Track.mp3
+    03 Third Track.mp3
+```
+
+As you can see, in a track directory you can also put an image file to be
+used as cover for that track - this is picked up automatically! Additionally,
+extra files in a track directory will be treated as *track extras*, by default
+separately downloadable from the track's download page.
+
+If you provide a cover image, use `description` within the [cover](#cover)
+option to include an image description for it. This image
+description functions as alt text, improving the accessibility of your site
+for people with limited vision, screen readers, etc.
+
+For all the things that can be customized in a `track.eno` manifest, see the
+options documented below (and the "at a glance" overview at the top of the
+page).
+
+
+## setting:artists
+
+If your audio file is not tagged, or the tags contain inaccurate values, or
+for any other reason, you can use the `track_artists` option to explicitly
+set one or multiple main artists for the track. Note that this can implicitly
+affect the main artist of a parent multitrack release (which can be explicitly
+set with the [ref:multitrack.artists] setting in the [ref:multitrack.eno] manifest too).
+
+To set a single artist for tracks on a release:
+
+```eno
+artists:
+- Alice
+```
+
+To set multiple artist for tracks on a release:
+
+```eno
+artists:
+- Alice
+- Bob
+```
+
+## default+setting:copy_link
+
+To disable the "Copy link" button (by default it's enabled) you can use the
+`copy_link` option, with either `enabled` or `disabled` as value.
+
+```eno
+copy_link: disabled
+```
+
+## setting:cover
+
+```eno
+cover:
+description = An ink drawing of a barren tree with monkeys in its branches
+file = cover.jpg
+```
+
+`file` is the path (or just filename) of the image, relative from the
+manifest's location.
+
+The `description` is used as image alt text, which improves accessibility
+for those visiting your site with screen readers.
+
+Note that track cover images are always displayed in square aspect ratio. If
+you supply a non-square image it will be square-cropped for display.
+
+## default+setting:download_access
+
+By default your visitors can only *stream* your tracks.
+
+To enable free downloads of a track all you need to do is set one or more
+download formats with the [download_formats](#download_formats) option.
+
+Beyond this, the `download_access` option controls how visitors can
+access downloads - by default as free downloads - but this can be changed to
+external downloads, downloads accessible through download codes, or downloads
+placed behind a soft paycurtain, and you can also disable access to downloads
+here.
+
+### Free downloads
+
+This is the default (you don't need to set it yourself), but in case you want
+to re-enable it in a manifest:
+
+```eno
+download_access: free
+```
+
+### External downloads
+
+If you want to use your faircamp site purely to let people stream your audio,
+but there is another place on the web where your track(s) can be
+downloaded, external downloads allow you to display a download button that
+merely takes people to the external download page.
+
+For example, to display a download button that takes people to `https://example.com/artist/purchase/`,
+simply use that url as the value for this setting:
+
+```eno
+download_access: https://example.com/artist/purchase/
+```
+
+### Download code(s)
+
+A download code (like a coupon/token) needs to be entered to access downloads.
+
+To protect downloads with a code:
+
+```eno
+download_access: code
+```
+
+In combination with this use the [download_code(s)](#download_codes) option to
+set the codes for accessing downloads and the [payment_info](#payment_info)
+option to provide a text that is displayed with the code input field (to give
+your audience directions on how to obtain a download code).
+
+### Soft Paycurtain
+
+A soft (i.e. not technically enforced) paycurtain needs to be passed before downloading.
+
+To provide downloads behind a soft paycurtain:
+
+```eno
+download_access: paycurtain
+```
+
+In combination with this option, use the [price](#price) and
+[payment_info](#payment_info) options to set a price and give instructions
+for where the payment can be made.
+
+### Disable downloads
+
+Downloads can also be disabled explicitly (e.g. if you quickly want to take them offline at some point):
+
+```eno
+download_access: disabled
+```
+
+## default+setting:download_codes
+
+To set a single download code that can be entered to access downloads:
+
+```eno
+download_code: crowdfunding2023
+```
+
+To set multiple download codes that can be entered to access downloads:
+
+```eno
+download_codes:
+- GOLDsupporter
+- SILVERsupporter
+```
+
+Note that you also need to use the [download_access](#download_access) option
+(`download_access: code`) to activate download codes. In addition it is highly
+recommended to use the [unlock_info](#unlock_info) option to provide a text that is
+displayed alongside the code input prompt.
+
+## default+setting:download_formats
+
+Sets the formats in which single tracks can be separately downloaded.
+By default none are specified, so this needs to be set in order to
+enable separate downloads for single tracks.
+
+To set a single download format:
+
+```eno
+download_formats: flac
+```
+
+To set multiple download formats:
+
+```eno
+download_formats:
+- flac
+- mp3
+- opus
+```
+
+All currently available formats:
+- `aac`
+- `aiff`
+- `alac`
+- `flac`
+- `mp3`
+- `ogg_vorbis`
+- `opus` (this is an alias for `opus_128`)
+- `opus_48`
+- `opus_96`
+- `opus_128`
+- `wav`
+
+In practice a minimal combination of a lossy state of the art format
+(e.g. `opus`), a lossy format with high compatibility (e.g. `mp3`) and a
+lossless format (e.g. `flac`) is recommended.
+
+## default+setting:download_links
+
+```eno
+download_links:
+- Platform A https://example.com/release/download/
+- Platform B https://...
+- https://...
+```
+
+You can supply any number of links to allow your listeners to download the
+track from other sites. Links can only be full urls (e.g.
+"https://example.com").
+
+For each link you can supply either just the bare link (e.g. `- https://...`, or
+(more commonly) add a label for the link, which can be put before or after the
+link itself (`- Example Label https://...` or `- https://... Example Label`).
+
+Note that you also need to use the [ref:download.access] option to actually enable download
+links, for instance:
+
+```eno
+download_access: external
+
+download_links:
+- https://example.com/release/download/
+- https://...
+```
+
+## default+setting:embedding
+
+This allows external sites to embed a widget that lets people play back the
+track from your site. The embed code can be copied from a page that is linked
+from each release or track page where embedding is enabled.
+
+Embedding is disabled by default. If you want to enable it you also need to
+set the catalog's [base_url](catalog-catalog-eno.html#base_url) (embeds work
+by displaying something from your site on another site, for this the other site
+needs to point to your site's address), and then set `embedding: enabled`,
+either in a catalog, artist, release or track manifest. If you set it `enabled`
+at the catalog level, you can also use `disabled` at lower level to
+re-disable it for specific releases.
+
+```eno
+embedding: enabled
+```
+
+## default+setting:extra_downloads
+
+Any additional files in a track directory besides the audio file, cover
+image and track.eno manifest are considered "extras" and by default
+offered as separate downloads on the track download page (think artwork, liner notes, lyrics,
+etc.).
+
+To turn this off and entirely omit track extras:
+
+```eno
+extra_downloads: disabled
+```
+
+To provide track extras as separate downloads (default behavior):
+
+```eno
+extra_downloads: enabled
+```
+
+Release downloads (zip archives) that include a track will also include the
+extras of that track if `extra_downloads` is `enabled` for the track and the
+`release_extras` option for the release is (or includes) `bundled`.
+
+## default+setting:extras_label
+
+If you provide additional files for download with a track(e.g. sheet music or
+liner notes as a PDF), those will, by default, be labelled as "Extras", both
+on the site, as well as potentially as a folder name in downloadable zip
+archives of your release.
+
+The `extras_label` setting allows you to customize the wording for this for
+your usecase (e.g. "Goodies", "Liner Notes", "Bonus material", etc.).
+
+```eno
+extras_label: Bonus content
+```
+
+## setting:homepage
+
+```eno
+homepage
+```
+
+Makes this track page the homepage of your site. There is only one homepage,
+so this setting can only be used in one place at a time.
+
+## setting:links
+
+```eno
+links:
+- Track review https://example.com/some-blog/some-review/
+- Another review https://example.com/another-blog/another-review/
+- Production credits #credits
+```
+
+You can supply any number of links, these are prominently displayed in
+the header/landing area of your track page. Links can be full urls (e.g.
+"https://example.com") or references to anchors within the page (e.g. "#about").
+
+For each link you can supply either just the bare link (e.g. `- https://example.com`, or
+(more commonly) add a label for the link, which can be put before or after the
+link itself (`- Example Label https://example.com` or `- https://example.com Example Label`).
+
+## default+setting:local_page
+
+```eno
+local_page: no
+```
+
+For the time being still experimental: Controls whether a dedicated page
+should be rendered for the track. This allows, for instance, to not render
+separate track pages for tracks on a multitrack release.
+
+## setting:more
+
+```eno
+-- more
+Recorded in the summer of '94 at West Callaghan Ranch, XE.
+
+Featuring Ted Tukowsky on Trombone and Lisa Merringfield on Theremin.
+-- more
+```
+
+This field lets you provide long-form content of any kind to augment the
+track page with: Liner notes, production staff credits, lyrics,
+making of stories, etc. When provided, this content appears right
+after the track player/waveform on the track page.
+
+The `more` field supports [Markdown](https://commonmark.org/help/).
+
+## default+setting:more_label
+
+```eno
+more_label: Lyrics
+```
+
+If you provide long-form content for your track (which can be anything
+you want, content-wise) through the [more](#more) field, by default there will be a
+link with the label "More" on your track page, leading to the section
+containing that content. This link and label will also appear right by the track
+where it appears on the release page. If you want to customize that label so it
+specifically refers to the type of content you are providing there, the
+`more_label` field allows you to do that. Some typical examples of custom
+labels one might use in the context of a track: "Lyrics", "Details", "Liner Notes",
+"About" etc.
+
+## default+setting:numbering
+
+```eno
+numbering: arabic-dotted
+```
+
+`numbering` allows configuration of the numbering style
+used for the track number, offering the following choices:
+
+- `arabic` (1 2 3 …)
+- `arabic-dotted` (1. 2. 3. …)
+- `arabic-padded` (01 02 03 …) (default)
+- `disabled` (Don't display track numbers)
+- `hexadecimal` (0x1 0x2 0x3 …)
+- `hexadecimal-padded` (0x01 0x02 0x03 …)
+- `roman` (I II III …)
+- `roman-dotted` (I. II. III. …)
+
+Most often you will set this either as a site-wide default or at the
+multitrack release level, i.e. in a `site.eno` or `multitrack.eno`
+manifest as:
+
+```eno
+track.numbering: hexadecimal-padded
+```
+
+## setting:offline
+
+```eno
+offline
+```
+
+Sets this track as offline. No page will be rendered for it, it won't be
+discoverable through the navigation, and no files for this track will be
+written to the build directory at all.
+
+## default+setting:payment_info
+
+This is used together with the `paycurtain` setting of the [download_access](#download_access)
+option (`download_access: paycurtain`) to set the text that is displayed before downloads are accessed.
+
+The general idea here is to provide external links to one or more payment,
+donation or patronage platforms that you use, be it liberapay, ko-fi, paypal,
+stripe, etc. You can use [Markdown](https://commonmark.org/help/) to place
+links, bullet points, etc. in the text.
+
+```eno
+-- payment_info
+Most easily you can transfer the money for your purchase
+via my [liberapay account](https://liberapay.com/somewhatsynthwave)
+
+Another option is supporting me through my [ko-fi page](https://ko-fi.com/satanclaus92)
+
+If you're in europe you can send the money via SEPA, contact me at
+[lila@thatawesomeartist42.com](mailto:lila@thatawesomeartist42.com) and I'll
+send you the account details.
+
+On Dec 19th I'm playing a show at *Substage Indenhoven* - you can get the
+digital album now and meet me at the merch stand in december in person to give
+me the money yourself as well, make sure to make a note of it though! :)
+-- payment_info
+```
+
+## default+setting:platform_integration
+
+Facebook's [Open Graph](https://ogp.me) metadata (and other adjacent
+protocols) are used by platforms to crawl and harvest content from
+(linked) websites in order to present them using a uniform "card" design
+pattern inside social feeds and timelines.
+
+By default, faircamp only renders metadata that is used to generate link previews
+whenever someone links to things on your faircamp site. This can be disabled with:
+
+```eno
+platform_integration: disabled
+```
+
+Open Graph properties that get rendered (when link previews are enabled) are
+the mandatory `og:title`, `og:image` (including `alt`, `height` and `width`),
+`og:type` (always as `website`) and `og:url` properties, as well as
+`og:locale` and `og:site_name`. Where present, the `synopsis` field is
+rendered as the `og:description` property additionally.
+
+In the near future faircamp will also gain support for rendering content
+embeds, that is, metadata and embed code that allows platforms to directly
+integrate a media player for your audio material in user timelines. You can
+already configure this with the setting below, but until it's implemented
+this will act identically to the `link_previews` setting.
+
+```eno
+platform_integration: content_embeds
+```
+
+The factory setting (in case you need to reset your own inherited default) can
+be set with:
+
+```eno
+platform_integration: link_previews
+```
+
+## default+setting:podcast.explicit
+
+```eno
+podcast.explicit: yes
+```
+
+Set this to `yes` if this track contains explicit language or adult content.
+
+## default+setting:price
+
+This is used together with the `paycurtain` setting of the [download_access](#download_access)
+option (`download_access: paycurtain`) to set the price for track downloads that is
+displayed before the downloads are accessed.
+
+For example in order to ask for 4€ for accessing the downloads of a track:
+
+```eno
+price: EUR 4+
+```
+
+The `price` option accepts an [ISO 4217](https://en.wikipedia.org/wiki/ISO_4217) currency code and a price range such as:
+
+- `USD 0+` (Name your price, including zero dollars as a valid option)
+- `3.50 GBP` (Exactly 3.50 Pounds)
+- `KRW 9080` (Exactly 9080 south korean won)
+- `INR 230+` (230 indian rupees or more)
+- `JPY 400-800` (Between 400 and 800 japanese yen)
+
+## setting:release_date
+
+The `release_date` field is currently used for sorting and for use as feed
+metadata only. On artist and catalog pages, releases that have the most
+recent date are displayed on top, followed by older ones and lastly followed
+by those that have no date specified at all (those will follow no intentional
+order).
+
+Release dates must be supplied strictly in the format `YYYY-MM-DD`, for instance:
+
+```eno
+release_date: 1999-12-31
+```
+
+## default+setting:searchable
+
+```eno
+searchable: no
+```
+
+Controls whether this track page shows up in the search navigation
+(by default it does).
+
+## default+setting:speed_controls
+
+By default, faircamp's audio player(s) provide no playback speed controls,
+assuming that it's intended for your audience to listen to the material at
+its original speed only (e.g. for music, where this is usually the norm).
+
+If you publish (e.g.) a narrative podcast or audio book and want people to
+listen to the narration at their desired speed, you can enable playback speed
+controls with this option:
+
+```eno
+speed_controls: enabled
+```
+
+By using `disabled` as value this setting can also be reverted.
+
+## default+setting:streaming_quality
+
+```eno
+streaming_quality: frugal
+```
+
+You can set the encoding quality for streaming from `standard` (the
+default) to `frugal`. This uses considerably less bandwidth, reduces
+emissions and improves load times for listeners, especially on slow
+connections.
+
+## setting:synopsis
+
+```eno
+-- synopsis
+Nobody thought it possible, until somebody did it. The track that started it all!
+-- synopsis
+```
+
+A short (256 characters max), plaintext introduction text for your track,
+this is prominently featured atop your track page.
+
+## default+setting:tags
+
+By default faircamp strips all metadata off the audio files that you supply
+when it transcodes them for streaming and downloading, only adding back those
+tags that it needs and manages itself, i.e. the title, track number, artist
+(s), release artist(s) and release title. The `tags` option lets you control
+this behavior:
+
+Set it to `copy` and faircamp will transfer all tags 1:1 from the
+source file onto the transcoded files, as you provided them.
+
+```eno
+tags: copy
+```
+
+Set it to `remove` and faircamp will produce entirely untagged files for
+streaming and download.
+
+```eno
+tags: remove
+```
+
+In order to assert fine-grained control over tags, you can also specify
+precise behavior per tag. The available tags at this point are `album`,
+`album_artist`, `artist`, `image`, `title` and `track` (= track number). The
+available actions for each tag are `copy` (copy 1:1 from the source audio
+files) and `rewrite` (set it from whichever information you implicitly or
+explicitly gave faircamp that would override the original tag, or fall back
+to the original tag value if there is no override). There is also `remove`,
+but as any tag you don't explicitly provide in this form is implicitly set
+to be removed, this is redundant. Note that support for writing embedded
+cover images differs wildly between target formats, at this point pretty much
+only the `flac` and `mp3` formats can be expected to reliably contain them,
+no matter what you specify for `image`.
+
+A random example of this:
+
+```eno
+tags:
+album = rewrite
+album_artist = remove
+artist = rewrite
+image = copy
+title = copy
+track = copy
+```
+
+The default behavior can be explicitly (re-)applied with the `normalize` option.
+
+```eno
+tags: normalize
+```
+
+When written out explicitly using the fine-grained notation, the default behavior
+(that is, `tags: normalize`) corresponds to the following settings:
+
+```eno
+tags:
+album = rewrite
+album_artist = rewrite
+artist = rewrite
+image = remove
+title = rewrite
+track = rewrite
+```
+
+## default+setting:theme
+
+With this you can adjust the visual appearance of your faircamp site.
+
+Theme customizations can be made in a top-level manifest at the root of the
+catalog (setting the theme for the homepage and all release pages), but
+they can also be made locally for a group of releases or for each release
+on its own.
+
+> Tip: There is a `--theming-widget` CLI option that lets you interactively
+> explore color-related theme settings. Just build your catalog with the option enabled and
+> every page will then contain the theming widget (don't forget to turn it off
+> before deployment).
+
+### Base
+
+```eno
+theme:
+base = light
+```
+
+This sets the overall appearance, choose between `dark` (the default) and `light`.
+
+### Dynamic range
+
+```eno
+theme:
+dynamic_range = 24
+```
+
+At the highest dynamic range (100%) the theme appears the most "black" or "white"
+(depending on your theme `base`) and the least colorful (depending on your chroma
+settings, see below). The lower the dynamic range (0% being the default) the more it
+will have a differentiated gray feeling (again interacting with your theme `base`),
+and become over-all more colorfully tinted with rising base chroma levels. Tip: By
+trying different values with the --theming-widget option you can interactively get
+a good feeling of what this does and how you want to set it.
+
+### Detail color adjustments
+
+```eno
+theme:
+accent_brightening = 85
+accent_chroma = 50
+accent_hue = 23
+base_chroma = 34
+base_hue = 180
+```
+
+A site's theme is initially monochromatic (without color).
+
+With `base_chroma` (0-100 (%)) you can control the overall "colorfulness"
+of your site, while the `base_hue` (0-360 (degrees)) setting adjusts
+what base color the theme is built on.
+
+Some elements on the page are accentuated (prominent buttons and the
+"timeline" of the audio player). The colorfulness of the accentuation can be
+customized with the `accent_chroma` (0-100 (%)) setting, while the
+`accent_hue` (0-360 (degrees)) setting adjusts its shade. The
+`accent_brightening` (0-100 (%)) setting allows you to brighten or darken
+this color accent (it's at 50% by default), which allows for stronger
+and deeper colors still.
+
+### Background image
+
+```eno
+theme:
+background_alpha = 23
+background_image = squiggly_monsters_texture.jpg
+```
+
+The previously described settings can be handled carefree - no matter the settings,
+your site will stay readable (at worst it may look funny). When you set a
+background image however, choose carefully what image you use and how opaque
+you make it. Sharp details and strong contrasts within the image and against
+the text of the site will render the site hard to read or even unreadable.
+That said, `background_image` lets you reference the image to use, and with
+`background_alpha` (0-100 (%)) you can optionally control its opaqueness.
+
+## default+setting:theme.font
+
+By default, faircamp bundles and uses the [Barlow](https://tribby.com/fonts/barlow/)
+font on a generated site, but alternatively you can also configure your site to only
+use your visitors' system font(s):
+
+Using the standard sans serif font from the system of the visitor:
+
+```eno
+theme.font: system-sans
+```
+
+Using the standard serif font from the system of the visitor:
+
+```eno
+theme.font: system-serif
+```
+
+Using the standard monospace font from the system of the visitor:
+
+```eno
+theme.font: system-mono
+```
+
+To reset to faircamp's bundled default font:
+
+```eno
+theme.font: bundled-default
+```
+
+Usage of custom fonts entails complexities and responsibilities that faircamp
+can not generically automate away, therefore this requires manual integration
+through the [ref:site.assets] and [ref:site.metadata] options - this also
+gives a great amount of flexibility, including the possibility to use multiple
+fonts and tweak their integration down to the last detail where needed.
+
+## default+setting:theme.round_corners
+
+To give a softer feel to your page, set the `round_corners` option to
+`enabled`, this will add a round corner to your cover images:
+
+```eno
+theme.round_corners: enabled
+```
+
+By setting it to `disabled` you can restore the default behavior:
+
+```eno
+theme.round_corners: enabled
+```
+
+## default+setting:theme.waveforms
+
+By default, the width of each track's waveform on a multitrack release page
+will render at a different length, reflecting the duration of the track in
+relation to the longest track on the release - for instance if the longest
+track on a release is about two minutes long, that one will span the full
+width, but another track that is only about one minute long will span only
+half of that width. If you publish releases whose tracks have wildly varying
+lengths, shorter tracks might get very narrow in the interface. If this is a
+concern to you, or you just generally want all tracks to be full-width as an
+aesthetic choice, you can enable this alternative behavior with this
+setting:
+
+```eno
+theme.waveforms: absolute
+```
+
+You can also disable waveforms altogether, resulting in a more compact layout:
+
+```eno
+theme.waveforms: disabled
+```
+
+With `relative` you can restore the default waveform behavior:
+
+```eno
+theme.waveforms: relative
+```
+
+## setting:title
+
+The track title is automatically derived from the audio file metadata
+(title tag) or filename of the track, however you can also override it with
+this option.
+
+```eno
+title: Is it Friday yet?
+```
+
+## default+setting:unlock_info
+
+In combination with the `code` setting of the [download_access](#download_access)
+option (`download_access: code`) and [download_code(s)](#download_codes) option, this
+option lets you set the text that is displayed to your visitors when they are prompted for
+a download code. Usually you will want to put instructions in the text that tell your
+visitors how they can obtain a download code.
+
+```eno
+-- unlock_info
+You should have received a download code in your confirmation mail
+for this year's crowdfunding. Stay tuned in case you missed it,
+we're currently planning the next run!
+-- unlock_info
+```

@@ -24,7 +24,6 @@ use crate::{
 };
 use crate::cover_opengraph_image;
 use crate::format_duration;
-use crate::icons;
 use crate::paths::{
     cover_image_160_target_filename,
     index_suffix,
@@ -68,7 +67,7 @@ pub fn multitrack_html(
                     t_unlock_permalink.hash(hasher);
                 });
 
-                let unlock_icon = icons::unlock(&translations.unlock);
+                let unlock_icon = faircamp_icons::unlock(&translations.unlock);
                 let t_download = &translations.download;
 
                 formatdoc!(r#"
@@ -83,7 +82,7 @@ pub fn multitrack_html(
         }
         DownloadAccessBundle::Disabled => String::new(),
         DownloadAccessBundle::External { download_links } => {
-            let external_icon = icons::external(&translations.external_link);
+            let external_icon = faircamp_icons::external(&translations.external_link);
             let t_download = &translations.download;
 
             // TODO: Implement label+url handling (currently discarding label
@@ -107,7 +106,7 @@ pub fn multitrack_html(
                     t_downloads_permalink.hash(hasher);
                 });
 
-                let download_icon = icons::DOWNLOAD;
+                let download_icon = faircamp_icons::DOWNLOAD;
                 let t_download = &translations.download;
                 formatdoc!(r#"
                     <a href="{multitrack_prefix}{t_downloads_permalink}/{page_hash}{index_suffix}">
@@ -127,7 +126,7 @@ pub fn multitrack_html(
                     t_purchase_permalink.hash(hasher);
                 });
 
-                let buy_icon = icons::buy(&translations.buy);
+                let buy_icon = faircamp_icons::buy(&translations.buy);
                 let t_download = &translations.download;
                 formatdoc!(r#"
                     <a href="{multitrack_prefix}{t_purchase_permalink}/{page_hash}{index_suffix}">
@@ -145,8 +144,8 @@ pub fn multitrack_html(
 
     let t_play = &translations.play;
 
-    let more_icon = icons::more(Some(&translations.more));
-    let play_icon = icons::play(t_play);
+    let more_icon = faircamp_icons::more(Some(&translations.more));
+    let play_icon = faircamp_icons::play(t_play);
 
     let varying_track_artists = multitrack.varying_track_artists();
 
@@ -431,7 +430,7 @@ pub fn multitrack_html(
         if multitrack.feeds.any_requested() {
             let t_subscribe = &translations.subscribe;
             let t_subscribe_permalink = &translations.subscribe_permalink;
-            let feed_icon = icons::feed(&translations.feed);
+            let feed_icon = faircamp_icons::feed(&translations.feed);
 
             let subscribe_link = format!(r#"
                 <a href="{multitrack_prefix}{t_subscribe_permalink}{index_suffix}">
@@ -445,7 +444,7 @@ pub fn multitrack_html(
 
         if multitrack.m3u  {
             let t_m3u_playlist = &translations.m3u_playlist;
-            let stream_icon = icons::STREAM;
+            let stream_icon = faircamp_icons::STREAM;
 
             let m3u_playlist_link = formatdoc!(r#"
                 <a href="{multitrack_prefix}{M3U_PLAYLIST_FILENAME}">
@@ -459,7 +458,7 @@ pub fn multitrack_html(
 
         if multitrack.embedding {
             let t_embed = &translations.embed;
-            let embed_icon = icons::embed(t_embed);
+            let embed_icon = faircamp_icons::embed(t_embed);
 
             let embed_link = formatdoc!(r#"
                 <a href="{multitrack_prefix}embed_codes{index_suffix}">
@@ -528,7 +527,7 @@ pub fn multitrack_html(
     let speed_controls = if multitrack.speed_controls { SPEED_CONTROLS } else { "" };
     let r_volume_controls = volume_controls(translations);
 
-    let next_track_icon = icons::next_track(&translations.next_track);
+    let next_track_icon = faircamp_icons::next_track(&translations.next_track);
     let body = formatdoc!(r##"
         <div class="page">
             <div class="page_split">

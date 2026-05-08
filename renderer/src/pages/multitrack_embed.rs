@@ -22,7 +22,6 @@ use crate::{
     RootPrefix,
     Truncation
 };
-use crate::icons;
 use crate::paths::{
     index_suffix,
     page_index_url
@@ -127,9 +126,9 @@ pub fn multitrack_embed_html(
     let speed_controls = if multitrack.speed_controls { SPEED_CONTROLS } else { "" };
     let r_volume_controls = volume_controls(translations);
 
-    let next_track_icon = icons::next_track(&translations.next_track);
-    let play_icon = icons::play(&translations.play);
-    let previous_track_icon = icons::previous_track(&translations.previous_track);
+    let next_track_icon = faircamp_icons::next_track(&translations.next_track);
+    let play_icon = faircamp_icons::play(&translations.play);
+    let previous_track_icon = faircamp_icons::previous_track(&translations.previous_track);
     let t_playback_position = &translations.playback_position;
     let body = formatdoc!(r##"
         {tracks_rendered}

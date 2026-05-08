@@ -6,7 +6,8 @@ members = [
     "cli",
     "core",
     "desktop",
-    "manual",
+    "docs",
+    "icons",
     "renderer",
     "translations",
     "util",
@@ -60,7 +61,7 @@ oxc_minifier = "0.114.0"
 oxc_parser = "0.114.0"
 oxc_span = "0.114.0"
 pacmog = "0.6.0"
-pulldown-cmark = { default-features = false, features = ["html", "simd"], version = "0.13.0" }
+pulldown-cmark = { default-features = false, features = ["html", "simd"], version = "0.13.3" }
 rand = "0.10.0"
 rand_chacha = "0.10.0"
 rayon = "1.11.0"

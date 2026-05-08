@@ -26,7 +26,6 @@ mod catalog;
 mod embed_layout;
 mod favicon;
 mod feeds;
-mod icons;
 mod img_attributes;
 mod layout;
 mod m3u;

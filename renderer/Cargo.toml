@@ -15,6 +15,7 @@ oxc_span = { optional = true, workspace = true }
 [dependencies]
 chrono.workspace = true
 faircamp-core = { path = "../core" }
+faircamp-icons = { path = "../icons" }
 faircamp-translations = { path = "../translations" }
 faircamp-util = { path = "../util" }
 faircamp-version = { path = "../version" }

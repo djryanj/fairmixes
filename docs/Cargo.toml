@@ -1,0 +1,19 @@
+# SPDX-FileCopyrightText: 2021-2026 Simon Repp
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+[build-dependencies]
+base64.workspace = true
+
+[dependencies]
+enolib.workspace = true
+faircamp-icons = { path = "../icons" }
+faircamp-util = { path = "../util" }
+faircamp-version = { path = "../version" }
+indoc.workspace = true
+pulldown-cmark.workspace = true
+slug.workspace = true
+
+[package]
+edition.workspace = true
+name = "faircamp-docs"
+version.workspace = true

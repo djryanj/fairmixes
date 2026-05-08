@@ -29,7 +29,6 @@ use crate::{
 };
 use crate::cover_opengraph_image;
 use crate::format_duration;
-use crate::icons;
 use crate::paths::{
     cover_image_160_target_filename,
     index_suffix,
@@ -73,7 +72,7 @@ pub fn track_html(
                     t_unlock_permalink.hash(hasher);
                 });
 
-                let unlock_icon = icons::unlock(&translations.unlock);
+                let unlock_icon = faircamp_icons::unlock(&translations.unlock);
                 let t_downloads = &translations.downloads;
 
                 Some(formatdoc!(r#"
@@ -88,7 +87,7 @@ pub fn track_html(
         }
         DownloadAccessBundle::Disabled => None,
         DownloadAccessBundle::External { download_links } => {
-            let external_icon = icons::external(&translations.external_link);
+            let external_icon = faircamp_icons::external(&translations.external_link);
             let t_download = &translations.download;
 
             // TODO: Implement label+url handling (currently discarding label
@@ -112,7 +111,7 @@ pub fn track_html(
                     t_downloads_permalink.hash(hasher);
                 });
 
-                let download_icon = icons::DOWNLOAD;
+                let download_icon = faircamp_icons::DOWNLOAD;
                 let t_downloads = &translations.downloads;
 
                 Some(formatdoc!(r#"
@@ -133,7 +132,7 @@ pub fn track_html(
                     t_purchase_permalink.hash(hasher);
                 });
 
-                let buy_icon = icons::buy(&translations.buy);
+                let buy_icon = faircamp_icons::buy(&translations.buy);
                 let t_downloads = &translations.downloads;
                 Some(formatdoc!(r#"
                     <a href="{track_prefix}{t_purchase_permalink}/{page_hash}{index_suffix}">
@@ -175,7 +174,7 @@ pub fn track_html(
     let time;
     let waveform_and_audio;
 
-    let play_icon = icons::play(&translations.play);
+    let play_icon = faircamp_icons::play(&translations.play);
 
     if let Some(track_audio) = &track.audio {
         let audio_sources = track_audio.assets
@@ -320,7 +319,7 @@ pub fn track_html(
             Some(label) => label,
             None => *translations.more
         };
-        let more_icon = icons::more(Some(&translations.more));
+        let more_icon = faircamp_icons::more(Some(&translations.more));
         let more_link = formatdoc!(r##"
             <a class="more" href="#more">
                 {more_icon} {more_label}
@@ -394,7 +393,7 @@ pub fn track_html(
     }
 
     if track.embedding && site.base_url.is_some() {
-        let embed_icon = icons::embed(&translations.embed);
+        let embed_icon = faircamp_icons::embed(&translations.embed);
         let t_embed = &translations.embed;
         // TODO: /embed/ uses no embed_permalink translation? Should(n't) it?
         //       Later note: A reason against translation might be url stability.
