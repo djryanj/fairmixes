@@ -3,22 +3,26 @@
 
 import { ComboBox, Palette } from "std-widgets.slint";
 
+import { EditorState } from "editor/editor_state.slint";
 import { Globals } from "globals.slint";
+import { ActivePane } from "model.slint";
 
 export component PaneSwitcher inherits Rectangle {
-    callback switched(pane: string);
-
     in property <string> heading;
-    in property <[string]> panes;
+    in property <[string]> pane_labels;
+    in property <[ActivePane]> pane_values;
     in property <length> parent_width;
     in property <string> source_path;
 
-    property <LayoutAlignment> inner_alignment;
     property <bool> wide_layout: parent_width > 52rem;
 
     background: Palette.background;
     height: 3rem;
     y: 0;
+
+    function switch(index: int) {
+        EditorState.active_pane = pane_values[index];
+    }
 
     states [
         compact when !wide_layout : {
@@ -66,8 +70,9 @@ export component PaneSwitcher inherits Rectangle {
             alignment: center;
 
             ComboBox {
-                model: panes;
-                selected(value) => switched(value);
+                current-index: Globals.get_active_pane_index(EditorState.active_pane, pane_values);
+                model: pane_labels;
+                selected(value) => switch(self.current-index);
             }
         }
     }
@@ -90,8 +95,9 @@ export component PaneSwitcher inherits Rectangle {
             alignment: center;
 
             ComboBox {
-                model: panes;
-                selected(value) => switched(value);
+                current-index: Globals.get_active_pane_index(EditorState.active_pane, pane_values);
+                model: pane_labels;
+                selected(value) => switch(self.current-index);
             }
         }
     }

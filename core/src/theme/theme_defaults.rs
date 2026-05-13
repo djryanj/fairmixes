@@ -64,6 +64,32 @@ impl ThemeDefaultChains {
             waveforms: self.waveforms.merge(&defaults.waveforms, origin)
         }
     }
+
+    pub fn new() -> ThemeDefaultChains {
+        ThemeDefaultChains {
+            cover_generator: DefaultChain::new(),
+            dark: DefaultChain::new(),
+            font: DefaultChain::new(),
+            mode: DefaultChain::new(),
+            light: DefaultChain::new(),
+            round_corners: DefaultChain::new(),
+            waveforms: DefaultChain::new()
+        }
+    }
+
+    pub fn push_defaults(
+        &mut self,
+        defaults: &ThemeDefaults,
+        origin: &Origin
+    ) {
+        self.cover_generator.push(&defaults.cover_generator, origin);
+        self.dark.push(&defaults.dark, origin);
+        self.font.push(&defaults.font, origin);
+        self.mode.push(&defaults.mode, origin);
+        self.light.push(&defaults.light, origin);
+        self.round_corners.push(&defaults.round_corners, origin);
+        self.waveforms.push(&defaults.waveforms, origin);
+    }
 }
 
 impl ThemeDefaults {
@@ -159,18 +185,6 @@ impl ThemeDefaults {
             light: Setting::new("theme.light", scope),
             round_corners: Setting::new("theme.round_corners", scope),
             waveforms: Setting::new("theme.waveforms", scope)
-        }
-    }
-
-    pub fn propagate(&self, origin: &Origin) -> ThemeDefaultChains {
-        ThemeDefaultChains {
-            cover_generator: self.cover_generator.propagate(origin),
-            dark: self.dark.propagate(origin),
-            font: self.font.propagate(origin),
-            mode: self.mode.propagate(origin),
-            light: self.light.propagate(origin),
-            round_corners: self.round_corners.propagate(origin),
-            waveforms: self.waveforms.propagate(origin)
         }
     }
 }

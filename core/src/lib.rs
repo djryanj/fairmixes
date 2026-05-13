@@ -48,7 +48,6 @@ mod rsync;
 mod scope;
 mod server_defaults;
 mod site;
-mod site_defaults;
 mod site_group;
 mod site_metadata;
 mod site_subdir;
@@ -64,6 +63,7 @@ mod track;
 mod track_group;
 mod track_numbering;
 mod util;
+mod universal_settings;
 
 pub mod server;
 
@@ -99,11 +99,10 @@ use image::{
     ImageView
 };
 use manifest::{
+    Emit,
     Emitter,
     ErrorCollector,
     Manifest,
-    NoDefaults,
-    NoLocals,
     UnrecognizedOptionError
 };
 use markdown::HtmlAndStripped;
@@ -115,7 +114,7 @@ use procedural_cover::{
     ProceduralCoverMutable,
     ProceduralCoverSnapshot
 };
-use site_defaults::{SiteDefaultChains, SiteDefaults};
+use site::SiteDefaultChains;
 use site_metadata::SiteMetadataToken;
 use source_file_signature::{FileMeta, SourceHash};
 use tags::ImageEmbed;
@@ -124,7 +123,7 @@ pub use artist::{
     Artist,
     ArtistDefaultChains,
     ArtistDefaults,
-    ArtistOptions
+    ArtistSettings
 };
 pub use audio_format_family::AudioFormatFamily;
 pub use cache::{Cache, CacheOptimization};
@@ -132,7 +131,7 @@ pub use catalog::{
     Catalog,
     CatalogDefaultChains,
     CatalogDefaults,
-    CatalogOptions
+    CatalogSettings
 };
 pub use context::Context;
 pub use cover_generator::CoverGenerator;
@@ -174,7 +173,7 @@ pub use multitrack::{
     Multitrack,
     MultitrackDefaultChains,
     MultitrackDefaults,
-    MultitrackOptions,
+    MultitrackSettings,
     Presentation
 };
 pub use multitrack_subdir::MultitrackSubdir;
@@ -231,7 +230,7 @@ pub use site::{
     ReleaseArc,
     ReleaseRef,
     Site,
-    SiteOptions,
+    SiteSettings,
     UpdateError
 };
 pub use site_group::SiteGroup;
@@ -261,7 +260,8 @@ pub use track::{
     Track,
     TrackDefaultChains,
     TrackDefaults,
-    TrackOptions
+    TrackSettings
 };
 pub use track_group::TrackGroup;
 pub use track_numbering::{TrackNumber, TrackNumbering};
+pub use universal_settings::UniversalSettings;

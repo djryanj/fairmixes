@@ -12,7 +12,6 @@ use crate::{
     Cache,
     Context,
     DerivedScope,
-    Emitter,
     Error,
     FairDir,
     Feeds,
@@ -20,7 +19,6 @@ use crate::{
     ImageView,
     Link,
     Manifest,
-    NoDefaults,
     Permalink,
     PlatformIntegration,
     PodcastCategory,
@@ -38,10 +36,10 @@ use crate::{
 };
 
 mod artist_defaults;
-mod artist_options;
+mod artist_settings;
 
 pub use artist_defaults::{ArtistDefaultChains, ArtistDefaults};
-pub use artist_options::ArtistOptions;
+pub use artist_settings::ArtistSettings;
 
 #[derive(Clone, Debug)]
 pub struct Artist {
@@ -54,8 +52,8 @@ pub struct Artist {
     /// (i.e. get their own page) with this flag. This helps us to correctly
     /// link to their pages where needed.
     pub featured: bool,
-    pub manifest: Manifest<NoDefaults, ArtistOptions>,
-    /// Relative path of the artist directory in the catalog directory
+    pub manifest: Manifest<ArtistSettings>,
+    /// Relative path of the artist directory in the site directory
     /// (for instance used to augment permalink conflict errors with
     /// additional info for resolving the conflict).
     pub source_path: SourcePath
@@ -66,12 +64,12 @@ impl Artist {
     /// their alias name on that release/track stays unaltered, but the
     /// artist is, and remains, mapped to that release/track throughout.
     pub fn aliases(&self) -> Vec<String> {
-        self.manifest.locals.aliases.last_value_cloned()
+        self.manifest.settings.aliases.last_value_cloned()
             .unwrap_or(Vec::new())
     }
 
     pub fn aliases_ref(&self) -> Vec<&String> {
-        self.manifest.locals.aliases.value()
+        self.manifest.settings.aliases.value()
             .map(|vec| vec.iter().collect())
             .unwrap_or(Vec::new())
     }
@@ -97,7 +95,7 @@ impl Artist {
 
                 let result = match *scope {
                     Scope::Artist => {
-                        self.manifest.locals.read(
+                        self.manifest.settings.read(
                             cache,
                             context,
                             &dir,
@@ -107,10 +105,10 @@ impl Artist {
                         )
                     }
                     Scope::Catalog |
-                    Scope::Global |
                     Scope::Site |
                     Scope::Multitrack |
-                    Scope::Track => {
+                    Scope::Track |
+                    Scope::Universal => {
                         let error = UnrecognizedOptionError::bad_scope(allowed_scopes.to_vec());
                         Err(error)
                     }
@@ -138,7 +136,7 @@ impl Artist {
     }
 
     pub fn copy_link(&self) -> bool {
-        self.manifest.locals.copy_link
+        self.manifest.settings.copy_link
             .value()
             .or(self.default_chains.copy_link.closest())
             .map(|enabled_bool| enabled_bool.into())
@@ -161,7 +159,7 @@ impl Artist {
     /// an internal artist page, but instead link to the artist on
     /// an external page.
     pub fn external_page(&self) -> Option<&String> {
-        self.manifest.locals.external_page
+        self.manifest.settings.external_page
             .value()
             .map(|external_url| external_url.as_string())
     }
@@ -175,18 +173,18 @@ impl Artist {
     /// Bob, turning one false release/track artist ("Alice feat. Bob") into
     /// two ("Alice", "Bob").
     pub fn false_aliases(&self) -> Vec<String> {
-        self.manifest.locals.false_aliases.last_value_cloned()
+        self.manifest.settings.false_aliases.last_value_cloned()
             .unwrap_or(Vec::new())
     }
 
     pub fn false_aliases_ref(&self) -> Vec<&String> {
-        self.manifest.locals.false_aliases.value()
+        self.manifest.settings.false_aliases.value()
             .map(|vec| vec.iter().collect())
             .unwrap_or(Vec::new())
     }
 
     pub fn feeds(&self) -> Feeds {
-        self.manifest.locals.feeds
+        self.manifest.settings.feeds
             .value()
             .or(self.default_chains.feeds.closest())
             .cloned()
@@ -194,11 +192,11 @@ impl Artist {
     }
 
     pub fn homepage(&self) -> bool {
-        self.manifest.locals.homepage.is_set() || false
+        self.manifest.settings.homepage.is_set() || false
     }
 
     pub fn image(&self) -> Option<&ImageView> {
-        self.manifest.locals.image
+        self.manifest.settings.image
             .value()
             .map(|image_reference| &image_reference.image_view)
             .or_else(|| {
@@ -209,26 +207,26 @@ impl Artist {
     }
 
     pub fn image_description(&self) -> Option<&String> {
-        self.manifest.locals.image_description
+        self.manifest.settings.image_description
             .value()
             .map(|multiline_string| &multiline_string.content)
     }
 
     pub fn links(&self) -> &[Link] {
-        self.manifest.locals.links
+        self.manifest.settings.links
             .value()
             .map(|vec| vec.as_slice())
             .unwrap_or(&[])
     }
 
     pub fn local_page(&self) -> bool {
-        self.manifest.locals.local_page.is_set() || true
+        self.manifest.settings.local_page.is_set() || true
     }
 
     /// Whether an m3u playlist should be generated and provided for the
     /// artist
     pub fn m3u(&self) -> bool {
-        self.manifest.locals.m3u
+        self.manifest.settings.m3u
             .value()
             .or(self.default_chains.m3u.closest())
             .map(|enabled_bool| enabled_bool.into())
@@ -236,14 +234,14 @@ impl Artist {
     }
 
     pub fn more(&self) -> Option<&String> {
-        self.manifest.locals.more.value()
+        self.manifest.settings.more.value()
             .map(|multiline_string| &multiline_string.content)
     }
 
     /// Optional override label for the button that (by default) says "More" on the
     /// artist page and points to additional long-form content for the artist.
     pub fn more_label(&self) -> Option<&String> {
-        self.manifest.locals.more_label
+        self.manifest.settings.more_label
             .value()
             .or(self.default_chains.more_label.closest())
     }
@@ -252,7 +250,7 @@ impl Artist {
         default_chains: ArtistDefaultChains,
         source_path: SourcePath
     ) -> Artist {
-        let manifest = Manifest::new(NoDefaults, ArtistOptions::new());
+        let manifest = Manifest::new(ArtistSettings::new());
 
         Artist {
             automatic_image: None,
@@ -266,20 +264,20 @@ impl Artist {
     }
 
     pub fn name(&self) -> &str {
-        match self.manifest.locals.name.value() {
+        match self.manifest.settings.name.value() {
             Some(name) => name,
             None => self.source_path.final_dir_unchecked()
         }
     }
 
     pub fn offline(&self) -> bool {
-        self.manifest.locals.offline.is_set() || false
+        self.manifest.settings.offline.is_set() || false
     }
 
     /// Returns either the manually specified permalink from the manifest, or
     /// a permalink dynamically generated from the name
     pub fn permalink(&self) -> Permalink {
-        if let Some(permalink) = self.manifest.locals.permalink.value() {
+        if let Some(permalink) = self.manifest.settings.permalink.value() {
             return permalink.clone();
         }
 
@@ -319,7 +317,7 @@ impl Artist {
     }
 
     pub fn platform_integration(&self) -> PlatformIntegration {
-        self.manifest.locals.platform_integration
+        self.manifest.settings.platform_integration
             .value()
             .or(self.default_chains.platform_integration.closest())
             .copied()
@@ -327,7 +325,7 @@ impl Artist {
     }
 
     pub fn podcast_categories(&self) -> &[PodcastCategory] {
-        self.manifest.locals.podcast.categories
+        self.manifest.settings.podcast.categories
             .value()
             .or(self.default_chains.podcast.categories.closest())
             .map(|vec| vec.as_slice())
@@ -335,7 +333,7 @@ impl Artist {
     }
 
     pub fn podcast_explicit(&self) -> bool {
-        self.manifest.locals.podcast.explicit
+        self.manifest.settings.podcast.explicit
             .value()
             .or(self.default_chains.podcast.explicit.closest())
             .map(|yes_bool| yes_bool.into())
@@ -405,52 +403,52 @@ impl Artist {
     }
 
     pub fn searchable(&self) -> bool {
-        self.manifest.locals.searchable.is_set() || true
+        self.manifest.settings.searchable.is_set() || true
     }
 
     pub fn synopsis(&self) -> Option<&String> {
-        self.manifest.locals.synopsis.value()
+        self.manifest.settings.synopsis.value()
             .map(|multiline_string| &multiline_string.content)
     }
 
     pub fn theme(&self) -> Theme {
-        let cover_generator = self.manifest.locals.theme.cover_generator
+        let cover_generator = self.manifest.settings.theme.cover_generator
             .value()
             .or(self.default_chains.theme.cover_generator.closest())
             .copied()
             .unwrap_or_default();
 
-        let dark = self.manifest.locals.theme.dark
+        let dark = self.manifest.settings.theme.dark
             .value()
             .or(self.default_chains.theme.dark.closest())
             .cloned()
             .unwrap_or(ThemePaint::new());
 
-        let font = self.manifest.locals.theme.font
+        let font = self.manifest.settings.theme.font
             .value()
             .or(self.default_chains.theme.font.closest())
             .copied()
             .unwrap_or(ThemeFont::default());
 
-        let light = self.manifest.locals.theme.light
+        let light = self.manifest.settings.theme.light
             .value()
             .or(self.default_chains.theme.light.closest())
             .cloned()
             .unwrap_or(ThemePaint::new());
 
-        let mode = self.manifest.locals.theme.mode
+        let mode = self.manifest.settings.theme.mode
             .value()
             .or(self.default_chains.theme.mode.closest())
             .copied()
             .unwrap_or(ThemeMode::Adaptive);
 
-        let round_corners = self.manifest.locals.theme.round_corners
+        let round_corners = self.manifest.settings.theme.round_corners
             .value()
             .or(self.default_chains.theme.round_corners.closest())
             .map(|enabled_bool| enabled_bool.into())
             .unwrap_or(false);
 
-        let waveforms = self.manifest.locals.theme.waveforms
+        let waveforms = self.manifest.settings.theme.waveforms
             .value()
             .or(self.default_chains.theme.waveforms.closest())
             .copied()
@@ -468,7 +466,7 @@ impl Artist {
     }
 
     pub fn unlisted(&self) -> bool {
-        self.manifest.locals.unlisted.is_set() || false
+        self.manifest.settings.unlisted.is_set() || false
     }
 
     pub fn update_descendant_from_filesystem<R: Reporter>(
@@ -526,13 +524,7 @@ impl Artist {
             return Err(UpdateError::InvalidManifest);
         }
 
-        let mut emitter = Emitter::new();
-
-        self.manifest.locals.emit(&mut emitter);
-        self.manifest.emit_comments(&mut emitter);
-        self.manifest.emit_invalid_options(&mut emitter);
-
-        self.manifest.content = emitter.emit();
+        self.manifest.regenerate();
 
         Ok(())
     }
@@ -545,7 +537,7 @@ impl Artist {
         content: String,
         context: &Context,
     ) {
-        self.manifest = Manifest::new(NoDefaults, ArtistOptions::new());
+        self.manifest = Manifest::new(ArtistSettings::new());
 
         self.apply_manifest(
             cache,

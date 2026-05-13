@@ -18,9 +18,10 @@ use crate::{
     MultitrackDefaultsData,
     ObjectId,
     SiteData,
-    SiteOptionsData,
+    SiteSettingsData,
     TrackDefaultsData,
-    UnrecognizedOptionData
+    UnrecognizedOptionData,
+    UniversalSettingsData
 };
 
 impl SiteData {
@@ -30,12 +31,12 @@ impl SiteData {
         let display_title = site.title(context).into();
 
         let artist_defaults = ArtistDefaultsData::without_default_chains(
-            &site.manifest.defaults.artist,
+            &site.manifest.settings.artist,
             &id_builder
         );
 
         let catalog_defaults = CatalogDefaultsData::without_default_chains(
-            &site.manifest.defaults.catalog,
+            &site.manifest.settings.catalog,
             &id_builder
         );
 
@@ -43,17 +44,17 @@ impl SiteData {
 
         let multitrack_defaults = MultitrackDefaultsData::without_default_chains(
             &id_builder,
-            &site.manifest.defaults.multitrack
+            &site.manifest.settings.multitrack
         );
 
-        let locals = SiteOptionsData::from(
+        let site_settings = SiteSettingsData::from(
             &id_builder,
-            &site.manifest.locals
+            &site.manifest.settings.site
         );
 
         let track_defaults = TrackDefaultsData::without_default_chains(
             &id_builder,
-            &site.manifest.defaults.track
+            &site.manifest.settings.track
         );
 
         let unrecognized_options = site.manifest.invalid_options
@@ -61,15 +62,21 @@ impl SiteData {
             .map(|unrecognized_option| UnrecognizedOptionData::from(unrecognized_option))
             .collect::<Vec<_>>();
 
+        let universal_defaults = UniversalSettingsData::without_any_defaults(
+            &id_builder,
+            &site.manifest.settings.universal,
+        );
+
         SiteData {
             artist_defaults,
             catalog_defaults,
             display_title,
-            locals,
             manifest,
             multitrack_defaults,
+            site_settings,
             track_defaults,
-            unrecognized_options: ModelRc::from(Rc::new(VecModel::from(unrecognized_options)))
+            unrecognized_options: ModelRc::from(Rc::new(VecModel::from(unrecognized_options))),
+            universal_defaults
         }
     }
 }

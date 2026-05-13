@@ -7,10 +7,10 @@ import { ActivePane, ObjectId } from "model.slint";
 import { PaneSwitcher } from "pane_switcher.slint";
 
 import { ArtistDocs } from "./artist_docs.slint";
-import { ArtistOptions } from "./artist_options.slint";
+import { ArtistSettings } from "./artist_settings.slint";
 
 export component Artist inherits Rectangle {
-    if EditorState.active_pane == ActivePane.Locals : ArtistOptions {}
+    if EditorState.active_pane == ActivePane.Locals : ArtistSettings {}
 
     // Manifest
     if EditorState.active_pane == ActivePane.Manifest : Manifest {
@@ -26,17 +26,14 @@ export component Artist inherits Rectangle {
         parent_width: parent.width;
         source_path: EditorState.artist.source_path;
 
-        panes: [
-            @tr("Artist Options"),
+        pane_labels: [
+            @tr("Artist Settings"),
             @tr("Artist Manifest (artist.eno)")
         ];
 
-        switched(pane) => {
-            if pane == @tr("Artist Options") {
-                EditorState.active_pane = ActivePane.Locals;
-            } else if pane == @tr("Artist Manifest (artist.eno)") {
-                EditorState.active_pane = ActivePane.Manifest;
-            }
-        }
+        pane_values: [
+            ActivePane.Locals,
+            ActivePane.Manifest
+        ];
     }
 }

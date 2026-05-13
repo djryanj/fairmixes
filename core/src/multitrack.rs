@@ -20,7 +20,6 @@ use crate::{
     DownloadAccess,
     DownloadFormat,
     DownloadLink,
-    Emitter,
     Error,
     ExtraDownloads,
     FairDir,
@@ -47,21 +46,21 @@ use crate::{
     ThemePaint,
     Track,
     TrackDefaultChains,
-    TrackDefaults,
     TrackNumber,
     UnrecognizedOptionError,
     UpdateError
 };
 
-mod multitrack_defaults;
-mod multitrack_options;
+mod multitrack_manifest;
+mod multitrack_settings;
 
-pub use multitrack_defaults::{
+pub use multitrack_manifest::{
     MultitrackAndTrackDefaultChains,
     MultitrackDefaultChains,
-    MultitrackDefaults
+    MultitrackDefaults,
+    MultitrackManifest
 };
-pub use multitrack_options::MultitrackOptions;
+pub use multitrack_settings::MultitrackSettings;
 
 #[derive(Clone, Debug)]
 pub struct Extra {
@@ -79,7 +78,7 @@ pub struct Multitrack {
     /// Additional files that are included in the download archive,
     /// such as additional images, liner notes, etc.
     pub extras: Vec<Extra>,
-    pub manifest: Manifest<TrackDefaults, MultitrackOptions>,
+    pub manifest: Manifest<MultitrackManifest>,
     pub source_path: SourcePath
 }
 
@@ -135,13 +134,12 @@ impl Multitrack {
                 let result = match *scope {
                     Scope::Artist |
                     Scope::Catalog |
-                    Scope::Global |
                     Scope::Site => {
                         let error = UnrecognizedOptionError::bad_scope(allowed_scopes.to_vec());
                         Err(error)
                     }
                     Scope::Multitrack => {
-                        self.manifest.locals.read(
+                        self.manifest.settings.multitrack.read(
                             cache,
                             context,
                             &dir,
@@ -151,7 +149,16 @@ impl Multitrack {
                         )
                     }
                     Scope::Track => {
-                        self.manifest.defaults.read(
+                        self.manifest.settings.track.read(
+                            cache,
+                            context,
+                            &dir,
+                            &**element,
+                            key
+                        )
+                    }
+                    Scope::Universal => {
+                        self.manifest.settings.universal.read(
                             cache,
                             context,
                             &dir,
@@ -182,7 +189,7 @@ impl Multitrack {
 
         // If the artists were overridden in the manifest,
         // use this as first choice
-        if let Some(artists) = self.manifest.locals.artists.value() {
+        if let Some(artists) = self.manifest.settings.multitrack.artists.value() {
             let main_artists_from_manifest = artists.clone();
 
             // All track artists that are not already stored as main_artists
@@ -294,7 +301,7 @@ impl Multitrack {
     }
 
     pub fn copy_link(&self) -> bool {
-        self.manifest.locals.copy_link
+        self.manifest.settings.multitrack.copy_link
             .value()
             .or(self.default_chains.multitrack.copy_link.closest())
             .map(|enabled_bool| enabled_bool.into())
@@ -302,7 +309,7 @@ impl Multitrack {
     }
 
     pub fn cover(&self) -> Option<&ImageView> {
-        self.manifest.locals.cover
+        self.manifest.settings.multitrack.cover
             .value()
             .map(|image_reference| &image_reference.image_view)
             .or_else(|| {
@@ -313,7 +320,7 @@ impl Multitrack {
     }
 
     pub fn cover_description(&self) -> Option<&String> {
-        self.manifest.locals.cover_description
+        self.manifest.settings.multitrack.cover_description
             .value()
             .map(|multiline_string| &multiline_string.content)
     }
@@ -402,7 +409,7 @@ impl Multitrack {
     }
 
     pub fn download_access(&self) -> DownloadAccess {
-        self.manifest.locals.download_access
+        self.manifest.settings.multitrack.download_access
             .value()
             .copied()
             .or(self.default_chains.multitrack.download_access.closest().copied())
@@ -415,7 +422,7 @@ impl Multitrack {
     }
 
     pub fn download_codes(&self) -> &[String] {
-        self.manifest.locals.download_codes
+        self.manifest.settings.multitrack.download_codes
             .value()
             .or(self.default_chains.multitrack.download_codes.closest())
             .map(|vec| vec.as_slice())
@@ -423,7 +430,7 @@ impl Multitrack {
     }
 
     pub fn download_formats(&self) -> &[DownloadFormat] {
-        self.manifest.locals.download_formats
+        self.manifest.settings.multitrack.download_formats
             .value()
             .or(self.default_chains.multitrack.download_formats.closest())
             .map(|download_formats| download_formats.as_slice())
@@ -431,7 +438,7 @@ impl Multitrack {
     }
 
     pub fn download_links(&self) -> &[DownloadLink] {
-        self.manifest.locals.download_links
+        self.manifest.settings.multitrack.download_links
             .value()
             .or(self.default_chains.multitrack.download_links.closest())
             .map(|vec| vec.as_slice())
@@ -443,7 +450,7 @@ impl Multitrack {
     /// an internal multitrack page, but instead link to the multitrack on
     /// an external page.
     pub fn external_page(&self) -> Option<&String> {
-        self.manifest.locals.external_page
+        self.manifest.settings.multitrack.external_page
             .value()
             .map(|external_url| external_url.as_string())
     }
@@ -456,14 +463,14 @@ impl Multitrack {
     /// the archive rather than placed in their own directory (as is done
     /// for bundled track extras though).
     pub fn extras_label(&self) -> Option<&String> {
-        self.manifest.locals.extras_label
+        self.manifest.settings.multitrack.extras_label
             .value()
             .or(self.default_chains.multitrack.extras_label.closest())
             .map(|filesystem_safe_string| &**filesystem_safe_string)
     }
 
     pub fn embedding(&self) -> bool {
-        self.manifest.locals.embedding
+        self.manifest.settings.multitrack.embedding
             .value()
             .or(self.default_chains.multitrack.embedding.closest())
             .map(|enabled_bool| enabled_bool.into())
@@ -471,7 +478,7 @@ impl Multitrack {
     }
 
     pub fn extra_downloads(&self) -> ExtraDownloads {
-        self.manifest.locals.extra_downloads
+        self.manifest.settings.multitrack.extra_downloads
             .value()
             .or(self.default_chains.multitrack.extra_downloads.closest())
             .copied()
@@ -479,7 +486,7 @@ impl Multitrack {
     }
 
     pub fn feeds(&self) -> Feeds {
-        self.manifest.locals.feeds
+        self.manifest.settings.multitrack.feeds
             .value()
             .or(self.default_chains.multitrack.feeds.closest())
             .cloned()
@@ -507,7 +514,7 @@ impl Multitrack {
         // TODO: Are the filenames represented at all? Should they? (With which filename
         //       the tracks and extras and cover are written into the zip)
 
-        if let Some(described_image) = self.manifest.locals.cover.value() {
+        if let Some(described_image) = self.manifest.settings.multitrack.cover.value() {
             // The image description is not used for building multitrack
             // archives, so we only hash the image's content hash itself
             described_image.hash.hash(&mut hasher);
@@ -546,14 +553,14 @@ impl Multitrack {
 
             // The image description (or other metadata of the image) is not
             // used, we only hash the hash (!) of the image content itself
-            if let Some(described_image) = track.manifest.locals.cover.value() {
+            if let Some(described_image) = track.manifest.settings.cover.value() {
                 described_image.hash.hash(&mut hasher);
             } else if let Some(image_view) = &track.automatic_cover {
                 image_view.hash.hash(&mut hasher);
             }
 
             if self.extra_downloads().bundled() &&
-                track.extra_downloads() &&
+                track.extra_downloads().bundled() &&
                 !track.extras.is_empty()
             {
                 // There is no relevant order for extras, they are just included in the zip as
@@ -578,18 +585,18 @@ impl Multitrack {
     }
 
     pub fn homepage(&self) -> bool {
-        self.manifest.locals.homepage.is_set() || false
+        self.manifest.settings.multitrack.homepage.is_set() || false
     }
 
     pub fn links(&self) -> &[Link] {
-        self.manifest.locals.links
+        self.manifest.settings.multitrack.links
             .value()
             .map(|vec| vec.as_slice())
             .unwrap_or(&[])
     }
 
     pub fn local_page(&self) -> bool {
-        self.manifest.locals.local_page.is_set() || true
+        self.manifest.settings.multitrack.local_page.is_set() || true
     }
 
     pub fn local_error_count(&self) -> usize {
@@ -602,7 +609,7 @@ impl Multitrack {
     /// Whether an m3u playlist should be generated and provided for the
     /// catalog
     pub fn m3u(&self) -> bool {
-        self.manifest.locals.m3u
+        self.manifest.settings.multitrack.m3u
             .value()
             .or(self.default_chains.multitrack.m3u.closest())
             .map(|enabled_bool| enabled_bool.into())
@@ -616,14 +623,14 @@ impl Multitrack {
     }
 
     pub fn more(&self) -> Option<&String> {
-        self.manifest.locals.more.value()
+        self.manifest.settings.multitrack.more.value()
             .map(|multiline_string| &multiline_string.content)
     }
 
     /// Optional custom label for the button that (by default) says "More" on the
     /// multitrack page and points to additional long-form content for the release.
     pub fn more_label(&self) -> Option<&String> {
-        self.manifest.locals.more_label
+        self.manifest.settings.multitrack.more_label
             .value()
             .or(self.default_chains.multitrack.more_label.closest())
     }
@@ -634,10 +641,7 @@ impl Multitrack {
     ) -> Multitrack {
         let default_chains = MultitrackAndTrackDefaultChains::new(site_default_chains);
 
-        let manifest = Manifest::new(
-            TrackDefaults::new(),
-            MultitrackOptions::new()
-        );
+        let manifest = Manifest::new(MultitrackManifest::new());
 
         Multitrack {
             automatic_cover: None,
@@ -652,18 +656,26 @@ impl Multitrack {
     }
 
     pub fn offline(&self) -> bool {
-        self.manifest.locals.offline.is_set() || false
+        self.manifest.settings.multitrack.offline.is_set() || false
     }
 
     pub fn outgoing_default_chains(&self) -> TrackDefaultChains {
-        self.default_chains.track.merge(
-            &self.manifest.defaults,
-            &Origin::Multitrack(self.source_path.clone())
-        )
+        let settings = &self.manifest.settings;
+
+        let origin = Origin::Multitrack(self.source_path.clone());
+
+        let mut track_default_chains = self.default_chains.track.clone();
+
+        // Order is crucial here: Universal defaults form the base, but they
+        // are superseded by the specific track defaults
+        track_default_chains.push_universal_defaults(&settings.universal, &origin);
+        track_default_chains.push_track_defaults(&settings.track, &origin);
+
+        track_default_chains
     }
 
     pub fn payment_info(&self) -> Option<&String> {
-        self.manifest.locals.payment_info
+        self.manifest.settings.multitrack.payment_info
             .value()
             .or(self.default_chains.multitrack.payment_info.closest())
             .map(|multiline_string| &multiline_string.content)
@@ -672,7 +684,7 @@ impl Multitrack {
     /// Returns either the manually specified permalink from the manifest, or
     /// a permalink dynamically generated from the name
     pub fn permalink(&self) -> Permalink {
-        if let Some(permalink) = self.manifest.locals.permalink.value() {
+        if let Some(permalink) = self.manifest.settings.multitrack.permalink.value() {
             return permalink.clone();
         }
 
@@ -712,7 +724,7 @@ impl Multitrack {
     }
 
     pub fn platform_integration(&self) -> PlatformIntegration {
-        self.manifest.locals.platform_integration
+        self.manifest.settings.multitrack.platform_integration
             .value()
             .or(self.default_chains.multitrack.platform_integration.closest())
             .copied()
@@ -720,7 +732,7 @@ impl Multitrack {
     }
 
     pub fn podcast_categories(&self) -> &[PodcastCategory] {
-        self.manifest.locals.podcast.categories
+        self.manifest.settings.multitrack.podcast.categories
             .value()
             .or(self.default_chains.multitrack.podcast.categories.closest())
             .map(|vec| vec.as_slice())
@@ -728,7 +740,7 @@ impl Multitrack {
     }
 
     pub fn podcast_explicit(&self) -> bool {
-        self.manifest.locals.podcast.explicit
+        self.manifest.settings.multitrack.podcast.explicit
             .value()
             .or(self.default_chains.multitrack.podcast.explicit.closest())
             .map(|yes_bool| yes_bool.into())
@@ -736,7 +748,7 @@ impl Multitrack {
     }
 
     pub fn price(&self) -> Price {
-        self.manifest.locals.price
+        self.manifest.settings.multitrack.price
             .value()
             .or(self.default_chains.multitrack.price.closest())
             .cloned()
@@ -943,7 +955,7 @@ impl Multitrack {
         //     }
         // });
 
-        if !multitrack.manifest.locals.cover.is_set() && !fair_dir.image_files.is_empty() {
+        if !multitrack.manifest.settings.multitrack.cover.is_set() && !fair_dir.image_files.is_empty() {
             if let Some(image_path) = Multitrack::pick_automatic_cover(&fair_dir.image_files) {
                 let path_relative_to_site_dir = PathBuf::from(source_path.filesystem_relative())
                     .join(image_path);
@@ -966,7 +978,7 @@ impl Multitrack {
             // If the image we're iterating is the cover image for this
             // multitrack release we don't include it as an extra (as it
             // would be redundant).
-            if let Some(described_image) = multitrack.manifest.locals.cover.value() {
+            if let Some(described_image) = multitrack.manifest.settings.multitrack.cover.value() {
                 if image.file_meta.path == described_image.file_meta.path {
                     continue
                 }
@@ -990,11 +1002,11 @@ impl Multitrack {
     }
 
     pub fn release_date(&self) -> Option<NaiveDate> {
-        self.manifest.locals.release_date.value().copied()
+        self.manifest.settings.multitrack.release_date.value().copied()
     }
 
     pub fn speed_controls(&self) -> bool {
-        self.manifest.locals.speed_controls
+        self.manifest.settings.multitrack.speed_controls
             .value()
             .or(self.default_chains.multitrack.speed_controls.closest())
             .map(|enabled_bool| enabled_bool.into())
@@ -1002,48 +1014,48 @@ impl Multitrack {
     }
 
     pub fn synopsis(&self) -> Option<&String> {
-        self.manifest.locals.synopsis.value()
+        self.manifest.settings.multitrack.synopsis.value()
             .map(|multiline_string| &multiline_string.content)
     }
 
     pub fn theme(&self) -> Theme {
-        let cover_generator = self.manifest.locals.theme.cover_generator
+        let cover_generator = self.manifest.settings.multitrack.theme.cover_generator
             .value()
             .or(self.default_chains.multitrack.theme.cover_generator.closest())
             .copied()
             .unwrap_or_default();
 
-        let dark = self.manifest.locals.theme.dark
+        let dark = self.manifest.settings.multitrack.theme.dark
             .value()
             .or(self.default_chains.multitrack.theme.dark.closest())
             .cloned()
             .unwrap_or(ThemePaint::new());
 
-        let font = self.manifest.locals.theme.font
+        let font = self.manifest.settings.multitrack.theme.font
             .value()
             .or(self.default_chains.multitrack.theme.font.closest())
             .copied()
             .unwrap_or_default();
 
-        let light = self.manifest.locals.theme.light
+        let light = self.manifest.settings.multitrack.theme.light
             .value()
             .or(self.default_chains.multitrack.theme.light.closest())
             .cloned()
             .unwrap_or(ThemePaint::new());
 
-        let mode = self.manifest.locals.theme.mode
+        let mode = self.manifest.settings.multitrack.theme.mode
             .value()
             .or(self.default_chains.multitrack.theme.mode.closest())
             .copied()
             .unwrap_or_default();
 
-        let round_corners = self.manifest.locals.theme.round_corners
+        let round_corners = self.manifest.settings.multitrack.theme.round_corners
             .value()
             .or(self.default_chains.multitrack.theme.round_corners.closest())
             .map(|enabled_bool| enabled_bool.into())
             .unwrap_or(false);
 
-        let waveforms = self.manifest.locals.theme.waveforms
+        let waveforms = self.manifest.settings.multitrack.theme.waveforms
             .value()
             .or(self.default_chains.multitrack.theme.waveforms.closest())
             .copied()
@@ -1061,7 +1073,7 @@ impl Multitrack {
     }
 
     pub fn theme_cover_generator(&self) -> CoverGenerator {
-        self.manifest.locals.theme.cover_generator
+        self.manifest.settings.multitrack.theme.cover_generator
             .value()
             .or(self.default_chains.multitrack.theme.cover_generator.closest())
             .copied()
@@ -1074,7 +1086,7 @@ impl Multitrack {
     pub fn title(&self) -> String {
         // If the title is set/overriden in the manifest, use this as first
         // choice
-        if let Some(title) = self.manifest.locals.title.value() {
+        if let Some(title) = self.manifest.settings.multitrack.title.value() {
             return title.to_string();
         }
 
@@ -1189,11 +1201,11 @@ impl Multitrack {
     }
 
     pub fn unlisted(&self) -> bool {
-        self.manifest.locals.unlisted.is_set() || false
+        self.manifest.settings.multitrack.unlisted.is_set() || false
     }
 
     pub fn unlock_info(&self) -> Option<&String> {
-        self.manifest.locals.unlock_info
+        self.manifest.settings.multitrack.unlock_info
             .value()
             .or(self.default_chains.multitrack.unlock_info.closest())
             .map(|multiline_string| &multiline_string.content)
@@ -1253,14 +1265,7 @@ impl Multitrack {
             return Err(UpdateError::InvalidManifest);
         }
 
-        let mut emitter = Emitter::new();
-
-        self.manifest.defaults.emit(&mut emitter);
-        self.manifest.locals.emit(&mut emitter);
-        self.manifest.emit_comments(&mut emitter);
-        self.manifest.emit_invalid_options(&mut emitter);
-
-        self.manifest.content = emitter.emit();
+        self.manifest.regenerate();
 
         Ok(())
     }
@@ -1273,7 +1278,7 @@ impl Multitrack {
         content: String,
         context: &Context,
     ) {
-        self.manifest = Manifest::new(TrackDefaults::new(), MultitrackOptions::new());
+        self.manifest = Manifest::new(MultitrackManifest::new());
 
         self.apply_manifest(
             cache,

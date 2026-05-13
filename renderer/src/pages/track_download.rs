@@ -158,7 +158,7 @@ pub fn track_download_html(
 
     let extra_downloads = if track.cover.is_some() ||
         multitrack.is_some_and(|multitrack| multitrack.cover.is_some()) ||
-        (track.extra_downloads && !track.extras.is_empty())
+        (track.extra_downloads.separate() && !track.extras.is_empty())
     {
         let cover_entry = if let Some(cover) = &track.cover {
             let largest_cover_asset = cover.largest();
@@ -187,7 +187,7 @@ pub fn track_download_html(
             String::new()
         };
 
-        let extra_entries = if track.extra_downloads && !track.extras.is_empty() {
+        let extra_entries = if track.extra_downloads.separate() && !track.extras.is_empty() {
             track.extras
                 .iter()
                 .map(|extra| {

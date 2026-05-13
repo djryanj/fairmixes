@@ -30,12 +30,19 @@ pub enum OutlineItem {
         title: String
     },
     Setting {
-        default: bool,
         heading_level: u8,
         id: String,
         key: String,
-        scope: String
+        scope: String,
+        setting_type: SettingType,
     }
+}
+
+#[derive(Debug, PartialEq)]
+pub enum SettingType {
+    Defaultable,
+    Local,
+    Universal
 }
 
 #[derive(Debug, PartialEq)]
@@ -45,10 +52,7 @@ pub struct TransformedMarkdown {
     pub title: String
 }
 
-pub fn transform_markdown(
-    local_scope: &str,
-    markdown: &str
-) -> Result<TransformedMarkdown, String> {
+pub fn transform_markdown(markdown: &str) -> Result<TransformedMarkdown, String> {
     let mut html = String::new();
     let parser = Parser::new(markdown);
 
@@ -57,8 +61,8 @@ pub fn transform_markdown(
     let mut inside_heading = None;
     let mut outline = Vec::new();
 
+    let mut page_title = None;
     let mut used_ids = HashSet::new();
-    let mut title = None;
 
     let mut transformed_events = Vec::new();
 
@@ -121,72 +125,103 @@ pub fn transform_markdown(
 
                     continue;
                 } else if let Some(level) = inside_heading {
-                    let (
-                        default,
-                        setting,
-                        text
-                    ) = if let Some(key) = text.strip_prefix("default+setting:") {
-                        (true, true, key.to_string())
-                    } else if let Some(key) = text.strip_prefix("setting:") {
-                        (false, true, key.to_string())
-                    } else {
-                        (false, false, text.to_string())
-                    };
-
-                    let mut id = slugify(&text);
-
-                    if used_ids.contains(&id) {
-                        let mut duplicate_index = 2;
-
-                        loop {
-                            let deduplicated_id = format!("{id}-{duplicate_index}");
-
-                            if !used_ids.contains(&deduplicated_id) {
-                                id = deduplicated_id;
-                                break;
+                    let mut anchor_processing = |text: &str, unmodified_use: bool| {
+                        let id = if unmodified_use {
+                            if used_ids.contains(text) {
+                                let message = format!("Anchor id '{text}' for setting collides with another, but may not be deduplicated");
+                                return Err(message);
                             }
 
-                            duplicate_index += 1;
+                            text.to_string()
+                        } else {
+                            let mut id = slugify(&text);
+
+                            if used_ids.contains(&id) {
+                                let mut duplicate_index = 2;
+
+                                loop {
+                                    let deduplicated_id = format!("{id}-{duplicate_index}");
+
+                                    if !used_ids.contains(&deduplicated_id) {
+                                        id = deduplicated_id;
+                                        break;
+                                    }
+
+                                    duplicate_index += 1;
+                                }
+                            }
+
+                            id
+                        };
+
+                        used_ids.insert(id.clone());
+
+                        let anchor = format!(r#"<a id="{id}"></a>"#);
+                        let anchor_event = Event::Html(anchor.into());
+
+                        transformed_events.push(anchor_event);
+
+                        Ok(id)
+                    };
+
+                    if text.contains("@setting") {
+                        let (key, scope, token) = text
+                            .split_whitespace()
+                            .find_map(|token| {
+                                if token.starts_with('@') {
+                                    None
+                                } else {
+                                    let (scope, key) = token
+                                        .split_once('.')
+                                        .expect("@setting directive without scope");
+
+                                    let key = key.to_string();
+
+                                    let scope = if scope == "universal" {
+                                        String::from("*")
+                                    } else {
+                                        scope.to_string()
+                                    };
+
+                                    Some((key, scope, token))
+                                }
+                            })
+                            .expect("@setting directive without setting key");
+
+                        let id = anchor_processing(token, true)?;
+
+                        let type_badge;
+                        let hint_badge;
+                        let setting_type;
+
+                        if text.contains("@defaultable") {
+                            setting_type = SettingType::Defaultable;
+                            type_badge = format!(r#"<span class="badge defaultable">Default-able</span>"#);
+                            hint_badge = format!(r#"<span>Use the prefixed form <code>{scope}.{key}</code> outside of {scope} manifests</span>"#);
+                        } else if text.contains("@universal") {
+                            setting_type = SettingType::Universal;
+                            type_badge = format!(r#"<span class="badge universal">Universal</span>"#);
+                            hint_badge = format!(r#"<span>Use the prefixed form <code>{scope}.{key}</code> for universal declarations</span>"#);
+                        } else {
+                            setting_type = SettingType::Local;
+                            type_badge = format!(r#"<span class="badge local">Local-only</span>"#);
+                            hint_badge = format!(r#"<span>Use within {scope} manifests only (prefixing is optional)</span>"#);
                         }
-                    }
-
-                    used_ids.insert(id.clone());
-
-                    let anchor = format!(r#"<a id="{id}"></a>"#);
-                    let anchor_event = Event::Html(anchor.into());
-
-                    transformed_events.push(anchor_event);
-
-                    if setting {
-                        let key = text.to_string();
-                        let scope = local_scope.to_string();
-
-                        let default_badge = if default {
-                            format!(r#"<span class="badge default">Default-able</span>"#)
-                        } else {
-                            format!(r#"<span class="badge local">Local-only</span>"#)
-                        };
-
-                        let hint_badge = if default {
-                            format!(r#"<span class="">Use the prefixed form <code>{scope}.{key}</code> outside of {scope} manifests</span>"#)
-                        } else {
-                            format!(r#"<span class="">Use within {scope} manifests only (prefixing is optional)</span>"#)
-                        };
 
                         let html = formatdoc!(r#"
                             <div>{key}</div>
                             <div class="ref">
-                                {default_badge}
+                                {type_badge}
                                 {hint_badge}
                             </div>
                         "#);
 
                         let outline_item = OutlineItem::Setting {
-                            default,
                             heading_level: level,
                             id,
                             key,
-                            scope
+                            scope,
+                            setting_type
                         };
 
                         outline.push(outline_item);
@@ -196,8 +231,8 @@ pub fn transform_markdown(
                         transformed_events.push(html_event);
 
                         continue;
-                    } else if level == 1 && title.is_none() {
-                        title = Some(text.to_string());
+                    } else if level == 1 && page_title.is_none() {
+                        let id = anchor_processing(text, false)?;
 
                         let outline_item = OutlineItem::PageTitle {
                             id,
@@ -205,7 +240,11 @@ pub fn transform_markdown(
                         };
 
                         outline.push(outline_item);
+
+                        page_title = Some(text.to_string());
                     } else {
+                        let id = anchor_processing(text, false)?;
+
                         let outline_item = OutlineItem::Heading {
                             id,
                             level,
@@ -224,7 +263,7 @@ pub fn transform_markdown(
 
     push_html(&mut html, transformed_events.into_iter());
 
-    let title = match title {
+    let title = match page_title {
         Some(title) => title,
         None => {
             let message = String::from("Page does not have a top level heading (e.g. '# Example heading'), but this is mandatory for deriving the page title.");

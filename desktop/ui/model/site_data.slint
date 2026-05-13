@@ -4,9 +4,10 @@
 import { ArtistDefaultsData } from "./artist_defaults_data.slint";
 import { CatalogDefaultsData } from "./catalog_defaults_data.slint";
 import { MultitrackDefaultsData } from "./multitrack_defaults_data.slint";
-import { SiteOptionsData } from "./site_options_data.slint";
+import { SiteSettingsData } from "./site_settings_data.slint";
 import { TrackDefaultsData } from "./track_defaults_data.slint";
 import { UnrecognizedOptionData } from "./unrecognized_option_data.slint";
+import { UniversalSettingsData } from "./universal_settings_data.slint";
 
 export enum ActiveMode {
     Build,
@@ -17,12 +18,12 @@ export enum ActiveMode {
 export enum ActivePane {
     ArtistDefaults,
     CatalogDefaults,
-    GlobalDefaults,
     Locals,
     Manifest,
     MultitrackDefaults,
     ReleaseDefaults,
-    TrackDefaults
+    TrackDefaults,
+    UniversalSettings
 }
 
 export enum ActiveView {
@@ -42,9 +43,10 @@ export struct SiteData {
     artist_defaults: ArtistDefaultsData,
     catalog_defaults: CatalogDefaultsData,
     display_title: string,
-    locals: SiteOptionsData,
     manifest: string,
     multitrack_defaults: MultitrackDefaultsData,
+    site_settings: SiteSettingsData,
     track_defaults: TrackDefaultsData,
-    unrecognized_options: [UnrecognizedOptionData]
+    unrecognized_options: [UnrecognizedOptionData],
+    universal_defaults: UniversalSettingsData
 }

@@ -79,6 +79,6 @@ impl TryFrom<&str> for ExtraDownloads {
 
 impl Default for ExtraDownloads {
     fn default() -> ExtraDownloads {
-        ExtraDownloads::Bundled
+        ExtraDownloads::BundledAndSeparate
     }
 }

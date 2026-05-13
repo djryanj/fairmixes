@@ -12,11 +12,9 @@ use crate::{
     Cache,
     Context,
     DerivedScope,
-    Emitter,
     Error,
     FairDir,
     Manifest,
-    NoLocals,
     Origin,
     Processing,
     MultitrackSubdir,
@@ -43,7 +41,7 @@ pub struct TrackGroup {
     // settings.
     pub default_chains: TrackDefaultChains,
     pub dirs: Vec<MultitrackSubdir>,
-    pub manifest: Manifest<TrackDefaults, NoLocals>,
+    pub manifest: Manifest<TrackDefaults>,
     pub source_path: SourcePath,
 }
 
@@ -66,14 +64,14 @@ impl TrackGroup {
                 let result = match *scope {
                     Scope::Artist |
                     Scope::Catalog |
-                    Scope::Global |
                     Scope::Multitrack |
-                    Scope::Site => {
+                    Scope::Site |
+                    Scope::Universal => {
                         let error = UnrecognizedOptionError::bad_scope(allowed_scopes.to_vec());
                         Err(error)
                     }
                     Scope::Track => {
-                        self.manifest.defaults.read(
+                        self.manifest.settings.read(
                             cache,
                             context,
                             &dir,
@@ -119,7 +117,7 @@ impl TrackGroup {
         default_chains: TrackDefaultChains,
         source_path: SourcePath
     ) -> TrackGroup {
-        let manifest = Manifest::new(TrackDefaults::new(), NoLocals);
+        let manifest = Manifest::new(TrackDefaults::new());
 
         TrackGroup {
             default_chains,
@@ -130,10 +128,15 @@ impl TrackGroup {
     }
 
     pub fn outgoing_default_chains(&self) -> TrackDefaultChains {
-        self.default_chains.merge(
-            &self.manifest.defaults,
-            &Origin::TrackGroup(self.source_path.clone())
-        )
+        let settings = &self.manifest.settings;
+
+        let origin = Origin::TrackGroup(self.source_path.clone());
+
+        let mut track_default_chains = self.default_chains.clone();
+
+        track_default_chains.push_track_defaults(settings, &origin);
+
+        track_default_chains
     }
 
     pub fn propagate_default_chains(
@@ -199,13 +202,7 @@ impl TrackGroup {
             return Err(UpdateError::InvalidManifest);
         }
 
-        let mut emitter = Emitter::new();
-
-        self.manifest.defaults.emit(&mut emitter);
-        self.manifest.emit_comments(&mut emitter);
-        self.manifest.emit_invalid_options(&mut emitter);
-
-        self.manifest.content = emitter.emit();
+        self.manifest.regenerate();
 
         Ok(())
     }
@@ -265,7 +262,7 @@ impl TrackGroup {
         content: String,
         context: &Context,
     ) {
-        self.manifest = Manifest::new(TrackDefaults::new(), NoLocals);
+        self.manifest = Manifest::new(TrackDefaults::new());
 
         self.apply_manifest(
             cache,

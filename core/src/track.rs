@@ -18,9 +18,9 @@ use crate::{
     DownloadAccess,
     DownloadFormat,
     DownloadLink,
-    Emitter,
     Error,
     Extra,
+    ExtraDownloads,
     FairDir,
     FileMeta,
     HeuristicFilenameMeta,
@@ -29,7 +29,6 @@ use crate::{
     Link,
     Manifest,
     Multitrack,
-    NoDefaults,
     Permalink,
     PlatformIntegration,
     Price,
@@ -51,10 +50,10 @@ use crate::{
 };
 
 mod track_defaults;
-mod track_options;
+mod track_settings;
 
 pub use track_defaults::{TrackDefaultChains, TrackDefaults};
-pub use track_options::TrackOptions;
+pub use track_settings::TrackSettings;
 
 #[derive(Clone, Debug)]
 pub struct Track {
@@ -69,7 +68,7 @@ pub struct Track {
     pub extras: Vec<Extra>,
     // TODO: Re-check if we need this post-creation (if not we don't need to store it on Track)
     pub heuristic_filename_meta: Option<HeuristicFilenameMeta>,
-    pub manifest: Manifest<NoDefaults, TrackOptions>,
+    pub manifest: Manifest<TrackSettings>,
     /// Relative path of the track audio file (for "dirless" tracks that
     /// reside directly in the multitrack directory), or otherwise the track
     /// directory in the site directory (for instance used to augment
@@ -101,14 +100,14 @@ impl Track {
                 let result = match *scope {
                     Scope::Artist |
                     Scope::Catalog |
-                    Scope::Global |
                     Scope::Site |
-                    Scope::Multitrack => {
+                    Scope::Multitrack |
+                    Scope::Universal => {
                         let error = UnrecognizedOptionError::bad_scope(allowed_scopes.to_vec());
                         Err(error)
                     }
                     Scope::Track => {
-                        self.manifest.locals.read(
+                        self.manifest.settings.read(
                             cache,
                             context,
                             &dir,
@@ -136,7 +135,7 @@ impl Track {
     pub fn artists(&self, site: &Site) -> Vec<String> {
         // If the artists were overridden in the manifest,
         // use this as first choice
-        if let Some(artists) = self.manifest.locals.artists.value() {
+        if let Some(artists) = self.manifest.settings.artists.value() {
             return artists.clone();
         }
 
@@ -180,7 +179,7 @@ impl Track {
     }
 
     pub fn copy_link(&self) -> bool {
-        self.manifest.locals.copy_link
+        self.manifest.settings.copy_link
             .value()
             .or(self.default_chains.copy_link.closest())
             .map(|enabled_bool| enabled_bool.into())
@@ -188,7 +187,7 @@ impl Track {
     }
 
     pub fn cover(&self) -> Option<&ImageView> {
-        self.manifest.locals.cover
+        self.manifest.settings.cover
             .value()
             .map(|image_reference| &image_reference.image_view)
             .or_else(|| {
@@ -199,7 +198,7 @@ impl Track {
     }
 
     pub fn cover_description(&self) -> Option<&String> {
-        self.manifest.locals.cover_description
+        self.manifest.settings.cover_description
             .value()
             .map(|multiline_string| &multiline_string.content)
     }
@@ -209,7 +208,7 @@ impl Track {
     }
 
     pub fn download_access(&self) -> DownloadAccess {
-        self.manifest.locals.download_access
+        self.manifest.settings.download_access
             .value()
             .copied()
             .or(self.default_chains.download_access.closest().copied())
@@ -217,7 +216,7 @@ impl Track {
     }
 
     pub fn download_codes(&self) -> &[String] {
-        self.manifest.locals.download_codes
+        self.manifest.settings.download_codes
             .value()
             .or(self.default_chains.download_codes.closest())
             .map(|vec| vec.as_slice())
@@ -225,7 +224,7 @@ impl Track {
     }
 
     pub fn download_formats(&self) -> &[DownloadFormat] {
-        self.manifest.locals.download_formats
+        self.manifest.settings.download_formats
             .value()
             .or(self.default_chains.download_formats.closest())
             .map(|download_formats| download_formats.as_slice())
@@ -233,7 +232,7 @@ impl Track {
     }
 
     pub fn download_links(&self) -> &[DownloadLink] {
-        self.manifest.locals.download_links
+        self.manifest.settings.download_links
             .value()
             .or(self.default_chains.download_links.closest())
             .map(|vec| vec.as_slice())
@@ -241,7 +240,7 @@ impl Track {
     }
 
     pub fn embedding(&self) -> bool {
-        self.manifest.locals.embedding
+        self.manifest.settings.embedding
             .value()
             .or(self.default_chains.embedding.closest())
             .map(|enabled_bool| enabled_bool.into())
@@ -253,17 +252,17 @@ impl Track {
     /// an internal track page, but instead link to the track on
     /// an external page.
     pub fn external_page(&self) -> Option<&String> {
-        self.manifest.locals.external_page
+        self.manifest.settings.external_page
             .value()
             .map(|external_url| external_url.as_string())
     }
 
-    pub fn extra_downloads(&self) -> bool {
-        self.manifest.locals.extra_downloads
+    pub fn extra_downloads(&self) -> ExtraDownloads {
+        self.manifest.settings.extra_downloads
             .value()
             .or(self.default_chains.extra_downloads.closest())
-            .map(|enabled_bool| enabled_bool.into())
-            .unwrap_or(true)
+            .copied()
+            .unwrap_or(ExtraDownloads::default())
     }
 
     /// Optional custom label for any additional files that are supplied
@@ -271,25 +270,25 @@ impl Track {
     /// extras inside of download archives, as well as the labelling on the
     /// website for these files. By default it's "Extras".
     pub fn extras_label(&self) -> Option<&String> {
-        self.manifest.locals.extras_label
+        self.manifest.settings.extras_label
             .value()
             .or(self.default_chains.extras_label.closest())
             .map(|filesystem_safe_string| &**filesystem_safe_string)
     }
 
     pub fn homepage(&self) -> bool {
-        self.manifest.locals.homepage.is_set() || false
+        self.manifest.settings.homepage.is_set() || false
     }
 
     pub fn links(&self) -> &[Link] {
-        self.manifest.locals.links
+        self.manifest.settings.links
             .value()
             .map(|vec| vec.as_slice())
             .unwrap_or(&[])
     }
 
     pub fn local_page(&self) -> bool {
-        self.manifest.locals.local_page.is_set() || true
+        self.manifest.settings.local_page.is_set() || true
     }
 
     pub fn local_error_count(&self) -> usize {
@@ -306,7 +305,7 @@ impl Track {
     }
 
     pub fn more(&self) -> Option<&String> {
-        self.manifest.locals.more.value()
+        self.manifest.settings.more.value()
             .map(|multiline_string| &multiline_string.content)
     }
 
@@ -314,7 +313,7 @@ impl Track {
     /// track page and points to additional long-form content for the track.
     /// For tracks this label is also displayed in the track list on a multitrack page.
     pub fn more_label(&self) -> Option<&String> {
-        self.manifest.locals.more_label
+        self.manifest.settings.more_label
             .value()
             .or(self.default_chains.more_label.closest())
     }
@@ -323,7 +322,7 @@ impl Track {
         default_chains: TrackDefaultChains,
         source_path: SourcePath
     ) -> Track {
-        let manifest = Manifest::new(NoDefaults, TrackOptions::new());
+        let manifest = Manifest::new(TrackSettings::new());
 
         Track {
             audio_view: None,
@@ -342,7 +341,7 @@ impl Track {
     /// order (manifest, audio file tags, audio filename).
     pub fn number(&self) -> Option<u32> {
         // If the manifest specifies/overrides the track number, use that first
-        if let Some(number) = self.manifest.locals.number.value() {
+        if let Some(number) = self.manifest.settings.number.value() {
             return Some(*number);
         }
 
@@ -362,7 +361,7 @@ impl Track {
     }
 
     pub fn numbering(&self) -> TrackNumbering {
-        self.manifest.locals.numbering
+        self.manifest.settings.numbering
             .value()
             .or(self.default_chains.numbering.closest())
             .copied()
@@ -370,11 +369,11 @@ impl Track {
     }
 
     pub fn offline(&self) -> bool {
-        self.manifest.locals.offline.is_set() || false
+        self.manifest.settings.offline.is_set() || false
     }
 
     pub fn payment_info(&self) -> Option<&String> {
-        self.manifest.locals.payment_info
+        self.manifest.settings.payment_info
             .value()
             .or(self.default_chains.payment_info.closest())
             .map(|multiline_string| &multiline_string.content)
@@ -385,7 +384,7 @@ impl Track {
     /// available, multitrack permalink (the latter serving to greatly decrease
     /// the potential for conflicts in generated permalinks).
     pub fn permalink(&self, multitrack: Option<&Multitrack>) -> Permalink {
-        if let Some(permalink) = self.manifest.locals.permalink.value() {
+        if let Some(permalink) = self.manifest.settings.permalink.value() {
             return permalink.clone();
         }
 
@@ -398,7 +397,7 @@ impl Track {
     }
 
     pub fn platform_integration(&self) -> PlatformIntegration {
-        self.manifest.locals.platform_integration
+        self.manifest.settings.platform_integration
             .value()
             .or(self.default_chains.platform_integration.closest())
             .copied()
@@ -406,7 +405,7 @@ impl Track {
     }
 
     pub fn podcast_explicit(&self) -> bool {
-        self.manifest.locals.podcast_explicit
+        self.manifest.settings.podcast_explicit
             .value()
             .or(self.default_chains.podcast_explicit.closest())
             .map(|yes_bool| yes_bool.into())
@@ -414,7 +413,7 @@ impl Track {
     }
 
     pub fn price(&self) -> Price {
-        self.manifest.locals.price
+        self.manifest.settings.price
             .value()
             .or(self.default_chains.price.closest())
             .cloned()
@@ -517,7 +516,7 @@ impl Track {
             })
             .collect();
 
-        if !track.manifest.locals.cover.is_set() && !fair_dir.image_files.is_empty() {
+        if !track.manifest.settings.cover.is_set() && !fair_dir.image_files.is_empty() {
             if let Some(image_path) = Multitrack::pick_automatic_cover(&fair_dir.image_files) {
                 let path_relative_to_site_dir = PathBuf::from(source_path.filesystem_relative())
                     .join(image_path);
@@ -540,7 +539,7 @@ impl Track {
         for image in images {
             // If the image we're iterating is the cover image for this track
             // we don't include it as an extra (as it would be redundant).
-            if let Some(described_image) = track.manifest.locals.cover.value() {
+            if let Some(described_image) = track.manifest.settings.cover.value() {
                 if image.file_meta.path == described_image.file_meta.path {
                     continue
                 }
@@ -580,23 +579,17 @@ impl Track {
             return Err(UpdateError::InvalidManifest);
         }
 
-        let mut emitter = Emitter::new();
-
-        self.manifest.locals.emit(&mut emitter);
-        self.manifest.emit_comments(&mut emitter);
-        self.manifest.emit_invalid_options(&mut emitter);
-
-        self.manifest.content = emitter.emit();
+        self.manifest.regenerate();
 
         Ok(())
     }
 
     pub fn release_date(&self) -> Option<NaiveDate> {
-        self.manifest.locals.release_date.value().copied()
+        self.manifest.settings.release_date.value().copied()
     }
 
     pub fn speed_controls(&self) -> bool {
-        self.manifest.locals.speed_controls
+        self.manifest.settings.speed_controls
             .value()
             .or(self.default_chains.speed_controls.closest())
             .map(|enabled_bool| enabled_bool.into())
@@ -604,7 +597,7 @@ impl Track {
     }
 
     pub fn streaming_quality(&self) -> StreamingQuality {
-        self.manifest.locals.streaming_quality
+        self.manifest.settings.streaming_quality
             .value()
             .or(self.default_chains.streaming_quality.closest())
             .copied()
@@ -612,7 +605,7 @@ impl Track {
     }
 
     pub fn synopsis(&self) -> Option<&String> {
-        self.manifest.locals.synopsis.value()
+        self.manifest.settings.synopsis.value()
             .map(|multiline_string| &multiline_string.content)
     }
 
@@ -622,7 +615,7 @@ impl Track {
     /// processed audio assets (e.g. copying original tags, removing all tags,
     /// or some other specified behavior).
     pub fn tags(&self) -> TagAgenda {
-        self.manifest.locals.tags
+        self.manifest.settings.tags
             .value()
             .or(self.default_chains.tags.closest())
             .cloned()
@@ -630,43 +623,43 @@ impl Track {
     }
 
     pub fn theme(&self) -> Theme {
-        let cover_generator = self.manifest.locals.theme.cover_generator
+        let cover_generator = self.manifest.settings.theme.cover_generator
             .value()
             .or(self.default_chains.theme.cover_generator.closest())
             .copied()
             .unwrap_or_default();
 
-        let dark = self.manifest.locals.theme.dark
+        let dark = self.manifest.settings.theme.dark
             .value()
             .or(self.default_chains.theme.dark.closest())
             .cloned()
             .unwrap_or(ThemePaint::new());
 
-        let font = self.manifest.locals.theme.font
+        let font = self.manifest.settings.theme.font
             .value()
             .or(self.default_chains.theme.font.closest())
             .copied()
             .unwrap_or(ThemeFont::default());
 
-        let light = self.manifest.locals.theme.light
+        let light = self.manifest.settings.theme.light
             .value()
             .or(self.default_chains.theme.light.closest())
             .cloned()
             .unwrap_or(ThemePaint::new());
 
-        let mode = self.manifest.locals.theme.mode
+        let mode = self.manifest.settings.theme.mode
             .value()
             .or(self.default_chains.theme.mode.closest())
             .copied()
             .unwrap_or(ThemeMode::Adaptive);
 
-        let round_corners = self.manifest.locals.theme.round_corners
+        let round_corners = self.manifest.settings.theme.round_corners
             .value()
             .or(self.default_chains.theme.round_corners.closest())
             .map(|enabled_bool| enabled_bool.into())
             .unwrap_or(false);
 
-        let waveforms = self.manifest.locals.theme.waveforms
+        let waveforms = self.manifest.settings.theme.waveforms
             .value()
             .or(self.default_chains.theme.waveforms.closest())
             .copied()
@@ -684,7 +677,7 @@ impl Track {
     }
 
     pub fn theme_cover_generator(&self) -> CoverGenerator {
-        self.manifest.locals.theme.cover_generator
+        self.manifest.settings.theme.cover_generator
             .value()
             .or(self.default_chains.theme.cover_generator.closest())
             .copied()
@@ -696,7 +689,7 @@ impl Track {
     /// file name itself (either as heuristic audio meta or taking the raw
     /// file name).
     pub fn title(&self) -> String {
-        match &self.manifest.locals.title.value() {
+        match &self.manifest.settings.title.value() {
             Some(title) => title.as_str().to_string(),
             None => {
                 if let Some(title_from_tag) = self.audio_view
@@ -731,11 +724,11 @@ impl Track {
     }
 
     pub fn unlisted(&self) -> bool {
-        self.manifest.locals.unlisted.is_set() || false
+        self.manifest.settings.unlisted.is_set() || false
     }
 
     pub fn unlock_info(&self) -> Option<&String> {
-        self.manifest.locals.unlock_info
+        self.manifest.settings.unlock_info
             .value()
             .or(self.default_chains.unlock_info.closest())
             .map(|multiline_string| &multiline_string.content)
@@ -797,7 +790,7 @@ impl Track {
         content: String,
         context: &Context,
     ) {
-        self.manifest = Manifest::new(NoDefaults, TrackOptions::new());
+        self.manifest = Manifest::new(TrackSettings::new());
 
         self.apply_manifest(
             cache,

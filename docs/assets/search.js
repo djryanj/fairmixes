@@ -13,15 +13,21 @@ function initSearch() {
         title.textContent = item.title;
         link.append(title);
 
-        if (item.default) {
+        if (item.setting) {
             const settingBadge = document.createElement('span');
-            settingBadge.classList.add('badge', 'default');
-            settingBadge.textContent = 'Default-able';
-            link.append(settingBadge);
-        } else if (item.setting) {
-            const settingBadge = document.createElement('span');
-            settingBadge.classList.add('badge', 'local');
-            settingBadge.textContent = 'Local-only';
+            settingBadge.classList.add('badge');
+
+            if (item.setting === 'defaultable') {
+                settingBadge.classList.add('defaultable');
+                settingBadge.textContent = 'Default-able';
+            } else if (item.setting === 'local') {
+                settingBadge.classList.add('local');
+                settingBadge.textContent = 'Local-only';
+            } else if (item.setting === 'universal') {
+                settingBadge.classList.add('universal');
+                settingBadge.textContent = 'Universal';
+            }
+
             link.append(settingBadge);
         }
 

@@ -19,7 +19,7 @@ pub struct FileMeta {
     pub modified: SystemTime,
     /// The path is relative to the site_dir root. This ensures
     /// that we can correctly re-associate files on each build, even
-    /// if the catalog directory moves around on disk.
+    /// if the site directory moves around on disk.
     pub path: PathBuf,
     /// File size in bytes
     pub size: u64

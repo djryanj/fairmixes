@@ -36,7 +36,7 @@ impl Docs {
     }
 
     pub fn read(clean_urls: bool) -> Docs {
-        let index_content = match transform_markdown("", include_str!("../index.md")) {
+        let index_content = match transform_markdown(include_str!("../index.md")) {
             Ok(transformed_markdown) => transformed_markdown,
             Err(err) => {
                 panic!("Error in index.md ({err})");
@@ -48,33 +48,37 @@ impl Docs {
             slug: String::from("index")
         };
 
+        let index_suffix = if clean_urls {
+            ""
+        } else {
+            "index.html"
+        };
+
         let mut sections = Vec::new();
 
-        {
-            let guide = Section {
-                pages: read_pages(Path::new("docs/topics")),
-                slug: String::from("guide"),
-                title: String::from("Guide")
-            };
+        let guide = Section {
+            pages: read_pages(Path::new("docs/topics"), index_suffix),
+            slug: String::from("guide"),
+            title: String::from("Guide")
+        };
 
-            sections.push(guide);
+        sections.push(guide);
 
-            let reference = Section {
-                pages: read_pages(Path::new("docs/reference")),
-                slug: String::from("reference"),
-                title: String::from("Reference")
-            };
+        let reference = Section {
+            pages: read_pages(Path::new("docs/reference"), index_suffix),
+            slug: String::from("reference"),
+            title: String::from("Reference")
+        };
 
-            sections.push(reference);
+        sections.push(reference);
 
-            let examples = Section {
-                pages: read_pages(Path::new("docs/examples")),
-                slug: String::from("examples"),
-                title: String::from("Examples")
-            };
+        let examples = Section {
+            pages: read_pages(Path::new("docs/examples"), index_suffix),
+            slug: String::from("examples"),
+            title: String::from("Examples")
+        };
 
-            sections.push(examples);
-        }
+        sections.push(examples);
 
         Docs {
             clean_urls,
@@ -84,7 +88,10 @@ impl Docs {
     }
 }
 
-fn read_pages(dir: &Path) -> Vec<Page> {
+fn read_pages(
+    dir: &Path,
+    index_suffix: &str
+) -> Vec<Page> {
     let mut pages = fs::read_dir(dir)
         .unwrap()
         .flatten()
@@ -110,9 +117,13 @@ fn read_pages(dir: &Path) -> Vec<Page> {
 
             let content_markdown = fs::read_to_string(&path).unwrap();
 
-            let directives_replaced = replace_ref_directives(&slug, &content_markdown);
+            let directives_replaced = replace_ref_directives(
+                index_suffix,
+                &slug,
+                &content_markdown
+            );
 
-            let content = match transform_markdown(&slug, &directives_replaced) {
+            let content = match transform_markdown(&directives_replaced) {
                 Ok(transformed_markdown) => transformed_markdown,
                 Err(err) => {
                     let path_display = path.display();
@@ -128,14 +139,18 @@ fn read_pages(dir: &Path) -> Vec<Page> {
         .collect()
 }
 
-fn replace_ref_directives(local_scope: &str, string: &str) -> String {
+fn replace_ref_directives(
+    index_suffix: &str,
+    local_scope: &str,
+    string: &str
+) -> String {
     let mut split_on_ref = string.split("[ref:");
 
     // Entire text or text leading up to first "[ref:"
     let mut output = split_on_ref.next().unwrap().to_string();
 
-    while let Some(part) = split_on_ref.next() {
-        let (scoped_key, remainder) = part.split_once(']').unwrap();
+    while let Some(token) = split_on_ref.next() {
+        let (scoped_key, remainder) = token.split_once(']').unwrap();
 
         let (key, scope) = if let Some(key) = scoped_key.strip_prefix("artist.") {
             (key, "artist")
@@ -147,18 +162,20 @@ fn replace_ref_directives(local_scope: &str, string: &str) -> String {
             (key, "site")
         } else if let Some(key) = scoped_key.strip_prefix("track.") {
             (key, "track")
+        } else if let Some(key) = scoped_key.strip_prefix("universal.") {
+            (key, "universal")
         } else {
             (scoped_key, local_scope)
         };
 
         // TODO: Final layout (separate pages vs. anchors etc.)
         let url = if scope == local_scope {
-            format!("../{key}.html")
+            format!("#{scope}.{key}")
         } else {
-            format!("../../{scope}/{key}.html")
+            format!("../{scope}/{index_suffix}#{scope}.{key}")
         };
 
-        let link = format!("[{scoped_key}]({url})");
+        let link = format!("[`{scoped_key}`]({url})");
 
         output.push_str(&link);
         output.push_str(remainder);

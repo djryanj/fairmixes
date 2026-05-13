@@ -4,7 +4,7 @@
     SPDX-License-Identifier: CC0-1.0
 -->
 
-# Multitrack
+# Multitrack settings
 
 In your release manifests you can specify options that apply to
 a specific release only. Simply create a (plain text) file called
@@ -61,9 +61,9 @@ If you provide a cover image, use `description` to include an image description
 for it. This image description functions as alt text, improving the accessibility
 of your site for people with limited vision, screen readers, etc.
 
-The [more](#more) field allows the use of [Markdown](https://commonmark.org/help/).
+The [ref:more] field allows the use of [Markdown](https://commonmark.org/help/).
 
-For an explanation what a [permalink](#permalink) is please see the "Concepts Explained" page,
+For an explanation what a [ref:permalink] is please see the "Concepts Explained" page,
 unter "Topics".
 
 Tracks are sorted by the track numbers found in the audio file metadata,
@@ -79,7 +79,7 @@ will pick randomly. Note that it can also be ".png" or another format, only
 the filename before the extension is considered, and case is disregarded as
 well, so it can also be "Cover.jpg", for instance.
 
-## setting:artists
+## multitrack.artists @setting
 
 If your audio files are not tagged, or the tags contain inaccurate values, or
 for any other reason, you can use the `artists` option to explicitly set one
@@ -102,7 +102,7 @@ artists:
 - Bob
 ```
 
-## default+setting:copy_link
+## multitrack.copy_link @defaultable @setting
 
 To disable the "Copy link" button (by default it's enabled) you can use the
 `copy_link` option, with either `enabled` or `disabled` as value.
@@ -111,7 +111,7 @@ To disable the "Copy link" button (by default it's enabled) you can use the
 copy_link: disabled
 ```
 
-## setting:cover
+## multitrack.cover @setting
 
 ```eno
 cover:
@@ -128,12 +128,12 @@ for those visiting your site with screen readers.
 Note that release cover images are always displayed in square aspect ratio. If
 you supply a non-square image it will be square-cropped for display.
 
-## default+setting:download_access
+## multitrack.download_access @defaultable @setting
 
 By default your visitors can only *stream* your releases.
 
 To enable free downloads all you need to do is set one or more download
-formats with the [download_formats](#download_formats) option.
+formats with the [ref:download_formats] option.
 
 Beyond this, the `download_access` option controls how visitors can
 access downloads - by default as free downloads - but this can be changed to
@@ -175,8 +175,8 @@ To protect downloads with a code:
 download_access: code
 ```
 
-In combination with this use the [download_code(s)](#download_codes) option to
-set the codes for accessing downloads and the [payment_info](#payment_info)
+In combination with this use the [ref:download_codes] option to
+set the codes for accessing downloads and the [ref:payment_info]
 option to provide a text that is displayed with the code input field (to give
 your audience directions on how to obtain a download code).
 
@@ -190,8 +190,8 @@ To provide downloads behind a soft paycurtain:
 download_access: paycurtain
 ```
 
-In combination with this option, use the [release_price](#release_price) and
-[payment_info](#payment_info) options to set a price and give instructions
+In combination with this option, use the [ref:release_price] and
+[ref:payment_info] options to set a price and give instructions
 for where the payment can be made.
 
 ### Disable downloads
@@ -203,7 +203,7 @@ them offline at some point):
 download_access: disabled
 ```
 
-## default+setting:download_codes
+## multitrack.download_codes @defaultable @setting
 
 To set a single download code that can be entered to access downloads:
 
@@ -220,12 +220,12 @@ download_codes:
 - SILVERsupporter
 ```
 
-Note that you also need to use the [ref:download.access] option
+Note that you also need to use the [ref:download_access] option
 (e.g. `download_access: code`) to activate download codes. In addition it is
-highly recommended to use the [unlock_info](#unlock_info) option to provide a
+highly recommended to use the [ref:unlock_info] option to provide a
 text that is displayed alongside the code input prompt.
 
-## default+setting:download_formats
+## multitrack.download_formats @defaultable @setting
 
 Sets the formats in which entire releases can be downloaded
 as a (zip) archive. By default none are specified, so this needs
@@ -263,7 +263,7 @@ In practice a minimal combination of a lossy state of the art format
 (e.g. `opus`), a lossy format with high compatibility (e.g. `mp3`) and a
 lossless format (e.g. `flac`) is recommended.
 
-## default+setting:download_links
+## multitrack.download_links @defaultable @setting
 
 ```eno
 download_links:
@@ -280,7 +280,7 @@ For each link you can supply either just the bare link (e.g. `- https://...`, or
 (more commonly) add a label for the link, which can be put before or after the
 link itself (`- Example Label https://...` or `- https://... Example Label`).
 
-Note that you also need to use the [ref:download.access] option to actually enable download
+Note that you also need to use the [ref:download_access] option to actually enable download
 links, for instance:
 
 ```eno
@@ -291,52 +291,54 @@ download_links:
 - https://...
 ```
 
-## default+setting:embedding
+## multitrack.embedding @defaultable @setting
 
 This allows external sites to embed a widget that lets people play back the
-release from your site. The embed code can be copied from a page that is linked
-from each release or track page where embedding is enabled.
+multitrack release from your site. The embed code can be copied from a page
+that is linked to on the multitrack page.
 
 Embedding is disabled by default. If you want to enable it you also need to
-set the catalog's [base_url](catalog-catalog-eno.html#base_url) (embeds work
+set the site's [ref:site.base_url] setting (embeds work
 by displaying something from your site on another site, for this the other site
-needs to point to your site's address), and then set `embedding: enabled`,
-either in a catalog, artist, release or track manifest. If you set it `enabled`
-at the catalog level, you can also use `disabled` at lower level to
-re-disable it for specific releases.
+needs to point to your site's address).
 
 ```eno
 embedding: enabled
 ```
 
-## default+setting:extra_downloads
+## multitrack.extra_downloads @defaultable @setting
 
-Any additional files in a release directory besides the audio files, cover
-image and release.eno manifest are considered "extras" and by default
-`bundled` with archive downloads (think artwork, liner notes, lyrics,
-etc.).
+Any additional files in a multitrack directory besides the audio files, cover
+image and multitrack.eno manifest (e.g. artwork, liner notes, lyrics, etc.)
+are considered "extras" and by default bundled in the zip archives for
+multitrack downloads (if downloads are configured/enabled) as well as
+being provided for separate download (`bundled+separate` option).
 
-To turn this off and entirely omit release extras:
+To turn this off and entirely disable multitrack extras:
 
 ```eno
 extra_downloads: disabled
 ```
 
-To provide release extras as separate downloads only:
+To provide multitrack extras as bundled downloads only:
+
+```eno
+extra_downloads: bundled
+```
+
+To provide multitrack extras as separate downloads only:
 
 ```eno
 extra_downloads: separate
 ```
 
-To provide release extras both as separately downloadable and bundled with archive downloads:
+To restore the default behavior:
 
 ```eno
-extra_downloads:
-- bundled
-- separate
+extra_downloads: bundled+separate
 ```
 
-## default+setting:extras_label
+## multitrack.extras_label @defaultable @setting
 
 If you provide additional files for download with a multitrack release
 (e.g. sheet music or liner notes as a PDF), those will, by default, be
@@ -350,7 +352,7 @@ your usecase (e.g. "Goodies", "Liner Notes", "Bonus material", etc.).
 extras_label: Bonus content
 ```
 
-## default+setting:feeds
+## multitrack.feeds @defaultable @setting
 
 **Heads up**: You need to set [ref:site.base_url] so that faircamp can generate feeds.
 
@@ -392,7 +394,7 @@ feeds:
 - podcast_rss
 ```
 
-## setting:homepage
+## multitrack.homepage @setting
 
 ```eno
 homepage
@@ -401,7 +403,16 @@ homepage
 Makes this multitrack release page the homepage of your site. There is only
 one homepage, so this setting can only be used in one place at a time.
 
-## setting:links
+## multitrack.last_update @setting
+
+```eno
+last_update: 2024-12-19T16:39:57-08:00
+```
+
+This optional timestamp will be primarily used in your Atom/RSS feeds, where
+it informs feed consumers of updates after the initial publication.
+
+## multitrack.links @setting
 
 ```eno
 links:
@@ -419,28 +430,7 @@ For each link you can supply either just the bare link (e.g. `- https://example.
 (more commonly) add a label for the link, which can be put before or after the
 link itself (`- Example Label https://example.com` or `- https://example.com Example Label`).
 
-<!-- If your link label must contain a colon (`:`) or equals sign (`=`) or starts with a dash (`-`) or
-greater than sign (`>`) you need to put it in quotes like so:
-
-```eno
-links:
-`"Mission: Possible"` = https://example.com/mission-possible/
-`">=- is a weird label but go ahead"` = https://example.com/some-blog/some-review/
-```
-
-If your link label itself starts with single or double quotes, you can enclose
-it in the respective other quote type:
-
-```eno
-links:
-`"'Interesting read'"` = https://example.com/interesting-read/
-`'"Interesting read"'` = https://example.com/interesting-read/
-```
-
-For more elaborate cases see the documentation on escaping for the
-[eno](https://simonrepp.com/eno) language. -->
-
-## default+setting:local_page
+## multitrack.local_page @defaultable @setting
 
 ```eno
 local_page: no
@@ -451,7 +441,7 @@ should be rendered for the multitrack release. This allows, for instance, to
 expose embeds or feeds for the release without featuring the release on the
 site itself.
 
-## default+setting:m3u
+## multitrack.m3u @defaultable @setting
 
 This controls the generation of an [M3U](https://en.wikipedia.org/wiki/M3U) playlist
 for the release (provided on the release page) - it is disabled by default.
@@ -468,7 +458,7 @@ To disable the M3U playlist for a release:
 m3u: disabled
 ```
 
-## setting:more
+## multitrack.more @setting
 
 ```eno
 -- more
@@ -485,14 +475,14 @@ after the tracks on the release page.
 
 The `more` field supports [Markdown](https://commonmark.org/help/).
 
-## default+setting:more_label
+## multitrack.more_label @defaultable @setting
 
 ```eno
 more_label: Liner Notes
 ```
 
 If you provide long-form content for your release (which can be anything
-you want, content-wise) through the [more](#more) field, by default there will be a
+you want, content-wise) through the [ref:more] field, by default there will be a
 link with the label "More" on your release page, leading to the section
 containing that content. If you want to customize that label so it
 specifically refers to the type of content you are providing there, the
@@ -500,7 +490,7 @@ specifically refers to the type of content you are providing there, the
 labels one might use in the context of a release: "Details", "Liner Notes",
 "Staff", "Lyrics", "About" etc.
 
-## setting:offline
+## multitrack.offline @setting
 
 ```eno
 offline
@@ -510,9 +500,9 @@ Sets this multitrack release as offline. No page will be rendered for it, it
 won't be discoverable through the navigation, and no files for this
 multitrack release will be written to the build directory at all.
 
-## default+setting:payment_info
+## multitrack.payment_info @defaultable @setting
 
-This is used together with the `paycurtain` setting of the [ref:download.access]
+This is used together with the `paycurtain` setting of the [ref:download_access]
 and/or [ref:track.download.access] options (e.g. `download_access: paycurtain`)
 to set the text that is displayed before downloads are accessed.
 
@@ -538,7 +528,7 @@ me the money yourself as well, make sure to make a note of it though! :)
 -- payment_info
 ```
 
-## setting:permalink
+## multitrack.permalink @setting
 
 ```eno
 permalink: example-ep
@@ -547,7 +537,7 @@ permalink: example-ep
 For an explanation what a `permalink` is please see the
 [Concepts Explained](concepts-explained.html) page, unter "Topics".
 
-## default+setting:platform_integration
+## multitrack.platform_integration @defaultable @setting
 
 Facebook's [Open Graph](https://ogp.me) metadata (and other adjacent
 protocols) are used by platforms to crawl and harvest content from
@@ -584,7 +574,7 @@ be set with:
 platform_integration: link_previews
 ```
 
-## default+setting:podcast.categories
+## multitrack.podcast.categories @defaultable @setting
 
 ```eno
 podcast.categories:
@@ -597,7 +587,7 @@ top level category only, or separate top-level and subcategory with a greater-th
 sign (`>`), for example `Arts > Design` for the top-level category *Arts* and
 subcategory *Design*.
 
-## default+setting:podcast.explicit
+## multitrack.podcast.explicit @defaultable @setting
 
 ```eno
 podcast.explicit: yes
@@ -606,7 +596,7 @@ podcast.explicit: yes
 Set this to `yes` if the podcast feed for this multitrack release contains
 explicit language or adult content.
 
-## default+setting:presentation
+## multitrack.presentation @defaultable @setting
 
 ```eno
 presentation: podcast
@@ -630,9 +620,9 @@ In case you need to reset this option to its system default you can use the
 presentation: album
 ```
 
-## default+setting:price
+## multitrack.price @defaultable @setting
 
-This is used together with the `paycurtain` setting of the [ref:download.access]
+This is used together with the `paycurtain` setting of the [ref:download_access]
 option (`download_access: paycurtain`) to set the price for release downloads that is
 displayed before the downloads are accessed.
 
@@ -650,7 +640,7 @@ The `price` option accepts an [ISO 4217](https://en.wikipedia.org/wiki/ISO_4217)
 - `INR 230+` (230 indian rupees or more)
 - `JPY 400-800` (Between 400 and 800 japanese yen)
 
-## setting:release_date
+## multitrack.release_date @setting
 
 The `release_date` field is currently used for sorting and for use as feed
 metadata only. On artist and catalog pages, releases that have the most
@@ -664,7 +654,7 @@ Release dates must be supplied strictly in the format `YYYY-MM-DD`, for instance
 release_date: 1999-12-31
 ```
 
-## default+setting:searchable
+## multitrack.searchable @defaultable @setting
 
 ```eno
 searchable: no
@@ -673,7 +663,7 @@ searchable: no
 Controls whether this multitrack page shows up in the search navigation
 (by default it does).
 
-## setting:synopsis
+## multitrack.synopsis @setting
 
 ```eno
 -- synopsis
@@ -684,7 +674,7 @@ Nobody thought it possible, until somebody did it. The release that started it a
 A short (256 characters max), plaintext introduction text for your release,
 this is prominently featured atop your release page.
 
-## default+setting:theme
+## multitrack.theme @defaultable @setting
 
 With this you can adjust the visual appearance of your faircamp site.
 
@@ -763,7 +753,7 @@ the text of the site will render the site hard to read or even unreadable.
 That said, `background_image` lets you reference the image to use, and with
 `background_alpha` (0-100 (%)) you can optionally control its opaqueness.
 
-## default+setting:theme.font
+## multitrack.theme.font @defaultable @setting
 
 By default, faircamp bundles and uses the [Barlow](https://tribby.com/fonts/barlow/)
 font on a generated site, but alternatively you can also configure your site to only
@@ -799,7 +789,7 @@ through the [ref:site.assets] and [ref:site.metadata] options - this also
 gives a great amount of flexibility, including the possibility to use multiple
 fonts and tweak their integration down to the last detail where needed.
 
-## default+setting:theme.round_corners
+## multitrack.theme.round_corners @defaultable @setting
 
 To give a softer feel to your page, set the `round_corners` option to
 `enabled`, this will add a round corner to your cover images:
@@ -814,7 +804,7 @@ By setting it to `disabled` you can restore the default behavior:
 theme.round_corners: enabled
 ```
 
-## default+setting:theme.waveforms
+## multitrack.theme.waveforms @defaultable @setting
 
 By default, the width of each track's waveform on a multitrack release page
 will render at a different length, reflecting the duration of the track in
@@ -843,7 +833,7 @@ With `relative` you can restore the default waveform behavior:
 theme.waveforms: relative
 ```
 
-## setting:title
+## multitrack.title @setting
 
 The release title is automatically derived from the audio file metadata
 (album tags) on the tracks, however you can also override it with this
@@ -853,7 +843,7 @@ option.
 title: Ape Affairs (Bonus Track Edition)
 ```
 
-## setting:unlisted
+## multitrack.unlisted @setting
 
 By including an `unlisted` flag in the release manifest you can configure a
 release to be generally present in the built site, but not publicly
@@ -865,16 +855,11 @@ interesting to do a pre-release or such for friends or collaborators.
 unlisted
 ```
 
-Note that in [label mode](catalog-catalog-eno.html#label_mode), artists that have *only* unlisted
-releases will also be unlisted, that is, they will not appear on the
-home/index page. Their artist page however will still be generated, it too
-can be visited as an unlisted page then by those who know the permalink.
+## multitrack.unlock_info @defaultable @setting
 
-## default+setting:unlock_info
-
-In combination with the `code` setting of the [ref:download.access]
+In combination with the `code` setting of the [ref:download_access]
 and/or [ref:track.download.access] options (e.g. `download_access: code`) and
-[download_code(s)](#download_codes) option, this option lets you set the text that is displayed
+[ref:download_codes] option, this option lets you set the text that is displayed
 to your visitors when they are prompted for a download code. Usually you will want to put
 instructions in the text that tell your visitors how they can obtain a download code.
 

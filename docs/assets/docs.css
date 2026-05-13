@@ -23,10 +23,16 @@
     --bg-1: #fafafa;
     --bg-2: #f2f2f2;
     --bg-3: #e9e9e9;
+    --bg-defaultable: #e9ddfb;
+    --bg-local: #f9d4d4;
+    --bg-universal: #ffe9e0;
     --divider: #e8e8e8;
     --fg-1: #000;
     --fg-2: #222;
     --fg-3: #444;
+    --fg-defaultable: #b900fd;
+    --fg-local: #ff036e;
+    --fg-universal: #ff7900;
     --header: #222;
     --link: #02749f;
     --mg: #888;
@@ -37,10 +43,16 @@
         --bg-1: #1b1b1b;
         --bg-2: #212121;
         --bg-3: #2a2a2a;
+        --bg-defaultable: #291546;
+        --bg-local: #2f1015;
+        --bg-universal: #331205;
         --divider: #222222;
         --fg-1: #fff;
         --fg-2: #ccc;
         --fg-3: #aaa;
+        --fg-defaultable: #b61cee;
+        --fg-local: #aa2b61;
+        --fg-universal: #ca7223;
         --header: #181818;
         --link: #00b9ff;
         --mg: #888;
@@ -54,13 +66,17 @@ a { color: var(--link); }
     color: var(--fg-1);
     padding-inline: .3rem;
 }
-.badge.default {
-    background: #291546;
-    border-color: #b61cee;
+.badge.defaultable {
+    background: var(--bg-defaultable);
+    border-color: var(--fg-defaultable);
 }
 .badge.local {
-    background: #2f1015;
-    border-color: #aa2b61;
+    background: var(--bg-local);
+    border-color: var(--fg-local);
+}
+.badge.universal {
+    background: var(--bg-universal);
+    border-color: var(--fg-universal);
 }
 blockquote {
     background: var(--bg-3);
@@ -359,7 +375,7 @@ strong { color: var(--fg-1); }
 svg { fill: currentColor; }
 .title {
     align-items: center;
-    color: var(--fg-1);
+    color: #fff;
     column-gap: .6rem;
     display: flex;
     font-family: 'Stack Sans Headline';

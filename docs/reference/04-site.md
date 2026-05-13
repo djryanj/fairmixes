@@ -3,7 +3,7 @@
     SPDX-License-Identifier: CC0-1.0
 -->
 
-# Site
+# Site settings
 
 Global settings for your site go into in the site manifest. It is a plaintext
 file called `site.eno` at the root of your site directory. The site manifest
@@ -37,7 +37,7 @@ base_chroma = 34
 base_hue = 180
 ```
 
-## setting:assets
+## site.assets @setting
 
 This allows specifying arbitrary files for inclusion in the build (more precisely,
 in the site's build directory root). Some of the most common usecases for this are for
@@ -69,7 +69,7 @@ be your usecase, hence this is not done automatically), you additionally need
 to use the [ref:metadata] setting to include the respective
 directives for it in the `<head>…</head>` section of your site.
 
-## setting:base_url
+## site.base_url @setting
 
 To allow embeds, M3U playlists and feeds to be generated (whether they are
 enabled is configured on its own) you have to set `base_url`:
@@ -81,7 +81,7 @@ base_url: https://example.com
 This url should be the website url under which you want your faircamp site to
 go online.
 
-## setting:cache_optimization
+## site.cache_optimization @setting
 
 ```eno
 cache_optimization: delayed
@@ -117,7 +117,7 @@ assets after each build and lets you use `faircamp --optimize-cache`
 and/or `faircamp --wipe-cache` accordingly whenever you're done with
 your changes and e.g. don't expect to generate any new builds for a while.
 
-## setting:disable_favicon
+## site.disable_favicon @setting
 
 Out of the box faircamp includes its default favicon on your site. If you
 want to disable the favicon or use your own, use this option. For your own
@@ -128,7 +128,7 @@ favicon additionally use [ref:assets] to include it in your build and
 disable_favicon
 ```
 
-## setting:faircamp_signature
+## site.faircamp_signature @setting
 
 ```eno
 faircamp_signature
@@ -138,21 +138,7 @@ By default faircamp adds a subtle faircamp signature (faircamp logo, title and
 version) to the footer. If you want to disable this (no judgement!) you can use
 this option.
 
-<!-- ## feature_support_artists
-
-By default, support artists (think features, guest artists, collaborators on
-tracks/releases) are never linked to, and also don't have
-their own artist page. The `feature_support_artists`  flag can be used to
-link them to, and give them their own, artist pages (this implicitly enables
-`show_support_artists`). Note that this flag only affects [label mode](#label_mode). In
-artist mode no artist pages exist, instead the homepage *is* the one and only
-artist page (the catalog artist's page).
-
-```eno
-feature_support_artists
-``` -->
-
-## setting:freeze_download_urls
+## site.freeze_download_urls @setting
 
 When third parties hotlink to your site's resources, or when you discover that
 people are blatantly sharing direct download links to your releases,
@@ -192,23 +178,7 @@ very adverse effects on your deployment time, prompting a re-upload of all
 your audio files each time you deploy, so use this with caution and only
 when it's really needed.
 
-<!-- ## label_mode
-
-```eno
-label_mode
-```
-
-By default faircamp operates in *artist mode* - it will lay out the site
-in a way that best fits a single artist or band presenting
-their works, meaning it will automatically take the artist associated
-with the highest number of releases/tracks and name the catalog after them,
-make the catalog description the description of that artist, etc..
-
-The `label_mode` flag can be used if one wants to present multiple artists
-on a single faircamp site. This adds an additional layer of information to the
-page that differentiates the artists, gives them each their own page, etc. -->
-
-## setting:language
+## site.language @setting
 
 ```eno
 language: fr
@@ -255,7 +225,7 @@ the interface texts will still be in english then of course.
 language: ar
 ```
 
-## setting:metadata
+## site.metadata @setting
 
 This allows you to specify arbitrary tags for inclusion in the
 `<head>…</head>` section of every page on your faircamp site. Some of the
@@ -355,7 +325,7 @@ site, it's strongly recommended to confirm that your modifications are not
 somehow responsible for them before reporting them, and to mention them
 alongside your bugreports as well, just to be sure.
 
-## setting:rotate_download_urls
+## site.rotate_download_urls @setting
 
 When third parties hotlink to your site's resources, or when you discover that
 people are blatantly sharing direct download links to your releases,
@@ -392,7 +362,7 @@ tracks/releases) are not listed in the interface. You can use the
 show_support_artists
 ``` -->
 
-## setting:title
+## site.title @setting
 
 The over-all title of your site, which appears in the header, footer, inside
 the RSS Feed, etc.

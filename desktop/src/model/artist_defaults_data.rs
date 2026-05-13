@@ -15,9 +15,9 @@ use crate::{
     ContextId,
     IdBuilder,
     OptionData,
-    PodcastOptionsData,
+    PodcastSettingsData,
     SettingId,
-    ThemeOptionsData
+    ThemeSettingsData
 };
 
 impl ArtistDefaultsData {
@@ -28,62 +28,62 @@ impl ArtistDefaultsData {
     ) -> ArtistDefaultsData {
         let id = id.with_context(ContextId::ArtistDefaults);
 
-        let copy_link = OptionData::with_default_chain(
+        let copy_link = OptionData::with_default_chain_and_system_default(
             &artist_default_chains.copy_link,
             id.for_setting(SettingId::CopyLink),
             &artist_defaults.copy_link,
             Some(EnabledBool::Enabled)
         );
 
-        let feeds = OptionData::with_default_chain(
+        let feeds = OptionData::with_default_chain_and_system_default(
             &artist_default_chains.feeds,
             id.for_setting(SettingId::Feeds),
             &artist_defaults.feeds,
             Some(Feeds::default())
         );
 
-        let local_page = OptionData::with_default_chain(
+        let local_page = OptionData::with_default_chain_and_system_default(
             &artist_default_chains.local_page,
             id.for_setting(SettingId::LocalPage),
             &artist_defaults.local_page,
             Some(YesBool::Yes)
         );
 
-        let m3u = OptionData::with_default_chain(
+        let m3u = OptionData::with_default_chain_and_system_default(
             &artist_default_chains.m3u,
             id.for_setting(SettingId::M3u),
             &artist_defaults.m3u,
             Some(EnabledBool::Disabled)
         );
 
-        let more_label = OptionData::with_default_chain(
+        let more_label = OptionData::with_default_chain_and_system_default(
             &artist_default_chains.more_label,
             id.for_setting(SettingId::MoreLabel),
             &artist_defaults.more_label,
             None
         );
 
-        let platform_integration = OptionData::with_default_chain(
+        let platform_integration = OptionData::with_default_chain_and_system_default(
             &artist_default_chains.platform_integration,
             id.for_setting(SettingId::PlatformIntegration),
             &artist_defaults.platform_integration,
             Some(PlatformIntegration::default())
         );
 
-        let podcast = PodcastOptionsData::from_defaults(
+        let podcast = PodcastSettingsData::from_defaults(
             &id,
             &artist_default_chains.podcast,
             &artist_defaults.podcast
         );
 
-        let searchable = OptionData::with_default_chain(
+        let searchable = OptionData::with_default_chain_and_system_default(
             &artist_default_chains.searchable,
             id.for_setting(SettingId::Searchable),
             &artist_defaults.searchable,
             Some(YesBool::Yes)
         );
 
-        let theme = ThemeOptionsData::from_defaults(
+        let theme = ThemeSettingsData::from_defaults(
             &id,
             &artist_default_chains.theme,
             &artist_defaults.theme
@@ -108,54 +108,54 @@ impl ArtistDefaultsData {
     ) -> ArtistDefaultsData {
         let id = id.with_context(ContextId::ArtistDefaults);
 
-        let copy_link = OptionData::without_default_chain2(
+        let copy_link = OptionData::with_system_default(
             id.for_setting(SettingId::CopyLink),
             &artist_defaults.copy_link,
             Some(EnabledBool::Enabled)
         );
 
-        let feeds = OptionData::without_default_chain2(
+        let feeds = OptionData::with_system_default(
             id.for_setting(SettingId::Feeds),
             &artist_defaults.feeds,
             Some(Feeds::default())
         );
 
-        let local_page = OptionData::without_default_chain2(
+        let local_page = OptionData::with_system_default(
             id.for_setting(SettingId::LocalPage),
             &artist_defaults.local_page,
             Some(YesBool::Yes)
         );
 
-        let m3u = OptionData::without_default_chain2(
+        let m3u = OptionData::with_system_default(
             id.for_setting(SettingId::M3u),
             &artist_defaults.m3u,
             Some(EnabledBool::Disabled)
         );
 
-        let more_label = OptionData::without_default_chain2(
+        let more_label = OptionData::with_system_default(
             id.for_setting(SettingId::MoreLabel),
             &artist_defaults.more_label,
             None
         );
 
-        let platform_integration = OptionData::without_default_chain2(
+        let platform_integration = OptionData::with_system_default(
             id.for_setting(SettingId::PlatformIntegration),
             &artist_defaults.platform_integration,
             Some(PlatformIntegration::default())
         );
 
-        let podcast = PodcastOptionsData::without_default_chains(
+        let podcast = PodcastSettingsData::without_default_chains(
             &id,
             &artist_defaults.podcast
         );
 
-        let searchable = OptionData::without_default_chain2(
+        let searchable = OptionData::with_system_default(
             id.for_setting(SettingId::Searchable),
             &artist_defaults.searchable,
             Some(YesBool::Yes)
         );
 
-        let theme = ThemeOptionsData::without_default_chains(
+        let theme = ThemeSettingsData::without_default_chains(
             &id,
             &artist_defaults.theme
         );

@@ -343,7 +343,7 @@ pub struct ProcTrack {
     pub cover: Option<ProcCover>,
     pub download_access: DownloadAccessBundle,
     pub embedding: bool,
-    pub extra_downloads: bool,
+    pub extra_downloads: ExtraDownloads,
     pub extras: Vec<ProcExtra>,
     pub extras_label: Option<String>,
     pub homepage: bool,
@@ -1644,6 +1644,6 @@ impl ProcTrack {
             .is_some_and(|audio|
                 audio.assets.iter().any(|asset| asset.download)
             ) ||
-        (self.extra_downloads && !self.extras.is_empty())
+        (self.extra_downloads.separate() && !self.extras.is_empty())
     }
 }

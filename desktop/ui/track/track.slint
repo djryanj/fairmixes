@@ -7,11 +7,11 @@ import { ActivePane, ObjectId } from "model.slint";
 import { PaneSwitcher } from "pane_switcher.slint";
 
 import { TrackDocs } from "./track_docs.slint";
-import { TrackOptions } from "./track_options.slint";
+import { TrackSettings } from "./track_settings.slint";
 
 export component Track inherits Rectangle {
     // Track options
-    if EditorState.active_pane == ActivePane.Locals : TrackOptions {}
+    if EditorState.active_pane == ActivePane.Locals : TrackSettings {}
 
     // Manifest
     if EditorState.active_pane == ActivePane.Manifest : Manifest {
@@ -27,17 +27,14 @@ export component Track inherits Rectangle {
         parent_width: parent.width;
         source_path: EditorState.track.source_path;
 
-        panes: [
-            @tr("Track Options"),
+        pane_labels: [
+            @tr("Track Settings"),
             @tr("Track Manifest (track.eno)")
         ];
 
-        switched(pane) => {
-            if pane == @tr("Track Options") {
-                EditorState.active_pane = ActivePane.Locals;
-            } else if pane == @tr("Track Manifest (track.eno)") {
-                EditorState.active_pane = ActivePane.Manifest;
-            }
-        }
+        pane_values: [
+            ActivePane.Locals,
+            ActivePane.Manifest
+        ];
     }
 }

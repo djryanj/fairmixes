@@ -11,7 +11,8 @@ import { MultitrackDefaults } from "multitrack/multitrack_defaults.slint";
 import { TrackDefaults } from "track/track_defaults.slint";
 
 import { SiteDocs } from "./site_docs.slint";
-import { SiteOptions } from "./site_options.slint";
+import { SiteSettings } from "./site_settings.slint";
+import { UniversalSettings } from "universal/universal_settings.slint";
 
 export component Site inherits Rectangle {
     // Artist defaults
@@ -38,11 +39,16 @@ export component Site inherits Rectangle {
     }
 
     // Site options
-    if EditorState.active_pane == ActivePane.Locals : SiteOptions {}
+    if EditorState.active_pane == ActivePane.Locals : SiteSettings {}
 
     // Track defaults
     if EditorState.active_pane == ActivePane.TrackDefaults : TrackDefaults {
         track_defaults: EditorState.site.track_defaults;
+    }
+
+    // Universal defaults
+    if EditorState.active_pane == ActivePane.UniversalSettings : UniversalSettings {
+        universal_settings: EditorState.site.universal_defaults;
     }
 
     PaneSwitcher {
@@ -50,29 +56,24 @@ export component Site inherits Rectangle {
         parent_width: parent.width;
         source_path: "";
 
-        panes: [
-            @tr("Site Options"),
+        pane_labels: [
+            @tr("Site Settings"),
             @tr("Artist Defaults"),
             @tr("Catalog Defaults"),
             @tr("Multitrack Defaults"),
             @tr("Track Defaults"),
+            @tr("Universal Defaults"),
             @tr("Site Manifest (site.eno)")
         ];
 
-        switched(pane) => {
-            if pane == @tr("Site Options") {
-                EditorState.active_pane = ActivePane.Locals;
-            } else if pane == @tr("Artist Defaults") {
-                EditorState.active_pane = ActivePane.ArtistDefaults;
-            } else if pane == @tr("Catalog Defaults") {
-                EditorState.active_pane = ActivePane.CatalogDefaults;
-            } else if pane == @tr("Multitrack Defaults") {
-                EditorState.active_pane = ActivePane.MultitrackDefaults;
-            } else if pane == @tr("Track Defaults") {
-                EditorState.active_pane = ActivePane.TrackDefaults;
-            } else if pane == @tr("Site Manifest (site.eno)") {
-                EditorState.active_pane = ActivePane.Manifest;
-            }
-        }
+        pane_values: [
+            ActivePane.Locals,
+            ActivePane.ArtistDefaults,
+            ActivePane.CatalogDefaults,
+            ActivePane.MultitrackDefaults,
+            ActivePane.TrackDefaults,
+            ActivePane.UniversalSettings,
+            ActivePane.Manifest
+        ];
     }
 }

@@ -1,0 +1,135 @@
+// SPDX-FileCopyrightText: 2026 Simon Repp
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+import {
+    CopyLink,
+    DownloadAccess,
+    DownloadCodes,
+    DownloadFormats,
+    DownloadLinks,
+    Embedding,
+    ExtraDownloads,
+    ExtrasLabel,
+    Feeds,
+    LocalPage,
+    MoreLabel,
+    M3UPlaylist,
+    PaymentInfo,
+    PlatformIntegration,
+    Price,
+    Searchable,
+    UnlockInfo
+} from "form.slint";
+import { UniversalSettingsData } from "model.slint";
+import { Pane, Section } from "pane.slint";
+import { PodcastSettings } from "podcast/podcast_settings.slint";
+import { ThemeSettings } from "theme/theme_settings.slint";
+
+import { UniversalDocs } from "./universal_docs.slint";
+
+export component UniversalSettings inherits Pane {
+    in property <UniversalSettingsData> universal_settings;
+
+    M3UPlaylist {
+        docs: UniversalDocs.m3u;
+        option: universal_settings.m3u;
+    }
+
+    CopyLink {
+        docs: UniversalDocs.copy_link;
+        option: universal_settings.copy_link;
+    }
+
+    Embedding {
+        docs: UniversalDocs.embedding;
+        option: universal_settings.embedding;
+    }
+
+    MoreLabel {
+        docs: UniversalDocs.more_label;
+        option: universal_settings.more_label;
+    }
+
+    Section {
+        title: @tr("Download Settings");
+    }
+
+    DownloadFormats {
+        docs: UniversalDocs.download_formats;
+        option: universal_settings.download_formats;
+    }
+
+    ExtraDownloads {
+        docs: UniversalDocs.extra_downloads;
+        option: universal_settings.extra_downloads;
+    }
+
+    ExtrasLabel {
+        docs: UniversalDocs.extras_label;
+        option: universal_settings.extras_label;
+    }
+
+    DownloadAccess {
+        docs: UniversalDocs.download_access;
+        option: universal_settings.download_access;
+    }
+
+    DownloadCodes {
+        docs: UniversalDocs.download_codes;
+        option: universal_settings.download_codes;
+    }
+
+    DownloadLinks {
+        docs: UniversalDocs.download_links;
+        option: universal_settings.download_links;
+    }
+
+    UnlockInfo {
+        docs: UniversalDocs.unlock_info;
+        option: universal_settings.unlock_info;
+    }
+
+    Price {
+        docs: UniversalDocs.price;
+        option: universal_settings.price;
+    }
+
+    PaymentInfo {
+        docs: UniversalDocs.payment_info;
+        option: universal_settings.payment_info;
+    }
+
+    Section {
+        title: @tr("General Settings");
+    }
+
+    LocalPage {
+        docs: UniversalDocs.local_page;
+        option: universal_settings.local_page;
+    }
+
+    Searchable {
+        docs: UniversalDocs.searchable;
+        option: universal_settings.searchable;
+    }
+
+    PlatformIntegration {
+        docs: UniversalDocs.platform_integration;
+        option: universal_settings.platform_integration;
+    }
+
+    Feeds {
+        docs: UniversalDocs.feeds;
+        option: universal_settings.feeds;
+    }
+
+    PodcastSettings {
+        docs: UniversalDocs.podcast;
+        settings: universal_settings.podcast;
+    }
+
+    ThemeSettings {
+        docs: UniversalDocs.theme;
+        settings: universal_settings.theme;
+    }
+}

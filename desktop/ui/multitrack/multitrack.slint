@@ -6,15 +6,23 @@ import { Manifest } from "manifest.slint";
 import { ActivePane, ObjectId } from "model.slint";
 import { PaneSwitcher } from "pane_switcher.slint";
 import { TrackDefaults } from "track/track_defaults.slint";
+import { UniversalSettings } from "universal/universal_settings.slint";
 
 import { MultitrackDocs } from "./multitrack_docs.slint";
-import { MultitrackOptions } from "./multitrack_options.slint";
+import { MultitrackSettings } from "./multitrack_settings.slint";
 
 export component Multitrack inherits Rectangle {
-    if EditorState.active_pane == ActivePane.Locals : MultitrackOptions {}
+    // Multitrack settings
+    if EditorState.active_pane == ActivePane.Locals : MultitrackSettings {}
 
+    // Track defaults
     if EditorState.active_pane == ActivePane.TrackDefaults : TrackDefaults {
         track_defaults: EditorState.multitrack.track_defaults;
+    }
+
+    // Universal settings
+    if EditorState.active_pane == ActivePane.UniversalSettings : UniversalSettings {
+        universal_settings: EditorState.multitrack.universal_settings;
     }
 
     // Manifest
@@ -31,20 +39,18 @@ export component Multitrack inherits Rectangle {
         parent_width: parent.width;
         source_path: EditorState.multitrack.source_path;
 
-        panes: [
-            @tr("Multitrack Options"),
+        pane_labels: [
+            @tr("Multitrack Settings"),
             @tr("Track Defaults"),
+            @tr("Universal Settings"),
             @tr("Multitrack Manifest (multitrack.eno)")
         ];
 
-        switched(pane) => {
-            if pane == @tr("Multitrack Options") {
-                EditorState.active_pane = ActivePane.Locals;
-            } else if pane == @tr("Track Defaults") {
-                EditorState.active_pane = ActivePane.TrackDefaults;
-            } else if pane == @tr("Multitrack Manifest (multitrack.eno)") {
-                EditorState.active_pane = ActivePane.Manifest;
-            }
-        }
+        pane_values: [
+            ActivePane.Locals,
+            ActivePane.TrackDefaults,
+            ActivePane.UniversalSettings,
+            ActivePane.Manifest
+        ];
     }
 }

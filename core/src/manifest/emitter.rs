@@ -9,6 +9,10 @@ pub struct Emission {
     pub line_range: Option<RangeInclusive<u32>>
 }
 
+pub trait Emit {
+    fn emit(&self, emitter: &mut Emitter);
+}
+
 pub struct Emitter {
     emissions: Vec<Emission>,
 }

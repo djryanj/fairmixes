@@ -107,6 +107,22 @@ impl PodcastDefaultChains {
             explicit: self.explicit.merge(&defaults.explicit, origin)
         }
     }
+
+    pub fn new() -> PodcastDefaultChains {
+        PodcastDefaultChains {
+            categories: DefaultChain::new(),
+            explicit: DefaultChain::new()
+        }
+    }
+
+    pub fn push_defaults(
+        &mut self,
+        defaults: &PodcastDefaults,
+        origin: &Origin
+    ) {
+        self.categories.push(&defaults.categories, origin);
+        self.explicit.push(&defaults.explicit, origin);
+    }
 }
 
 impl PodcastDefaults {
@@ -155,13 +171,6 @@ impl PodcastDefaults {
         PodcastDefaults {
             categories: Setting::new("podcast.categories", scope),
             explicit: Setting::new("podcast.explicit", scope)
-        }
-    }
-
-    pub fn propagate(&self, origin: &Origin) -> PodcastDefaultChains {
-        PodcastDefaultChains {
-            categories: self.categories.propagate(origin),
-            explicit: self.explicit.propagate(origin)
         }
     }
 }

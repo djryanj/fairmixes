@@ -11,7 +11,6 @@ import { DefaultChainLinkData, Id, OriginType } from "model.slint";
 
 component DefaultChainLink inherits HorizontalLayout {
     in property <bool> active;
-    in property <Id> id;
     in property <DefaultChainLinkData> default_chain_link;
 
     pure function origin_background(origin_type: OriginType) -> color {
@@ -95,7 +94,7 @@ component DefaultChainLink inherits HorizontalLayout {
 
             clicked => {
                 EditorActions.view(
-                    Globals.settingDefaultsPane(id),
+                    Globals.settingDefaultsPane(default_chain_link.origin_scope),
                     default_chain_link.origin.source_path
                 );
             }
@@ -106,7 +105,6 @@ component DefaultChainLink inherits HorizontalLayout {
 export component Default inherits HorizontalLayout {
     callback override;
 
-    in property <Id> id;
     in property <[DefaultChainLinkData]> default_chain;
 
     Rectangle {
@@ -158,7 +156,6 @@ export component Default inherits HorizontalLayout {
 
                 for index in default_chain.length : DefaultChainLink {
                     active: index == 0;
-                    id: id;
                     default_chain_link: default_chain[default_chain.length - 1 - index];
                 }
 

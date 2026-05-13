@@ -1,0 +1,232 @@
+// SPDX-FileCopyrightText: 2026 Simon Repp
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+import { EditorState } from "editor/editor_state.slint";
+import {
+    Artists,
+    CopyLink,
+    DateField,
+    DownloadAccess,
+    DownloadCodes,
+    DownloadFormats,
+    DownloadLinks,
+    Embedding,
+    ExternalPage,
+    ExtraDownloads,
+    ExtrasLabel,
+    Feeds,
+    Field,
+    Homepage,
+    ImageField,
+    LastUpdate,
+    Links,
+    LocalPage,
+    M3UPlaylist,
+    More,
+    MoreLabel,
+    MultilineField,
+    Offline,
+    PaymentInfo,
+    Permalink,
+    PlatformIntegration,
+    Presentation,
+    Price,
+    ReleaseDate,
+    Searchable,
+    Synopsis,
+    Title,
+    Unlisted,
+    UnlockInfo
+} from "form.slint";
+import { Pane, Section } from "pane.slint";
+import { PodcastSettings } from "podcast/podcast_settings.slint";
+import { ThemeSettings } from "theme/theme_settings.slint";
+import { UnrecognizedOptions } from "unrecognized_options.slint";
+
+import { MultitrackDocs } from "./multitrack_docs.slint";
+
+export component MultitrackSettings inherits Pane {
+    if EditorState.multitrack.unrecognized_options.length > 0 : UnrecognizedOptions {
+        unrecognized_options: EditorState.multitrack.unrecognized_options;
+    }
+
+    Title {
+        docs: MultitrackDocs.title;
+        option: EditorState.multitrack.locals.title;
+    }
+
+    Artists {
+        docs: MultitrackDocs.artists;
+        option: EditorState.multitrack.locals.artists;
+    }
+
+    Permalink {
+        docs: MultitrackDocs.permalink;
+        option: EditorState.multitrack.locals.permalink;
+    }
+
+    ExternalPage {
+        docs: MultitrackDocs.external_page;
+        option: EditorState.multitrack.locals.external_page;
+    }
+
+    Synopsis {
+        docs: MultitrackDocs.synopsis;
+        option: EditorState.multitrack.locals.synopsis;
+    }
+
+    ImageField {
+        docs: MultitrackDocs.cover;
+        label: @tr("Cover");
+        option: EditorState.multitrack.locals.cover;
+    }
+
+    MultilineField {
+        docs: MultitrackDocs.cover_description;
+        label: @tr("Cover Description");
+        option: EditorState.multitrack.locals.cover_description;
+    }
+
+    Links {
+        docs: MultitrackDocs.links;
+        option: EditorState.multitrack.locals.links;
+    }
+
+    ReleaseDate {
+        docs: MultitrackDocs.release_date;
+        option: EditorState.multitrack.locals.release_date;
+    }
+
+    LastUpdate {
+        docs: MultitrackDocs.last_update;
+        option: EditorState.multitrack.locals.last_update;
+    }
+
+    More {
+        docs: MultitrackDocs.more;
+        option: EditorState.multitrack.locals.more;
+    }
+
+    MoreLabel {
+        docs: MultitrackDocs.more_label;
+        option: EditorState.multitrack.locals.more_label;
+    }
+
+    Section {
+        title: @tr("Download Settings");
+    }
+
+    DownloadFormats {
+        docs: MultitrackDocs.download_formats;
+        option: EditorState.multitrack.locals.download_formats;
+    }
+
+    ExtraDownloads {
+        docs: MultitrackDocs.extra_downloads;
+        option: EditorState.multitrack.locals.extra_downloads;
+    }
+
+    ExtrasLabel {
+        docs: MultitrackDocs.extras_label;
+        option: EditorState.multitrack.locals.extras_label;
+    }
+
+    DownloadAccess {
+        docs: MultitrackDocs.download_access;
+        option: EditorState.multitrack.locals.download_access;
+    }
+
+    DownloadCodes {
+        docs: MultitrackDocs.download_codes;
+        option: EditorState.multitrack.locals.download_codes;
+    }
+
+    DownloadLinks {
+        docs: MultitrackDocs.download_links;
+        option: EditorState.multitrack.locals.download_links;
+    }
+
+    UnlockInfo {
+        docs: MultitrackDocs.unlock_info;
+        option: EditorState.multitrack.locals.unlock_info;
+    }
+
+    Price {
+        docs: MultitrackDocs.price;
+        option: EditorState.multitrack.locals.price;
+    }
+
+    PaymentInfo {
+        docs: MultitrackDocs.payment_info;
+        option: EditorState.multitrack.locals.payment_info;
+    }
+
+    Section {
+        title: @tr("General Settings");
+    }
+
+    M3UPlaylist {
+        docs: MultitrackDocs.m3u;
+        option: EditorState.multitrack.locals.m3u;
+    }
+
+    CopyLink {
+        docs: MultitrackDocs.copy_link;
+        option: EditorState.multitrack.locals.copy_link;
+    }
+
+    Embedding {
+        docs: MultitrackDocs.embedding;
+        option: EditorState.multitrack.locals.embedding;
+    }
+
+    Offline {
+        docs: MultitrackDocs.offline;
+        option: EditorState.multitrack.locals.offline;
+    }
+
+    Unlisted {
+        docs: MultitrackDocs.unlisted;
+        option: EditorState.multitrack.locals.unlisted;
+    }
+
+    Homepage {
+        docs: MultitrackDocs.homepage;
+        option: EditorState.multitrack.locals.homepage;
+    }
+
+    LocalPage {
+        docs: MultitrackDocs.local_page;
+        option: EditorState.multitrack.locals.local_page;
+    }
+
+    Searchable {
+        docs: MultitrackDocs.searchable;
+        option: EditorState.multitrack.locals.searchable;
+    }
+
+    Presentation {
+        docs: MultitrackDocs.presentation;
+        option: EditorState.multitrack.locals.presentation;
+    }
+
+    PlatformIntegration {
+        docs: MultitrackDocs.platform_integration;
+        option: EditorState.multitrack.locals.platform_integration;
+    }
+
+    Feeds {
+        docs: MultitrackDocs.feeds;
+        option: EditorState.multitrack.locals.feeds;
+    }
+
+    PodcastSettings {
+        docs: MultitrackDocs.podcast;
+        settings: EditorState.multitrack.locals.podcast;
+    }
+
+    ThemeSettings {
+        docs: MultitrackDocs.theme;
+        settings: EditorState.multitrack.locals.theme;
+    }
+}

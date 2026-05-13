@@ -15,7 +15,7 @@ use crate::{
     IdBuilder,
     ObjectId,
     TrackData,
-    TrackOptionsData,
+    TrackSettingsData,
     UnrecognizedOptionData
 };
 
@@ -30,11 +30,11 @@ impl From<&Track> for TrackData {
             .as_ref()
             .map(|audio_view| &audio_view.tag_meta);
 
-        let locals = TrackOptionsData::from_options(
+        let locals = TrackSettingsData::from_options(
             &id_builder,
             tag_meta,
             &track.default_chains,
-            &track.manifest.locals
+            &track.manifest.settings
         );
 
         let manifest = SharedString::from(&track.manifest.content);

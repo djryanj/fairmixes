@@ -11,13 +11,10 @@ use crate::{
     Cache,
     Context,
     Error,
-    Origin,
     Scope,
     SourcePath
 };
 use super::{
-    DefaultChain,
-    DefaultChainLink,
     DerivedScope,
     Emitter,
     FromManifest,
@@ -289,19 +286,6 @@ impl<S: Scoping, T: Clone> Setting<S, T> {
         self.valid
             .last()
             .map(|valid| valid.value().clone())
-    }
-
-    pub fn propagate(&self, origin: &Origin) -> DefaultChain<T> {
-        if let Some(value) = self.last_value_cloned() {
-            let default_chain_link = DefaultChainLink {
-                origin: origin.clone(),
-                value
-            };
-
-            DefaultChain::from(default_chain_link)
-        } else {
-            DefaultChain::empty()
-        }
     }
 
     pub fn values_cloned(&self) -> Vec<T> {

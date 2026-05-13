@@ -3,6 +3,7 @@
 
 use crate::{
     Origin,
+    Scope,
     Scoping,
     Setting
 };
@@ -15,6 +16,7 @@ pub struct DefaultChain<T> {
 #[derive(Clone, Debug)]
 pub struct DefaultChainLink<T> {
     pub origin: Origin,
+    pub origin_scope: Scope,
     pub value: T
 }
 
@@ -31,7 +33,7 @@ impl<T> DefaultChain<T> {
         }
     }
 
-    pub fn empty() -> DefaultChain<T> {
+    pub fn new() -> DefaultChain<T> {
         DefaultChain {
             chain: Vec::new()
         }
@@ -49,6 +51,7 @@ impl<T: Clone> DefaultChain<T> {
         if let Some(value) = setting.last_value_cloned() {
             let default_chain_link = DefaultChainLink {
                 origin: origin.clone(),
+                origin_scope: setting.scope,
                 value: value
             };
 
@@ -57,6 +60,22 @@ impl<T: Clone> DefaultChain<T> {
 
         DefaultChain {
             chain
+        }
+    }
+
+    pub fn push<S: Scoping>(
+        &mut self,
+        default: &Setting<S, T>,
+        origin: &Origin
+    ) {
+        if let Some(value) = default.last_value_cloned() {
+            let default_chain_link = DefaultChainLink {
+                origin: origin.clone(),
+                origin_scope: default.scope,
+                value: value
+            };
+
+            self.chain.push(default_chain_link);
         }
     }
 }

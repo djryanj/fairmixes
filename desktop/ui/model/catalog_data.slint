@@ -1,12 +1,12 @@
 // SPDX-FileCopyrightText: 2026 Simon Repp
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { CatalogOptionsData } from "./catalog_options_data.slint";
+import { CatalogSettingsData } from "./catalog_settings_data.slint";
 import { UnrecognizedOptionData } from "./unrecognized_option_data.slint";
 
 export struct CatalogData {
     display_title: string,
-    locals: CatalogOptionsData,
+    locals: CatalogSettingsData,
     manifest: string,
     source_path: string,
     unrecognized_options: [UnrecognizedOptionData]

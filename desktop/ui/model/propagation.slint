@@ -1,6 +1,21 @@
 // SPDX-FileCopyrightText: 2026 Simon Repp
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+/// Represents in which declaration scope a default originated, for instance:
+/// OriginScope.Universal indicates the setting was declared
+/// as *.some_key in the manifest from which the setting originated
+export enum OriginScope {
+    Artist,
+    Catalog,
+    Multitrack,
+    NotApplicable,
+    Track,
+    Universal
+}
+
+/// Represents where a default originated, for instance:
+/// OriginType.Site indicates the setting was declared
+/// in the site settings
 export enum OriginType {
     Multitrack,
     Site,

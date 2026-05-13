@@ -1,0 +1,249 @@
+// SPDX-FileCopyrightText: 2026 Simon Repp
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+import { EditorState } from "editor/editor_state.slint";
+import {
+    Artists,
+    CopyLink,
+    DateField,
+    DownloadAccess,
+    DownloadCodes,
+    DownloadFormats,
+    DownloadLinks,
+    Embedding,
+    ExplicitContent,
+    ExternalPage,
+    ExtraDownloads,
+    ExtrasLabel,
+    Field,
+    Homepage,
+    ImageField,
+    LastUpdate,
+    Links,
+    LocalPage,
+    More,
+    MoreLabel,
+    MultilineField,
+    Numbering,
+    PaymentInfo,
+    Offline,
+    Permalink,
+    PlatformIntegration,
+    Price,
+    ReleaseDate,
+    Searchable,
+    SpeedControls,
+    StreamingQuality,
+    Synopsis,
+    Tags,
+    Title,
+    Unlisted,
+    UnlockInfo
+} from "form.slint";
+import { Pane, Section } from "pane.slint";
+import { ThemeSettings } from "theme/theme_settings.slint";
+import { UnrecognizedOptions } from "unrecognized_options.slint";
+
+import { TrackDocs } from "./track_docs.slint";
+
+export component TrackSettings inherits Pane {
+    if EditorState.track.unrecognized_options.length > 0 : UnrecognizedOptions {
+        unrecognized_options: EditorState.track.unrecognized_options;
+    }
+
+    Field {
+        docs: TrackDocs.number;
+        input_type: number;
+        label: @tr("Number");
+        option: EditorState.track.locals.number;
+    }
+
+    Title {
+        docs: TrackDocs.title;
+        option: EditorState.track.locals.title;
+    }
+
+    Artists {
+        docs: TrackDocs.artists;
+        option: EditorState.track.locals.artists;
+    }
+
+    Permalink {
+        docs: TrackDocs.permalink;
+        option: EditorState.track.locals.permalink;
+    }
+
+    ExternalPage {
+        docs: TrackDocs.external_page;
+        option: EditorState.track.locals.external_page;
+    }
+
+    Synopsis {
+        docs: TrackDocs.synopsis;
+        option: EditorState.track.locals.synopsis;
+    }
+
+    ImageField {
+        docs: TrackDocs.cover;
+        label: @tr("Cover");
+        option: EditorState.track.locals.cover;
+    }
+
+    MultilineField {
+        docs: TrackDocs.cover_description;
+        label: @tr("Cover Description");
+        option: EditorState.track.locals.cover_description;
+    }
+
+    Links {
+        docs: TrackDocs.links;
+        option: EditorState.track.locals.links;
+    }
+
+    ReleaseDate {
+        docs: TrackDocs.release_date;
+        option: EditorState.track.locals.release_date;
+    }
+
+    LastUpdate {
+        docs: TrackDocs.last_update;
+        option: EditorState.track.locals.last_update;
+    }
+
+    More {
+        docs: TrackDocs.more;
+        option: EditorState.track.locals.more;
+    }
+
+    MoreLabel {
+        docs: TrackDocs.more_label;
+        option: EditorState.track.locals.more_label;
+    }
+
+    Section {
+        title: @tr("Download Settings");
+    }
+
+    DownloadFormats {
+        docs: TrackDocs.download_formats;
+        option: EditorState.track.locals.download_formats;
+    }
+
+    ExtraDownloads {
+        docs: TrackDocs.extra_downloads;
+        option: EditorState.track.locals.extra_downloads;
+    }
+
+    ExtrasLabel {
+        docs: TrackDocs.extras_label;
+        option: EditorState.track.locals.extras_label;
+    }
+
+    DownloadAccess {
+        docs: TrackDocs.download_access;
+        option: EditorState.track.locals.download_access;
+    }
+
+    DownloadCodes {
+        docs: TrackDocs.download_codes;
+        option: EditorState.track.locals.download_codes;
+    }
+
+    DownloadLinks {
+        docs: TrackDocs.download_links;
+        option: EditorState.track.locals.download_links;
+    }
+
+    UnlockInfo {
+        docs: TrackDocs.unlock_info;
+        option: EditorState.track.locals.unlock_info;
+    }
+
+    Price {
+        docs: TrackDocs.price;
+        option: EditorState.track.locals.price;
+    }
+
+    PaymentInfo {
+        docs: TrackDocs.payment_info;
+        option: EditorState.track.locals.payment_info;
+    }
+
+    Section {
+        title: @tr("General Settings");
+    }
+
+    CopyLink {
+        docs: TrackDocs.copy_link;
+        option: EditorState.track.locals.copy_link;
+    }
+
+    Embedding {
+        docs: TrackDocs.embedding;
+        option: EditorState.track.locals.embedding;
+    }
+
+    Offline {
+        docs: TrackDocs.offline;
+        option: EditorState.track.locals.offline;
+    }
+
+    Unlisted {
+        docs: TrackDocs.unlisted;
+        option: EditorState.track.locals.unlisted;
+    }
+
+    Homepage {
+        docs: TrackDocs.homepage;
+        option: EditorState.track.locals.homepage;
+    }
+
+    LocalPage {
+        docs: TrackDocs.local_page;
+        option: EditorState.track.locals.local_page;
+    }
+
+    Searchable {
+        docs: TrackDocs.searchable;
+        option: EditorState.track.locals.searchable;
+    }
+
+    PlatformIntegration {
+        docs: TrackDocs.platform_integration;
+        option: EditorState.track.locals.platform_integration;
+    }
+
+    ExplicitContent {
+        docs: TrackDocs.podcast_explicit;
+        option: EditorState.track.locals.podcast_explicit;
+    }
+
+    ThemeSettings {
+        docs: TrackDocs.theme;
+        settings: EditorState.track.locals.theme;
+    }
+
+    Section {
+        title: @tr("Extended Track Settings");
+    }
+
+    StreamingQuality {
+        docs: TrackDocs.streaming_quality;
+        option: EditorState.track.locals.streaming_quality;
+    }
+
+    SpeedControls {
+        docs: TrackDocs.speed_controls;
+        option: EditorState.track.locals.speed_controls;
+    }
+
+    Tags {
+        docs: TrackDocs.tags;
+        option: EditorState.track.locals.tags;
+    }
+
+    Numbering {
+        docs: TrackDocs.numbering;
+        option: EditorState.track.locals.numbering;
+    }
+}

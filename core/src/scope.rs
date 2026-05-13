@@ -20,10 +20,10 @@ pub struct DerivedScope {
 pub enum Scope {
     Artist,
     Catalog,
-    Global,
     Multitrack,
     Site,
-    Track
+    Track,
+    Universal
 }
 
 impl DerivedScope {
@@ -35,9 +35,7 @@ impl DerivedScope {
     }
 
     pub fn extract(key: &str, local_scope: Scope) -> (&str, DerivedScope) {
-        if let Some(key) = key.strip_prefix("*.") {
-            (key, DerivedScope::explicit(Scope::Global))
-        } else if let Some(key) = key.strip_prefix("artist.") {
+        if let Some(key) = key.strip_prefix("artist.") {
             (key, DerivedScope::explicit(Scope::Artist))
         } else if let Some(key) = key.strip_prefix("catalog.") {
             (key, DerivedScope::explicit(Scope::Catalog))
@@ -47,6 +45,8 @@ impl DerivedScope {
             (key, DerivedScope::explicit(Scope::Site))
         } else if let Some(key) = key.strip_prefix("track.") {
             (key, DerivedScope::explicit(Scope::Track))
+        } else if let Some(key) = key.strip_prefix("*.") {
+            (key, DerivedScope::explicit(Scope::Universal))
         } else {
             (key, DerivedScope::implicit(local_scope))
         }
@@ -95,10 +95,10 @@ impl Scope {
             match self {
                 Scope::Artist => "artist.",
                 Scope::Catalog => "catalog.",
-                Scope::Global => "*.",
                 Scope::Multitrack => "multitrack.",
                 Scope::Site => "site.",
-                Scope::Track => "track."
+                Scope::Track => "track.",
+                Scope::Universal => "*."
             }
         } else {
             ""
@@ -111,10 +111,10 @@ impl Display for Scope {
         let text = match self {
             Scope::Artist => "artist.",
             Scope::Catalog => "catalog.",
-            Scope::Global => "*.",
             Scope::Multitrack => "multitrack.",
             Scope::Site => "site.",
-            Scope::Track => "track."
+            Scope::Track => "track.",
+            Scope::Universal => "*."
         };
 
         write!(formatter, "{}", text)

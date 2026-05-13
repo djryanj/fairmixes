@@ -4,7 +4,7 @@
     SPDX-License-Identifier: CC0-1.0
 -->
 
-# Track
+# Track settings
 
 Track manifests are an optional way to specify metadata and settings at the
 track level. A `track.eno` manifest **must** be placed inside a track
@@ -31,7 +31,7 @@ used as cover for that track - this is picked up automatically! Additionally,
 extra files in a track directory will be treated as *track extras*, by default
 separately downloadable from the track's download page.
 
-If you provide a cover image, use `description` within the [cover](#cover)
+If you provide a cover image, use `description` within the [ref:cover]
 option to include an image description for it. This image
 description functions as alt text, improving the accessibility of your site
 for people with limited vision, screen readers, etc.
@@ -41,7 +41,7 @@ options documented below (and the "at a glance" overview at the top of the
 page).
 
 
-## setting:artists
+## track.artists @setting
 
 If your audio file is not tagged, or the tags contain inaccurate values, or
 for any other reason, you can use the `track_artists` option to explicitly
@@ -64,7 +64,7 @@ artists:
 - Bob
 ```
 
-## default+setting:copy_link
+## track.copy_link @defaultable @setting
 
 To disable the "Copy link" button (by default it's enabled) you can use the
 `copy_link` option, with either `enabled` or `disabled` as value.
@@ -73,7 +73,7 @@ To disable the "Copy link" button (by default it's enabled) you can use the
 copy_link: disabled
 ```
 
-## setting:cover
+## track.cover @setting
 
 ```eno
 cover:
@@ -90,12 +90,12 @@ for those visiting your site with screen readers.
 Note that track cover images are always displayed in square aspect ratio. If
 you supply a non-square image it will be square-cropped for display.
 
-## default+setting:download_access
+## track.download_access @defaultable @setting
 
 By default your visitors can only *stream* your tracks.
 
 To enable free downloads of a track all you need to do is set one or more
-download formats with the [download_formats](#download_formats) option.
+download formats with the [ref:download_formats] option.
 
 Beyond this, the `download_access` option controls how visitors can
 access downloads - by default as free downloads - but this can be changed to
@@ -136,8 +136,8 @@ To protect downloads with a code:
 download_access: code
 ```
 
-In combination with this use the [download_code(s)](#download_codes) option to
-set the codes for accessing downloads and the [payment_info](#payment_info)
+In combination with this use the [ref:download_codes] option to
+set the codes for accessing downloads and the [ref:payment_info]
 option to provide a text that is displayed with the code input field (to give
 your audience directions on how to obtain a download code).
 
@@ -151,8 +151,8 @@ To provide downloads behind a soft paycurtain:
 download_access: paycurtain
 ```
 
-In combination with this option, use the [price](#price) and
-[payment_info](#payment_info) options to set a price and give instructions
+In combination with this option, use the [ref:price] and
+[ref:payment_info] options to set a price and give instructions
 for where the payment can be made.
 
 ### Disable downloads
@@ -163,7 +163,7 @@ Downloads can also be disabled explicitly (e.g. if you quickly want to take them
 download_access: disabled
 ```
 
-## default+setting:download_codes
+## track.download_codes @defaultable @setting
 
 To set a single download code that can be entered to access downloads:
 
@@ -179,12 +179,12 @@ download_codes:
 - SILVERsupporter
 ```
 
-Note that you also need to use the [download_access](#download_access) option
+Note that you also need to use the [ref:download_access] option
 (`download_access: code`) to activate download codes. In addition it is highly
-recommended to use the [unlock_info](#unlock_info) option to provide a text that is
+recommended to use the [ref:unlock_info] option to provide a text that is
 displayed alongside the code input prompt.
 
-## default+setting:download_formats
+## track.download_formats @defaultable @setting
 
 Sets the formats in which single tracks can be separately downloaded.
 By default none are specified, so this needs to be set in order to
@@ -222,7 +222,7 @@ In practice a minimal combination of a lossy state of the art format
 (e.g. `opus`), a lossy format with high compatibility (e.g. `mp3`) and a
 lossless format (e.g. `flac`) is recommended.
 
-## default+setting:download_links
+## track.download_links @defaultable @setting
 
 ```eno
 download_links:
@@ -239,7 +239,7 @@ For each link you can supply either just the bare link (e.g. `- https://...`, or
 (more commonly) add a label for the link, which can be put before or after the
 link itself (`- Example Label https://...` or `- https://... Example Label`).
 
-Note that you also need to use the [ref:download.access] option to actually enable download
+Note that you also need to use the [ref:download_access] option to actually enable download
 links, for instance:
 
 ```eno
@@ -250,48 +250,54 @@ download_links:
 - https://...
 ```
 
-## default+setting:embedding
+## track.embedding @defaultable @setting
 
 This allows external sites to embed a widget that lets people play back the
 track from your site. The embed code can be copied from a page that is linked
-from each release or track page where embedding is enabled.
+to onthe track page.
 
 Embedding is disabled by default. If you want to enable it you also need to
-set the catalog's [base_url](catalog-catalog-eno.html#base_url) (embeds work
-by displaying something from your site on another site, for this the other site
-needs to point to your site's address), and then set `embedding: enabled`,
-either in a catalog, artist, release or track manifest. If you set it `enabled`
-at the catalog level, you can also use `disabled` at lower level to
-re-disable it for specific releases.
+set the site's [ref:site.base_url] setting (embeds work by displaying something from
+your site on another site, for this the other site needs to point to your
+site's address).
 
 ```eno
 embedding: enabled
 ```
 
-## default+setting:extra_downloads
+## track.extra_downloads @defaultable @setting
 
-Any additional files in a track directory besides the audio file, cover
-image and track.eno manifest are considered "extras" and by default
-offered as separate downloads on the track download page (think artwork, liner notes, lyrics,
-etc.).
+Any additional files in a track directory besides the audio file, cover image
+and track.eno manifest (e.g. artwork, liner notes, lyrics, etc.) are
+considered "extras" and by default bundled in the zip archives for multitrack
+downloads (if the track is contained in a multitrack release) as well as
+being provided for separate download (`bundled+separate` option).
 
-To turn this off and entirely omit track extras:
+To turn this off and entirely disable track extras:
 
 ```eno
 extra_downloads: disabled
 ```
 
-To provide track extras as separate downloads (default behavior):
+To provide track extras as bundled downloads in a multitrack context only:
 
 ```eno
-extra_downloads: enabled
+extra_downloads: bundled
 ```
 
-Release downloads (zip archives) that include a track will also include the
-extras of that track if `extra_downloads` is `enabled` for the track and the
-`release_extras` option for the release is (or includes) `bundled`.
+To provide track extras as separate downloads only:
 
-## default+setting:extras_label
+```eno
+extra_downloads: separate
+```
+
+To restore the default behavior:
+
+```eno
+extra_downloads: bundled+separate
+```
+
+## track.extras_label @defaultable @setting
 
 If you provide additional files for download with a track(e.g. sheet music or
 liner notes as a PDF), those will, by default, be labelled as "Extras", both
@@ -305,7 +311,7 @@ your usecase (e.g. "Goodies", "Liner Notes", "Bonus material", etc.).
 extras_label: Bonus content
 ```
 
-## setting:homepage
+## track.homepage @setting
 
 ```eno
 homepage
@@ -314,7 +320,16 @@ homepage
 Makes this track page the homepage of your site. There is only one homepage,
 so this setting can only be used in one place at a time.
 
-## setting:links
+## track.last_update @setting
+
+```eno
+last_update: 2024-12-19T16:39:57-08:00
+```
+
+This optional timestamp will be primarily used in your Atom/RSS feeds, where
+it informs feed consumers of updates after the initial publication.
+
+## track.links @setting
 
 ```eno
 links:
@@ -331,7 +346,7 @@ For each link you can supply either just the bare link (e.g. `- https://example.
 (more commonly) add a label for the link, which can be put before or after the
 link itself (`- Example Label https://example.com` or `- https://example.com Example Label`).
 
-## default+setting:local_page
+## track.local_page @defaultable @setting
 
 ```eno
 local_page: no
@@ -341,7 +356,7 @@ For the time being still experimental: Controls whether a dedicated page
 should be rendered for the track. This allows, for instance, to not render
 separate track pages for tracks on a multitrack release.
 
-## setting:more
+## track.more @setting
 
 ```eno
 -- more
@@ -358,14 +373,14 @@ after the track player/waveform on the track page.
 
 The `more` field supports [Markdown](https://commonmark.org/help/).
 
-## default+setting:more_label
+## track.more_label @defaultable @setting
 
 ```eno
 more_label: Lyrics
 ```
 
 If you provide long-form content for your track (which can be anything
-you want, content-wise) through the [more](#more) field, by default there will be a
+you want, content-wise) through the [ref:more] field, by default there will be a
 link with the label "More" on your track page, leading to the section
 containing that content. This link and label will also appear right by the track
 where it appears on the release page. If you want to customize that label so it
@@ -374,7 +389,7 @@ specifically refers to the type of content you are providing there, the
 labels one might use in the context of a track: "Lyrics", "Details", "Liner Notes",
 "About" etc.
 
-## default+setting:numbering
+## track.numbering @defaultable @setting
 
 ```eno
 numbering: arabic-dotted
@@ -400,7 +415,7 @@ manifest as:
 track.numbering: hexadecimal-padded
 ```
 
-## setting:offline
+## track.offline @setting
 
 ```eno
 offline
@@ -410,10 +425,10 @@ Sets this track as offline. No page will be rendered for it, it won't be
 discoverable through the navigation, and no files for this track will be
 written to the build directory at all.
 
-## default+setting:payment_info
+## track.payment_info @defaultable @setting
 
-This is used together with the `paycurtain` setting of the [download_access](#download_access)
-option (`download_access: paycurtain`) to set the text that is displayed before downloads are accessed.
+This is used together with the `paycurtain` setting of the [ref:download_access]
+option (`download.access: paycurtain`) to set the text that is displayed before downloads are accessed.
 
 The general idea here is to provide external links to one or more payment,
 donation or patronage platforms that you use, be it liberapay, ko-fi, paypal,
@@ -437,7 +452,7 @@ me the money yourself as well, make sure to make a note of it though! :)
 -- payment_info
 ```
 
-## default+setting:platform_integration
+## track.platform_integration @defaultable @setting
 
 Facebook's [Open Graph](https://ogp.me) metadata (and other adjacent
 protocols) are used by platforms to crawl and harvest content from
@@ -474,7 +489,7 @@ be set with:
 platform_integration: link_previews
 ```
 
-## default+setting:podcast.explicit
+## track.podcast.explicit @defaultable @setting
 
 ```eno
 podcast.explicit: yes
@@ -482,9 +497,9 @@ podcast.explicit: yes
 
 Set this to `yes` if this track contains explicit language or adult content.
 
-## default+setting:price
+## track.price @defaultable @setting
 
-This is used together with the `paycurtain` setting of the [download_access](#download_access)
+This is used together with the `paycurtain` setting of the [ref:download_access]
 option (`download_access: paycurtain`) to set the price for track downloads that is
 displayed before the downloads are accessed.
 
@@ -502,7 +517,7 @@ The `price` option accepts an [ISO 4217](https://en.wikipedia.org/wiki/ISO_4217)
 - `INR 230+` (230 indian rupees or more)
 - `JPY 400-800` (Between 400 and 800 japanese yen)
 
-## setting:release_date
+## track.release_date @setting
 
 The `release_date` field is currently used for sorting and for use as feed
 metadata only. On artist and catalog pages, releases that have the most
@@ -516,7 +531,7 @@ Release dates must be supplied strictly in the format `YYYY-MM-DD`, for instance
 release_date: 1999-12-31
 ```
 
-## default+setting:searchable
+## track.searchable @defaultable @setting
 
 ```eno
 searchable: no
@@ -525,7 +540,7 @@ searchable: no
 Controls whether this track page shows up in the search navigation
 (by default it does).
 
-## default+setting:speed_controls
+## track.speed_controls @defaultable @setting
 
 By default, faircamp's audio player(s) provide no playback speed controls,
 assuming that it's intended for your audience to listen to the material at
@@ -541,7 +556,7 @@ speed_controls: enabled
 
 By using `disabled` as value this setting can also be reverted.
 
-## default+setting:streaming_quality
+## track.streaming_quality @defaultable @setting
 
 ```eno
 streaming_quality: frugal
@@ -552,7 +567,7 @@ default) to `frugal`. This uses considerably less bandwidth, reduces
 emissions and improves load times for listeners, especially on slow
 connections.
 
-## setting:synopsis
+## track.synopsis @setting
 
 ```eno
 -- synopsis
@@ -563,7 +578,7 @@ Nobody thought it possible, until somebody did it. The track that started it all
 A short (256 characters max), plaintext introduction text for your track,
 this is prominently featured atop your track page.
 
-## default+setting:tags
+## track.tags @defaultable @setting
 
 By default faircamp strips all metadata off the audio files that you supply
 when it transcodes them for streaming and downloading, only adding back those
@@ -629,7 +644,7 @@ title = rewrite
 track = rewrite
 ```
 
-## default+setting:theme
+## track.theme @defaultable @setting
 
 With this you can adjust the visual appearance of your faircamp site.
 
@@ -708,7 +723,7 @@ the text of the site will render the site hard to read or even unreadable.
 That said, `background_image` lets you reference the image to use, and with
 `background_alpha` (0-100 (%)) you can optionally control its opaqueness.
 
-## default+setting:theme.font
+## track.theme.font @defaultable @setting
 
 By default, faircamp bundles and uses the [Barlow](https://tribby.com/fonts/barlow/)
 font on a generated site, but alternatively you can also configure your site to only
@@ -744,7 +759,7 @@ through the [ref:site.assets] and [ref:site.metadata] options - this also
 gives a great amount of flexibility, including the possibility to use multiple
 fonts and tweak their integration down to the last detail where needed.
 
-## default+setting:theme.round_corners
+## track.theme.round_corners @defaultable @setting
 
 To give a softer feel to your page, set the `round_corners` option to
 `enabled`, this will add a round corner to your cover images:
@@ -759,7 +774,7 @@ By setting it to `disabled` you can restore the default behavior:
 theme.round_corners: enabled
 ```
 
-## default+setting:theme.waveforms
+## track.theme.waveforms @defaultable @setting
 
 By default, the width of each track's waveform on a multitrack release page
 will render at a different length, reflecting the duration of the track in
@@ -788,7 +803,7 @@ With `relative` you can restore the default waveform behavior:
 theme.waveforms: relative
 ```
 
-## setting:title
+## track.title @setting
 
 The track title is automatically derived from the audio file metadata
 (title tag) or filename of the track, however you can also override it with
@@ -798,10 +813,10 @@ this option.
 title: Is it Friday yet?
 ```
 
-## default+setting:unlock_info
+## track.unlock_info @defaultable @setting
 
-In combination with the `code` setting of the [download_access](#download_access)
-option (`download_access: code`) and [download_code(s)](#download_codes) option, this
+In combination with the `code` setting of the [ref:download_access]
+option (`download.access: code`) and [ref:download_codes] option, this
 option lets you set the text that is displayed to your visitors when they are prompted for
 a download code. Usually you will want to put instructions in the text that tell your
 visitors how they can obtain a download code.

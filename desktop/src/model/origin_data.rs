@@ -3,10 +3,11 @@
 
 use slint::SharedString;
 
-use faircamp_core::Origin;
+use faircamp_core::{Origin, Scope};
 
 use crate::{
     OriginData,
+    OriginScope,
     OriginType
 };
 
@@ -53,6 +54,22 @@ impl From<&Origin> for OriginData {
         OriginData {
             source_path: source_path_string,
             r#type
+        }
+     }
+}
+
+impl From<&Scope> for OriginScope {
+    fn from(origin_scope: &Scope) -> OriginScope {
+        match origin_scope {
+            Scope::Artist => OriginScope::Artist,
+            Scope::Catalog => OriginScope::Catalog,
+            Scope::Multitrack => OriginScope::Multitrack,
+            // While site is a valid scope in the site manifest, these
+            // settings by design do not propagate, and we don't need to
+            // model them as "origin scope"
+            Scope::Site => unreachable!(),
+            Scope::Track => OriginScope::Track,
+            Scope::Universal => OriginScope::Universal
         }
      }
 }

@@ -15,7 +15,7 @@ fn format_artist(artist: &Artist) -> String {
         format!("{} (External page: {})", artist.name(), link)
     } else {
         let name = artist.name();
-        let permalink  = artist.manifest.locals.permalink
+        let permalink  = artist.manifest.settings.permalink
             .value()
             .map(|fallible_permalink| fallible_permalink.value.as_str())
             .unwrap_or("None");

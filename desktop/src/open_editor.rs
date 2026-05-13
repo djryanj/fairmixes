@@ -354,6 +354,16 @@ fn activate_editor_window(
         0
     });
 
+    globals.on_get_active_pane_index(move |value, pane_values| {
+        for (index, iterated_value) in pane_values.iter().enumerate() {
+            if value == iterated_value {
+                return index as i32;
+            }
+        }
+
+        0
+    });
+
     globals.on_get_states(move |value, values| {
         let active_values = value
             .split(',')

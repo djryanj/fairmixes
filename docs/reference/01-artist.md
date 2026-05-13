@@ -3,7 +3,7 @@
     SPDX-License-Identifier: CC0-1.0
 -->
 
-# Artist
+# Artist settings
 
 Artists are automatically determined by faircamp by reading your audio file
 metadata, as such their names will show up alongside your tracks and releases
@@ -48,7 +48,7 @@ Over the years she has appeared in various collaborations, most notably with Bob
 -- more
 ```
 
-## setting:aliases
+## artist.aliases @setting
 
 ```eno
 aliases:
@@ -66,7 +66,7 @@ Besides `aliases` there is also the [ref:artist.false_aliases] setting, which
 can be used to normalize the naming/spelling of an artist across different
 releases – see [ref:artist.false_aliases].
 
-## default+setting:copy_link
+## artist.copy_link @defaultable @setting
 
 ```eno
 copy_link: disabled
@@ -75,7 +75,7 @@ copy_link: disabled
 To disable the "Copy link" button (by default it's enabled) you can use the
 `copy_link` option, with either `enabled` or `disabled` as value.
 
-## setting:external_page
+## artist.external_page @setting
 
 ```eno
 external_page: https://example.com
@@ -87,7 +87,7 @@ case the artist's name, wherever it appears, is always linked to that
 external page (and no dedicated page is rendered for the artist on the
 faircamp site).
 
-## setting:false_aliases
+## artist.false_aliases @setting
 
 ```eno
 false_aliases:
@@ -134,7 +134,7 @@ false_aliases:
 - Bob × Alice
 ```
 
-## default+setting:feeds
+## artist.feeds @defaultable @setting
 
 **Heads up**: You need to set [ref:site.base_url] so that faircamp can generate feeds.
 
@@ -182,7 +182,7 @@ feeds:
 - podcast_rss
 ```
 
-## setting:homepage
+## artist.homepage @setting
 
 ```eno
 homepage
@@ -191,7 +191,7 @@ homepage
 Makes the artist's page the homepage of your site. There is only one homepage,
 so this setting can only be used in one place at a time.
 
-## setting:image
+## artist.image @setting
 
 ```eno
 image: example.jpg
@@ -232,7 +232,7 @@ off.
            2.25:1 (e.g. 675×300)
 ```
 
-## setting:image_description
+## artist.image_description @setting
 
 ```eno
 -- image_description
@@ -240,10 +240,10 @@ Alice with her guitar collection
 -- image_description
 ```
 
-If you use an artist image, make sure to include an `image_description` for
+If you use an artist image, make sure to include an image description for
 non-sighted people too, this is used as alt text on the image.
 
-## setting:last_update
+## artist.last_update @setting
 
 ```eno
 last_update: 2024-12-19T16:39:57-08:00
@@ -252,7 +252,7 @@ last_update: 2024-12-19T16:39:57-08:00
 This optional timestamp will be primarily used in your Atom/RSS feeds, where
 it informs feed consumers of updates after the initial publication.
 
-## setting:links
+## artist.links @setting
 
 ```eno
 links:
@@ -270,7 +270,7 @@ For each link you can supply either just the bare link (e.g. `- https://example.
 (more commonly) add a label for the link, which can be put before or after the
 link itself (`- Example Label https://example.com` or `- https://example.com Example Label`).
 
-## default+setting:local_page
+## artist.local_page @defaultable @setting
 
 ```eno
 local_page: no
@@ -282,7 +282,7 @@ an artist, for instance to specify [ref:aliases] or [ref:false_aliases],
 while not wanting the artist to be linked either to an external or local
 page.
 
-## default+setting:m3u
+## artist.m3u @defaultable @setting
 
 This controls the generation of an [M3U](https://en.wikipedia.org/wiki/M3U)
 playlist for the artist - it is disabled by default.
@@ -299,7 +299,7 @@ To disable the M3U playlist for an artist:
 m3u: disabled
 ```
 
-## setting:more
+## artist.more @setting
 
 ```eno
 -- more
@@ -314,9 +314,9 @@ page with: A biography/discography, list of upcoming shows, personal message,
 further links to the artist, etc. When provided, this content appears right
 after the releases on an artist's page.
 
-The `more` field supports [Markdown](https://commonmark.org/help/).
+The more field supports [Markdown](https://commonmark.org/help/).
 
-## default+setting:more_label
+## artist.more_label @defaultable @setting
 
 ```eno
 more_label: Biography
@@ -331,7 +331,7 @@ specifically refers to the type of content you are providing there, the
 labels one might use in the context of an artist: "Details", "Shows",
 "Discography", "Bio", "About" etc.
 
-## setting:name
+## artist.name @setting
 
 ```eno
 name: Alice
@@ -362,7 +362,7 @@ Note that the name is automatically derived from the artist directory name if
 you don't use this option, but it's generally still recommended to use this
 option.
 
-## setting:offline
+## artist.offline @setting
 
 ```eno
 offline
@@ -372,7 +372,7 @@ Sets this artist as offline. No page will be rendered for it, it won't be
 discoverable through the navigation, and no files for this artist will be
 written to the build directory at all.
 
-## setting:permalink
+## artist.permalink @setting
 
 ```eno
 permalink: alice-artist
@@ -380,7 +380,7 @@ permalink: alice-artist
 
 For an explanation what a `permalink` is please see the [Concepts Explained](TODO) page.
 
-## default+setting:platform_integration
+## artist.platform_integration @defaultable @setting
 
 Facebook's [Open Graph](https://ogp.me) metadata (and other adjacent
 protocols) are used by platforms to crawl and harvest content from
@@ -417,7 +417,7 @@ be set with:
 platform_integration: link_previews
 ```
 
-## default+setting:podcast.categories
+## artist.podcast.categories @defaultable @setting
 
 ```eno
 podcast.categories:
@@ -430,7 +430,7 @@ top level category only, or separate top-level and subcategory with a greater-th
 sign (`>`), for example `Arts > Design` for the top-level category *Arts* and
 subcategory *Design*.
 
-## default+setting:podcast.explicit
+## artist.podcast.explicit @defaultable @setting
 
 ```eno
 podcast.explicit: yes
@@ -439,7 +439,7 @@ podcast.explicit: yes
 Set this to `yes` if the artist's podcast feed contains explicit language or
 adult content.
 
-## default+setting:searchable
+## artist.searchable @defaultable @setting
 
 ```eno
 searchable: no
@@ -451,7 +451,7 @@ imply its use, for instance: An artist with neither a [ref:local_page] nor
 [ref:external_page] can not be linked to, hence it automatically won't show
 up in the search.
 
-## setting:synopsis
+## artist.synopsis @setting
 
 ```eno
 -- synopsis
@@ -461,7 +461,7 @@ A mysterious artist of many talents.
 
 A short (256 characters max), plaintext introduction text for the artist.
 
-## default+setting:theme
+## artist.theme @defaultable @setting
 
 With this you can adjust the visual appearance of your artist's page.
 
@@ -535,7 +535,7 @@ the text of the site will render the site hard to read or even unreadable.
 That said, `background_image` lets you reference the image to use, and with
 `background_alpha` (0-100 (%)) you can optionally control its opaqueness.
 
-## default+setting:theme.font
+## artist.theme.font @defaultable @setting
 
 By default, faircamp bundles and uses the [Barlow](https://tribby.com/fonts/barlow/)
 font on a generated site, but alternatively you can also configure your site to only
@@ -571,7 +571,7 @@ through the [ref:site.assets] and [ref:site.metadata] options - this also
 gives a great amount of flexibility, including the possibility to use multiple
 fonts and tweak their integration down to the last detail where needed.
 
-## default+setting:theme.round_corners
+## artist.theme.round_corners @defaultable @setting
 
 To give a softer feel to your page, set the `round_corners` option to
 `enabled`, this will add a round corner to your cover images:
@@ -586,7 +586,7 @@ By setting it to `disabled` you can restore the default behavior:
 theme.round_corners: enabled
 ```
 
-## default+setting:theme.waveforms
+## artist.theme.waveforms @defaultable @setting
 
 By default, the width of each track's waveform on a multitrack release page
 will render at a different length, reflecting the duration of the track in
@@ -615,7 +615,7 @@ With `relative` you can restore the default waveform behavior:
 theme.waveforms: relative
 ```
 
-## setting:unlisted
+## artist.unlisted @setting
 
 By including an `unlisted` flag in the artist manifest you can configure the
 artist to be generally present in the built site with its own page, while not

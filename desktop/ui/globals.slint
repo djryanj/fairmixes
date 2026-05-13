@@ -9,13 +9,16 @@ import {
     LabelsAndValues,
     NavigationMode,
     ObjectId,
-    OptionData
+    OptionData,
+    OriginScope
 } from "model.slint";
 
 export global Globals  {
     pure callback apply_states(states: [bool], values: [string]) -> string;
 
     pure callback get_index(value: string, values: [string]) -> int;
+
+    pure callback get_active_pane_index(value: ActivePane, values: [ActivePane]) -> int;
 
     pure callback get_states(value: string, values: [string]) -> [bool];
 
@@ -96,44 +99,20 @@ export global Globals  {
     /// an error message, or an empty string if it's a valid url)
     pure callback validate_url(url: string) -> string;
 
-    pure public function settingDefaultsPane(id: Id) -> ActivePane {
-        if id.object_id == ObjectId.Artist {
+    /// This basically translates from originating scope of a default to
+    /// the respective user interface pane. E.g. if the origin scope is
+    /// Artist, we map to the Artist Defaults, etc.
+    pure public function settingDefaultsPane(origin_scope: OriginScope) -> ActivePane {
+        if origin_scope == OriginScope.Artist {
             ActivePane.ArtistDefaults
-        } else if id.object_id == ObjectId.Catalog {
+        } else if origin_scope == OriginScope.Catalog {
             ActivePane.CatalogDefaults
-        } else if id.object_id == ObjectId.Multitrack {
+        } else if origin_scope == OriginScope.Multitrack {
             ActivePane.MultitrackDefaults
-        } else if id.object_id == ObjectId.Track {
+        } else if origin_scope == OriginScope.Track {
             ActivePane.TrackDefaults
-        } else if id.object_id == ObjectId.TrackGroup {
-            if id.context_id == ContextId.TrackDefaults {
-                ActivePane.TrackDefaults
-            } else /* if id.context_id == ArtistDefaults|CatalogDefaults|Locals|MultitrackDefaults */ {
-                // Only track defaults can be set in a multitrack group,
-                // therefore we return a dummy value here (this branch is
-                // technically unused/unreachable).
-                ActivePane.Locals
-            }
-        } else if id.object_id == ObjectId.SiteGroup {
-            if id.context_id == ContextId.ArtistDefaults {
-                ActivePane.ArtistDefaults
-            } else if id.context_id == ContextId.CatalogDefaults {
-                ActivePane.CatalogDefaults
-            } else if id.context_id == ContextId.MultitrackDefaults {
-                ActivePane.MultitrackDefaults
-            } else if id.context_id == ContextId.TrackDefaults {
-                ActivePane.TrackDefaults
-            } else /* if id.context_id == ContextId.Locals */ {
-                // There are no local settings on a site group,
-                // therefore we return a dummy value here (this branch is
-                // technically unused/unreachable).
-                ActivePane.Locals
-            }
-        } else /* if id.object_id == ObjectId.Site */ {
-            // Defaults can not be set for the site itself, we return an
-            // arbitrary value to satisfy the return type requirement. In
-            // other words this branch is technically unused/unreachable.
-            ActivePane.Locals
+        } else /* if origin_scope == OriginScope.Universal */ {
+            ActivePane.UniversalSettings
         }
     }
 

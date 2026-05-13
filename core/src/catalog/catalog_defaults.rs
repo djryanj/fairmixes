@@ -25,6 +25,7 @@ use crate::{
     SourcePath,
     ThemeDefaultChains,
     ThemeDefaults,
+    UniversalSettings,
     UnrecognizedOptionError,
     YesBool
 };
@@ -56,22 +57,50 @@ pub struct CatalogDefaults {
 }
 
 impl CatalogDefaultChains {
-    pub fn merge(
-        &self,
+    pub fn new() -> CatalogDefaultChains {
+        CatalogDefaultChains {
+            copy_link: DefaultChain::new(),
+            feeds: DefaultChain::new(),
+            local_page: DefaultChain::new(),
+            m3u: DefaultChain::new(),
+            more_label: DefaultChain::new(),
+            platform_integration: DefaultChain::new(),
+            podcast: PodcastDefaultChains::new(),
+            searchable: DefaultChain::new(),
+            theme: ThemeDefaultChains::new()
+        }
+    }
+
+    pub fn push_catalog_defaults(
+        &mut self,
         defaults: &CatalogDefaults,
         origin: &Origin
-    ) -> CatalogDefaultChains {
-        CatalogDefaultChains {
-            copy_link: self.copy_link.merge(&defaults.copy_link, origin),
-            feeds: self.feeds.merge(&defaults.feeds, origin),
-            local_page: self.local_page.merge(&defaults.local_page, origin),
-            m3u: self.m3u.merge(&defaults.m3u, origin),
-            more_label: self.more_label.merge(&defaults.more_label, origin),
-            platform_integration: self.platform_integration.merge(&defaults.platform_integration, origin),
-            podcast: self.podcast.merge(&defaults.podcast, origin),
-            searchable: self.searchable.merge(&defaults.searchable, origin),
-            theme: self.theme.merge(&defaults.theme, origin)
-        }
+    ) {
+        self.copy_link.push(&defaults.copy_link, origin);
+        self.feeds.push(&defaults.feeds, origin);
+        self.local_page.push(&defaults.local_page, origin);
+        self.m3u.push(&defaults.m3u, origin);
+        self.more_label.push(&defaults.more_label, origin);
+        self.platform_integration.push(&defaults.platform_integration, origin);
+        self.podcast.push_defaults(&defaults.podcast, origin);
+        self.searchable.push(&defaults.searchable, origin);
+        self.theme.push_defaults(&defaults.theme, origin);
+    }
+
+    pub fn push_universal_defaults(
+        &mut self,
+        defaults: &UniversalSettings,
+        origin: &Origin
+    ) {
+        self.copy_link.push(&defaults.copy_link, origin);
+        self.feeds.push(&defaults.feeds, origin);
+        self.local_page.push(&defaults.local_page, origin);
+        self.m3u.push(&defaults.m3u, origin);
+        self.more_label.push(&defaults.more_label, origin);
+        self.platform_integration.push(&defaults.platform_integration, origin);
+        self.podcast.push_defaults(&defaults.podcast, origin);
+        self.searchable.push(&defaults.searchable, origin);
+        self.theme.push_defaults(&defaults.theme, origin);
     }
 }
 
@@ -113,20 +142,6 @@ impl CatalogDefaults {
             podcast: PodcastDefaults::new(scope),
             searchable: Setting::new("searchable", scope),
             theme: ThemeDefaults::new(scope)
-        }
-    }
-
-    pub fn propagate(&self, origin: &Origin) -> CatalogDefaultChains {
-        CatalogDefaultChains {
-            copy_link: self.copy_link.propagate(origin),
-            feeds: self.feeds.propagate(origin),
-            local_page: self.local_page.propagate(origin),
-            m3u: self.m3u.propagate(origin),
-            more_label: self.more_label.propagate(origin),
-            platform_integration: self.platform_integration.propagate(origin),
-            podcast: self.podcast.propagate(origin),
-            searchable: self.searchable.propagate(origin),
-            theme: self.theme.propagate(origin)
         }
     }
 

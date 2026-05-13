@@ -1,0 +1,73 @@
+// SPDX-FileCopyrightText: 2026 Simon Repp
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+use faircamp_core::SiteSettings;
+
+use crate::{
+    ContextId,
+    IdBuilder,
+    OptionData,
+    SettingId,
+    SiteSettingsData
+};
+
+impl SiteSettingsData {
+    pub fn from(
+        id: &IdBuilder,
+        site_settings: &SiteSettings
+    ) -> SiteSettingsData {
+        let id = id.with_context(ContextId::Locals);
+
+        let assets = OptionData::without_any_defaults(
+            id.for_setting(SettingId::Assets),
+            &site_settings.assets
+        );
+
+        let base_url = OptionData::without_any_defaults(
+            id.for_setting(SettingId::BaseUrl),
+            &site_settings.base_url
+        );
+
+        let clean_urls = OptionData::without_any_defaults(
+            id.for_setting(SettingId::CleanUrls),
+            &site_settings.clean_urls
+        );
+
+        let disable_favicon = OptionData::without_any_defaults(
+            id.for_setting(SettingId::DisableFavicon),
+            &site_settings.disable_favicon
+        );
+
+        let language = OptionData::with_system_default(
+            id.for_setting(SettingId::Language),
+            &site_settings.language,
+            Some(String::from("en"))
+        );
+
+        let faircamp_signature = OptionData::without_any_defaults(
+            id.for_setting(SettingId::FaircampSignature),
+            &site_settings.faircamp_signature
+        );
+
+        let metadata = OptionData::without_any_defaults(
+            id.for_setting(SettingId::Metadata),
+            &site_settings.metadata
+        );
+
+        let title = OptionData::without_any_defaults(
+            id.for_setting(SettingId::Title),
+            &site_settings.title
+        );
+
+        SiteSettingsData {
+            assets,
+            base_url,
+            clean_urls,
+            disable_favicon,
+            faircamp_signature,
+            language,
+            metadata,
+            title
+        }
+    }
+}

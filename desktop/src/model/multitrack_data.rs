@@ -14,10 +14,11 @@ use faircamp_core::{Multitrack, Site};
 use crate::{
     IdBuilder,
     MultitrackData,
-    MultitrackOptionsData,
+    MultitrackSettingsData,
     ObjectId,
     TrackDefaultsData,
-    UnrecognizedOptionData
+    UnrecognizedOptionData,
+    UniversalSettingsData
 };
 
 impl MultitrackData {
@@ -29,11 +30,11 @@ impl MultitrackData {
 
         let id_builder = IdBuilder::new(ObjectId::Multitrack, source_path.clone());
 
-        let locals = MultitrackOptionsData::with_default_chains(
+        let locals = MultitrackSettingsData::with_default_chains(
             derived_main_artists,
             &id_builder,
             &multitrack.default_chains.multitrack,
-            &multitrack.manifest.locals,
+            &multitrack.manifest.settings.multitrack,
         );
 
         let manifest = SharedString::from(&multitrack.manifest.content);
@@ -41,7 +42,7 @@ impl MultitrackData {
         let track_defaults = TrackDefaultsData::with_default_chains(
             &id_builder,
             &multitrack.default_chains.track,
-            &multitrack.manifest.defaults,
+            &multitrack.manifest.settings.track,
         );
 
         let unrecognized_options = multitrack.manifest.invalid_options
@@ -49,13 +50,19 @@ impl MultitrackData {
             .map(|unrecognized_option| UnrecognizedOptionData::from(unrecognized_option))
             .collect::<Vec<_>>();
 
+        let universal_settings = UniversalSettingsData::without_any_defaults(
+            &id_builder,
+            &multitrack.manifest.settings.universal,
+        );
+
         MultitrackData {
             display_title,
             locals,
             manifest,
             source_path,
             track_defaults,
-            unrecognized_options: ModelRc::from(Rc::new(VecModel::from(unrecognized_options)))
+            unrecognized_options: ModelRc::from(Rc::new(VecModel::from(unrecognized_options))),
+            universal_settings
         }
     }
 }

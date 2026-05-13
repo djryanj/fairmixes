@@ -209,9 +209,9 @@ pub fn preprocess_downloadable_files<R: Reporter>(
                     track
                 );
 
-                let cover_path = track.manifest.locals.cover
+                let cover_path = track.manifest.settings.cover
                     .value()
-                    .or(multitrack.manifest.locals.cover.value())
+                    .or(multitrack.manifest.settings.multitrack.cover.value())
                     .map(|described_image|
                         context.site_dir.join(&described_image.file_meta.path)
                     );
@@ -243,10 +243,10 @@ pub fn preprocess_downloadable_files<R: Reporter>(
             }
 
             // Write track cover and/or extras to a subdirectory named like the track
-            if track.manifest.locals.cover.is_set() ||
+            if track.manifest.settings.cover.is_set() ||
                 (
                     multitrack.extra_downloads().bundled() &&
-                    track.extra_downloads() &&
+                    track.extra_downloads().bundled() &&
                     !track.extras.is_empty()
                 )
             {
@@ -261,7 +261,7 @@ pub fn preprocess_downloadable_files<R: Reporter>(
                 zip_writer.add_directory(&extra_dirname, options).unwrap();
 
                 // Write track cover
-                if let Some(described_image) = track.manifest.locals.cover.value() {
+                if let Some(described_image) = track.manifest.settings.cover.value() {
                     processing.cancellation_checkpoint::<PreprocessingError>()?;
 
                     let source_path = &described_image.file_meta.path;
@@ -303,7 +303,7 @@ pub fn preprocess_downloadable_files<R: Reporter>(
                 }
 
                 // Write track extras
-                if multitrack.extra_downloads().bundled() && track.extra_downloads() {
+                if multitrack.extra_downloads().bundled() && track.extra_downloads().bundled() {
                     for extra in &track.extras {
                         processing.cancellation_checkpoint::<PreprocessingError>()?;
 
@@ -330,7 +330,7 @@ pub fn preprocess_downloadable_files<R: Reporter>(
         }
 
         // Write multitrack cover
-        if let Some(described_image) = multitrack.manifest.locals.cover.value() {
+        if let Some(described_image) = multitrack.manifest.settings.multitrack.cover.value() {
             processing.cancellation_checkpoint::<PreprocessingError>()?;
 
             let source_path = &described_image.file_meta.path;

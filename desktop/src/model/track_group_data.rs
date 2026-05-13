@@ -30,7 +30,7 @@ impl From<&TrackGroup> for TrackGroupData {
         let track_defaults = TrackDefaultsData::with_default_chains(
             &id_builder,
             &track_group.default_chains,
-            &track_group.manifest.defaults
+            &track_group.manifest.settings
         );
 
         let unrecognized_options = track_group.manifest.invalid_options

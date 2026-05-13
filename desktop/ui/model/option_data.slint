@@ -2,10 +2,11 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { Id } from "./id.slint";
-import { OriginData } from "./propagation.slint";
+import { OriginData, OriginScope } from "./propagation.slint";
 
 export struct DefaultChainLinkData {
     origin: OriginData,
+    origin_scope: OriginScope,
     value: string
 }
 

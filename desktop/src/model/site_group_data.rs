@@ -19,7 +19,8 @@ use crate::{
     ObjectId,
     SiteGroupData,
     TrackDefaultsData,
-    UnrecognizedOptionData
+    UnrecognizedOptionData,
+    UniversalSettingsData
 };
 
 impl From<&SiteGroup> for SiteGroupData {
@@ -32,32 +33,37 @@ impl From<&SiteGroup> for SiteGroupData {
 
         let artist_defaults = ArtistDefaultsData::with_default_chains(
             &site_group.default_chains.artist,
-            &site_group.manifest.defaults.artist,
+            &site_group.manifest.settings.artist,
             &id_builder
         );
 
         let catalog_defaults = CatalogDefaultsData::with_default_chains(
             &site_group.default_chains.catalog,
-            &site_group.manifest.defaults.catalog,
+            &site_group.manifest.settings.catalog,
             &id_builder
         );
 
         let multitrack_defaults = MultitrackDefaultsData::with_default_chains(
             &id_builder,
             &site_group.default_chains.multitrack,
-            &site_group.manifest.defaults.multitrack
+            &site_group.manifest.settings.multitrack
         );
 
         let track_defaults = TrackDefaultsData::with_default_chains(
             &id_builder,
             &site_group.default_chains.track,
-            &site_group.manifest.defaults.track
+            &site_group.manifest.settings.track
         );
 
         let unrecognized_options = site_group.manifest.invalid_options
             .iter()
             .map(|unrecognized_option| UnrecognizedOptionData::from(unrecognized_option))
             .collect::<Vec<_>>();
+
+        let universal_defaults = UniversalSettingsData::without_any_defaults(
+            &id_builder,
+            &site_group.manifest.settings.universal,
+        );
 
         SiteGroupData {
             artist_defaults,
@@ -67,7 +73,8 @@ impl From<&SiteGroup> for SiteGroupData {
             multitrack_defaults,
             source_path,
             track_defaults,
-            unrecognized_options: ModelRc::from(Rc::new(VecModel::from(unrecognized_options)))
+            unrecognized_options: ModelRc::from(Rc::new(VecModel::from(unrecognized_options))),
+            universal_defaults
         }
     }
 }

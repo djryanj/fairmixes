@@ -18,7 +18,6 @@ use crate::{
     Catalog,
     Context,
     DerivedScope,
-    Emitter,
     Error,
     FairDir,
     InvalidDir,
@@ -31,7 +30,6 @@ use crate::{
     Reporter,
     Scope,
     SiteAsset,
-    SiteDefaults,
     SiteGroup,
     SiteMetadata,
     SiteSubdir,
@@ -42,9 +40,14 @@ use crate::{
     ValidDir
 };
 
-mod site_options;
+mod site_manifest;
+mod site_settings;
 
-pub use site_options::SiteOptions;
+pub use site_manifest::{
+    SiteDefaultChains,
+    SiteManifest
+};
+pub use site_settings::SiteSettings;
 
 const PERMALINK_CONFLICT_RESOLUTION_HINT: &str = "In order to resolve the conflict, explicitly specify non-conflicting permalinks for all involved artists/releases through manifests using the 'permalink: example' option.";
 
@@ -59,9 +62,9 @@ pub struct Site {
     // TODO: Can we drop this?
     pub label_mode: bool,
     pub main_artists: Vec<Arc<Artist>>,
-    pub manifest: Manifest<SiteDefaults, SiteOptions>,
+    pub manifest: Manifest<SiteManifest>,
     pub show_support_artists: bool,
-    // TODO: Split into actual options (and move these into SiteOptions),
+    // TODO: Split into actual options (and move these into SiteSettings),
     // only transfer into url_salt at preprocessing or so
     //
     /// Most asset urls contain a deterministically random (=hashed) path
@@ -140,7 +143,7 @@ impl Site {
 
                 let result = match *scope {
                     Scope::Artist => {
-                        self.manifest.defaults.artist.read(
+                        self.manifest.settings.artist.read(
                             cache,
                             context,
                             dir,
@@ -149,7 +152,7 @@ impl Site {
                         )
                     }
                     Scope::Catalog => {
-                        self.manifest.defaults.catalog.read(
+                        self.manifest.settings.catalog.read(
                             cache,
                             context,
                             dir,
@@ -157,11 +160,8 @@ impl Site {
                             key
                         )
                     }
-                    Scope::Global => {
-                        todo!()
-                    }
                     Scope::Multitrack => {
-                        self.manifest.defaults.multitrack.read(
+                        self.manifest.settings.multitrack.read(
                             cache,
                             context,
                             dir,
@@ -170,7 +170,7 @@ impl Site {
                         )
                     }
                     Scope::Site => {
-                        self.manifest.locals.read(
+                        self.manifest.settings.site.read(
                             cache,
                             context,
                             dir,
@@ -180,7 +180,16 @@ impl Site {
                         )
                     }
                     Scope::Track => {
-                        self.manifest.defaults.track.read(
+                        self.manifest.settings.track.read(
+                            cache,
+                            context,
+                            dir,
+                            &**element,
+                            key
+                        )
+                    }
+                    Scope::Universal => {
+                        self.manifest.settings.universal.read(
                             cache,
                             context,
                             dir,
@@ -267,18 +276,18 @@ impl Site {
     }
 
     pub fn assets(&self) -> &[SiteAsset] {
-        self.manifest.locals.assets
+        self.manifest.settings.site.assets
             .value()
             .map(|vec| vec.as_slice())
             .unwrap_or(&[])
     }
 
     pub fn base_url(&self) -> Option<&SiteUrl> {
-        self.manifest.locals.base_url.value()
+        self.manifest.settings.site.base_url.value()
     }
 
     pub fn cache_optimization(&self) -> CacheOptimization {
-        self.manifest.locals.cache_optimization
+        self.manifest.settings.site.cache_optimization
             .value()
             .copied()
             .unwrap_or(CacheOptimization::Default)
@@ -317,7 +326,7 @@ impl Site {
     }
 
     pub fn clean_urls(&self) -> bool {
-        self.manifest.locals.clean_urls.is_set() || true
+        self.manifest.settings.site.clean_urls.is_set() || true
     }
 
     /// Checks the names and aliases of all artists in the catalog against
@@ -416,11 +425,11 @@ impl Site {
     }
 
     pub fn faircamp_signature(&self) -> bool {
-        self.manifest.locals.faircamp_signature.is_set()
+        self.manifest.settings.site.faircamp_signature.is_set()
     }
 
     pub fn favicon(&self) -> bool {
-        !self.manifest.locals.disable_favicon.is_set()
+        !self.manifest.settings.site.disable_favicon.is_set()
     }
 
     pub fn get_any(&self, source_path: &SourcePath) -> Option<GetAny> {
@@ -521,7 +530,7 @@ impl Site {
     }
 
     pub fn language(&self) -> String {
-        self.manifest.locals.language
+        self.manifest.settings.site.language
             .value()
             .cloned()
             .unwrap_or_else(|| String::from("en"))
@@ -539,14 +548,11 @@ impl Site {
     }
 
     pub fn metadata(&self) -> Option<&SiteMetadata> {
-        self.manifest.locals.metadata.value()
+        self.manifest.settings.site.metadata.value()
     }
 
     pub fn new() -> Site {
-        let manifest = Manifest::new(
-            SiteDefaults::new(),
-            SiteOptions::new()
-        );
+        let manifest = Manifest::new(SiteManifest::new());
 
         Site {
             dir_errors: Vec::new(),
@@ -560,6 +566,26 @@ impl Site {
             // sites, handle with care.
             url_salt: String::from("")
         }
+    }
+
+    pub fn outgoing_default_chains(&self) -> SiteDefaultChains {
+        let settings = &self.manifest.settings;
+
+        let origin = Origin::Site;
+
+        let mut site_default_chains = SiteDefaultChains::new();
+
+        // Order is crucial here: Universal defaults form the base, but they
+        // are superseded by specific defaults (artist, catalog, etc.)
+
+        site_default_chains.push_universal_defaults(&settings.universal, &origin);
+
+        site_default_chains.artist.push_artist_defaults(&settings.artist, &origin);
+        site_default_chains.catalog.push_catalog_defaults(&settings.catalog, &origin);
+        site_default_chains.multitrack.push_multitrack_defaults(&settings.multitrack, &origin);
+        site_default_chains.track.push_track_defaults(&settings.track, &origin);
+
+        site_default_chains
     }
 
     /// Returns all non-unlisted multitracks/tracks on the catalog as
@@ -699,7 +725,7 @@ impl Site {
         context: &Context,
         processing: &Processing<R>
     ) -> Result<(), ffs::Error> {
-        info!("Reading catalog directory {}", context.site_dir.display());
+        info!("Reading site directory {}", context.site_dir.display());
 
         let fair_dir = FairDir::read(
             context,
@@ -757,7 +783,7 @@ impl Site {
                     context,
                     dir_path,
                     processing,
-                    self.manifest.defaults.propagate(&Origin::Site)
+                    self.outgoing_default_chains()
                 )
             })
             .collect::<Result<Vec<SiteSubdir>, ffs::Error>>()?;
@@ -772,17 +798,7 @@ impl Site {
             return Err(UpdateError::InvalidManifest);
         }
 
-        let mut emitter = Emitter::new();
-
-        self.manifest.defaults.artist.emit(&mut emitter);
-        self.manifest.defaults.catalog.emit(&mut emitter);
-        self.manifest.defaults.multitrack.emit(&mut emitter);
-        self.manifest.defaults.track.emit(&mut emitter);
-        self.manifest.locals.emit(&mut emitter);
-        self.manifest.emit_comments(&mut emitter);
-        self.manifest.emit_invalid_options(&mut emitter);
-
-        self.manifest.content = emitter.emit();
+        self.manifest.regenerate();
 
         Ok(())
     }
@@ -865,7 +881,7 @@ impl Site {
 
     pub fn title(&self, context: &Context) -> String {
         // Preferably utilize an explicitly user-set title
-        if let Some(catalog_title) = &self.manifest.locals.title.value() {
+        if let Some(catalog_title) = &self.manifest.settings.site.title.value() {
             return catalog_title.to_string()
         }
 
@@ -894,7 +910,7 @@ impl Site {
             }
         }
 
-        // If nothing else is available, use the catalog directory name as
+        // If nothing else is available, use the site directory name as
         // title, or if even that is missing somewhow, fall back
         // to "Faircamp"
         match context.site_dir.file_name() {
@@ -929,7 +945,7 @@ impl Site {
         content: String,
         context: &Context,
     ) {
-        self.manifest = Manifest::new(SiteDefaults::new(), SiteOptions::new());
+        self.manifest = Manifest::new(SiteManifest::new());
 
         self.apply_manifest(
             cache,

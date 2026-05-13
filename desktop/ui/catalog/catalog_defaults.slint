@@ -14,8 +14,8 @@ import {
 import { Globals } from "globals.slint";
 import { CatalogDefaultsData } from "model.slint";
 import { Pane } from "pane.slint";
-import { PodcastOptions } from "podcast/podcast_options.slint";
-import { ThemeOptions } from "theme/theme_options.slint";
+import { PodcastSettings } from "podcast/podcast_settings.slint";
+import { ThemeSettings } from "theme/theme_settings.slint";
 
 import { CatalogDocs } from "./catalog_docs.slint";
 
@@ -57,11 +57,13 @@ export component CatalogDefaults inherits Pane {
         option: catalog_defaults.feeds;
     }
 
-    PodcastOptions {
-        podcast_options: catalog_defaults.podcast;
+    PodcastSettings {
+        docs: CatalogDocs.podcast;
+        settings: catalog_defaults.podcast;
     }
 
-    ThemeOptions {
-        theme_options: catalog_defaults.theme;
+    ThemeSettings {
+        docs: CatalogDocs.theme;
+        settings: catalog_defaults.theme;
     }
 }

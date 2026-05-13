@@ -7,10 +7,12 @@
 
 Four different types of so called *manifests* are used in order to specify
 metadata and settings:
-- A single [catalog.eno](catalog-catalog-eno.html) file which always is
-  placed at the root of the catalog directory provides settings that apply
-  to the site in general, as well as to all releases, tracks and artists on
+- A single [site.eno](reference/site) file which always is placed at the root
+  of the site directory provides settings that apply to the site in general,
+  as well as to all multitrack and track releases, catalogs and artists on
   that site.
+- A The [catalog.eno](catalog-catalog-eno.html) manifests which are always
+  placed in their own directories.
 - The [release.eno](releases-release-eno.html) manifests which are always
   placed alongside audio files (that is, in release directories), allow
   specifying options that apply to that specific release only, and they can

@@ -23,7 +23,7 @@ use crate::{
 };
 
 impl OptionData {
-    pub fn with_default_chain<S: Scoping, T: ToEditor>(
+    pub fn with_default_chain_and_system_default<S: Scoping, T: ToEditor>(
         default_chain: &DefaultChain<T>,
         id: Id,
         setting: &Setting<S, T>,
@@ -57,7 +57,7 @@ impl OptionData {
         }
     }
 
-    pub fn without_default_chain2<S: Scoping, T: ToEditor>(
+    pub fn with_system_default<S: Scoping, T: ToEditor>(
         id: Id,
         setting: &Setting<S, T>,
         system_default: Option<T>
@@ -80,29 +80,6 @@ impl OptionData {
 
         OptionData {
             default_chain: ModelRc::from(Rc::new(VecModel::from(default_chain))),
-            id,
-            invalid: ModelRc::from(Rc::new(VecModel::from(invalid))),
-            valid: ModelRc::from(Rc::new(VecModel::from(valid)))
-        }
-    }
-
-    pub fn without_default_chain<S: Scoping, T: ToEditor>(
-        id: Id,
-        setting: &Setting<S, T>
-    ) -> OptionData where {
-        let invalid = setting.invalid
-            .iter()
-            .map(|invalid| InvalidOptionData::from_invalid(invalid, setting))
-            .collect::<Vec<_>>();
-
-        let valid = setting
-            .values()
-            .into_iter()
-            .map(|value| value.to_editor())
-            .collect::<Vec<_>>();
-
-        OptionData {
-            default_chain: ModelRc::from(Rc::new(VecModel::from(Vec::new()))),
             id,
             invalid: ModelRc::from(Rc::new(VecModel::from(invalid))),
             valid: ModelRc::from(Rc::new(VecModel::from(valid)))
@@ -132,6 +109,29 @@ impl OptionData {
 
         OptionData {
             default_chain: ModelRc::from(Rc::new(VecModel::from(default_chain))),
+            id,
+            invalid: ModelRc::from(Rc::new(VecModel::from(invalid))),
+            valid: ModelRc::from(Rc::new(VecModel::from(valid)))
+        }
+    }
+
+    pub fn without_any_defaults<S: Scoping, T: ToEditor>(
+        id: Id,
+        setting: &Setting<S, T>
+    ) -> OptionData where {
+        let invalid = setting.invalid
+            .iter()
+            .map(|invalid| InvalidOptionData::from_invalid(invalid, setting))
+            .collect::<Vec<_>>();
+
+        let valid = setting
+            .values()
+            .into_iter()
+            .map(|value| value.to_editor())
+            .collect::<Vec<_>>();
+
+        OptionData {
+            default_chain: ModelRc::from(Rc::new(VecModel::from(Vec::new()))),
             id,
             invalid: ModelRc::from(Rc::new(VecModel::from(invalid))),
             valid: ModelRc::from(Rc::new(VecModel::from(valid)))

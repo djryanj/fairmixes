@@ -13,7 +13,7 @@ use faircamp_core::Artist;
 
 use crate::{
     ArtistData,
-    ArtistOptionsData,
+    ArtistSettingsData,
     IdBuilder,
     ObjectId,
     UnrecognizedOptionData
@@ -26,9 +26,9 @@ impl From<&Artist> for ArtistData {
 
         let id_builder = IdBuilder::new(ObjectId::Artist, source_path.clone());
 
-        let locals = ArtistOptionsData::from(
+        let locals = ArtistSettingsData::from(
             &artist.default_chains,
-            &artist.manifest.locals,
+            &artist.manifest.settings,
             &id_builder
         );
 

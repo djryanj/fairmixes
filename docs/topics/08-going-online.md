@@ -1,5 +1,5 @@
 <!--
-    SPDX-FileCopyrightText: 2023 Simon Repp
+    SPDX-FileCopyrightText: 2023-2026 Simon Repp
     SPDX-License-Identifier: CC0-1.0
 -->
 
@@ -8,7 +8,7 @@
 Faircamp provides you with a complete website - technically this takes the
 form of a directory on your computer, by default the `.faircamp_build`
 directory (hidden, as it starts on a dot) that gets created right inside your
-catalog directory. In order to actually get your site online, these things
+site directory. In order to actually get your site online, these things
 are needed:
 
 ## A domain name, such as example.com

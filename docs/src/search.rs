@@ -9,7 +9,8 @@ use crate::{
     Docs,
     OutlineItem,
     Page,
-    Section
+    Section,
+    SettingType
 };
 
 const SEARCH_JS: &str = include_str!("../assets/search.js");
@@ -43,9 +44,14 @@ pub fn item_js(
     let section_title = &section.title;
     item_props.push(format!("section:'{section_title}'"));
 
-    if let OutlineItem::Setting { default, .. } = outline_item {
-        let key = if *default { "default" } else { "setting" };
-        item_props.push(format!("{key}:true"));
+    if let OutlineItem::Setting { setting_type, .. } = outline_item {
+        let setting = match setting_type {
+            SettingType::Defaultable => "defaultable",
+            SettingType::Local => "local",
+            SettingType::Universal => "universal"
+        };
+
+        item_props.push(format!("setting:'{setting}'"));
     }
 
     let title_escaped = js_escape_inside_single_quoted_string(&item_title);

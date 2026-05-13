@@ -24,7 +24,7 @@ mod setting;
 mod to_manifest;
 
 pub use default_chain::{DefaultChain, DefaultChainLink};
-pub use emitter::Emitter;
+pub use emitter::{Emit, Emitter};
 pub use from_manifest::FromManifest;
 pub use from_manifest_extended::FromManifestExtended;
 pub use setting::{
@@ -108,12 +108,11 @@ pub enum InvalidOptionError {
 }
 
 #[derive(Clone, Debug)]
-pub struct Manifest<D, L> {
+pub struct Manifest<S> {
     pub comments: Vec<Comment>,
     pub content: String,
-    pub defaults: D,
     pub invalid_options: Vec<UnrecognizedOption>,
-    pub locals: L,
+    pub settings: S,
     pub syntax_error: Option<SyntaxError>
 }
 
@@ -121,12 +120,6 @@ pub struct Manifest<D, L> {
 pub struct MultilineString {
     pub content: String
 }
-
-#[derive(Clone, Debug)]
-pub struct NoDefaults;
-
-#[derive(Clone, Debug)]
-pub struct NoLocals;
 
 /// Type-wise just a string, but constrained by the maximum length for a synopsis
 #[derive(Clone, Debug)]
@@ -314,8 +307,8 @@ impl InvalidOptionError {
     }
 }
 
-impl<D, L> Manifest<D, L> {
-    pub fn emit_comments(&self, emitter: &mut Emitter) {
+impl<S> Manifest<S> {
+    fn emit_comments(&self, emitter: &mut Emitter) {
         for comment in &self.comments {
             let line = comment.line.clone();
             let line_number = comment.line_number;
@@ -324,7 +317,7 @@ impl<D, L> Manifest<D, L> {
         }
     }
 
-    pub fn emit_invalid_options(&self, emitter: &mut Emitter) {
+    fn emit_invalid_options(&self, emitter: &mut Emitter) {
         for invalid_option in &self.invalid_options {
             let line = invalid_option.content.clone();
             let line_range = invalid_option.line_range.clone();
@@ -340,16 +333,12 @@ impl<D, L> Manifest<D, L> {
     // Option, or be an enum (the latter might be simpler for handling
     // because we don't have to account for Some/None everywhere but let the
     // enum itself delegate to its optional content through its interface)
-    pub fn new(
-        defaults: D,
-        locals: L
-    ) -> Manifest<D, L> {
+    pub fn new(settings: S) -> Manifest<S> {
         Manifest {
             comments: Vec::new(),
             content: String::new(),
-            defaults,
             invalid_options: Vec::new(),
-            locals,
+            settings,
             syntax_error: None
         }
     }
@@ -415,7 +404,19 @@ impl<D, L> Manifest<D, L> {
     }
 }
 
-impl<D: ErrorCollector, L: ErrorCollector> Manifest<D, L> {
+impl<S: Emit> Manifest<S> {
+    pub fn regenerate(&mut self) {
+        let mut emitter = Emitter::new();
+
+        self.settings.emit(&mut emitter);
+        self.emit_comments(&mut emitter);
+        self.emit_invalid_options(&mut emitter);
+
+        self.content = emitter.emit();
+    }
+}
+
+impl<S: ErrorCollector> Manifest<S> {
     pub fn collect_errors(
         &self,
         errors: &mut Vec<Error>,
@@ -441,8 +442,7 @@ impl<D: ErrorCollector, L: ErrorCollector> Manifest<D, L> {
                 errors.push(error);
             }
 
-            self.defaults.collect_errors(errors, source_path);
-            self.locals.collect_errors(errors, source_path);
+            self.settings.collect_errors(errors, source_path);
         }
     }
 
@@ -452,8 +452,7 @@ impl<D: ErrorCollector, L: ErrorCollector> Manifest<D, L> {
         } else {
             *count += self.invalid_options.len();
 
-            self.defaults.count_errors(count);
-            self.locals.count_errors(count);
+            self.settings.count_errors(count);
         }
     }
 }
@@ -472,18 +471,6 @@ impl Deref for MultilineString {
     fn deref(&self) -> &str {
         &self.content
     }
-}
-
-impl ErrorCollector for NoDefaults {
-    // No defaults at all, no errors to register/count
-    fn collect_errors(&self,_errors: &mut Vec<Error>,_source_path: &SourcePath) { }
-    fn count_errors(&self, _count: &mut usize) { }
-}
-
-impl ErrorCollector for NoLocals {
-    // No local options at all, no errors to register/count
-    fn collect_errors(&self,_errors: &mut Vec<Error>,_source_path: &SourcePath) { }
-    fn count_errors(&self, _count: &mut usize) { }
 }
 
 impl Synopsis {

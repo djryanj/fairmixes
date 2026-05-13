@@ -16,7 +16,6 @@ use faircamp_core::{
     Context,
     GetAny,
     Multitrack,
-    Origin,
     Processing,
     Site,
     SiteGroup,
@@ -212,7 +211,7 @@ impl GuiContext {
                     &self.context,
                     &self.context.site_dir.join(source_path.filesystem_relative()),
                     &self.processing,
-                    site_mut.manifest.defaults.propagate(&Origin::Site)
+                    site_mut.outgoing_default_chains()
                 ) {
                     Ok(site_subdir) => site_subdir,
                     Err(err) => {
@@ -306,7 +305,7 @@ impl GuiContext {
 
         mutation(&mut site_mut)?;
 
-        let outgoing_default_chains = site_mut.manifest.defaults.propagate(&Origin::Site);
+        let outgoing_default_chains = site_mut.outgoing_default_chains();
 
         for site_subdir in site_mut.dirs.iter_mut() {
             site_subdir.propagate_default_chains(&outgoing_default_chains);

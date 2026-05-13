@@ -1,0 +1,35 @@
+// SPDX-FileCopyrightText: 2026 Simon Repp
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+import {
+    ExplicitContent,
+    SplitLinesField,
+    SplitLinesFieldValidation
+} from "form.slint";
+import { PodcastDocsData, PodcastSettingsData } from "model.slint";
+import { Section } from "pane.slint";
+
+export component PodcastSettings inherits VerticalLayout {
+    in property <PodcastDocsData> docs;
+    in property <PodcastSettingsData> settings;
+
+    spacing: 3rem;
+
+    Section {
+        title: @tr("Podcast Settings");
+    }
+
+    // TODO: Include the apple-approved categories in the docs for now
+    // (later integrate this directly into the interface)
+    SplitLinesField {
+        docs: docs.categories;
+        label: @tr("Categories");
+        option: settings.categories;
+        validation: SplitLinesFieldValidation.PodcastCategories;
+    }
+
+    ExplicitContent {
+        docs: docs.explicit;
+        option: settings.explicit;
+    }
+}

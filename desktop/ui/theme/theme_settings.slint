@@ -1,0 +1,81 @@
+// SPDX-FileCopyrightText: 2026 Simon Repp
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+import { Select } from "form.slint";
+import { ThemeDocsData, ThemeSettingsData } from "model.slint";
+import { Section } from "pane.slint";
+
+export component ThemeSettings inherits VerticalLayout {
+    in property <ThemeDocsData> docs;
+    in property <ThemeSettingsData> settings;
+
+    spacing: 3rem;
+
+    Section {
+        title: @tr("Theme Settings");
+    }
+
+    Select {
+        docs: docs.cover_generator;
+        label: @tr("Cover Generator");
+        option: settings.cover_generator;
+        option_labels: [
+            "Beste Rillen",
+            "Blocks",
+            "Glass Splinters",
+            "Looney Tunes",
+            "Scratchy Faint Rillen",
+            "Space Time Rupture"
+        ];
+        option_values: [
+            "best_rillen",
+            "blocks",
+            "glass_splinters",
+            "looney_tunes",
+            "scratchy_faint_rillen",
+            "space_time_rupture"
+        ];
+    }
+
+    Select {
+        docs: docs.font;
+        label: @tr("Font");
+        option: settings.font;
+        option_labels: [
+            "Bundled Default",
+            "System Monospace",
+            "System Sans-serif",
+            "System Serif"
+        ];
+        option_values: [
+            "bundled-default",
+            "system-mono",
+            "system-sans",
+            "system-serif"
+        ];
+    }
+
+    Select {
+        docs: docs.mode;
+        label: @tr("Mode");
+        option: settings.mode;
+        option_labels: ["Adaptive", "Dark", "Light"];
+        option_values: ["adaptive", "dark", "light"];
+    }
+
+    Select {
+        docs: docs.round_corners;
+        label: @tr("Round corners");
+        option: settings.round_corners;
+        option_labels: ["Enabled", "Disabled"];
+        option_values: ["enabled", "disabled"];
+    }
+
+    Select {
+        docs: docs.waveforms;
+        label: @tr("Waveforms");
+        option: settings.waveforms;
+        option_labels: ["Absolute", "Relative", "Disabled"];
+        option_values: ["absolute", "relative", "disabled"];
+    }
+}

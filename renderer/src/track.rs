@@ -105,7 +105,7 @@ pub fn render_track(
     }
 
     // Write track extras
-    if track.extra_downloads {
+    if track.extra_downloads.separate() {
         for extra in &track.extras {
             let hash = hash_with_salt(&site.url_salt, |hasher| {
                 track_permalink.hash(hasher);

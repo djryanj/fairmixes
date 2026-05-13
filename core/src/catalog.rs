@@ -12,7 +12,6 @@ use crate::{
     Cache,
     Context,
     DerivedScope,
-    Emitter,
     Error,
     FairDir,
     Feeds,
@@ -20,7 +19,6 @@ use crate::{
     ImageView,
     Link,
     Manifest,
-    NoDefaults,
     Permalink,
     PlatformIntegration,
     PodcastCategory,
@@ -38,13 +36,13 @@ use crate::{
 };
 
 mod catalog_defaults;
-mod catalog_options;
+mod catalog_settings;
 
 pub use catalog_defaults::{
     CatalogDefaultChains,
     CatalogDefaults
 };
-pub use catalog_options::CatalogOptions;
+pub use catalog_settings::CatalogSettings;
 
 #[derive(Clone, Debug)]
 pub struct Catalog {
@@ -52,7 +50,7 @@ pub struct Catalog {
     pub default_chains: CatalogDefaultChains,
     pub dir_errors: Vec<String>,
     pub dirs: Vec<IdleSubdir>,
-    pub manifest: Manifest<NoDefaults, CatalogOptions>,
+    pub manifest: Manifest<CatalogSettings>,
     pub source_path: SourcePath
 }
 
@@ -78,15 +76,15 @@ impl Catalog {
 
                 let result = match *scope {
                     Scope::Artist |
-                    Scope::Global |
-                    Scope::Site |
                     Scope::Multitrack |
-                    Scope::Track => {
+                    Scope::Site |
+                    Scope::Track |
+                    Scope::Universal => {
                         let error = UnrecognizedOptionError::bad_scope(allowed_scopes.to_vec());
                         Err(error)
                     }
                     Scope::Catalog => {
-                        self.manifest.locals.read(
+                        self.manifest.settings.read(
                             cache,
                             context,
                             &dir,
@@ -119,7 +117,7 @@ impl Catalog {
     }
 
     pub fn copy_link(&self) -> bool {
-        self.manifest.locals.copy_link
+        self.manifest.settings.copy_link
             .value()
             .or(self.default_chains.copy_link.closest())
             .map(|enabled_bool| enabled_bool.into())
@@ -138,7 +136,7 @@ impl Catalog {
     }
 
     pub fn feeds(&self) -> Feeds {
-        self.manifest.locals.feeds
+        self.manifest.settings.feeds
             .value()
             .or(self.default_chains.feeds.closest())
             .cloned()
@@ -146,11 +144,11 @@ impl Catalog {
     }
 
     pub fn homepage(&self) -> bool {
-        self.manifest.locals.homepage.is_set() || false
+        self.manifest.settings.homepage.is_set() || false
     }
 
     pub fn image(&self) -> Option<&ImageView> {
-        self.manifest.locals.image
+        self.manifest.settings.image
             .value()
             .map(|image_reference| &image_reference.image_view)
             .or_else(|| {
@@ -161,26 +159,26 @@ impl Catalog {
     }
 
     pub fn image_description(&self) -> Option<&String> {
-        self.manifest.locals.image_description
+        self.manifest.settings.image_description
             .value()
             .map(|multiline_string| &multiline_string.content)
     }
 
     pub fn links(&self) -> &[Link] {
-        self.manifest.locals.links
+        self.manifest.settings.links
             .value()
             .map(|vec| vec.as_slice())
             .unwrap_or(&[])
     }
 
     pub fn local_page(&self) -> bool {
-        self.manifest.locals.local_page.is_set() || true
+        self.manifest.settings.local_page.is_set() || true
     }
 
     /// Whether an m3u playlist should be generated and provided for the
     /// catalog
     pub fn m3u(&self) -> bool {
-        self.manifest.locals.m3u
+        self.manifest.settings.m3u
             .value()
             .or(self.default_chains.m3u.closest())
             .map(|enabled_bool| enabled_bool.into())
@@ -194,14 +192,14 @@ impl Catalog {
     }
 
     pub fn more(&self) -> Option<&String> {
-        self.manifest.locals.more.value()
+        self.manifest.settings.more.value()
             .map(|multiline_string| &multiline_string.content)
     }
 
     /// Optional custom label for the button that (by default) says "More" on the
     /// catalog page and points to additional long-form content for the catalog.
     pub fn more_label(&self) -> Option<&String> {
-        self.manifest.locals.more_label
+        self.manifest.settings.more_label
             .value()
             .or(self.default_chains.more_label.closest())
     }
@@ -210,10 +208,7 @@ impl Catalog {
         default_chains: CatalogDefaultChains,
         source_path: SourcePath
     ) -> Catalog {
-        let manifest = Manifest::new(
-            NoDefaults,
-            CatalogOptions::new()
-        );
+        let manifest = Manifest::new(CatalogSettings::new());
 
         Catalog {
             automatic_image: None,
@@ -226,13 +221,13 @@ impl Catalog {
     }
 
     pub fn offline(&self) -> bool {
-        self.manifest.locals.offline.is_set() || false
+        self.manifest.settings.offline.is_set() || false
     }
 
     /// Returns either the manually specified permalink from the manifest, or
     /// a permalink dynamically generated from the name
     pub fn permalink(&self) -> Permalink {
-        if let Some(permalink) = self.manifest.locals.permalink.value() {
+        if let Some(permalink) = self.manifest.settings.permalink.value() {
             return permalink.clone();
         }
 
@@ -272,7 +267,7 @@ impl Catalog {
     }
 
     pub fn platform_integration(&self) -> PlatformIntegration {
-        self.manifest.locals.platform_integration
+        self.manifest.settings.platform_integration
             .value()
             .or(self.default_chains.platform_integration.closest())
             .copied()
@@ -280,7 +275,7 @@ impl Catalog {
     }
 
     pub fn podcast_categories(&self) -> &[PodcastCategory] {
-        self.manifest.locals.podcast.categories
+        self.manifest.settings.podcast.categories
             .value()
             .or(self.default_chains.podcast.categories.closest())
             .map(|vec| vec.as_slice())
@@ -288,7 +283,7 @@ impl Catalog {
     }
 
     pub fn podcast_explicit(&self) -> bool {
-        self.manifest.locals.podcast.explicit
+        self.manifest.settings.podcast.explicit
             .value()
             .or(self.default_chains.podcast.explicit.closest())
             .map(|yes_bool| yes_bool.into())
@@ -326,7 +321,7 @@ impl Catalog {
             context
         );
 
-        if !catalog.manifest.locals.image.is_set() && !fair_dir.image_files.is_empty() {
+        if !catalog.manifest.settings.image.is_set() && !fair_dir.image_files.is_empty() {
             if let Some(image_path) = Catalog::pick_automatic_image(&fair_dir.image_files) {
                 let path_relative_to_site_dir = PathBuf::from(source_path.filesystem_relative())
                     .join(image_path);
@@ -358,43 +353,43 @@ impl Catalog {
     }
 
     pub fn theme(&self) -> Theme {
-        let cover_generator = self.manifest.locals.theme.cover_generator
+        let cover_generator = self.manifest.settings.theme.cover_generator
             .value()
             .or(self.default_chains.theme.cover_generator.closest())
             .copied()
             .unwrap_or_default();
 
-        let dark = self.manifest.locals.theme.dark
+        let dark = self.manifest.settings.theme.dark
             .value()
             .or(self.default_chains.theme.dark.closest())
             .cloned()
             .unwrap_or(ThemePaint::new());
 
-        let font = self.manifest.locals.theme.font
+        let font = self.manifest.settings.theme.font
             .value()
             .or(self.default_chains.theme.font.closest())
             .copied()
             .unwrap_or(ThemeFont::default());
 
-        let light = self.manifest.locals.theme.light
+        let light = self.manifest.settings.theme.light
             .value()
             .or(self.default_chains.theme.light.closest())
             .cloned()
             .unwrap_or(ThemePaint::new());
 
-        let mode = self.manifest.locals.theme.mode
+        let mode = self.manifest.settings.theme.mode
             .value()
             .or(self.default_chains.theme.mode.closest())
             .copied()
             .unwrap_or(ThemeMode::Adaptive);
 
-        let round_corners = self.manifest.locals.theme.round_corners
+        let round_corners = self.manifest.settings.theme.round_corners
             .value()
             .or(self.default_chains.theme.round_corners.closest())
             .map(|yes_bool| yes_bool.into())
             .unwrap_or(false);
 
-        let waveforms = self.manifest.locals.theme.waveforms
+        let waveforms = self.manifest.settings.theme.waveforms
             .value()
             .or(self.default_chains.theme.waveforms.closest())
             .copied()
@@ -412,19 +407,19 @@ impl Catalog {
     }
 
     pub fn synopsis(&self) -> Option<&String> {
-        self.manifest.locals.synopsis.value()
+        self.manifest.settings.synopsis.value()
             .map(|multiline_string| &multiline_string.content)
     }
 
     pub fn title(&self) -> &str {
-        match self.manifest.locals.title.value() {
+        match self.manifest.settings.title.value() {
             Some(title) => title,
             None => self.source_path.final_dir_unchecked()
         }
     }
 
     pub fn unlisted(&self) -> bool {
-        self.manifest.locals.unlisted.is_set() || false
+        self.manifest.settings.unlisted.is_set() || false
     }
 
     pub fn update_descendant_from_filesystem<R: Reporter>(
@@ -476,13 +471,7 @@ impl Catalog {
             return Err(UpdateError::InvalidManifest);
         }
 
-        let mut emitter = Emitter::new();
-
-        self.manifest.locals.emit(&mut emitter);
-        self.manifest.emit_comments(&mut emitter);
-        self.manifest.emit_invalid_options(&mut emitter);
-
-        self.manifest.content = emitter.emit();
+        self.manifest.regenerate();
 
         Ok(())
     }
@@ -495,7 +484,7 @@ impl Catalog {
         content: String,
         context: &Context,
     ) {
-        self.manifest = Manifest::new(NoDefaults, CatalogOptions::new());
+        self.manifest = Manifest::new(CatalogSettings::new());
 
         self.apply_manifest(
             cache,

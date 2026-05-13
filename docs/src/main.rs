@@ -21,7 +21,7 @@ use docs::{
 };
 use folder_example::transform_folder_example;
 use layout::layout;
-use markdown::{OutlineItem, TransformedMarkdown};
+use markdown::{OutlineItem, SettingType, TransformedMarkdown};
 use markdown::transform_markdown;
 use page::render_page;
 

@@ -12,28 +12,29 @@ use crate::{
     Cache,
     Context,
     DerivedScope,
-    Emitter,
     Error,
     FairDir,
     Manifest,
-    NoLocals,
     Origin,
     Processing,
     Reporter,
     Scope,
     SiteDefaultChains,
-    SiteDefaults,
     SiteSubdir,
     SourcePath,
     UnrecognizedOptionError,
     UpdateError
 };
 
+mod site_group_manifest;
+
+use site_group_manifest::SiteGroupManifest;
+
 #[derive(Clone, Debug)]
 pub struct SiteGroup {
     pub default_chains: SiteDefaultChains,
     pub dirs: Vec<SiteSubdir>,
-    pub manifest: Manifest<SiteDefaults, NoLocals>,
+    pub manifest: Manifest<SiteGroupManifest>,
     pub source_path: SourcePath
 }
 
@@ -51,11 +52,11 @@ impl SiteGroup {
 
             for element in document.elements() {
                 // TODO: Technically there should be no local scope at all here (!) - follow up?
-                let (key, scope) = DerivedScope::extract(element.key(), Scope::Multitrack);
+                let (key, scope) = DerivedScope::extract(element.key(), Scope::Site);
 
                 let result = match *scope {
                     Scope::Artist => {
-                        self.manifest.defaults.artist.read(
+                        self.manifest.settings.artist.read(
                             cache,
                             context,
                             &dir,
@@ -64,7 +65,7 @@ impl SiteGroup {
                         )
                     }
                     Scope::Catalog => {
-                        self.manifest.defaults.catalog.read(
+                        self.manifest.settings.catalog.read(
                             cache,
                             context,
                             &dir,
@@ -72,11 +73,8 @@ impl SiteGroup {
                             key
                         )
                     }
-                    Scope::Global => {
-                        todo!()
-                    }
                     Scope::Multitrack => {
-                        self.manifest.defaults.multitrack.read(
+                        self.manifest.settings.multitrack.read(
                             cache,
                             context,
                             &dir,
@@ -89,7 +87,16 @@ impl SiteGroup {
                         Err(error)
                     }
                     Scope::Track => {
-                        self.manifest.defaults.track.read(
+                        self.manifest.settings.track.read(
+                            cache,
+                            context,
+                            &dir,
+                            &**element,
+                            key
+                        )
+                    }
+                    Scope::Universal => {
+                        self.manifest.settings.universal.read(
                             cache,
                             context,
                             &dir,
@@ -135,7 +142,7 @@ impl SiteGroup {
         default_chains: SiteDefaultChains,
         source_path: SourcePath
     ) -> SiteGroup {
-        let manifest = Manifest::new(SiteDefaults::new(), NoLocals);
+        let manifest = Manifest::new(SiteGroupManifest::new());
 
         SiteGroup {
             default_chains,
@@ -146,10 +153,23 @@ impl SiteGroup {
     }
 
     pub fn outgoing_default_chains(&self) -> SiteDefaultChains {
-        self.default_chains.merge(
-            &self.manifest.defaults,
-            &Origin::SiteGroup(self.source_path.clone())
-        )
+        let settings = &self.manifest.settings;
+
+        let origin = Origin::SiteGroup(self.source_path.clone());
+
+        let mut site_default_chains = self.default_chains.clone();
+
+        // Order is crucial here: Universal defaults form the base, but they
+        // are superseded by specific defaults (artist, catalog, etc.)
+
+        site_default_chains.push_universal_defaults(&settings.universal, &origin);
+
+        site_default_chains.artist.push_artist_defaults(&settings.artist, &origin);
+        site_default_chains.catalog.push_catalog_defaults(&settings.catalog, &origin);
+        site_default_chains.multitrack.push_multitrack_defaults(&settings.multitrack, &origin);
+        site_default_chains.track.push_track_defaults(&settings.track, &origin);
+
+        site_default_chains
     }
 
     pub fn propagate_default_chains(
@@ -217,16 +237,7 @@ impl SiteGroup {
             return Err(UpdateError::InvalidManifest);
         }
 
-        let mut emitter = Emitter::new();
-
-        self.manifest.defaults.artist.emit(&mut emitter);
-        self.manifest.defaults.catalog.emit(&mut emitter);
-        self.manifest.defaults.multitrack.emit(&mut emitter);
-        self.manifest.defaults.track.emit(&mut emitter);
-        self.manifest.emit_comments(&mut emitter);
-        self.manifest.emit_invalid_options(&mut emitter);
-
-        self.manifest.content = emitter.emit();
+        self.manifest.regenerate();
 
         Ok(())
     }
@@ -248,7 +259,7 @@ impl SiteGroup {
                 context,
                 &path,
                 processing,
-                self.manifest.defaults.propagate(&Origin::SiteGroup(self.source_path.clone()))
+                self.outgoing_default_chains()
             )?;
 
             if let Some(site_subdir) = self.dirs
@@ -285,7 +296,7 @@ impl SiteGroup {
         content: String,
         context: &Context,
     ) {
-        self.manifest = Manifest::new(SiteDefaults::new(), NoLocals);
+        self.manifest = Manifest::new(SiteGroupManifest::new());
 
         self.apply_manifest(
             cache,

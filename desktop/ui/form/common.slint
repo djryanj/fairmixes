@@ -110,7 +110,7 @@ export component ExternalPage inherits Field {
     validation: FieldValidation.Url;
 }
 
-export component ExtraDownloadsMultitrack inherits Select {
+export component ExtraDownloads inherits Select {
     label: @tr("Extra Downloads");
 
     option_labels: [
@@ -124,20 +124,6 @@ export component ExtraDownloadsMultitrack inherits Select {
         "bundled",
         "separate",
         "bundled+separate",
-        "disabled"
-    ];
-}
-
-export component ExtraDownloadsTrack inherits Select {
-    label: @tr("Extra Downloads");
-
-    option_labels: [
-        @tr("Enabled"),
-        @tr("Disabled")
-    ];
-
-    option_values: [
-        "enabled",
         "disabled"
     ];
 }

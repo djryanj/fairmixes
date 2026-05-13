@@ -10,9 +10,9 @@ information on available arguments.
 
 Here's a glimpse at some particularly interesting ones:
 
-- `--build-dir <BUILD_DIR>` Override build directory (default is .faircamp_build/ inside the catalog directory). **Pay close attention where you point this to - this directory is wiped during the build process (!)**
-- `--cache-dir <CACHE_DIR>` Override cache directory (default is .faircamp_cache/ inside the catalog directory). **Pay close attention where you point this to - this directory is wiped during the build process (!)**
-- `--debug` Print debug information for the catalog (no build is performed)
+- `--build-dir <BUILD_DIR>` Override build directory (default is .faircamp_build/ inside the site directory). **Pay close attention where you point this to - this directory is wiped during the build process (!)**
+- `--cache-dir <CACHE_DIR>` Override cache directory (default is .faircamp_cache/ inside the site directory). **Pay close attention where you point this to - this directory is wiped during the build process (!)**
+- `--debug` Print debug information for the site (no build is performed)
 - `--docs` Opens the faircamp docs in your browser, does not do anything else
 - `--exclude <PATTERN>` Excludes all file paths that contain the specified pattern from being processed. Can be supplied multiple times. Matching is done by simple case-sensitive string comparison - no glob/regex
 - `--ignore-errors` By default, a build is interrupted when there are errors (e.g. invalid manifest options). With this option the build continues anyway when there are errors. Note that some critical errors can not be ignored (permalink conflicts, notably).

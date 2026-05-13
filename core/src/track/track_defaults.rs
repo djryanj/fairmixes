@@ -14,10 +14,12 @@ use crate::{
     DownloadCodes,
     DownloadFormats,
     DownloadLink,
+    Emit,
     Emitter,
     EnabledBool,
     Error,
     ErrorCollector,
+    ExtraDownloads,
     FilesystemSafeString,
     MultilineString,
     Origin,
@@ -32,6 +34,7 @@ use crate::{
     ThemeDefaultChains,
     ThemeDefaults,
     TrackNumbering,
+    UniversalSettings,
     UnrecognizedOptionError,
     YesBool
 };
@@ -44,7 +47,7 @@ pub struct TrackDefaultChains {
     pub download_formats: DefaultChain<DownloadFormats>,
     pub download_links: DefaultChain<Vec<DownloadLink>>,
     pub embedding: DefaultChain<EnabledBool>,
-    pub extra_downloads: DefaultChain<EnabledBool>,
+    pub extra_downloads: DefaultChain<ExtraDownloads>,
     pub extras_label: DefaultChain<FilesystemSafeString>,
     pub local_page: DefaultChain<YesBool>,
     pub more_label: DefaultChain<String>,
@@ -69,7 +72,7 @@ pub struct TrackDefaults {
     pub download_formats: Setting<ScopedSetting, DownloadFormats>,
     pub download_links: Setting<ScopedSetting, Vec<DownloadLink>>,
     pub embedding: Setting<ScopedSetting, EnabledBool>,
-    pub extra_downloads: Setting<ScopedSetting, EnabledBool>,
+    pub extra_downloads: Setting<ScopedSetting, ExtraDownloads>,
     pub extras_label: Setting<ScopedSetting, FilesystemSafeString>,
     pub local_page: Setting<ScopedSetting, YesBool>,
     pub more_label: Setting<ScopedSetting, String>,
@@ -88,34 +91,82 @@ pub struct TrackDefaults {
 
 
 impl TrackDefaultChains {
-    pub fn merge(
-        &self,
+    pub fn new() -> TrackDefaultChains {
+        TrackDefaultChains {
+            copy_link: DefaultChain::new(),
+            download_access: DefaultChain::new(),
+            download_codes: DefaultChain::new(),
+            download_formats: DefaultChain::new(),
+            download_links: DefaultChain::new(),
+            embedding: DefaultChain::new(),
+            extra_downloads: DefaultChain::new(),
+            extras_label: DefaultChain::new(),
+            local_page: DefaultChain::new(),
+            more_label: DefaultChain::new(),
+            numbering: DefaultChain::new(),
+            payment_info: DefaultChain::new(),
+            platform_integration: DefaultChain::new(),
+            podcast_explicit: DefaultChain::new(),
+            price: DefaultChain::new(),
+            searchable: DefaultChain::new(),
+            speed_controls: DefaultChain::new(),
+            streaming_quality: DefaultChain::new(),
+            tags: DefaultChain::new(),
+            theme: ThemeDefaultChains::new(),
+            unlock_info: DefaultChain::new()
+        }
+    }
+
+    pub fn push_track_defaults(
+        &mut self,
         defaults: &TrackDefaults,
         origin: &Origin
-    ) -> TrackDefaultChains {
-        TrackDefaultChains {
-            copy_link: self.copy_link.merge(&defaults.copy_link, origin),
-            download_access: self.download_access.merge(&defaults.download_access, origin),
-            download_codes: self.download_codes.merge(&defaults.download_codes, origin),
-            download_formats: self.download_formats.merge(&defaults.download_formats, origin),
-            download_links: self.download_links.merge(&defaults.download_links, origin),
-            embedding: self.embedding.merge(&defaults.embedding, origin),
-            extra_downloads: self.extra_downloads.merge(&defaults.extra_downloads, origin),
-            extras_label: self.extras_label.merge(&defaults.extras_label, origin),
-            local_page: self.local_page.merge(&defaults.local_page, origin),
-            more_label: self.more_label.merge(&defaults.more_label, origin),
-            numbering: self.numbering.merge(&defaults.numbering, origin),
-            payment_info: self.payment_info.merge(&defaults.payment_info, origin),
-            platform_integration: self.platform_integration.merge(&defaults.platform_integration, origin),
-            podcast_explicit: self.podcast_explicit.merge(&defaults.podcast_explicit, origin),
-            price: self.price.merge(&defaults.price, origin),
-            searchable: self.searchable.merge(&defaults.searchable, origin),
-            speed_controls: self.speed_controls.merge(&defaults.speed_controls, origin),
-            streaming_quality: self.streaming_quality.merge(&defaults.streaming_quality, origin),
-            tags: self.tags.merge(&defaults.tags, origin),
-            theme: self.theme.merge(&defaults.theme, origin),
-            unlock_info: self.unlock_info.merge(&defaults.unlock_info, origin),
-        }
+    ) {
+        self.copy_link.push(&defaults.copy_link, origin);
+        self.download_access.push(&defaults.download_access, origin);
+        self.download_codes.push(&defaults.download_codes, origin);
+        self.download_formats.push(&defaults.download_formats, origin);
+        self.download_links.push(&defaults.download_links, origin);
+        self.embedding.push(&defaults.embedding, origin);
+        self.extra_downloads.push(&defaults.extra_downloads, origin);
+        self.extras_label.push(&defaults.extras_label, origin);
+        self.local_page.push(&defaults.local_page, origin);
+        self.more_label.push(&defaults.more_label, origin);
+        self.numbering.push(&defaults.numbering, origin);
+        self.payment_info.push(&defaults.payment_info, origin);
+        self.platform_integration.push(&defaults.platform_integration, origin);
+        self.podcast_explicit.push(&defaults.podcast_explicit, origin);
+        self.price.push(&defaults.price, origin);
+        self.searchable.push(&defaults.searchable, origin);
+        self.speed_controls.push(&defaults.speed_controls, origin);
+        self.streaming_quality.push(&defaults.streaming_quality, origin);
+        self.tags.push(&defaults.tags, origin);
+        self.theme.push_defaults(&defaults.theme, origin);
+        self.unlock_info.push(&defaults.unlock_info, origin);
+    }
+
+    pub fn push_universal_defaults(
+        &mut self,
+        defaults: &UniversalSettings,
+        origin: &Origin
+    ) {
+        self.copy_link.push(&defaults.copy_link, origin);
+        self.download_access.push(&defaults.download_access, origin);
+        self.download_codes.push(&defaults.download_codes, origin);
+        self.download_formats.push(&defaults.download_formats, origin);
+        self.download_links.push(&defaults.download_links, origin);
+        self.embedding.push(&defaults.embedding, origin);
+        self.extra_downloads.push(&defaults.extra_downloads, origin);
+        self.extras_label.push(&defaults.extras_label, origin);
+        self.local_page.push(&defaults.local_page, origin);
+        self.more_label.push(&defaults.more_label, origin);
+        self.payment_info.push(&defaults.payment_info, origin);
+        self.platform_integration.push(&defaults.platform_integration, origin);
+        self.podcast_explicit.push(&defaults.podcast.explicit, origin);
+        self.price.push(&defaults.price, origin);
+        self.searchable.push(&defaults.searchable, origin);
+        self.theme.push_defaults(&defaults.theme, origin);
+        self.unlock_info.push(&defaults.unlock_info, origin);
     }
 }
 
@@ -144,30 +195,6 @@ impl TrackDefaults {
         "unlock_info"
     ];
 
-    pub fn emit(&self, emitter: &mut Emitter) {
-        self.copy_link.emit(emitter);
-        self.download_access.emit(emitter);
-        self.download_codes.emit(emitter);
-        self.download_formats.emit(emitter);
-        self.download_links.emit(emitter);
-        self.embedding.emit(emitter);
-        self.extra_downloads.emit(emitter);
-        self.extras_label.emit(emitter);
-        self.local_page.emit(emitter);
-        self.more_label.emit(emitter);
-        self.numbering.emit(emitter);
-        self.payment_info.emit(emitter);
-        self.platform_integration.emit(emitter);
-        self.podcast_explicit.emit(emitter);
-        self.price.emit(emitter);
-        self.searchable.emit(emitter);
-        self.speed_controls.emit(emitter);
-        self.streaming_quality.emit(emitter);
-        self.tags.emit(emitter);
-        self.theme.emit(emitter);
-        self.unlock_info.emit(emitter);
-    }
-
     pub fn new() -> TrackDefaults {
         let scope = Scope::Track;
 
@@ -193,32 +220,6 @@ impl TrackDefaults {
             tags: Setting::new("tags", scope),
             theme: ThemeDefaults::new(scope),
             unlock_info: Setting::new("unlock_info", scope),
-        }
-    }
-
-    pub fn propagate(&self, origin: &Origin) -> TrackDefaultChains {
-        TrackDefaultChains {
-            copy_link: self.copy_link.propagate(origin),
-            download_access: self.download_access.propagate(origin),
-            download_codes: self.download_codes.propagate(origin),
-            download_formats: self.download_formats.propagate(origin),
-            download_links: self.download_links.propagate(origin),
-            embedding: self.embedding.propagate(origin),
-            extra_downloads: self.extra_downloads.propagate(origin),
-            extras_label: self.extras_label.propagate(origin),
-            local_page: self.local_page.propagate(origin),
-            more_label: self.more_label.propagate(origin),
-            numbering: self.numbering.propagate(origin),
-            payment_info: self.payment_info.propagate(origin),
-            platform_integration: self.platform_integration.propagate(origin),
-            podcast_explicit: self.podcast_explicit.propagate(origin),
-            price: self.price.propagate(origin),
-            searchable: self.searchable.propagate(origin),
-            speed_controls: self.speed_controls.propagate(origin),
-            streaming_quality: self.streaming_quality.propagate(origin),
-            tags: self.tags.propagate(origin),
-            theme: self.theme.propagate(origin),
-            unlock_info: self.unlock_info.propagate(origin),
         }
     }
 
@@ -268,6 +269,32 @@ impl TrackDefaults {
         }
 
         Ok(())
+    }
+}
+
+impl Emit for TrackDefaults {
+    fn emit(&self, emitter: &mut Emitter) {
+        self.copy_link.emit(emitter);
+        self.download_access.emit(emitter);
+        self.download_codes.emit(emitter);
+        self.download_formats.emit(emitter);
+        self.download_links.emit(emitter);
+        self.embedding.emit(emitter);
+        self.extra_downloads.emit(emitter);
+        self.extras_label.emit(emitter);
+        self.local_page.emit(emitter);
+        self.more_label.emit(emitter);
+        self.numbering.emit(emitter);
+        self.payment_info.emit(emitter);
+        self.platform_integration.emit(emitter);
+        self.podcast_explicit.emit(emitter);
+        self.price.emit(emitter);
+        self.searchable.emit(emitter);
+        self.speed_controls.emit(emitter);
+        self.streaming_quality.emit(emitter);
+        self.tags.emit(emitter);
+        self.theme.emit(emitter);
+        self.unlock_info.emit(emitter);
     }
 }
 

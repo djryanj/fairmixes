@@ -3,7 +3,7 @@
     SPDX-License-Identifier: CC0-1.0
 -->
 
-# Catalog
+# Catalog settings
 
 Conceptually speaking, a catalog presents any number of multitrack and/or
 track releases across any number of artists on your site. Most often a
@@ -54,7 +54,7 @@ base_chroma = 34
 base_hue = 180
 ```
 
-## default+setting:copy_link
+## catalog.copy_link @defaultable @setting
 
 To disable the "Copy link" button (by default it's enabled) you can use the
 `copy_link` option, with either `enabled` or `disabled` as value. This is
@@ -65,7 +65,7 @@ single releases or groups of releases in their manifests.
 copy_link: disabled
 ```
 
-## default+setting:feeds
+## catalog.feeds @defaultable @setting
 
 **Heads up**: You need to set [ref:site.base_url] so that faircamp can generate feeds.
 
@@ -112,7 +112,7 @@ feeds:
 - podcast_rss
 ```
 
-## setting:homepage
+## catalog.homepage @setting
 
 ```eno
 homepage
@@ -121,7 +121,7 @@ homepage
 Makes this catalog page the homepage of your site. There is only one homepage,
 so this setting can only be used in one place at a time.
 
-## setting:image
+## catalog.image @setting
 
 The `image` is displayed on the catalog page, e.g. a logo for your label or a
 portrait, band photo or such.
@@ -165,7 +165,7 @@ off.
            2.25:1 (e.g. 675×300)
 ```
 
-## setting:image_description
+## catalog.image_description @setting
 
 ```eno
 -- image_description
@@ -176,9 +176,16 @@ Me in my studio
 If you use a catalog image, make sure to include an `image_description` for
 non-sighted people too, this is used as alt text on the image.
 
-## setting:last_update
+## catalog.last_update @setting
 
-## setting:links
+```eno
+last_update: 2024-12-19T16:39:57-08:00
+```
+
+This optional timestamp will be primarily used in your Atom/RSS feeds, where
+it informs feed consumers of updates after the initial publication.
+
+## catalog.links @setting
 
 ```eno
 links:
@@ -196,7 +203,7 @@ For each link you can supply either just the bare link (e.g. `- https://example.
 (more commonly) add a label for the link, which can be put before or after the
 link itself (`- Example Label https://example.com` or `- https://example.com Example Label`).
 
-## default+setting:local_page
+## catalog.local_page @defaultable @setting
 
 ```eno
 local_page: no
@@ -207,7 +214,7 @@ should be rendered for the catalog. This allows, for instance, to expose
 embeds or feeds for the catalog without featuring the catalog on the site
 itself.
 
-## default+setting:m3u
+## catalog.m3u @defaultable @setting
 
 This controls the generation of an [M3U](https://en.wikipedia.org/wiki/M3U)
 playlist for a catalog - it is disabled by default.
@@ -224,7 +231,7 @@ To disable the M3U playlist for a catalog:
 m3u: catalog
 ```
 
-## setting:more
+## catalog.more @setting
 
 ```eno
 -- more
@@ -242,14 +249,14 @@ after the releases on the catalog homepage.
 
 The `more` field supports [Markdown](https://commonmark.org/help/).
 
-## default+setting:more_label
+## catalog.more_label @defaultable @setting
 
 ```eno
 more_label: About
 ```
 
 If you provide long-form content for your catalog (which can be anything you
-want, content-wise) through the [more](#more) field, by default there will be
+want, content-wise) through the [ref:more] field, by default there will be
 a link with the label "More" on your homepage, leading to the section
 containing that content. If you want to customize that label so it
 specifically refers to the type of content you are providing there, the
@@ -258,7 +265,7 @@ labels one might use in the context of the catalog homepage: "About",
  "Biography", "Artist Statement", "Read on", "Artist roster" etc.
 
 
-## setting:offline
+## catalog.offline @setting
 
 ```eno
 offline
@@ -268,7 +275,7 @@ Sets this catalog as offline. No page will be rendered for it, it won't be
 discoverable through the navigation, and no files for this catalog will be
 written to the build directory at all.
 
-## setting:permalink
+## catalog.permalink @setting
 
 ```eno
 permalink: the-catalog
@@ -277,7 +284,7 @@ permalink: the-catalog
 For an explanation what a `permalink` is please see the
 [Concepts Explained](concepts-explained.html) page.
 
-## default+setting:platform_integration
+## catalog.platform_integration @defaultable @setting
 
 Facebook's [Open Graph](https://ogp.me) metadata (and other adjacent
 protocols) are used by platforms to crawl and harvest content from
@@ -314,7 +321,7 @@ be set with:
 platform_integration: link_previews
 ```
 
-## default+setting:podcast.categories
+## catalog.podcast.categories @defaultable @setting
 
 ```eno
 podcast.categories:
@@ -327,7 +334,7 @@ top level category only, or separate top-level and subcategory with a greater-th
 sign (`>`), for example `Arts > Design` for the top-level category *Arts* and
 subcategory `Design`.
 
-## default+setting:podcast.explicit
+## catalog.podcast.explicit @defaultable @setting
 
 ```eno
 podcast.explicit: yes
@@ -336,7 +343,7 @@ podcast.explicit: yes
 Set this to `yes` if the catalog podcast feed contains explicit language or
 adult content.
 
-## default+setting:searchable
+## catalog.searchable @defaultable @setting
 
 ```eno
 searchable: no
@@ -345,7 +352,7 @@ searchable: no
 Controls whether this catalog page shows up in the search navigation
 (by default it does).
 
-## setting:synopsis
+## catalog.synopsis @setting
 
 ```eno
 -- synopsis
@@ -357,7 +364,7 @@ Thanks for stopping by!
 A short (256 characters max), plaintext introduction text for your catalog,
 this is the first thing visitors will see - make it count!
 
-## default+setting:theme
+## catalog.theme @defaultable @setting
 
 With this you can adjust the visual appearance of your faircamp site.
 
@@ -436,7 +443,7 @@ the text of the site will render the site hard to read or even unreadable.
 That said, `background_image` lets you reference the image to use, and with
 `background_alpha` (0-100 (%)) you can optionally control its opaqueness.
 
-## default+setting:theme.font
+## catalog.theme.font @defaultable @setting
 
 By default, faircamp bundles and uses the [Barlow](https://tribby.com/fonts/barlow/)
 font on a generated site, but alternatively you can also configure your site to only
@@ -472,7 +479,7 @@ through the [ref:site.assets] and [ref:site.metadata] options - this also
 gives a great amount of flexibility, including the possibility to use multiple
 fonts and tweak their integration down to the last detail where needed.
 
-## default+setting:theme.round_corners
+## catalog.theme.round_corners @defaultable @setting
 
 To give a softer feel to your page, set the `round_corners` option to
 `enabled`, this will add a round corner to your cover images:
@@ -487,7 +494,7 @@ By setting it to `disabled` you can restore the default behavior:
 theme.round_corners: enabled
 ```
 
-## default+setting:theme.waveforms
+## catalog.theme.waveforms @defaultable @setting
 
 By default, the width of each track's waveform on a multitrack release page
 will render at a different length, reflecting the duration of the track in
@@ -516,7 +523,7 @@ With `relative` you can restore the default waveform behavior:
 theme.waveforms: relative
 ```
 
-## setting:title
+## catalog.title @setting
 
 The title for the catalog.
 
@@ -524,7 +531,7 @@ The title for the catalog.
 title: My music
 ```
 
-## setting:unlisted
+## catalog.unlisted @setting
 
 By including an `unlisted` flag in the catalog manifest you can configure the
 catalog to be generally present in the built site, but not publicly

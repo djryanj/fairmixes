@@ -13,7 +13,7 @@ use faircamp_core::Catalog;
 
 use crate::{
     CatalogData,
-    CatalogOptionsData,
+    CatalogSettingsData,
     IdBuilder,
     ObjectId,
     UnrecognizedOptionData
@@ -26,9 +26,9 @@ impl From<&Catalog> for CatalogData {
 
         let id_builder = IdBuilder::new(ObjectId::Catalog, source_path.clone());
 
-        let locals = CatalogOptionsData::from(
+        let locals = CatalogSettingsData::from(
             &catalog.default_chains,
-            &catalog.manifest.locals,
+            &catalog.manifest.settings,
             &id_builder
         );
         let manifest = SharedString::from(&catalog.manifest.content);

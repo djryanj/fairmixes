@@ -470,48 +470,48 @@ pub fn persist_artist(
     let mut mutation = |artist_mut: &mut Artist| {
         match id.context_id {
             ContextId::Locals => {
-                let locals = &mut artist_mut.manifest.locals;
+                let artist_settings = &mut artist_mut.manifest.settings;
 
                 match id.setting_id {
-                    SettingId::Aliases => persist_value(index, &mut locals.aliases, &value),
-                    SettingId::CopyLink => persist_value(index, &mut locals.copy_link, &value),
-                    SettingId::ExternalPage => persist_value(index, &mut locals.external_page, &value),
-                    SettingId::FalseAliases => persist_value(index, &mut locals.false_aliases, &value),
-                    SettingId::Feeds => persist_value(index, &mut locals.feeds, &value),
-                    SettingId::Homepage => persist_value(index, &mut locals.homepage, &value),
+                    SettingId::Aliases => persist_value(index, &mut artist_settings.aliases, &value),
+                    SettingId::CopyLink => persist_value(index, &mut artist_settings.copy_link, &value),
+                    SettingId::ExternalPage => persist_value(index, &mut artist_settings.external_page, &value),
+                    SettingId::FalseAliases => persist_value(index, &mut artist_settings.false_aliases, &value),
+                    SettingId::Feeds => persist_value(index, &mut artist_settings.feeds, &value),
+                    SettingId::Homepage => persist_value(index, &mut artist_settings.homepage, &value),
                     SettingId::Image => {
                         persist_value_extended(
                             &gui_context.cache,
                             &gui_context.context,
                             index,
-                            &mut locals.image,
+                            &mut artist_settings.image,
                             &artist_mut.source_path,
                             &value
                         )
                     }
-                    SettingId::ImageDescription => persist_value(index, &mut locals.image_description, &value),
-                    SettingId::LastUpdate => persist_value(index, &mut locals.last_update, &value),
-                    SettingId::Links => persist_value(index, &mut locals.links, &value),
-                    SettingId::LocalPage => persist_value(index, &mut locals.local_page, &value),
-                    SettingId::M3u => persist_value(index, &mut locals.m3u, &value),
-                    SettingId::More => persist_value(index, &mut locals.more, &value),
-                    SettingId::MoreLabel => persist_value(index, &mut locals.more_label, &value),
-                    SettingId::Offline => persist_value(index, &mut locals.offline, &value),
-                    SettingId::Permalink => persist_value(index, &mut locals.permalink, &value),
-                    SettingId::PlatformIntegration => persist_value(index, &mut locals.platform_integration, &value),
-                    SettingId::PodcastCategories => persist_value(index, &mut locals.podcast.categories, &value),
-                    SettingId::PodcastExplicit => persist_value(index, &mut locals.podcast.explicit, &value),
-                    SettingId::Name => persist_value(index, &mut locals.name, &value),
-                    SettingId::Searchable => persist_value(index, &mut locals.searchable, &value),
-                    SettingId::Synopsis => persist_value(index, &mut locals.synopsis, &value),
-                    SettingId::ThemeCoverGenerator => persist_value(index, &mut locals.theme.cover_generator, &value),
-                    SettingId::ThemeDark => persist_value(index, &mut locals.theme.dark, &value),
-                    SettingId::ThemeFont => persist_value(index, &mut locals.theme.font, &value),
-                    SettingId::ThemeLight => persist_value(index, &mut locals.theme.light, &value),
-                    SettingId::ThemeMode => persist_value(index, &mut locals.theme.mode, &value),
-                    SettingId::ThemeRoundCorners => persist_value(index, &mut locals.theme.round_corners, &value),
-                    SettingId::ThemeWaveforms => persist_value(index, &mut locals.theme.waveforms, &value),
-                    SettingId::Unlisted => persist_value(index, &mut locals.unlisted, &value),
+                    SettingId::ImageDescription => persist_value(index, &mut artist_settings.image_description, &value),
+                    SettingId::LastUpdate => persist_value(index, &mut artist_settings.last_update, &value),
+                    SettingId::Links => persist_value(index, &mut artist_settings.links, &value),
+                    SettingId::LocalPage => persist_value(index, &mut artist_settings.local_page, &value),
+                    SettingId::M3u => persist_value(index, &mut artist_settings.m3u, &value),
+                    SettingId::More => persist_value(index, &mut artist_settings.more, &value),
+                    SettingId::MoreLabel => persist_value(index, &mut artist_settings.more_label, &value),
+                    SettingId::Offline => persist_value(index, &mut artist_settings.offline, &value),
+                    SettingId::Permalink => persist_value(index, &mut artist_settings.permalink, &value),
+                    SettingId::PlatformIntegration => persist_value(index, &mut artist_settings.platform_integration, &value),
+                    SettingId::PodcastCategories => persist_value(index, &mut artist_settings.podcast.categories, &value),
+                    SettingId::PodcastExplicit => persist_value(index, &mut artist_settings.podcast.explicit, &value),
+                    SettingId::Name => persist_value(index, &mut artist_settings.name, &value),
+                    SettingId::Searchable => persist_value(index, &mut artist_settings.searchable, &value),
+                    SettingId::Synopsis => persist_value(index, &mut artist_settings.synopsis, &value),
+                    SettingId::ThemeCoverGenerator => persist_value(index, &mut artist_settings.theme.cover_generator, &value),
+                    SettingId::ThemeDark => persist_value(index, &mut artist_settings.theme.dark, &value),
+                    SettingId::ThemeFont => persist_value(index, &mut artist_settings.theme.font, &value),
+                    SettingId::ThemeLight => persist_value(index, &mut artist_settings.theme.light, &value),
+                    SettingId::ThemeMode => persist_value(index, &mut artist_settings.theme.mode, &value),
+                    SettingId::ThemeRoundCorners => persist_value(index, &mut artist_settings.theme.round_corners, &value),
+                    SettingId::ThemeWaveforms => persist_value(index, &mut artist_settings.theme.waveforms, &value),
+                    SettingId::Unlisted => persist_value(index, &mut artist_settings.unlisted, &value),
                     _ => unimplemented!()
                 }
             }
@@ -562,45 +562,45 @@ pub fn persist_catalog(
     let mut mutation = |catalog_mut: &mut Catalog| {
         match id.context_id {
             ContextId::Locals => {
-                let locals = &mut catalog_mut.manifest.locals;
+                let catalog_settings = &mut catalog_mut.manifest.settings;
 
                 match id.setting_id {
-                    SettingId::CopyLink => persist_value(index, &mut locals.copy_link, &value),
-                    SettingId::Feeds => persist_value(index, &mut locals.feeds, &value),
-                    SettingId::Homepage => persist_value(index, &mut locals.homepage, &value),
+                    SettingId::CopyLink => persist_value(index, &mut catalog_settings.copy_link, &value),
+                    SettingId::Feeds => persist_value(index, &mut catalog_settings.feeds, &value),
+                    SettingId::Homepage => persist_value(index, &mut catalog_settings.homepage, &value),
                     SettingId::Image => {
                         persist_value_extended(
                             &gui_context.cache,
                             &gui_context.context,
                             index,
-                            &mut locals.image,
+                            &mut catalog_settings.image,
                             &catalog_mut.source_path,
                             &value
                         )
                     }
-                    SettingId::ImageDescription => persist_value(index, &mut locals.image_description, &value),
-                    SettingId::LastUpdate => persist_value(index, &mut locals.last_update, &value),
-                    SettingId::Links => persist_value(index, &mut locals.links, &value),
-                    SettingId::LocalPage => persist_value(index, &mut locals.local_page, &value),
-                    SettingId::M3u => persist_value(index, &mut locals.m3u, &value),
-                    SettingId::More => persist_value(index, &mut locals.more, &value),
-                    SettingId::MoreLabel => persist_value(index, &mut locals.more_label, &value),
-                    SettingId::Offline => persist_value(index, &mut locals.offline, &value),
-                    SettingId::Permalink => persist_value(index, &mut locals.permalink, &value),
-                    SettingId::PlatformIntegration => persist_value(index, &mut locals.platform_integration, &value),
-                    SettingId::PodcastCategories => persist_value(index, &mut locals.podcast.categories, &value),
-                    SettingId::PodcastExplicit => persist_value(index, &mut locals.podcast.explicit, &value),
-                    SettingId::Searchable => persist_value(index, &mut locals.searchable, &value),
-                    SettingId::Synopsis => persist_value(index, &mut locals.synopsis, &value),
-                    SettingId::Title => persist_value(index, &mut locals.title, &value),
-                    SettingId::ThemeCoverGenerator => persist_value(index, &mut locals.theme.cover_generator, &value),
-                    SettingId::ThemeDark => persist_value(index, &mut locals.theme.dark, &value),
-                    SettingId::ThemeFont => persist_value(index, &mut locals.theme.font, &value),
-                    SettingId::ThemeLight => persist_value(index, &mut locals.theme.light, &value),
-                    SettingId::ThemeMode => persist_value(index, &mut locals.theme.mode, &value),
-                    SettingId::ThemeRoundCorners => persist_value(index, &mut locals.theme.round_corners, &value),
-                    SettingId::ThemeWaveforms => persist_value(index, &mut locals.theme.waveforms, &value),
-                    SettingId::Unlisted => persist_value(index, &mut locals.unlisted, &value),
+                    SettingId::ImageDescription => persist_value(index, &mut catalog_settings.image_description, &value),
+                    SettingId::LastUpdate => persist_value(index, &mut catalog_settings.last_update, &value),
+                    SettingId::Links => persist_value(index, &mut catalog_settings.links, &value),
+                    SettingId::LocalPage => persist_value(index, &mut catalog_settings.local_page, &value),
+                    SettingId::M3u => persist_value(index, &mut catalog_settings.m3u, &value),
+                    SettingId::More => persist_value(index, &mut catalog_settings.more, &value),
+                    SettingId::MoreLabel => persist_value(index, &mut catalog_settings.more_label, &value),
+                    SettingId::Offline => persist_value(index, &mut catalog_settings.offline, &value),
+                    SettingId::Permalink => persist_value(index, &mut catalog_settings.permalink, &value),
+                    SettingId::PlatformIntegration => persist_value(index, &mut catalog_settings.platform_integration, &value),
+                    SettingId::PodcastCategories => persist_value(index, &mut catalog_settings.podcast.categories, &value),
+                    SettingId::PodcastExplicit => persist_value(index, &mut catalog_settings.podcast.explicit, &value),
+                    SettingId::Searchable => persist_value(index, &mut catalog_settings.searchable, &value),
+                    SettingId::Synopsis => persist_value(index, &mut catalog_settings.synopsis, &value),
+                    SettingId::Title => persist_value(index, &mut catalog_settings.title, &value),
+                    SettingId::ThemeCoverGenerator => persist_value(index, &mut catalog_settings.theme.cover_generator, &value),
+                    SettingId::ThemeDark => persist_value(index, &mut catalog_settings.theme.dark, &value),
+                    SettingId::ThemeFont => persist_value(index, &mut catalog_settings.theme.font, &value),
+                    SettingId::ThemeLight => persist_value(index, &mut catalog_settings.theme.light, &value),
+                    SettingId::ThemeMode => persist_value(index, &mut catalog_settings.theme.mode, &value),
+                    SettingId::ThemeRoundCorners => persist_value(index, &mut catalog_settings.theme.round_corners, &value),
+                    SettingId::ThemeWaveforms => persist_value(index, &mut catalog_settings.theme.waveforms, &value),
+                    SettingId::Unlisted => persist_value(index, &mut catalog_settings.unlisted, &value),
                     _ => unimplemented!()
                 }
             }
@@ -651,64 +651,64 @@ pub fn persist_multitrack(
     let mut mutation = |multitrack_mut: &mut Multitrack| {
         match id.context_id {
             ContextId::Locals => {
-                let locals = &mut multitrack_mut.manifest.locals;
+                let multitrack_settings = &mut multitrack_mut.manifest.settings.multitrack;
 
                 match id.setting_id {
-                    SettingId::Artists => persist_value(index, &mut locals.artists, &value),
-                    SettingId::CopyLink => persist_value(index, &mut locals.copy_link, &value),
+                    SettingId::Artists => persist_value(index, &mut multitrack_settings.artists, &value),
+                    SettingId::CopyLink => persist_value(index, &mut multitrack_settings.copy_link, &value),
                     SettingId::Cover => {
                         persist_value_extended(
                             &gui_context.cache,
                             &gui_context.context,
                             index,
-                            &mut locals.cover,
+                            &mut multitrack_settings.cover,
                             &multitrack_mut.source_path,
                             &value
                         )
                     }
-                    SettingId::CoverDescription => persist_value(index, &mut locals.cover_description, &value),
-                    SettingId::DownloadAccess => persist_value(index, &mut locals.download_access, &value),
-                    SettingId::DownloadCodes => persist_value(index, &mut locals.download_codes, &value),
-                    SettingId::DownloadFormats => persist_value(index, &mut locals.download_formats, &value),
-                    SettingId::DownloadLinks => persist_value(index, &mut locals.download_links, &value),
-                    SettingId::Embedding => persist_value(index, &mut locals.embedding, &value),
-                    SettingId::ExternalPage => persist_value(index, &mut locals.external_page, &value),
-                    SettingId::ExtraDownloads => persist_value(index, &mut locals.extra_downloads, &value),
-                    SettingId::ExtrasLabel => persist_value(index, &mut locals.extras_label, &value),
-                    SettingId::Feeds => persist_value(index, &mut locals.feeds, &value),
-                    SettingId::Homepage => persist_value(index, &mut locals.homepage, &value),
-                    SettingId::LastUpdate => persist_value(index, &mut locals.last_update, &value),
-                    SettingId::Links => persist_value(index, &mut locals.links, &value),
-                    SettingId::LocalPage => persist_value(index, &mut locals.local_page, &value),
-                    SettingId::M3u => persist_value(index, &mut locals.m3u, &value),
-                    SettingId::More => persist_value(index, &mut locals.more, &value),
-                    SettingId::MoreLabel => persist_value(index, &mut locals.more_label, &value),
-                    SettingId::Offline => persist_value(index, &mut locals.offline, &value),
-                    SettingId::Permalink => persist_value(index, &mut locals.permalink, &value),
-                    SettingId::PaymentInfo => persist_value(index, &mut locals.payment_info, &value),
-                    SettingId::PlatformIntegration => persist_value(index, &mut locals.platform_integration, &value),
-                    SettingId::PodcastCategories => persist_value(index, &mut locals.podcast.categories, &value),
-                    SettingId::PodcastExplicit => persist_value(index, &mut locals.podcast.explicit, &value),
-                    SettingId::Presentation => persist_value(index, &mut locals.presentation, &value),
-                    SettingId::Price => persist_value(index, &mut locals.price, &value),
-                    SettingId::ReleaseDate => persist_value(index, &mut locals.release_date, &value),
-                    SettingId::Searchable => persist_value(index, &mut locals.searchable, &value),
-                    SettingId::Synopsis => persist_value(index, &mut locals.synopsis, &value),
-                    SettingId::ThemeCoverGenerator => persist_value(index, &mut locals.theme.cover_generator, &value),
-                    SettingId::ThemeDark => persist_value(index, &mut locals.theme.dark, &value),
-                    SettingId::ThemeFont => persist_value(index, &mut locals.theme.font, &value),
-                    SettingId::ThemeLight => persist_value(index, &mut locals.theme.light, &value),
-                    SettingId::ThemeMode => persist_value(index, &mut locals.theme.mode, &value),
-                    SettingId::ThemeRoundCorners => persist_value(index, &mut locals.theme.round_corners, &value),
-                    SettingId::ThemeWaveforms => persist_value(index, &mut locals.theme.waveforms, &value),
-                    SettingId::Title => persist_value(index, &mut locals.title, &value),
-                    SettingId::Unlisted => persist_value(index, &mut locals.unlisted, &value),
-                    SettingId::UnlockInfo => persist_value(index, &mut locals.unlock_info, &value),
+                    SettingId::CoverDescription => persist_value(index, &mut multitrack_settings.cover_description, &value),
+                    SettingId::DownloadAccess => persist_value(index, &mut multitrack_settings.download_access, &value),
+                    SettingId::DownloadCodes => persist_value(index, &mut multitrack_settings.download_codes, &value),
+                    SettingId::DownloadFormats => persist_value(index, &mut multitrack_settings.download_formats, &value),
+                    SettingId::DownloadLinks => persist_value(index, &mut multitrack_settings.download_links, &value),
+                    SettingId::Embedding => persist_value(index, &mut multitrack_settings.embedding, &value),
+                    SettingId::ExternalPage => persist_value(index, &mut multitrack_settings.external_page, &value),
+                    SettingId::ExtraDownloads => persist_value(index, &mut multitrack_settings.extra_downloads, &value),
+                    SettingId::ExtrasLabel => persist_value(index, &mut multitrack_settings.extras_label, &value),
+                    SettingId::Feeds => persist_value(index, &mut multitrack_settings.feeds, &value),
+                    SettingId::Homepage => persist_value(index, &mut multitrack_settings.homepage, &value),
+                    SettingId::LastUpdate => persist_value(index, &mut multitrack_settings.last_update, &value),
+                    SettingId::Links => persist_value(index, &mut multitrack_settings.links, &value),
+                    SettingId::LocalPage => persist_value(index, &mut multitrack_settings.local_page, &value),
+                    SettingId::M3u => persist_value(index, &mut multitrack_settings.m3u, &value),
+                    SettingId::More => persist_value(index, &mut multitrack_settings.more, &value),
+                    SettingId::MoreLabel => persist_value(index, &mut multitrack_settings.more_label, &value),
+                    SettingId::Offline => persist_value(index, &mut multitrack_settings.offline, &value),
+                    SettingId::Permalink => persist_value(index, &mut multitrack_settings.permalink, &value),
+                    SettingId::PaymentInfo => persist_value(index, &mut multitrack_settings.payment_info, &value),
+                    SettingId::PlatformIntegration => persist_value(index, &mut multitrack_settings.platform_integration, &value),
+                    SettingId::PodcastCategories => persist_value(index, &mut multitrack_settings.podcast.categories, &value),
+                    SettingId::PodcastExplicit => persist_value(index, &mut multitrack_settings.podcast.explicit, &value),
+                    SettingId::Presentation => persist_value(index, &mut multitrack_settings.presentation, &value),
+                    SettingId::Price => persist_value(index, &mut multitrack_settings.price, &value),
+                    SettingId::ReleaseDate => persist_value(index, &mut multitrack_settings.release_date, &value),
+                    SettingId::Searchable => persist_value(index, &mut multitrack_settings.searchable, &value),
+                    SettingId::Synopsis => persist_value(index, &mut multitrack_settings.synopsis, &value),
+                    SettingId::ThemeCoverGenerator => persist_value(index, &mut multitrack_settings.theme.cover_generator, &value),
+                    SettingId::ThemeDark => persist_value(index, &mut multitrack_settings.theme.dark, &value),
+                    SettingId::ThemeFont => persist_value(index, &mut multitrack_settings.theme.font, &value),
+                    SettingId::ThemeLight => persist_value(index, &mut multitrack_settings.theme.light, &value),
+                    SettingId::ThemeMode => persist_value(index, &mut multitrack_settings.theme.mode, &value),
+                    SettingId::ThemeRoundCorners => persist_value(index, &mut multitrack_settings.theme.round_corners, &value),
+                    SettingId::ThemeWaveforms => persist_value(index, &mut multitrack_settings.theme.waveforms, &value),
+                    SettingId::Title => persist_value(index, &mut multitrack_settings.title, &value),
+                    SettingId::Unlisted => persist_value(index, &mut multitrack_settings.unlisted, &value),
+                    SettingId::UnlockInfo => persist_value(index, &mut multitrack_settings.unlock_info, &value),
                     _ => unimplemented!()
                 }
             }
             ContextId::TrackDefaults => {
-                let track_defaults = &mut multitrack_mut.manifest.defaults;
+                let track_defaults = &mut multitrack_mut.manifest.settings.track;
 
                 match id.setting_id {
                     SettingId::CopyLink => persist_value(index, &mut track_defaults.copy_link, &value),
@@ -736,6 +736,39 @@ pub fn persist_multitrack(
                     SettingId::ThemeRoundCorners => persist_value(index, &mut track_defaults.theme.round_corners, &value),
                     SettingId::ThemeWaveforms => persist_value(index, &mut track_defaults.theme.waveforms, &value),
                     SettingId::UnlockInfo => persist_value(index, &mut track_defaults.unlock_info, &value),
+                    _ => unimplemented!()
+                }
+            }
+            ContextId::UniversalSettings => {
+                let universal_settings = &mut multitrack_mut.manifest.settings.universal;
+
+                match id.setting_id {
+                    SettingId::CopyLink => persist_value(index, &mut universal_settings.copy_link, &value),
+                    SettingId::DownloadAccess => persist_value(index, &mut universal_settings.download_access, &value),
+                    SettingId::DownloadCodes => persist_value(index, &mut universal_settings.download_codes, &value),
+                    SettingId::DownloadFormats => persist_value(index, &mut universal_settings.download_formats, &value),
+                    SettingId::DownloadLinks => persist_value(index, &mut universal_settings.download_links, &value),
+                    SettingId::Embedding => persist_value(index, &mut universal_settings.embedding, &value),
+                    SettingId::ExtraDownloads => persist_value(index, &mut universal_settings.extra_downloads, &value),
+                    SettingId::ExtrasLabel => persist_value(index, &mut universal_settings.extras_label, &value),
+                    SettingId::Feeds => persist_value(index, &mut universal_settings.feeds, &value),
+                    SettingId::LocalPage => persist_value(index, &mut universal_settings.local_page, &value),
+                    SettingId::M3u => persist_value(index, &mut universal_settings.m3u, &value),
+                    SettingId::MoreLabel => persist_value(index, &mut universal_settings.more_label, &value),
+                    SettingId::PaymentInfo => persist_value(index, &mut universal_settings.payment_info, &value),
+                    SettingId::PlatformIntegration => persist_value(index, &mut universal_settings.platform_integration, &value),
+                    SettingId::PodcastCategories => persist_value(index, &mut universal_settings.podcast.categories, &value),
+                    SettingId::PodcastExplicit => persist_value(index, &mut universal_settings.podcast.explicit, &value),
+                    SettingId::Price => persist_value(index, &mut universal_settings.price, &value),
+                    SettingId::Searchable => persist_value(index, &mut universal_settings.searchable, &value),
+                    SettingId::ThemeCoverGenerator => persist_value(index, &mut universal_settings.theme.cover_generator, &value),
+                    SettingId::ThemeDark => persist_value(index, &mut universal_settings.theme.dark, &value),
+                    SettingId::ThemeFont => persist_value(index, &mut universal_settings.theme.font, &value),
+                    SettingId::ThemeLight => persist_value(index, &mut universal_settings.theme.light, &value),
+                    SettingId::ThemeMode => persist_value(index, &mut universal_settings.theme.mode, &value),
+                    SettingId::ThemeRoundCorners => persist_value(index, &mut universal_settings.theme.round_corners, &value),
+                    SettingId::ThemeWaveforms => persist_value(index, &mut universal_settings.theme.waveforms, &value),
+                    SettingId::UnlockInfo => persist_value(index, &mut universal_settings.unlock_info, &value),
                     _ => unimplemented!()
                 }
             }
@@ -786,7 +819,7 @@ pub fn persist_site(
     let mut mutation = |site_mut: &mut Site| {
         match id.context_id {
             ContextId::ArtistDefaults => {
-                let artist_defaults = &mut site_mut.manifest.defaults.artist;
+                let artist_defaults = &mut site_mut.manifest.settings.artist;
 
                 match id.setting_id {
                     SettingId::CopyLink => persist_value(index, &mut artist_defaults.copy_link, &value),
@@ -809,7 +842,7 @@ pub fn persist_site(
                 }
             }
             ContextId::CatalogDefaults => {
-                let catalog_defaults = &mut site_mut.manifest.defaults.catalog;
+                let catalog_defaults = &mut site_mut.manifest.settings.catalog;
 
                 match id.setting_id {
                     SettingId::CopyLink => persist_value(index, &mut catalog_defaults.copy_link, &value),
@@ -832,7 +865,7 @@ pub fn persist_site(
                 }
             }
             ContextId::Locals => {
-                let locals = &mut site_mut.manifest.locals;
+                let site_settings = &mut site_mut.manifest.settings.site;
 
                 match id.setting_id {
                     SettingId::Assets => {
@@ -840,24 +873,24 @@ pub fn persist_site(
                             &gui_context.cache,
                             &gui_context.context,
                             index,
-                            &mut locals.assets,
+                            &mut site_settings.assets,
                             &SourcePath::root_path(),
                             &value
                         )
                     }
-                    SettingId::BaseUrl => persist_value(index, &mut locals.base_url, &value),
-                    // SettingId::CacheOptimization => persist_value(index, &mut locals.cache_optimization, &value),
-                    SettingId::CleanUrls => persist_value(index, &mut locals.clean_urls, &value),
-                    SettingId::DisableFavicon => persist_value(index, &mut locals.disable_favicon, &value),
-                    SettingId::FaircampSignature => persist_value(index, &mut locals.faircamp_signature, &value),
-                    SettingId::Language => persist_value(index, &mut locals.language, &value),
-                    SettingId::Metadata => persist_value(index, &mut locals.metadata, &value),
-                    SettingId::Title => persist_value(index, &mut locals.title, &value),
+                    SettingId::BaseUrl => persist_value(index, &mut site_settings.base_url, &value),
+                    // SettingId::CacheOptimization => persist_value(index, &mut site_settings.cache_optimization, &value),
+                    SettingId::CleanUrls => persist_value(index, &mut site_settings.clean_urls, &value),
+                    SettingId::DisableFavicon => persist_value(index, &mut site_settings.disable_favicon, &value),
+                    SettingId::FaircampSignature => persist_value(index, &mut site_settings.faircamp_signature, &value),
+                    SettingId::Language => persist_value(index, &mut site_settings.language, &value),
+                    SettingId::Metadata => persist_value(index, &mut site_settings.metadata, &value),
+                    SettingId::Title => persist_value(index, &mut site_settings.title, &value),
                     _ => unimplemented!()
                 }
             }
             ContextId::MultitrackDefaults => {
-                let multitrack_defaults = &mut site_mut.manifest.defaults.multitrack;
+                let multitrack_defaults = &mut site_mut.manifest.settings.multitrack;
 
                 match id.setting_id {
                     SettingId::CopyLink => persist_value(index, &mut multitrack_defaults.copy_link, &value),
@@ -891,7 +924,7 @@ pub fn persist_site(
                 }
             }
             ContextId::TrackDefaults => {
-                let track_defaults = &mut site_mut.manifest.defaults.track;
+                let track_defaults = &mut site_mut.manifest.settings.track;
 
                 match id.setting_id {
                     SettingId::CopyLink => persist_value(index, &mut track_defaults.copy_link, &value),
@@ -919,6 +952,39 @@ pub fn persist_site(
                     SettingId::ThemeRoundCorners => persist_value(index, &mut track_defaults.theme.round_corners, &value),
                     SettingId::ThemeWaveforms => persist_value(index, &mut track_defaults.theme.waveforms, &value),
                     SettingId::UnlockInfo => persist_value(index, &mut track_defaults.unlock_info, &value),
+                    _ => unimplemented!()
+                }
+            }
+            ContextId::UniversalSettings => {
+                let universal_defaults = &mut site_mut.manifest.settings.universal;
+
+                match id.setting_id {
+                    SettingId::CopyLink => persist_value(index, &mut universal_defaults.copy_link, &value),
+                    SettingId::DownloadAccess => persist_value(index, &mut universal_defaults.download_access, &value),
+                    SettingId::DownloadCodes => persist_value(index, &mut universal_defaults.download_codes, &value),
+                    SettingId::DownloadFormats => persist_value(index, &mut universal_defaults.download_formats, &value),
+                    SettingId::DownloadLinks => persist_value(index, &mut universal_defaults.download_links, &value),
+                    SettingId::Embedding => persist_value(index, &mut universal_defaults.embedding, &value),
+                    SettingId::ExtraDownloads => persist_value(index, &mut universal_defaults.extra_downloads, &value),
+                    SettingId::ExtrasLabel => persist_value(index, &mut universal_defaults.extras_label, &value),
+                    SettingId::Feeds => persist_value(index, &mut universal_defaults.feeds, &value),
+                    SettingId::LocalPage => persist_value(index, &mut universal_defaults.local_page, &value),
+                    SettingId::M3u => persist_value(index, &mut universal_defaults.m3u, &value),
+                    SettingId::MoreLabel => persist_value(index, &mut universal_defaults.more_label, &value),
+                    SettingId::PaymentInfo => persist_value(index, &mut universal_defaults.payment_info, &value),
+                    SettingId::PlatformIntegration => persist_value(index, &mut universal_defaults.platform_integration, &value),
+                    SettingId::PodcastCategories => persist_value(index, &mut universal_defaults.podcast.categories, &value),
+                    SettingId::PodcastExplicit => persist_value(index, &mut universal_defaults.podcast.explicit, &value),
+                    SettingId::Price => persist_value(index, &mut universal_defaults.price, &value),
+                    SettingId::Searchable => persist_value(index, &mut universal_defaults.searchable, &value),
+                    SettingId::ThemeCoverGenerator => persist_value(index, &mut universal_defaults.theme.cover_generator, &value),
+                    SettingId::ThemeDark => persist_value(index, &mut universal_defaults.theme.dark, &value),
+                    SettingId::ThemeFont => persist_value(index, &mut universal_defaults.theme.font, &value),
+                    SettingId::ThemeLight => persist_value(index, &mut universal_defaults.theme.light, &value),
+                    SettingId::ThemeMode => persist_value(index, &mut universal_defaults.theme.mode, &value),
+                    SettingId::ThemeRoundCorners => persist_value(index, &mut universal_defaults.theme.round_corners, &value),
+                    SettingId::ThemeWaveforms => persist_value(index, &mut universal_defaults.theme.waveforms, &value),
+                    SettingId::UnlockInfo => persist_value(index, &mut universal_defaults.unlock_info, &value),
                     _ => unimplemented!()
                 }
             }
@@ -971,7 +1037,7 @@ pub fn persist_site_group(
     let mut mutation = |site_group_mut: &mut SiteGroup| {
         match id.context_id {
             ContextId::ArtistDefaults => {
-                let artist_defaults = &mut site_group_mut.manifest.defaults.artist;
+                let artist_defaults = &mut site_group_mut.manifest.settings.artist;
 
                 match id.setting_id {
                     SettingId::CopyLink => persist_value(index, &mut artist_defaults.copy_link, &value),
@@ -994,7 +1060,7 @@ pub fn persist_site_group(
                 }
             }
             ContextId::CatalogDefaults => {
-                let catalog_defaults = &mut site_group_mut.manifest.defaults.catalog;
+                let catalog_defaults = &mut site_group_mut.manifest.settings.catalog;
 
                 match id.setting_id {
                     SettingId::CopyLink => persist_value(index, &mut catalog_defaults.copy_link, &value),
@@ -1018,7 +1084,7 @@ pub fn persist_site_group(
             }
             ContextId::Locals => unimplemented!(),
             ContextId::MultitrackDefaults => {
-                let multitrack_defaults = &mut site_group_mut.manifest.defaults.multitrack;
+                let multitrack_defaults = &mut site_group_mut.manifest.settings.multitrack;
 
                 match id.setting_id {
                     SettingId::CopyLink => persist_value(index, &mut multitrack_defaults.copy_link, &value),
@@ -1051,7 +1117,7 @@ pub fn persist_site_group(
                 }
             }
             ContextId::TrackDefaults => {
-                let track_defaults = &mut site_group_mut.manifest.defaults.track;
+                let track_defaults = &mut site_group_mut.manifest.settings.track;
 
                 match id.setting_id {
                     SettingId::CopyLink => persist_value(index, &mut track_defaults.copy_link, &value),
@@ -1079,6 +1145,39 @@ pub fn persist_site_group(
                     SettingId::ThemeRoundCorners => persist_value(index, &mut track_defaults.theme.round_corners, &value),
                     SettingId::ThemeWaveforms => persist_value(index, &mut track_defaults.theme.waveforms, &value),
                     SettingId::UnlockInfo => persist_value(index, &mut track_defaults.unlock_info, &value),
+                    _ => unimplemented!()
+                }
+            }
+            ContextId::UniversalSettings => {
+                let universal_defaults = &mut site_group_mut.manifest.settings.universal;
+
+                match id.setting_id {
+                    SettingId::CopyLink => persist_value(index, &mut universal_defaults.copy_link, &value),
+                    SettingId::DownloadAccess => persist_value(index, &mut universal_defaults.download_access, &value),
+                    SettingId::DownloadCodes => persist_value(index, &mut universal_defaults.download_codes, &value),
+                    SettingId::DownloadFormats => persist_value(index, &mut universal_defaults.download_formats, &value),
+                    SettingId::DownloadLinks => persist_value(index, &mut universal_defaults.download_links, &value),
+                    SettingId::Embedding => persist_value(index, &mut universal_defaults.embedding, &value),
+                    SettingId::ExtraDownloads => persist_value(index, &mut universal_defaults.extra_downloads, &value),
+                    SettingId::ExtrasLabel => persist_value(index, &mut universal_defaults.extras_label, &value),
+                    SettingId::Feeds => persist_value(index, &mut universal_defaults.feeds, &value),
+                    SettingId::LocalPage => persist_value(index, &mut universal_defaults.local_page, &value),
+                    SettingId::M3u => persist_value(index, &mut universal_defaults.m3u, &value),
+                    SettingId::MoreLabel => persist_value(index, &mut universal_defaults.more_label, &value),
+                    SettingId::PaymentInfo => persist_value(index, &mut universal_defaults.payment_info, &value),
+                    SettingId::PlatformIntegration => persist_value(index, &mut universal_defaults.platform_integration, &value),
+                    SettingId::PodcastCategories => persist_value(index, &mut universal_defaults.podcast.categories, &value),
+                    SettingId::PodcastExplicit => persist_value(index, &mut universal_defaults.podcast.explicit, &value),
+                    SettingId::Price => persist_value(index, &mut universal_defaults.price, &value),
+                    SettingId::Searchable => persist_value(index, &mut universal_defaults.searchable, &value),
+                    SettingId::ThemeCoverGenerator => persist_value(index, &mut universal_defaults.theme.cover_generator, &value),
+                    SettingId::ThemeDark => persist_value(index, &mut universal_defaults.theme.dark, &value),
+                    SettingId::ThemeFont => persist_value(index, &mut universal_defaults.theme.font, &value),
+                    SettingId::ThemeLight => persist_value(index, &mut universal_defaults.theme.light, &value),
+                    SettingId::ThemeMode => persist_value(index, &mut universal_defaults.theme.mode, &value),
+                    SettingId::ThemeRoundCorners => persist_value(index, &mut universal_defaults.theme.round_corners, &value),
+                    SettingId::ThemeWaveforms => persist_value(index, &mut universal_defaults.theme.waveforms, &value),
+                    SettingId::UnlockInfo => persist_value(index, &mut universal_defaults.unlock_info, &value),
                     _ => unimplemented!()
                 }
             }
@@ -1128,58 +1227,58 @@ pub fn persist_track(
     let mut mutation = |track_mut: &mut Track| {
         match id.context_id {
             ContextId::Locals => {
-                let locals = &mut track_mut.manifest.locals;
+                let track_settings = &mut track_mut.manifest.settings;
 
                 match id.setting_id {
-                    SettingId::Artists => persist_value(index, &mut locals.artists, &value),
-                    SettingId::CopyLink => persist_value(index, &mut locals.copy_link, &value),
+                    SettingId::Artists => persist_value(index, &mut track_settings.artists, &value),
+                    SettingId::CopyLink => persist_value(index, &mut track_settings.copy_link, &value),
                     SettingId::Cover => {
                         persist_value_extended(
                             &gui_context.cache,
                             &gui_context.context,
                             index,
-                            &mut locals.cover,
+                            &mut track_settings.cover,
                             &track_mut.source_path,
                             &value
                         )
                     }
-                    SettingId::CoverDescription => persist_value(index, &mut locals.cover_description, &value),
-                    SettingId::DownloadAccess => persist_value(index, &mut locals.download_access, &value),
-                    SettingId::DownloadCodes => persist_value(index, &mut locals.download_codes, &value),
-                    SettingId::DownloadFormats => persist_value(index, &mut locals.download_formats, &value),
-                    SettingId::DownloadLinks => persist_value(index, &mut locals.download_links, &value),
-                    SettingId::Embedding => persist_value(index, &mut locals.embedding, &value),
-                    SettingId::ExternalPage => persist_value(index, &mut locals.external_page, &value),
-                    SettingId::ExtraDownloads => persist_value(index, &mut locals.extra_downloads, &value),
-                    SettingId::ExtrasLabel => persist_value(index, &mut locals.extras_label, &value),
-                    SettingId::Homepage => persist_value(index, &mut locals.homepage, &value),
-                    SettingId::LastUpdate => persist_value(index, &mut locals.last_update, &value),
-                    SettingId::Links => persist_value(index, &mut locals.links, &value),
-                    SettingId::More => persist_value(index, &mut locals.more, &value),
-                    SettingId::MoreLabel => persist_value(index, &mut locals.more_label, &value),
-                    SettingId::Number => persist_value(index, &mut locals.number, &value),
-                    SettingId::Numbering => persist_value(index, &mut locals.numbering, &value),
-                    SettingId::Offline => persist_value(index, &mut locals.offline, &value),
-                    SettingId::PaymentInfo => persist_value(index, &mut locals.payment_info, &value),
-                    SettingId::Permalink => persist_value(index, &mut locals.permalink, &value),
-                    SettingId::PlatformIntegration => persist_value(index, &mut locals.platform_integration, &value),
-                    SettingId::PodcastExplicit => persist_value(index, &mut locals.podcast_explicit, &value),
-                    SettingId::Price => persist_value(index, &mut locals.price, &value),
-                    SettingId::ReleaseDate => persist_value(index, &mut locals.release_date, &value),
-                    SettingId::Searchable => persist_value(index, &mut locals.searchable, &value),
-                    SettingId::SpeedControls => persist_value(index, &mut locals.speed_controls, &value),
-                    SettingId::StreamingQuality => persist_value(index, &mut locals.streaming_quality, &value),
-                    SettingId::Synopsis => persist_value(index, &mut locals.synopsis, &value),
-                    SettingId::ThemeCoverGenerator => persist_value(index, &mut locals.theme.cover_generator, &value),
-                    SettingId::ThemeDark => persist_value(index, &mut locals.theme.dark, &value),
-                    SettingId::ThemeFont => persist_value(index, &mut locals.theme.font, &value),
-                    SettingId::ThemeLight => persist_value(index, &mut locals.theme.light, &value),
-                    SettingId::ThemeMode => persist_value(index, &mut locals.theme.mode, &value),
-                    SettingId::ThemeRoundCorners => persist_value(index, &mut locals.theme.round_corners, &value),
-                    SettingId::ThemeWaveforms => persist_value(index, &mut locals.theme.waveforms, &value),
-                    SettingId::Title => persist_value(index, &mut locals.title, &value),
-                    SettingId::Unlisted => persist_value(index, &mut locals.unlisted, &value),
-                    SettingId::UnlockInfo => persist_value(index, &mut locals.unlock_info, &value),
+                    SettingId::CoverDescription => persist_value(index, &mut track_settings.cover_description, &value),
+                    SettingId::DownloadAccess => persist_value(index, &mut track_settings.download_access, &value),
+                    SettingId::DownloadCodes => persist_value(index, &mut track_settings.download_codes, &value),
+                    SettingId::DownloadFormats => persist_value(index, &mut track_settings.download_formats, &value),
+                    SettingId::DownloadLinks => persist_value(index, &mut track_settings.download_links, &value),
+                    SettingId::Embedding => persist_value(index, &mut track_settings.embedding, &value),
+                    SettingId::ExternalPage => persist_value(index, &mut track_settings.external_page, &value),
+                    SettingId::ExtraDownloads => persist_value(index, &mut track_settings.extra_downloads, &value),
+                    SettingId::ExtrasLabel => persist_value(index, &mut track_settings.extras_label, &value),
+                    SettingId::Homepage => persist_value(index, &mut track_settings.homepage, &value),
+                    SettingId::LastUpdate => persist_value(index, &mut track_settings.last_update, &value),
+                    SettingId::Links => persist_value(index, &mut track_settings.links, &value),
+                    SettingId::More => persist_value(index, &mut track_settings.more, &value),
+                    SettingId::MoreLabel => persist_value(index, &mut track_settings.more_label, &value),
+                    SettingId::Number => persist_value(index, &mut track_settings.number, &value),
+                    SettingId::Numbering => persist_value(index, &mut track_settings.numbering, &value),
+                    SettingId::Offline => persist_value(index, &mut track_settings.offline, &value),
+                    SettingId::PaymentInfo => persist_value(index, &mut track_settings.payment_info, &value),
+                    SettingId::Permalink => persist_value(index, &mut track_settings.permalink, &value),
+                    SettingId::PlatformIntegration => persist_value(index, &mut track_settings.platform_integration, &value),
+                    SettingId::PodcastExplicit => persist_value(index, &mut track_settings.podcast_explicit, &value),
+                    SettingId::Price => persist_value(index, &mut track_settings.price, &value),
+                    SettingId::ReleaseDate => persist_value(index, &mut track_settings.release_date, &value),
+                    SettingId::Searchable => persist_value(index, &mut track_settings.searchable, &value),
+                    SettingId::SpeedControls => persist_value(index, &mut track_settings.speed_controls, &value),
+                    SettingId::StreamingQuality => persist_value(index, &mut track_settings.streaming_quality, &value),
+                    SettingId::Synopsis => persist_value(index, &mut track_settings.synopsis, &value),
+                    SettingId::ThemeCoverGenerator => persist_value(index, &mut track_settings.theme.cover_generator, &value),
+                    SettingId::ThemeDark => persist_value(index, &mut track_settings.theme.dark, &value),
+                    SettingId::ThemeFont => persist_value(index, &mut track_settings.theme.font, &value),
+                    SettingId::ThemeLight => persist_value(index, &mut track_settings.theme.light, &value),
+                    SettingId::ThemeMode => persist_value(index, &mut track_settings.theme.mode, &value),
+                    SettingId::ThemeRoundCorners => persist_value(index, &mut track_settings.theme.round_corners, &value),
+                    SettingId::ThemeWaveforms => persist_value(index, &mut track_settings.theme.waveforms, &value),
+                    SettingId::Title => persist_value(index, &mut track_settings.title, &value),
+                    SettingId::Unlisted => persist_value(index, &mut track_settings.unlisted, &value),
+                    SettingId::UnlockInfo => persist_value(index, &mut track_settings.unlock_info, &value),
                     _ => unimplemented!()
                 }
             }
@@ -1231,7 +1330,7 @@ pub fn persist_track_group(
         match id.context_id {
             ContextId::Locals => unimplemented!(),
             ContextId::TrackDefaults => {
-                let track_defaults = &mut track_group_mut.manifest.defaults;
+                let track_defaults = &mut track_group_mut.manifest.settings;
 
                 match id.setting_id {
                     SettingId::CopyLink => persist_value(index, &mut track_defaults.copy_link, &value),

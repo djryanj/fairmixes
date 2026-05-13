@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Simon Repp
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { DocsData } from "model.slint";
+import { DocsData, PodcastDocsData, ThemeDocsData } from "model.slint";
 
 export global MultitrackDocs {
     out property <DocsData> artists: {
@@ -129,6 +129,17 @@ export global MultitrackDocs {
         url: "https://faircamp.org/docs/latest/multitracks-multitrack-eno.html#platform_integration"
     };
 
+    out property <PodcastDocsData> podcast: {
+        categories: {
+            label: "multitrack.podcast.categories",
+            url: "https://faircamp.org/docs/latest/reference/multitrack.html#podcast_categories"
+        },
+        explicit: {
+            label: "multitrack.podcast.explicit",
+            url: "https://faircamp.org/docs/latest/reference/multitrack.html#podcast_explicit"
+        }
+    };
+
     out property <DocsData> presentation: {
         label: "multitrack.presentation",
         url: "https://faircamp.org/docs/latest/multitracks-multitrack-eno.html#presentation"
@@ -152,6 +163,37 @@ export global MultitrackDocs {
     out property <DocsData> synopsis: {
         label: "multitrack.synopsis",
         url: "https://faircamp.org/docs/latest/multitracks-multitrack-eno.html#synopsis"
+    };
+
+    out property <ThemeDocsData> theme: {
+        cover_generator: {
+            label: "multitrack.theme.cover_generator",
+            url: "https://faircamp.org/docs/latest/reference/multitrack.html#theme_cover_generator"
+        },
+        dark: {
+            label: "multitrack.theme.dark",
+            url: "https://faircamp.org/docs/latest/reference/multitrack.html#theme_dark"
+        },
+        font: {
+            label: "multitrack.theme.font",
+            url: "https://faircamp.org/docs/latest/reference/multitrack.html#theme_font"
+        },
+        mode: {
+            label: "multitrack.theme.mode",
+            url: "https://faircamp.org/docs/latest/reference/multitrack.html#theme_mode"
+        },
+        light: {
+            label: "multitrack.theme.light",
+            url: "https://faircamp.org/docs/latest/reference/multitrack.html#theme_light"
+        },
+        round_corners: {
+            label: "multitrack.theme.round_corners",
+            url: "https://faircamp.org/docs/latest/reference/multitrack.html#theme_round_corners"
+        },
+        waveforms: {
+            label: "multitrack.theme.waveforms",
+            url: "https://faircamp.org/docs/latest/reference/multitrack.html#theme_waveforms"
+        }
     };
 
     out property <DocsData> title: {
