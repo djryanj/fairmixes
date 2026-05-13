@@ -287,6 +287,7 @@ pub fn preprocess<R: Reporter>(
         favicon: site.favicon().clone(),
         label_mode: site.label_mode,
         language_code,
+        links: site.links().to_vec(),
         releases,
         show_support_artists: site.show_support_artists,
         site_assets,

@@ -299,6 +299,46 @@ impl Layout {
             String::new()
         };
 
+        let links = if site.links.is_empty() {
+            String::new()
+        } else {
+            let r_links = site.links
+                .iter()
+                .map(|link| {
+                    let e_label = html_escape_outside_attribute(&link.label);
+                    let target = &link.target;
+
+                    if link.anchor {
+                        format!(r#"<a href="{target}">{e_label}</a>"#)
+                    } else {
+                        let target_blank = if let Some(base_url) = &site.base_url {
+                            if target.starts_with(base_url.without_trailing_slash()) {
+                                ""
+                            } else {
+                                // We hint at opening external urls in a new tab
+                                r#"target="_blank""#
+                            }
+                        } else {
+                            // If we don't know the url of the generated site
+                            // we don't make any assumptions about what could
+                            // be an external url and add no target="_blank"
+                            // hint.
+                            ""
+                        };
+
+                        format!(r#"<a href="{target}" {target_blank}>{e_label}</a>"#)
+                    }
+                })
+                .collect::<Vec<_>>()
+                .join("\n");
+
+            formatdoc!(r#"
+                <div>
+                    {r_links}
+                </div>
+            "#)
+        };
+
         let r_theming_widget = if build.theming_widget {
             theming_widget(build, site)
         } else {
@@ -428,6 +468,7 @@ impl Layout {
                                 <button class="browse">{browse_icon} {t_browse}</button>
                             </span>
                             {faircamp_signature}
+                            {links}
                         </footer>
                     </div>
                     <div id="browser" data-root-prefix="{root_prefix}">

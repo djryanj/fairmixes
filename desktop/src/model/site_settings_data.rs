@@ -28,6 +28,7 @@ impl SiteSettingsData {
             &site_settings.base_url
         );
 
+        // TODO: Shouldn't this be disable_clean_urls?
         let clean_urls = OptionData::without_any_defaults(
             id.for_setting(SettingId::CleanUrls),
             &site_settings.clean_urls
@@ -38,15 +39,20 @@ impl SiteSettingsData {
             &site_settings.disable_favicon
         );
 
+        let faircamp_signature = OptionData::without_any_defaults(
+            id.for_setting(SettingId::FaircampSignature),
+            &site_settings.faircamp_signature
+        );
+
         let language = OptionData::with_system_default(
             id.for_setting(SettingId::Language),
             &site_settings.language,
             Some(String::from("en"))
         );
 
-        let faircamp_signature = OptionData::without_any_defaults(
-            id.for_setting(SettingId::FaircampSignature),
-            &site_settings.faircamp_signature
+        let links = OptionData::without_any_defaults(
+            id.for_setting(SettingId::Links),
+            &site_settings.links
         );
 
         let metadata = OptionData::without_any_defaults(
@@ -66,6 +72,7 @@ impl SiteSettingsData {
             disable_favicon,
             faircamp_signature,
             language,
+            links,
             metadata,
             title
         }

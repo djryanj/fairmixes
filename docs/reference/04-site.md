@@ -225,6 +225,34 @@ the interface texts will still be in english then of course.
 language: ar
 ```
 
+## site.links @setting
+
+```eno
+links:
+- Website https://example.com
+- Donations https://donations.example.com
+- Imprint #imprint
+- https://social.example.com/profile/
+```
+
+This allows you to specify site-wide links which are not tied to any
+particular page, and therefore displayed on all of them. Practically
+speaking, site links are currently rendered in the footer of each page.
+
+This setting is primarily intended for linking to websites directly related to
+your faircamp site, to donation pages or profiles on social media platforms,
+to legal information, to an imprint page, and so on.
+
+You can supply any number of links, and links can be full urls (e.g.
+`https://example.com`) or references to anchors within the page
+(e.g. `#about`), although the latter case only makes sense for anchors
+present on each and every page of your site, so carefully deliberate this
+use beforehand.
+
+For each link you can supply either just the bare link (e.g. `- https://example.com`, or
+(more commonly) add a label for the link, which can be put before or after the
+link itself (`- Example Label https://example.com` or `- https://example.com Example Label`).
+
 ## site.metadata @setting
 
 This allows you to specify arbitrary tags for inclusion in the

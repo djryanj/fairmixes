@@ -14,6 +14,7 @@ use crate::{
     Error,
     ErrorCollector,
     Flag,
+    Link,
     MaybeScopedSetting,
     Scope,
     Setting,
@@ -37,6 +38,7 @@ pub struct SiteSettings {
     // TODO: Probably should be disable_faircamp_signature?
     pub faircamp_signature: Setting<MaybeScopedSetting, Flag>,
     pub language: Setting<MaybeScopedSetting, String>,
+    pub links: Setting<MaybeScopedSetting, Vec<Link>>,
     /// Arbitrary html content with interpolated filenames like {{example.css}}
     /// specified through the site_metadata option that is injected into the
     /// <head>…</head> section on all rendered pages.
@@ -53,6 +55,7 @@ impl SiteSettings {
         "disable_favicon",
         "faircamp_signature",
         "language",
+        "links",
         "metadata",
         "title"
     ];
@@ -65,6 +68,7 @@ impl SiteSettings {
         self.disable_favicon.emit(emitter);
         self.faircamp_signature.emit(emitter);
         self.language.emit(emitter);
+        self.links.emit(emitter);
         self.metadata.emit(emitter);
         self.title.emit(emitter);
     }
@@ -80,6 +84,7 @@ impl SiteSettings {
             disable_favicon: Setting::new("disable_favicon", scope),
             faircamp_signature: Setting::new("faircamp_signature", scope),
             language: Setting::new("language", scope),
+            links: Setting::new("links", scope),
             metadata: Setting::new("metadata", scope),
             title: Setting::new("title", scope)
         }
@@ -110,6 +115,7 @@ impl SiteSettings {
             "disable_favicon" => self.disable_favicon.from_manifest(element, explicit_scope),
             "faircamp_signature" => self.faircamp_signature.from_manifest(element, explicit_scope),
             "language" => self.language.from_manifest(element, explicit_scope),
+            "links" => self.links.from_manifest(element, explicit_scope),
             "metadata" => self.metadata.from_manifest(element, explicit_scope),
             "title" => self.title.from_manifest(element, explicit_scope),
             _ => {
@@ -136,6 +142,7 @@ impl ErrorCollector for SiteSettings {
         self.disable_favicon.collect_errors(errors, source_path);
         self.faircamp_signature.collect_errors(errors, source_path);
         self.language.collect_errors(errors, source_path);
+        self.links.collect_errors(errors, source_path);
         self.metadata.collect_errors(errors, source_path);
         self.title.collect_errors(errors, source_path);
     }
@@ -148,6 +155,7 @@ impl ErrorCollector for SiteSettings {
         self.disable_favicon.count_errors(count);
         self.faircamp_signature.count_errors(count);
         self.language.count_errors(count);
+        self.links.count_errors(count);
         self.metadata.count_errors(count);
         self.title.count_errors(count);
     }

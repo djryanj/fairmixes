@@ -21,6 +21,7 @@ use crate::{
     Error,
     FairDir,
     InvalidDir,
+    Link,
     Manifest,
     Multitrack,
     MultitrackSubdir,
@@ -534,6 +535,13 @@ impl Site {
             .value()
             .cloned()
             .unwrap_or_else(|| String::from("en"))
+    }
+
+    pub fn links(&self) -> &[Link] {
+        self.manifest.settings.site.links
+            .value()
+            .map(|vec| vec.as_slice())
+            .unwrap_or(&[])
     }
 
     pub fn local_error_count(&self) -> usize {

@@ -390,6 +390,12 @@ footer .browse {
     column-gap: .3rem;
     display: flex;
 }
+footer > div {
+    display: flex;
+    gap: .5rem 1rem;
+    flex-wrap: wrap;
+}
+footer > div a { white-space: nowrap; }
 footer > span {
     align-items: center;
     column-gap: 1rem;
@@ -400,10 +406,12 @@ footer a[title] svg {
     position: relative;
     top: .05rem;
 }
+footer button { padding: 0; }
 footer .faircamp_signature {
     align-items: center;
     column-gap: .3em;
     display: inline-flex;
+    white-space: nowrap;
 }
 footer .faircamp_signature svg { font-size: 1.2em; }
 footer .faircamp_signature .version { font-size: .9em; }
@@ -962,6 +970,8 @@ html[dir="rtl"] .docked_player .track_info {
         align-items: center;
         flex-direction: column;
     }
+    footer > div { justify-content: center; }
+    footer > .faircamp_signature { order: 3; }
     .page_more {
         background: linear-gradient(to bottom, var(--fg-1-veil), transparent);
         margin: 0 0 3rem 0;
@@ -972,6 +982,12 @@ html[dir="rtl"] .docked_player .track_info {
 }
 @media (min-width: 40rem) {
     .actions.primary { font-size: 1.2rem; }
+    footer { align-items: flex-start; }
+    footer > div {
+        flex-grow: 1;
+        justify-content: flex-end;
+        padding-left: 1rem;
+    }
     h1 { font-size: 2rem; }
     .js_notice { padding: .5rem; }
     .page_grid > div { grid-template-columns: 1fr 1fr; }

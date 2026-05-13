@@ -278,6 +278,7 @@ pub struct ProcSite {
     pub feature_support_artists: bool,
     pub label_mode: bool,
     pub language_code: String,
+    pub links: Vec<Link>,
     pub releases: Vec<ProcRelease>,
     pub show_support_artists: bool,
     pub site_assets: Vec<ProcSiteAsset>,

@@ -884,6 +884,7 @@ pub fn persist_site(
                     SettingId::DisableFavicon => persist_value(index, &mut site_settings.disable_favicon, &value),
                     SettingId::FaircampSignature => persist_value(index, &mut site_settings.faircamp_signature, &value),
                     SettingId::Language => persist_value(index, &mut site_settings.language, &value),
+                    SettingId::Links => persist_value(index, &mut site_settings.links, &value),
                     SettingId::Metadata => persist_value(index, &mut site_settings.metadata, &value),
                     SettingId::Title => persist_value(index, &mut site_settings.title, &value),
                     _ => unimplemented!()

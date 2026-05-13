@@ -8,6 +8,7 @@ import {
     FieldValidation,
     ItemsField,
     ItemsFieldValidation,
+    Links,
     MultilineField,
     MultilineFieldValidation,
     Select
@@ -43,6 +44,11 @@ export component SiteSettings inherits Pane {
         option: EditorState.site.site_settings.language;
         option_labels: Globals.site_languages.labels;
         option_values: Globals.site_languages.values;
+    }
+
+    Links {
+        docs: SiteDocs.links;
+        option: EditorState.site.site_settings.links;
     }
 
     Checkbox {
