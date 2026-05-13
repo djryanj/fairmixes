@@ -237,6 +237,7 @@ fn get_artist<'a>(
     }
 }
 
+// Main entry point to generate the static site
 pub fn render(
     build_dir: &Path,
     debug_translations: bool,

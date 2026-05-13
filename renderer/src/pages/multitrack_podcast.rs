@@ -8,13 +8,16 @@ use indoc::formatdoc;
 use faircamp_core::{
     DownloadAccessBundle,
     ProcMultitrack,
-    ProcSite
+    ProcSite,
+    ProcTrack
 };
+use faircamp_translations::Translations;
 use faircamp_util::{hash_with_salt, html_escape_outside_attribute};
 
 use crate::M3U_PLAYLIST_FILENAME;
 use crate::{
     Build,
+    IndexSuffix,
     Layout,
     OpenGraphMeta,
     RelatedFeeds,
@@ -42,9 +45,9 @@ use crate::widgets::{
     waveform
 };
 
-/// The actual multitrack release page, featuring the track listing and streaming player,
-/// links to downloads, embeds, description, etc.
-pub fn multitrack_html(
+/// The actual multitrack release page, featuring the track listing and
+/// streaming player, links to downloads, embeds, description, etc.
+pub fn multitrack_podcast_html(
     build: &Build,
     multitrack: &ProcMultitrack,
     multitrack_prefix: MultitrackPrefix,
@@ -142,14 +145,10 @@ pub fn multitrack_html(
 
     let longest_track_duration = multitrack.longest_track_duration();
 
-    let t_play = &translations.play;
-
     let more_icon = faircamp_icons::more(Some(&translations.more));
-    let play_icon = faircamp_icons::play(t_play);
 
     let varying_track_artists = multitrack.varying_track_artists();
 
-    let t_playback_position = &translations.playback_position;
     let r_tracks = multitrack.tracks
         .iter()
         .filter_map(|track| {
@@ -157,151 +156,17 @@ pub fn multitrack_html(
                 return None;
             }
 
-            let track_permalink = &track.permalink;
-
-            let r_cover_micro = if let Some(track_cover) = &track.cover {
-                let target_filename = cover_image_160_target_filename(track_cover);
-                format!(r#"<img aria-hidden="true" src="{root_prefix}{track_permalink}/{target_filename}">"#)
-            } else if let Some(multitrack_cover) = &multitrack.cover {
-                let target_filename = cover_image_160_target_filename(multitrack_cover);
-                format!(r#"<img aria-hidden="true" src="{multitrack_prefix}{target_filename}">"#)
-            } else {
-                // TODO: Implement cover-less tracks/multitracks (= css only cover "frame" or such)
-                String::new()
-            };
-
-            let cover_or_playback_button;
-            let data_duration;
-            let time;
-            let waveform_and_audio;
-
-            if let Some(track_audio) = &track.audio {
-                let audio_sources = track_audio.assets
-                    .iter()
-                    .filter(|audio_asset| audio_asset.stream)
-                    .map(|audio_asset| {
-                        let format_dir = &audio_asset.key;
-                        let format_extension = audio_asset.extension();
-
-                        let asset_basename = &track.asset_basename;
-                        let track_filename = format!("{asset_basename}{format_extension}");
-
-                        let track_hash = hash_with_salt(&site.url_salt, |hasher| {
-                            track.permalink.hash(hasher);
-                            format_dir.hash(hasher);
-                            track_filename.hash(hasher);
-                        });
-
-                        let track_filename_urlencoded = urlencoding::encode(&track_filename);
-                        let src = format!("{root_prefix}{track_permalink}/{format_dir}/{track_hash}/{track_filename_urlencoded}");
-
-                        let source_type = audio_asset.format.source_type();
-                        format!(r#"<source src="{src}" type="{source_type}">"#)
-                    })
-                    .collect::<Vec<String>>()
-                    .join("\n");
-
-                let duration_seconds = track_audio.duration;
-                let track_duration_formatted = format_duration(duration_seconds);
-
-                let r_waveform = if multitrack.theme.waveforms.enabled() {
-                    let waveform_svg = waveform(&track_audio.peaks);
-
-                    formatdoc!(r#"
-                        <div class="waveform">
-                            {waveform_svg}
-                            <input aria-label="{t_playback_position}" aria-valuetext="" autocomplete="off" max="{duration_seconds}" min="0" step="any" type="range" value="0">
-                            <div class="decoration"></div>
-                        </div>
-                    "#)
-                } else {
-                    String::new()
-                };
-
-                cover_or_playback_button = formatdoc!(r#"
-                    <button class="track_playback" tabindex="-1">
-                        <span class="icon">
-                            {play_icon}
-                        </span>
-                        {r_cover_micro}
-                    </button>
-                "#);
-
-                data_duration = format!(r#"data-duration="{duration_seconds}""#);
-
-                time = format!(r#"<span class="time">{track_duration_formatted}</span>"#);
-
-                waveform_and_audio = formatdoc!(r#"
-                    {r_waveform}
-                    <audio controls preload="none">
-                        {audio_sources}
-                    </audio>
-                "#);
-            } else {
-                // TODO: Probably needs css follow-up (to get some of the
-                // styling .track_playback applies in the playback button
-                // variant)
-                cover_or_playback_button = formatdoc!(r#"
-                    <span>
-                        {r_cover_micro}
-                    </span>
-                "#);
-
-                data_duration = String::new();
-                time = String::new();
-                waveform_and_audio = String::new();
-            }
-
-            let track_number_formatted = &track.number_formatted;
-            let track_title_escaped = html_escape_outside_attribute(&track.title);
-
-            let track_artists = match varying_track_artists {
-                true => {
-                    let artists_truncation = Truncation::Truncate {
-                        max_chars: 80,
-                        others_link: format!("{root_prefix}{track_permalink}{index_suffix}")
-                    };
-
-                    let artists_truncated = list_track_artists(
-                        build,
-                        index_suffix,
-                        root_prefix,
-                        site,
-                        artists_truncation,
-                        track
-                    );
-
-                    format!(r#"<div class="artists">{artists_truncated}</div>"#)
-                }
-                false => String::new()
-            };
-
-            let r_more = if track.more.is_some() {
-                let more_label = match &track.more_label {
-                    Some(label) => label,
-                    None => *translations.more
-                };
-                format!(r#"<a href="{root_prefix}{track_permalink}{index_suffix}#more">{more_label}</a>&nbsp;&nbsp;"#)
-            } else {
-                String::new()
-            };
-
-            let track_html = formatdoc!(r#"
-                <div class="track" {data_duration}>
-                    {cover_or_playback_button}
-                    <div>
-                        <div>
-                            <span class="number">{track_number_formatted}</span>
-                            <a class="title" href="{root_prefix}{track_permalink}{index_suffix}">{track_title_escaped}</a>
-                        </div>
-                        {track_artists}
-                        {waveform_and_audio}
-                    </div>
-                    <div>
-                        {r_more} {time}
-                    </div>
-                </div>
-            "#);
+            let track_html = render_track(
+                build,
+                index_suffix,
+                multitrack,
+                multitrack_prefix,
+                root_prefix,
+                site,
+                track,
+                translations,
+                varying_track_artists
+            );
 
             Some(track_html)
         })
@@ -312,6 +177,8 @@ pub fn multitrack_html(
 
     let mut primary_actions = Vec::new();
     let mut secondary_actions = Vec::new();
+
+    let play_icon = faircamp_icons::play(&translations.play);
 
     let t_listen = &translations.listen;
     let listen_button = formatdoc!(r#"
@@ -528,6 +395,7 @@ pub fn multitrack_html(
     let r_volume_controls = volume_controls(translations);
 
     let next_track_icon = faircamp_icons::next_track(&translations.next_track);
+    let t_playback_position = &translations.playback_position;
     let body = formatdoc!(r##"
         <div class="page">
             <div class="page_split">
@@ -631,4 +499,164 @@ pub fn multitrack_html(
         &multitrack.theme,
         &multitrack.title
     )
+}
+
+fn render_track(
+    build: &Build,
+    index_suffix: IndexSuffix,
+    multitrack: &ProcMultitrack,
+    multitrack_prefix: MultitrackPrefix,
+    root_prefix: RootPrefix,
+    site: &ProcSite,
+    track: &ProcTrack,
+    translations: &Translations,
+    varying_track_artists: bool
+) -> String {
+    let track_permalink = &track.permalink;
+
+    let r_cover_micro = if let Some(track_cover) = &track.cover {
+        let target_filename = cover_image_160_target_filename(track_cover);
+        format!(r#"<img aria-hidden="true" src="{root_prefix}{track_permalink}/{target_filename}">"#)
+    } else if let Some(multitrack_cover) = &multitrack.cover {
+        let target_filename = cover_image_160_target_filename(multitrack_cover);
+        format!(r#"<img aria-hidden="true" src="{multitrack_prefix}{target_filename}">"#)
+    } else {
+        // TODO: Implement cover-less tracks/multitracks (= css only cover "frame" or such)
+        String::new()
+    };
+
+    let cover_or_playback_button;
+    let data_duration;
+    let time;
+    let waveform_and_audio;
+
+    if let Some(track_audio) = &track.audio {
+        let audio_sources = track_audio.assets
+            .iter()
+            .filter(|audio_asset| audio_asset.stream)
+            .map(|audio_asset| {
+                let format_dir = &audio_asset.key;
+                let format_extension = audio_asset.extension();
+
+                let asset_basename = &track.asset_basename;
+                let track_filename = format!("{asset_basename}{format_extension}");
+
+                let track_hash = hash_with_salt(&site.url_salt, |hasher| {
+                    track.permalink.hash(hasher);
+                    format_dir.hash(hasher);
+                    track_filename.hash(hasher);
+                });
+
+                let track_filename_urlencoded = urlencoding::encode(&track_filename);
+                let src = format!("{root_prefix}{track_permalink}/{format_dir}/{track_hash}/{track_filename_urlencoded}");
+
+                let source_type = audio_asset.format.source_type();
+                format!(r#"<source src="{src}" type="{source_type}">"#)
+            })
+            .collect::<Vec<String>>()
+            .join("\n");
+
+        let duration_seconds = track_audio.duration;
+        let track_duration_formatted = format_duration(duration_seconds);
+
+        let r_waveform = if multitrack.theme.waveforms.enabled() {
+            let waveform_svg = waveform(&track_audio.peaks);
+
+            let t_playback_position = &translations.playback_position;
+            formatdoc!(r#"
+                <div class="waveform">
+                    {waveform_svg}
+                    <input aria-label="{t_playback_position}" aria-valuetext="" autocomplete="off" max="{duration_seconds}" min="0" step="any" type="range" value="0">
+                    <div class="decoration"></div>
+                </div>
+            "#)
+        } else {
+            String::new()
+        };
+
+        let play_icon = faircamp_icons::play(&translations.play);
+        cover_or_playback_button = formatdoc!(r#"
+            <button class="track_playback" tabindex="-1">
+                <span class="icon">
+                    {play_icon}
+                </span>
+                {r_cover_micro}
+            </button>
+        "#);
+
+        data_duration = format!(r#"data-duration="{duration_seconds}""#);
+
+        time = format!(r#"<span class="time">{track_duration_formatted}</span>"#);
+
+        waveform_and_audio = formatdoc!(r#"
+            {r_waveform}
+            <audio controls preload="none">
+                {audio_sources}
+            </audio>
+        "#);
+    } else {
+        // TODO: Probably needs css follow-up (to get some of the
+        // styling .track_playback applies in the playback button
+        // variant)
+        cover_or_playback_button = formatdoc!(r#"
+            <span>
+                {r_cover_micro}
+            </span>
+        "#);
+
+        data_duration = String::new();
+        time = String::new();
+        waveform_and_audio = String::new();
+    }
+
+    let track_number_formatted = &track.number_formatted;
+    let track_title_escaped = html_escape_outside_attribute(&track.title);
+
+    let track_artists = match varying_track_artists {
+        true => {
+            let artists_truncation = Truncation::Truncate {
+                max_chars: 80,
+                others_link: format!("{root_prefix}{track_permalink}{index_suffix}")
+            };
+
+            let artists_truncated = list_track_artists(
+                build,
+                index_suffix,
+                root_prefix,
+                site,
+                artists_truncation,
+                track
+            );
+
+            format!(r#"<div class="artists">{artists_truncated}</div>"#)
+        }
+        false => String::new()
+    };
+
+    let r_more = if track.more.is_some() {
+        let more_label = match &track.more_label {
+            Some(label) => label,
+            None => *translations.more
+        };
+        format!(r#"<a href="{root_prefix}{track_permalink}{index_suffix}#more">{more_label}</a>&nbsp;&nbsp;"#)
+    } else {
+        String::new()
+    };
+
+    formatdoc!(r#"
+        <div class="track" {data_duration}>
+            {cover_or_playback_button}
+            <div>
+                <div>
+                    <span class="number">{track_number_formatted}</span>
+                    <a class="title" href="{root_prefix}{track_permalink}{index_suffix}">{track_title_escaped}</a>
+                </div>
+                {track_artists}
+                {waveform_and_audio}
+            </div>
+            <div>
+                {r_more} {time}
+            </div>
+        </div>
+    "#)
 }

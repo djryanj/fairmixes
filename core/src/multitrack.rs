@@ -8,6 +8,7 @@ use std::sync::{Arc, Mutex};
 use chrono::NaiveDate;
 use log::info;
 use sanitize_filename::sanitize;
+use serde::{Deserialize, Serialize};
 
 use faircamp_util::ffs;
 
@@ -82,7 +83,7 @@ pub struct Multitrack {
     pub source_path: SourcePath
 }
 
-#[derive(Clone, Copy, Debug)]
+#[derive(Clone, Copy, Debug, Deserialize, Serialize)]
 pub enum Presentation {
     Album,
     Podcast
@@ -745,6 +746,14 @@ impl Multitrack {
             .or(self.default_chains.multitrack.podcast.explicit.closest())
             .map(|yes_bool| yes_bool.into())
             .unwrap_or(false)
+    }
+
+    pub fn presentation(&self) -> Presentation {
+        self.manifest.settings.multitrack.presentation
+            .value()
+            .or(self.default_chains.multitrack.presentation.closest())
+            .copied()
+            .unwrap_or_default()
     }
 
     pub fn price(&self) -> Price {

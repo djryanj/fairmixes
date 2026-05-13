@@ -29,8 +29,8 @@ pub fn render_site(
     build.reserve_filename("index.html");
 
     // Rendering of the actual pages (html) depends on asset hashes
-    // (for css/favicon/js assets) being available, hence these are first
-    // second thing we compute.
+    // (for css/favicon/js assets) being available, hence we immediately
+    // render these, which makes the asset hashes available.
 
     favicon::write(build)?;
     scripts::generate(build, site)?;

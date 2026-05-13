@@ -7,6 +7,7 @@ use std::path::Path;
 use faircamp_core::{
     DownloadAccessBundle,
     PodcastCategory,
+    Presentation,
     ProcMultitrack,
     ProcSite,
     SiteUrl
@@ -41,10 +42,11 @@ use crate::paths::{
     page_index_url
 };
 use crate::pages::{
-    multitrack_html,
+    multitrack_album_html,
     multitrack_embed_codes_html,
     multitrack_embed_html,
     multitrack_download_html,
+    multitrack_podcast_html,
     multitrack_purchase_html,
     multitrack_unlock_html,
     subscribe_html
@@ -102,13 +104,26 @@ pub fn render_multitrack(
         multitrack_prefix: MultitrackPrefix,
         root_prefix: RootPrefix
     | {
-        let multitrack_html = multitrack_html(
-            build,
-            multitrack,
-            multitrack_prefix,
-            root_prefix,
-            site
-        );
+        let multitrack_html = match multitrack.presentation {
+            Presentation::Album => {
+                multitrack_album_html(
+                    build,
+                    multitrack,
+                    multitrack_prefix,
+                    root_prefix,
+                    site
+                )
+            }
+            Presentation::Podcast => {
+                multitrack_podcast_html(
+                    build,
+                    multitrack,
+                    multitrack_prefix,
+                    root_prefix,
+                    site
+                )
+            }
+        };
 
         ffs::write(index_dir.join("index.html"), multitrack_html)
     };

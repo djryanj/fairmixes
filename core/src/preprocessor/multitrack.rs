@@ -619,6 +619,7 @@ pub fn preprocess_multitrack<R: Reporter>(
         permalink: multitrack.permalink().value,
         platform_integration: multitrack.platform_integration(),
         podcast,
+        presentation: multitrack.presentation(),
         release_date: multitrack.release_date(),
         speed_controls: multitrack.speed_controls(),
         support_artists,
