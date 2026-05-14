@@ -653,8 +653,22 @@ fn activate_editor_window(
         editor_state.set_auto_preview(auto_preview);
     });
 
-    let auto_preview = gui_context.editor_config.lock().unwrap().auto_preview();
-    editor_state.set_auto_preview(auto_preview);
+    let editor_config = gui_context.editor_config.clone();
+    let editor_window_weak = editor_window.as_weak();
+    editor_actions.on_set_navigation_mode(move |navigation_mode| {
+        let editor_window = editor_window_weak.unwrap();
+        let editor_state = editor_window.global::<EditorState>();
+
+        editor_config.lock().unwrap().set_navigation_mode(navigation_mode);
+        editor_state.set_navigation_mode(navigation_mode);
+    });
+
+    {
+        let editor_config = gui_context.editor_config.lock().unwrap();
+
+        editor_state.set_auto_preview(editor_config.auto_preview());
+        editor_state.set_navigation_mode(editor_config.navigation_mode().into());
+    }
 
     let dashboard_data = DashboardData::from(&gui_context.context, &*site);
 

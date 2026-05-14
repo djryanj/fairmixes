@@ -127,7 +127,7 @@ component FlatNavigation inherits VerticalLayout {
                         label: @tr("Flat");
 
                         activated => {
-                            EditorState.navigation_mode = NavigationMode.Tree;
+                            EditorActions.set_navigation_mode(NavigationMode.Tree);
                         }
                     }
                 }
@@ -240,7 +240,7 @@ component TreeNavigation inherits VerticalLayout {
                         label: @tr("Tree");
 
                         activated => {
-                            EditorState.navigation_mode = NavigationMode.Flat;
+                            EditorActions.set_navigation_mode(NavigationMode.Flat);
                         }
                     }
             }

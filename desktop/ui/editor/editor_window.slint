@@ -90,7 +90,7 @@ export component EditorWindow inherits Window {
 
                 activated => {
                     if EditorState.navigation_mode != NavigationMode.Flat {
-                        EditorState.navigation_mode = NavigationMode.Flat;
+                        EditorActions.set_navigation_mode(NavigationMode.Flat);
                     }
                 }
             }
@@ -101,7 +101,7 @@ export component EditorWindow inherits Window {
 
                 activated => {
                     if EditorState.navigation_mode != NavigationMode.Tree {
-                        EditorState.navigation_mode = NavigationMode.Tree;
+                        EditorActions.set_navigation_mode(NavigationMode.Tree);
                     }
                 }
             }

@@ -5,10 +5,19 @@ use std::fs;
 
 use serde_derive::{Deserialize, Serialize};
 
+use crate::NavigationMode;
+
 #[derive(Clone, Debug, Deserialize, Serialize)]
 pub struct EditorConfig {
     auto_preview: bool,
-    language: String
+    language: String,
+    navigation_mode: NavigationModeSerde
+}
+
+#[derive(Clone, Copy, Debug, Deserialize, Serialize)]
+pub enum NavigationModeSerde {
+    Flat,
+    Tree
 }
 
 impl EditorConfig {
@@ -21,6 +30,10 @@ impl EditorConfig {
 
     pub fn language(&self) -> &str {
         &self.language
+    }
+
+    pub fn navigation_mode(&self) -> NavigationModeSerde {
+        self.navigation_mode
     }
 
     /// Retrieves the editor state from the faircamp/ directory in the user
@@ -40,10 +53,12 @@ impl EditorConfig {
 
         let auto_preview = true;
         let language = String::from("en");
+        let navigation_mode = NavigationModeSerde::Flat;
 
         EditorConfig {
             auto_preview,
-            language
+            language,
+            navigation_mode
         }
     }
 
@@ -70,10 +85,33 @@ impl EditorConfig {
         self.language = language;
         self.persist();
     }
+
+    pub fn set_navigation_mode(&mut self, navigation_mode: NavigationMode) {
+        self.navigation_mode = navigation_mode.into();
+        self.persist();
+    }
 }
 
 impl Default for EditorConfig {
     fn default() -> EditorConfig {
         EditorConfig::retrieve_or_initialize()
+    }
+}
+
+impl From<NavigationMode> for NavigationModeSerde {
+    fn from(navigation_mode: NavigationMode) -> NavigationModeSerde {
+        match navigation_mode {
+            NavigationMode::Flat => NavigationModeSerde::Flat,
+            NavigationMode::Tree => NavigationModeSerde::Tree
+        }
+    }
+}
+
+impl Into<NavigationMode> for NavigationModeSerde {
+    fn into(self) -> NavigationMode {
+        match self {
+            NavigationModeSerde::Flat => NavigationMode::Flat,
+            NavigationModeSerde::Tree => NavigationMode::Tree
+        }
     }
 }
