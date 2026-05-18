@@ -25,6 +25,8 @@ use crate::paths::{
     track_page_prefix
 };
 
+use super::scope_js;
+
 const BROWSER_JS: &str = include_str!(env!("FAIRCAMP_BROWSER_JS"));
 const BROWSER_JS_FILENAME: &str = "browser.js";
 
@@ -145,7 +147,7 @@ pub fn generate_browser_js(
 
     ffs::write(
         build.dir.join(BROWSER_JS_FILENAME),
-        js
+        scope_js(js)
     )?;
 
     build.reserve_filename(BROWSER_JS_FILENAME);

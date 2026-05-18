@@ -42,7 +42,7 @@ mod podcast;
 mod preprocessor;
 mod price;
 mod procedural_cover;
-mod processed_catalog;
+mod processed_site;
 mod processing;
 mod rsync;
 mod scope;
@@ -189,7 +189,7 @@ pub use podcast::{
 pub use preprocessor::preprocess;
 pub use preprocessor::PreprocessingError;
 pub use price::Price;
-pub use processed_catalog::{
+pub use processed_site::{
     ProcArchive,
     ProcArtist,
     ProcArtistImage,

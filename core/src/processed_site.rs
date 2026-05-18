@@ -880,6 +880,29 @@ impl From<Feeds> for ProcFeeds {
 }
 
 impl ProcSite {
+    pub fn adaptive_theme_requested(&self) -> bool {
+        self.artists.iter().any(|artist| {
+            artist.theme.dark.is_some() && artist.theme.light.is_some()
+        }) ||
+        self.catalogs.iter().any(|catalog| {
+            catalog.theme.dark.is_some() && catalog.theme.light.is_some()
+        }) ||
+        self.releases
+            .iter()
+            .any(|release| {
+                match release {
+                    ProcRelease::Multitrack(multitrack) => {
+                        multitrack.theme.dark.is_some() &&
+                        multitrack.theme.light.is_some()
+                    }
+                    ProcRelease::Track(track) => {
+                        track.theme.dark.is_some() &&
+                        track.theme.light.is_some()
+                    }
+                }
+            })
+    }
+
     /// By using this we signal that in the respective location in the code we
     /// expect base_url to be present (because we made sure of it). Panics if
     /// base_url is not available.
@@ -1389,7 +1412,8 @@ impl ProcSiteMetadata {
 }
 
 impl ProcTheme {
-    pub fn print_vars_hsl(paint: &ProcThemePaint) -> String {
+    // TODO: Clean up/follow up. Maybe implement a fallback dark_vars_hsl scheme?
+    pub fn print_light_vars_hsl(paint: &ProcThemePaint) -> String {
         let background_1_lightness = ThemeVarsHsl::BACKGROUND_1_LIGHTNESS;
         let background_2_lightness = ThemeVarsHsl::BACKGROUND_2_LIGHTNESS;
         let background_3_lightness = ThemeVarsHsl::BACKGROUND_3_LIGHTNESS;
@@ -1440,7 +1464,8 @@ impl ProcTheme {
 
     pub fn print_vars_oklch(
         base: ThemeBase,
-        paint: &ProcThemePaint
+        paint: &ProcThemePaint,
+        prefix: &str
     ) -> String {
         let oklch = |l: f32, c: f32, h: u16| format!("oklch({l}% {c}% {h})");
         let oklcha = |l: f32, c: f32, h: u16, a: f32| format!("oklch({l}% {c}% {h} / {a}%)");
@@ -1472,7 +1497,7 @@ impl ProcTheme {
                     paint.base_hue,
                     background_overlay_alpha as f32
                 );
-                format!("--bg-overlay: {bg_overlay};")
+                format!("--{prefix}bg-overlay: {bg_overlay};")
             }
             false => String::new()
         };
@@ -1609,29 +1634,28 @@ impl ProcTheme {
             80.0
         );
 
-
         formatdoc!(r#"
             {bg_overlay}
-            --bg-1: {bg_1};
-            --bg-1-90: {bg_1_90};
-            --bg-1-overlay: {bg_1_overlay};
-            --bg-2: {bg_2};
-            --bg-2-overlay: {bg_2_overlay};
-            --bg-3: {bg_3};
-            --bg-acc: {bg_acc};
-            --bg-acc-overlay: {bg_acc_overlay};
-            --bg-mg: {bg_mg};
-            --fg-1: {fg_1};
-            --fg-1-focus: {fg_1_focus};
-            --fg-1-veil: {fg_1_veil};
-            --fg-2: {fg_2};
-            --fg-3: {fg_3};
-            --fg-3-focus: {fg_3_focus};
-            --fg-acc: {fg_acc};
-            --fg-mg: {fg_mg};
-            --mg: {mg};
-            --mg-acc: {mg_acc};
-            --mg-acc-overlay: {mg_acc_overlay};
+            --{prefix}bg-1: {bg_1};
+            --{prefix}bg-1-90: {bg_1_90};
+            --{prefix}bg-1-overlay: {bg_1_overlay};
+            --{prefix}bg-2: {bg_2};
+            --{prefix}bg-2-overlay: {bg_2_overlay};
+            --{prefix}bg-3: {bg_3};
+            --{prefix}bg-acc: {bg_acc};
+            --{prefix}bg-acc-overlay: {bg_acc_overlay};
+            --{prefix}bg-mg: {bg_mg};
+            --{prefix}fg-1: {fg_1};
+            --{prefix}fg-1-focus: {fg_1_focus};
+            --{prefix}fg-1-veil: {fg_1_veil};
+            --{prefix}fg-2: {fg_2};
+            --{prefix}fg-3: {fg_3};
+            --{prefix}fg-3-focus: {fg_3_focus};
+            --{prefix}fg-acc: {fg_acc};
+            --{prefix}fg-mg: {fg_mg};
+            --{prefix}mg: {mg};
+            --{prefix}mg-acc: {mg_acc};
+            --{prefix}mg-acc-overlay: {mg_acc_overlay};
         "#)
     }
 

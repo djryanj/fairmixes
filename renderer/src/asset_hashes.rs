@@ -17,6 +17,8 @@ pub struct AssetHashes {
 }
 
 impl AssetHashes {
+    pub const ADAPTIVE_THEME_CSS: &str = env!("FAIRCAMP_ADAPTIVE_THEME_CSS_HASH");
+    pub const ADAPTIVE_THEME_JS: &str = env!("FAIRCAMP_ADAPTIVE_THEME_JS_HASH");
     pub const CLIPBOARD_JS: &str = env!("FAIRCAMP_CLIPBOARD_JS_HASH");
     pub const EMBEDS_CSS: &str = env!("FAIRCAMP_EMBEDS_CSS_HASH");
     pub const FAVICON_DARK_PNG: &str = env!("FAIRCAMP_FAVICON_DARK_PNG_HASH");

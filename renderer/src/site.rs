@@ -1,13 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Simon Repp
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-use faircamp_core::{
-    ProcRelease,
-    ProcSite
-};
-use faircamp_util::{
-    hard_link_or_copy
-};
+use faircamp_core::{ProcRelease, ProcSite};
+use faircamp_util::hard_link_or_copy;
 
 use crate::{Build, RenderError};
 use crate::favicon;
@@ -28,13 +23,19 @@ pub fn render_site(
     // catalog, multitrack, or track, but it is always there.
     build.reserve_filename("index.html");
 
-    // Rendering of the actual pages (html) depends on asset hashes
-    // (for css/favicon/js assets) being available, hence we immediately
-    // render these, which makes the asset hashes available.
+    // Rendering of the actual pages (html) depends on computed hashes for
+    // dynamically generated assets (css, js) being available, hence we
+    // immediately render these, making the asset hashes available for
+    // consecutive steps.
 
-    favicon::write(build)?;
     scripts::generate(build, site)?;
     styles::generate(build, site)?;
+
+    // Favicon assets are entirely static, so could theoretically be written
+    // elsewhere in the sequence as well
+    if site.favicon {
+        favicon::write(build)?;
+    }
 
     // Render feeds, image, pages, etc. for artists
     for artist in &site.artists {

@@ -5,6 +5,8 @@ use faircamp_util::ffs;
 
 use crate::Build;
 
+use super::scope_js;
+
 const CLIPBOARD_JS: &str = include_str!(env!("FAIRCAMP_CLIPBOARD_JS"));
 const CLIPBOARD_JS_FILENAME: &str = "clipboard.js";
 
@@ -13,7 +15,7 @@ pub fn generate_clipboard_js(
 ) -> Result<(), ffs::Error> {
     ffs::write(
         build.dir.join(CLIPBOARD_JS_FILENAME),
-        CLIPBOARD_JS
+        scope_js(CLIPBOARD_JS)
     )?;
 
     build.reserve_filename(CLIPBOARD_JS_FILENAME);

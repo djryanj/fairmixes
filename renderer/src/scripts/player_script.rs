@@ -11,6 +11,8 @@ use faircamp_util::{
 
 use crate::Build;
 
+use super::scope_js;
+
 const PLAYER_JS: &str = include_str!(env!("FAIRCAMP_PLAYER_JS"));
 const PLAYER_JS_FILENAME: &str = "player.js";
 
@@ -54,7 +56,7 @@ pub fn generate_player_js(
 
     ffs::write(
         build.dir.join(PLAYER_JS_FILENAME),
-        js
+        scope_js(js)
     )?;
 
     build.reserve_filename(PLAYER_JS_FILENAME);

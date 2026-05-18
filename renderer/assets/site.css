@@ -376,19 +376,20 @@ footer {
     display: flex;
     justify-content: space-between;
     margin: 3rem auto;
-    text-align: center;
     width: min(48rem, calc(100vw - 2 * var(--page-margin-h)));
 }
 footer a { color: var(--fg-3); }
 footer a:hover,
-footer .browse:hover {
-    color: var(--fg-3-focus);
-}
-footer .browse {
+footer button {
     align-items: center;
     color: var(--fg-3);
     column-gap: .3rem;
     display: flex;
+    padding: 0;
+}
+footer button:focus-visible,
+footer button:hover {
+    color: var(--fg-3-focus);
 }
 footer > div {
     display: flex;
@@ -406,7 +407,6 @@ footer a[title] svg {
     position: relative;
     top: .05rem;
 }
-footer button { padding: 0; }
 footer .faircamp_signature {
     align-items: center;
     column-gap: .3em;
@@ -938,7 +938,8 @@ body.js_enabled #confirm_price .non_interactive { display: none; }
 body.js_enabled .js_notice { display: none; }
 body:not(.js_enabled) button.browse,
 body:not(.js_enabled) button[data-copy],
-body:not(.js_enabled) button.listen {
+body:not(.js_enabled) button.listen,
+body:not(.js_enabled) .theme_toggles {
     display: none !important;
 }
 html[dir="rtl"] .docked_player .track_info {

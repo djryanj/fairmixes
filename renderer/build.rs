@@ -38,6 +38,13 @@ fn preprocess_assets() {
     );
 
     preprocess_css(
+        "adaptive_theme.css",
+        Some("FAIRCAMP_ADAPTIVE_THEME_CSS_HASH"),
+        include_str!("assets/adaptive_theme.css"),
+        "FAIRCAMP_ADAPTIVE_THEME_CSS"
+    );
+
+    preprocess_css(
         "embeds.css",
         Some("FAIRCAMP_EMBEDS_CSS_HASH"),
         include_str!("assets/embeds.css"),
@@ -56,6 +63,13 @@ fn preprocess_assets() {
         None,
         include_str!("assets/theming_widget.css"),
         "FAIRCAMP_THEMING_WIDGET_CSS"
+    );
+
+    preprocess_js(
+        "adaptive_theme.js",
+        Some("FAIRCAMP_ADAPTIVE_THEME_JS_HASH"),
+        include_str!("assets/adaptive_theme.js"),
+        "FAIRCAMP_ADAPTIVE_THEME_JS"
     );
 
     preprocess_js(

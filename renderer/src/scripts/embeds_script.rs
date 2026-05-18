@@ -8,6 +8,8 @@ use faircamp_util::url_safe_hash_base64;
 
 use crate::Build;
 
+use super::scope_js;
+
 const EMBEDS_JS: &str = include_str!(env!("FAIRCAMP_EMBEDS_JS"));
 const EMBEDS_JS_FILENAME: &str = "embeds.js";
 
@@ -39,7 +41,7 @@ pub fn generate_embeds_js(
 
     ffs::write(
         build.dir.join(EMBEDS_JS_FILENAME),
-        js
+        scope_js(js)
     )?;
 
     build.reserve_filename(EMBEDS_JS_FILENAME);

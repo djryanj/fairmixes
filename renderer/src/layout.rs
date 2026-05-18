@@ -264,6 +264,8 @@ impl Layout {
         let translations = &locale.translations;
 
         let mut extra_meta = String::new();
+        let mut scripts = Vec::new();
+        let mut stylesheets = Vec::new();
 
         let mut add_extra_meta = |tags: &str| {
             extra_meta.push_str(tags);
@@ -350,11 +352,34 @@ impl Layout {
             None => String::from("")
         };
 
+        // Add browser script
+        // TODO: Probably needs to be become conditional soon
+
+        let browser_js_hash = build.asset_hashes.browser_js.as_ref().unwrap();
+        let browser_script = format!(r#"<script defer src="{root_prefix}browser.js?{browser_js_hash}"></script>"#);
+
+        scripts.push(browser_script);
+
+        // Add theme stylesheet
+
+        let theme_css_hash = build.asset_hashes.theme_css.get(&theme.stylesheet_filename()).unwrap();
+        let theme_stylesheet_filename = theme.stylesheet_filename();
+        let theme_stylesheet = format!(r#"<link href="{root_prefix}{theme_stylesheet_filename}?{theme_css_hash}" rel="stylesheet">"#);
+
+        stylesheets.push(theme_stylesheet);
+
+        // Add site stylesheet
+
+        let site_css_hash = build.asset_hashes.site_css.as_ref().unwrap();
+        let site_stylesheet = format!(r#"<link href="{root_prefix}site.css?{site_css_hash}" rel="stylesheet">"#);
+
+        stylesheets.push(site_stylesheet);
+
         if self.clipboard_script {
             let clipboard_js_hash = AssetHashes::CLIPBOARD_JS;
-            let clipboard_script_tag = format!(r#"<script defer src="{root_prefix}clipboard.js?{clipboard_js_hash}"></script>"#);
+            let clipboard_script = format!(r#"<script defer src="{root_prefix}clipboard.js?{clipboard_js_hash}"></script>"#);
 
-            add_extra_meta(&clipboard_script_tag);
+            scripts.push(clipboard_script);
 
             let copy_icon = faircamp_icons::copy(None);
             let failed_icon = faircamp_icons::failure(&translations.failed);
@@ -375,15 +400,15 @@ impl Layout {
 
         if self.player_script {
             let player_js_hash = build.asset_hashes.player_js.as_ref().unwrap();
-            let player_script_tag = format!(r#"<script defer src="{root_prefix}player.js?{player_js_hash}"></script>"#);
+            let player_script = format!(r#"<script defer src="{root_prefix}player.js?{player_js_hash}"></script>"#);
 
-            add_extra_meta(&player_script_tag);
+            scripts.push(player_script);
 
             templates.push_str(&player_icon_templates(translations));
         }
 
         let browse_icon = faircamp_icons::BROWSE;
-        let browser_js_hash = build.asset_hashes.browser_js.as_ref().unwrap();
+
         let site_title = html_escape_outside_attribute(&site.title);
 
         if self.no_indexing {
@@ -401,10 +426,6 @@ impl Layout {
             let opengraph_tags = meta.tags(site, language_code);
             add_extra_meta(&opengraph_tags);
         }
-
-        let site_css_hash = build.asset_hashes.site_css.as_ref().unwrap();
-        let theme_css_hash = build.asset_hashes.theme_css.get(&theme.stylesheet_filename()).unwrap();
-        let theme_stylesheet_filename = theme.stylesheet_filename();
 
         let title_escaped_outside_attribute = html_escape_outside_attribute(title);
 
@@ -428,18 +449,71 @@ impl Layout {
             add_extra_meta(&meta_tags);
         }
 
+        let supported_color_schemes;
+        let theme_toggle;
+
+        if theme.dark.is_some() && theme.light.is_some() {
+            // Technically the order indicates a preference - which we don't
+            // have/don't know about - but the user's preference (where available)
+            // overrides that anyway.
+            // (see https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/meta/name/color-scheme#light)
+            supported_color_schemes = "light dark";
+
+            let adaptive_theme_js_hash = AssetHashes::ADAPTIVE_THEME_JS;
+
+            // TODO: Split this into inlined js that immediately executes
+            // (= reapplying a pinned theme as fast as possible to avoid
+            // flashes of browser default colors) and the parts that can be
+            // lazily applied (e.g. binding the theme toggle handlers).
+            let adaptive_theme_script = format!(r#"<script defer src="{root_prefix}adaptive_theme.js?{adaptive_theme_js_hash}"></script>"#);
+
+            scripts.push(adaptive_theme_script);
+
+            let adaptive_theme_css_hash = AssetHashes::ADAPTIVE_THEME_CSS;
+            let adaptive_theme_stylesheet = format!(r#"<link href="{root_prefix}adaptive_theme.css?{adaptive_theme_css_hash}" rel="stylesheet">"#);
+
+            stylesheets.push(adaptive_theme_stylesheet);
+
+            let dark_icon = faircamp_icons::DARK;
+            let light_icon = faircamp_icons::LIGHT;
+
+            let t_darken = &translations.darken;
+            let t_lighten = &translations.lighten;
+            theme_toggle = formatdoc!(r#"
+                <div class="theme_toggles">
+                    <button class="theme_toggle toggle_dark">{dark_icon} {t_darken}</button>
+                    <button class="theme_toggle toggle_light">{light_icon} {t_lighten}</button>
+                </div>
+            "#);
+        } else {
+            // TODO: The dark/light implementation as two Option properties
+            // (which theoretically would allow for a nonsensical state where
+            // both dark and light are None) is suboptimal, maybe we can
+            // switch to an enum again? (note that there was a reason to pick
+            // two Options, but it might not be as important after all?)
+            supported_color_schemes = match theme.dark.is_some() {
+                true => "dark",
+                false => "light"
+            };
+
+            theme_toggle = String::new();
+        }
+
+        let scripts = scripts.join("\n");
+        let stylesheets = stylesheets.join("\n");
+
         formatdoc!(r##"
             <!DOCTYPE html>
             <html {dir_attribute} lang="{language_code}">
                 <head>
                     <title>{title_escaped_outside_attribute}</title>
                     <meta charset="utf-8">
+                    <meta name="color-scheme" content="{supported_color_schemes}" />
                     <meta name="description" content="{title_escaped_inside_attribute}">
                     <meta name="generator" content="{VERSION_WITH_PATCH_AND_REVISION}">
                     <meta name="viewport" content="width=device-width, initial-scale=1">
-                    <link href="{root_prefix}{theme_stylesheet_filename}?{theme_css_hash}" rel="stylesheet">
-                    <link href="{root_prefix}site.css?{site_css_hash}" rel="stylesheet">
-                    <script defer src="{root_prefix}browser.js?{browser_js_hash}"></script>
+                    {stylesheets}
+                    {scripts}
                     {extra_meta}
                 </head>
                 <body>
@@ -466,6 +540,7 @@ impl Layout {
                             <span>
                                 <a href="{root_prefix}">{site_title}</a>
                                 <button class="browse">{browse_icon} {t_browse}</button>
+                                {theme_toggle}
                             </span>
                             {faircamp_signature}
                             {links}
