@@ -4,7 +4,7 @@
 use std::path::Path;
 use std::sync::Mutex;
 
-use enolib::RootElement;
+use enolib::Element;
 
 use crate::{
     Cache,
@@ -95,7 +95,7 @@ impl SiteSettings {
         cache: &Mutex<Cache>,
         context: &Context,
         dir: &Path,
-        element: &dyn RootElement,
+        element: &Element,
         explicit_scope: bool,
         key: &str
     ) -> Result<(), UnrecognizedOptionError> {

@@ -99,7 +99,7 @@ impl Artist {
                             cache,
                             context,
                             &dir,
-                            &**element,
+                            element,
                             scope.explicit,
                             key
                         )
@@ -116,7 +116,7 @@ impl Artist {
 
                 if let Err(error) = result {
                     self.manifest.register_invalid(
-                        &**element,
+                        element,
                         error,
                         key,
                         scope

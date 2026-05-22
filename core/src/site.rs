@@ -148,7 +148,7 @@ impl Site {
                             cache,
                             context,
                             dir,
-                            &**element,
+                            element,
                             key
                         )
                     }
@@ -157,7 +157,7 @@ impl Site {
                             cache,
                             context,
                             dir,
-                            &**element,
+                            element,
                             key
                         )
                     }
@@ -166,7 +166,7 @@ impl Site {
                             cache,
                             context,
                             dir,
-                            &**element,
+                            element,
                             key
                         )
                     }
@@ -175,7 +175,7 @@ impl Site {
                             cache,
                             context,
                             dir,
-                            &**element,
+                            element,
                             scope.explicit,
                             key
                         )
@@ -185,7 +185,7 @@ impl Site {
                             cache,
                             context,
                             dir,
-                            &**element,
+                            element,
                             key
                         )
                     }
@@ -194,7 +194,7 @@ impl Site {
                             cache,
                             context,
                             dir,
-                            &**element,
+                            element,
                             key
                         )
                     }
@@ -202,7 +202,7 @@ impl Site {
 
                 if let Err(error) = result {
                     self.manifest.register_invalid(
-                        &**element,
+                        element,
                         error,
                         key,
                         scope

@@ -75,7 +75,7 @@ impl TrackGroup {
                             cache,
                             context,
                             &dir,
-                            &**element,
+                            element,
                             key
                         )
                     }
@@ -83,7 +83,7 @@ impl TrackGroup {
 
                 if let Err(error) = result {
                     self.manifest.register_invalid(
-                        &**element,
+                        element,
                         error,
                         key,
                         scope

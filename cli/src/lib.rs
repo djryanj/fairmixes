@@ -82,6 +82,60 @@ fn handle(args: ArgMatches) -> ExitCode {
         None => None
     };
 
+    if let Some(site_dir) = &site_dir {
+        if args.get_flag("migrate") {
+            match faircamp_migrate::migrate_v1_to_v2(&site_dir) {
+                Ok(migration) => {
+                    let v2_site_dir_display = migration.site_dir.display();
+                    eprintln!("The site has been migrated to {v2_site_dir_display}");
+
+                    let migration_report_display = migration.report.display();
+                    let url = format!("file://{migration_report_display}");
+
+                    if webbrowser::open(&url).is_err() {
+                        eprintln!("
+                            Could not automatically open browser for viewing the migration report.
+                            You can manually open the address {url} instead.
+                        ");
+                    } else {
+                        eprintln!("The migration report {url} has been opened in the browser");
+                    }
+
+                    return ExitCode::SUCCESS;
+                }
+                Err(err) => {
+                    let message = format!("Migration failed due to a file error ({err})");
+
+                    eprintln!("{message}");
+
+                    return ExitCode::FAILURE;
+                }
+            }
+        } else if !args.get_flag("run-anyway") && faircamp_migrate::detect_v1(&site_dir) {
+            let site_dir_display = site_dir.display();
+
+            let message = formatdoc!("
+                It looks like you are processing a Faircamp 1.0 site directory.
+                Most things work the same in Faircamp 2.0, but many details and 2-3 foundational things changed.
+                To help you migrate, Faircamp can attempt to automatically migrate your site directory to 2.0:
+
+                1. Your site will be migrated to a _new directory_, your original site directory is _left untouched_
+                2. Migration is 100% automatic, but a report will inform you about all noteworthy changes made
+                3. Your Faircamp (1.0) site should be mostly error-free for migration, otherwise this will not work well
+
+                If you want to migrate, run faircamp --migrate, for instance:
+
+                faircamp --migrate {site_dir_display}
+
+                If you want to process this site as-is (not recommended), re-run your previous command with --run-anyway
+            ");
+
+            eprintln!("{message}");
+
+            return ExitCode::FAILURE;
+        }
+    }
+
     let build_dir = args.get_one::<PathBuf>("build-dir")
         .as_ref()
         .map(|path| path.to_path_buf())

@@ -60,7 +60,7 @@ impl SiteGroup {
                             cache,
                             context,
                             &dir,
-                            &**element,
+                            element,
                             key
                         )
                     }
@@ -69,7 +69,7 @@ impl SiteGroup {
                             cache,
                             context,
                             &dir,
-                            &**element,
+                            element,
                             key
                         )
                     }
@@ -78,7 +78,7 @@ impl SiteGroup {
                             cache,
                             context,
                             &dir,
-                            &**element,
+                            element,
                             key
                         )
                     }
@@ -91,7 +91,7 @@ impl SiteGroup {
                             cache,
                             context,
                             &dir,
-                            &**element,
+                            element,
                             key
                         )
                     }
@@ -100,7 +100,7 @@ impl SiteGroup {
                             cache,
                             context,
                             &dir,
-                            &**element,
+                            element,
                             key
                         )
                     }
@@ -108,7 +108,7 @@ impl SiteGroup {
 
                 if let Err(error) = result {
                     self.manifest.register_invalid(
-                        &**element,
+                        element,
                         error,
                         key,
                         scope

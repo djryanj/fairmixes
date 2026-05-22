@@ -1422,7 +1422,11 @@ impl ProcSiteMetadata {
                     SiteMetadataToken::Markup(markup) => {
                         ProcSiteMetadataToken::Markup(markup.clone())
                     }
-                    SiteMetadataToken::UnresolvedSiteAsset(_) => unreachable!()
+                    SiteMetadataToken::UnresolvedSiteAsset(_) => {
+                        // No unresolved tokens should be left when this is called.
+                        // (responsibility of the caller)
+                        unimplemented!()
+                    }
                 }
             })
             .collect::<Vec<ProcSiteMetadataToken>>();

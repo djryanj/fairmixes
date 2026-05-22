@@ -11,6 +11,7 @@ dirs.workspace = true
 enolib.workspace = true
 faircamp-cli = { path = "../cli" }
 faircamp-core = { path = "../core" }
+faircamp-migrate = { path = "../migrate" }
 faircamp-renderer = { path = "../renderer" }
 faircamp-translations = { path = "../translations" }
 faircamp-util = { path = "../util" }

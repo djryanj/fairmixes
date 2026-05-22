@@ -5,7 +5,7 @@ use std::ops::RangeInclusive;
 use std::path::Path;
 use std::sync::Mutex;
 
-use enolib::RootElement;
+use enolib::Element;
 
 use crate::{
     Cache,
@@ -299,7 +299,7 @@ impl<S: Scoping, T: Clone> Setting<S, T> {
 impl<T: FromManifest> Setting<MaybeScopedSetting, T> {
     pub fn from_manifest(
         &mut self,
-        element: &dyn RootElement,
+        element: &Element,
         explicit_scope: bool
     ) {
         let line_range = element.line_range();
@@ -334,7 +334,7 @@ impl<T: FromManifest> Setting<MaybeScopedSetting, T> {
 impl<T: FromManifest> Setting<ScopedSetting, T> {
     pub fn from_manifest(
         &mut self,
-        element: &dyn RootElement,
+        element: &Element,
     ) {
         let line_range = element.line_range();
         let result = T::from_manifest(element);
@@ -369,7 +369,7 @@ impl<T: FromManifestExtended> Setting<MaybeScopedSetting, T> {
         cache: &Mutex<Cache>,
         context: &Context,
         dir: &Path,
-        element: &dyn RootElement,
+        element: &Element,
         explicit_scope: bool
     ) {
         let line_range = element.line_range();
@@ -412,7 +412,7 @@ impl<T: FromManifestExtended> Setting<ScopedSetting, T> {
         cache: &Mutex<Cache>,
         context: &Context,
         dir: &Path,
-        element: &dyn RootElement,
+        element: &Element,
     ) {
         let line_range = element.line_range();
         let result = T::from_manifest_extended(

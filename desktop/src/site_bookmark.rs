@@ -44,22 +44,14 @@ impl SiteBookmark {
                     match element.key() {
                         "base_url" |
                         "site.base_url" => {
-                            if let Ok(field) = element.as_field() {
-                                if let Ok(result) = field.value() {
-                                    if let Some(value) = result {
-                                        url = Some(value.to_string())
-                                    }
-                                }
+                            if let Some(value) = element.field_value() {
+                                url = Some(value.to_string())
                             }
                         }
                         "title" |
                         "site.title" => {
-                            if let Ok(field) = element.as_field() {
-                                if let Ok(result) = field.value() {
-                                    if let Some(value) = result {
-                                        title = Some(value.to_string())
-                                    }
-                                }
+                            if let Some(value) = element.field_value() {
+                                title = Some(value.to_string())
                             }
                         }
                         _ => ()

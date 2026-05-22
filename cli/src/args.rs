@@ -109,6 +109,11 @@ pub fn parse(edition: Edition) -> ArgMatches {
         "))
         .long("include");
 
+    let migrate = Arg::new("migrate")
+        .action(ArgAction::SetTrue)
+        .help("Migrate the site directory from v1 to v2")
+        .long("migrate");
+
     let no_clean_urls = Arg::new("no-clean-urls")
         .action(ArgAction::SetTrue)
         .help(r#"Generate full links, e.g. "/my-album/index.html" instead of "/my-album/". Creates a build that is fully browsable from your local disk without a webserver"#)
@@ -139,6 +144,12 @@ pub fn parse(edition: Edition) -> ArgMatches {
         .help(r#"Experimental: Render a faircamp site based on the provided "data tree" in the specified JSON file (this bypasses the site directory as input entirely) "#)
         .long("render-tree")
         .value_parser(value_parser!(PathBuf));
+
+    let run_anyway = Arg::new("run-anyway")
+        .action(ArgAction::SetTrue)
+        .help("Disables the migration prompt when trying to process a v1 site directory")
+        .hide(true)
+        .long("run-anyway");
 
     let mut site_dir = Arg::new("site-dir")
         .help("Path to the site directory")
@@ -188,12 +199,14 @@ pub fn parse(edition: Edition) -> ArgMatches {
         .arg(export_tree)
         .arg(ignore_errors)
         .arg(include)
+        .arg(migrate)
         .arg(no_clean_urls)
         .arg(optimize_cache)
         .arg(preview)
         .arg(preview_ip)
         .arg(preview_port)
         .arg(render_tree)
+        .arg(run_anyway)
         .arg(site_dir)
         .arg(theming_widget)
         .arg(verbose)

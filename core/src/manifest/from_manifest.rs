@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 use chrono::{DateTime, NaiveDate, Utc};
-use enolib::RootElement;
+use enolib::Element;
 use indoc::formatdoc;
 
 use crate::{
@@ -48,31 +48,27 @@ use super::{
 
 pub trait FromManifest where Self: Sized {
     fn from_manifest(
-        element: &dyn RootElement
+        element: &Element
     ) -> Result<Self, InvalidOptionError>;
 }
 
 impl FromManifest for CacheOptimization {
     fn from_manifest(
-        element: &dyn RootElement
+        element: &Element
     ) -> Result<CacheOptimization, InvalidOptionError> {
-        if let Ok(field) = element.as_field() {
-            if let Ok(result) = field.value() {
-                if let Some(value) = result {
-                    match CacheOptimization::try_from(value) {
-                        Ok(cache_optimization) => return Ok(cache_optimization),
-                        Err(()) => {
-                            return Err(InvalidOptionError::BadValue {
-                                allowed_values: &[
-                                    "default",
-                                    "delayed",
-                                    "immediate",
-                                    "manual",
-                                    "wipe"
-                                ]
-                            });
-                        }
-                    }
+        if let Some(value) = element.field_value() {
+            match CacheOptimization::try_from(value) {
+                Ok(cache_optimization) => return Ok(cache_optimization),
+                Err(()) => {
+                    return Err(InvalidOptionError::BadValue {
+                        allowed_values: &[
+                            "default",
+                            "delayed",
+                            "immediate",
+                            "manual",
+                            "wipe"
+                        ]
+                    });
                 }
             }
         }
@@ -91,19 +87,15 @@ impl FromManifest for CacheOptimization {
 
 impl FromManifest for EnabledBool {
     fn from_manifest(
-        element: &dyn RootElement
+        element: &Element
     ) -> Result<EnabledBool, InvalidOptionError> {
-        if let Ok(field) = element.as_field() {
-            if let Ok(result) = field.value() {
-                if let Some(value) = result {
-                    return EnabledBool::try_from(value)
-                        .map_err(|allowed_keys| {
-                            InvalidOptionError::BadValue {
-                                allowed_values: allowed_keys
-                            }
-                        });
-                }
-            }
+        if let Some(value) = element.field_value() {
+            return EnabledBool::try_from(value)
+                .map_err(|allowed_keys| {
+                    InvalidOptionError::BadValue {
+                        allowed_values: allowed_keys
+                    }
+                });
         }
 
         fn examples(key: &str, scope: &DerivedScope) -> String {
@@ -121,7 +113,7 @@ impl FromManifest for EnabledBool {
 
 impl FromManifest for Flag {
     fn from_manifest(
-        element: &dyn RootElement
+        element: &Element
     ) -> Result<Flag, InvalidOptionError> {
         if element.is_flag() {
             return Ok(Flag)
@@ -133,19 +125,15 @@ impl FromManifest for Flag {
 
 impl FromManifest for CoverGenerator {
     fn from_manifest(
-        element: &dyn RootElement
+        element: &Element
     ) -> Result<CoverGenerator, InvalidOptionError> {
-        if let Ok(field) = element.as_field() {
-            if let Ok(result) = field.value() {
-                if let Some(value) = result {
-                    match CoverGenerator::try_from(value) {
-                        Ok(cover_generator) => return Ok(cover_generator),
-                        Err(()) => {
-                            return Err(InvalidOptionError::BadValue {
-                                allowed_values: &CoverGenerator::ALL_KEYS
-                            });
-                        }
-                    }
+        if let Some(value) = element.field_value() {
+            match CoverGenerator::try_from(value) {
+                Ok(cover_generator) => return Ok(cover_generator),
+                Err(()) => {
+                    return Err(InvalidOptionError::BadValue {
+                        allowed_values: &CoverGenerator::ALL_KEYS
+                    });
                 }
             }
         }
@@ -173,31 +161,27 @@ impl FromManifest for CoverGenerator {
 
 impl FromManifest for DateTime<Utc> {
     fn from_manifest(
-        element: &dyn RootElement
+        element: &Element
     ) -> Result<DateTime<Utc>, InvalidOptionError> {
-        if let Ok(field) = element.as_field() {
-            if let Ok(result) = field.value() {
-                if let Some(value) = result {
-                    match DateTime::parse_from_rfc3339(value) {
-                        Ok(date) => return Ok(date.into()),
-                        Err(err) => {
-                            fn message(data: &CustomMessageData, key: &str, scope: &DerivedScope) -> String {
-                                let err = data.string();
+        if let Some(value) = element.field_value() {
+            match DateTime::parse_from_rfc3339(value) {
+                Ok(date) => return Ok(date.into()),
+                Err(err) => {
+                    fn message(data: &CustomMessageData, key: &str, scope: &DerivedScope) -> String {
+                        let err = data.string();
 
-                                formatdoc!(r#"
-                                    {scope}{key} needs to be supplied as a RFC 3339 date-and-time string, e.g.:
+                        formatdoc!(r#"
+                            {scope}{key} needs to be supplied as a RFC 3339 date-and-time string, e.g.:
 
-                                    {scope}{key}: 1996-12-19T16:39:57-08:00
+                            {scope}{key}: 1996-12-19T16:39:57-08:00
 
-                                    The date supplied was malformed ({err}).
-                                "#)
-                            }
-
-                            let data = CustomMessageData::String(err.to_string());
-
-                            return Err(InvalidOptionError::CustomMessage { data, message });
-                        }
+                            The date supplied was malformed ({err}).
+                        "#)
                     }
+
+                    let data = CustomMessageData::String(err.to_string());
+
+                    return Err(InvalidOptionError::CustomMessage { data, message });
                 }
             }
         }
@@ -216,19 +200,15 @@ impl FromManifest for DateTime<Utc> {
 
 impl FromManifest for DownloadAccess {
     fn from_manifest(
-        element: &dyn RootElement
+        element: &Element
     ) -> Result<DownloadAccess, InvalidOptionError> {
-        if let Ok(field) = element.as_field() {
-            if let Ok(result) = field.value() {
-                if let Some(value) = result {
-                    match DownloadAccess::try_from(value) {
-                        Ok(download_access) => return Ok(download_access),
-                        Err(()) => {
-                            return Err(InvalidOptionError::BadValue {
-                                allowed_values: &["code", "disabled", "external", "free", "paycurtain"]
-                            });
-                        }
-                    }
+        if let Some(value) = element.field_value() {
+            match DownloadAccess::try_from(value) {
+                Ok(download_access) => return Ok(download_access),
+                Err(()) => {
+                    return Err(InvalidOptionError::BadValue {
+                        allowed_values: &["code", "disabled", "external", "free", "paycurtain"]
+                    });
                 }
             }
         }
@@ -249,35 +229,28 @@ impl FromManifest for DownloadAccess {
 
 impl FromManifest for DownloadCodes {
     fn from_manifest(
-        element: &dyn RootElement
+        element: &Element
     ) -> Result<DownloadCodes, InvalidOptionError> {
-        if let Ok(field) = element.as_field() {
-            if let Ok(items) = field.items() {
-                let vec = items
-                    .iter()
-                    .filter_map(|item| {
-                        item
-                            .value()
-                            .map(|value| {
-                                if DownloadCodes::validate_single(value) {
-                                    Ok(value.to_string())
-                                } else {
-                                    fn message(data: &CustomMessageData, _key: &str, _scope: &DerivedScope) -> String {
-                                        let value = data.string();
-                                        format!("The code {value} contains prohibited characters. Use only the characters A-z, a-z, 0-9, dashes (-) and underscores (_).")
-                                    }
+        if let Some(values) = element.item_values() {
+            let vec = values
+                .map(|value| {
+                    if DownloadCodes::validate_single(value) {
+                        Ok(value.to_string())
+                    } else {
+                        fn message(data: &CustomMessageData, _key: &str, _scope: &DerivedScope) -> String {
+                            let value = data.string();
+                            format!("The code {value} contains prohibited characters. Use only the characters A-z, a-z, 0-9, dashes (-) and underscores (_).")
+                        }
 
-                                    let data = CustomMessageData::String(value.to_string());
+                        let data = CustomMessageData::String(value.to_string());
 
-                                    return Err(InvalidOptionError::CustomMessage { data, message });
-                                }
-                            })
-                    })
-                    .collect::<Result<_, _>>()?;
+                        Err(InvalidOptionError::CustomMessage { data, message })
+                    }
+                })
+                .collect::<Result<_, _>>()?;
 
-                let download_codes = DownloadCodes(vec);
-                return Ok(download_codes);
-            }
+            let download_codes = DownloadCodes(vec);
+            return Ok(download_codes);
         }
 
         fn examples(key: &str, scope: &DerivedScope) -> String {
@@ -296,42 +269,36 @@ impl FromManifest for DownloadCodes {
 
 impl FromManifest for DownloadFormats {
     fn from_manifest(
-        element: &dyn RootElement
+        element: &Element
     ) -> Result<DownloadFormats, InvalidOptionError> {
-        if let Ok(field) = element.as_field() {
-            if let Ok(result) = field.value() {
-                if let Some(value) = result {
-                    return DownloadFormats::try_from(value)
-                        .map_err(|allowed_keys| {
-                            InvalidOptionError::BadValue {
-                                allowed_values: allowed_keys
-                            }
-                        });
-                }
-            } else if let Ok(items) = field.items() {
-                let mut download_formats = Vec::new();
+        if let Some(value) = element.field_value() {
+            return DownloadFormats::try_from(value)
+                .map_err(|allowed_keys| {
+                    InvalidOptionError::BadValue {
+                        allowed_values: allowed_keys
+                    }
+                });
+        } else if let Some(values) = element.item_values() {
+            let mut download_formats = Vec::new();
 
-                for item in items {
-                    if let Some(value) = item.value() {
-                        match DownloadFormat::try_from(value) {
-                            Ok(download_format) => {
-                                if !download_formats.contains(&download_format) {
-                                    download_formats.push(download_format);
-                                }
-                            }
-                            Err(allowed_keys) => {
-                                let error = InvalidOptionError::BadValue {
-                                    allowed_values: allowed_keys
-                                };
-
-                                return Err(error);
-                            }
+            for value in values {
+                match DownloadFormat::try_from(value) {
+                    Ok(download_format) => {
+                        if !download_formats.contains(&download_format) {
+                            download_formats.push(download_format);
                         }
                     }
-                }
+                    Err(allowed_keys) => {
+                        let error = InvalidOptionError::BadValue {
+                            allowed_values: allowed_keys
+                        };
 
-                return Ok(download_formats.into());
+                        return Err(error);
+                    }
+                }
             }
+
+            return Ok(download_formats.into());
         }
 
         fn message(_data: &CustomMessageData, key: &str, scope: &DerivedScope) -> String {
@@ -361,28 +328,24 @@ impl FromManifest for DownloadFormats {
 
 impl FromManifest for ExternalUrl {
     fn from_manifest(
-        element: &dyn RootElement
+        element: &Element
     ) -> Result<ExternalUrl, InvalidOptionError> {
-        if let Ok(field) = element.as_field() {
-            if let Ok(result) = field.value() {
-                if let Some(value) = result {
-                    return ExternalUrl::try_from(value)
-                        .map_err(|err| {
-                            fn message(data: &CustomMessageData, key: &str, scope: &DerivedScope) -> String {
-                                let err = data.string();
+        if let Some(value) = element.field_value() {
+            return ExternalUrl::try_from(value)
+                .map_err(|err| {
+                    fn message(data: &CustomMessageData, key: &str, scope: &DerivedScope) -> String {
+                        let err = data.string();
 
-                                formatdoc!(r##"
-                                    The url supplied for {scope}{key} seems to be malformed ({err}).
-                                    Only full urls (e.g. "https://example.com") are supported.
-                                "##)
-                            }
+                        formatdoc!(r##"
+                            The url supplied for {scope}{key} seems to be malformed ({err}).
+                            Only full urls (e.g. "https://example.com") are supported.
+                        "##)
+                    }
 
-                            let data = CustomMessageData::String(err.to_string());
+                    let data = CustomMessageData::String(err.to_string());
 
-                            InvalidOptionError::CustomMessage { data, message }
-                        });
-                }
-            }
+                    InvalidOptionError::CustomMessage { data, message }
+                });
         }
 
         fn examples(key: &str, scope: &DerivedScope) -> String {
@@ -399,19 +362,15 @@ impl FromManifest for ExternalUrl {
 
 impl FromManifest for ExtraDownloads {
     fn from_manifest(
-        element: &dyn RootElement
+        element: &Element
     ) -> Result<ExtraDownloads, InvalidOptionError> {
-        if let Ok(field) = element.as_field() {
-            if let Ok(result) = field.value() {
-                if let Some(value) = result {
-                    match ExtraDownloads::try_from(value) {
-                        Ok(extra_downloads) => return Ok(extra_downloads),
-                        Err(()) => {
-                            return Err(InvalidOptionError::BadValue {
-                                allowed_values: &["bundled", "bundled+separate", "disabled", "separate"]
-                            });
-                        }
-                    }
+        if let Some(value) = element.field_value() {
+            match ExtraDownloads::try_from(value) {
+                Ok(extra_downloads) => return Ok(extra_downloads),
+                Err(()) => {
+                    return Err(InvalidOptionError::BadValue {
+                        allowed_values: &["bundled", "bundled+separate", "disabled", "separate"]
+                    });
                 }
             }
         }
@@ -435,42 +394,36 @@ impl FromManifest for ExtraDownloads {
 
 impl FromManifest for Feeds {
     fn from_manifest(
-        element: &dyn RootElement
+        element: &Element
     ) -> Result<Feeds, InvalidOptionError> {
-        if let Ok(field) = element.as_field() {
-            if let Ok(result) = field.value() {
-                if let Some(value) = result {
-                    return Feeds::try_from(value)
-                        .map_err(|available_keys| {
-                            InvalidOptionError::BadValue {
-                                allowed_values: available_keys
-                            }
-                        });
-                }
-            } else if let Ok(items) = field.items() {
-                let mut feeds = Vec::new();
+        if let Some(value) = element.field_value() {
+            return Feeds::try_from(value)
+                .map_err(|available_keys| {
+                    InvalidOptionError::BadValue {
+                        allowed_values: available_keys
+                    }
+                });
+        } else if let Some(values) = element.item_values() {
+            let mut feeds = Vec::new();
 
-                for item in items {
-                    if let Some(value) = item.value() {
-                        match Feed::try_from(value) {
-                            Ok(feed) => {
-                                if !feeds.contains(&feed) {
-                                    feeds.push(feed);
-                                }
-                            }
-                            Err(allowed_keys) => {
-                                let error = InvalidOptionError::BadValue {
-                                    allowed_values: allowed_keys
-                                };
-
-                                return Err(error);
-                            }
+            for value in values {
+                match Feed::try_from(value) {
+                    Ok(feed) => {
+                        if !feeds.contains(&feed) {
+                            feeds.push(feed);
                         }
                     }
-                }
+                    Err(allowed_keys) => {
+                        let error = InvalidOptionError::BadValue {
+                            allowed_values: allowed_keys
+                        };
 
-                return Ok(feeds.into());
+                        return Err(error);
+                    }
+                }
             }
+
+            return Ok(feeds.into());
         }
 
         fn message(_data: &CustomMessageData, key: &str, scope: &DerivedScope) -> String {
@@ -500,27 +453,23 @@ impl FromManifest for Feeds {
 
 impl FromManifest for FilesystemSafeString {
     fn from_manifest(
-        element: &dyn RootElement
+        element: &Element
     ) -> Result<FilesystemSafeString, InvalidOptionError> {
-        if let Ok(field) = element.as_field() {
-            if let Ok(result) = field.value() {
-                if let Some(value) = result {
-                    return FilesystemSafeString::try_from(value)
-                        .map_err(|valid_suggestion| {
-                            fn message(data: &CustomMessageData, _key: &str, _scope: &DerivedScope) -> String {
-                                let (invalid_string, valid_suggestion) = data.double_string();
-                                formatdoc!("'{invalid_string}' is not safe for use in the filesystem, an allowed version would be '{valid_suggestion}'")
-                            }
+        if let Some(value) = element.field_value() {
+            return FilesystemSafeString::try_from(value)
+                .map_err(|valid_suggestion| {
+                    fn message(data: &CustomMessageData, _key: &str, _scope: &DerivedScope) -> String {
+                        let (invalid_string, valid_suggestion) = data.double_string();
+                        formatdoc!("'{invalid_string}' is not safe for use in the filesystem, an allowed version would be '{valid_suggestion}'")
+                    }
 
-                            let data = CustomMessageData::DoubleString((
-                                value.to_string(),
-                                valid_suggestion.to_string()
-                            ));
+                    let data = CustomMessageData::DoubleString((
+                        value.to_string(),
+                        valid_suggestion.to_string()
+                    ));
 
-                            InvalidOptionError::CustomMessage { data, message }
-                        });
-                }
-            }
+                    InvalidOptionError::CustomMessage { data, message }
+                });
         }
 
         fn examples(key: &str, scope: &DerivedScope) -> String {
@@ -537,17 +486,14 @@ impl FromManifest for FilesystemSafeString {
 
 impl FromManifest for MultilineString {
     fn from_manifest(
-        element: &dyn RootElement
+        element: &Element
     ) -> Result<MultilineString, InvalidOptionError> {
-        if let Ok(field) = element.as_embed() {
-            // TODO: We could think about supporting empty embeds
-            // as a valid in-between state (we register it but in-between
-            // it does not produce a value either). Think through.
-            if let Some(value) = field.value() {
-                let multitline_string = MultilineString::new(value);
-
-                return Ok(multitline_string)
-            }
+        // TODO: We could think about supporting empty embeds
+        // as a valid in-between state (we register it but in-between
+        // it does not produce a value either). Think through.
+        if let Some(value) = element.embed_value() {
+            let multitline_string = MultilineString::new(value);
+            return Ok(multitline_string)
         }
 
         // TODO: We won't be able to give usecase-specific examples here because
@@ -572,31 +518,27 @@ impl FromManifest for MultilineString {
 
 impl FromManifest for NaiveDate {
     fn from_manifest(
-        element: &dyn RootElement
+        element: &Element
     ) -> Result<NaiveDate, InvalidOptionError> {
-        if let Ok(field) = element.as_field() {
-            if let Ok(result) = field.value() {
-                if let Some(value) = result {
-                    match NaiveDate::parse_from_str(value, "%Y-%m-%d") {
-                        Ok(date) => return Ok(date),
-                        Err(err) => {
-                            fn message(data: &CustomMessageData, key: &str, scope: &DerivedScope) -> String {
-                                let err = data.string();
+        if let Some(value) = element.field_value() {
+            match NaiveDate::parse_from_str(value, "%Y-%m-%d") {
+                Ok(date) => return Ok(date),
+                Err(err) => {
+                    fn message(data: &CustomMessageData, key: &str, scope: &DerivedScope) -> String {
+                        let err = data.string();
 
-                                formatdoc!(r#"
-                                    {scope}{key} needs to be supplied in a YYYY-MM-DD format, e.g.:
+                        formatdoc!(r#"
+                            {scope}{key} needs to be supplied in a YYYY-MM-DD format, e.g.:
 
-                                    {scope}{key}: 1999-12-31
+                            {scope}{key}: 1999-12-31
 
-                                    The date supplied was malformed ({err}).
-                                "#)
-                            }
-
-                            let data = CustomMessageData::String(err.to_string());
-
-                            return Err(InvalidOptionError::CustomMessage { data, message });
-                        }
+                            The date supplied was malformed ({err}).
+                        "#)
                     }
+
+                    let data = CustomMessageData::String(err.to_string());
+
+                    return Err(InvalidOptionError::CustomMessage { data, message });
                 }
             }
         }
@@ -615,27 +557,23 @@ impl FromManifest for NaiveDate {
 
 impl FromManifest for Permalink {
     fn from_manifest(
-        element: &dyn RootElement
+        element: &Element
     ) -> Result<Permalink, InvalidOptionError> {
-        if let Ok(field) = element.as_field() {
-            if let Ok(result) = field.value() {
-                if let Some(value) = result {
-                    match Permalink::new(value) {
-                        Ok(permalink) => return Ok(permalink),
-                        Err(valid_suggestion) => {
-                            fn message(data: &CustomMessageData, _key: &str, _scope: &DerivedScope) -> String {
-                                let (invalid_permalink, valid_suggestion) = data.double_string();
-                                formatdoc!("'{invalid_permalink}' is not a valid permalink, an allowed version would be '{valid_suggestion}'")
-                            }
-
-                            let data = CustomMessageData::DoubleString((
-                                value.to_string(),
-                                valid_suggestion.to_string()
-                            ));
-
-                            return Err(InvalidOptionError::CustomMessage { data, message });
-                        }
+        if let Some(value) = element.field_value() {
+            match Permalink::new(value) {
+                Ok(permalink) => return Ok(permalink),
+                Err(valid_suggestion) => {
+                    fn message(data: &CustomMessageData, _key: &str, _scope: &DerivedScope) -> String {
+                        let (invalid_permalink, valid_suggestion) = data.double_string();
+                        formatdoc!("'{invalid_permalink}' is not a valid permalink, an allowed version would be '{valid_suggestion}'")
                     }
+
+                    let data = CustomMessageData::DoubleString((
+                        value.to_string(),
+                        valid_suggestion.to_string()
+                    ));
+
+                    return Err(InvalidOptionError::CustomMessage { data, message });
                 }
             }
         }
@@ -654,19 +592,15 @@ impl FromManifest for Permalink {
 
 impl FromManifest for PlatformIntegration {
     fn from_manifest(
-        element: &dyn RootElement
+        element: &Element
     ) -> Result<PlatformIntegration, InvalidOptionError> {
-        if let Ok(field) = element.as_field() {
-            if let Ok(result) = field.value() {
-                if let Some(value) = result {
-                    match PlatformIntegration::try_from(value) {
-                        Ok(platform_integration) => return Ok(platform_integration),
-                        Err(()) => {
-                            return Err(InvalidOptionError::BadValue {
-                                allowed_values: &PlatformIntegration::ALL_KEYS
-                            });
-                        }
-                    }
+        if let Some(value) = element.field_value() {
+            match PlatformIntegration::try_from(value) {
+                Ok(platform_integration) => return Ok(platform_integration),
+                Err(()) => {
+                    return Err(InvalidOptionError::BadValue {
+                        allowed_values: &PlatformIntegration::ALL_KEYS
+                    });
                 }
             }
         }
@@ -694,19 +628,15 @@ impl FromManifest for PlatformIntegration {
 
 impl FromManifest for Presentation {
     fn from_manifest(
-        element: &dyn RootElement
+        element: &Element
     ) -> Result<Presentation, InvalidOptionError> {
-        if let Ok(field) = element.as_field() {
-            if let Ok(result) = field.value() {
-                if let Some(value) = result {
-                    match Presentation::try_from(value) {
-                        Ok(presentation) => return Ok(presentation),
-                        Err(()) => {
-                            return Err(InvalidOptionError::BadValue {
-                                allowed_values: &["album", "podcast"]
-                            });
-                        }
-                    }
+        if let Some(value) = element.field_value() {
+            match Presentation::try_from(value) {
+                Ok(presentation) => return Ok(presentation),
+                Err(()) => {
+                    return Err(InvalidOptionError::BadValue {
+                        allowed_values: &["album", "podcast"]
+                    });
                 }
             }
         }
@@ -726,34 +656,30 @@ impl FromManifest for Presentation {
 
 impl FromManifest for Price {
     fn from_manifest(
-        element: &dyn RootElement
+        element: &Element
     ) -> Result<Price, InvalidOptionError> {
-        if let Ok(field) = element.as_field() {
-            if let Ok(result) = field.value() {
-                if let Some(value) = result {
-                    match Price::try_from(value) {
-                        Ok(price) => return Ok(price),
-                        Err(err) => {
-                            fn message(data: &CustomMessageData, key: &str, scope: &DerivedScope) -> String {
-                                let err = data.string();
+        if let Some(value) = element.field_value() {
+            match Price::try_from(value) {
+                Ok(price) => return Ok(price),
+                Err(err) => {
+                    fn message(data: &CustomMessageData, key: &str, scope: &DerivedScope) -> String {
+                        let err = data.string();
 
-                                formatdoc!(r#"
-                                    {scope}price needs to be provided with a currency and price (range) value, e.g.:
+                        formatdoc!(r#"
+                            {scope}price needs to be provided with a currency and price (range) value, e.g.:
 
-                                    {scope}{key}: USD 0+
-                                    {scope}{key}: 3.50 GBP
-                                    {scope}{key}: INR 230+
-                                    {scope}{key}: JPY 400-800
+                            {scope}{key}: USD 0+
+                            {scope}{key}: 3.50 GBP
+                            {scope}{key}: INR 230+
+                            {scope}{key}: JPY 400-800
 
-                                    The price supplied was invalid ({err}).
-                                "#)
-                            }
-
-                            let data = CustomMessageData::String(err.to_string());
-
-                            return Err(InvalidOptionError::CustomMessage { data, message });
-                        }
+                            The price supplied was invalid ({err}).
+                        "#)
                     }
+
+                    let data = CustomMessageData::String(err.to_string());
+
+                    return Err(InvalidOptionError::CustomMessage { data, message });
                 }
             }
         }
@@ -775,24 +701,22 @@ impl FromManifest for Price {
 
 impl FromManifest for SiteMetadata {
     fn from_manifest(
-        element: &dyn RootElement
+        element: &Element
     ) -> Result<SiteMetadata, InvalidOptionError> {
-        if let Ok(field) = element.as_embed() {
-            if let Some(value) = field.value() {
-                match SiteMetadata::parse(value) {
-                    Ok(site_metadata) => {
-                        return Ok(site_metadata);
+        if let Some(value) = element.embed_value() {
+            match SiteMetadata::parse(value) {
+                Ok(site_metadata) => {
+                    return Ok(site_metadata);
+                }
+                Err(err) => {
+                    fn message(data: &CustomMessageData, _key: &str, _scope: &DerivedScope) -> String {
+                        let err = data.string();
+                        format!("The given site_metadata has (an) issue(s): {err}")
                     }
-                    Err(err) => {
-                        fn message(data: &CustomMessageData, _key: &str, _scope: &DerivedScope) -> String {
-                            let err = data.string();
-                            format!("The given site_metadata has (an) issue(s): {err}")
-                        }
 
-                        let data = CustomMessageData::String(err.to_string());
+                    let data = CustomMessageData::String(err.to_string());
 
-                        return Err(InvalidOptionError::CustomMessage { data, message });
-                    }
+                    return Err(InvalidOptionError::CustomMessage { data, message });
                 }
             }
         }
@@ -813,28 +737,24 @@ impl FromManifest for SiteMetadata {
 
 impl FromManifest for SiteUrl {
     fn from_manifest(
-        element: &dyn RootElement
+        element: &Element
     ) -> Result<SiteUrl, InvalidOptionError> {
-        if let Ok(field) = element.as_field() {
-            if let Ok(result) = field.value() {
-                if let Some(value) = result {
-                    match SiteUrl::parse(value) {
-                        Ok(site_url) => return Ok(site_url),
-                        Err(err) => {
-                            fn message(data: &CustomMessageData, key: &str, scope: &DerivedScope) -> String {
-                                let err = data.string();
+        if let Some(value) = element.field_value() {
+            match SiteUrl::parse(value) {
+                Ok(site_url) => return Ok(site_url),
+                Err(err) => {
+                    fn message(data: &CustomMessageData, key: &str, scope: &DerivedScope) -> String {
+                        let err = data.string();
 
-                                formatdoc!(r##"
-                                    The url supplied for {scope}{key} seems to be malformed ({err}).
-                                    Only full urls (e.g. "https://example.com") are supported.
-                                "##)
-                            }
-
-                            let data = CustomMessageData::String(err.to_string());
-
-                            return Err(InvalidOptionError::CustomMessage { data, message });
-                        }
+                        formatdoc!(r##"
+                            The url supplied for {scope}{key} seems to be malformed ({err}).
+                            Only full urls (e.g. "https://example.com") are supported.
+                        "##)
                     }
+
+                    let data = CustomMessageData::String(err.to_string());
+
+                    return Err(InvalidOptionError::CustomMessage { data, message });
                 }
             }
         }
@@ -853,19 +773,15 @@ impl FromManifest for SiteUrl {
 
 impl FromManifest for StreamingQuality {
     fn from_manifest(
-        element: &dyn RootElement
+        element: &Element
     ) -> Result<StreamingQuality, InvalidOptionError> {
-        if let Ok(field) = element.as_field() {
-            if let Ok(result) = field.value() {
-                if let Some(value) = result {
-                    match StreamingQuality::try_from(value) {
-                        Ok(streaming_quality) => return Ok(streaming_quality),
-                        Err(()) => {
-                            return Err(InvalidOptionError::BadValue {
-                                allowed_values: &StreamingQuality::ALL_KEYS
-                            });
-                        }
-                    }
+        if let Some(value) = element.field_value() {
+            match StreamingQuality::try_from(value) {
+                Ok(streaming_quality) => return Ok(streaming_quality),
+                Err(()) => {
+                    return Err(InvalidOptionError::BadValue {
+                        allowed_values: &StreamingQuality::ALL_KEYS
+                    });
                 }
             }
         }
@@ -893,14 +809,10 @@ impl FromManifest for StreamingQuality {
 
 impl FromManifest for String {
     fn from_manifest(
-        element: &dyn RootElement
+        element: &Element
     ) -> Result<String, InvalidOptionError> {
-        if let Ok(field) = element.as_field() {
-            if let Ok(result) = field.value() {
-                if let Some(value) = result {
-                    return Ok(value.to_string())
-                }
-            }
+        if let Some(value) = element.field_value() {
+            return Ok(value.to_string())
         }
 
         fn examples(key: &str, scope: &DerivedScope) -> String {
@@ -925,27 +837,25 @@ impl FromManifest for String {
 
 impl FromManifest for Synopsis {
     fn from_manifest(
-        element: &dyn RootElement
+        element: &Element
     ) -> Result<Synopsis, InvalidOptionError> {
-        if let Ok(field) = element.as_embed() {
-            // TODO: We could think about supporting empty embeds
-            // as a valid in-between state (we register it but in-between
-            // it does not produce a value either). Think through.
-            if let Some(value) = field.value() {
-                match Synopsis::try_from(value) {
-                    Ok(synopsis) => return Ok(synopsis),
-                    Err(chars_count) => {
-                        fn message(data: &CustomMessageData, key: &str, scope: &DerivedScope) -> String {
-                            let chars_count = data.usize();
-                            let max_chars = Synopsis::MAX_CHARS;
+        // TODO: We could think about supporting empty embeds
+        // as a valid in-between state (we register it but in-between
+        // it does not produce a value either). Think through.
+        if let Some(value) = element.embed_value() {
+            match Synopsis::try_from(value) {
+                Ok(synopsis) => return Ok(synopsis),
+                Err(chars_count) => {
+                    fn message(data: &CustomMessageData, key: &str, scope: &DerivedScope) -> String {
+                        let chars_count = data.usize();
+                        let max_chars = Synopsis::MAX_CHARS;
 
-                            format!("{scope}{key} may use a maximum of {max_chars} characters, but {chars_count} characters were encountered")
-                        }
-
-                        let data = CustomMessageData::Usize(chars_count);
-
-                        return Err(InvalidOptionError::CustomMessage { data, message });
+                        format!("{scope}{key} may use a maximum of {max_chars} characters, but {chars_count} characters were encountered")
                     }
+
+                    let data = CustomMessageData::Usize(chars_count);
+
+                    return Err(InvalidOptionError::CustomMessage { data, message });
                 }
             }
         }
@@ -966,43 +876,39 @@ impl FromManifest for Synopsis {
 
 impl FromManifest for TagAgenda {
     fn from_manifest(
-        element: &dyn RootElement
+        element: &Element
     ) -> Result<TagAgenda, InvalidOptionError> {
-        if let Ok(field) = element.as_field() {
-            if let Ok(result) = field.value() {
-                if let Some(value) = result {
-                    match value {
-                        "copy" => return Ok(TagAgenda::Copy),
-                        "normalize" => return Ok(TagAgenda::normalize()),
-                        "remove" => return Ok(TagAgenda::Remove),
-                        _ => {
-                            return Err(InvalidOptionError::BadValue {
-                                allowed_values: &["copy", "normalize", "remove"]
-                            });
-                        }
-                    }
+        if let Some(value) = element.field_value() {
+            match value {
+                "copy" => return Ok(TagAgenda::Copy),
+                "normalize" => return Ok(TagAgenda::normalize()),
+                "remove" => return Ok(TagAgenda::Remove),
+                _ => {
+                    return Err(InvalidOptionError::BadValue {
+                        allowed_values: &["copy", "normalize", "remove"]
+                    });
                 }
-            } else if let Ok(attributes) = field.attributes() {
-                let mut tag_agenda = TagAgenda::Remove;
-
-                for attribute in attributes {
-                    if let Some(value) = attribute.value() {
-                        if let Err(err) = tag_agenda.set(attribute.key(), value) {
-                            fn message(data: &CustomMessageData, _key: &str, _scope: &DerivedScope) -> String {
-                                // TODO: Improve/follow up
-                                let err = data.string();
-                                err.to_string()
-                            }
-
-                            let data = CustomMessageData::String(err.to_string());
-
-                            return Err(InvalidOptionError::CustomMessage { data, message });
-                        }
-                    }
-                }
-
-                return Ok(tag_agenda);
             }
+        } else if let Some(attributes) = element.attributes() {
+            let mut tag_agenda = TagAgenda::Remove;
+
+            for attribute in attributes {
+                if let Some(value) = attribute.value() {
+                    if let Err(err) = tag_agenda.set(attribute.key(), value) {
+                        fn message(data: &CustomMessageData, _key: &str, _scope: &DerivedScope) -> String {
+                            // TODO: Improve/follow up
+                            let err = data.string();
+                            err.to_string()
+                        }
+
+                        let data = CustomMessageData::String(err.to_string());
+
+                        return Err(InvalidOptionError::CustomMessage { data, message });
+                    }
+                }
+            }
+
+            return Ok(tag_agenda);
         }
 
         // TODO: Implement
@@ -1017,19 +923,15 @@ impl FromManifest for TagAgenda {
 
 impl FromManifest for ThemeFont {
     fn from_manifest(
-        element: &dyn RootElement
+        element: &Element
     ) -> Result<ThemeFont, InvalidOptionError> {
-        if let Ok(field) = element.as_field() {
-            if let Ok(result) = field.value() {
-                if let Some(value) = result {
-                    match ThemeFont::try_from(value) {
-                        Ok(theme_font) => return Ok(theme_font),
-                        Err(()) => {
-                            return Err(InvalidOptionError::BadValue {
-                                allowed_values: &ThemeFont::ALL_KEYS
-                            });
-                        }
-                    }
+        if let Some(value) = element.field_value() {
+            match ThemeFont::try_from(value) {
+                Ok(theme_font) => return Ok(theme_font),
+                Err(()) => {
+                    return Err(InvalidOptionError::BadValue {
+                        allowed_values: &ThemeFont::ALL_KEYS
+                    });
                 }
             }
         }
@@ -1057,19 +959,15 @@ impl FromManifest for ThemeFont {
 
 impl FromManifest for ThemeMode {
     fn from_manifest(
-        element: &dyn RootElement
+        element: &Element
     ) -> Result<ThemeMode, InvalidOptionError> {
-        if let Ok(field) = element.as_field() {
-            if let Ok(result) = field.value() {
-                if let Some(value) = result {
-                    match ThemeMode::try_from(value) {
-                        Ok(theme_mode) => return Ok(theme_mode),
-                        Err(()) => {
-                            return Err(InvalidOptionError::BadValue {
-                                allowed_values: &["adaptive", "dark", "light"]
-                            });
-                        }
-                    }
+        if let Some(value) = element.field_value() {
+            match ThemeMode::try_from(value) {
+                Ok(theme_mode) => return Ok(theme_mode),
+                Err(()) => {
+                    return Err(InvalidOptionError::BadValue {
+                        allowed_values: &["adaptive", "dark", "light"]
+                    });
                 }
             }
         }
@@ -1088,19 +986,15 @@ impl FromManifest for ThemeMode {
 
 impl FromManifest for TrackNumbering {
     fn from_manifest(
-        element: &dyn RootElement
+        element: &Element
     ) -> Result<TrackNumbering, InvalidOptionError> {
-        if let Ok(field) = element.as_field() {
-            if let Ok(result) = field.value() {
-                if let Some(value) = result {
-                    match TrackNumbering::try_from(value) {
-                        Ok(track_numbering) => return Ok(track_numbering),
-                        Err(()) => {
-                            return Err(InvalidOptionError::BadValue {
-                                allowed_values: &TrackNumbering::ALL_KEYS
-                            });
-                        }
-                    }
+        if let Some(value) = element.field_value() {
+            match TrackNumbering::try_from(value) {
+                Ok(track_numbering) => return Ok(track_numbering),
+                Err(()) => {
+                    return Err(InvalidOptionError::BadValue {
+                        allowed_values: &TrackNumbering::ALL_KEYS
+                    });
                 }
             }
         }
@@ -1128,31 +1022,27 @@ impl FromManifest for TrackNumbering {
 
 impl FromManifest for u32 {
     fn from_manifest(
-        element: &dyn RootElement
+        element: &Element
     ) -> Result<u32, InvalidOptionError> {
-        if let Ok(field) = element.as_field() {
-            if let Ok(result) = field.value() {
-                if let Some(value) = result {
-                    match value.parse() {
-                        Ok(number) => return Ok(number),
-                        Err(err) => {
-                            fn message(data: &CustomMessageData, key: &str, scope: &DerivedScope) -> String {
-                                let err = data.string();
+        if let Some(value) = element.field_value() {
+            match value.parse() {
+                Ok(number) => return Ok(number),
+                Err(err) => {
+                    fn message(data: &CustomMessageData, key: &str, scope: &DerivedScope) -> String {
+                        let err = data.string();
 
-                                formatdoc!(r#"
-                                    {scope}{key} needs to be supplied as a number, e.g.:
+                        formatdoc!(r#"
+                            {scope}{key} needs to be supplied as a number, e.g.:
 
-                                    {scope}{key}: 13
+                            {scope}{key}: 13
 
-                                    The supplied value was not a number ({err}).
-                                "#)
-                            }
-
-                            let data = CustomMessageData::String(err.to_string());
-
-                            return Err(InvalidOptionError::CustomMessage { data, message });
-                        }
+                            The supplied value was not a number ({err}).
+                        "#)
                     }
+
+                    let data = CustomMessageData::String(err.to_string());
+
+                    return Err(InvalidOptionError::CustomMessage { data, message });
                 }
             }
         }
@@ -1171,51 +1061,48 @@ impl FromManifest for u32 {
 
 impl FromManifest for Vec<DownloadLink> {
     fn from_manifest(
-        element: &dyn RootElement
+        element: &Element
     ) -> Result<Vec<DownloadLink>, InvalidOptionError> {
-        if let Ok(field) = element.as_field() {
-            if let Ok(attributes) = field.attributes() {
-                let vec = attributes
-                    .iter()
-                    .map(|attribute| {
-                        let label = attribute.key();
+        if let Some(attributes) = element.attributes() {
+            let vec = attributes
+                .map(|attribute| {
+                    let label = attribute.key();
 
-                        if let Some(value) = attribute.value() {
-                           DownloadLink::new(label, value)
-                                .map_err(|err| {
-                                    fn message(data: &CustomMessageData, _key: &str, _scope: &DerivedScope) -> String {
-                                        let err = data.string();
+                    if let Some(value) = attribute.value() {
+                       DownloadLink::new(label, value)
+                            .map_err(|err| {
+                                fn message(data: &CustomMessageData, _key: &str, _scope: &DerivedScope) -> String {
+                                    let err = data.string();
 
-                                        formatdoc!(r##"
-                                            The download link supplied seems to be malformed ({err}).
-                                            Only full urls (e.g. "https://example.com") are supported.
-                                        "##)
-                                    }
+                                    formatdoc!(r##"
+                                        The download link supplied seems to be malformed ({err}).
+                                        Only full urls (e.g. "https://example.com") are supported.
+                                    "##)
+                                }
 
-                                    let data = CustomMessageData::String(err.to_string());
+                                let data = CustomMessageData::String(err.to_string());
 
-                                    InvalidOptionError::CustomMessage { data, message }
-                                })
-                        } else {
-                            fn message(_data: &CustomMessageData, key: &str, scope: &DerivedScope) -> String {
-                                formatdoc!(r#"
-                                    The {scope}{key} setting must always supply urls, e.g.:
+                                InvalidOptionError::CustomMessage { data, message }
+                            })
+                    } else {
+                        fn message(_data: &CustomMessageData, key: &str, scope: &DerivedScope) -> String {
+                            formatdoc!(r#"
+                                The {scope}{key} setting must always supply urls, e.g.:
 
-                                    {scope}{key}:
-                                    Album = https://example.com/album/
-                                    Entire collection = https://example.com/entire-collection/
-                                "#)
-                            }
-
-                            let data = CustomMessageData::None;
-
-                            Err(InvalidOptionError::CustomMessage { data, message })
+                                {scope}{key}:
+                                Album = https://example.com/album/
+                                Entire collection = https://example.com/entire-collection/
+                            "#)
                         }
-                    })
-                    .collect::<Result<Vec<_>, _>>()?;
 
-                return Ok(vec);
-            }
+                        let data = CustomMessageData::None;
+
+                        Err(InvalidOptionError::CustomMessage { data, message })
+                    }
+                })
+                .collect::<Result<_, _>>()?;
+
+            return Ok(vec);
         }
 
         fn examples(key: &str, scope: &DerivedScope) -> String {
@@ -1234,54 +1121,51 @@ impl FromManifest for Vec<DownloadLink> {
 
 impl FromManifest for Vec<Link> {
     fn from_manifest(
-        element: &dyn RootElement
+        element: &Element
     ) -> Result<Vec<Link>, InvalidOptionError> {
-        if let Ok(field) = element.as_field() {
-            if let Ok(attributes) = field.attributes() {
-                let vec = attributes
-                    .iter()
-                    .map(|attribute| {
-                        let label = attribute.key();
+        if let Some(attributes) = element.attributes() {
+            let vec = attributes
+                .map(|attribute| {
+                    let label = attribute.key();
 
-                        if let Some(value) = attribute.value() {
-                           match Link::new(label, value) {
-                                Ok(link) => Ok(link),
-                                Err(err) => {
-                                    fn message(data: &CustomMessageData, _key: &str, _scope: &DerivedScope) -> String {
-                                        let err = data.string();
+                    if let Some(value) = attribute.value() {
+                       match Link::new(label, value) {
+                            Ok(link) => Ok(link),
+                            Err(err) => {
+                                fn message(data: &CustomMessageData, _key: &str, _scope: &DerivedScope) -> String {
+                                    let err = data.string();
 
-                                        formatdoc!(r##"
-                                            The url supplied for the link seems to be malformed ({err}).
-                                            Full urls (e.g. "https://example.com") and internal references (e.g. "#example") are supported.
-                                        "##)
-                                    }
-
-                                    let data = CustomMessageData::String(err.to_string());
-
-                                    Err(InvalidOptionError::CustomMessage { data, message })
+                                    formatdoc!(r##"
+                                        The url supplied for the link seems to be malformed ({err}).
+                                        Full urls (e.g. "https://example.com") and internal references (e.g. "#example") are supported.
+                                    "##)
                                 }
+
+                                let data = CustomMessageData::String(err.to_string());
+
+                                Err(InvalidOptionError::CustomMessage { data, message })
                             }
-                        } else {
-                            fn message(_data: &CustomMessageData, key: &str, scope: &DerivedScope) -> String {
-                                formatdoc!(r#"
-                                    The {scope}{key} setting must always supply urls or anchors, e.g.:
-
-                                    {scope}{key}:
-                                    URL Example = https://example.com
-                                    Anchor example = #anchor
-                                    `Example: Escaped Label` = https://example.com/escaped
-                                "#)
-                            }
-
-                            let data = CustomMessageData::None;
-
-                            Err(InvalidOptionError::CustomMessage { data, message })
                         }
-                    })
-                    .collect::<Result<Vec<_>, _>>()?;
+                    } else {
+                        fn message(_data: &CustomMessageData, key: &str, scope: &DerivedScope) -> String {
+                            formatdoc!(r#"
+                                The {scope}{key} setting must always supply urls or anchors, e.g.:
 
-                return Ok(vec);
-            }
+                                {scope}{key}:
+                                URL Example = https://example.com
+                                Anchor example = #anchor
+                                `Example: Escaped Label` = https://example.com/escaped
+                            "#)
+                        }
+
+                        let data = CustomMessageData::None;
+
+                        Err(InvalidOptionError::CustomMessage { data, message })
+                    }
+                })
+                .collect::<Result<_, _>>()?;
+
+            return Ok(vec);
         }
 
         fn examples(key: &str, scope: &DerivedScope) -> String {
@@ -1301,44 +1185,37 @@ impl FromManifest for Vec<Link> {
 
 impl FromManifest for Vec<PodcastCategory> {
     fn from_manifest(
-        element: &dyn RootElement
+        element: &Element
     ) -> Result<Vec<PodcastCategory>, InvalidOptionError> {
-        if let Ok(field) = element.as_field() {
-            if let Ok(items) = field.items() {
-                let vec = items
-                    .iter()
-                    .filter_map(|item| {
-                        item
-                            .value()
-                            .map(|value| {
-                                match PodcastCategory::try_from(value) {
-                                    Ok(podcast_category) => Ok(podcast_category),
-                                    Err(()) => {
-                                        fn message(data: &CustomMessageData, key: &str, scope: &DerivedScope) -> String {
-                                            let value = data.string();
+        if let Some(values) = element.item_values() {
+            let vec = values
+                .map(|value| {
+                    match PodcastCategory::try_from(value) {
+                        Ok(podcast_category) => Ok(podcast_category),
+                        Err(()) => {
+                            fn message(data: &CustomMessageData, key: &str, scope: &DerivedScope) -> String {
+                                let value = data.string();
 
-                                            formatdoc!(r#"
-                                                Each podcast category in {scope}{key} needs to supply a top level category and optionally a subcategory, e.g.:
+                                formatdoc!(r#"
+                                    Each podcast category in {scope}{key} needs to supply a top level category and optionally a subcategory, e.g.:
 
-                                                {scope}{key}:
-                                                - Arts
-                                                - Fiction > Drama
+                                    {scope}{key}:
+                                    - Arts
+                                    - Fiction > Drama
 
-                                                Your input {value} contained two category/subcategory separators ('>'), therefore it could not be parsed.
-                                            "#)
-                                        }
+                                    Your input {value} contained two category/subcategory separators ('>'), therefore it could not be parsed.
+                                "#)
+                            }
 
-                                        let data = CustomMessageData::String(value.to_string());
+                            let data = CustomMessageData::String(value.to_string());
 
-                                        return Err(InvalidOptionError::CustomMessage { data, message });
-                                    }
-                                }
-                            })
-                    })
-                    .collect::<Result<Vec<_>, _>>()?;
+                            Err(InvalidOptionError::CustomMessage { data, message })
+                        }
+                    }
+                })
+                .collect::<Result<_, _>>()?;
 
-                return Ok(vec);
-            }
+            return Ok(vec);
         }
 
         fn examples(key: &str, scope: &DerivedScope) -> String {
@@ -1357,17 +1234,14 @@ impl FromManifest for Vec<PodcastCategory> {
 
 impl FromManifest for Vec<String> {
     fn from_manifest(
-        element: &dyn RootElement
+        element: &Element
     ) -> Result<Vec<String>, InvalidOptionError> {
-        if let Ok(field) = element.as_field() {
-            if let Ok(items) = field.items() {
-                let vec = items
-                    .iter()
-                    .filter_map(|item| item.value().map(|value| value.to_string()))
-                    .collect();
+        if let Some(values) = element.item_values() {
+            let vec = values
+                .map(|value| value.to_string())
+                .collect();
 
-                return Ok(vec);
-            }
+            return Ok(vec);
         }
 
         fn examples(key: &str, scope: &DerivedScope) -> String {
@@ -1386,19 +1260,15 @@ impl FromManifest for Vec<String> {
 
 impl FromManifest for Waveforms {
     fn from_manifest(
-        element: &dyn RootElement
+        element: &Element
     ) -> Result<Waveforms, InvalidOptionError> {
-        if let Ok(field) = element.as_field() {
-            if let Ok(result) = field.value() {
-                if let Some(value) = result {
-                    match Waveforms::try_from(value) {
-                        Ok(waveforms) => return Ok(waveforms),
-                        Err(()) => {
-                            return Err(InvalidOptionError::BadValue {
-                                allowed_values: &["absolute", "relative", "disabled"]
-                            });
-                        }
-                    }
+        if let Some(value) = element.field_value() {
+            match Waveforms::try_from(value) {
+                Ok(waveforms) => return Ok(waveforms),
+                Err(()) => {
+                    return Err(InvalidOptionError::BadValue {
+                        allowed_values: &["absolute", "relative", "disabled"]
+                    });
                 }
             }
         }
@@ -1417,19 +1287,15 @@ impl FromManifest for Waveforms {
 
 impl FromManifest for YesBool {
     fn from_manifest(
-        element: &dyn RootElement
+        element: &Element
     ) -> Result<YesBool, InvalidOptionError> {
-        if let Ok(field) = element.as_field() {
-            if let Ok(result) = field.value() {
-                if let Some(value) = result {
-                    return YesBool::try_from(value)
-                        .map_err(|allowed_keys| {
-                            InvalidOptionError::BadValue {
-                                allowed_values: allowed_keys
-                            }
-                        });
-                }
-            }
+        if let Some(value) = element.field_value() {
+            return YesBool::try_from(value)
+                .map_err(|allowed_keys| {
+                    InvalidOptionError::BadValue {
+                        allowed_values: allowed_keys
+                    }
+                });
         }
 
         fn examples(key: &str, scope: &DerivedScope) -> String {

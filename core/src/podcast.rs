@@ -3,7 +3,7 @@
 
 use std::sync::LazyLock;
 
-use enolib::RootElement;
+use enolib::Element;
 use serde_derive::{Deserialize, Serialize};
 
 use crate::{
@@ -152,7 +152,7 @@ impl PodcastDefaults {
 
     pub fn from_manifest(
         &mut self,
-        element: &dyn RootElement,
+        element: &Element,
         key: &str
     ) -> Result<(), UnrecognizedOptionError> {
         match key {
@@ -205,7 +205,7 @@ impl PodcastOptions {
 
     pub fn from_manifest(
         &mut self,
-        element: &dyn RootElement,
+        element: &Element,
         explicit_scope: bool,
         key: &str
     ) -> Result<(), UnrecognizedOptionError> {

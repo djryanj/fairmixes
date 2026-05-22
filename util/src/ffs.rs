@@ -46,6 +46,16 @@ pub fn canonicalize(
         .map_err(|error| Error::read(error, path))
 }
 
+/// A drop-in replacement for fs::copy that returns a richer error type
+/// including e.g. the path which was attempted to be copied.
+pub fn copy(
+    from: impl AsRef<Path>,
+    to: impl AsRef<Path>,
+) -> Result<u64, Error> {
+    fs::copy(&from, &to)
+        .map_err(|error| Error::copy(error, from.as_ref(), to.as_ref()))
+}
+
 /// A drop-in replacement for fs::create_dir that returns a richer error type
 /// including e.g. the path which was attempted to be created.
 pub fn create_dir(

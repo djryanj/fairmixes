@@ -228,7 +228,7 @@ m3u: enabled
 To disable the M3U playlist for a catalog:
 
 ```eno
-m3u: catalog
+m3u: disabled
 ```
 
 ## catalog.more @setting

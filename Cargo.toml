@@ -8,6 +8,7 @@ members = [
     "desktop",
     "docs",
     "icons",
+    "migrate",
     "renderer",
     "translations",
     "util",
@@ -35,7 +36,7 @@ claxon = "0.4.3"
 ctrlc = "3.5.2"
 dirs = "6.0.0"
 dunce = "1.0.5"
-enolib = { git = "https://codeberg.org/simonrepp/enolib-rs", tag = "0.7.0" }
+enolib = { git = "https://codeberg.org/simonrepp/enolib-rs", tag = "0.8.0" }
 env_logger = "0.11.9"
 hound = "3.5.1"
 id3 = "1.16.3"

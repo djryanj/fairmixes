@@ -144,7 +144,7 @@ impl Multitrack {
                             cache,
                             context,
                             &dir,
-                            &**element,
+                            element,
                             scope.explicit,
                             key
                         )
@@ -154,7 +154,7 @@ impl Multitrack {
                             cache,
                             context,
                             &dir,
-                            &**element,
+                            element,
                             key
                         )
                     }
@@ -163,7 +163,7 @@ impl Multitrack {
                             cache,
                             context,
                             &dir,
-                            &**element,
+                            element,
                             key
                         )
                     }
@@ -171,7 +171,7 @@ impl Multitrack {
 
                 if let Err(error) = result {
                     self.manifest.register_invalid(
-                        &**element,
+                        element,
                         error,
                         key,
                         scope

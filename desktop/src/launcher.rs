@@ -20,6 +20,7 @@ use crate::{
     LauncherWindow
 };
 use crate::open_editor;
+use crate::open_migrator;
 use crate::open_url;
 use crate::popup;
 
@@ -46,9 +47,23 @@ pub fn languages() -> ModelRc<SharedString> {
     Rc::new(VecModel::from(languages.clone())).into()
 }
 
+pub fn open_editor_or_migrator(
+    launcher_config: &Arc<LauncherConfig>,
+    site_dir: PathBuf
+) {
+    if faircamp_migrate::detect_v1(&site_dir) {
+        let launcher_config = Arc::clone(launcher_config);
+
+        open_migrator(launcher_config, site_dir);
+    } else {
+        let editor_config = Arc::clone(&launcher_config.editor_config);
+
+        open_editor(editor_config, site_dir);
+    }
+}
+
 pub fn run() {
     let launcher_config = LauncherConfig::retrieve_or_initialize();
-
     let launcher_config = Arc::new(launcher_config);
 
     let launcher_window = LauncherWindow::new().unwrap();
@@ -68,20 +83,23 @@ pub fn run() {
 
     launcher_window.set_active_language(active_language.label.into());
 
-    let launcher_config_clone = Arc::clone(&launcher_config);
-    let launcher_window_weak = launcher_window.as_weak();
-    launcher_actions.on_change_language(move |language_label| {
-        let launcher_window = launcher_window_weak.unwrap();
+    {
+        let launcher_config = Arc::clone(&launcher_config);
+        let launcher_window_weak = launcher_window.as_weak();
 
-        let language = LANGUAGES
-            .iter()
-            .find(|language| language.label == language_label.as_str())
-            .unwrap();
+        launcher_actions.on_change_language(move |language_label| {
+            let launcher_window = launcher_window_weak.unwrap();
 
-        slint::select_bundled_translation(language.code).unwrap();
-        launcher_window.set_active_language(language.label.into());
-        launcher_config_clone.set_language(language.code.to_string());
-    });
+            let language = LANGUAGES
+                .iter()
+                .find(|language| language.label == language_label.as_str())
+                .unwrap();
+
+            slint::select_bundled_translation(language.code).unwrap();
+            launcher_window.set_active_language(language.label.into());
+            launcher_config.set_language(language.code.to_string());
+        });
+    }
 
     let mut bookmarks: Vec<BookmarkData> = launcher_config.site_bookmarks
         .lock()
@@ -95,72 +113,68 @@ pub fn run() {
 
     launcher_actions.on_close(|| slint::quit_event_loop().unwrap());
 
-    launcher_actions.on_create_site({
-        let launcher_config_clone = Arc::clone(&launcher_config);
+    {
+        let launcher_config = Arc::clone(&launcher_config);
         let launcher_window_weak = launcher_window.as_weak();
 
-        move || {
+        launcher_actions.on_create_site(move || {
             let dir_option = FileDialog::new().pick_folder();
 
             if let Some(dir) = dir_option {
                 let launcher_window = launcher_window_weak.unwrap();
                 launcher_window.hide().unwrap();
 
-                launcher_config_clone.add_bookmark(&dir);
+                launcher_config.add_bookmark(&dir);
 
-                let editor_config = Arc::clone(&launcher_config_clone.editor_config);
+                let editor_config = Arc::clone(&launcher_config.editor_config);
 
                 open_editor(
                     editor_config,
                     dir
                 );
             }
-        }
-    });
+        });
+    }
 
-    launcher_actions.on_locate_site({
-        let launcher_config_clone = Arc::clone(&launcher_config);
+    {
+        let launcher_config = Arc::clone(&launcher_config);
         let launcher_window_weak = launcher_window.as_weak();
 
-        move || {
+        launcher_actions.on_locate_site(move || {
             let dir_option = FileDialog::new().pick_folder();
 
             if let Some(dir) = dir_option {
                 let launcher_window = launcher_window_weak.unwrap();
                 launcher_window.hide().unwrap();
 
-                launcher_config_clone.add_bookmark(&dir);
+                launcher_config.add_bookmark(&dir);
 
-                let editor_config = Arc::clone(&launcher_config_clone.editor_config);
-
-                open_editor(
-                    editor_config,
+                open_editor_or_migrator(
+                    &launcher_config,
                     dir
                 );
             }
-        }
-    });
+        });
+    }
 
-    launcher_actions.on_open_editor({
-        let launcher_config_clone = Arc::clone(&launcher_config);
+    {
+        let launcher_config = Arc::clone(&launcher_config);
         let launcher_window_weak = launcher_window.as_weak();
 
-        move |path| {
+        launcher_actions.on_open_editor(move |path| {
             let launcher_window = launcher_window_weak.unwrap();
             launcher_window.hide().unwrap();
 
             let site_dir = PathBuf::from(path.as_str());
 
-            launcher_config_clone.bump_bookmark(&site_dir);
+            launcher_config.bump_bookmark(&site_dir);
 
-            let editor_config = Arc::clone(&launcher_config_clone.editor_config);
-
-            open_editor(
-                editor_config,
+            open_editor_or_migrator(
+                &launcher_config,
                 site_dir
             );
-        }
-    });
+        });
+    }
 
     launcher_actions.on_open_file_browser({
         move |path| {
@@ -173,11 +187,11 @@ pub fn run() {
 
     launcher_actions.on_open_url(open_url);
 
-    launcher_actions.on_remove_bookmark({
-        let launcher_config_clone = Arc::clone(&launcher_config);
+    {
+        let launcher_config = Arc::clone(&launcher_config);
         let launcher_window_weak = launcher_window.as_weak();
 
-        move |path| {
+        launcher_actions.on_remove_bookmark(move |path| {
             let launcher_window = launcher_window_weak.unwrap();
 
             if let Some(index) = bookmarks
@@ -187,10 +201,10 @@ pub fn run() {
                 bookmarks.remove(index);
                 let bookmarks_model = Rc::new(VecModel::from(bookmarks.clone()));
                 launcher_window.set_bookmarks(bookmarks_model.into());
-                launcher_config_clone.remove_bookmark(Path::new(path.as_str()));
+                launcher_config.remove_bookmark(Path::new(path.as_str()));
             }
-        }
-    });
+        });
+    }
 
     launcher_window.show().unwrap();
 

@@ -111,7 +111,7 @@ impl Track {
                             cache,
                             context,
                             &dir,
-                            &**element,
+                            element,
                             scope.explicit,
                             key
                         )
@@ -120,7 +120,7 @@ impl Track {
 
                 if let Err(error) = result {
                     self.manifest.register_invalid(
-                        &**element,
+                        element,
                         error,
                         key,
                         scope

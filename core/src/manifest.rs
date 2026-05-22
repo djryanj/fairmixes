@@ -4,7 +4,7 @@
 use std::ops::{Deref, RangeInclusive};
 use std::path::Path;
 
-use enolib::RootElement;
+use enolib::Element;
 use indoc::formatdoc;
 
 use faircamp_util::ffs;
@@ -369,10 +369,10 @@ impl<S> Manifest<S> {
     }
 
     pub fn register_comments(&mut self, document: &enolib::Document) {
-        for comment in document.comments().iter() {
+        for comment in document.comments() {
             let comment = Comment::new(
                 comment.line().to_string(),
-                comment.line_number
+                comment.line_number()
             );
 
             self.comments.push(comment)
@@ -381,7 +381,7 @@ impl<S> Manifest<S> {
 
     pub fn register_invalid(
         &mut self,
-        element: &dyn RootElement,
+        element: &Element,
         error: UnrecognizedOptionError,
         key: &str,
         scope: DerivedScope
@@ -500,7 +500,7 @@ impl TryFrom<&str> for Synopsis {
 
 impl UnrecognizedOption {
     pub fn new(
-        element: &dyn RootElement,
+        element: &Element,
         error: UnrecognizedOptionError,
         key: impl Into<String>,
         scope: DerivedScope

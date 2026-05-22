@@ -6,7 +6,7 @@ pub mod ffs;
 use std::fs;
 use std::hash::{DefaultHasher, Hash, Hasher};
 use std::io;
-use std::path::Path;
+use std::path::{Path, PathBuf};
 
 use indoc::formatdoc;
 
@@ -42,6 +42,51 @@ pub fn deduplicate_filestem(filestem: &str) -> String {
     }
 
     return format!("{filestem}(1)");
+}
+
+/// Determines the relative path from directory a to directory b, e.g.:
+/// Given ...
+/// a: foo/baz
+/// b: foo/bar/baz
+/// ... the relative path to get from a to b is "../bar/baz"
+pub fn dir_a_to_b_traversal(path_a: &Path, path_b: &Path) -> PathBuf {
+    let mut path_a_iter = path_a.iter().peekable();
+    let mut path_b_iter = path_b.iter().peekable();
+
+    // First skip the common prefix, e.g.:
+    //
+    // a: foo/baz
+    // b: foo/bar/baz
+    //    ^^^
+
+    while
+        let Some(component_a) = path_a_iter.peek() &&
+        let Some(component_b) = path_b_iter.peek() &&
+        component_a == component_b
+    {
+        path_a_iter.next();
+        path_b_iter.next();
+    }
+
+    // Second, begin traversal, moving up path a to the shared root, e.g.:
+    //
+    // a: baz -> ../
+    //    ^^^
+    // b: bar/baz
+
+    let mut traversal = PathBuf::new();
+
+    path_a_iter.for_each(|_| traversal.push(".."));
+
+    // Third, finish traversal, moving down path b from the shared root, e.g.:
+    //
+    // a: baz
+    // b: bar/baz -> ../bar/baz
+    //    ^^^^^^^
+
+    path_b_iter.for_each(|component| traversal.push(component));
+
+    traversal
 }
 
 pub fn ensure_empty_dir(dir: &Path) -> Result<(), ffs::Error> {

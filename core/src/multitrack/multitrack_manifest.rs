@@ -4,7 +4,7 @@
 use std::path::Path;
 use std::sync::Mutex;
 
-use enolib::RootElement;
+use enolib::Element;
 
 use crate::{
     Cache,
@@ -281,7 +281,7 @@ impl MultitrackDefaults {
         cache: &Mutex<Cache>,
         context: &Context,
         dir: &Path,
-        element: &dyn RootElement,
+        element: &Element,
         key: &str
     ) -> Result<(), UnrecognizedOptionError> {
         match key {

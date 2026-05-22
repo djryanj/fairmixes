@@ -88,7 +88,7 @@ impl Catalog {
                             cache,
                             context,
                             &dir,
-                            &**element,
+                            element,
                             scope.explicit,
                             key
                         )
@@ -97,7 +97,7 @@ impl Catalog {
 
                 if let Err(error) = result {
                     self.manifest.register_invalid(
-                        &**element,
+                        element,
                         error,
                         key,
                         scope
