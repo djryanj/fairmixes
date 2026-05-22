@@ -28,6 +28,7 @@ Thanks everyone for your support.
 [audiokontor](https://audiokontor.net/)<br>
 [AxWax](https://axwax.eu/)<br>
 [Ayman Hamad](https://social.anartist.org/@aymanhamad)<br>
+[Baggypants](https://codeberg.org/Baggypants)<br>
 [bran(...)pos](https://www.soundcrack.net/)<br>
 [Christian Pacaud](https://www.christianpacaud.com/)<br>
 [Clemens Pitschke](https://clemenspitschke.de/)<br>
@@ -43,6 +44,7 @@ Damian Szetela<br>
 [Default Media Transmitter](https://defaultmediatransmitter.com/)<br>
 [Denys Nykula](https://libre.net.ua/)<br>
 [Devin Canterberry](https://canterberry.cc/)<br>
+[dheadshot](https://codeberg.org/dheadshot)<br>
 [Didier Malenfant](https://didier.malenfant.net/)<br>
 [DURAD](https://durad.xyz)<br>
 [Edgar Aichinger](https://build.opensuse.org/users/edogawa)<br>

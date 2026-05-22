@@ -26,25 +26,39 @@ pub fn extract(path: &Path) -> Result<TagMeta, ffs::Error> {
             let mut number = None;
             let mut title = None;
 
-            for (key, value) in comment_header.comment_list {
-                match key.as_str() {
-                    "album" => if let Some(trimmed) = trim_and_reject_empty(&value) {
+            // See https://xiph.org/vorbis/doc/v-comment.html for some
+            // pointers on possible standard field names (no guarantee that
+            // this matches real life usage). Note that the keys are notably
+            // in arbitrary case – we've observed both lower and upper case
+            // variants in the wild.
+
+            for (key, value) in &comment_header.comment_list {
+                if key.eq_ignore_ascii_case("album") {
+                    if let Some(trimmed) = trim_and_reject_empty(&value) {
                         album = Some(trimmed);
                     }
-                    "albumartist" |
-                    "album artist" => if let Some(trimmed) = trim_and_reject_empty(&value) {
+                } else if
+                    key.eq_ignore_ascii_case("albumartist") ||
+                    key.eq_ignore_ascii_case("album artist")
+                {
+                    if let Some(trimmed) = trim_and_reject_empty(&value) {
                         album_artists.push(trimmed);
                     }
-                    "artist" => if let Some(trimmed) = trim_and_reject_empty(&value) {
+                } else if key.eq_ignore_ascii_case("artist") {
+                    if let Some(trimmed) = trim_and_reject_empty(&value) {
                         artists.push(trimmed);
                     }
-                    "title" => if let Some(trimmed) = trim_and_reject_empty(&value) {
+                } else if key.eq_ignore_ascii_case("title") {
+                    if let Some(trimmed) = trim_and_reject_empty(&value) {
                         title = Some(trimmed);
                     }
-                    "track_number" => if let Some(track_number) = parse_track_number_ignoring_total_tracks(&value) {
+                } else if
+                    key.eq_ignore_ascii_case("track_number") ||
+                    key.eq_ignore_ascii_case("tracknumber")
+                {
+                    if let Some(track_number) = parse_track_number_ignoring_total_tracks(&value) {
                         number = Some(track_number);
                     }
-                    _ => ()
                 }
             }
 
