@@ -69,6 +69,7 @@ Damian Szetela<br>
 [James](https://strangetextures.com)<br>
 [James Fenn](https://jfenn.me/)<br>
 Janina Hofmann<br>
+Jannis<br>
 [JΛПIПΛIПFΛ](https://janinainfa.surge.sh/)<br>
 [jcx](https://codeberg.org/jcx)<br>
 [jd42](https://codeberg.org/jd42)<br>

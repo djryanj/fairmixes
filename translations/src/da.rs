@@ -1,3 +1,4 @@
+// SPDX-FileCopyrightText: 2026 Jannis
 // SPDX-FileCopyrightText: 2025 Morten Mosgaard
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
@@ -7,6 +8,7 @@ pub const DA: Translations = Translations {
     audio_format_alac: Reviewed("Lossless og komprimeret, hvis du udelukkende bruger Apple produkter vælg dette over FLAC"),
     audio_format_average: Reviewed("Gennemsnitlig komprimering, passende hvis din afspiller ikke understøtter bedre formater"),
     audio_format_flac: Reviewed("Lossless og komprimeret, det bedste valg til arkivering"),
+    audio_format_opus_generic: Reviewed("God komprimering, godt valg til lytning"),
     audio_format_mp3: Reviewed("Mindre effektiv komprimering, passende hvis kompatibilitet med ældre afspillere er påkrævet"),
     audio_format_opus_frugal: Reviewed("God komprimering, begrænset kvalitet, godt valg, hvis pladsen er begrænset"),
     audio_format_opus_hifi: Reviewed("God komprimering, højeste kvalitet, det bedste valg til at lytte offline"),
