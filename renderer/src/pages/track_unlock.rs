@@ -42,6 +42,7 @@ pub fn track_unlock_html(
 
     let mut layout = Layout::new();
 
+    layout.add_unlock_script();
     layout.no_indexing();
 
     let custom_or_default_unlock_info = unlock_info
@@ -55,8 +56,6 @@ pub fn track_unlock_html(
         t_unlock_permalink.hash(hasher);
     });
 
-    let t_download_code_seems_incorrect = &translations.download_code_seems_incorrect;
-    let t_downloads_permalink = &translations.downloads_permalink;
     let t_enter_code_here = &translations.enter_code_here;
     let t_unlock = &translations.unlock;
     let t_unlock_manual_instructions = &translations.unlock_manual_instructions(&page_hash, index_suffix.as_str());
@@ -70,25 +69,6 @@ pub fn track_unlock_html(
                 <input class="download_code" placeholder="{t_enter_code_here}" type="text">
                 <button name="unlock">{t_unlock}</button>
             </form>
-            <script>
-                document.querySelector('#unlock').addEventListener('submit', event => {{
-                    event.preventDefault();
-                    const code = document.querySelector('.download_code').value;
-                    const url = `../../{t_downloads_permalink}/${{code}}{index_suffix}`;
-                    // TODO: Is this a problem in local-only viewing (file://...)? Test/follow up.
-                    fetch(url, {{ method: 'HEAD', mode: 'no-cors' }})
-                        .then(response => {{
-                            if (response.ok) {{
-                                window.location = url;
-                            }} else {{
-                                alert('{t_download_code_seems_incorrect}');
-                            }}
-                        }})
-                        .catch(error => {{
-                            alert('{t_download_code_seems_incorrect}');
-                        }});
-                }});
-            </script>
         </div>
         <div class="unlock_manual">
             {t_unlock_manual_instructions}

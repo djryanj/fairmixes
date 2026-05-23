@@ -283,7 +283,11 @@ pub fn cover_tile_image(
     }
 }
 
-pub fn download_entry(href: String, label: &str, size: u64) -> String {
+pub fn download_entry(
+    href: String,
+    label: &str,
+    size: u64
+) -> String {
     formatdoc!(
         r#"
             <div class="download_entry">

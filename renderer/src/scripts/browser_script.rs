@@ -126,10 +126,13 @@ pub fn generate_browser_js(
         artists.join(",")
     };
 
-    let t_nothing_found_for_xxx = js_escape_inside_single_quoted_string(&build.locale.translations.nothing_found_for_xxx);
-    let t_showing_featured_items = &build.locale.translations.showing_featured_items;
-    let t_showing_xxx_results_for_xxx = js_escape_inside_single_quoted_string(&build.locale.translations.showing_xxx_results_for_xxx);
-    let t_xxx_and_others = &build.locale.translations.xxx_and_others;
+    let translations = &build.locale.translations;
+
+    let t_nothing_found_for_xxx = js_escape_inside_single_quoted_string(&translations.nothing_found_for_xxx);
+    let t_showing_featured_items = &translations.showing_featured_items;
+    let t_showing_xxx_results_for_xxx = js_escape_inside_single_quoted_string(&translations.showing_xxx_results_for_xxx);
+    let t_xxx_and_others = &translations.xxx_and_others;
+
     let mut js = formatdoc!(r#"
         const BROWSER_JS_T = {{
             nothingFoundForXxx: query => '{t_nothing_found_for_xxx}'.replace('{{query}}',query),

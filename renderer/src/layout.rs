@@ -40,7 +40,9 @@ pub struct Layout {
     /// If true we inject a script tag for player.js into the head of the page
     /// and append templates for icons (loading/pause/play) used at runtime
     /// to the end of the page.
-    player_script: bool
+    player_script: bool,
+    /// If true we inject a script tag for unlock.js into the head of the page
+    unlock_script: bool
 }
 
 pub enum RelatedFeeds<'a> {
@@ -229,13 +231,18 @@ impl Layout {
         self.player_script = true;
     }
 
+    pub fn add_unlock_script(&mut self) {
+        self.unlock_script = true;
+    }
+
     pub fn new() -> Layout {
         Layout {
             breadcrumb: None,
             clipboard_script: false,
             no_indexing: false,
             opengraph_meta: None,
-            player_script: false
+            player_script: false,
+            unlock_script: false
         }
     }
 
@@ -405,6 +412,13 @@ impl Layout {
             scripts.push(player_script);
 
             templates.push_str(&player_icon_templates(translations));
+        }
+
+        if self.unlock_script {
+            let unlock_js_hash = build.asset_hashes.unlock_js.as_ref().unwrap();
+            let unlock_script = format!(r#"<script defer src="{root_prefix}unlock.js?{unlock_js_hash}"></script>"#);
+
+            scripts.push(unlock_script);
         }
 
         let browse_icon = faircamp_icons::BROWSE;

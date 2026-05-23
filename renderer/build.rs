@@ -99,6 +99,13 @@ fn preprocess_assets() {
         include_str!("assets/player.js"),
         "FAIRCAMP_PLAYER_JS"
     );
+
+    preprocess_js(
+        "unlock.js",
+        None,
+        include_str!("assets/unlock.js"),
+        "FAIRCAMP_UNLOCK_JS"
+    );
 }
 
 fn preprocess_css(

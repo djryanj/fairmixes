@@ -63,6 +63,7 @@ Damian Szetela<br>
 [Gavin Gamboa](https://gavart.ist/)<br>
 [Gewenxin Yu](https://transcendental-electroacoustic.xyz/)<br>
 [GoodTech](https://codeberg.org/GoodTech)<br>
+[guesst](https://guesst.net/)<br>
 [Harald Eilertsen](https://volse.net/)<br>
 [incognitothief](https://codeberg.org/incognitothief)<br>
 [invadeuse](https://codeberg.org/invadeuse)<br>

@@ -206,14 +206,6 @@ Universally declares the following settings:
 - [ref:multitrack.theme.font]
 - [ref:track.theme.font]
 
-## universal.theme.mode @setting @universal
-
-Universally declares the following settings:
-- [ref:artist.theme.mode]
-- [ref:catalog.theme.mode]
-- [ref:multitrack.theme.mode]
-- [ref:track.theme.mode]
-
 ## universal.theme.light @setting @universal
 
 Universally declares the following settings:
@@ -221,6 +213,14 @@ Universally declares the following settings:
 - [ref:catalog.theme.light]
 - [ref:multitrack.theme.light]
 - [ref:track.theme.light]
+
+## universal.theme.mode @setting @universal
+
+Universally declares the following settings:
+- [ref:artist.theme.mode]
+- [ref:catalog.theme.mode]
+- [ref:multitrack.theme.mode]
+- [ref:track.theme.mode]
 
 ## universal.theme.round_corners @setting @universal
 

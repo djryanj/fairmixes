@@ -33,6 +33,7 @@ pub fn generate_player_js(
     let t_xxx_hours = &translations.xxx_hours;
     let t_xxx_minutes = &translations.xxx_minutes;
     let t_xxx_seconds = &translations.xxx_seconds;
+
     let mut js = formatdoc!("
         const PLAYER_JS_T = {{
             listen: '{t_listen}',

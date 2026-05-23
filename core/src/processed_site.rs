@@ -1130,6 +1130,28 @@ impl ProcSite {
 
         tracks
     }
+
+    /// Whether at least one multitrack or track uses unlock codes for
+    /// downloads.
+    pub fn unlock_requested(&self) -> bool {
+        self.releases
+            .iter()
+            .any(|release| {
+                match release {
+                    ProcRelease::Multitrack(multitrack) => {
+                        matches!(multitrack.download_access, DownloadAccessBundle::Code { .. }) ||
+                        multitrack.tracks
+                            .iter()
+                            .any(|track| {
+                                matches!(track.download_access, DownloadAccessBundle::Code { .. })
+                            })
+                    }
+                    ProcRelease::Track(track) => {
+                        matches!(track.download_access, DownloadAccessBundle::Code { .. })
+                    }
+                }
+            })
+    }
 }
 
 impl ProcCover {

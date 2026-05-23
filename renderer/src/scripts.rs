@@ -11,12 +11,14 @@ mod browser_script;
 mod clipboard_script;
 mod embeds_script;
 mod player_script;
+mod unlock_script;
 
 use adaptive_theme_script::generate_adaptive_theme_js;
 use browser_script::generate_browser_js;
 use clipboard_script::generate_clipboard_js;
 use embeds_script::generate_embeds_js;
 use player_script::generate_player_js;
+use unlock_script::generate_unlock_js;
 
 pub fn generate(
     build: &mut Build,
@@ -32,6 +34,10 @@ pub fn generate(
 
     if site.embeds_requested() {
         generate_embeds_js(build)?;
+    }
+
+    if site.unlock_requested() {
+        generate_unlock_js(build, site)?;
     }
 
     Ok(())

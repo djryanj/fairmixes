@@ -13,7 +13,8 @@ pub struct AssetHashes {
     pub embeds_js: Option<String>,
     pub player_js: Option<String>,
     pub site_css: Option<String>,
-    pub theme_css: HashMap<String, String>
+    pub theme_css: HashMap<String, String>,
+    pub unlock_js: Option<String>
 }
 
 impl AssetHashes {
@@ -31,7 +32,8 @@ impl AssetHashes {
             embeds_js: None,
             player_js: None,
             site_css: None,
-            theme_css: HashMap::default()
+            theme_css: HashMap::default(),
+            unlock_js: None
         }
     }
 }

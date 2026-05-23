@@ -16,13 +16,16 @@ const EMBEDS_JS_FILENAME: &str = "embeds.js";
 pub fn generate_embeds_js(
     build: &mut Build
 ) -> Result<(), ffs::Error> {
-    let t_mute = &build.locale.translations.mute;
-    let t_playback_position = &build.locale.translations.playback_position;
-    let t_unmute = &build.locale.translations.unmute;
-    let t_volume = &build.locale.translations.volume;
-    let t_xxx_hours = &build.locale.translations.xxx_hours;
-    let t_xxx_minutes = &build.locale.translations.xxx_minutes;
-    let t_xxx_seconds = &build.locale.translations.xxx_seconds;
+    let translations = &build.locale.translations;
+
+    let t_mute = &translations.mute;
+    let t_playback_position = &translations.playback_position;
+    let t_unmute = &translations.unmute;
+    let t_volume = &translations.volume;
+    let t_xxx_hours = &translations.xxx_hours;
+    let t_xxx_minutes = &translations.xxx_minutes;
+    let t_xxx_seconds = &translations.xxx_seconds;
+
     let mut js = formatdoc!("
         const EMBEDS_JS_T = {{
             mute: '{t_mute}',
