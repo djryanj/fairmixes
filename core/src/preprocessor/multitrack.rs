@@ -122,7 +122,10 @@ pub fn preprocess_downloadable_files<R: Reporter>(
     processing: &Processing<R>,
     site: &Site
 ) -> Result<Vec<ProcArchive>, PreprocessingError> {
-    if multitrack.download_access().disabled_or_external() {
+    if
+        multitrack.download_access().disabled_or_external() ||
+        multitrack.tracks_ref().iter().all(|track| track.audio_view.is_none())
+    {
         return Ok(Vec::new());
     }
 
