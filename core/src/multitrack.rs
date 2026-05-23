@@ -304,6 +304,7 @@ impl Multitrack {
     pub fn copy_link(&self) -> bool {
         self.manifest.settings.multitrack.copy_link
             .value()
+            .or(self.manifest.settings.universal.copy_link.value())
             .or(self.default_chains.multitrack.copy_link.closest())
             .map(|enabled_bool| enabled_bool.into())
             .unwrap_or(true)
@@ -413,6 +414,7 @@ impl Multitrack {
         self.manifest.settings.multitrack.download_access
             .value()
             .copied()
+            .or(self.manifest.settings.universal.download_access.value().copied())
             .or(self.default_chains.multitrack.download_access.closest().copied())
             .unwrap_or(DownloadAccess::Free)
     }
@@ -425,6 +427,7 @@ impl Multitrack {
     pub fn download_codes(&self) -> &[String] {
         self.manifest.settings.multitrack.download_codes
             .value()
+            .or(self.manifest.settings.universal.download_codes.value())
             .or(self.default_chains.multitrack.download_codes.closest())
             .map(|vec| vec.as_slice())
             .unwrap_or(&[])
@@ -433,6 +436,7 @@ impl Multitrack {
     pub fn download_formats(&self) -> &[DownloadFormat] {
         self.manifest.settings.multitrack.download_formats
             .value()
+            .or(self.manifest.settings.universal.download_formats.value())
             .or(self.default_chains.multitrack.download_formats.closest())
             .map(|download_formats| download_formats.as_slice())
             .unwrap_or(&[])
@@ -441,9 +445,19 @@ impl Multitrack {
     pub fn download_links(&self) -> &[DownloadLink] {
         self.manifest.settings.multitrack.download_links
             .value()
+            .or(self.manifest.settings.universal.download_links.value())
             .or(self.default_chains.multitrack.download_links.closest())
             .map(|vec| vec.as_slice())
             .unwrap_or(&[])
+    }
+
+    pub fn embedding(&self) -> bool {
+        self.manifest.settings.multitrack.embedding
+            .value()
+            .or(self.manifest.settings.universal.embedding.value())
+            .or(self.default_chains.multitrack.embedding.closest())
+            .map(|enabled_bool| enabled_bool.into())
+            .unwrap_or(false)
     }
 
     /// This is only set when the external_page option is specified in the
@@ -456,6 +470,15 @@ impl Multitrack {
             .map(|external_url| external_url.as_string())
     }
 
+    pub fn extra_downloads(&self) -> ExtraDownloads {
+        self.manifest.settings.multitrack.extra_downloads
+            .value()
+            .or(self.manifest.settings.universal.extra_downloads.value())
+            .or(self.default_chains.multitrack.extra_downloads.closest())
+            .copied()
+            .unwrap_or(ExtraDownloads::default())
+    }
+
     /// Optional custom label for any additional files that are supplied
     /// alongside the multitrack release. This affects the labelling on the
     /// website for these files. By default it's "Extras". For now this
@@ -466,24 +489,9 @@ impl Multitrack {
     pub fn extras_label(&self) -> Option<&String> {
         self.manifest.settings.multitrack.extras_label
             .value()
+            .or(self.manifest.settings.universal.extras_label.value())
             .or(self.default_chains.multitrack.extras_label.closest())
             .map(|filesystem_safe_string| &**filesystem_safe_string)
-    }
-
-    pub fn embedding(&self) -> bool {
-        self.manifest.settings.multitrack.embedding
-            .value()
-            .or(self.default_chains.multitrack.embedding.closest())
-            .map(|enabled_bool| enabled_bool.into())
-            .unwrap_or(false)
-    }
-
-    pub fn extra_downloads(&self) -> ExtraDownloads {
-        self.manifest.settings.multitrack.extra_downloads
-            .value()
-            .or(self.default_chains.multitrack.extra_downloads.closest())
-            .copied()
-            .unwrap_or(ExtraDownloads::default())
     }
 
     pub fn feeds(&self) -> Feeds {
@@ -597,6 +605,9 @@ impl Multitrack {
     }
 
     pub fn local_page(&self) -> bool {
+        // TODO: Potentially pick up from defaults and universal setings as
+        // well (although that setting's inheritability and type (flag vs.
+        // bool) is still tbd)
         self.manifest.settings.multitrack.local_page.is_set() || true
     }
 
@@ -633,6 +644,7 @@ impl Multitrack {
     pub fn more_label(&self) -> Option<&String> {
         self.manifest.settings.multitrack.more_label
             .value()
+            .or(self.manifest.settings.universal.more_label.value())
             .or(self.default_chains.multitrack.more_label.closest())
     }
 
@@ -678,6 +690,7 @@ impl Multitrack {
     pub fn payment_info(&self) -> Option<&String> {
         self.manifest.settings.multitrack.payment_info
             .value()
+            .or(self.manifest.settings.universal.payment_info.value())
             .or(self.default_chains.multitrack.payment_info.closest())
             .map(|multiline_string| &multiline_string.content)
     }
@@ -727,6 +740,7 @@ impl Multitrack {
     pub fn platform_integration(&self) -> PlatformIntegration {
         self.manifest.settings.multitrack.platform_integration
             .value()
+            .or(self.manifest.settings.universal.platform_integration.value())
             .or(self.default_chains.multitrack.platform_integration.closest())
             .copied()
             .unwrap_or_default()
@@ -743,6 +757,7 @@ impl Multitrack {
     pub fn podcast_explicit(&self) -> bool {
         self.manifest.settings.multitrack.podcast.explicit
             .value()
+            .or(self.manifest.settings.universal.podcast.explicit.value())
             .or(self.default_chains.multitrack.podcast.explicit.closest())
             .map(|yes_bool| yes_bool.into())
             .unwrap_or(false)
@@ -759,6 +774,7 @@ impl Multitrack {
     pub fn price(&self) -> Price {
         self.manifest.settings.multitrack.price
             .value()
+            .or(self.manifest.settings.universal.price.value())
             .or(self.default_chains.multitrack.price.closest())
             .cloned()
             .unwrap_or(Price::default())
@@ -1030,42 +1046,49 @@ impl Multitrack {
     pub fn theme(&self) -> Theme {
         let cover_generator = self.manifest.settings.multitrack.theme.cover_generator
             .value()
+            .or(self.manifest.settings.universal.theme.cover_generator.value())
             .or(self.default_chains.multitrack.theme.cover_generator.closest())
             .copied()
             .unwrap_or_default();
 
         let dark = self.manifest.settings.multitrack.theme.dark
             .value()
+            .or(self.manifest.settings.universal.theme.dark.value())
             .or(self.default_chains.multitrack.theme.dark.closest())
             .cloned()
             .unwrap_or(ThemePaint::new());
 
         let font = self.manifest.settings.multitrack.theme.font
             .value()
+            .or(self.manifest.settings.universal.theme.font.value())
             .or(self.default_chains.multitrack.theme.font.closest())
             .copied()
             .unwrap_or_default();
 
         let light = self.manifest.settings.multitrack.theme.light
             .value()
+            .or(self.manifest.settings.universal.theme.light.value())
             .or(self.default_chains.multitrack.theme.light.closest())
             .cloned()
             .unwrap_or(ThemePaint::new());
 
         let mode = self.manifest.settings.multitrack.theme.mode
             .value()
+            .or(self.manifest.settings.universal.theme.mode.value())
             .or(self.default_chains.multitrack.theme.mode.closest())
             .copied()
             .unwrap_or_default();
 
         let round_corners = self.manifest.settings.multitrack.theme.round_corners
             .value()
+            .or(self.manifest.settings.universal.theme.round_corners.value())
             .or(self.default_chains.multitrack.theme.round_corners.closest())
             .map(|enabled_bool| enabled_bool.into())
             .unwrap_or(false);
 
         let waveforms = self.manifest.settings.multitrack.theme.waveforms
             .value()
+            .or(self.manifest.settings.universal.theme.waveforms.value())
             .or(self.default_chains.multitrack.theme.waveforms.closest())
             .copied()
             .unwrap_or_default();
@@ -1084,6 +1107,7 @@ impl Multitrack {
     pub fn theme_cover_generator(&self) -> CoverGenerator {
         self.manifest.settings.multitrack.theme.cover_generator
             .value()
+            .or(self.manifest.settings.universal.theme.cover_generator.value())
             .or(self.default_chains.multitrack.theme.cover_generator.closest())
             .copied()
             .unwrap_or_default()
@@ -1216,6 +1240,7 @@ impl Multitrack {
     pub fn unlock_info(&self) -> Option<&String> {
         self.manifest.settings.multitrack.unlock_info
             .value()
+            .or(self.manifest.settings.universal.unlock_info.value())
             .or(self.default_chains.multitrack.unlock_info.closest())
             .map(|multiline_string| &multiline_string.content)
     }
