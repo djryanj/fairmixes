@@ -213,12 +213,13 @@ displayed alongside the code input prompt.
 
 Sets the formats in which single tracks can be separately downloaded.
 By default none are specified, so this needs to be set in order to
-enable separate downloads for single tracks.
+enable separate downloads for single tracks at all.
 
 To set a single download format:
 
 ```eno
-download_formats: flac
+download_formats:
+- flac
 ```
 
 To set multiple download formats:
@@ -230,6 +231,20 @@ download_formats:
 - opus
 ```
 
+To offer downloads in their original format and quality (without transcoding,
+exactly as you provided the audio, but potentially with tag remapping):
+
+```eno
+download_formats:
+- original
+```
+
+To disable all download formats:
+
+```eno
+download_formats: none
+```
+
 All currently available formats:
 - `aac`
 - `aiff`
@@ -237,15 +252,15 @@ All currently available formats:
 - `flac`
 - `mp3`
 - `ogg_vorbis`
-- `opus` (this is an alias for `opus_128`)
 - `opus_48`
 - `opus_96`
 - `opus_128`
+- `original`
 - `wav`
 
 In practice a minimal combination of a lossy state of the art format
 (e.g. `opus`), a lossy format with high compatibility (e.g. `mp3`) and a
-lossless format (e.g. `flac`) is recommended.
+lossless but compressed format (e.g. `flac`) is recommended.
 
 ## track.download_links @defaultable @setting
 
@@ -587,10 +602,20 @@ By using `disabled` as value this setting can also be reverted.
 streaming_quality: frugal
 ```
 
-You can set the encoding quality for streaming from `standard` (the
-default) to `frugal`. This uses considerably less bandwidth, reduces
-emissions and improves load times for listeners, especially on slow
-connections.
+Supported values: `frugal`, `original` or `standard`
+
+By default faircamp uses `standard` encoding quality for streaming.
+
+The setting `frugal` uses considerably less bandwidth, reduces emissions and
+improves load times for listeners, especially on slower connections.
+
+With the `original` setting faircamp directly uses your source audio material
+as streaming material, without any transcoding. This also means that you need
+to ensure that your supplied format is actually supported by browsers, and
+that it is a somewhat reasonably compressed streaming format. Providing
+lossless, uncompressed audio data to listeners might technically work, but
+neither your provider or server, nor your listeners will appreciate the
+excessively high amount of traffic being consumed by this.
 
 ## track.synopsis @setting
 

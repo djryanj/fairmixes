@@ -251,14 +251,15 @@ text that is displayed alongside the code input prompt.
 
 ## multitrack.download_formats @defaultable @setting
 
-Sets the formats in which entire releases can be downloaded
-as a (zip) archive. By default none are specified, so this needs
-to be set in order to enable downloads for the entire release.
+Sets the formats in which an entire multitrack release can be downloaded as a
+(zip) archive. By default none are specified, so this needs to be set in
+order to enable downloads for multitrack releases at all.
 
 To set a single download format:
 
 ```eno
-download_formats: flac
+download_formats:
+- flac
 ```
 
 To set multiple download formats:
@@ -270,6 +271,20 @@ download_formats:
 - opus
 ```
 
+To offer downloads in their original format and quality (without transcoding,
+exactly as you provided the audio, but potentially with tag remapping):
+
+```eno
+download_formats:
+- original
+```
+
+To disable all download formats:
+
+```eno
+download_formats: none
+```
+
 All currently available formats:
 - `aac`
 - `aiff`
@@ -277,15 +292,15 @@ All currently available formats:
 - `flac`
 - `mp3`
 - `ogg_vorbis`
-- `opus` (this is an alias for `opus_128`)
 - `opus_48`
 - `opus_96`
 - `opus_128`
+- `original`
 - `wav`
 
 In practice a minimal combination of a lossy state of the art format
 (e.g. `opus`), a lossy format with high compatibility (e.g. `mp3`) and a
-lossless format (e.g. `flac`) is recommended.
+lossless but compressed format (e.g. `flac`) is recommended.
 
 ## multitrack.download_links @defaultable @setting
 
