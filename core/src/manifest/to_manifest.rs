@@ -16,6 +16,7 @@ use crate::{
     Feeds,
     FilesystemSafeString,
     Flag,
+    ImageDescription,
     ImageReference,
     Link,
     MultilineString,
@@ -206,6 +207,30 @@ impl ToManifest for FilesystemSafeString {
         scope_prefix: &str
     ) -> String {
         format!("{scope_prefix}{key}: {self}")
+    }
+}
+
+impl ToManifest for ImageDescription {
+    fn to_manifest(
+        &self,
+        key: &str,
+        scope_prefix: &str
+    ) -> String {
+        match self {
+            ImageDescription::Embed(content) => {
+                let scoped_key = format!("{scope_prefix}{key}");
+                let embed_sequence = enolib::escaped_embed_sequence(&scoped_key, content);
+
+                format!("\
+                    {embed_sequence}\n\
+                    {content}\n\
+                    {embed_sequence}\
+                ")
+            }
+            ImageDescription::Field(content) => {
+                format!("{scope_prefix}{key}: {content}")
+            }
+        }
     }
 }
 

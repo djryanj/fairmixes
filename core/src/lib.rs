@@ -171,6 +171,7 @@ pub use manifest::{
     DownloadFormats,
     EnabledBool,
     Flag,
+    ImageDescription,
     InvalidTypeTrait,
     MaybeScoped,
     MaybeScopedInvalid,

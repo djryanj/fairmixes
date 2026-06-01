@@ -80,6 +80,12 @@ pub trait ErrorCollector {
 pub struct Flag;
 
 #[derive(Clone, Debug)]
+pub enum ImageDescription {
+    Embed(String),
+    Field(String)
+}
+
+#[derive(Clone, Debug)]
 pub enum InvalidOptionError {
     BadValue {
         allowed_values: &'static [&'static str]
@@ -271,6 +277,38 @@ impl TryFrom<&str> for DownloadFormats {
         match key {
             "none" => Ok(DownloadFormats::None),
             _ => Err(&["none"])
+        }
+    }
+}
+
+impl ImageDescription {
+    pub fn content(&self) -> &String {
+        match self {
+            ImageDescription::Embed(content) => content,
+            ImageDescription::Field(content) => content
+        }
+    }
+
+    pub fn derive_type(
+        content: impl Into<String>
+    ) -> ImageDescription {
+        let content = content.into();
+
+        if content.lines().count() > 1 {
+            ImageDescription::Embed(content)
+        } else {
+            ImageDescription::Field(content)
+        }
+    }
+}
+
+impl Deref for ImageDescription {
+    type Target = str;
+
+    fn deref(&self) -> &str {
+        match self {
+            ImageDescription::Embed(content) => content,
+            ImageDescription::Field(content) => content
         }
     }
 }

@@ -16,6 +16,7 @@ use faircamp_core::{
     Feeds,
     FilesystemSafeString,
     Flag,
+    ImageDescription,
     ImageReference,
     Link,
     MultilineString,
@@ -153,6 +154,12 @@ impl ToEditor for FilesystemSafeString {
 impl ToEditor for Flag {
     fn to_editor(&self) -> SharedString {
         SharedString::from("checked")
+    }
+}
+
+impl ToEditor for ImageDescription {
+    fn to_editor(&self) -> SharedString {
+        SharedString::from(self.content().as_str())
     }
 }
 

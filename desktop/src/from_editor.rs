@@ -22,6 +22,7 @@ use faircamp_core::{
     Feeds,
     FilesystemSafeString,
     Flag,
+    ImageDescription,
     ImageReference,
     Link,
     MultilineString,
@@ -152,6 +153,12 @@ impl FromEditor for Flag {
     /// passed parameter - it always produces a flag.
     fn from_editor(_string: &str) -> Flag {
         Flag
+    }
+}
+
+impl FromEditor for ImageDescription {
+    fn from_editor(string: &str) -> ImageDescription {
+        ImageDescription::derive_type(string)
     }
 }
 

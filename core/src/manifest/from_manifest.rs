@@ -42,6 +42,7 @@ use crate::{
 use super::{
     CustomMessageData,
     Flag,
+    ImageDescription,
     InvalidOptionError,
     MultilineString
 };
@@ -484,6 +485,40 @@ impl FromManifest for FilesystemSafeString {
     }
 }
 
+impl FromManifest for ImageDescription {
+    fn from_manifest(
+        element: &Element
+    ) -> Result<ImageDescription, InvalidOptionError> {
+        if let Some(value) = element.embed_value() {
+            let image_description = ImageDescription::Embed(value.to_string());
+            return Ok(image_description);
+        } else if let Some(value) = element.field_value() {
+            let image_description = ImageDescription::Field(value.to_string());
+            return Ok(image_description);
+        }
+
+        fn examples(key: &str, scope: &DerivedScope) -> String {
+            formatdoc!(r#"
+                {scope}{key} needs to be provided as an embed or a field with a value.
+
+                For longer and/or multiline descriptions use an embed, for example:
+
+                -- {scope}{key}
+                A photograph separated into two planes:
+                Closely, in the foreground, an old lady, smiling into the camera.
+                At some distance, in the background, an unrecognizable mechanical contraption.
+                -- {scope}{key}
+
+                For short, single-line descriptions you can use a field with a value, for example:
+
+                {scope}{key}: A photograph of a cat, tiptoeing over modular synthesizer panels
+            "#)
+        }
+
+        Err(InvalidOptionError::NoEmbed { examples })
+    }
+}
+
 impl FromManifest for MultilineString {
     fn from_manifest(
         element: &Element
@@ -492,8 +527,8 @@ impl FromManifest for MultilineString {
         // as a valid in-between state (we register it but in-between
         // it does not produce a value either). Think through.
         if let Some(value) = element.embed_value() {
-            let multitline_string = MultilineString::new(value);
-            return Ok(multitline_string)
+            let multiline_string = MultilineString::new(value);
+            return Ok(multiline_string);
         }
 
         // TODO: We won't be able to give usecase-specific examples here because

@@ -34,9 +34,8 @@ m3u: disabled
 more_label: Liner Notes
 track.numbering: arabic-dotted
 
-cover:
-description = An ink drawing of a barren tree with monkeys in its branches
-file = cover.jpg
+cover: cover.jpg
+cover_description: An ink drawing of a barren tree with monkeys in its branches
 
 -- synopsis
 Nobody thought it possible, until somebody did it. The release that started it all!
@@ -57,7 +56,7 @@ base_chroma = 34
 base_hue = 180
 ```
 
-If you provide a cover image, use `description` to include an image description
+If you provide a cover image, add `cover_description` to include an image description
 for it. This image description functions as alt text, improving the accessibility
 of your site for people with limited vision, screen readers, etc.
 
@@ -114,19 +113,44 @@ copy_link: disabled
 ## multitrack.cover @setting
 
 ```eno
-cover:
-description = An ink drawing of a barren tree with monkeys in its branches
-file = cover.jpg
+cover: cover.jpg
 ```
 
-`file` is the path (or just filename) of the image, relative from the
-manifest's location.
+Provide the path of the image, relative from the manifest's location (i.e. if
+the image is in the same directory as the manifest, provide just the
+filename).
 
-The `description` is used as image alt text, which improves accessibility
-for those visiting your site with screen readers.
-
-Note that release cover images are always displayed in square aspect ratio. If
+Note that multitrack cover images are always displayed in square aspect ratio. If
 you supply a non-square image it will be square-cropped for display.
+
+## multitrack.cover_description @setting
+
+```eno
+-- cover_description
+Alice with her guitar collection
+-- cover_description
+```
+
+If you use a cover image, make sure to include a `cover_description` so that
+visually impaired people can also make sense of it (this description is used as
+the alt text for the image).
+
+You can either provide a multiline or inline value according to your
+preference and required length for the description. A multiline example:
+
+```eno
+-- cover_description
+A photograph separated into two planes:
+In the foreground, an old lady, smiling into the camera.
+In the background, an unrecognizable mechanical contraption.
+-- cover_description
+```
+
+An inline example:
+
+```eno
+cover_description: A photograph of a cat, tiptoeing over modular synthesizer panels
+```
 
 ## multitrack.download_access @defaultable @setting
 

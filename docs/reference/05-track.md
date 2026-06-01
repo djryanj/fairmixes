@@ -76,19 +76,44 @@ copy_link: disabled
 ## track.cover @setting
 
 ```eno
-cover:
-description = An ink drawing of a barren tree with monkeys in its branches
-file = cover.jpg
+cover: cover.jpg
 ```
 
-`file` is the path (or just filename) of the image, relative from the
-manifest's location.
-
-The `description` is used as image alt text, which improves accessibility
-for those visiting your site with screen readers.
+Provide the path of the image, relative from the manifest's location (i.e. if
+the image is in the same directory as the manifest, provide just the
+filename).
 
 Note that track cover images are always displayed in square aspect ratio. If
 you supply a non-square image it will be square-cropped for display.
+
+## track.cover_description @setting
+
+```eno
+-- cover_description
+Alice with her guitar collection
+-- cover_description
+```
+
+If you use a cover image, make sure to include a `cover_description` so that
+visually impaired people can also make sense of it (this description is used as
+the alt text for the image).
+
+You can either provide a multiline or inline value according to your
+preference and required length for the description. A multiline example:
+
+```eno
+-- cover_description
+A photograph separated into two planes:
+In the foreground, an old lady, smiling into the camera.
+In the background, an unrecognizable mechanical contraption.
+-- cover_description
+```
+
+An inline example:
+
+```eno
+cover_description: A photograph of a cat, tiptoeing over modular synthesizer panels
+```
 
 ## track.download_access @defaultable @setting
 

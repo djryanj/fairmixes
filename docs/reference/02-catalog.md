@@ -173,8 +173,26 @@ Me in my studio
 -- image_description
 ```
 
-If you use a catalog image, make sure to include an `image_description` for
-non-sighted people too, this is used as alt text on the image.
+If you use a catalog image, make sure to include an `image_description` so that
+visually impaired people can also make sense of it (this description is used as
+the alt text for the image).
+
+You can either provide a multiline or inline value according to your
+preference and required length for the description. A multiline example:
+
+```eno
+-- image_description
+A photograph separated into two planes:
+In the foreground, an old lady, smiling into the camera.
+In the background, an unrecognizable mechanical contraption.
+-- image_description
+```
+
+An inline example:
+
+```eno
+image_description: A photograph of a cat, tiptoeing over modular synthesizer panels
+```
 
 ## catalog.last_update @setting
 

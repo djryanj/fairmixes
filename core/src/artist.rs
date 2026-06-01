@@ -215,7 +215,7 @@ impl Artist {
     pub fn image_description(&self) -> Option<&String> {
         self.manifest.settings.image_description
             .value()
-            .map(|multiline_string| &multiline_string.content)
+            .map(|image_description| image_description.content())
     }
 
     pub fn links(&self) -> &[Link] {

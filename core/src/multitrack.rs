@@ -326,7 +326,7 @@ impl Multitrack {
     pub fn cover_description(&self) -> Option<&String> {
         self.manifest.settings.multitrack.cover_description
             .value()
-            .map(|multiline_string| &multiline_string.content)
+            .map(|image_description| image_description.content())
     }
 
     /// Returns the main artists for this multitrack only as automatically

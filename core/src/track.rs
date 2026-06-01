@@ -202,7 +202,7 @@ impl Track {
     pub fn cover_description(&self) -> Option<&String> {
         self.manifest.settings.cover_description
             .value()
-            .map(|multiline_string| &multiline_string.content)
+            .map(|image_description| image_description.content())
     }
 
     pub fn dir_name(&self) -> &str {
