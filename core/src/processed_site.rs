@@ -313,6 +313,24 @@ impl ProcExtra {
     }
 }
 
+impl Default for ProcPodcastMeta {
+    fn default() -> ProcPodcastMeta {
+        ProcPodcastMeta {
+            categories: Vec::new(),
+            explicit: false
+        }
+    }
+}
+
+impl ProcRelease {
+    pub fn homepage(&self) -> bool {
+        match self {
+            ProcRelease::Multitrack(multitrack) => multitrack.homepage,
+            ProcRelease::Track(track) => track.homepage
+        }
+    }
+}
+
 impl<'a> ProcReleaseRef<'a> {
     pub fn cmp_latest_release_date(
         a: &ProcReleaseRef,

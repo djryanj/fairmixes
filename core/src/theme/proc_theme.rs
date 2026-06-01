@@ -12,6 +12,7 @@ use faircamp_util::url_safe_hash_base64;
 use crate::{
     ThemeBase,
     ThemeFont,
+    ThemePaint,
     ThemeVarsHsl,
     ThemeVarsOklch,
     Waveforms
@@ -45,6 +46,31 @@ pub struct ProcThemePaint {
     pub base_chroma: u8,
     pub base_hue: u16,
     pub dynamic_range: u8
+}
+
+impl Default for ProcTheme {
+    fn default() -> ProcTheme {
+        let paint = ThemePaint::new();
+
+        let proc_paint = ProcThemePaint {
+            accent_brightening: paint.accent_brightening(),
+            accent_chroma: paint.accent_chroma(),
+            accent_hue: paint.accent_hue(),
+            background_alpha: paint.background_alpha(),
+            background_image: None,
+            base_chroma: paint.base_chroma(),
+            base_hue: paint.base_hue(),
+            dynamic_range: paint.dynamic_range()
+        };
+
+        ProcTheme {
+            dark: Some(proc_paint.clone()),
+            font: ThemeFont::default(),
+            light: Some(proc_paint),
+            round_corners: false,
+            waveforms: Waveforms::default()
+        }
+    }
 }
 
 impl ProcTheme {

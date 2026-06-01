@@ -41,6 +41,12 @@ pub struct ProcMultitrack {
     pub links: Vec<Link>,
     pub local_page: bool,
     pub m3u: bool,
+    /// This stores only names, so to obtain full artist objects during
+    /// rendering the artists need to be fetched from the site by matching
+    /// their names against those of these artists. However, note that a full
+    /// artist object only exists for those artists which have been
+    /// explicitly defined (with their own manifest etc.), otherwise there
+    /// really is just a name for an artist.
     pub main_artists: Vec<String>,
     pub more: Option<HtmlAndStripped>,
     pub more_label: Option<String>,

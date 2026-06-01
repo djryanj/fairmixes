@@ -7,11 +7,15 @@ use serde::{Deserialize, Serialize};
 
 use crate::{
     DownloadAccessBundle,
+    Feeds,
     Link,
+    PlatformIntegration,
     ProcArtist,
     ProcCatalog,
+    ProcPodcastMeta,
     ProcRelease,
     ProcReleaseRef,
+    ProcTheme,
     ProcTrackWithMultitrackContext,
     SiteAsset,
     SiteMetadata,
@@ -121,6 +125,99 @@ impl ProcSite {
                     }
                 }
             })
+    }
+
+    /// If no artist, catalog, multitrack or track page has been explicitly
+    /// set as homepage, we automatically choose or add one based on the
+    /// rules implemented in this function.
+    pub fn ensure_homepage(&mut self) {
+        // 1. If the homepage has already been explicitly set by the user, we
+        // return immediately
+        if self.artists.iter().any(|artist| artist.homepage) ||
+            self.catalogs.iter().any(|catalog| catalog.homepage) ||
+            self.releases.iter().any(|release| release.homepage())
+        {
+            return;
+        }
+
+        // 2. If there is exactly one catalog, the catalog page becomes the
+        // homepage
+        if self.catalogs.len() == 1 {
+            self.catalogs[0].homepage = true;
+            return;
+        }
+
+        // 3. If there is no catalog and exactly one release, the release page
+        // becomes the homepage
+        if self.catalogs.is_empty() && self.releases.len() == 1 {
+            match &mut self.releases[0] {
+                ProcRelease::Multitrack(multitrack) => {
+                    multitrack.homepage = true;
+                }
+                ProcRelease::Track(track) => {
+                    track.homepage = true;
+                }
+            }
+
+            return;
+        }
+
+        // 4. If there is no catalog, only a single artist and multiple releases by only
+        // that artist, the artist page becomes the homepage
+        if self.catalogs.is_empty() && self.artists.len() == 1 {
+            let artist = &mut self.artists[0];
+
+            if self.releases.iter().all(|release| {
+                match release {
+                    ProcRelease::Multitrack(multitrack) => {
+                        multitrack.main_artists.contains(&artist.name)
+                    }
+                    ProcRelease::Track(track) => {
+                        track.artists.contains(&artist.name)
+                    }
+                }
+            }) {
+                artist.homepage = true;
+                return;
+            }
+        }
+
+        // 5. In any other case we automatically create a simplified catalog
+        // page featuring all releases
+
+        // TODO: We could make an effort to obtain potentially available user
+        // defaults, e.g. reaching back to [Site] to see if anything points
+        // to the user wanting to have copy_links (or something else)
+        // enabled/disabled, or looking at the existing objects
+        // (artists, releases, catalogs) to mirror their default settings as
+        // best as possible (they might contradict each other of course)
+        let catalog = ProcCatalog {
+            copy_link: false,
+            feed_image: None,
+            feeds: Feeds::default().into(),
+            homepage: true,
+            image: None,
+            links: Vec::new(),
+            local_page: true,
+            m3u: false,
+            more: None,
+            more_label: None,
+            // TODO: An auto-generated catalog page can not possibly have a
+            // meaningful (or in any sense permanent) permalink, so we need
+            // to make sure this either isn't used at all, or we introduce
+            // the option not to have a permalink just for this (possibly by
+            // using some other/new page type than a "Catalog page" for the
+            // auto-generated homepage).
+            permalink: String::from("homepage"),
+            platform_integration: PlatformIntegration::default(),
+            podcast: ProcPodcastMeta::default(),
+            synopsis: None,
+            theme: ProcTheme::default(),
+            // TODO: Best effort title determination from available site content?
+            title: String::from("Faircamp")
+        };
+
+        self.catalogs.push(catalog);
     }
 
     pub fn feeds_requested(&self) -> bool {

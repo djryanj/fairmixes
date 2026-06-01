@@ -20,6 +20,7 @@ pub struct ProcCatalog {
     pub copy_link: bool,
     pub feed_image: Option<ProcFeedImage>,
     pub feeds: ProcFeeds,
+    pub homepage: bool,
     pub image: Option<ProcArtistImage>,
     pub links: Vec<Link>,
     pub local_page: bool,

@@ -68,6 +68,7 @@ impl From<String> for PreprocessingError {
         PreprocessingError::DecodingError(error)
     }
 }
+
 /// For assets written directly to the filesystem we use a stricter max
 /// character limit to account for long path prefixes caused by excessive
 /// nesting.
@@ -277,7 +278,7 @@ pub fn preprocess<R: Reporter>(
     let site_metadata = site.metadata()
         .map(|site_metadata| ProcSiteMetadata::from(site_metadata));
 
-    let proc_site = ProcSite {
+    let mut proc_site = ProcSite {
         artists,
         base_url: site.base_url().cloned(),
         catalogs,
@@ -295,6 +296,8 @@ pub fn preprocess<R: Reporter>(
         title: site.title(context),
         url_salt: site.url_salt.clone()
     };
+
+    proc_site.ensure_homepage();
 
     Ok(proc_site)
 }
