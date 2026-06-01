@@ -49,9 +49,11 @@ use crate::{
     Waveforms
 };
 
+mod proc_track;
 mod track_defaults;
 mod track_settings;
 
+pub use proc_track::{ProcTrack, ProcTrackWithMultitrackContext};
 pub use track_defaults::{TrackDefaultChains, TrackDefaults};
 pub use track_settings::TrackSettings;
 

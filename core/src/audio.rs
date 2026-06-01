@@ -35,6 +35,10 @@ use crate::{
 use crate::ffmpeg;
 use crate::util::uid;
 
+mod proc_audio;
+
+pub use proc_audio::{ProcAudio, ProcAudioAsset, ProcAudioFormat};
+
 #[derive(Debug, Deserialize, Serialize)]
 pub struct Audio {
     pub format_family: AudioFormatFamily,

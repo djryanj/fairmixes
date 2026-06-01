@@ -54,6 +54,7 @@ use crate::{
 
 mod multitrack_manifest;
 mod multitrack_settings;
+mod proc_multitrack;
 
 pub use multitrack_manifest::{
     MultitrackAndTrackDefaultChains,
@@ -62,6 +63,7 @@ pub use multitrack_manifest::{
     MultitrackManifest
 };
 pub use multitrack_settings::MultitrackSettings;
+pub use proc_multitrack::ProcMultitrack;
 
 #[derive(Clone, Debug)]
 pub struct Extra {

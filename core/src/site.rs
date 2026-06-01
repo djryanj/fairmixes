@@ -41,9 +41,16 @@ use crate::{
     ValidDir
 };
 
+mod proc_site;
 mod site_manifest;
 mod site_settings;
 
+pub use proc_site::{
+    ProcSite,
+    ProcSiteAsset,
+    ProcSiteMetadata,
+    ProcSiteMetadataToken
+};
 pub use site_manifest::{
     SiteDefaultChains,
     SiteManifest

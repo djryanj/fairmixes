@@ -37,9 +37,15 @@ use crate::{
 
 mod artist_defaults;
 mod artist_settings;
+mod proc_artist;
 
 pub use artist_defaults::{ArtistDefaultChains, ArtistDefaults};
 pub use artist_settings::ArtistSettings;
+pub use proc_artist::{
+    ProcArtist,
+    ProcArtistImage,
+    ProcArtistImageAsset
+};
 
 #[derive(Clone, Debug)]
 pub struct Artist {

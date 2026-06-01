@@ -3,6 +3,12 @@
 
 use serde::{Deserialize, Serialize};
 
+mod proc_feed_image;
+mod proc_feeds;
+
+pub use proc_feed_image::ProcFeedImage;
+pub use proc_feeds::ProcFeeds;
+
 #[derive(Clone, Debug, Deserialize, PartialEq, Serialize)]
 pub enum Feed {
     Atom,

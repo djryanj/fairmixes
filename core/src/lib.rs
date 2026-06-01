@@ -123,7 +123,15 @@ pub use artist::{
     Artist,
     ArtistDefaultChains,
     ArtistDefaults,
-    ArtistSettings
+    ArtistSettings,
+    ProcArtist,
+    ProcArtistImage,
+    ProcArtistImageAsset
+};
+pub use audio::{
+    ProcAudio,
+    ProcAudioAsset,
+    ProcAudioFormat
 };
 pub use audio_format_family::AudioFormatFamily;
 pub use cache::{Cache, CacheOptimization};
@@ -131,7 +139,8 @@ pub use catalog::{
     Catalog,
     CatalogDefaultChains,
     CatalogDefaults,
-    CatalogSettings
+    CatalogSettings,
+    ProcCatalog
 };
 pub use context::Context;
 pub use cover_generator::CoverGenerator;
@@ -144,7 +153,12 @@ pub use downloads::{DownloadAccess, DownloadAccessBundle};
 pub use error::Error;
 pub use external_url::ExternalUrl;
 pub use extra_downloads::ExtraDownloads;
-pub use feeds::{Feed, Feeds};
+pub use feeds::{
+    Feed,
+    Feeds,
+    ProcFeedImage,
+    ProcFeeds
+};
 pub use filesystem_safe_string::FilesystemSafeString;
 pub use idle_subdir::IdleSubdir;
 pub use image::{FeedImageAsset, ImageReference};
@@ -174,7 +188,8 @@ pub use multitrack::{
     MultitrackDefaultChains,
     MultitrackDefaults,
     MultitrackSettings,
-    Presentation
+    Presentation,
+    ProcMultitrack
 };
 pub use multitrack_subdir::MultitrackSubdir;
 pub use origin::Origin;
@@ -191,31 +206,12 @@ pub use preprocessor::PreprocessingError;
 pub use price::Price;
 pub use processed_site::{
     ProcArchive,
-    ProcArtist,
-    ProcArtistImage,
-    ProcArtistImageAsset,
-    ProcAudio,
-    ProcAudioAsset,
-    ProcAudioFormat,
-    ProcBackgroundAsset,
-    ProcCatalog,
     ProcCover,
     ProcCoverAsset,
     ProcExtra,
-    ProcFeedImage,
-    ProcFeeds,
     ProcPodcastMeta,
-    ProcMultitrack,
     ProcRelease,
-    ProcReleaseRef,
-    ProcSite,
-    ProcSiteAsset,
-    ProcSiteMetadata,
-    ProcSiteMetadataToken,
-    ProcTheme,
-    ProcThemePaint,
-    ProcTrack,
-    ProcTrackWithMultitrackContext
+    ProcReleaseRef
 };
 pub use processing::{
     Cancelled,
@@ -227,6 +223,10 @@ pub use server_defaults::DEFAULT_IP;
 pub use server_defaults::{default_ports_display, default_ports_iter};
 pub use site::{
     GetAny,
+    ProcSite,
+    ProcSiteAsset,
+    ProcSiteMetadata,
+    ProcSiteMetadataToken,
     ReleaseArc,
     ReleaseRef,
     Site,
@@ -244,6 +244,9 @@ pub use streaming_quality::StreamingQuality;
 pub use tag_meta::TagMeta;
 pub use tags::{TagAgenda, TagMapping};
 pub use theme::{
+    ProcBackgroundAsset,
+    ProcTheme,
+    ProcThemePaint,
     Theme,
     ThemeBase,
     ThemeDefaultChains,
@@ -257,6 +260,8 @@ pub use theme::{
     Waveforms
 };
 pub use track::{
+    ProcTrack,
+    ProcTrackWithMultitrackContext,
     Track,
     TrackDefaultChains,
     TrackDefaults,

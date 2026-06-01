@@ -161,7 +161,7 @@ pub fn ensure_meta_and_peaks<R: Reporter>(
 /// necessary audio, image and zip archive files generated. The resulting
 /// [ProcSite] tree contains only "baked" and fully processed data and
 /// absolute file references to disk, meaning, it can be used to render the
-/// site without needing to access the [Cache] or [Catalog] any further.
+/// site without needing to access the [Cache] or [Site] any further.
 pub fn preprocess<R: Reporter>(
     build_invocation_time: DateTime<Utc>,
     cache: &Mutex<Cache>,

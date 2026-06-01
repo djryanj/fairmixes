@@ -1,0 +1,388 @@
+// SPDX-FileCopyrightText: 2026 Simon Repp
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+use std::path::PathBuf;
+
+use serde::{Deserialize, Serialize};
+
+use crate::{
+    DownloadAccessBundle,
+    Link,
+    ProcArtist,
+    ProcCatalog,
+    ProcRelease,
+    ProcReleaseRef,
+    ProcTrackWithMultitrackContext,
+    SiteAsset,
+    SiteMetadata,
+    SiteMetadataToken,
+    SiteUrl
+};
+
+/// The preprocessed site (transformed from the original [Site]).
+#[derive(Debug, Deserialize, Serialize)]
+pub struct ProcSite {
+    pub artists: Vec<ProcArtist>,
+    /// Regardless of how the user supplied it, we are storing the base_url in
+    /// a normalized form that ensures a trailing slash is always present
+    /// (https://example.com/).
+    pub base_url: Option<SiteUrl>,
+    pub catalogs: Vec<ProcCatalog>,
+    pub clean_urls: bool,
+    pub faircamp_signature: bool,
+    pub favicon: bool,
+    pub feature_support_artists: bool,
+    pub label_mode: bool,
+    pub language_code: String,
+    pub links: Vec<Link>,
+    pub releases: Vec<ProcRelease>,
+    pub show_support_artists: bool,
+    pub site_assets: Vec<ProcSiteAsset>,
+    pub site_metadata: Option<ProcSiteMetadata>,
+    pub title: String,
+    /// Most asset urls contain a deterministically random (=hashed) path
+    /// segment. Out of the box, a static default string is used as a salt
+    /// for hashing, which means that initially all urls remain stable
+    /// between deployments. Faircamp's configuration allows to either
+    /// override the salt manually (thereby keeping urls valid until a
+    /// different salt is set), or let it be automatically randomized on each
+    /// deployment, thereby invalidating all download asset urls on each
+    /// deployment.
+    pub url_salt: String
+}
+
+#[derive(Debug, Deserialize, Serialize)]
+pub struct ProcSiteAsset {
+    pub content_hash: String,
+    pub filename: String,
+    pub path: PathBuf
+}
+
+#[derive(Debug, Deserialize, Serialize)]
+pub struct ProcSiteMetadata {
+    pub tokens: Vec<ProcSiteMetadataToken>
+}
+
+#[derive(Debug, Deserialize, Serialize)]
+pub enum ProcSiteMetadataToken {
+    Markup(String),
+    SiteAsset {
+        filename: String,
+        hash: String
+    }
+}
+
+impl ProcSite {
+    pub fn adaptive_theme_requested(&self) -> bool {
+        self.artists.iter().any(|artist| {
+            artist.theme.dark.is_some() && artist.theme.light.is_some()
+        }) ||
+        self.catalogs.iter().any(|catalog| {
+            catalog.theme.dark.is_some() && catalog.theme.light.is_some()
+        }) ||
+        self.releases
+            .iter()
+            .any(|release| {
+                match release {
+                    ProcRelease::Multitrack(multitrack) => {
+                        multitrack.theme.dark.is_some() &&
+                        multitrack.theme.light.is_some()
+                    }
+                    ProcRelease::Track(track) => {
+                        track.theme.dark.is_some() &&
+                        track.theme.light.is_some()
+                    }
+                }
+            })
+    }
+
+    /// By using this we signal that in the respective location in the code we
+    /// expect base_url to be present (because we made sure of it). Panics if
+    /// base_url is not available.
+    pub fn base_url_unchecked(&self) -> &SiteUrl {
+        self.base_url.as_ref().unwrap()
+    }
+
+    /// Whether at least one embed was requested to be generated somewhere.
+    /// This lets us know to generate some css/js used in embeds only, and/or
+    /// to print a warning in case the base_url is missing and we hence
+    /// couldn't generate any embeds in spite of them being requested.
+    pub fn embeds_requested(&self) -> bool {
+        self.releases
+            .iter()
+            .any(|release| {
+                match release {
+                    ProcRelease::Multitrack(multitrack) => {
+                        multitrack.embedding ||
+                        multitrack.tracks.iter().any(|track| track.embedding)
+                    }
+                    ProcRelease::Track(track) => {
+                        track.embedding
+                    }
+                }
+            })
+    }
+
+    pub fn feeds_requested(&self) -> bool {
+        self.artists.iter().any(|artist| artist.feeds.any_requested()) ||
+        self.catalogs.iter().any(|catalog| catalog.feeds.any_requested()) ||
+        self.releases
+            .iter()
+            .any(|release| {
+                match release {
+                    ProcRelease::Multitrack(multitrack) => {
+                        multitrack.feeds.any_requested()
+                    }
+                    ProcRelease::Track(_) => false
+                }
+            })
+    }
+
+    /// Whether at least one m3u playlist was requested to be generated somewhere.
+    pub fn m3u_requested(&self) -> bool {
+        self.artists.iter().any(|artist| artist.m3u) ||
+        self.catalogs.iter().any(|catalog| catalog.m3u) ||
+        self.releases
+            .iter()
+            .any(|release| {
+                match release {
+                    ProcRelease::Multitrack(multitrack) => multitrack.m3u,
+                    ProcRelease::Track(_) => false
+                }
+            })
+    }
+
+    /// Whether at least one platform integration (= tags for link previews or
+    /// content embeds) was requested to be generated somewhere.
+    pub fn platform_integration_requested(&self) -> bool {
+        self.artists.iter().any(|artist| artist.platform_integration.enabled()) ||
+        self.catalogs.iter().any(|catalog| catalog.platform_integration.enabled()) ||
+        self.releases
+            .iter()
+            .any(|release| {
+                match release {
+                    ProcRelease::Multitrack(multitrack) => multitrack.platform_integration.enabled(),
+                    ProcRelease::Track(track) => track.platform_integration.enabled()
+                }
+            })
+    }
+
+    /// All artists in the catalog that are not unlisted
+    pub fn public_artists(&self) -> Vec<&ProcArtist> {
+        self.artists
+            .iter()
+            .filter_map(|artist| {
+                match artist.unlisted {
+                    true => None,
+                    false => Some(artist)
+                }
+            })
+            .collect()
+    }
+
+    pub fn public_releases<'a>(&'a self) -> Vec<ProcReleaseRef<'a>> {
+        let mut releases = Vec::new();
+
+        for release in &self.releases {
+            match release {
+                ProcRelease::Multitrack(multitrack) => {
+                    if !multitrack.unlisted {
+                        let release = ProcReleaseRef::Multitrack(multitrack);
+                        releases.push(release);
+                    }
+                }
+                ProcRelease::Track(track) => {
+                    if !track.unlisted {
+                        let release = ProcReleaseRef::Track(track);
+                        releases.push(release);
+                    }
+                }
+            }
+        }
+
+        releases
+    }
+
+    pub fn public_releases_for_artist<'a>(
+        &'a self,
+        artist: &str
+    ) -> Vec<ProcReleaseRef<'a>> {
+        let mut releases = Vec::new();
+
+        for release in &self.releases {
+            match release {
+                ProcRelease::Multitrack(multitrack) => {
+                    if !multitrack.unlisted &&
+                        multitrack.main_artists
+                            .iter()
+                            .any(|main_artist| *main_artist == artist)
+                    {
+                        let release = ProcReleaseRef::Multitrack(multitrack);
+                        releases.push(release);
+                    }
+                }
+                ProcRelease::Track(track) => {
+                    if !track.unlisted &&
+                        track.artists
+                            .iter()
+                            .any(|track_artist| *track_artist == artist)
+                    {
+                        let release = ProcReleaseRef::Track(track);
+                        releases.push(release);
+                    }
+                }
+            }
+        }
+
+        releases
+    }
+
+    /// Returns a "flattened" list of all tracks in the catalog,
+    /// in no particular order.
+    pub fn public_tracks<'a>(&'a self) -> Vec<ProcTrackWithMultitrackContext<'a>> {
+        let mut tracks = Vec::new();
+
+        for release in &self.releases {
+            match release {
+                ProcRelease::Multitrack(multitrack) => {
+                    if !multitrack.unlisted {
+                        for track in &multitrack.tracks {
+                            if !track.unlisted {
+                                let track_with_multitrack_context = ProcTrackWithMultitrackContext {
+                                    multitrack: Some(multitrack),
+                                    track
+                                };
+
+                                tracks.push(track_with_multitrack_context);
+                            }
+                        }
+                    }
+                }
+                ProcRelease::Track(track) => {
+                    if !track.unlisted {
+                        let track_with_multitrack_context = ProcTrackWithMultitrackContext {
+                            multitrack: None,
+                            track
+                        };
+
+                        tracks.push(track_with_multitrack_context);
+                    }
+                }
+            }
+        }
+
+        tracks
+    }
+
+    pub fn public_tracks_for_artist<'a>(&'a self, artist: &str) -> Vec<ProcTrackWithMultitrackContext<'a>> {
+        let mut tracks = Vec::new();
+
+        for release in &self.releases {
+            match release {
+                ProcRelease::Multitrack(multitrack) => {
+                    if !multitrack.unlisted {
+                        let is_release_main_artist = multitrack.main_artists
+                            .iter()
+                            .any(|main_artist| *main_artist == artist);
+
+                        for track in &multitrack.tracks {
+                            if !track.unlisted &&
+                                (
+                                    is_release_main_artist ||
+                                    track.artists
+                                        .iter()
+                                        .any(|track_artist| *track_artist == artist)
+                                )
+                            {
+                                let track_with_multitrack_context = ProcTrackWithMultitrackContext {
+                                    multitrack: Some(multitrack),
+                                    track
+                                };
+
+                                tracks.push(track_with_multitrack_context);
+                            }
+                        }
+                    }
+                }
+                ProcRelease::Track(track) => {
+                    if !track.unlisted &&
+                        track.artists
+                            .iter()
+                            .any(|track_artist| *track_artist == artist)
+                    {
+                        let track_with_multitrack_context = ProcTrackWithMultitrackContext {
+                            multitrack: None,
+                            track
+                        };
+
+                        tracks.push(track_with_multitrack_context);
+                    }
+                }
+            }
+        }
+
+        tracks
+    }
+
+    /// Whether at least one multitrack or track uses unlock codes for
+    /// downloads.
+    pub fn unlock_requested(&self) -> bool {
+        self.releases
+            .iter()
+            .any(|release| {
+                match release {
+                    ProcRelease::Multitrack(multitrack) => {
+                        matches!(multitrack.download_access, DownloadAccessBundle::Code { .. }) ||
+                        multitrack.tracks
+                            .iter()
+                            .any(|track| {
+                                matches!(track.download_access, DownloadAccessBundle::Code { .. })
+                            })
+                    }
+                    ProcRelease::Track(track) => {
+                        matches!(track.download_access, DownloadAccessBundle::Code { .. })
+                    }
+                }
+            })
+    }
+}
+
+impl ProcSiteAsset {
+    pub fn from(site_asset: &SiteAsset) -> ProcSiteAsset {
+        ProcSiteAsset {
+            content_hash: site_asset.hash.as_url_safe_base64(),
+            filename: site_asset.filename.clone(),
+            path: site_asset.path.clone()
+        }
+    }
+}
+
+impl ProcSiteMetadata {
+    pub fn from(site_metadata: &SiteMetadata) -> ProcSiteMetadata {
+        let tokens = site_metadata.tokens
+            .iter()
+            .map(|token| {
+                match token {
+                    SiteMetadataToken::ResolvedSiteAsset { filename, hash } => {
+                        ProcSiteMetadataToken::SiteAsset {
+                            filename: filename.clone(),
+                            hash: hash.clone()
+                        }
+                    }
+                    SiteMetadataToken::Markup(markup) => {
+                        ProcSiteMetadataToken::Markup(markup.clone())
+                    }
+                    SiteMetadataToken::UnresolvedSiteAsset(_) => {
+                        // No unresolved tokens should be left when this is called.
+                        // (responsibility of the caller)
+                        unimplemented!()
+                    }
+                }
+            })
+            .collect::<Vec<ProcSiteMetadataToken>>();
+
+        ProcSiteMetadata {
+            tokens
+        }
+    }
+}

@@ -17,9 +17,11 @@ use crate::{
 
 mod dark;
 mod light;
+mod proc_theme;
 mod theme_defaults;
 mod theme_options;
 
+pub use proc_theme::{ProcBackgroundAsset, ProcTheme, ProcThemePaint};
 pub use theme_defaults::{
     ThemeDefaultChains,
     ThemeDefaults

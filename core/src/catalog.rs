@@ -37,12 +37,14 @@ use crate::{
 
 mod catalog_defaults;
 mod catalog_settings;
+mod proc_catalog;
 
 pub use catalog_defaults::{
     CatalogDefaultChains,
     CatalogDefaults
 };
 pub use catalog_settings::CatalogSettings;
+pub use proc_catalog::ProcCatalog;
 
 #[derive(Clone, Debug)]
 pub struct Catalog {

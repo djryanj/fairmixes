@@ -1,0 +1,127 @@
+// SPDX-FileCopyrightText: 2026 Simon Repp
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+use chrono::NaiveDate;
+use serde::{Deserialize, Serialize};
+
+use crate::{
+    DownloadAccessBundle,
+    ExtraDownloads,
+    HtmlAndStripped,
+    Link,
+    PlatformIntegration,
+    Presentation,
+    ProcArchive,
+    ProcCover,
+    ProcExtra,
+    ProcFeedImage,
+    ProcFeeds,
+    ProcPodcastMeta,
+    ProcTheme,
+    ProcTrack
+};
+
+/// A preprocessed multitrack release (transformed from the original [Multitrack]).
+#[derive(Clone, Debug, Deserialize, Serialize)]
+pub struct ProcMultitrack {
+    pub archives: Vec<ProcArchive>,
+    pub asset_basename: String,
+    pub copy_link: bool,
+    pub cover: Option<ProcCover>,
+    pub download_access: DownloadAccessBundle,
+    pub embedding: bool,
+    pub extra_downloads: ExtraDownloads,
+    /// Additional files that are included in the download archive,
+    /// such as additional images, liner notes, etc.
+    pub extras: Vec<ProcExtra>,
+    pub extras_label: Option<String>,
+    pub feed_image: Option<ProcFeedImage>,
+    pub feeds: ProcFeeds,
+    pub homepage: bool,
+    pub links: Vec<Link>,
+    pub local_page: bool,
+    pub m3u: bool,
+    pub main_artists: Vec<String>,
+    pub more: Option<HtmlAndStripped>,
+    pub more_label: Option<String>,
+    pub offline: bool,
+    pub permalink: String,
+    pub platform_integration: PlatformIntegration,
+    pub podcast: ProcPodcastMeta,
+    pub presentation: Presentation,
+    pub release_date: Option<NaiveDate>,
+    pub speed_controls: bool,
+    pub support_artists: Vec<String>,
+    pub synopsis: Option<String>,
+    pub theme: ProcTheme,
+    pub title: String,
+    pub tracks: Vec<ProcTrack>,
+    pub unlisted: bool
+}
+
+impl ProcMultitrack {
+    pub fn download_assets_available(&self) -> bool {
+        !self.archives.is_empty() ||
+        (self.extra_downloads.enabled() && !self.extras.is_empty())
+    }
+
+    pub fn longest_track_duration(&self) -> f32 {
+        let mut longest_track_duration = 0.0;
+        for track in &self.tracks {
+            if let Some(track_audio) = &track.audio {
+                if track_audio.duration > longest_track_duration {
+                    longest_track_duration = track_audio.duration;
+                }
+            }
+        }
+        longest_track_duration
+    }
+
+    pub fn public_tracks(&self) -> Vec<ProcTrack> {
+        self.tracks
+            .iter()
+            .filter(|track| !track.unlisted)
+            .map(|track| track.clone())
+            .collect::<Vec<ProcTrack>>()
+    }
+
+    /// Returns true if there is at least one track on this release on
+    /// which the artist(s) differ from the other tracks.
+    pub fn varying_track_artists(&self) -> bool {
+        let mut track_iterator = self.tracks.iter();
+
+        if let Some(first_track) = track_iterator.next() {
+            while let Some(other_track) = track_iterator.next() {
+                // Below we use a two-way check to ensure artists match
+                // between the first track and another track. Although a
+                // simpler check would handle 99% of cases, this more
+                // elaborate check correctly handles rarer cases like an
+                // artist appearing twice (not sensible and probably not
+                // possible, but just in case) or artists being the same but
+                // in different order.
+
+                // Does any of the track artists on the first track NOT appear
+                // on this subsequent other track?
+                for first_track_artist in &first_track.artists {
+                    if !other_track.artists
+                        .iter()
+                        .any(|other_track_artist| other_track_artist != first_track_artist) {
+                        return true;
+                    }
+                }
+
+                // Does any of the track artists on this subsequent other
+                // track NOT appear on the first track? (inverse of above)
+                for other_track_artist in &other_track.artists {
+                    if !first_track.artists
+                        .iter()
+                        .any(|first_track_artist| first_track_artist != other_track_artist) {
+                        return true;
+                    }
+                }
+            }
+        }
+
+        false
+    }
+}
