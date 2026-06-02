@@ -79,6 +79,16 @@ function search(query) {
     }
 }
 
+window.addEventListener('keydown', event => {
+    if (
+        document.activeElement !== searchInput &&
+        (event.key === 's' || event.key === 'S')
+    ) {
+        searchInput.focus();
+        event.preventDefault();
+    }
+});
+
 searchInput.addEventListener('input', event => {
     if (!searchResults.childElementCount) {
         initSearch();
@@ -87,11 +97,15 @@ searchInput.addEventListener('input', event => {
     const query = searchInput.value.trim();
 
     search(query);
-})
+});
 
 searchInput.addEventListener('keydown', event => {
     if (event.key === 'Escape') {
-        searchInput.value = '';
-        search('');
+        if (searchInput.value === '') {
+            searchInput.blur();
+        } else {
+            searchInput.value = '';
+            search('');
+        }
     }
-})
+});

@@ -332,6 +332,7 @@ pre button:hover {
     font-size: .9rem;
     padding: .2rem .5rem;
 }
+.search input:focus::placeholder { opacity: 0; }
 .section_nav { min-width: 16rem; }
 .section_nav a {
     border-radius: .3rem;

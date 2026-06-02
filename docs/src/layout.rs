@@ -147,7 +147,7 @@ pub fn layout(
                             <span>Docs</span>
                         </a>
                         <div class="search" data-root-prefix="{root_prefix}">
-                            <input autocomplete="off" placeholder="Search" type="search">
+                            <input autocomplete="off" placeholder="Search (shortcut: 's')" type="search">
                             <div class="results"></div>
                         </div>
                     </div>
