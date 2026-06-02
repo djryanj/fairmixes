@@ -1160,7 +1160,7 @@ impl FromManifest for Vec<DownloadLink> {
         }
 
         fn examples(key: &str, scope: &DerivedScope) -> String {
-            format!("
+            formatdoc!("
                 {scope}{key} needs to be provided as a field with items, e.g.:
 
                 {scope}{key}:
@@ -1215,7 +1215,7 @@ impl FromManifest for Vec<Link> {
         }
 
         fn examples(key: &str, scope: &DerivedScope) -> String {
-            format!("
+            formatdoc!("
                 {scope}{key} needs to be provided as a field with items, e.g.:
 
                 {scope}{key}:
@@ -1265,7 +1265,7 @@ impl FromManifest for Vec<PodcastCategory> {
         }
 
         fn examples(key: &str, scope: &DerivedScope) -> String {
-            format!("
+            formatdoc!("
                 {scope}{key} needs to be provided as a field with items, e.g.:
 
                 {scope}{key}:
@@ -1291,7 +1291,7 @@ impl FromManifest for Vec<String> {
         }
 
         fn examples(key: &str, scope: &DerivedScope) -> String {
-            format!("
+            formatdoc!("
                 {scope}{key} needs to be provided as a field with items, e.g.:
 
                 {scope}{key}:

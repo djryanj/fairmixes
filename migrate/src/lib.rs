@@ -51,7 +51,7 @@ pub fn detect_v1(site_dir: &Path) -> bool {
             for dir_entry in dir_entries {
                 if let Ok(file_type) = dir_entry.file_type() {
                     if file_type.is_dir() {
-                        if recursively_detect_v1_release_manifest(dir) {
+                        if recursively_detect_v1_release_manifest(&dir_entry.path()) {
                             return true;
                         }
                     } else if file_type.is_file() {
@@ -71,7 +71,7 @@ pub fn detect_v1(site_dir: &Path) -> bool {
             for dir_entry in dir_entries {
                 if let Ok(file_type) = dir_entry.file_type() {
                     if file_type.is_dir() {
-                        if recursively_detect_v2_multitrack_manifest(dir) {
+                        if recursively_detect_v2_multitrack_manifest(&dir_entry.path()) {
                             return true;
                         }
                     } else if file_type.is_file() {
