@@ -335,7 +335,7 @@ pub fn embed_code(embed_url: &str, title: &str) -> (String, String) {
 /// Generic link with icon as we render it in the "actions" section on various
 /// pages
 pub fn link_action(link: &Link, translations: &Translations) -> String {
-    let e_label = html_escape_outside_attribute(&link.label);
+    let e_label = html_escape_outside_attribute(link.label());
     let target = &link.target;
 
     if link.anchor {

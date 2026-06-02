@@ -12,9 +12,7 @@ use slint::{
 use url::Url;
 
 use faircamp_core::{
-    DownloadLink,
     FilesystemSafeString,
-    Link,
     Permalink,
     PodcastCategory,
     Price,
@@ -86,10 +84,14 @@ pub fn bind(
             .iter()
             .all(|attribute| {
                 let label = attribute.key.trim();
-                let url = attribute.value.trim();
+                let target = attribute.value.trim();
 
-                (label.is_empty() && url.is_empty()) ||
-                (!label.is_empty() && !url.is_empty() && DownloadLink::new(label, url).is_ok())
+                (label.is_empty() && target.is_empty()) ||
+                (
+                    !target.is_empty() &&
+                    !target.contains(char::is_whitespace) &&
+                    Url::parse(target).is_ok()
+                )
             })
     });
 
@@ -108,7 +110,11 @@ pub fn bind(
                 let target = attribute.value.trim();
 
                 (label.is_empty() && target.is_empty()) ||
-                (!label.is_empty() && !target.is_empty() && Link::new(label, target).is_ok())
+                (
+                    !target.is_empty() &&
+                    !target.contains(char::is_whitespace) &&
+                    (target.starts_with('#') || Url::parse(target).is_ok())
+                )
             })
     });
 

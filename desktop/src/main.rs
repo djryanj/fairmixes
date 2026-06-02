@@ -13,6 +13,7 @@ mod create_catalog;
 mod editor_config;
 mod fold;
 mod from_editor;
+mod from_editor_extended;
 mod gui_context;
 mod gui_reporter;
 mod launcher;
@@ -34,7 +35,8 @@ mod view;
 mod watcher;
 
 use editor_config::EditorConfig;
-use from_editor::{FromEditor, FromEditorExtended};
+use from_editor::FromEditor;
+use from_editor_extended::FromEditorExtended;
 use gui_context::GuiContext;
 use gui_reporter::{GuiReporterReceiver, GuiReporterSender};
 use gui_reporter::gui_reporter;

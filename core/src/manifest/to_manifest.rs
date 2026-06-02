@@ -448,7 +448,7 @@ impl ToManifest for ThemePaint {
         key: &str,
         scope_prefix: &str
     ) -> String {
-        let mut out = format!("{scope_prefix}{key}");
+        let mut out = format!("{scope_prefix}{key}:");
 
         if let Some(accent_brightening) = &self.accent_brightening {
             out.push_str(&format!("\naccent_brightening = {accent_brightening}"));
@@ -508,10 +508,8 @@ impl ToManifest for Vec<DownloadLink> {
         let mut out = format!("{scope_prefix}{key}:");
 
         for download_link in self {
-            let label_escaped = enolib::escaped_non_embed_key(&download_link.label);
-            let url = &download_link.url;
-
-            out.push_str(&format!("\n{label_escaped} = {url}"));
+            let value: String = download_link.into();
+            out.push_str(&format!("\n- {value}"));
         }
 
         out
@@ -527,10 +525,8 @@ impl ToManifest for Vec<Link> {
         let mut out = format!("{scope_prefix}{key}:");
 
         for link in self {
-            let label_escaped = enolib::escaped_non_embed_key(&link.label);
-            let target = &link.target;
-
-            out.push_str(&format!("\n{label_escaped} = {target}"));
+            let value: String = link.into();
+            out.push_str(&format!("\n- {value}"));
         }
 
         out

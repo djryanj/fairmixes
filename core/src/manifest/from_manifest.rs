@@ -1098,55 +1098,47 @@ impl FromManifest for Vec<DownloadLink> {
     fn from_manifest(
         element: &Element
     ) -> Result<Vec<DownloadLink>, InvalidOptionError> {
-        if let Some(attributes) = element.attributes() {
-            let vec = attributes
-                .map(|attribute| {
-                    let label = attribute.key();
+        if let Some(values) = element.item_values() {
+            let links = values
+                .map(|value| {
+                   match DownloadLink::parse(value) {
+                        Some(link) => Ok(link),
+                        None => {
+                            fn message(data: &CustomMessageData, _key: &str, _scope: &DerivedScope) -> String {
+                                let value = data.string();
 
-                    if let Some(value) = attribute.value() {
-                       DownloadLink::new(label, value)
-                            .map_err(|err| {
-                                fn message(data: &CustomMessageData, _key: &str, _scope: &DerivedScope) -> String {
-                                    let err = data.string();
+                                formatdoc!(r##"
+                                    No valid url target was found in the supplied download link declaration "{value}".
 
-                                    formatdoc!(r##"
-                                        The download link supplied seems to be malformed ({err}).
-                                        Only full urls (e.g. "https://example.com") are supported.
-                                    "##)
-                                }
+                                    Valid targets are full urls only (e.g. "https://example.com").
 
-                                let data = CustomMessageData::String(err.to_string());
+                                    Some valid examples:
+                                    - Link Text https://example.com
+                                    - https://example.com
 
-                                InvalidOptionError::CustomMessage { data, message }
-                            })
-                    } else {
-                        fn message(_data: &CustomMessageData, key: &str, scope: &DerivedScope) -> String {
-                            formatdoc!(r#"
-                                The {scope}{key} setting must always supply urls, e.g.:
+                                    Link labels can also be put after the target:
+                                    - https://example.com Link Text
+                                "##)
+                            }
 
-                                {scope}{key}:
-                                Album = https://example.com/album/
-                                Entire collection = https://example.com/entire-collection/
-                            "#)
+                            let data = CustomMessageData::String(value.to_string());
+
+                            Err(InvalidOptionError::CustomMessage { data, message })
                         }
-
-                        let data = CustomMessageData::None;
-
-                        Err(InvalidOptionError::CustomMessage { data, message })
                     }
                 })
                 .collect::<Result<_, _>>()?;
 
-            return Ok(vec);
+            return Ok(links);
         }
 
         fn examples(key: &str, scope: &DerivedScope) -> String {
             format!("
-                {scope}{key} needs to be provided as a field with attributes, e.g.:
+                {scope}{key} needs to be provided as a field with items, e.g.:
 
                 {scope}{key}:
-                Album = https://example.com/album/
-                Entire collection = https://example.com/entire-collection/
+                - Album https://shop.example.com/album/
+                - Entire collection https://shop.example.com/entire-collection/
             ")
         }
 
@@ -1158,59 +1150,51 @@ impl FromManifest for Vec<Link> {
     fn from_manifest(
         element: &Element
     ) -> Result<Vec<Link>, InvalidOptionError> {
-        if let Some(attributes) = element.attributes() {
-            let vec = attributes
-                .map(|attribute| {
-                    let label = attribute.key();
+        if let Some(values) = element.item_values() {
+            let links = values
+                .map(|value| {
+                   match Link::parse(value) {
+                        Some(link) => Ok(link),
+                        None => {
+                            fn message(data: &CustomMessageData, _key: &str, _scope: &DerivedScope) -> String {
+                                let value = data.string();
 
-                    if let Some(value) = attribute.value() {
-                       match Link::new(label, value) {
-                            Ok(link) => Ok(link),
-                            Err(err) => {
-                                fn message(data: &CustomMessageData, _key: &str, _scope: &DerivedScope) -> String {
-                                    let err = data.string();
+                                formatdoc!(r##"
+                                    No valid target was found in the supplied link declaration "{value}".
 
-                                    formatdoc!(r##"
-                                        The url supplied for the link seems to be malformed ({err}).
-                                        Full urls (e.g. "https://example.com") and internal references (e.g. "#example") are supported.
-                                    "##)
-                                }
+                                    Valid targets are full urls (e.g. "https://example.com") and internal references (e.g. "#example").
 
-                                let data = CustomMessageData::String(err.to_string());
+                                    Some valid examples:
+                                    - Link Text https://example.com
+                                    - https://example.com
+                                    - Link Text #anchor
+                                    - #anchor
 
-                                Err(InvalidOptionError::CustomMessage { data, message })
+                                    Link labels can also be put after the target:
+                                    - https://example.com Link Text
+                                    - #anchor Link Text
+                                "##)
                             }
+
+                            let data = CustomMessageData::String(value.to_string());
+
+                            Err(InvalidOptionError::CustomMessage { data, message })
                         }
-                    } else {
-                        fn message(_data: &CustomMessageData, key: &str, scope: &DerivedScope) -> String {
-                            formatdoc!(r#"
-                                The {scope}{key} setting must always supply urls or anchors, e.g.:
-
-                                {scope}{key}:
-                                URL Example = https://example.com
-                                Anchor example = #anchor
-                                `Example: Escaped Label` = https://example.com/escaped
-                            "#)
-                        }
-
-                        let data = CustomMessageData::None;
-
-                        Err(InvalidOptionError::CustomMessage { data, message })
                     }
                 })
                 .collect::<Result<_, _>>()?;
 
-            return Ok(vec);
+            return Ok(links);
         }
 
         fn examples(key: &str, scope: &DerivedScope) -> String {
             format!("
-                {scope}{key} needs to be provided as a field with attributes, e.g.:
+                {scope}{key} needs to be provided as a field with items, e.g.:
 
                 {scope}{key}:
-                URL Example = https://example.com
-                Anchor example = #anchor
-                `Example: Escaped Label` = https://example.com/escaped
+                - Link Text https://example.com
+                - Link Text #anchor
+                - https://example.com
             ")
         }
 

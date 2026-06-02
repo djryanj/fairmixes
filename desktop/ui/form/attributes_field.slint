@@ -255,13 +255,13 @@ export component AttributesField inherits VerticalLayout {
                     if Validation.validate_download_links(attributes) {
                         validation_error = "";
                     } else {
-                        validation_error = @tr("Invalid: Make sure all links have both a label and a valid URL target (valid url or anchor)");
+                        validation_error = @tr("Invalid: Make sure all links have a valid target (e.g. https://example.com)");
                     }
                 } else if validation == AttributesFieldValidation.Links {
                     if Validation.validate_links(attributes) {
                         validation_error = "";
                     } else {
-                        validation_error = @tr("Invalid: Make sure all links have both a label and a valid target (valid url or anchor)");
+                        validation_error = @tr("Invalid: Make sure all links have a valid target (e.g. https://example.com or #example)");
                     }
                 }
             }
@@ -275,13 +275,13 @@ export component AttributesField inherits VerticalLayout {
                     if Validation.validate_download_links(attributes) {
                         validation_error = "";
                     } else {
-                        validation_error = @tr("Invalid: Make sure all links have both a label and a valid URL target (valid url or anchor)");
+                        validation_error = @tr("Invalid: Make sure all links have a valid target (e.g. https://example.com)");
                     }
                 } else if validation == AttributesFieldValidation.Links {
                     if Validation.validate_links(attributes) {
                         validation_error = "";
                     } else {
-                        validation_error = @tr("Invalid: Make sure all links have both a label and a valid target (valid url or anchor)");
+                        validation_error = @tr("Invalid: Make sure all links have a valid target (e.g. https://example.com or #example)");
                     }
                 }
             }

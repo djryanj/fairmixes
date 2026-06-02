@@ -1,14 +1,9 @@
 // SPDX-FileCopyrightText: 2026 Simon Repp
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-use std::path::Path;
-use std::sync::Mutex;
-
 use chrono::{DateTime, NaiveDate, Utc};
 
 use faircamp_core::{
-    Cache,
-    Context,
     CoverGenerator,
     DownloadAccess,
     DownloadCodes,
@@ -23,7 +18,6 @@ use faircamp_core::{
     FilesystemSafeString,
     Flag,
     ImageDescription,
-    ImageReference,
     Link,
     MultilineString,
     Permalink,
@@ -31,10 +25,8 @@ use faircamp_core::{
     PodcastCategory,
     Presentation,
     Price,
-    SiteAsset,
     SiteMetadata,
     SiteUrl,
-    SourcePath,
     StreamingQuality,
     Synopsis,
     ThemeFont,
@@ -48,256 +40,413 @@ use faircamp_core::{
 /// Note that we expect the passed string to be valid for conversion, i.e. all
 /// implementation of FromEditor assume that the provided value has been
 /// (positively) validated already before passing.
-pub trait FromEditor {
-    fn from_editor(string: &str) -> Self;
+pub trait FromEditor: Sized {
+    /// We use this to transform an encoded string coming from the editor into
+    /// a typed value we can properly process and store in the site tree. If
+    /// the encoded string indicates that we need to unset the value, we
+    /// return None, otherwise Some(typed_value). Most often an empty string
+    /// ("") indicates that the value needs to be unset, but exceptions
+    /// exist. An encoded string can be e.g. be a date string, or a list of
+    /// key/value pairs encoded as alternating lines, and so on.
+    fn from_editor(string: &str) -> Option<Self>;
 }
-
-pub trait FromEditorExtended {
-    fn from_editor_extended(
-        cache: &Mutex<Cache>,
-        context: &Context,
-        source_path: &SourcePath,
-        string: &str
-    ) -> Self;
-}
-
 impl FromEditor for CoverGenerator {
-    fn from_editor(string: &str) -> CoverGenerator {
-        CoverGenerator::try_from(string).unwrap()
+    fn from_editor(string: &str) -> Option<CoverGenerator> {
+        if string.is_empty() {
+            None
+        } else {
+            Some(CoverGenerator::try_from(string).unwrap())
+        }
     }
 }
 
 impl FromEditor for DateTime<Utc> {
-    fn from_editor(string: &str) -> DateTime<Utc> {
-        DateTime::parse_from_rfc3339(string).unwrap().into()
+    fn from_editor(string: &str) -> Option<DateTime<Utc>> {
+        let trimmed = string.trim();
+
+        if trimmed.is_empty() {
+            None
+        } else {
+            Some(DateTime::parse_from_rfc3339(trimmed).unwrap().into())
+        }
     }
 }
 
 impl FromEditor for DownloadAccess {
-    fn from_editor(string: &str) -> DownloadAccess {
-        DownloadAccess::try_from(string).unwrap()
+    fn from_editor(string: &str) -> Option<DownloadAccess> {
+        if string.is_empty() {
+            None
+        } else {
+            Some(DownloadAccess::try_from(string).unwrap())
+        }
     }
 }
 
 impl FromEditor for DownloadCodes {
-    fn from_editor(string: &str) -> DownloadCodes {
-        DownloadCodes::from_multiline_unchecked(string)
+    fn from_editor(string: &str) -> Option<DownloadCodes> {
+        let download_codes = DownloadCodes::from_multiline_unchecked(string);
+
+        if download_codes.is_empty() {
+            None
+        } else {
+            Some(download_codes)
+        }
     }
 }
 
 impl FromEditor for DownloadFormats {
-    fn from_editor(string: &str) -> DownloadFormats {
-        if string == "none" {
-            DownloadFormats::None
+    fn from_editor(string: &str) -> Option<DownloadFormats> {
+        if string.is_empty() {
+            None
+        } else if string == "none" {
+            Some(DownloadFormats::None)
         } else {
-            string
+            let download_formats = string
                 .split(',')
                 .map(|format| DownloadFormat::try_from(format).unwrap())
                 .collect::<Vec<_>>()
-                .into()
+                .into();
+
+            Some(download_formats)
         }
     }
 }
 
 impl FromEditor for EnabledBool {
-    fn from_editor(string: &str) -> EnabledBool {
+    fn from_editor(string: &str) -> Option<EnabledBool> {
         match string {
-            "disabled" => EnabledBool::Disabled,
-            "enabled" => EnabledBool::Enabled,
+            "" => None,
+            "disabled" => Some(EnabledBool::Disabled),
+            "enabled" => Some(EnabledBool::Enabled),
             _ => unimplemented!()
         }
     }
 }
 
 impl FromEditor for ExternalUrl {
-    fn from_editor(string: &str) -> ExternalUrl {
-        ExternalUrl::try_from(string).unwrap()
+    fn from_editor(string: &str) -> Option<ExternalUrl> {
+        let trimmed = string.trim();
+
+        if trimmed.is_empty() {
+            None
+        } else {
+            Some(ExternalUrl::try_from(trimmed).unwrap())
+        }
     }
 }
 
 impl FromEditor for ExtraDownloads {
-    fn from_editor(string: &str) -> ExtraDownloads {
-        ExtraDownloads::try_from(string).unwrap()
+    fn from_editor(string: &str) -> Option<ExtraDownloads> {
+        if string.is_empty() {
+            None
+        } else {
+            Some(ExtraDownloads::try_from(string).unwrap())
+        }
     }
 }
 
 impl FromEditor for Feeds {
-    fn from_editor(string: &str) -> Feeds {
+    fn from_editor(string: &str) -> Option<Feeds> {
         match string {
-            "all" => Feeds::All,
-            "disabled" => Feeds::Disabled,
-            "media" => Feeds::Media,
-            "podcast" => Feeds::Podcast,
-            "textual" => Feeds::Textual,
+            "" => None,
+            "all" => Some(Feeds::All),
+            "disabled" => Some(Feeds::Disabled),
+            "media" => Some(Feeds::Media),
+            "podcast" => Some(Feeds::Podcast),
+            "textual" => Some(Feeds::Textual),
             _ => {
-                string
+                let feeds = string
                     .split(',')
                     .map(|format| Feed::try_from(format).unwrap())
                     .collect::<Vec<_>>()
-                    .into()
+                    .into();
+
+                Some(feeds)
             }
         }
     }
 }
 
 impl FromEditor for FilesystemSafeString {
-    fn from_editor(string: &str) -> FilesystemSafeString {
-        FilesystemSafeString::try_from(string).unwrap()
+    fn from_editor(string: &str) -> Option<FilesystemSafeString> {
+        let trimmed = string.trim();
+
+        if trimmed.is_empty() {
+            None
+        } else {
+            Some(FilesystemSafeString::try_from(trimmed).unwrap())
+        }
     }
 }
 
 impl FromEditor for Flag {
-    /// Somewhat of a special case: When we invoke this, we already validated
-    /// the input value to be non-empty (which is all the information present
-    /// in a flag), hence the output here is entirely independent of the
-    /// passed parameter - it always produces a flag.
-    fn from_editor(_string: &str) -> Flag {
-        Flag
+    fn from_editor(string: &str) -> Option<Flag> {
+        if string.is_empty() {
+            None
+        } else {
+            Some(Flag)
+        }
     }
 }
 
 impl FromEditor for ImageDescription {
-    fn from_editor(string: &str) -> ImageDescription {
-        ImageDescription::derive_type(string)
+    fn from_editor(string: &str) -> Option<ImageDescription> {
+        let trimmed = string.trim();
+
+        if trimmed.is_empty() {
+            None
+        } else {
+            Some(ImageDescription::derive_type(trimmed))
+        }
     }
 }
 
 impl FromEditor for MultilineString {
-    fn from_editor(string: &str) -> MultilineString {
-        MultilineString::new(string)
+    fn from_editor(string: &str) -> Option<MultilineString> {
+        let trimmed = string.trim();
+
+        if trimmed.is_empty() {
+            None
+        } else {
+            Some(MultilineString::new(trimmed))
+        }
     }
 }
 
 impl FromEditor for NaiveDate {
-    fn from_editor(string: &str) -> NaiveDate {
-        NaiveDate::parse_from_str(string, "%Y-%m-%d").unwrap()
+    fn from_editor(string: &str) -> Option<NaiveDate> {
+        let trimmed = string.trim();
+
+        if trimmed.is_empty() {
+            None
+        } else {
+            Some(NaiveDate::parse_from_str(trimmed, "%Y-%m-%d").unwrap())
+        }
     }
 }
 
 impl FromEditor for Permalink {
-    fn from_editor(string: &str) -> Permalink {
-        Permalink::new_unchecked(string)
+    fn from_editor(string: &str) -> Option<Permalink> {
+        let trimmed = string.trim();
+
+        if trimmed.is_empty() {
+            None
+        } else {
+            Some(Permalink::new_unchecked(trimmed))
+        }
     }
 }
 
 impl FromEditor for PlatformIntegration {
-    fn from_editor(string: &str) -> PlatformIntegration {
-        PlatformIntegration::try_from(string).unwrap()
+    fn from_editor(string: &str) -> Option<PlatformIntegration> {
+        if string.is_empty() {
+            None
+        } else {
+            Some(PlatformIntegration::try_from(string).unwrap())
+        }
     }
 }
 
 impl FromEditor for Presentation {
-    fn from_editor(string: &str) -> Presentation {
-        Presentation::try_from(string).unwrap()
+    fn from_editor(string: &str) -> Option<Presentation> {
+        if string.is_empty() {
+            None
+        } else {
+            Some(Presentation::try_from(string).unwrap())
+        }
     }
 }
 
 impl FromEditor for Price {
-    fn from_editor(string: &str) -> Price {
-        Price::try_from(string).unwrap()
+    fn from_editor(string: &str) -> Option<Price> {
+        let trimmed = string.trim();
+
+        if trimmed.is_empty() {
+            None
+        } else {
+            Some(Price::try_from(trimmed).unwrap())
+        }
     }
 }
 
 impl FromEditor for SiteMetadata {
-    fn from_editor(string: &str) -> SiteMetadata {
-        SiteMetadata::parse(string).unwrap()
+    fn from_editor(string: &str) -> Option<SiteMetadata> {
+        let trimmed = string.trim();
+
+        if trimmed.is_empty() {
+            None
+        } else {
+            Some(SiteMetadata::parse(trimmed).unwrap())
+        }
     }
 }
 
 impl FromEditor for SiteUrl {
-    fn from_editor(string: &str) -> SiteUrl {
-        SiteUrl::parse(string).unwrap()
+    fn from_editor(string: &str) -> Option<SiteUrl> {
+        let trimmed = string.trim();
+
+        if trimmed.is_empty() {
+            None
+        } else {
+            Some(SiteUrl::parse(trimmed).unwrap())
+        }
     }
 }
 
 impl FromEditor for StreamingQuality {
-    fn from_editor(string: &str) -> StreamingQuality {
-        StreamingQuality::try_from(string).unwrap()
+    fn from_editor(string: &str) -> Option<StreamingQuality> {
+        if string.is_empty() {
+            None
+        } else {
+            Some(StreamingQuality::try_from(string).unwrap())
+        }
     }
 }
 
 impl FromEditor for String {
-    fn from_editor(string: &str) -> String {
-        String::from(string)
+    fn from_editor(string: &str) -> Option<String> {
+        let trimmed = string.trim();
+
+        if trimmed.is_empty() {
+            None
+        } else {
+            Some(String::from(trimmed))
+        }
     }
 }
 
 impl FromEditor for Synopsis {
-    fn from_editor(string: &str) -> Synopsis {
-        Synopsis::try_from(string).unwrap()
+    fn from_editor(string: &str) -> Option<Synopsis> {
+        let trimmed = string.trim();
+
+        if trimmed.is_empty() {
+            None
+        } else {
+            Some(Synopsis::try_from(trimmed).unwrap())
+        }
     }
 }
 
 impl FromEditor for ThemeFont {
-    fn from_editor(string: &str) -> ThemeFont {
-        ThemeFont::try_from(string).unwrap()
+    fn from_editor(string: &str) -> Option<ThemeFont> {
+        if string.is_empty() {
+            None
+        } else {
+            Some(ThemeFont::try_from(string).unwrap())
+        }
     }
 }
 
 impl FromEditor for ThemeMode {
-    fn from_editor(string: &str) -> ThemeMode {
-        ThemeMode::try_from(string).unwrap()
+    fn from_editor(string: &str) -> Option<ThemeMode> {
+        if string.is_empty() {
+            None
+        } else {
+            Some(ThemeMode::try_from(string).unwrap())
+        }
     }
 }
 
 impl FromEditor for TrackNumbering {
-    fn from_editor(string: &str) -> TrackNumbering {
-        TrackNumbering::try_from(string).unwrap()
+    fn from_editor(string: &str) -> Option<TrackNumbering> {
+        if string.is_empty() {
+            None
+        } else {
+            Some(TrackNumbering::try_from(string).unwrap())
+        }
     }
 }
 
 impl FromEditor for ThemePaint {
-    fn from_editor(string: &str) -> ThemePaint {
+    fn from_editor(string: &str) -> Option<ThemePaint> {
         // TODO: Implement
         todo!()
     }
 }
 
 impl FromEditor for u32 {
-    fn from_editor(string: &str) -> u32 {
-        string.parse().unwrap()
+    fn from_editor(string: &str) -> Option<u32> {
+        let trimmed = string.trim();
+
+        if trimmed.is_empty() {
+            None
+        } else {
+            Some(trimmed.parse().unwrap())
+        }
     }
 }
 
 impl FromEditor for Vec<DownloadLink> {
-    fn from_editor(string: &str) -> Vec<DownloadLink> {
-        let mut lines = string.lines().peekable();
-        let mut download_links = Vec::new();
+    fn from_editor(string: &str) -> Option<Vec<DownloadLink>> {
+        if string.is_empty() {
+            None
+        } else {
+            let mut lines = string.lines().peekable();
+            let mut links = Vec::new();
 
-        while lines.peek().is_some() {
-            let label = lines.next().unwrap().trim();
-            let url = lines.next().unwrap().trim();
+            while lines.peek().is_some() {
+                let label = lines.next().unwrap().trim();
+                let target = lines.next().unwrap().trim();
 
-            let link = DownloadLink::new(label, url).unwrap();
+                if target.is_empty() {
+                    continue;
+                }
 
-            download_links.push(link);
+                let link = if label.is_empty() {
+                    DownloadLink::url(target)
+                } else {
+                    DownloadLink::labelled_url(label, target)
+                };
+
+                links.push(link);
+            }
+
+            Some(links)
         }
-
-        download_links
     }
 }
 
 impl FromEditor for Vec<Link> {
-    fn from_editor(string: &str) -> Vec<Link> {
-        let mut lines = string.lines().peekable();
-        let mut links = Vec::new();
+    fn from_editor(string: &str) -> Option<Vec<Link>> {
+        if string.is_empty() {
+            None
+        } else {
+            let mut lines = string.lines().peekable();
+            let mut links = Vec::new();
 
-        while lines.peek().is_some() {
-            let label = lines.next().unwrap().trim();
-            let target = lines.next().unwrap().trim();
+            while lines.peek().is_some() {
+                let label = lines.next().unwrap().trim();
+                let target = lines.next().unwrap().trim();
 
-            let link = Link::new(label, target).unwrap();
+                if target.is_empty() {
+                    continue;
+                }
 
-            links.push(link);
+                let link = if label.is_empty() {
+                    if target.starts_with('#') {
+                        Link::anchor( target)
+                    } else {
+                        Link::url(target)
+                    }
+                } else {
+                    if target.starts_with('#') {
+                        Link::labelled_anchor(label, target)
+                    } else {
+                        Link::labelled_url(label, target)
+                    }
+                };
+
+                links.push(link);
+            }
+
+            Some(links)
         }
-
-        links
     }
 }
 
 impl FromEditor for Vec<PodcastCategory> {
-    fn from_editor(string: &str) -> Vec<PodcastCategory> {
-        string
+    fn from_editor(string: &str) -> Option<Vec<PodcastCategory>> {
+        let podcast_categories = string
             .lines()
             .filter_map(|line| {
                 let line_trimmed = line.trim();
@@ -308,13 +457,19 @@ impl FromEditor for Vec<PodcastCategory> {
                     Some(PodcastCategory::try_from(line_trimmed).unwrap())
                 }
             })
-            .collect::<Vec<_>>()
+            .collect::<Vec<_>>();
+
+        if podcast_categories.is_empty() {
+            None
+        } else {
+            Some(podcast_categories)
+        }
     }
 }
 
 impl FromEditor for Vec<String> {
-    fn from_editor(string: &str) -> Vec<String> {
-        string
+    fn from_editor(string: &str) -> Option<Vec<String>> {
+        let strings = string
             .lines()
             .filter_map(|line| {
                 let line_trimmed = line.trim();
@@ -325,97 +480,32 @@ impl FromEditor for Vec<String> {
                     Some(line_trimmed.to_string())
                 }
             })
-            .collect::<Vec<_>>()
+            .collect::<Vec<_>>();
+
+        if strings.is_empty() {
+            None
+        } else {
+            Some(strings)
+        }
     }
 }
 
 impl FromEditor for Waveforms {
-    fn from_editor(string: &str) -> Waveforms {
-        Waveforms::try_from(string).unwrap()
-    }
-}
-
-impl FromEditorExtended for ImageReference {
-    fn from_editor_extended(
-        cache: &Mutex<Cache>,
-        context: &Context,
-        source_path: &SourcePath,
-        string: &str
-    ) -> ImageReference {
-        let absolute_dir = context.site_dir.join(source_path.filesystem_relative());
-        let absolute_path = Path::new(string);
-
-        // We walk upwards from the (manifest) dir to find the first common
-        // directory with the image path, and then we build the final user
-        // path (which we write to the manifest) by concatenating the path
-        // upwards we took (e.g. "../../") with the rest of the path that
-        // leads to the image from there.
-        for (distance, ancestor) in absolute_dir.ancestors().enumerate() {
-            if let Ok(remainder) = absolute_path.strip_prefix(ancestor) {
-                let user_path = Path::new(&"../".repeat(distance)).join(remainder);
-
-                let source_path = absolute_path
-                    .strip_prefix(&context.site_dir)
-                    .unwrap()
-                    .to_path_buf();
-
-                let obtained_image = cache
-                    .lock()
-                    .unwrap()
-                    .get_or_create_image_view(context, &source_path);
-
-                let image_reference = ImageReference::new(
-                    obtained_image,
-                    user_path.display().to_string()
-                );
-
-                return image_reference;
-            }
+    fn from_editor(string: &str) -> Option<Waveforms> {
+        if string.is_empty() {
+            None
+        } else {
+            Some(Waveforms::try_from(string).unwrap())
         }
-
-        unreachable!();
-    }
-}
-
-impl FromEditorExtended for Vec<SiteAsset> {
-    fn from_editor_extended(
-        cache: &Mutex<Cache>,
-        context: &Context,
-        source_path: &SourcePath,
-        string: &str
-    ) -> Vec<SiteAsset> {
-        // Technically source_path is always the root path ("") here given
-        // that the assets setting only exists on the site itself. We're
-        // still implementing this in a generically applicable fashion.
-        let absolute_dir = context.site_dir.join(source_path.filesystem_relative());
-
-        string
-            .lines()
-            .filter_map(|line| {
-                let line_trimmed = line.trim();
-
-                if line_trimmed.is_empty() {
-                    None
-                } else {
-                    let absolute_path = absolute_dir.join(line_trimmed);
-                    let user_path = line_trimmed.to_string();
-
-                    // TODO: This is actually fallible and at some point we
-                    // should handle that too.
-                    let site_asset = SiteAsset::new(absolute_path, user_path);
-
-                    Some(site_asset)
-                }
-            })
-            .collect::<Vec<_>>()
     }
 }
 
 impl FromEditor for YesBool {
-    fn from_editor(string: &str) -> YesBool {
+    fn from_editor(string: &str) -> Option<YesBool> {
         match string {
-            "no" => YesBool::No,
-            "yes" => YesBool::Yes,
+            "" => None,
+            "no" => Some(YesBool::No),
+            "yes" => Some(YesBool::Yes),
             _ => unimplemented!()
         }
     }

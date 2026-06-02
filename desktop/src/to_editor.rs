@@ -274,13 +274,14 @@ impl ToEditor for u32 {
 }
 
 impl ToEditor for Vec<DownloadLink> {
-    // Serializes to interleaved key/value lines, e.g.:
+    // Serializes to interleaved label/url lines, e.g.:
     // "Foo\nhttps://example.com/foo\nBar\nhttps://example.com/bar"
+    // (note that labels can be empty (lines) too)
     fn to_editor(&self) -> SharedString {
         self
             .iter()
             .map(|download_link| {
-                let label = &download_link.label;
+                let label = download_link.label.as_deref().unwrap_or("");
                 let url = &download_link.url;
 
                 format!("{label}\n{url}")
@@ -292,13 +293,14 @@ impl ToEditor for Vec<DownloadLink> {
 }
 
 impl ToEditor for Vec<Link> {
-    // Serializes to interleaved key/value lines, e.g.:
+    // Serializes to interleaved label/target lines, e.g.:
     // "Foo\nhttps://example.com/foo\nBar\nhttps://example.com/bar"
+    // (note that labels can be empty (lines) too)
     fn to_editor(&self) -> SharedString {
         self
             .iter()
             .map(|link| {
-                let label = &link.label;
+                let label = link.label.as_deref().unwrap_or("");
                 let target = &link.target;
 
                 format!("{label}\n{target}")

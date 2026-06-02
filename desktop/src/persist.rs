@@ -1402,12 +1402,10 @@ fn persist_value<S: Scoping, T: FromEditor>(
     setting: &mut Setting<S, T>,
     value: &SharedString
 ) {
-    let value = value.as_str().trim();
-
-    if value.is_empty() {
-        setting.unset(index);
+    if let Some(typed_value) = T::from_editor(value.as_str()) {
+        setting.set(index, typed_value);
     } else {
-        setting.set(index, T::from_editor(value));
+        setting.unset(index);
     }
 }
 
@@ -1420,18 +1418,14 @@ fn persist_value_extended<S: Scoping, T: FromEditorExtended>(
     source_path: &SourcePath,
     value: &SharedString
 ) {
-    let value = value.as_str().trim();
-
-    if value.is_empty() {
-        setting.unset(index);
+    if let Some(typed_value) = T::from_editor_extended(
+        cache,
+        context,
+        source_path,
+        value.as_str()
+    ) {
+        setting.set(index, typed_value);
     } else {
-        let value = T::from_editor_extended(
-            cache,
-            context,
-            source_path,
-            value
-        );
-
-        setting.set(index, value);
+        setting.unset(index);
     }
 }

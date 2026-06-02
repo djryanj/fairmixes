@@ -314,7 +314,7 @@ impl Layout {
             let r_links = site.links
                 .iter()
                 .map(|link| {
-                    let e_label = html_escape_outside_attribute(&link.label);
+                    let e_label = html_escape_outside_attribute(link.label());
                     let target = &link.target;
 
                     if link.anchor {
