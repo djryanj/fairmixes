@@ -47,7 +47,9 @@ function initSearch() {
 
 function search(query) {
     if (query.length) {
-        if (query.length < 2) {
+        const tokens = query.split(/\s+/);
+
+        if (!tokens.some(token => token.length >= 2)) {
             for (const item of searchItems) {
                 item.element.style.display = 'none';
             }
@@ -55,12 +57,13 @@ function search(query) {
             searchMessage.textContent = 'Enter at least 2 characters';
             searchMessage.style.display = null;
         } else {
-            const regexp = new RegExp(query.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i');
+            const regexes = tokens
+                .map(token => new RegExp(token.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i'));
 
             let anyShown = false;
 
             for (const item of searchItems) {
-                const show = regexp.test(item.title);
+                const show = regexes.every(regex => regex.test(item.title));
                 item.element.style.display = show ? null : 'none';
                 anyShown ||= show;
             }
