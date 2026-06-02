@@ -64,6 +64,7 @@ mod track_group;
 mod track_numbering;
 mod util;
 mod universal_settings;
+mod url_seed;
 
 pub mod server;
 
@@ -271,3 +272,4 @@ pub use track::{
 pub use track_group::TrackGroup;
 pub use track_numbering::{TrackNumber, TrackNumbering};
 pub use universal_settings::UniversalSettings;
+pub use url_seed::UrlSeed;

@@ -35,6 +35,7 @@ use crate::{
     ThemeMode,
     ThemePaint,
     TrackNumbering,
+    UrlSeed,
     Waveforms,
     YesBool
 };
@@ -499,6 +500,31 @@ impl ToManifest for TrackNumbering {
     }
 }
 
+impl ToManifest for u32 {
+    fn to_manifest(
+        &self,
+        key: &str,
+        scope_prefix: &str
+    ) -> String {
+        format!("{scope_prefix}{key}: {self}")
+    }
+}
+
+impl ToManifest for UrlSeed {
+    fn to_manifest(
+        &self,
+        key: &str,
+        scope_prefix: &str
+    ) -> String {
+        let value = match self {
+            UrlSeed::Fixed(seed) => seed,
+            UrlSeed::Random => "rotate"
+        };
+
+        format!("{scope_prefix}{key}: {value}")
+    }
+}
+
 impl ToManifest for Vec<DownloadLink> {
     fn to_manifest(
         &self,
@@ -580,16 +606,6 @@ impl ToManifest for Vec<String> {
         }
 
         out
-    }
-}
-
-impl ToManifest for u32 {
-    fn to_manifest(
-        &self,
-        key: &str,
-        scope_prefix: &str
-    ) -> String {
-        format!("{scope_prefix}{key}: {self}")
     }
 }
 

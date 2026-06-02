@@ -35,6 +35,7 @@ use faircamp_core::{
     ThemeMode,
     ThemePaint,
     TrackNumbering,
+    UrlSeed,
     Waveforms,
     YesBool
 };
@@ -270,6 +271,15 @@ impl ToEditor for TrackNumbering {
 impl ToEditor for u32 {
     fn to_editor(&self) -> SharedString {
         SharedString::from(&self.to_string())
+    }
+}
+
+impl ToEditor for UrlSeed {
+    fn to_editor(&self) -> SharedString {
+        match self {
+            UrlSeed::Fixed(seed) => SharedString::from(seed),
+            UrlSeed::Random => SharedString::from("rotate")
+        }
     }
 }
 

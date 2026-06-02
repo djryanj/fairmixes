@@ -83,4 +83,10 @@ export component SiteSettings inherits Pane {
         option: EditorState.site.site_settings.metadata;
         validation: MultilineFieldValidation.SiteMetadata;
     }
+
+    Field {
+        docs: SiteDocs.url_seed;
+        label: @tr("URL Seed");
+        option: EditorState.site.site_settings.url_seed;
+    }
 }

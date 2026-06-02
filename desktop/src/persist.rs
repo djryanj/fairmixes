@@ -887,6 +887,7 @@ pub fn persist_site(
                     SettingId::Links => persist_value(index, &mut site_settings.links, &value),
                     SettingId::Metadata => persist_value(index, &mut site_settings.metadata, &value),
                     SettingId::Title => persist_value(index, &mut site_settings.title, &value),
+                    SettingId::UrlSeed => persist_value(index, &mut site_settings.url_seed, &value),
                     _ => unimplemented!()
                 }
             }

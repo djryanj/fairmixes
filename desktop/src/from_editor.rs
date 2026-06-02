@@ -33,6 +33,7 @@ use faircamp_core::{
     ThemeMode,
     ThemePaint,
     TrackNumbering,
+    UrlSeed,
     Waveforms,
     YesBool
 };
@@ -372,6 +373,18 @@ impl FromEditor for u32 {
             None
         } else {
             Some(trimmed.parse().unwrap())
+        }
+    }
+}
+
+impl FromEditor for UrlSeed {
+    fn from_editor(string: &str) -> Option<UrlSeed> {
+        let trimmed = string.trim();
+
+        if trimmed.is_empty() {
+            None
+        } else {
+            Some(UrlSeed::from(trimmed))
         }
     }
 }

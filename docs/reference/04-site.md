@@ -138,46 +138,6 @@ By default faircamp adds a subtle faircamp signature (faircamp logo, title and
 version) to the footer. If you want to disable this (no judgement!) you can use
 this option.
 
-## site.freeze_download_urls @setting
-
-When third parties hotlink to your site's resources, or when you discover that
-people are blatantly sharing direct download links to your releases,
-faircamp offers two related configuration options to combat this,
-one of them being:
-
-```eno
-freeze_download_urls: [put-any-text-here]
-```
-
-Whatever text you put on the right is used to generate unique download urls
-during site generation - but note that the text itself never shows up in the urls
-themselves, it is merely used for randomization. The download urls stay valid
-as long as the text does not change. Any time you update the text, all
-download urls are regenerated, and thereby all old ones invalidated.
-Practically speaking it makes sense to use some kind of a date as the text on
-the right, for instance `freeze_download_urls: 1 April 2022` could tell you
-that your current download urls have been valid since that day. You could
-also use "2022-04", "Spring 2022" or such, given that one usually will not
-manually invalidate the urls on a daily basis.
-
-Note that this is a general countermeasure against hotlinking to your assets
-and against people linking directly to your download pages (rather than your
-release pages for instance), but that it (obviously) cannot stop people from
-passing around your download codes (if you use download codes to protect your
-downloads). If you witness malicious actions of that kind, you can instead
-configure and distribute new download codes to your legitimate
-buyers/subscribers, which will prevent anyone who obtained or still obtains
-the old codes from using them, effectively blocking their access to your
-downloads.
-
-If you need an even stronger mechanism, you can also use the
-[rotate_download_urls](#rotate_download_urls) option, which will automatically
-renew all download urls each time you generate the site. Note however that
-without additional manual tweaks to your deployment routine, this will have
-very adverse effects on your deployment time, prompting a re-upload of all
-your audio files each time you deploy, so use this with caution and only
-when it's really needed.
-
 ## site.language @setting
 
 ```eno
@@ -353,33 +313,6 @@ site, it's strongly recommended to confirm that your modifications are not
 somehow responsible for them before reporting them, and to mention them
 alongside your bugreports as well, just to be sure.
 
-## site.rotate_download_urls @setting
-
-When third parties hotlink to your site's resources, or when you discover that
-people are blatantly sharing direct download links to your releases,
-faircamp offers two related configuration options to combat this,
-one of them being:
-
-```eno
-rotate_download_urls
-```
-
-With `rotate_download_urls` enabled, faircamp will automatically generate new
-download urls on each deployment (rendering invalid all previously existing
-urls). This is a very strong measure. Usually it's enough to work with
-less frequent, manual download url renewals using the
-[freeze_download_urls](#freeze_download_urls) option.
-
-Note that this is a general countermeasure against hotlinking to your assets
-and against people linking directly to your download pages (rather than your
-release pages for instance), but that it (obviously) cannot stop people from
-passing around your download codes (if you use download codes to protect your
-downloads). If you witness malicious actions of that kind, you can instead
-configure and distribute new download codes to your legitimate
-buyers/subscribers, which will prevent anyone who obtained or still obtains
-the old codes from using them, effectively blocking their access to your
-downloads.
-
 <!-- ## show_support_artists
 
 By default, support artists (think features, guest artists, collaborators on
@@ -398,6 +331,52 @@ the RSS Feed, etc.
 ```eno
 title: My music
 ```
+
+## site.url_seed @setting
+
+When other people or sites hotlink to your site's resources, or you discover
+that people are blatantly sharing direct download links to your releases, you
+can change the `url_seed` – a freeform text fragment that is used in the
+generation of unique download urls when your site is built:
+
+```eno
+url_seed: Put any text here
+```
+
+Whatever text you specify here controls the "deterministic randomization" of
+faircamp's download urls. It's important to note though that the text itself
+never shows up in the urls.
+
+Your download urls stay valid as long as this text does not change. Any time
+you update the text, all download urls are regenerated, and thereby all old
+ones invalidated. Practically speaking it makes sense to use some kind of a
+date as the text on the right, for instance `url_seed: 1 April 2022` could
+tell you that your current download urls have been valid since that day. You
+could also use "2022-04", "Spring 2022" or such, given that one usually will
+not manually invalidate the urls on a daily basis.
+
+If you need an even stronger mechanism, you can also use the `rotate` keyword:
+
+```eno
+url_seed: rotate
+```
+
+This will automatically re-new all download urls each time you generate the
+site. Note however that without additional manual tweaks to your deployment
+routine, this will have very adverse effects on your deployment time,
+prompting a re-upload of all your audio files each time you deploy, so use
+this with caution, only when it's really needed, and ideally adapting your
+deployment strategy to work around unnecessary re-uploads.
+
+Note that all of this is a general countermeasure against hotlinking to your
+assets and against people linking directly to your download pages (rather than
+your release pages for instance). However, all of this cannot stop people
+from passing around your download codes (if you use download codes to protect
+your downloads). If you witness malicious actions of that kind, you can
+instead configure and distribute new download codes to your legitimate
+buyers/subscribers, which will prevent anyone who obtained or still obtains
+the old codes from using them, effectively blocking their access to your
+downloads.
 
 <!-- ## Main & Support artists
 

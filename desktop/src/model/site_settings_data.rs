@@ -65,6 +65,11 @@ impl SiteSettingsData {
             &site_settings.title
         );
 
+        let url_seed = OptionData::without_any_defaults(
+            id.for_setting(SettingId::UrlSeed),
+            &site_settings.url_seed
+        );
+
         SiteSettingsData {
             assets,
             base_url,
@@ -74,7 +79,8 @@ impl SiteSettingsData {
             language,
             links,
             metadata,
-            title
+            title,
+            url_seed
         }
     }
 }

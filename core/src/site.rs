@@ -38,6 +38,7 @@ use crate::{
     SourcePath,
     Track,
     TrackGroup,
+    UrlSeed,
     ValidDir
 };
 
@@ -71,34 +72,8 @@ pub struct Site {
     pub label_mode: bool,
     pub main_artists: Vec<Arc<Artist>>,
     pub manifest: Manifest<SiteManifest>,
-    pub show_support_artists: bool,
-    // TODO: Split into actual options (and move these into SiteSettings),
-    // only transfer into url_salt at preprocessing or so
-    //
-    /// Most asset urls contain a deterministically random (=hashed) path
-    /// segment. Out of the box, a static default string is used as a salt
-    /// for hashing, which means that initially all urls remain stable
-    /// between deployments. Faircamp's configuration allows to either
-    /// override the salt manually (thereby keeping urls valid until a
-    /// different salt is set), or let it be automatically randomized on each
-    /// deployment, thereby invalidating all download asset urls on each
-    /// deployment.
-    pub url_salt: String
+    pub show_support_artists: bool
 }
-
-// TODO: What do we need the global scope for? Is there strong
-// justification for it? Find options that justify it - e.g. OpenGraph?
-// And: How is the global scope represented in the GUI? Does it
-// make sense from that angle?
-// Candidates:
-// - copy_link
-// - embedding
-// - m3u
-// - more_label
-// - platform_integration
-// - speed_controls
-// - tags
-// - ~~~streaming_quality~~~ (actually no because this only applies to tracks anyway)
 
 pub enum ReleaseArc {
     Multitrack(Arc<Multitrack>),
@@ -576,10 +551,7 @@ impl Site {
             label_mode: false,
             main_artists: Vec::new(),
             manifest,
-            show_support_artists: false,
-            // Changing this can invalidate urls of already deployed faircamp
-            // sites, handle with care.
-            url_salt: String::from("")
+            show_support_artists: false
         }
     }
 
@@ -967,6 +939,13 @@ impl Site {
             content,
             context
         );
+    }
+
+    pub fn url_seed(&self) -> UrlSeed {
+        self.manifest.settings.site.url_seed
+            .value()
+            .cloned()
+            .unwrap_or(UrlSeed::default())
     }
 
     /// Checks the (either auto-generated or user-assigned) permalinks of all

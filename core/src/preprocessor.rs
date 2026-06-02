@@ -294,7 +294,7 @@ pub fn preprocess<R: Reporter>(
         site_assets,
         site_metadata,
         title: site.title(context),
-        url_salt: site.url_salt.clone()
+        url_salt: site.url_seed().to_salt()
     };
 
     proc_site.ensure_homepage();

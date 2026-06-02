@@ -245,8 +245,11 @@ impl Migration {
                                     }
                                 }
                                 "freeze_download_urls" => {
-                                    // TODO: Implement all around
-                                    todo!()
+                                    if let Some(value) = element.value() {
+                                        let value = if value == "rotate" { "_rotate" } else { value };
+                                        let setting = format!("url_seed: {value}");
+                                        self.v2_site_manifest.other.push(setting);
+                                    }
                                 }
                                 "home_image" => {
                                     if let Some(attributes) = element.attributes() {
@@ -507,8 +510,8 @@ impl Migration {
                                     }
                                 }
                                 "rotate_download_urls" => {
-                                    // TODO: Implement all around
-                                    todo!()
+                                    let setting = format!("url_seed: rotate");
+                                    self.v2_site_manifest.other.push(setting);
                                 }
                                 "show_support_artists" => {
                                     // TODO: Link to the mentioned documentation resources!

@@ -22,7 +22,8 @@ use crate::{
     SiteMetadata,
     SiteUrl,
     SourcePath,
-    UnrecognizedOptionError
+    UnrecognizedOptionError,
+    UrlSeed
 };
 
 #[derive(Clone, Debug)]
@@ -43,7 +44,8 @@ pub struct SiteSettings {
     /// specified through the site_metadata option that is injected into the
     /// <head>…</head> section on all rendered pages.
     pub metadata: Setting<MaybeScopedSetting, SiteMetadata>,
-    pub title: Setting<MaybeScopedSetting, String>
+    pub title: Setting<MaybeScopedSetting, String>,
+    pub url_seed: Setting<MaybeScopedSetting, UrlSeed>
 }
 
 impl SiteSettings {
@@ -57,7 +59,8 @@ impl SiteSettings {
         "language",
         "links",
         "metadata",
-        "title"
+        "title",
+        "url_seed"
     ];
 
     pub fn emit(&self, emitter: &mut Emitter) {
@@ -71,6 +74,7 @@ impl SiteSettings {
         self.links.emit(emitter);
         self.metadata.emit(emitter);
         self.title.emit(emitter);
+        self.url_seed.emit(emitter);
     }
 
     pub fn new() -> SiteSettings {
@@ -86,7 +90,8 @@ impl SiteSettings {
             language: Setting::new("language", scope),
             links: Setting::new("links", scope),
             metadata: Setting::new("metadata", scope),
-            title: Setting::new("title", scope)
+            title: Setting::new("title", scope),
+            url_seed: Setting::new("url_seed", scope)
         }
     }
 
@@ -118,6 +123,7 @@ impl SiteSettings {
             "links" => self.links.from_manifest(element, explicit_scope),
             "metadata" => self.metadata.from_manifest(element, explicit_scope),
             "title" => self.title.from_manifest(element, explicit_scope),
+            "url_seed" => self.url_seed.from_manifest(element, explicit_scope),
             _ => {
                 let error = UnrecognizedOptionError::bad_key(SiteSettings::ALLOWED_KEYS);
 
@@ -145,6 +151,7 @@ impl ErrorCollector for SiteSettings {
         self.links.collect_errors(errors, source_path);
         self.metadata.collect_errors(errors, source_path);
         self.title.collect_errors(errors, source_path);
+        self.url_seed.collect_errors(errors, source_path);
     }
 
     fn count_errors(&self, count: &mut usize) {
@@ -158,6 +165,7 @@ impl ErrorCollector for SiteSettings {
         self.links.count_errors(count);
         self.metadata.count_errors(count);
         self.title.count_errors(count);
+        self.url_seed.count_errors(count);
     }
 }
 

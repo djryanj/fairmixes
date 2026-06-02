@@ -35,6 +35,7 @@ use crate::{
     ThemeFont,
     ThemeMode,
     TrackNumbering,
+    UrlSeed,
     Waveforms,
     YesBool
 };
@@ -1087,6 +1088,32 @@ impl FromManifest for u32 {
                 {scope}{key} needs to be supplied as a field with a numerical value, e.g.:
 
                 {scope}{key}: 13
+            "#)
+        }
+
+        Err(InvalidOptionError::NoFieldWithValue { examples })
+    }
+}
+
+impl FromManifest for UrlSeed {
+    fn from_manifest(
+        element: &Element
+    ) -> Result<UrlSeed, InvalidOptionError> {
+        if let Some(value) = element.field_value() {
+            let url_seed = UrlSeed::from(value);
+            return Ok(url_seed);
+        }
+
+        fn examples(key: &str, scope: &DerivedScope) -> String {
+            formatdoc!(r#"
+                {scope}{key} needs to be supplied as a field with a value.
+
+                To set a custom, static seed provide an arbitrary string:
+                {scope}{key}: correct-horse-battery-staple
+                {scope}{key}: 2026-04
+
+                To automatically rotate the seed on each build use the 'rotate' keyword:
+                {scope}{key}: rotate
             "#)
         }
 

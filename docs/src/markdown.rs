@@ -205,7 +205,7 @@ pub fn transform_markdown(markdown: &str) -> Result<TransformedMarkdown, String>
                         } else {
                             setting_type = SettingType::Local;
                             type_badge = format!(r#"<span class="badge local">Local-only</span>"#);
-                            hint_badge = format!(r#"<span>This setting can not be set as a default outside of {scope} manifests</span>"#);
+                            hint_badge = format!(r#"<span>This {scope} setting can not inherit default values from other manifests</span>"#);
                         }
 
                         let html = formatdoc!(r#"
