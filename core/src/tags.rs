@@ -201,7 +201,7 @@ impl TagMapping {
                     TagAction::Remove => None,
                     TagAction::Rewrite => {
                         if multitrack_main_artists.is_empty() ||
-                            multitrack.tracks_ref().iter().all(|track| {
+                            multitrack.public_tracks_ref().iter().all(|track| {
                                 let iterated_track_artists = track.artists(site);
 
                                 // Does any of the multitrack main artists NOT

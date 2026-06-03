@@ -116,7 +116,11 @@ impl Iterator for TrackNumber {
     type Item = TrackNumber;
 
     fn next(&mut self) -> Option<TrackNumber> {
-        Some(TrackNumber(self.0 + 1))
+        let before_incrementing = self.clone();
+
+        self.0 += 1;
+
+        Some(before_incrementing)
     }
 }
 

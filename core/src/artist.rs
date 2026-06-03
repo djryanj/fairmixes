@@ -53,11 +53,6 @@ pub struct Artist {
     pub default_chains: ArtistDefaultChains,
     pub dir_errors: Vec<String>,
     pub dirs: Vec<IdleSubdir>,
-    // TODO: Can we already drop this? Would be great to migrate here.
-    /// While reading the catalog we annotate artists who are featured
-    /// (i.e. get their own page) with this flag. This helps us to correctly
-    /// link to their pages where needed.
-    pub featured: bool,
     pub manifest: Manifest<ArtistSettings>,
     /// Relative path of the artist directory in the site directory
     /// (for instance used to augment permalink conflict errors with
@@ -263,7 +258,6 @@ impl Artist {
             default_chains,
             dir_errors: Vec::new(),
             dirs: Vec::new(),
-            featured: false,
             manifest,
             source_path
         }

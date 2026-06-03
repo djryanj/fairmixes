@@ -38,6 +38,7 @@ use crate::{
     ProcPodcastMeta,
     Reporter,
     Site,
+    SortDirection,
     TagMapping,
     Track,
     TrackNumber
@@ -111,8 +112,9 @@ fn deduplicate_extra_filename(
     filename
 }
 
-/// Writes multitrack downloads (zip archives including track audio files, covers
-/// and extras, as well as multitrack cover and extras) to the cache directory.
+/// Writes multitrack downloads (zip archives including track audio files,
+/// covers and extras, as well as multitrack cover and extras) to the cache
+/// directory.
 pub fn preprocess_downloadable_files<R: Reporter>(
     build_invocation_time: DateTime<Utc>,
     cache: &Mutex<Cache>,
@@ -124,7 +126,7 @@ pub fn preprocess_downloadable_files<R: Reporter>(
 ) -> Result<Vec<ProcArchive>, PreprocessingError> {
     if
         multitrack.download_access().disabled_or_external() ||
-        multitrack.tracks_ref().iter().all(|track| track.audio_view.is_none())
+        multitrack.public_tracks_ref().iter().all(|track| track.audio_view.is_none())
     {
         return Ok(Vec::new());
     }
@@ -190,12 +192,17 @@ pub fn preprocess_downloadable_files<R: Reporter>(
 
         let mut used_filenames_multitrack_level = HashSet::new();
 
-        // TODO: Revisit ordering of tracks (currently undefined?)
-        for (track, number) in multitrack
-            .tracks_ref()
-            .iter()
-            .zip(TrackNumber(1))
-        {
+        let mut public_tracks = multitrack.public_tracks_ref();
+
+        public_tracks.sort_by(|track_a, track_b| {
+            Track::cmp_number_then_title(
+                track_a,
+                track_b,
+                SortDirection::Asc
+            )
+        });
+
+        for (track, number) in public_tracks.iter().zip(TrackNumber(1)) {
             let track_basename = compute_track_asset_basename(
                 ASSET_BASENAME_IN_ARCHIVE_MAX_CHARS,
                 number,
@@ -455,7 +462,15 @@ pub fn preprocess_multitrack<R: Reporter>(
     let mut feed_image = None;
     let multitrack_cover;
 
-    let multitrack_tracks = multitrack.tracks_ref();
+    let mut public_tracks = multitrack.public_tracks_ref();
+
+    public_tracks.sort_by(|track_a, track_b| {
+        Track::cmp_number_then_title(
+            track_a,
+            track_b,
+            SortDirection::Asc
+        )
+    });
 
     // Write multitrack cover image
     if let Some(image_view) = multitrack.cover() {
@@ -504,7 +519,7 @@ pub fn preprocess_multitrack<R: Reporter>(
             multitrack.theme_cover_generator(),
             processing,
             &multitrack.title(),
-            &multitrack_tracks
+            &public_tracks
         )?;
 
         let content_hash = url_safe_hash_base64(&procedural_cover.signature);
@@ -521,12 +536,12 @@ pub fn preprocess_multitrack<R: Reporter>(
         // now? (could be trivial to re-use cover image(s) 1:1?)
     }
 
-    let tracks_and_numbers = multitrack_tracks
+    let public_tracks_and_numbers = public_tracks
         .into_iter()
         .zip(TrackNumber(1))
         .collect::<Vec<(&Track, TrackNumber)>>();
 
-    let tracks = tracks_and_numbers
+    let tracks = public_tracks_and_numbers
         .par_iter()
         .map(|(track, number)| {
             let tag_mapping_option = if let Some(audio_view) = &track.audio_view {
@@ -549,6 +564,45 @@ pub fn preprocess_multitrack<R: Reporter>(
                 context,
                 Some(multitrack),
                 *number,
+                processing,
+                site,
+                &tag_mapping_option,
+                track
+            )
+        })
+        .collect::<Result<_, _>>()?;
+
+    // There is no need to sort unlisted tracks for processing as we do not
+    // ever show them next to other tracks.
+    let unlisted_tracks = multitrack
+        .published_unlisted_tracks_ref()
+        .par_iter()
+        .map(|track| {
+            // For numbering of unlisted tracks we use either the number from
+            // the manifest/tag/filename heuristics or just default to 1
+            // (including for multiple).
+            let number = TrackNumber(track.number().unwrap_or(1));
+
+            let tag_mapping_option = if let Some(audio_view) = &track.audio_view {
+                let tag_mapping = TagMapping::for_multitrack_track(
+                    audio_view,
+                    multitrack,
+                    number,
+                    site,
+                    track
+                );
+
+                Some(tag_mapping)
+            } else {
+                None
+            };
+
+            preprocess_track(
+                build_invocation_time,
+                cache,
+                context,
+                Some(multitrack),
+                number,
                 processing,
                 site,
                 &tag_mapping_option,
@@ -630,7 +684,8 @@ pub fn preprocess_multitrack<R: Reporter>(
         theme: multitrack_theme,
         title,
         tracks,
-        unlisted: multitrack.unlisted()
+        unlisted: multitrack.unlisted(),
+        unlisted_tracks
     };
 
     Ok(proc_multitrack)

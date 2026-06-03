@@ -66,8 +66,18 @@ pub fn render_site(
                     site
                 )?;
 
-                // Render pages for each track
+                // Render pages for all public tracks
                 for track in &multitrack.tracks {
+                    render_track(
+                        build,
+                        Some(multitrack),
+                        site,
+                        track
+                    )?;
+                }
+
+                // Render pages for all unlisted tracks
+                for track in &multitrack.unlisted_tracks {
                     render_track(
                         build,
                         Some(multitrack),

@@ -123,7 +123,7 @@ impl ProcArchive {
     ) -> ProcArchive {
         let mut formats: Vec<ProcAudioFormat> = Vec::new();
 
-        for track in multitrack.tracks_ref() {
+        for track in multitrack.public_tracks_ref() {
             if let Some(audio_view) = &track.audio_view {
                 let proc_audio_format = ProcAudioFormat::from(&audio_view, audio_format);
 

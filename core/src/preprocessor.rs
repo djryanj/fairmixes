@@ -173,7 +173,7 @@ pub fn preprocess<R: Reporter>(
     let language_code = site.language();
     let locale = Locale::from_code(&language_code);
 
-    let catalogs = site.catalogs_ref()
+    let catalogs = site.published_catalogs_ref()
         .iter()
         .map(|catalog| {
             preprocess_catalog(
@@ -199,14 +199,14 @@ pub fn preprocess<R: Reporter>(
         })
         .collect::<Result<_, _>>()?;
 
-    let releases = site.releases_ref()
+    let releases = site.published_releases_ref()
         .iter()
         .map(|release| {
             match release {
                 ReleaseRef::Multitrack(multitrack) => {
                     // TODO: This always computes peaks, even if we don't need
                     // them - potentially optimize
-                    multitrack.tracks_ref()
+                    multitrack.published_tracks_ref()
                         .par_iter()
                         .try_for_each(|track| {
                             ensure_meta_and_peaks(

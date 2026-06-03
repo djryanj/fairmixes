@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2021-2026 Simon Repp
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+use std::cmp::Ordering;
 use std::path::PathBuf;
 use std::sync::{Arc, Mutex};
 
@@ -36,6 +37,7 @@ use crate::{
     Reporter,
     Scope,
     Site,
+    SortDirection,
     SourcePath,
     StreamingQuality,
     TagAgenda,
@@ -174,6 +176,33 @@ impl Track {
         Vec::new()
     }
 
+    /// Tracks without track number and without title are sorted to the back,
+    /// regardless of sort direction
+    pub fn cmp_number_then_title(
+        a: &Track,
+        b: &Track,
+        direction: SortDirection
+    ) -> Ordering {
+        match (a.number(), b.number()) {
+            (Some(a_number), Some(b_number)) => {
+                let ordering = a_number.cmp(&b_number);
+                direction.orient(ordering)
+            }
+            (Some(_), None) => Ordering::Less,
+            (None, Some(_)) => Ordering::Greater,
+            (None, None) => Track::cmp_title(a, b, direction)
+        }
+    }
+
+    pub fn cmp_title(
+        a: &Track,
+        b: &Track,
+        direction: SortDirection
+    ) -> Ordering {
+        let ordering = a.title().cmp(&b.title());
+        direction.orient(ordering)
+    }
+
     pub fn collect_errors(&self, errors: &mut Vec<Error>) {
         for dir_error in &self.dir_errors {
             let error = Error::with_source_path(self.source_path.clone(), dir_error);
@@ -282,7 +311,7 @@ impl Track {
     }
 
     pub fn homepage(&self) -> bool {
-        self.manifest.settings.homepage.is_set() || false
+        self.manifest.settings.homepage.is_set()
     }
 
     pub fn links(&self) -> &[Link] {
@@ -374,7 +403,7 @@ impl Track {
     }
 
     pub fn offline(&self) -> bool {
-        self.manifest.settings.offline.is_set() || false
+        self.manifest.settings.offline.is_set()
     }
 
     pub fn payment_info(&self) -> Option<&String> {
@@ -423,6 +452,10 @@ impl Track {
             .or(self.default_chains.price.closest())
             .cloned()
             .unwrap_or(Price::default())
+    }
+
+    pub fn public(&self) -> bool {
+        !self.offline() && !self.unlisted()
     }
 
     pub fn read_track_dir<R: Reporter>(
@@ -729,7 +762,7 @@ impl Track {
     }
 
     pub fn unlisted(&self) -> bool {
-        self.manifest.settings.unlisted.is_set() || false
+        self.manifest.settings.unlisted.is_set()
     }
 
     pub fn unlock_info(&self) -> Option<&String> {

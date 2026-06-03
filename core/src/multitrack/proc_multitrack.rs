@@ -62,7 +62,8 @@ pub struct ProcMultitrack {
     pub theme: ProcTheme,
     pub title: String,
     pub tracks: Vec<ProcTrack>,
-    pub unlisted: bool
+    pub unlisted: bool,
+    pub unlisted_tracks: Vec<ProcTrack>
 }
 
 impl ProcMultitrack {

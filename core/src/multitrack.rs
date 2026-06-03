@@ -41,6 +41,7 @@ use crate::{
     Scope,
     Site,
     SiteDefaultChains,
+    SortDirection,
     SourcePath,
     TagMapping,
     Theme,
@@ -183,12 +184,13 @@ impl Multitrack {
         }
     }
 
-    /// Returns the main and support artists for this multitrack, factoring in
-    /// false aliases specified for artists at the site level.
+    /// Returns the main and support artists for this multitrack, excluding
+    /// artists on offline or unlisted tracks, factoring in false aliases
+    /// specified for artists at the site level.
     pub fn artists(&self, site: &Site) -> (Vec<String>, Vec<String>) {
         let mut support_artists = Vec::new();
 
-        let tracks = self.tracks_ref();
+        let tracks = self.public_tracks_ref();
 
         // If the artists were overridden in the multitrack manifest or
         // through a default in a parent manifest, use this as first choice
@@ -338,7 +340,7 @@ impl Multitrack {
     /// artists override in the multitrack manifest, but factoring in false
     /// aliases specified for artists at the site level.
     pub fn derived_main_artists(&self, site: &Site) -> Vec<String> {
-        let tracks = self.tracks_ref();
+        let tracks = self.public_tracks_ref();
 
         // If there is at least one track whose tags specify an "album
         // artist", we collect the album artists from the tags of all
@@ -548,11 +550,19 @@ impl Multitrack {
 
         self.title().hash(&mut hasher);
 
-        // TODO: TrackNumbering could also be part of signature (how the files are numbered in the filename!)
-        for (track, number) in self.tracks_ref()
-            .iter()
-            .zip(TrackNumber(1))
-        {
+        let mut public_tracks = self.public_tracks_ref();
+
+        public_tracks.sort_by(|track_a, track_b| {
+            Track::cmp_number_then_title(
+                track_a,
+                track_b,
+                SortDirection::Asc
+            )
+        });
+
+        // TODO: TrackNumbering could also be part of signature (how the files
+        // are numbered in the filename)
+        for (track, number) in public_tracks.iter().zip(TrackNumber(1)) {
             if let Some(audio_view) = &track.audio_view {
                 let tag_mapping = TagMapping::for_multitrack_track(
                     audio_view,
@@ -600,7 +610,7 @@ impl Multitrack {
     }
 
     pub fn homepage(&self) -> bool {
-        self.manifest.settings.multitrack.homepage.is_set() || false
+        self.manifest.settings.multitrack.homepage.is_set()
     }
 
     pub fn links(&self) -> &[Link] {
@@ -675,7 +685,7 @@ impl Multitrack {
     }
 
     pub fn offline(&self) -> bool {
-        self.manifest.settings.multitrack.offline.is_set() || false
+        self.manifest.settings.multitrack.offline.is_set()
     }
 
     pub fn outgoing_default_chains(&self) -> TrackDefaultChains {
@@ -811,8 +821,13 @@ impl Multitrack {
         }
     }
 
-    /// Returns all non-unlisted tracks on the multitrack as references
-    /// (constrained to the current thread and multitrack lifetime).
+    pub fn public(&self) -> bool {
+        !self.offline() && !self.unlisted()
+    }
+
+    /// Returns all non-offline and non-unlisted tracks on the multitrack as
+    /// references (constrained to the current thread and multitrack
+    /// lifetime).
     pub fn public_tracks_ref<'a>(&'a self) -> Vec<&'a Track> {
         fn recursively_append<'a>(
             multitrack_subdir: &'a MultitrackSubdir,
@@ -826,7 +841,7 @@ impl Multitrack {
                 }
                 MultitrackSubdir::Invalid(_) => (),
                 MultitrackSubdir::Track(track) => {
-                    if !track.unlisted() {
+                    if track.public() {
                         tracks.push(track);
                     }
                 }
@@ -836,7 +851,82 @@ impl Multitrack {
         let mut tracks: Vec<&Track> = Vec::new();
 
         for track in &self.dirless_tracks {
-            if !track.unlisted() {
+            if track.public() {
+                tracks.push(track);
+            }
+        }
+
+        for dir in &self.dirs {
+            recursively_append(dir, &mut tracks)
+        }
+
+        tracks
+    }
+
+    /// Returns all non-offline tracks on the multitrack as references
+    /// (constrained to the current thread and multitrack lifetime).
+    pub fn published_tracks_ref<'a>(&'a self) -> Vec<&'a Track> {
+        fn recursively_append<'a>(
+            multitrack_subdir: &'a MultitrackSubdir,
+            tracks: &mut Vec<&'a Track>
+        ) {
+            match multitrack_subdir {
+                MultitrackSubdir::Group(track_group) => {
+                    for dir in &track_group.dirs {
+                        recursively_append(dir, tracks);
+                    }
+                }
+                MultitrackSubdir::Invalid(_) => (),
+                MultitrackSubdir::Track(track) => {
+                    if !track.offline() {
+                        tracks.push(track);
+                    }
+                }
+            }
+        }
+
+        let mut tracks: Vec<&Track> = Vec::new();
+
+        for track in &self.dirless_tracks {
+            if !track.offline() {
+                tracks.push(track);
+            }
+        }
+
+        for dir in &self.dirs {
+            recursively_append(dir, &mut tracks)
+        }
+
+        tracks
+    }
+
+    /// Returns all non-offline but unlisted tracks on the multitrack as
+    /// references (constrained to the current thread and multitrack
+    /// lifetime).
+    pub fn published_unlisted_tracks_ref<'a>(&'a self) -> Vec<&'a Track> {
+        fn recursively_append<'a>(
+            multitrack_subdir: &'a MultitrackSubdir,
+            tracks: &mut Vec<&'a Track>
+        ) {
+            match multitrack_subdir {
+                MultitrackSubdir::Group(track_group) => {
+                    for dir in &track_group.dirs {
+                        recursively_append(dir, tracks);
+                    }
+                }
+                MultitrackSubdir::Invalid(_) => (),
+                MultitrackSubdir::Track(track) => {
+                    if !track.offline() && track.unlisted() {
+                        tracks.push(track);
+                    }
+                }
+            }
+        }
+
+        let mut tracks: Vec<&Track> = Vec::new();
+
+        for track in &self.dirless_tracks {
+            if !track.offline() && track.unlisted() {
                 tracks.push(track);
             }
         }
@@ -954,37 +1044,7 @@ impl Multitrack {
         // The latter could be implemented using Mutex<HeuristicFilenameMeta>
         // or OnceLock (https://doc.rust-lang.org/std/sync/struct.OnceLock.html)
         // or (less likely) LazyLock (https://doc.rust-lang.org/std/sync/struct.LazyLock.html)
-        //
         // HeuristicFilenameMeta::compute(&mut dirless_tracks);
-
-        // TODO: This has to happen at fetch/use time, we can't even sort
-        // them right now as the tracks are spread across dirless_tracks
-        // and nested within dirs
-        //
-        // multitrack_tracks.sort_by(|track_a, track_b| {
-        //     let track_number_a = track_a.track_number();
-        //     let track_number_b = track_b.track_number();
-
-        //     match (track_number_a, track_number_b) {
-        //         (Some(a_track_number), Some(b_track_number)) => a_track_number.cmp(&b_track_number),
-        //         (Some(_), None) => Ordering::Less,
-        //         (None, Some(_)) => Ordering::Greater,
-        //         (None, None) => {
-        //             // If both tracks have no track number, sort by original
-        //             // source file name instead
-
-        //             let file_name_a = track_a.audio
-        //                 .as_ref()
-        //                 .map(|audio| audio.file_meta.path.file_name().unwrap());
-
-        //             let file_name_b = track_b.audio
-        //                 .as_ref()
-        //                 .map(|audio| audio.file_meta.path.file_name().unwrap());
-
-        //             file_name_a.cmp(&file_name_b)
-        //         }
-        //     }
-        // });
 
         if !multitrack.manifest.settings.multitrack.cover.is_set() && !fair_dir.image_files.is_empty() {
             if let Some(image_path) = Multitrack::pick_automatic_cover(&fair_dir.image_files) {
@@ -1142,7 +1202,7 @@ impl Multitrack {
 
         let mut album_tag_appearances: Vec<AlbumTagAppearances> = Vec::new();
 
-        for track in &self.tracks_ref() {
+        for track in &self.public_tracks_ref() {
             if let Some(audio_view) = &track.audio_view {
                 if let Some(title) = audio_view.tag_meta.album() {
                     if let Some(appearances) = &mut album_tag_appearances
@@ -1240,7 +1300,7 @@ impl Multitrack {
     }
 
     pub fn unlisted(&self) -> bool {
-        self.manifest.settings.multitrack.unlisted.is_set() || false
+        self.manifest.settings.multitrack.unlisted.is_set()
     }
 
     pub fn unlock_info(&self) -> Option<&String> {

@@ -39,18 +39,6 @@ pub fn debug_site(site: &Site) {
             .join("")
     };
 
-    let r_feature_support_artists = if site.feature_support_artists {
-        "Enabled"
-    } else {
-        "Disabled"
-    };
-
-    let r_label_mode = if site.label_mode{
-        "Enabled"
-    } else {
-        "Disabled"
-    };
-
     let releases_ref = site.releases_ref();
 
     let r_releases = match releases_ref.is_empty() {
@@ -115,13 +103,8 @@ pub fn debug_site(site: &Site) {
     };
 
     let output = formatdoc!(r#"
-        Label mode: {r_label_mode}
-        Feature support artists: {r_feature_support_artists}
-
         Artists: {r_artists}
-
         Releases: {r_releases}
-
     "#);
 
     println!("{output}");
