@@ -33,6 +33,13 @@ impl MultitrackDefaultsData {
     ) -> MultitrackDefaultsData {
         let id = id.with_context(ContextId::MultitrackDefaults);
 
+        let artists = OptionData::with_default_chain_and_system_default(
+            &multitrack_default_chains.artists,
+            id.for_setting(SettingId::Artists),
+            &multitrack_defaults.artists,
+            None
+        );
+
         let copy_link = OptionData::with_default_chain_and_system_default(
             &multitrack_default_chains.copy_link,
             id.for_setting(SettingId::CopyLink),
@@ -172,6 +179,7 @@ impl MultitrackDefaultsData {
         );
 
         MultitrackDefaultsData {
+            artists,
             copy_link,
             download_access,
             download_codes,
@@ -200,6 +208,12 @@ impl MultitrackDefaultsData {
         multitrack_defaults: &MultitrackDefaults
     ) -> MultitrackDefaultsData {
         let id = id.with_context(ContextId::MultitrackDefaults);
+
+        let artists = OptionData::with_system_default(
+            id.for_setting(SettingId::Artists),
+            &multitrack_defaults.artists,
+            None
+        );
 
         let copy_link = OptionData::with_system_default(
             id.for_setting(SettingId::CopyLink),
@@ -320,6 +334,7 @@ impl MultitrackDefaultsData {
         );
 
         MultitrackDefaultsData {
+            artists,
             copy_link,
             download_access,
             download_codes,

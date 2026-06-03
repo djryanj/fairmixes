@@ -135,9 +135,12 @@ impl Track {
     /// Returns the artists for this track, factoring in false aliases
     /// specified for artists at the catalog level.
     pub fn artists(&self, site: &Site) -> Vec<String> {
-        // If the artists were overridden in the manifest,
-        // use this as first choice
-        if let Some(artists) = self.manifest.settings.artists.value() {
+        // If the artists were overridden in the track manifest or through a
+        // default in a parent manifest, use this as first choice
+        if let Some(artists) = self.manifest.settings.artists
+            .value()
+            .or(self.default_chains.artists.closest())
+        {
             return artists.clone();
         }
 

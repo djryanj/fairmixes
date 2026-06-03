@@ -40,10 +40,11 @@ impl MultitrackSettingsData {
             Some(derived_main_artists)
         };
 
-        let artists = OptionData::with_tag_default(
-            artists_tag_default.as_ref(),
+        let artists = OptionData::with_default_chain_and_tag_default(
+            &multitrack_default_chains.artists,
             id.for_setting(SettingId::Artists),
-            &multitrack_options.artists
+            &multitrack_options.artists,
+            artists_tag_default.as_ref()
         );
 
         let copy_link = OptionData::with_default_chain_and_system_default(

@@ -57,6 +57,40 @@ impl OptionData {
         }
     }
 
+    pub fn with_default_chain_and_tag_default<S: Scoping, T: ToEditor>(
+        default_chain: &DefaultChain<T>,
+        id: Id,
+        setting: &Setting<S, T>,
+        tag_default: Option<&T>
+    ) -> OptionData {
+        let mut default_chain_with_tag = match tag_default {
+            Some(value) => vec![DefaultChainLinkData::from_tag(value)],
+            None => Vec::new()
+        };
+
+        for default_chain_link in &default_chain.chain {
+            default_chain_with_tag.push(DefaultChainLinkData::from(default_chain_link));
+        }
+
+        let invalid = setting.invalid
+            .iter()
+            .map(|invalid| InvalidOptionData::from_invalid(invalid, setting))
+            .collect::<Vec<_>>();
+
+        let valid = setting
+            .values()
+            .into_iter()
+            .map(|value| value.to_editor())
+            .collect::<Vec<_>>();
+
+        OptionData {
+            default_chain: ModelRc::from(Rc::new(VecModel::from(default_chain_with_tag))),
+            id,
+            invalid: ModelRc::from(Rc::new(VecModel::from(invalid))),
+            valid: ModelRc::from(Rc::new(VecModel::from(valid)))
+        }
+    }
+
     pub fn with_system_default<S: Scoping, T: ToEditor>(
         id: Id,
         setting: &Setting<S, T>,

@@ -190,9 +190,13 @@ impl Multitrack {
 
         let tracks = self.tracks_ref();
 
-        // If the artists were overridden in the manifest,
-        // use this as first choice
-        if let Some(artists) = self.manifest.settings.multitrack.artists.value() {
+        // If the artists were overridden in the multitrack manifest or
+        // through a default in a parent manifest, use this as first choice
+        if let Some(artists) = self.manifest.settings.multitrack.artists
+            .value()
+            .or(self.manifest.settings.universal.artists.value())
+            .or(self.default_chains.multitrack.artists.closest())
+        {
             let main_artists_from_manifest = artists.clone();
 
             // All track artists that are not already stored as main_artists

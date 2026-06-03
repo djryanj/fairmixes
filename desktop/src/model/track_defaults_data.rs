@@ -33,6 +33,13 @@ impl TrackDefaultsData {
     ) -> TrackDefaultsData {
         let id = id.with_context(ContextId::TrackDefaults);
 
+        let artists = OptionData::with_default_chain_and_system_default(
+            &track_default_chains.artists,
+            id.for_setting(SettingId::Artists),
+            &track_defaults.artists,
+            None
+        );
+
         let copy_link = OptionData::with_default_chain_and_system_default(
             &track_default_chains.copy_link,
             id.for_setting(SettingId::CopyLink),
@@ -180,6 +187,7 @@ impl TrackDefaultsData {
         );
 
         TrackDefaultsData {
+            artists,
             copy_link,
             download_access,
             download_codes,
@@ -209,6 +217,12 @@ impl TrackDefaultsData {
         track_defaults: &TrackDefaults
     ) -> TrackDefaultsData {
         let id = id.with_context(ContextId::TrackDefaults);
+
+        let artists = OptionData::with_system_default(
+            id.for_setting(SettingId::Artists),
+            &track_defaults.artists,
+            None
+        );
 
         let copy_link = OptionData::with_system_default(
             id.for_setting(SettingId::CopyLink),
@@ -336,6 +350,7 @@ impl TrackDefaultsData {
         );
 
         TrackDefaultsData {
+            artists,
             copy_link,
             download_access,
             download_codes,

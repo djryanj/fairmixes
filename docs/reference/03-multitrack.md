@@ -78,13 +78,13 @@ will pick randomly. Note that it can also be ".png" or another format, only
 the filename before the extension is considered, and case is disregarded as
 well, so it can also be "Cover.jpg", for instance.
 
-## multitrack.artists @setting
+## multitrack.artists @defaultable @setting
 
 If your audio files are not tagged, or the tags contain inaccurate values, or
 for any other reason, you can use the `artists` option to explicitly set one
 or multiple main artists for this multitrack release. Note that this does not
-set the artist on the tracks themselves (for this use the
-[ref:track.artists] setting) but rather the "album artist", so to speak.
+set the artists on the tracks themselves (for this use the
+[ref:track.artists] setting) but rather the "album artists", so to speak.
 
 To set a single main artist for a multitrack release:
 

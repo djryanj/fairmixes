@@ -59,6 +59,12 @@ Consequently, the download formats can still be changed for specific tracks in
 the multitrack release by setting the [ref:track.download_formats] setting in
 their respective manifests, each overriding the universal default setting.
 
+## universal.artists @setting @universal
+
+Universally declares the following settings:
+- [ref:multitrack.artists]
+- [ref:track.artists]
+
 ## universal.copy_link @setting @universal
 
 Universally declares the following settings:

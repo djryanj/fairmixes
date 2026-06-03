@@ -40,23 +40,22 @@ For all the things that can be customized in a `track.eno` manifest, see the
 options documented below (and the "at a glance" overview at the top of the
 page).
 
-
-## track.artists @setting
+## track.artists @defaultable @setting
 
 If your audio file is not tagged, or the tags contain inaccurate values, or
 for any other reason, you can use the `track_artists` option to explicitly
-set one or multiple main artists for the track. Note that this can implicitly
-affect the main artist of a parent multitrack release (which can be explicitly
+set one or multiple artists for the track. Note that this can implicitly
+affect the main artists of a parent multitrack release (which can be explicitly
 set with the [ref:multitrack.artists] setting in the [ref:multitrack.eno] manifest too).
 
-To set a single artist for tracks on a release:
+To set a single artist for a track:
 
 ```eno
 artists:
 - Alice
 ```
 
-To set multiple artist for tracks on a release:
+To set multiple artists for a track:
 
 ```eno
 artists:

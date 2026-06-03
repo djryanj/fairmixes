@@ -711,6 +711,7 @@ pub fn persist_multitrack(
                 let track_defaults = &mut multitrack_mut.manifest.settings.track;
 
                 match id.setting_id {
+                    SettingId::Artists => persist_value(index, &mut track_defaults.artists, &value),
                     SettingId::CopyLink => persist_value(index, &mut track_defaults.copy_link, &value),
                     SettingId::DownloadAccess => persist_value(index, &mut track_defaults.download_access, &value),
                     SettingId::DownloadCodes => persist_value(index, &mut track_defaults.download_codes, &value),
@@ -743,6 +744,7 @@ pub fn persist_multitrack(
                 let universal_settings = &mut multitrack_mut.manifest.settings.universal;
 
                 match id.setting_id {
+                    SettingId::Artists => persist_value(index, &mut universal_settings.artists, &value),
                     SettingId::CopyLink => persist_value(index, &mut universal_settings.copy_link, &value),
                     SettingId::DownloadAccess => persist_value(index, &mut universal_settings.download_access, &value),
                     SettingId::DownloadCodes => persist_value(index, &mut universal_settings.download_codes, &value),
@@ -895,6 +897,7 @@ pub fn persist_site(
                 let multitrack_defaults = &mut site_mut.manifest.settings.multitrack;
 
                 match id.setting_id {
+                    SettingId::Artists => persist_value(index, &mut multitrack_defaults.artists, &value),
                     SettingId::CopyLink => persist_value(index, &mut multitrack_defaults.copy_link, &value),
                     SettingId::DownloadAccess => persist_value(index, &mut multitrack_defaults.download_access, &value),
                     SettingId::DownloadCodes => persist_value(index, &mut multitrack_defaults.download_codes, &value),
@@ -929,6 +932,7 @@ pub fn persist_site(
                 let track_defaults = &mut site_mut.manifest.settings.track;
 
                 match id.setting_id {
+                    SettingId::Artists => persist_value(index, &mut track_defaults.artists, &value),
                     SettingId::CopyLink => persist_value(index, &mut track_defaults.copy_link, &value),
                     SettingId::DownloadAccess => persist_value(index, &mut track_defaults.download_access, &value),
                     SettingId::DownloadCodes => persist_value(index, &mut track_defaults.download_codes, &value),
@@ -961,6 +965,7 @@ pub fn persist_site(
                 let universal_defaults = &mut site_mut.manifest.settings.universal;
 
                 match id.setting_id {
+                    SettingId::Artists => persist_value(index, &mut universal_defaults.artists, &value),
                     SettingId::CopyLink => persist_value(index, &mut universal_defaults.copy_link, &value),
                     SettingId::DownloadAccess => persist_value(index, &mut universal_defaults.download_access, &value),
                     SettingId::DownloadCodes => persist_value(index, &mut universal_defaults.download_codes, &value),
@@ -1089,6 +1094,7 @@ pub fn persist_site_group(
                 let multitrack_defaults = &mut site_group_mut.manifest.settings.multitrack;
 
                 match id.setting_id {
+                    SettingId::Artists => persist_value(index, &mut multitrack_defaults.artists, &value),
                     SettingId::CopyLink => persist_value(index, &mut multitrack_defaults.copy_link, &value),
                     SettingId::DownloadAccess => persist_value(index, &mut multitrack_defaults.download_access, &value),
                     SettingId::DownloadCodes => persist_value(index, &mut multitrack_defaults.download_codes, &value),
@@ -1122,6 +1128,7 @@ pub fn persist_site_group(
                 let track_defaults = &mut site_group_mut.manifest.settings.track;
 
                 match id.setting_id {
+                    SettingId::Artists => persist_value(index, &mut track_defaults.artists, &value),
                     SettingId::CopyLink => persist_value(index, &mut track_defaults.copy_link, &value),
                     SettingId::DownloadAccess => persist_value(index, &mut track_defaults.download_access, &value),
                     SettingId::DownloadCodes => persist_value(index, &mut track_defaults.download_codes, &value),
@@ -1154,6 +1161,7 @@ pub fn persist_site_group(
                 let universal_defaults = &mut site_group_mut.manifest.settings.universal;
 
                 match id.setting_id {
+                    SettingId::Artists => persist_value(index, &mut universal_defaults.artists, &value),
                     SettingId::CopyLink => persist_value(index, &mut universal_defaults.copy_link, &value),
                     SettingId::DownloadAccess => persist_value(index, &mut universal_defaults.download_access, &value),
                     SettingId::DownloadCodes => persist_value(index, &mut universal_defaults.download_codes, &value),
@@ -1335,6 +1343,7 @@ pub fn persist_track_group(
                 let track_defaults = &mut track_group_mut.manifest.settings;
 
                 match id.setting_id {
+                    SettingId::Artists => persist_value(index, &mut track_defaults.artists, &value),
                     SettingId::CopyLink => persist_value(index, &mut track_defaults.copy_link, &value),
                     SettingId::DownloadAccess => persist_value(index, &mut track_defaults.download_access, &value),
                     SettingId::DownloadCodes => persist_value(index, &mut track_defaults.download_codes, &value),

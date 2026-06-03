@@ -20,6 +20,11 @@ impl UniversalSettingsData {
     ) -> UniversalSettingsData {
         let id = id.with_context(ContextId::UniversalSettings);
 
+        let artists = OptionData::without_any_defaults(
+            id.for_setting(SettingId::Artists),
+            &universal_settings.artists
+        );
+
         let copy_link = OptionData::without_any_defaults(
             id.for_setting(SettingId::CopyLink),
             &universal_settings.copy_link
@@ -116,6 +121,7 @@ impl UniversalSettingsData {
         );
 
         UniversalSettingsData {
+            artists,
             copy_link,
             download_access,
             download_codes,

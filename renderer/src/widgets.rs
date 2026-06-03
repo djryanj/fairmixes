@@ -349,8 +349,8 @@ pub fn link_action(link: &Link, translations: &Translations) -> String {
     }
 }
 
-/// Render the artists of a release in the style of "Alice, Bob", where each
-/// (Alice, Bob) can be a link too, depending on the release and catalog.
+/// Render the artists of a multitrack release in the style of "Alice, Bob", where each
+/// (Alice, Bob) can be a link too, depending on the multitrack release and site.
 /// In *label mode*, all main artists of a release are shown and linked to
 /// their artist page. In *artist mode*, only the catalog artist is ever
 /// linked (to the site's homepage in this case). Whether support artists are

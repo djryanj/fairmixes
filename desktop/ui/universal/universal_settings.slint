@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import {
+    Artists,
     CopyLink,
     DownloadAccess,
     DownloadCodes,
@@ -29,6 +30,11 @@ import { UniversalDocs } from "./universal_docs.slint";
 
 export component UniversalSettings inherits Pane {
     in property <UniversalSettingsData> universal_settings;
+
+    Artists {
+        docs: UniversalDocs.artists;
+        option: universal_settings.artists;
+    }
 
     M3UPlaylist {
         docs: UniversalDocs.m3u;

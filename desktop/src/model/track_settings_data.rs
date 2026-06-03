@@ -47,10 +47,11 @@ impl TrackSettingsData {
                 }
             });
 
-        let artists = OptionData::with_tag_default(
-            artists_tag_default.as_ref(),
+        let artists = OptionData::with_default_chain_and_tag_default(
+            &track_default_chains.artists,
             id.for_setting(SettingId::Artists),
-            &track_options.artists
+            &track_options.artists,
+            artists_tag_default.as_ref()
         );
 
         let copy_link = OptionData::with_default_chain_and_system_default(

@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import {
+    Artists,
     CopyLink,
     DownloadAccess,
     DownloadCodes,
@@ -31,6 +32,11 @@ import { MultitrackDocs } from "./multitrack_docs.slint";
 
 export component MultitrackDefaults inherits Pane {
     in property <MultitrackDefaultsData> multitrack_defaults;
+
+    Artists {
+        docs: MultitrackDocs.artists;
+        option: multitrack_defaults.artists;
+    }
 
     M3UPlaylist {
         docs: MultitrackDocs.m3u;

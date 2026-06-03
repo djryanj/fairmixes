@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import {
+    Artists,
     CopyLink,
     DownloadAccess,
     DownloadCodes,
@@ -31,6 +32,11 @@ import { TrackDocs } from "./track_docs.slint";
 
 export component TrackDefaults inherits Pane {
     in property <TrackDefaultsData> track_defaults;
+
+    Artists {
+        docs: TrackDocs.artists;
+        option: track_defaults.artists;
+    }
 
     CopyLink {
         docs: TrackDocs.copy_link;

@@ -41,6 +41,7 @@ use crate::{
 
 #[derive(Clone, Debug)]
 pub struct TrackDefaultChains {
+    pub artists: DefaultChain<Vec<String>>,
     pub copy_link: DefaultChain<EnabledBool>,
     pub download_access: DefaultChain<DownloadAccess>,
     pub download_codes: DefaultChain<DownloadCodes>,
@@ -66,6 +67,7 @@ pub struct TrackDefaultChains {
 
 #[derive(Clone, Debug)]
 pub struct TrackDefaults {
+    pub artists: Setting<ScopedSetting, Vec<String>>,
     pub copy_link: Setting<ScopedSetting, EnabledBool>,
     pub download_access: Setting<ScopedSetting, DownloadAccess>,
     pub download_codes: Setting<ScopedSetting, DownloadCodes>,
@@ -93,6 +95,7 @@ pub struct TrackDefaults {
 impl TrackDefaultChains {
     pub fn new() -> TrackDefaultChains {
         TrackDefaultChains {
+            artists: DefaultChain::new(),
             copy_link: DefaultChain::new(),
             download_access: DefaultChain::new(),
             download_codes: DefaultChain::new(),
@@ -122,6 +125,7 @@ impl TrackDefaultChains {
         defaults: &TrackDefaults,
         origin: &Origin
     ) {
+        self.artists.push(&defaults.artists, origin);
         self.copy_link.push(&defaults.copy_link, origin);
         self.download_access.push(&defaults.download_access, origin);
         self.download_codes.push(&defaults.download_codes, origin);
@@ -150,6 +154,7 @@ impl TrackDefaultChains {
         defaults: &UniversalSettings,
         origin: &Origin
     ) {
+        self.artists.push(&defaults.artists, origin);
         self.copy_link.push(&defaults.copy_link, origin);
         self.download_access.push(&defaults.download_access, origin);
         self.download_codes.push(&defaults.download_codes, origin);
@@ -172,6 +177,7 @@ impl TrackDefaultChains {
 
 impl TrackDefaults {
     pub const ALLOWED_KEYS: &[&str] = &[
+        "artists",
         "copy_link",
         "download_access",
         "download_codes",
@@ -199,6 +205,7 @@ impl TrackDefaults {
         let scope = Scope::Track;
 
         TrackDefaults {
+            artists: Setting::new("artists", scope),
             copy_link: Setting::new("copy_link", scope),
             download_access: Setting::new("download_access", scope),
             download_codes: Setting::new("download_codes", scope),
@@ -232,6 +239,7 @@ impl TrackDefaults {
         key: &str
     ) -> Result<(), UnrecognizedOptionError> {
         match key {
+            "artists" => self.artists.from_manifest(element),
             "copy_link" => self.copy_link.from_manifest(element),
             "download_access" => self.download_access.from_manifest(element),
             "download_codes" => self.download_codes.from_manifest(element),
@@ -274,6 +282,7 @@ impl TrackDefaults {
 
 impl Emit for TrackDefaults {
     fn emit(&self, emitter: &mut Emitter) {
+        self.artists.emit(emitter);
         self.copy_link.emit(emitter);
         self.download_access.emit(emitter);
         self.download_codes.emit(emitter);
@@ -304,6 +313,7 @@ impl ErrorCollector for TrackDefaults {
         errors: &mut Vec<Error>,
         source_path: &SourcePath
     ) {
+        self.artists.collect_errors(errors, source_path);
         self.copy_link.collect_errors(errors, source_path);
         self.download_access.collect_errors(errors, source_path);
         self.download_codes.collect_errors(errors, source_path);
@@ -328,6 +338,7 @@ impl ErrorCollector for TrackDefaults {
     }
 
     fn count_errors(&self, count: &mut usize) {
+        self.artists.count_errors(count);
         self.copy_link.count_errors(count);
         self.download_access.count_errors(count);
         self.download_codes.count_errors(count);
