@@ -235,6 +235,38 @@ export component Numbering inherits Select {
     ];
 }
 
+export component Order inherits Select {
+    label: @tr("Track Order");
+
+    option_labels: [
+        @tr("Auto (Album: Track Number Ascending, Podcast: Release Date Ascending)"),
+        @tr("File Name Ascending (a.mp3, b.mp3, c.mp3)"),
+        @tr("File Name Descending (c.mp3, b.mp3, a.mp3)"),
+        @tr("Release Date Ascending (Jan, Feb, Mar)"),
+        @tr("Release Date Descending (Mar, Feb, Jan)"),
+        @tr("Source Path Ascending (A/…, B/…, C/…)"),
+        @tr("Source Path Descending (C/…, B/…, A/…)"),
+        @tr("Title Ascending (A, B, C)"),
+        @tr("Title Descending (C, B, A)"),
+        @tr("Track Number Ascending (#1, #2, #3)"),
+        @tr("Track Number Descending (#3, #2, #1)")
+    ];
+
+    option_values: [
+        "auto",
+        "file_name_asc",
+        "file_name_desc",
+        "release_date_asc",
+        "release_date_desc",
+        "source_path_asc",
+        "source_path_desc",
+        "title_asc",
+        "title_desc",
+        "track_number_asc",
+        "track_number_desc"
+    ];
+}
+
 export component PlatformIntegration inherits Select {
     label: @tr("Platform Integration");
 

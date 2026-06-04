@@ -35,6 +35,7 @@ use faircamp_core::{
     ThemeMode,
     ThemePaint,
     TrackNumbering,
+    TrackOrder,
     UrlSeed,
     Waveforms,
     YesBool
@@ -263,6 +264,12 @@ impl ToEditor for ThemePaint {
 }
 
 impl ToEditor for TrackNumbering {
+    fn to_editor(&self) -> SharedString {
+        SharedString::from(self.key())
+    }
+}
+
+impl ToEditor for TrackOrder {
     fn to_editor(&self) -> SharedString {
         SharedString::from(self.key())
     }

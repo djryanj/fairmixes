@@ -11,11 +11,14 @@ use log::info;
 use faircamp_util::ffs;
 
 use crate::{
+    Asc,
     AudioView,
     Cache,
+    Comparison,
     Context,
     CoverGenerator,
     DerivedScope,
+    Desc,
     DownloadAccess,
     DownloadFormat,
     DownloadLink,
@@ -32,6 +35,7 @@ use crate::{
     Multitrack,
     Permalink,
     PlatformIntegration,
+    Presentation,
     Price,
     Processing,
     Reporter,
@@ -46,6 +50,7 @@ use crate::{
     ThemeMode,
     ThemePaint,
     TrackNumbering,
+    TrackOrder,
     UnrecognizedOptionError,
     UpdateError,
     Waveforms
@@ -176,8 +181,17 @@ impl Track {
         Vec::new()
     }
 
-    /// Tracks without track number and without title are sorted to the back,
-    /// regardless of sort direction
+    pub fn cmp_file_name(
+        a: &Track,
+        b: &Track,
+        direction: SortDirection
+    ) -> Ordering {
+        let ordering = a.file_name().cmp(&b.file_name());
+        direction.orient(ordering)
+    }
+
+    /// Tracks without track number are sorted to the back, regardless of sort
+    /// direction, title sort is applied as a fallback to stabilize order.
     pub fn cmp_number_then_title(
         a: &Track,
         b: &Track,
@@ -192,6 +206,33 @@ impl Track {
             (None, Some(_)) => Ordering::Greater,
             (None, None) => Track::cmp_title(a, b, direction)
         }
+    }
+
+    /// Tracks without release date are sorted to the back, regardless of sort
+    /// direction, title sort is applied as a fallback to stabilize order.
+    pub fn cmp_release_date_then_title(
+        a: &Track,
+        b: &Track,
+        direction: SortDirection
+    ) -> Ordering {
+        match (a.release_date(), b.release_date()) {
+            (Some(a_release_date), Some(b_release_date)) => {
+                let ordering = a_release_date.cmp(&b_release_date);
+                direction.orient(ordering)
+            }
+            (Some(_), None) => Ordering::Less,
+            (None, Some(_)) => Ordering::Greater,
+            (None, None) => Track::cmp_title(a, b, direction)
+        }
+    }
+
+    pub fn cmp_source_path(
+        a: &Track,
+        b: &Track,
+        direction: SortDirection
+    ) -> Ordering {
+        let ordering = a.source_path.cmp(&b.source_path);
+        direction.orient(ordering)
     }
 
     pub fn cmp_title(
@@ -308,6 +349,24 @@ impl Track {
             .value()
             .or(self.default_chains.extras_label.closest())
             .map(|filesystem_safe_string| &**filesystem_safe_string)
+    }
+
+    pub fn file_name(&self) -> &str {
+        if let Some(audio_view) = &self.audio_view {
+            // Take the audio file name
+            audio_view.file_meta.path
+                .file_stem()
+                .unwrap()
+                .to_str()
+                .unwrap()
+        } else {
+            // Take the track directory name.
+            // Note that a track's source directory can also be a
+            // release directory, but in that case an audio file must
+            // exist, and then we'd never enter in this branch
+            // because the audio file name is picked first.
+            self.source_path.final_dir_unchecked()
+        }
     }
 
     pub fn homepage(&self) -> bool {
@@ -758,6 +817,32 @@ impl Track {
                     self.source_path.final_dir_unchecked().to_string()
                 }
             }
+        }
+    }
+
+    /// Returns a comparison function and sort direction according to the
+    /// passed [TrackOrder]
+    pub fn track_order_comparison_and_direction(
+        order: TrackOrder,
+        presentation: Presentation
+    ) -> (Comparison<Track>, SortDirection) {
+        match order {
+            TrackOrder::Auto => {
+                match presentation {
+                    Presentation::Album => (Track::cmp_number_then_title, Asc),
+                    Presentation::Podcast => (Track::cmp_release_date_then_title, Desc)
+                }
+            }
+            TrackOrder::FileNameAsc => (Track::cmp_file_name, Asc),
+            TrackOrder::FileNameDesc => (Track::cmp_file_name, Desc),
+            TrackOrder::ReleaseDateAsc => (Track::cmp_release_date_then_title, Asc),
+            TrackOrder::ReleaseDateDesc => (Track::cmp_release_date_then_title, Desc),
+            TrackOrder::SourcePathAsc => (Track::cmp_source_path, Asc),
+            TrackOrder::SourcePathDesc => (Track::cmp_source_path, Desc),
+            TrackOrder::TitleAsc => (Track::cmp_title, Asc),
+            TrackOrder::TitleDesc => (Track::cmp_title, Desc),
+            TrackOrder::TrackNumberAsc => (Track::cmp_number_then_title, Asc),
+            TrackOrder::TrackNumberDesc => (Track::cmp_number_then_title, Desc)
         }
     }
 

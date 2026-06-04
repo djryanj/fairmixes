@@ -12,6 +12,7 @@ use faircamp_core::{
     PlatformIntegration,
     Presentation,
     Price,
+    TrackOrder,
     YesBool
 };
 
@@ -175,6 +176,13 @@ impl MultitrackSettingsData {
             &multitrack_options.offline
         );
 
+        let order = OptionData::with_default_chain_and_system_default(
+            &multitrack_default_chains.order,
+            id.for_setting(SettingId::Order),
+            &multitrack_options.order,
+            Some(TrackOrder::default())
+        );
+
         let payment_info = OptionData::with_default_chain_and_system_default(
             &multitrack_default_chains.payment_info,
             id.for_setting(SettingId::PaymentInfo),
@@ -271,6 +279,7 @@ impl MultitrackSettingsData {
             more,
             more_label,
             offline,
+            order,
             payment_info,
             permalink,
             platform_integration,

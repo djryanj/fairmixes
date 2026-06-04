@@ -15,6 +15,7 @@ import {
     LocalPage,
     MoreLabel,
     M3UPlaylist,
+    Order,
     PaymentInfo,
     PlatformIntegration,
     Presentation,
@@ -114,6 +115,11 @@ export component MultitrackDefaults inherits Pane {
     Presentation {
         docs: MultitrackDocs.presentation;
         option: multitrack_defaults.presentation;
+    }
+
+    Order {
+        docs: MultitrackDocs.order;
+        option: multitrack_defaults.order;
     }
 
     LocalPage {

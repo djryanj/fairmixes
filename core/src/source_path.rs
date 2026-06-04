@@ -8,7 +8,7 @@ use crate::Context;
 // TODO: Eventually evaluate whether we even need the separator normalization
 // (slash vs. backslash), or if we can just use the native form as is.
 
-#[derive(Clone, Debug, PartialEq)]
+#[derive(Clone, Debug, Eq, Ord, PartialEq, PartialOrd)]
 pub struct SourcePath {
     /// A path following these patterns
     // - ""

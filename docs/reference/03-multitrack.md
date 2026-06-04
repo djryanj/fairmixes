@@ -539,6 +539,34 @@ Sets this multitrack release as offline. No page will be rendered for it, it
 won't be discoverable through the navigation, and no files for this
 multitrack release will be written to the build directory at all.
 
+## multitrack.order @defaultable @setting
+
+```eno
+order: release_date_asc
+```
+
+Specifies how the tracks in a multitrack release are ordered.
+
+Tracks in a multitrack release use `auto` ordering by default, which interacts
+with the [ref:presentation] setting: In album presentation, tracks are
+ordered ascending by track number, falling back to ascending alphabetical
+sort by title if that is not available. In podcast presentation, tracks are
+sorted descending by release date, again falling back to ascending
+alphabetical sort if that is not available.
+
+Supported values:
+- `auto` (Default) (Album: #1, #2, #3, Podcast: Mar, Feb, Jan)
+- `file_name_asc` – File Name Ascending (a.mp3, b.mp3, c.mp3)
+- `file_name_desc` – File Name Descending (c.mp3, b.mp3, a.mp3)
+- `release_date_asc` – Release Date Ascending (Jan, Feb, Mar)
+- `release_date_desc` – Release Date Descending (Mar, Feb, Jan)
+- `source_path_asc` – Source Path Ascending (dir_a/xx.mp3, dir_b/xx.mp3, dir_c/xx.mp3)
+- `source_path_desc` – Source Path Descending (dir_c/xx.mp3, dir_b/xx.mp3, dir_a/xx.mp3)
+- `title_asc` – Title Ascending (A, B, C)
+- `title_desc` – Title Descending (C, B, A)
+- `track_number_asc` – Track Number Ascending (#1, #2, #3)
+- `track_number_desc` – Track Number Descending (#3, #2, #1)
+
 ## multitrack.payment_info @defaultable @setting
 
 This is used together with the `paycurtain` setting of the [ref:download_access]

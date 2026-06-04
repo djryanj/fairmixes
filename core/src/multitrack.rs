@@ -41,7 +41,6 @@ use crate::{
     Scope,
     Site,
     SiteDefaultChains,
-    SortDirection,
     SourcePath,
     TagMapping,
     Theme,
@@ -49,6 +48,7 @@ use crate::{
     Track,
     TrackDefaultChains,
     TrackNumber,
+    TrackOrder,
     UnrecognizedOptionError,
     UpdateError
 };
@@ -550,15 +550,7 @@ impl Multitrack {
 
         self.title().hash(&mut hasher);
 
-        let mut public_tracks = self.public_tracks_ref();
-
-        public_tracks.sort_by(|track_a, track_b| {
-            Track::cmp_number_then_title(
-                track_a,
-                track_b,
-                SortDirection::Asc
-            )
-        });
+        let public_tracks = self.public_tracks_in_track_order_ref();
 
         // TODO: TrackNumbering could also be part of signature (how the files
         // are numbered in the filename)
@@ -686,6 +678,14 @@ impl Multitrack {
 
     pub fn offline(&self) -> bool {
         self.manifest.settings.multitrack.offline.is_set()
+    }
+
+    pub fn order(&self) -> TrackOrder {
+        self.manifest.settings.multitrack.order
+            .value()
+            .or(self.default_chains.multitrack.order.closest())
+            .copied()
+            .unwrap_or(TrackOrder::default())
     }
 
     pub fn outgoing_default_chains(&self) -> TrackDefaultChains {
@@ -823,6 +823,25 @@ impl Multitrack {
 
     pub fn public(&self) -> bool {
         !self.offline() && !self.unlisted()
+    }
+
+    /// Returns all non-offline and non-unlisted tracks on the multitrack as
+    /// references (constrained to the current thread and multitrack
+    /// lifetime), already sorted in track order.
+    pub fn public_tracks_in_track_order_ref<'a>(&'a self) -> Vec<&'a Track> {
+        let mut public_tracks = self.public_tracks_ref();
+
+        let order = self.order();
+        let presentation = self.presentation();
+
+        let (comparison, direction) = Track::track_order_comparison_and_direction(
+            order,
+            presentation
+        );
+
+        public_tracks.sort_by(|a, b| comparison(a, b, direction));
+
+        public_tracks
     }
 
     /// Returns all non-offline and non-unlisted tracks on the multitrack as

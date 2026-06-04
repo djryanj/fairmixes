@@ -38,7 +38,6 @@ use crate::{
     ProcPodcastMeta,
     Reporter,
     Site,
-    SortDirection,
     TagMapping,
     Track,
     TrackNumber
@@ -192,15 +191,7 @@ pub fn preprocess_downloadable_files<R: Reporter>(
 
         let mut used_filenames_multitrack_level = HashSet::new();
 
-        let mut public_tracks = multitrack.public_tracks_ref();
-
-        public_tracks.sort_by(|track_a, track_b| {
-            Track::cmp_number_then_title(
-                track_a,
-                track_b,
-                SortDirection::Asc
-            )
-        });
+        let public_tracks = multitrack.public_tracks_in_track_order_ref();
 
         for (track, number) in public_tracks.iter().zip(TrackNumber(1)) {
             let track_basename = compute_track_asset_basename(
@@ -462,15 +453,7 @@ pub fn preprocess_multitrack<R: Reporter>(
     let mut feed_image = None;
     let multitrack_cover;
 
-    let mut public_tracks = multitrack.public_tracks_ref();
-
-    public_tracks.sort_by(|track_a, track_b| {
-        Track::cmp_number_then_title(
-            track_a,
-            track_b,
-            SortDirection::Asc
-        )
-    });
+    let public_tracks = multitrack.public_tracks_in_track_order_ref();
 
     // Write multitrack cover image
     if let Some(image_view) = multitrack.cover() {

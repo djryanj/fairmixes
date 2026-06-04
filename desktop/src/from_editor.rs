@@ -33,6 +33,7 @@ use faircamp_core::{
     ThemeMode,
     ThemePaint,
     TrackNumbering,
+    TrackOrder,
     UrlSeed,
     Waveforms,
     YesBool
@@ -354,6 +355,16 @@ impl FromEditor for TrackNumbering {
             None
         } else {
             Some(TrackNumbering::try_from(string).unwrap())
+        }
+    }
+}
+
+impl FromEditor for TrackOrder {
+    fn from_editor(string: &str) -> Option<TrackOrder> {
+        if string.is_empty() {
+            None
+        } else {
+            Some(TrackOrder::try_from(string).unwrap())
         }
     }
 }

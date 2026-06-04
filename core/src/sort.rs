@@ -3,6 +3,10 @@
 
 use std::cmp::Ordering;
 
+/// Sorting for tracks uses a standardized comparison function that takes in
+/// the two items to be compared as well as a sort direction.
+pub type Comparison<T> = fn(&T, &T, SortDirection) -> Ordering;
+
 /// We always implement cmp_* functions in ascending order, but finally apply
 /// a sort direction to conditionally reverse the direction where applies.
 #[derive(Clone, Copy)]

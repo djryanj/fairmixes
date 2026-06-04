@@ -38,6 +38,7 @@ use crate::{
     ThemeDefaults,
     TrackDefaultChains,
     TrackDefaults,
+    TrackOrder,
     UniversalSettings,
     UnrecognizedOptionError,
     YesBool
@@ -73,6 +74,7 @@ pub struct MultitrackDefaultChains {
     pub local_page: DefaultChain<YesBool>,
     pub m3u: DefaultChain<EnabledBool>,
     pub more_label: DefaultChain<String>,
+    pub order: DefaultChain<TrackOrder>,
     pub payment_info: DefaultChain<MultilineString>,
     pub platform_integration: DefaultChain<PlatformIntegration>,
     pub podcast: PodcastDefaultChains,
@@ -99,6 +101,7 @@ pub struct MultitrackDefaults {
     pub local_page: Setting<ScopedSetting, YesBool>,
     pub m3u: Setting<ScopedSetting, EnabledBool>,
     pub more_label: Setting<ScopedSetting, String>,
+    pub order: Setting<ScopedSetting, TrackOrder>,
     pub payment_info: Setting<ScopedSetting, MultilineString>,
     pub platform_integration: Setting<ScopedSetting, PlatformIntegration>,
     pub podcast: PodcastDefaults,
@@ -135,6 +138,7 @@ impl MultitrackDefaultChains {
             local_page: DefaultChain::new(),
             m3u: DefaultChain::new(),
             more_label: DefaultChain::new(),
+            order: DefaultChain::new(),
             payment_info: DefaultChain::new(),
             platform_integration: DefaultChain::new(),
             podcast: PodcastDefaultChains::new(),
@@ -165,6 +169,7 @@ impl MultitrackDefaultChains {
         self.local_page.push(&defaults.local_page, origin);
         self.m3u.push(&defaults.m3u, origin);
         self.more_label.push(&defaults.more_label, origin);
+        self.order.push(&defaults.order, origin);
         self.payment_info.push(&defaults.payment_info, origin);
         self.platform_integration.push(&defaults.platform_integration, origin);
         self.podcast.push_defaults(&defaults.podcast, origin);
@@ -219,6 +224,7 @@ impl MultitrackDefaults {
         "local_page",
         "m3u",
         "more_label",
+        "order",
         "payment_info",
         "platform_integration",
         "podcast",
@@ -244,6 +250,7 @@ impl MultitrackDefaults {
         self.local_page.emit(emitter);
         self.m3u.emit(emitter);
         self.more_label.emit(emitter);
+        self.order.emit(emitter);
         self.payment_info.emit(emitter);
         self.platform_integration.emit(emitter);
         self.podcast.emit(emitter);
@@ -272,6 +279,7 @@ impl MultitrackDefaults {
             local_page: Setting::new("local_page", scope),
             m3u: Setting::new("m3u", scope),
             more_label: Setting::new("more_label", scope),
+            order: Setting::new("order", scope),
             payment_info: Setting::new("payment_info", scope),
             platform_integration: Setting::new("platform_integration", scope),
             podcast: PodcastDefaults::new(scope),
@@ -306,6 +314,7 @@ impl MultitrackDefaults {
             "local_page" => self.local_page.from_manifest(element),
             "m3u" => self.m3u.from_manifest(element),
             "more_label" => self.more_label.from_manifest(element),
+            "order" => self.order.from_manifest(element),
             "payment_info" => self.payment_info.from_manifest(element),
             "platform_integration" => self.platform_integration.from_manifest(element),
             "presentation" => self.presentation.from_manifest(element),
@@ -353,6 +362,7 @@ impl ErrorCollector for MultitrackDefaults {
         self.local_page.collect_errors(errors, source_path);
         self.m3u.collect_errors(errors, source_path);
         self.more_label.collect_errors(errors, source_path);
+        self.order.collect_errors(errors, source_path);
         self.payment_info.collect_errors(errors, source_path);
         self.platform_integration.collect_errors(errors, source_path);
         self.podcast.collect_errors(errors, source_path);
@@ -378,6 +388,7 @@ impl ErrorCollector for MultitrackDefaults {
         self.local_page.count_errors(count);
         self.m3u.count_errors(count);
         self.more_label.count_errors(count);
+        self.order.count_errors(count);
         self.payment_info.count_errors(count);
         self.platform_integration.count_errors(count);
         self.podcast.count_errors(count);

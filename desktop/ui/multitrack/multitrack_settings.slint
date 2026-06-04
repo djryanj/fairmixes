@@ -26,6 +26,7 @@ import {
     MoreLabel,
     MultilineField,
     Offline,
+    Order,
     PaymentInfo,
     Permalink,
     PlatformIntegration,
@@ -208,6 +209,11 @@ export component MultitrackSettings inherits Pane {
     Presentation {
         docs: MultitrackDocs.presentation;
         option: EditorState.multitrack.locals.presentation;
+    }
+
+    Order {
+        docs: MultitrackDocs.order;
+        option: EditorState.multitrack.locals.order;
     }
 
     PlatformIntegration {

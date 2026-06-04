@@ -35,6 +35,7 @@ use crate::{
     ThemeMode,
     ThemePaint,
     TrackNumbering,
+    TrackOrder,
     UrlSeed,
     Waveforms,
     YesBool
@@ -496,6 +497,17 @@ impl ToManifest for TrackNumbering {
         scope_prefix: &str
     ) -> String {
         let value = self.key();
+        format!("{scope_prefix}{key}: {value}")
+    }
+}
+
+impl ToManifest for TrackOrder {
+    fn to_manifest(
+        &self,
+        key: &str,
+        scope_prefix: &str
+    ) -> String {
+        let value: &str = self.key();
         format!("{scope_prefix}{key}: {value}")
     }
 }

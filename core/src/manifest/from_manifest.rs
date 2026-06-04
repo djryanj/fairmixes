@@ -35,6 +35,7 @@ use crate::{
     ThemeFont,
     ThemeMode,
     TrackNumbering,
+    TrackOrder,
     UrlSeed,
     Waveforms,
     YesBool
@@ -1038,6 +1039,42 @@ impl FromManifest for TrackNumbering {
         fn examples(key: &str, scope: &DerivedScope) -> String {
             let example_option = TrackNumbering::ALL_KEYS[0];
             let options = TrackNumbering::ALL_KEYS
+                .iter()
+                .map(|key| format!("'{key}'"))
+                .collect::<Vec<_>>()
+                .join(", ");
+
+            formatdoc!("
+                {scope}{key} needs to be provided as a field with a value, e.g.:
+
+                {scope}{key}: {example_option}
+
+                The available options are {options}
+            ")
+        }
+
+        Err(InvalidOptionError::NoFieldWithValue { examples })
+    }
+}
+
+impl FromManifest for TrackOrder {
+    fn from_manifest(
+        element: &Element
+    ) -> Result<TrackOrder, InvalidOptionError> {
+        if let Some(value) = element.field_value() {
+            match TrackOrder::try_from(value) {
+                Ok(track_numbering) => return Ok(track_numbering),
+                Err(()) => {
+                    return Err(InvalidOptionError::BadValue {
+                        allowed_values: &TrackOrder::ALL_KEYS
+                    });
+                }
+            }
+        }
+
+        fn examples(key: &str, scope: &DerivedScope) -> String {
+            let example_option = TrackOrder::ALL_KEYS[0];
+            let options = TrackOrder::ALL_KEYS
                 .iter()
                 .map(|key| format!("'{key}'"))
                 .collect::<Vec<_>>()
