@@ -57,11 +57,6 @@ impl CatalogSettingsData {
             &catalog_options.image_description
         );
 
-        let last_update = OptionData::without_any_defaults(
-            id.for_setting(SettingId::LastUpdate),
-            &catalog_options.last_update
-        );
-
         let links = OptionData::without_any_defaults(
             id.for_setting(SettingId::Links),
             &catalog_options.links
@@ -110,6 +105,11 @@ impl CatalogSettingsData {
             Some(PlatformIntegration::default())
         );
 
+        let published = OptionData::without_any_defaults(
+            id.for_setting(SettingId::Published),
+            &catalog_options.published
+        );
+
         let searchable = OptionData::with_default_chain_and_system_default(
             &catalog_default_chains.searchable,
             id.for_setting(SettingId::Searchable),
@@ -127,11 +127,6 @@ impl CatalogSettingsData {
             &catalog_options.title
         );
 
-        let unlisted = OptionData::without_any_defaults(
-            id.for_setting(SettingId::Unlisted),
-            &catalog_options.unlisted
-        );
-
         let podcast = PodcastSettingsData::from_options(
             &id,
             &catalog_default_chains.podcast,
@@ -144,13 +139,22 @@ impl CatalogSettingsData {
             &catalog_options.theme
         );
 
+        let unlisted = OptionData::without_any_defaults(
+            id.for_setting(SettingId::Unlisted),
+            &catalog_options.unlisted
+        );
+
+        let updated = OptionData::without_any_defaults(
+            id.for_setting(SettingId::Updated),
+            &catalog_options.updated
+        );
+
         CatalogSettingsData {
             copy_link,
             feeds,
             image,
             image_description,
             homepage,
-            last_update,
             links,
             local_page,
             m3u,
@@ -160,11 +164,13 @@ impl CatalogSettingsData {
             permalink,
             platform_integration,
             podcast,
+            published,
             searchable,
             synopsis,
             theme,
             title,
-            unlisted
+            unlisted,
+            updated
         }
     }
 }

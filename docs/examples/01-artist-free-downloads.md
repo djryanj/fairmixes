@@ -71,7 +71,7 @@ got them out for free download for you cuties! xoxo, Free Metal
 ```eno
 title: Much Doublebass (Deluxe Edition)
 permalink: much-doublebass-album
-release_date: 2023-10-13
+released: 2023-10-13
 
 cover: cover.jpg
 cover_description: The band, looking tough (with yellow plush hats)
@@ -103,7 +103,7 @@ which however could also be used to include content of any length, and supports
 
 ```eno
 permalink: very-tapping-album
-release_date: 2022-07-01
+released: 2022-07-01
 
 cover: album.jpg
 cover_description: The band, looking not so tough for a change

@@ -60,7 +60,6 @@ pub struct TrackSettings {
     pub extra_downloads: Setting<MaybeScopedSetting, ExtraDownloads>,
     pub extras_label: Setting<MaybeScopedSetting, FilesystemSafeString>,
     pub homepage: Setting<MaybeScopedSetting, Flag>,
-    pub last_update: Setting<MaybeScopedSetting, DateTime<Utc>>,
     pub links: Setting<MaybeScopedSetting, Vec<Link>>,
     pub local_page: Setting<MaybeScopedSetting, YesBool>,
     pub more: Setting<MaybeScopedSetting, MultilineString>,
@@ -73,7 +72,8 @@ pub struct TrackSettings {
     pub platform_integration: Setting<MaybeScopedSetting, PlatformIntegration>,
     pub podcast_explicit: Setting<MaybeScopedSetting, YesBool>,
     pub price: Setting<MaybeScopedSetting, Price>,
-    pub release_date: Setting<MaybeScopedSetting, NaiveDate>,
+    pub published: Setting<MaybeScopedSetting, DateTime<Utc>>,
+    pub released: Setting<MaybeScopedSetting, NaiveDate>,
     pub searchable: Setting<MaybeScopedSetting, YesBool>,
     pub speed_controls: Setting<MaybeScopedSetting, EnabledBool>,
     pub streaming_quality: Setting<MaybeScopedSetting, StreamingQuality>,
@@ -83,6 +83,7 @@ pub struct TrackSettings {
     pub title: Setting<MaybeScopedSetting, String>,
     pub unlisted: Setting<MaybeScopedSetting, Flag>,
     pub unlock_info: Setting<MaybeScopedSetting, MultilineString>,
+    pub updated: Setting<MaybeScopedSetting, DateTime<Utc>>
 }
 
 impl TrackSettings {
@@ -100,7 +101,6 @@ impl TrackSettings {
         "extra_downloads",
         "extras_label",
         "homepage",
-        "last_update",
         "links",
         "local_page",
         "more",
@@ -113,7 +113,8 @@ impl TrackSettings {
         "platform_integration",
         "podcast.explicit",
         "price",
-        "release_date",
+        "published",
+        "released",
         "searchable",
         "speed_controls",
         "streaming_quality",
@@ -122,7 +123,8 @@ impl TrackSettings {
         "theme",
         "title",
         "unlisted",
-        "unlock_info"
+        "unlock_info",
+        "updated"
     ];
 
     pub fn new() -> TrackSettings {
@@ -142,7 +144,6 @@ impl TrackSettings {
             extra_downloads: Setting::new("extra_downloads", scope),
             extras_label: Setting::new("extras_label", scope),
             homepage: Setting::new("homepage", scope),
-            last_update: Setting::new("last_update", scope),
             links: Setting::new("links", scope),
             local_page: Setting::new("local_page", scope),
             more: Setting::new("more", scope),
@@ -155,7 +156,8 @@ impl TrackSettings {
             platform_integration: Setting::new("platform_integration", scope),
             podcast_explicit: Setting::new("podcast.explicit", scope),
             price: Setting::new("price", scope),
-            release_date: Setting::new("release_date", scope),
+            published: Setting::new("published", scope),
+            released: Setting::new("released", scope),
             searchable: Setting::new("searchable", scope),
             speed_controls: Setting::new("speed_controls", scope),
             streaming_quality: Setting::new("streaming_quality", scope),
@@ -164,7 +166,8 @@ impl TrackSettings {
             theme: ThemeOptions::new(scope),
             title: Setting::new("title", scope),
             unlisted: Setting::new("unlisted", scope),
-            unlock_info: Setting::new("unlock_info", scope)
+            unlock_info: Setting::new("unlock_info", scope),
+            updated: Setting::new("updated", scope)
         }
     }
 
@@ -199,7 +202,6 @@ impl TrackSettings {
             "extra_downloads" => self.extra_downloads.from_manifest(element, explicit_scope),
             "extras_label" => self.extras_label.from_manifest(element, explicit_scope),
             "homepage" => self.homepage.from_manifest(element, explicit_scope),
-            "last_update" => self.last_update.from_manifest(element, explicit_scope),
             "links" => self.links.from_manifest(element, explicit_scope),
             "local_page" => self.local_page.from_manifest(element, explicit_scope),
             "more" => self.more.from_manifest(element, explicit_scope),
@@ -212,7 +214,8 @@ impl TrackSettings {
             "platform_integration" => self.platform_integration.from_manifest(element, explicit_scope),
             "podcast.explicit" => self.podcast_explicit.from_manifest(element, explicit_scope),
             "price" => self.price.from_manifest(element, explicit_scope),
-            "release_date" => self.release_date.from_manifest(element, explicit_scope),
+            "published" => self.published.from_manifest(element, explicit_scope),
+            "released" => self.released.from_manifest(element, explicit_scope),
             "searchable" => self.searchable.from_manifest(element, explicit_scope),
             "speed_controls" => self.speed_controls.from_manifest(element, explicit_scope),
             "streaming_quality" => self.streaming_quality.from_manifest(element, explicit_scope),
@@ -221,6 +224,7 @@ impl TrackSettings {
             "title" => self.title.from_manifest(element, explicit_scope),
             "unlisted" => self.unlisted.from_manifest(element, explicit_scope),
             "unlock_info" => self.unlock_info.from_manifest(element, explicit_scope),
+            "updated" => self.updated.from_manifest(element, explicit_scope),
             _ if key.starts_with("theme.") => {
                 self.theme.from_manifest_extended(
                     cache,
@@ -257,7 +261,6 @@ impl Emit for TrackSettings {
         self.extra_downloads.emit(emitter);
         self.extras_label.emit(emitter);
         self.homepage.emit(emitter);
-        self.last_update.emit(emitter);
         self.links.emit(emitter);
         self.local_page.emit(emitter);
         self.more.emit(emitter);
@@ -270,7 +273,8 @@ impl Emit for TrackSettings {
         self.platform_integration.emit(emitter);
         self.podcast_explicit.emit(emitter);
         self.price.emit(emitter);
-        self.release_date.emit(emitter);
+        self.published.emit(emitter);
+        self.released.emit(emitter);
         self.searchable.emit(emitter);
         self.speed_controls.emit(emitter);
         self.streaming_quality.emit(emitter);
@@ -280,6 +284,7 @@ impl Emit for TrackSettings {
         self.title.emit(emitter);
         self.unlisted.emit(emitter);
         self.unlock_info.emit(emitter);
+        self.updated.emit(emitter);
     }
 }
 
@@ -302,7 +307,6 @@ impl ErrorCollector for TrackSettings {
         self.extra_downloads.collect_errors(errors, source_path);
         self.extras_label.collect_errors(errors, source_path);
         self.homepage.collect_errors(errors, source_path);
-        self.last_update.collect_errors(errors, source_path);
         self.links.collect_errors(errors, source_path);
         self.local_page.collect_errors(errors, source_path);
         self.more.collect_errors(errors, source_path);
@@ -315,7 +319,8 @@ impl ErrorCollector for TrackSettings {
         self.platform_integration.collect_errors(errors, source_path);
         self.podcast_explicit.collect_errors(errors, source_path);
         self.price.collect_errors(errors, source_path);
-        self.release_date.collect_errors(errors, source_path);
+        self.published.collect_errors(errors, source_path);
+        self.released.collect_errors(errors, source_path);
         self.searchable.collect_errors(errors, source_path);
         self.speed_controls.collect_errors(errors, source_path);
         self.streaming_quality.collect_errors(errors, source_path);
@@ -325,6 +330,7 @@ impl ErrorCollector for TrackSettings {
         self.title.collect_errors(errors, source_path);
         self.unlisted.collect_errors(errors, source_path);
         self.unlock_info.collect_errors(errors, source_path);
+        self.updated.collect_errors(errors, source_path);
     }
 
     fn count_errors(&self, count: &mut usize) {
@@ -341,7 +347,6 @@ impl ErrorCollector for TrackSettings {
         self.extra_downloads.count_errors(count);
         self.extras_label.count_errors(count);
         self.homepage.count_errors(count);
-        self.last_update.count_errors(count);
         self.links.count_errors(count);
         self.local_page.count_errors(count);
         self.more.count_errors(count);
@@ -354,7 +359,8 @@ impl ErrorCollector for TrackSettings {
         self.platform_integration.count_errors(count);
         self.podcast_explicit.count_errors(count);
         self.price.count_errors(count);
-        self.release_date.count_errors(count);
+        self.published.count_errors(count);
+        self.released.count_errors(count);
         self.searchable.count_errors(count);
         self.speed_controls.count_errors(count);
         self.streaming_quality.count_errors(count);
@@ -364,5 +370,6 @@ impl ErrorCollector for TrackSettings {
         self.title.count_errors(count);
         self.unlisted.count_errors(count);
         self.unlock_info.count_errors(count);
+        self.updated.count_errors(count);
     }
 }

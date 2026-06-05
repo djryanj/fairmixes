@@ -107,6 +107,7 @@ pub fn preprocess_artist<R: Reporter>(
         platform_integration: artist.platform_integration(),
         podcast,
         searchable: artist.searchable(),
+        source_path: artist.source_path.normalized().to_string(),
         synopsis: artist.synopsis().cloned(),
         theme,
         unlisted: artist.unlisted()

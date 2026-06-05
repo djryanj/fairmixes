@@ -130,11 +130,6 @@ impl MultitrackSettingsData {
             &multitrack_options.homepage
         );
 
-        let last_update = OptionData::without_any_defaults(
-            id.for_setting(SettingId::LastUpdate),
-            &multitrack_options.last_update
-        );
-
         let links = OptionData::without_any_defaults(
             id.for_setting(SettingId::Links),
             &multitrack_options.links
@@ -217,9 +212,14 @@ impl MultitrackSettingsData {
             Some(Price::default())
         );
 
-        let release_date = OptionData::without_any_defaults(
-            id.for_setting(SettingId::ReleaseDate),
-            &multitrack_options.release_date
+        let published = OptionData::without_any_defaults(
+            id.for_setting(SettingId::Published),
+            &multitrack_options.published
+        );
+
+        let released = OptionData::without_any_defaults(
+            id.for_setting(SettingId::Released),
+            &multitrack_options.released
         );
 
         let searchable = OptionData::with_default_chain_and_system_default(
@@ -257,6 +257,11 @@ impl MultitrackSettingsData {
             None
         );
 
+        let updated = OptionData::without_any_defaults(
+            id.for_setting(SettingId::Updated),
+            &multitrack_options.updated
+        );
+
         MultitrackSettingsData {
             artists,
             copy_link,
@@ -272,7 +277,6 @@ impl MultitrackSettingsData {
             extras_label,
             feeds,
             homepage,
-            last_update,
             links,
             local_page,
             m3u,
@@ -286,13 +290,15 @@ impl MultitrackSettingsData {
             podcast,
             presentation,
             price,
-            release_date,
+            published,
+            released,
             searchable,
             synopsis,
             theme,
             title,
             unlisted,
-            unlock_info
+            unlock_info,
+            updated
         }
     }
 }

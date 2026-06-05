@@ -45,7 +45,6 @@ pub struct ArtistSettings {
     pub homepage: Setting<MaybeScopedSetting, Flag>,
     pub image: Setting<MaybeScopedSetting, ImageReference>,
     pub image_description: Setting<MaybeScopedSetting, ImageDescription>,
-    pub last_update: Setting<MaybeScopedSetting, DateTime<Utc>>,
     pub links: Setting<MaybeScopedSetting, Vec<Link>>,
     pub local_page: Setting<MaybeScopedSetting, YesBool>,
     pub m3u: Setting<MaybeScopedSetting, EnabledBool>,
@@ -56,10 +55,12 @@ pub struct ArtistSettings {
     pub permalink: Setting<MaybeScopedSetting, Permalink>,
     pub platform_integration: Setting<MaybeScopedSetting, PlatformIntegration>,
     pub podcast: PodcastOptions,
+    pub published: Setting<MaybeScopedSetting, DateTime<Utc>>,
     pub searchable: Setting<MaybeScopedSetting, YesBool>,
     pub synopsis: Setting<MaybeScopedSetting, Synopsis>,
     pub theme: ThemeOptions,
-    pub unlisted: Setting<MaybeScopedSetting, Flag>
+    pub unlisted: Setting<MaybeScopedSetting, Flag>,
+    pub updated: Setting<MaybeScopedSetting, DateTime<Utc>>
 }
 
 impl ArtistSettings {
@@ -72,7 +73,6 @@ impl ArtistSettings {
         "homepage",
         "image",
         "image_description",
-        "last_update",
         "links",
         "local_page",
         "m3u",
@@ -83,10 +83,12 @@ impl ArtistSettings {
         "permalink",
         "platform_integration",
         "podcast",
+        "published",
         "searchable",
         "synopsis",
         "theme",
-        "unlisted"
+        "unlisted",
+        "updated"
     ];
 
     pub fn new() -> ArtistSettings {
@@ -101,7 +103,6 @@ impl ArtistSettings {
             homepage: Setting::new("homepage", scope),
             image: Setting::new("image", scope),
             image_description: Setting::new("image_description", scope),
-            last_update: Setting::new("last_update", scope),
             links: Setting::new("links", scope),
             local_page: Setting::new("local_page", scope),
             m3u: Setting::new("m3u", scope),
@@ -112,10 +113,12 @@ impl ArtistSettings {
             permalink: Setting::new("permalink", scope),
             platform_integration: Setting::new("platform_integration", scope),
             podcast: PodcastOptions::new(scope),
+            published: Setting::new("published", scope),
             searchable: Setting::new("searchable", scope),
             synopsis: Setting::new("synopsis", scope),
             theme: ThemeOptions::new(scope),
-            unlisted: Setting::new("unlisted", scope)
+            unlisted: Setting::new("unlisted", scope),
+            updated: Setting::new("updated", scope)
         }
     }
 
@@ -145,7 +148,6 @@ impl ArtistSettings {
                 )
             }
             "image_description" => self.image_description.from_manifest(element, explicit_scope),
-            "last_update" => self.last_update.from_manifest(element, explicit_scope),
             "links" => self.links.from_manifest(element, explicit_scope),
             "local_page" => self.local_page.from_manifest(element, explicit_scope),
             "m3u" => self.m3u.from_manifest(element, explicit_scope),
@@ -155,9 +157,11 @@ impl ArtistSettings {
             "offline" => self.offline.from_manifest(element, explicit_scope),
             "permalink" => self.permalink.from_manifest(element, explicit_scope),
             "platform_integration" => self.platform_integration.from_manifest(element, explicit_scope),
+            "published" => self.published.from_manifest(element, explicit_scope),
             "searchable" => self.searchable.from_manifest(element, explicit_scope),
             "synopsis" => self.synopsis.from_manifest(element, explicit_scope),
             "unlisted" => self.unlisted.from_manifest(element, explicit_scope),
+            "updated" => self.updated.from_manifest(element, explicit_scope),
             _ if key.starts_with("podcast.") => self.podcast.from_manifest(element, explicit_scope, key)?,
             _ if key.starts_with("theme.") => {
                 self.theme.from_manifest_extended(
@@ -190,7 +194,6 @@ impl Emit for ArtistSettings {
         self.homepage.emit(emitter);
         self.image.emit(emitter);
         self.image_description.emit(emitter);
-        self.last_update.emit(emitter);
         self.links.emit(emitter);
         self.local_page.emit(emitter);
         self.m3u.emit(emitter);
@@ -201,10 +204,12 @@ impl Emit for ArtistSettings {
         self.permalink.emit(emitter);
         self.platform_integration.emit(emitter);
         self.podcast.emit(emitter);
+        self.published.emit(emitter);
         self.searchable.emit(emitter);
         self.synopsis.emit(emitter);
         self.theme.emit(emitter);
         self.unlisted.emit(emitter);
+        self.updated.emit(emitter)
     }
 }
 
@@ -222,7 +227,6 @@ impl ErrorCollector for ArtistSettings {
         self.homepage.collect_errors(errors, source_path);
         self.image.collect_errors(errors, source_path);
         self.image_description.collect_errors(errors, source_path);
-        self.last_update.collect_errors(errors, source_path);
         self.links.collect_errors(errors, source_path);
         self.local_page.collect_errors(errors, source_path);
         self.m3u.collect_errors(errors, source_path);
@@ -233,10 +237,12 @@ impl ErrorCollector for ArtistSettings {
         self.permalink.collect_errors(errors, source_path);
         self.platform_integration.collect_errors(errors, source_path);
         self.podcast.collect_errors(errors, source_path);
+        self.published.collect_errors(errors, source_path);
         self.searchable.collect_errors(errors, source_path);
         self.synopsis.collect_errors(errors, source_path);
         self.theme.collect_errors(errors, source_path);
         self.unlisted.collect_errors(errors, source_path);
+        self.updated.collect_errors(errors, source_path);
     }
 
     fn count_errors(&self, count: &mut usize) {
@@ -248,7 +254,6 @@ impl ErrorCollector for ArtistSettings {
         self.homepage.count_errors(count);
         self.image.count_errors(count);
         self.image_description.count_errors(count);
-        self.last_update.count_errors(count);
         self.links.count_errors(count);
         self.local_page.count_errors(count);
         self.m3u.count_errors(count);
@@ -259,9 +264,11 @@ impl ErrorCollector for ArtistSettings {
         self.permalink.count_errors(count);
         self.platform_integration.count_errors(count);
         self.podcast.count_errors(count);
+        self.published.count_errors(count);
         self.searchable.count_errors(count);
         self.synopsis.count_errors(count);
         self.theme.count_errors(count);
         self.unlisted.count_errors(count);
+        self.updated.count_errors(count);
     }
 }

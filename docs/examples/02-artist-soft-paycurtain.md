@@ -155,7 +155,7 @@ cover: enterthemaze.png
 cover_description: Enter the maze
 permalink: enter-the-maze
 price: 4+ USD
-release_date: 2023-05-15
+released: 2023-05-15
 ```
 
 ## Track manifest (Network Angst)
@@ -165,7 +165,7 @@ cover: networkangst.png
 cover_description: A 56k modem in neon colors
 permalink: network-angst
 price: 0+ USD
-release_date: 2022-12-20
+released: 2022-12-20
 ```
 
 ## Track manifest (Dark Cybernetic Beings)
@@ -175,5 +175,5 @@ cover: darkcyberneticbeings.png
 cover_description: An abstract depiction of a crowd of people in a backalley, like in matrix, but more sinister
 permalink: network-angst
 price: 0+ USD
-release_date: 2022-09-02
+released: 2022-09-02
 ```

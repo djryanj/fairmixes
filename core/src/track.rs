@@ -210,14 +210,14 @@ impl Track {
 
     /// Tracks without release date are sorted to the back, regardless of sort
     /// direction, title sort is applied as a fallback to stabilize order.
-    pub fn cmp_release_date_then_title(
+    pub fn cmp_released_then_title(
         a: &Track,
         b: &Track,
         direction: SortDirection
     ) -> Ordering {
-        match (a.release_date(), b.release_date()) {
-            (Some(a_release_date), Some(b_release_date)) => {
-                let ordering = a_release_date.cmp(&b_release_date);
+        match (a.released(), b.released()) {
+            (Some(a_released), Some(b_released)) => {
+                let ordering = a_released.cmp(&b_released);
                 direction.orient(ordering)
             }
             (Some(_), None) => Ordering::Less,
@@ -681,8 +681,8 @@ impl Track {
         Ok(())
     }
 
-    pub fn release_date(&self) -> Option<NaiveDate> {
-        self.manifest.settings.release_date.value().copied()
+    pub fn released(&self) -> Option<NaiveDate> {
+        self.manifest.settings.released.value().copied()
     }
 
     pub fn speed_controls(&self) -> bool {
@@ -830,13 +830,13 @@ impl Track {
             TrackOrder::Auto => {
                 match presentation {
                     Presentation::Album => (Track::cmp_number_then_title, Asc),
-                    Presentation::Podcast => (Track::cmp_release_date_then_title, Desc)
+                    Presentation::Podcast => (Track::cmp_released_then_title, Desc)
                 }
             }
             TrackOrder::FileNameAsc => (Track::cmp_file_name, Asc),
             TrackOrder::FileNameDesc => (Track::cmp_file_name, Desc),
-            TrackOrder::ReleaseDateAsc => (Track::cmp_release_date_then_title, Asc),
-            TrackOrder::ReleaseDateDesc => (Track::cmp_release_date_then_title, Desc),
+            TrackOrder::ReleasedAsc => (Track::cmp_released_then_title, Asc),
+            TrackOrder::ReleasedDesc => (Track::cmp_released_then_title, Desc),
             TrackOrder::SourcePathAsc => (Track::cmp_source_path, Asc),
             TrackOrder::SourcePathDesc => (Track::cmp_source_path, Desc),
             TrackOrder::TitleAsc => (Track::cmp_title, Asc),

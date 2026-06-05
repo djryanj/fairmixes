@@ -359,15 +359,6 @@ homepage
 Makes this track page the homepage of your site. There is only one homepage,
 so this setting can only be used in one place at a time.
 
-## track.last_update @setting
-
-```eno
-last_update: 2024-12-19T16:39:57-08:00
-```
-
-This optional timestamp will be primarily used in your Atom/RSS feeds, where
-it informs feed consumers of updates after the initial publication.
-
 ## track.links @setting
 
 ```eno
@@ -556,19 +547,35 @@ The `price` option accepts an [ISO 4217](https://en.wikipedia.org/wiki/ISO_4217)
 - `INR 230+` (230 indian rupees or more)
 - `JPY 400-800` (Between 400 and 800 japanese yen)
 
-## track.release_date @setting
-
-The `release_date` field is currently used for sorting and for use as feed
-metadata only. On artist and catalog pages, releases that have the most
-recent date are displayed on top, followed by older ones and lastly followed
-by those that have no date specified at all (those will follow no intentional
-order).
-
-Release dates must be supplied strictly in the format `YYYY-MM-DD`, for instance:
+## track.published @setting
 
 ```eno
-release_date: 1999-12-31
+published: 2024-12-19T16:39:57-08:00
 ```
+
+A date/time specifying when this track was first published on the faircamp
+site. This will be primarily used in your Atom/RSS feeds as metadata for feed
+consumers.
+
+Also see these related settings:
+- [ref:released] – Date when this track was first released anywhere.
+- [ref:updated] – Date/time when this track was last updated on the faircamp site.
+
+## track.released @setting
+
+```eno
+released: 1999-12-31
+```
+
+A date specifying when this track was released on the faircamp site or
+anywhere else. This date can be used for sorting and can also be shown on the
+site as information for listeners.
+
+The date must be supplied strictly in the format `YYYY-MM-DD`.
+
+Also see these related settings:
+- [ref:published] – Date/time when this track was first published on the faircamp site.
+- [ref:updated] – Date/time when this track was last updated on the faircamp site.
 
 ## track.searchable @defaultable @setting
 
@@ -877,3 +884,17 @@ for this year's crowdfunding. Stay tuned in case you missed it,
 we're currently planning the next run!
 -- unlock_info
 ```
+
+## track.updated @setting
+
+```eno
+updated: 2024-12-19T16:39:57-08:00
+```
+
+A date/time specifying when this track was last updated on the faircamp
+site. This will be primarily used in your Atom/RSS feeds as metadata for feed
+consumers.
+
+Also see these related settings:
+- [ref:published] – Date/time when this track was first published on the faircamp site.
+- [ref:released] – Date when this track was first released anywhere.

@@ -5,7 +5,7 @@ import { OptionData } from "./option_data.slint";
 import { PodcastSettingsData } from "./podcast_settings_data.slint";
 import { ThemeSettingsData } from "./theme_settings_data.slint";
 
-/// Options that are directly set when viewing the artist itself.
+/// Settings that are directly set when viewing the artist itself.
 /// Differs from ArtistDefaultsData in that it has more options
 /// (that can not be propagated as defaults), otherwise uses the same
 /// data types and fields. In other words, ArtistDefaultsData is a smaller
@@ -19,7 +19,6 @@ export struct ArtistSettingsData {
     homepage: OptionData,
     image: OptionData,
     image_description: OptionData,
-    last_update: OptionData,
     links: OptionData,
     local_page: OptionData,
     m3u: OptionData,
@@ -30,8 +29,10 @@ export struct ArtistSettingsData {
     permalink: OptionData,
     platform_integration: OptionData,
     podcast: PodcastSettingsData,
+    published: OptionData,
     searchable: OptionData,
     synopsis: OptionData,
     theme: ThemeSettingsData,
-    unlisted: OptionData
+    unlisted: OptionData,
+    updated: OptionData
 }

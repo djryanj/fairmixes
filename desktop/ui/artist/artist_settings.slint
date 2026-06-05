@@ -10,7 +10,6 @@ import {
     FieldValidation,
     Homepage,
     ImageField,
-    LastUpdate,
     Links,
     LocalPage,
     M3UPlaylist,
@@ -20,10 +19,12 @@ import {
     Offline,
     Permalink,
     PlatformIntegration,
+    Published,
     Searchable,
     SplitLinesField,
     Synopsis,
-    Unlisted
+    Unlisted,
+    Updated
 } from "form.slint";
 import { Pane, Section } from "pane.slint";
 import { PodcastSettings } from "podcast/podcast_settings.slint";
@@ -87,9 +88,14 @@ export component ArtistSettings inherits Pane {
         option: EditorState.artist.locals.links;
     }
 
-    LastUpdate {
-        docs: ArtistDocs.last_update;
-        option: EditorState.artist.locals.last_update;
+    Published {
+        docs: ArtistDocs.published;
+        option: EditorState.artist.locals.published;
+    }
+
+    Updated {
+        docs: ArtistDocs.updated;
+        option: EditorState.artist.locals.updated;
     }
 
     More {

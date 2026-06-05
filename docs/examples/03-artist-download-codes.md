@@ -38,7 +38,7 @@ base_url: https://example.com
 
 ```eno
 permalink: say-the-magic-word-ep
-release_date: 2023-11-15
+released: 2023-11-15
 title: Say the Magic Word EP
 
 cover: ep-cover.png

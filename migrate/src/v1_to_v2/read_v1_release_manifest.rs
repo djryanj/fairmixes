@@ -153,10 +153,10 @@ impl Migration {
                                 }
                                 "date" => {
                                     if let Some(value) = element.value() {
-                                        let message = format!("Important: The (sort-only, never shown on the site) 'date' setting was replaced with a (sort-relevant, potentially shown on the site) 'release_date' (and somewhat related 'last_update') setting. You might need/want to make adjustments as your 'date' values might now be shown on the site.");
+                                        let message = format!("Important: The (sort-only, never shown on the site) 'date' setting was replaced with the (sort-relevant, potentially shown on the site) 'released' (and somewhat related 'updated') setting. You might need/want to make adjustments as your 'date' values might now be shown on the site.");
                                         self.messages.push(message);
 
-                                        let setting = format!("release_date: {value}");
+                                        let setting = format!("released: {value}");
                                         v2_multitrack_manifest.other.push(setting);
                                     }
                                 }

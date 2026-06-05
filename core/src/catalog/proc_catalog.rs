@@ -30,6 +30,7 @@ pub struct ProcCatalog {
     pub permalink: String,
     pub platform_integration: PlatformIntegration,
     pub podcast: ProcPodcastMeta,
+    pub source_path: String,
     pub synopsis: Option<String>,
     pub theme: ProcTheme,
     pub title: String,

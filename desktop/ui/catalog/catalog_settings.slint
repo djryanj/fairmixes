@@ -8,7 +8,6 @@ import {
     Field,
     Homepage,
     ImageField,
-    LastUpdate,
     Links,
     LocalPage,
     M3UPlaylist,
@@ -17,9 +16,11 @@ import {
     Offline,
     Permalink,
     PlatformIntegration,
+    Published,
     Searchable,
     Synopsis,
-    Unlisted
+    Unlisted,
+    Updated
 } from "form.slint";
 import { CatalogSettingsData, UnrecognizedOptionData } from "model.slint";
 import { Pane, Section } from "pane.slint";
@@ -67,9 +68,14 @@ export component CatalogSettings inherits Pane {
         option: EditorState.catalog.locals.links;
     }
 
-    LastUpdate {
-        docs: CatalogDocs.last_update;
-        option: EditorState.catalog.locals.last_update;
+    Published {
+        docs: CatalogDocs.published;
+        option: EditorState.catalog.locals.published;
+    }
+
+    Updated {
+        docs: CatalogDocs.updated;
+        option: EditorState.catalog.locals.updated;
     }
 
     // TODO: (Conditionally) hint at markdown support where applicable

@@ -211,6 +211,7 @@ impl ProcSite {
             permalink: String::from("homepage"),
             platform_integration: PlatformIntegration::default(),
             podcast: ProcPodcastMeta::default(),
+            source_path: String::from(""),
             synopsis: None,
             theme: ProcTheme::default(),
             // TODO: Best effort title determination from available site content?

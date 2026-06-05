@@ -75,11 +75,6 @@ impl ArtistSettingsData {
             &artist_options.image_description
         );
 
-        let last_update = OptionData::without_any_defaults(
-            id.for_setting(SettingId::LastUpdate),
-            &artist_options.last_update
-        );
-
         let links = OptionData::without_any_defaults(
             id.for_setting(SettingId::Links),
             &artist_options.links
@@ -136,6 +131,11 @@ impl ArtistSettingsData {
             Some(PlatformIntegration::default())
         );
 
+        let published = OptionData::without_any_defaults(
+            id.for_setting(SettingId::Published),
+            &artist_options.published
+        );
+
         let searchable = OptionData::with_default_chain_and_system_default(
             &artist_default_chains.searchable,
             id.for_setting(SettingId::Searchable),
@@ -146,11 +146,6 @@ impl ArtistSettingsData {
         let synopsis = OptionData::without_any_defaults(
             id.for_setting(SettingId::Synopsis),
             &artist_options.synopsis
-        );
-
-        let unlisted = OptionData::without_any_defaults(
-            id.for_setting(SettingId::Unlisted),
-            &artist_options.unlisted
         );
 
         let podcast = PodcastSettingsData::from_options(
@@ -165,6 +160,16 @@ impl ArtistSettingsData {
             &artist_options.theme
         );
 
+        let unlisted = OptionData::without_any_defaults(
+            id.for_setting(SettingId::Unlisted),
+            &artist_options.unlisted
+        );
+
+        let updated = OptionData::without_any_defaults(
+            id.for_setting(SettingId::Updated),
+            &artist_options.updated
+        );
+
         ArtistSettingsData {
             aliases,
             copy_link,
@@ -174,7 +179,6 @@ impl ArtistSettingsData {
             homepage,
             image,
             image_description,
-            last_update,
             links,
             local_page,
             m3u,
@@ -185,10 +189,12 @@ impl ArtistSettingsData {
             permalink,
             platform_integration,
             podcast,
+            published,
             searchable,
             synopsis,
             theme,
-            unlisted
+            unlisted,
+            updated
         }
     }
 }

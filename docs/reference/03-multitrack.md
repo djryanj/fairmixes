@@ -20,7 +20,7 @@ unlisted, etc.
 ```eno
 title: Ape Affairs (Bonus Track Edition)
 permalink: ape-affairs-bonus-track-edition
-release_date: 2019-11-03
+released: 2019-11-03
 
 artists:
 - Heston Exchange
@@ -442,15 +442,6 @@ homepage
 Makes this multitrack release page the homepage of your site. There is only
 one homepage, so this setting can only be used in one place at a time.
 
-## multitrack.last_update @setting
-
-```eno
-last_update: 2024-12-19T16:39:57-08:00
-```
-
-This optional timestamp will be primarily used in your Atom/RSS feeds, where
-it informs feed consumers of updates after the initial publication.
-
 ## multitrack.links @setting
 
 ```eno
@@ -542,7 +533,7 @@ multitrack release will be written to the build directory at all.
 ## multitrack.order @defaultable @setting
 
 ```eno
-order: release_date_asc
+order: released_asc
 ```
 
 Specifies how the tracks in a multitrack release are ordered.
@@ -558,8 +549,8 @@ Supported values:
 - `auto` (Default) (Album: #1, #2, #3, Podcast: Mar, Feb, Jan)
 - `file_name_asc` – File Name Ascending (a.mp3, b.mp3, c.mp3)
 - `file_name_desc` – File Name Descending (c.mp3, b.mp3, a.mp3)
-- `release_date_asc` – Release Date Ascending (Jan, Feb, Mar)
-- `release_date_desc` – Release Date Descending (Mar, Feb, Jan)
+- `released_asc` – Release Date Ascending (Jan, Feb, Mar)
+- `released_desc` – Release Date Descending (Mar, Feb, Jan)
 - `source_path_asc` – Source Path Ascending (dir_a/xx.mp3, dir_b/xx.mp3, dir_c/xx.mp3)
 - `source_path_desc` – Source Path Descending (dir_c/xx.mp3, dir_b/xx.mp3, dir_a/xx.mp3)
 - `title_asc` – Title Ascending (A, B, C)
@@ -707,19 +698,36 @@ The `price` option accepts an [ISO 4217](https://en.wikipedia.org/wiki/ISO_4217)
 - `INR 230+` (230 indian rupees or more)
 - `JPY 400-800` (Between 400 and 800 japanese yen)
 
-## multitrack.release_date @setting
-
-The `release_date` field is currently used for sorting and for use as feed
-metadata only. On artist and catalog pages, releases that have the most
-recent date are displayed on top, followed by older ones and lastly followed
-by those that have no date specified at all (those will follow no intentional
-order).
-
-Release dates must be supplied strictly in the format `YYYY-MM-DD`, for instance:
+## multitrack.published @setting
 
 ```eno
-release_date: 1999-12-31
+published: 2024-12-19T16:39:57-08:00
 ```
+
+A date/time specifying when this multitrack release was first published on the
+faircamp site. This will be primarily used in your Atom/RSS feeds as metadata
+for feed consumers.
+
+Also see these related settings:
+- [ref:released] – Date when this multitrack release was first released anywhere.
+- [ref:updated] – Date/time when this multitrack release was last updated on the faircamp site.
+
+## multitrack.released @setting
+
+```eno
+released: 1999-12-31
+```
+
+A date specifying when this multitrack release was released on the faircamp
+site or anywhere else. This date can be used for sorting and can also be
+shown on the site as information for listeners.
+
+The date must be supplied strictly in the format `YYYY-MM-DD`.
+
+Also see these related settings:
+- [ref:published] – Date/time when this multitrack release was first published on the faircamp site.
+- [ref:updated] – Date/time when this multitrack release was last updated on the faircamp site.
+
 
 ## multitrack.searchable @defaultable @setting
 
@@ -937,3 +945,17 @@ for this year's crowdfunding. Stay tuned in case you missed it,
 we're currently planning the next run!
 -- unlock_info
 ```
+
+## multitrack.updated @setting
+
+```eno
+updated: 2024-12-19T16:39:57-08:00
+```
+
+A date/time specifying when this multitrack release was last updated on the faircamp
+site. This will be primarily used in your Atom/RSS feeds as metadata for feed
+consumers.
+
+Also see these related settings:
+- [ref:published] – Date/time when this multitrack release was first published on the faircamp site.
+- [ref:released] – Date when this multitrack release was first released anywhere.

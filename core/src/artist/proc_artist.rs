@@ -38,6 +38,7 @@ pub struct ProcArtist {
     pub platform_integration: PlatformIntegration,
     pub podcast: ProcPodcastMeta,
     pub searchable: bool,
+    pub source_path: String,
     pub synopsis: Option<String>,
     pub theme: ProcTheme,
     pub unlisted: bool

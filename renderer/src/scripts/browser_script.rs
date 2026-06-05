@@ -80,7 +80,7 @@ pub fn generate_browser_js(
     let mut releases_asc_by_date = site.public_releases();
 
     releases_asc_by_date.sort_by(|release_a, release_b| {
-        ProcReleaseRef::cmp_latest_release_date(
+        ProcReleaseRef::cmp_released(
             release_a,
             release_b,
             SortDirection::Asc

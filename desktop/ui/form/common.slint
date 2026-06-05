@@ -161,11 +161,6 @@ export component Homepage inherits Checkbox {
     label: @tr("Homepage");
 }
 
-export component LastUpdate inherits Field {
-    label: @tr("Last Update");
-    validation: FieldValidation.DateTime;
-}
-
 export component Links inherits AttributesField {
     key_label: @tr("Label (e.g. 'Website')");
     label: @tr("Links");
@@ -235,6 +230,10 @@ export component Numbering inherits Select {
     ];
 }
 
+export component Offline inherits Checkbox {
+    label: @tr("Offline");
+}
+
 export component Order inherits Select {
     label: @tr("Track Order");
 
@@ -256,8 +255,8 @@ export component Order inherits Select {
         "auto",
         "file_name_asc",
         "file_name_desc",
-        "release_date_asc",
-        "release_date_desc",
+        "released_asc",
+        "released_desc",
         "source_path_asc",
         "source_path_desc",
         "title_asc",
@@ -288,10 +287,6 @@ export component Price inherits Field {
     validation: FieldValidation.Price;
 }
 
-export component Offline inherits Checkbox {
-    label: @tr("Offline");
-}
-
 export component PaymentInfo inherits MultilineField {
     label: @tr("Payment Info");
 }
@@ -315,8 +310,13 @@ export component Presentation inherits Select {
     ];
 }
 
-export component ReleaseDate inherits Field {
-    label: @tr("Release Date");
+export component Published inherits Field {
+    label: @tr("Published (here specifically)");
+    validation: FieldValidation.DateTime;
+}
+
+export component Released inherits Field {
+    label: @tr("Released (here or anywhere)");
     validation: FieldValidation.Date;
 }
 
@@ -383,4 +383,9 @@ export component Unlisted inherits Checkbox {
 
 export component UnlockInfo inherits MultilineField {
     label: @tr("Unlock Info");
+}
+
+export component Updated inherits Field {
+    label: @tr("Last Updated (here specifically)");
+    validation: FieldValidation.DateTime;
 }

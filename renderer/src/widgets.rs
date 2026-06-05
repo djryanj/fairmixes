@@ -754,7 +754,7 @@ pub fn releases(
     let mut releases_desc_by_date = releases.to_vec();
 
     releases_desc_by_date.sort_by(|release_a, release_b| {
-        ProcReleaseRef::cmp_latest_release_date(
+        ProcReleaseRef::cmp_released(
             release_a,
             release_b,
             SortDirection::Desc

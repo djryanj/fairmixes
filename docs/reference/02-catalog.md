@@ -194,15 +194,6 @@ An inline example:
 image_description: A photograph of a cat, tiptoeing over modular synthesizer panels
 ```
 
-## catalog.last_update @setting
-
-```eno
-last_update: 2024-12-19T16:39:57-08:00
-```
-
-This optional timestamp will be primarily used in your Atom/RSS feeds, where
-it informs feed consumers of updates after the initial publication.
-
 ## catalog.links @setting
 
 ```eno
@@ -360,6 +351,18 @@ podcast.explicit: yes
 
 Set this to `yes` if the catalog podcast feed contains explicit language or
 adult content.
+
+## catalog.published @setting
+
+```eno
+published: 2024-12-19T16:39:57-08:00
+```
+
+A date/time specifying when this catalog was first published on the faircamp
+site. This will be primarily used in your Atom/RSS feeds as metadata for feed
+consumers.
+
+Also see the related [ref:updated] setting – Date/time when this catalog was last updated on the faircamp site.
 
 ## catalog.searchable @defaultable @setting
 
@@ -560,3 +563,16 @@ interesting to catalog various releases for friends or collaborators only.
 ```eno
 unlisted
 ```
+
+## catalog.updated @setting
+
+```eno
+updated: 2024-12-19T16:39:57-08:00
+```
+
+A date/time specifying when this catalog was last updated on the faircamp
+site. This will be primarily used in your Atom/RSS feeds as metadata for feed
+consumers.
+
+Also see the related [ref:published] setting – Date/time when this catalog was
+first published on the faircamp site.

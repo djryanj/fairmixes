@@ -130,11 +130,6 @@ impl TrackSettingsData {
             &track_options.homepage
         );
 
-        let last_update = OptionData::without_any_defaults(
-            id.for_setting(SettingId::LastUpdate),
-            &track_options.last_update
-        );
-
         let links = OptionData::without_any_defaults(
             id.for_setting(SettingId::Links),
             &track_options.links
@@ -218,9 +213,14 @@ impl TrackSettingsData {
             Some(Price::default())
         );
 
-        let release_date = OptionData::without_any_defaults(
-            id.for_setting(SettingId::ReleaseDate),
-            &track_options.release_date
+        let published = OptionData::without_any_defaults(
+            id.for_setting(SettingId::Published),
+            &track_options.published
+        );
+
+        let released = OptionData::without_any_defaults(
+            id.for_setting(SettingId::Released),
+            &track_options.released
         );
 
         let searchable = OptionData::with_default_chain_and_system_default(
@@ -284,6 +284,11 @@ impl TrackSettingsData {
             None
         );
 
+        let updated = OptionData::without_any_defaults(
+            id.for_setting(SettingId::Updated),
+            &track_options.updated
+        );
+
         TrackSettingsData {
             artists,
             copy_link,
@@ -298,7 +303,6 @@ impl TrackSettingsData {
             extra_downloads,
             extras_label,
             homepage,
-            last_update,
             links,
             local_page,
             more,
@@ -311,7 +315,8 @@ impl TrackSettingsData {
             platform_integration,
             podcast_explicit,
             price,
-            release_date,
+            published,
+            released,
             searchable,
             speed_controls,
             streaming_quality,
@@ -320,7 +325,8 @@ impl TrackSettingsData {
             theme,
             title,
             unlisted,
-            unlock_info
+            unlock_info,
+            updated
         }
     }
 }

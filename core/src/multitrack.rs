@@ -1111,8 +1111,8 @@ impl Multitrack {
         Ok(Arc::new(multitrack))
     }
 
-    pub fn release_date(&self) -> Option<NaiveDate> {
-        self.manifest.settings.multitrack.release_date.value().copied()
+    pub fn released(&self) -> Option<NaiveDate> {
+        self.manifest.settings.multitrack.released.value().copied()
     }
 
     pub fn speed_controls(&self) -> bool {

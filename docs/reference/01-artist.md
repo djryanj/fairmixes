@@ -261,15 +261,6 @@ An inline example:
 image_description: A photograph of a cat, tiptoeing over modular synthesizer panels
 ```
 
-## artist.last_update @setting
-
-```eno
-last_update: 2024-12-19T16:39:57-08:00
-```
-
-This optional timestamp will be primarily used in your Atom/RSS feeds, where
-it informs feed consumers of updates after the initial publication.
-
 ## artist.links @setting
 
 ```eno
@@ -456,6 +447,18 @@ podcast.explicit: yes
 
 Set this to `yes` if the artist's podcast feed contains explicit language or
 adult content.
+
+## artist.published @setting
+
+```eno
+published: 2024-12-19T16:39:57-08:00
+```
+
+A date/time specifying when this artist was first published on the faircamp
+site. This will be primarily used in your Atom/RSS feeds as metadata for feed
+consumers.
+
+Also see the related [ref:updated] setting – Date/time when this artist was last updated on the faircamp site.
 
 ## artist.searchable @defaultable @setting
 
@@ -645,3 +648,16 @@ collaborators only.
 ```eno
 unlisted
 ```
+
+## artist.updated @setting
+
+```eno
+updated: 2024-12-19T16:39:57-08:00
+```
+
+A date/time specifying when this artist was last updated on the faircamp
+site. This will be primarily used in your Atom/RSS feeds as metadata for feed
+consumers.
+
+Also see the related [ref:published] setting – Date/time when this artist was
+first published on the faircamp site.

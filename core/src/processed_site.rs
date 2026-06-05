@@ -332,19 +332,19 @@ impl ProcRelease {
 }
 
 impl<'a> ProcReleaseRef<'a> {
-    pub fn cmp_latest_release_date(
+    pub fn cmp_released(
         a: &ProcReleaseRef,
         b: &ProcReleaseRef,
         direction: SortDirection
     ) -> Ordering {
-        let ordering = a.latest_release_date().cmp(&b.latest_release_date());
+        let ordering = a.released().cmp(&b.released());
         direction.orient(ordering)
     }
 
-    pub fn latest_release_date(&self) -> Option<NaiveDate> {
+    pub fn released(&self) -> Option<NaiveDate> {
         match self {
-            ProcReleaseRef::Multitrack(multitrack) => multitrack.release_date,
-            ProcReleaseRef::Track(track) => track.release_date
+            ProcReleaseRef::Multitrack(multitrack) => multitrack.released,
+            ProcReleaseRef::Track(track) => track.released
         }
     }
 }
