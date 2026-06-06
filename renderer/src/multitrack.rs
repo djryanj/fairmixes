@@ -402,7 +402,7 @@ fn render_multitrack_feeds(
         build.stats.add_image(feed_image.size);
     }
 
-    let public_tracks = multitrack.public_tracks();
+    let public_tracks_in_feed_order = multitrack.public_tracks_in_feed_order();
 
     // Render atom feed
     if multitrack.feeds.atom {
@@ -422,13 +422,15 @@ fn render_multitrack_feeds(
             }
         }
 
-        let entries = public_tracks
+        let entries = public_tracks_in_feed_order
             .iter()
             .map(|track| {
                 let authors = track.artists
                     .iter()
                     .map(|artist| AtomAuthor::from_lookup(artist, base_url, site))
                     .collect::<Vec<AtomAuthor>>();
+
+                let published = track.published.or(multitrack.published);
 
                 let summary = if let Some(synopsis) = &track.synopsis {
                     AtomEntrySummary::Plain(synopsis)
@@ -445,11 +447,25 @@ fn render_multitrack_feeds(
                     format!("{artists} – {title}")
                 };
 
+                let updated = track.updated.or(multitrack.updated);
+
+                // TODO: As we are falling back to multitrack values for
+                // published/updated, it might happen that we silently
+                // include a (multitrack) updated date/time that lies before
+                // the (track) published date/time. We should check and catch
+                // this. (here and elsewhere)
+                //
+                // TODO: Nothing stops the user from providing such misdated
+                // values either, so maybe this is something we can check and
+                // let them know at an earlier stage of building too.
+
                 AtomEntry {
                     authors,
                     permalink: track.permalink.clone(),
+                    published,
                     summary,
-                    title
+                    title,
+                    updated
                 }
             })
             .collect::<Vec<AtomEntry>>();
@@ -497,7 +513,7 @@ fn render_multitrack_feeds(
 
         let feed_image = &multitrack.feed_image;
 
-        let items = public_tracks
+        let items = public_tracks_in_feed_order
             .iter()
             .map(|track| {
                 let audio = if let Some(track_audio) = &track.audio {
@@ -585,6 +601,8 @@ fn render_multitrack_feeds(
 
                 let explicit = track.podcast_explicit;
 
+                let pub_date = track.published.or(multitrack.published);
+
                 let title = {
                     let artists = track.artists.join(", ");
                     let title = &track.title;
@@ -599,6 +617,7 @@ fn render_multitrack_feeds(
                     cover_url,
                     description,
                     explicit,
+                    pub_date,
                     title,
                     url
                 }

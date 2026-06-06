@@ -5,6 +5,9 @@
 /// - https://validator.w3.org/feed/docs/atom.html (more approachable)
 /// - https://datatracker.ietf.org/doc/html/rfc4287 (more formal)
 
+use std::fmt::{Display, Formatter};
+
+use chrono::{DateTime, Utc};
 use indoc::formatdoc;
 
 use faircamp_util::ffs;
@@ -42,8 +45,10 @@ pub struct AtomAuthor {
 pub struct AtomEntry<'a> {
     pub authors: Vec<AtomAuthor>,
     pub permalink: String,
+    pub published: Option<DateTime<Utc>>,
     pub summary: AtomEntrySummary<'a>,
-    pub title: String
+    pub title: String,
+    pub updated: Option<DateTime<Utc>>
 }
 
 pub struct AtomFeed<'a> {
@@ -155,11 +160,11 @@ pub fn render_feed(
     // TODO: The atom standard specifies atom:updated to be an "instant in
     // time when an entry or feed was modified in a way the publisher
     // considers significant", however right now we only know about the build
-    // time, and we never know when significant changes happened. Some form
-    // of statefulness in faircamp could change this (for instance) - this
-    // would also tie in with similar questions around RSS feeds - e.g. the
-    // "published" fields there. (however in general we of course would prefer
-    // to avoid statefulness, so this should be carefully weighed off)
+    // time, and we never know when significant changes happened. We could add
+    // an 'updated' field for the site itself as well to remedy this (although
+    // it stands to reason that this is a foot-gun for people who forget to
+    // update the field and then have their content potentially ignored by
+    // feed readers ...)
     let updated = build.invocation_time.to_rfc3339();
 
     let r_entries = atom_feed.entries
@@ -236,42 +241,67 @@ fn render_entry(
     build: &Build,
     site: &ProcSite
 ) -> String {
-    let authors = atom_entry.authors
-        .iter()
-        .map(render_author)
-        .collect::<Vec<String>>()
-        .join("\n");
+    let mut entry_children = Vec::new();
 
-    // TODO: Same as with the updated field on the feed itself - but yet more
-    // critical here - we don't know the published date of releases
-    // (published as in "first appearance on the site/feed" or "something
-    // fundamental about the release was changed so it should be marked
-    // as 'updated on xxx'" rather than "first published anywhere
-    // (else potentially)"), and this again would require some form of
-    // statefulness (if we don't rely on the site operator adding their own
-    // published dates, which we probably shouldn't).
-    let build_invocation_time_rfc3339 = build.invocation_time.to_rfc3339();
+    // authors
 
-    // TODO: published (optional field which could either use the release `date` or a stateful/user-supplied publishing date we don't have yet)
-    // "Contains the time of the initial creation or first availability of the entry."
-    // <published>2003-12-13T09:17:51-08:00</published>
-    // (see https://validator.w3.org/feed/docs/atom.html#optionalEntryElements)
+    for author in &atom_entry.authors {
+        let author = render_author(author);
+        entry_children.push(author);
+    }
+
+    // id
 
     let page_url = page_index_url(base_url, &atom_entry.permalink, site);
+    entry_children.push(format!("<id>{page_url}</id>"));
 
-    let summary = match &atom_entry.summary {
+    // link
+
+    let page_url = page_index_url(base_url, &atom_entry.permalink, site);
+    entry_children.push(format!(r#"<link href="{page_url}" rel="alternate"/>"#));
+
+    // published
+    // e.g.: <published>2003-12-13T09:17:51-08:00</published>
+    // ("Contains the time of the initial creation or first availability of the entry.")
+    // (see https://validator.w3.org/feed/docs/atom.html#optionalEntryElements)
+
+    if let Some(published) = &atom_entry.published {
+        let published = published.to_rfc3339();
+        entry_children.push(format!("<published>{published}</published>"));
+    }
+
+    // summary
+
+    match &atom_entry.summary {
         AtomEntrySummary::Plain(plain) => {
             let plain_escaped = html_escape_outside_attribute(plain);
-            format!("<summary>{plain_escaped}</summary>")
+            entry_children.push(format!("<summary>{plain_escaped}</summary>"));
         }
-        AtomEntrySummary::None => String::new(),
+        AtomEntrySummary::None => (),
         AtomEntrySummary::Html(html) => {
             let html_escaped = html_escape_outside_attribute(html);
-            format!(r#"<summary type="html">{html_escaped}</summary>"#)
+            entry_children.push(format!(r#"<summary type="html">{html_escaped}</summary>"#));
         }
-    };
+    }
+
+    // title
 
     let title_escaped = html_escape_outside_attribute(&atom_entry.title);
+    entry_children.push(format!("<title>{title_escaped}</title>"));
+
+    // updated
+
+    let updated = atom_entry.updated
+        .as_ref()
+        .or(atom_entry.published.as_ref())
+        .map(|date_time| date_time.to_rfc3339())
+        // updated is a required element so we fall back to the build
+        // date/time if we have nothing else. It could be better to leave it
+        // out instead, as that would be more correct (even if it goes
+        // against the standard). Needs input from people who know more.
+        .unwrap_or_else(|| build.invocation_time.to_rfc3339());
+
+    entry_children.push(format!("<updated>{updated}</updated>"));
 
     // TODO: Link can include things like language, type, enclosure (!), etc.,
     // we maybe should make use of that
@@ -280,14 +310,7 @@ fn render_entry(
     // TODO: Consider further fields to include in the future
     // See https://validator.w3.org/feed/docs/atom.html#recommendedEntryElements
 
-    formatdoc!(r#"
-        <entry>
-            {authors}
-            <id>{page_url}</id>
-            <link href="{page_url}" rel="alternate"/>
-            <title>{title_escaped}</title>
-            {summary}
-            <updated>{build_invocation_time_rfc3339}</updated>
-        </entry>
-    "#)
+    let entry_children_joined = entry_children.join("\n");
+
+    format!(r#"<entry>{entry_children_joined}</entry>"#)
 }

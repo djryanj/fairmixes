@@ -1,8 +1,6 @@
 // SPDX-FileCopyrightText: 2026 Simon Repp
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-pub mod ffs;
-
 use std::fs;
 use std::hash::{DefaultHasher, Hash, Hasher};
 use std::io;
@@ -12,6 +10,12 @@ use indoc::formatdoc;
 
 use base64::Engine;
 use base64::engine::general_purpose::URL_SAFE_NO_PAD;
+use chrono::{DateTime, NaiveDate, NaiveTime, Utc};
+
+mod cloneable_mutex;
+pub mod ffs;
+
+pub use cloneable_mutex::CloneableMutex;
 
 /// Takes an existing filename (that has elsewhere been identified to collide
 /// with another file with the same filename) and returns the filename,
@@ -222,6 +226,12 @@ pub fn js_escape_inside_single_quoted_string(string: &str) -> String {
     string
         .replace('\\', "\\\\")
         .replace('\'', "\\'")
+}
+
+pub fn naive_date_to_utc_date_time(naive_date: NaiveDate) -> DateTime<Utc> {
+    naive_date
+        .and_time(NaiveTime::default())
+        .and_utc()
 }
 
 /// Returns the passed url without http(s):// and without trailing slash.

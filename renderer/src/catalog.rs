@@ -155,8 +155,7 @@ fn render_catalog_feeds(
     // tracks/releases/etc. of the catalog (while in the future we want
     // to be able to have filtered catalogs with a specific release subset of the
     // site)
-    // TODO: We probably want to sort these?
-    let public_tracks = site.public_tracks();
+    let public_tracks_in_feed_order = site.public_tracks_in_feed_order();
 
     if catalog.feeds.atom {
         // If any catalog artist is set as the homepage, include
@@ -170,7 +169,7 @@ fn render_catalog_feeds(
             Vec::new()
         };
 
-        let entries = public_tracks
+        let entries = public_tracks_in_feed_order
             .iter()
             .map(|track_with_multitrack_context| {
                 let track = &track_with_multitrack_context.track;
@@ -179,6 +178,12 @@ fn render_catalog_feeds(
                     .iter()
                     .map(|artist| AtomAuthor::from_lookup(artist, base_url, site))
                     .collect::<Vec<AtomAuthor>>();
+
+                let published = track.published
+                    .or({
+                        track_with_multitrack_context.multitrack
+                            .and_then(|multitrack| multitrack.published)
+                    });
 
                 let summary = if let Some(synopsis) = &track.synopsis {
                     AtomEntrySummary::Plain(synopsis)
@@ -195,11 +200,19 @@ fn render_catalog_feeds(
                     format!("{artists} – {title}")
                 };
 
+                let updated = track.updated
+                    .or({
+                        track_with_multitrack_context.multitrack
+                            .and_then(|multitrack| multitrack.updated)
+                    });
+
                 AtomEntry {
                     authors,
                     permalink: track.permalink.clone(),
+                    published,
                     summary,
-                    title
+                    title,
+                    updated
                 }
             })
             .collect::<Vec<AtomEntry>>();
@@ -244,7 +257,7 @@ fn render_catalog_feeds(
 
         let feed_image = &catalog.feed_image;
 
-        let items = public_tracks
+        let items = public_tracks_in_feed_order
             .iter()
             .map(|track_with_multitrack_context| {
                 let ProcTrackWithMultitrackContext { multitrack, track } = &track_with_multitrack_context;
@@ -338,6 +351,12 @@ fn render_catalog_feeds(
 
                 let explicit = track.podcast_explicit;
 
+                let pub_date = track.published
+                    .or({
+                        track_with_multitrack_context.multitrack
+                            .and_then(|multitrack| multitrack.published)
+                    });
+
                 let title = {
                     let artists = track.artists.join(", ");
                     let title = &track.title;
@@ -352,6 +371,7 @@ fn render_catalog_feeds(
                     cover_url,
                     description,
                     explicit,
+                    pub_date,
                     title,
                     url
                 }

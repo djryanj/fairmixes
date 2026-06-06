@@ -106,11 +106,13 @@ pub fn preprocess_artist<R: Reporter>(
         permalink: artist.permalink().value,
         platform_integration: artist.platform_integration(),
         podcast,
+        published: artist.published(),
         searchable: artist.searchable(),
         source_path: artist.source_path.normalized().to_string(),
         synopsis: artist.synopsis().cloned(),
         theme,
-        unlisted: artist.unlisted()
+        unlisted: artist.unlisted(),
+        updated: artist.updated()
     };
 
     Ok(proc_artist)

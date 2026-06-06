@@ -4,6 +4,7 @@
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex};
 
+use chrono::{DateTime, Utc};
 use log::info;
 
 use faircamp_util::ffs;
@@ -292,6 +293,10 @@ impl Catalog {
             .unwrap_or(false)
     }
 
+    pub fn published(&self) -> Option<DateTime<Utc>> {
+        self.manifest.settings.published.value().copied()
+    }
+
     pub fn read_dir<R: Reporter>(
         cache: &Mutex<Cache>,
         context: &Context,
@@ -504,5 +509,9 @@ impl Catalog {
         let manifest_path = self.manifest_path(context);
 
         self.manifest.write_to_disk(&manifest_path)
+    }
+
+    pub fn updated(&self) -> Option<DateTime<Utc>> {
+        self.manifest.settings.updated.value().copied()
     }
 }

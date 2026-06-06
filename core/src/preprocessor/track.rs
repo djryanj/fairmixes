@@ -22,6 +22,7 @@ use crate::{
     ProcCover,
     ProcExtra,
     ProcTrack,
+    ProcTrackNumber,
     Reporter,
     Site,
     TagMapping,
@@ -41,7 +42,6 @@ pub fn preprocess_track<R: Reporter>(
     cache: &Mutex<Cache>,
     context: &Context,
     multitrack: Option<&Multitrack>,
-    number: TrackNumber,
     processing: &Processing<R>,
     site: &Site,
     tag_mapping_option: &Option<TagMapping>,
@@ -113,7 +113,6 @@ pub fn preprocess_track<R: Reporter>(
             None => {
                 &TagMapping::for_standalone_track(
                     audio_view,
-                    number,
                     site,
                     track
                 )
@@ -238,10 +237,17 @@ pub fn preprocess_track<R: Reporter>(
 
     let asset_basename = compute_track_asset_basename(
         ASSET_BASENAME_ON_FILESYSTEM_MAX_CHARS,
-        number,
         site,
         track
     );
+
+    let number = track.number()
+        .map(|number| {
+            ProcTrackNumber {
+                formatted: TrackNumber(number).format(track.numbering()),
+                raw: number
+            }
+        });
 
     let proc_track = ProcTrack {
         artists,
@@ -260,17 +266,18 @@ pub fn preprocess_track<R: Reporter>(
         more,
         more_label: track.more_label().cloned(),
         number,
-        number_formatted: number.format(track.numbering()),
         permalink: track.permalink(multitrack).value,
         platform_integration: track.platform_integration(),
         podcast_explicit: track.podcast_explicit(),
+        published: track.published(),
         released: track.released(),
         source_path: track.source_path.normalized().to_string(),
         speed_controls: track.speed_controls(),
         synopsis: track.synopsis().cloned(),
         theme: track_theme,
         title: track.title(),
-        unlisted: track.unlisted()
+        unlisted: track.unlisted(),
+        updated: track.updated()
     };
 
     Ok(proc_track)

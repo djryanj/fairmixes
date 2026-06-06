@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Simon Repp
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+use chrono::{DateTime, Utc};
 use serde::{Deserialize, Serialize};
 
 use crate::{
@@ -30,8 +31,10 @@ pub struct ProcCatalog {
     pub permalink: String,
     pub platform_integration: PlatformIntegration,
     pub podcast: ProcPodcastMeta,
+    pub published: Option<DateTime<Utc>>,
     pub source_path: String,
     pub synopsis: Option<String>,
     pub theme: ProcTheme,
     pub title: String,
+    pub updated: Option<DateTime<Utc>>
 }

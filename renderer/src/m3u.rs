@@ -139,7 +139,7 @@ pub fn generate_for_multitrack(
     let r_tracks = generate_tracks(
         base_url,
         site,
-        &multitrack.tracks
+        &multitrack.public_tracks_in_track_order()
     );
 
     let multitrack_extimg = match &multitrack.cover {
@@ -190,7 +190,7 @@ pub fn generate_releases(
                     let r_tracks = generate_tracks(
                         base_url,
                         site,
-                        &multitrack.tracks
+                        &multitrack.public_tracks_in_track_order()
                     );
 
                     let content = formatdoc!(r#"
@@ -202,7 +202,7 @@ pub fn generate_releases(
                     Some(content)
                 }
                 ProcReleaseRef::Track(track) => {
-                    if let Some(r_tracks) = generate_track(
+                    if let Some(r_track) = generate_track(
                         base_url,
                         site,
                         track
@@ -224,7 +224,7 @@ pub fn generate_releases(
                         let content = formatdoc!(r#"
                             {extimg}
                             #EXTALB:{track_title}
-                            {r_tracks}
+                            {r_track}
                         "#);
 
                         Some(content)
@@ -247,14 +247,15 @@ pub fn generate_track(
     track: &ProcTrack
 ) -> Option<String> {
     if let Some(track_audio) = &track.audio {
-        let track_number_formatted = &track.number_formatted;
-
         let artists = track.artists.join(", ");
 
         let track_title = &track.title;
-        let title = match track_number_formatted.is_empty() {
-            true => format!("{artists} – {track_title}"),
-            false => format!("{artists} – {track_number_formatted} {track_title}")
+        let title = match &track.number {
+            Some(number) => {
+                let track_number_formatted = &number.formatted;
+                format!("{artists} – {track_number_formatted} {track_title}")
+            }
+            None => format!("{artists} – {track_title}")
         };
 
         let duration_seconds_floored = track_audio.duration as usize;

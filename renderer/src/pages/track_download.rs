@@ -125,7 +125,11 @@ pub fn track_download_html(
                 .collect::<Vec<String>>()
                 .join("");
 
-            let track_number_formatted = &track.number_formatted;
+            let track_number_formatted = track.number
+                .as_ref()
+                .map(|number| number.formatted.as_str())
+                .unwrap_or("");
+
             let track_title_escaped = html_escape_outside_attribute(&track.title);
 
             track_downloads = formatdoc!(r#"

@@ -609,7 +609,6 @@ fn render_track(
         waveform_and_audio = String::new();
     }
 
-    let track_number_formatted = &track.number_formatted;
     let track_title_escaped = html_escape_outside_attribute(&track.title);
 
     let track_artists = match varying_track_artists {
@@ -642,6 +641,11 @@ fn render_track(
     } else {
         String::new()
     };
+
+    let track_number_formatted = track.number
+        .as_ref()
+        .map(|number| number.formatted.as_str())
+        .unwrap_or("");
 
     formatdoc!(r#"
         <div class="track" {data_duration}>

@@ -3,6 +3,7 @@
 
 use std::path::PathBuf;
 
+use chrono::{DateTime, Utc};
 use serde::{Deserialize, Serialize};
 
 use crate::{
@@ -37,11 +38,13 @@ pub struct ProcArtist {
     pub permalink: String,
     pub platform_integration: PlatformIntegration,
     pub podcast: ProcPodcastMeta,
+    pub published: Option<DateTime<Utc>>,
     pub searchable: bool,
     pub source_path: String,
     pub synopsis: Option<String>,
     pub theme: ProcTheme,
-    pub unlisted: bool
+    pub unlisted: bool,
+    pub updated: Option<DateTime<Utc>>
 }
 
 #[derive(Clone, Debug, Deserialize, Serialize)]

@@ -3,6 +3,7 @@
 
 [dependencies]
 base64.workspace = true
+chrono.workspace = true
 indoc.workspace = true
 
 [package]

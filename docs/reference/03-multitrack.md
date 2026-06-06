@@ -538,25 +538,40 @@ order: released_asc
 
 Specifies how the tracks in a multitrack release are ordered.
 
-Tracks in a multitrack release use `auto` ordering by default, which interacts
-with the [ref:presentation] setting: In album presentation, tracks are
-ordered ascending by track number, falling back to ascending alphabetical
-sort by title if that is not available. In podcast presentation, tracks are
-sorted descending by release date, again falling back to ascending
-alphabetical sort if that is not available.
+Tracks in a multitrack release use `auto` ordering by default, which analyzes
+the available metadata and interacts with the [ref:presentation] setting:
+- If most of the tracks have a track number, tracks are sorted by track
+  number
+- If most of the tracks have a release date, tracks are sorted by release
+  date
+- If most of the tracks have both a track and release date, the one with more
+  complete coverage is used, with track numbers being preferred in case of a
+  tie
+- If neither track numbers nor release dates are provided on most tracks,
+  sorting uses the source path of the tracks, that is, the audio file name or
+  the relative path of the audio file within the multitrack directory
+  (depending if you use track directories and/or further directory nesting
+  for your tracks)
+- Lastly, with album [ref:presentation], tracks are sorted in ascending order
+  (e.g. #1, #2, #3), while podcast [ref:presentation] uses descending order
+  (e.g. Dec 2001, Jul 2000, Jan 1999)
 
 Supported values:
-- `auto` (Default) (Album: #1, #2, #3, Podcast: Mar, Feb, Jan)
+- `auto` (Default, see description above)
 - `file_name_asc` – File Name Ascending (a.mp3, b.mp3, c.mp3)
 - `file_name_desc` – File Name Descending (c.mp3, b.mp3, a.mp3)
-- `released_asc` – Release Date Ascending (Jan, Feb, Mar)
-- `released_desc` – Release Date Descending (Mar, Feb, Jan)
+- `published_asc` – Publication Date/Time Ascending (Jan, Feb, Mar)
+- `published_desc` – Publication Date/Time Descending (Mar, Feb, Jan)
+- `released_asc` – Release Date Ascending (1999, 2000, 2001)
+- `released_desc` – Release Date Descending (2001, 2000, 1999)
 - `source_path_asc` – Source Path Ascending (dir_a/xx.mp3, dir_b/xx.mp3, dir_c/xx.mp3)
 - `source_path_desc` – Source Path Descending (dir_c/xx.mp3, dir_b/xx.mp3, dir_a/xx.mp3)
 - `title_asc` – Title Ascending (A, B, C)
 - `title_desc` – Title Descending (C, B, A)
 - `track_number_asc` – Track Number Ascending (#1, #2, #3)
 - `track_number_desc` – Track Number Descending (#3, #2, #1)
+- `updated_asc` – Update Date/Time Ascending (Mon, Tue, Wed)
+- `updated_desc` – Update Date/Time Descending (Wed, Tue, Mon)
 
 ## multitrack.payment_info @defaultable @setting
 

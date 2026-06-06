@@ -470,7 +470,10 @@ pub fn track_html(
         None => String::new()
     };
 
-    let track_number_formatted = &track.number_formatted;
+    let track_number_formatted = track.number
+        .as_ref()
+        .map(|number| number.formatted.as_str())
+        .unwrap_or("");
 
     let speed_controls = if track.speed_controls { SPEED_CONTROLS } else { "" };
     let r_volume_controls = volume_controls(translations);

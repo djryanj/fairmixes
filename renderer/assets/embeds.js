@@ -134,7 +134,6 @@ function open(track) {
         player.titleWrapper.replaceChildren(track.title.cloneNode(true));
     }
 
-    // Not available on a track player
     if (player.number) {
         player.nextTrackButton.toggleAttribute('disabled', !track.nextTrack);
         player.number.textContent = track.number.textContent;

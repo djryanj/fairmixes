@@ -73,9 +73,13 @@ pub fn multitrack_embed_html(
                     .join("\n");
 
                 let track_duration_seconds = track_audio.duration;
-                let track_number_formatted = &track.number_formatted;
                 let track_title_escaped = html_escape_outside_attribute(&track.title);
                 let track_title_attribute_escaped = html_escape_inside_attribute(&track.title);
+
+                let track_number_formatted = track.number
+                    .as_ref()
+                    .map(|number| number.formatted.as_str())
+                    .unwrap_or("");
 
                 let track_url = format!("{root_prefix}{track_permalink}{index_suffix}");
 

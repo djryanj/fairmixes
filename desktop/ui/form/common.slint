@@ -241,20 +241,26 @@ export component Order inherits Select {
         @tr("Auto (Album: Track Number Ascending, Podcast: Release Date Ascending)"),
         @tr("File Name Ascending (a.mp3, b.mp3, c.mp3)"),
         @tr("File Name Descending (c.mp3, b.mp3, a.mp3)"),
-        @tr("Release Date Ascending (Jan, Feb, Mar)"),
-        @tr("Release Date Descending (Mar, Feb, Jan)"),
-        @tr("Source Path Ascending (A/…, B/…, C/…)"),
-        @tr("Source Path Descending (C/…, B/…, A/…)"),
+        @tr("Publication Date/Time Ascending (Jan, Feb, Mar)"),
+        @tr("Publication Date/Time Descending (Mar, Feb, Jan)"),
+        @tr("Release Date Ascending (1999, 2000, 2001)"),
+        @tr("Release Date Descending (2001, 2000, 1999)"),
+        @tr("Source Path Ascending (dir_a/xx.mp3, dir_b/xx.mp3, dir_c/xx.mp3)"),
+        @tr("Source Path Descending (dir_c/xx.mp3, dir_b/xx.mp3, dir_a/xx.mp3)"),
         @tr("Title Ascending (A, B, C)"),
         @tr("Title Descending (C, B, A)"),
         @tr("Track Number Ascending (#1, #2, #3)"),
-        @tr("Track Number Descending (#3, #2, #1)")
+        @tr("Track Number Descending (#3, #2, #1)"),
+        @tr("Update Date/Time Ascending (Mon, Tue, Wed)"),
+        @tr("Update Date/Time Descending (Wed, Tue, Mon)")
     ];
 
     option_values: [
         "auto",
         "file_name_asc",
         "file_name_desc",
+        "published_asc",
+        "published_desc",
         "released_asc",
         "released_desc",
         "source_path_asc",
@@ -262,7 +268,9 @@ export component Order inherits Select {
         "title_asc",
         "title_desc",
         "track_number_asc",
-        "track_number_desc"
+        "track_number_desc",
+        "updated_asc",
+        "updated_desc"
     ];
 }
 

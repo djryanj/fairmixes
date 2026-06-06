@@ -102,10 +102,12 @@ pub fn preprocess_catalog<R: Reporter>(
         permalink: catalog.permalink().value,
         platform_integration: catalog.platform_integration(),
         podcast,
+        published: catalog.published(),
         source_path: catalog.source_path.normalized().to_string(),
         synopsis: catalog.synopsis().cloned(),
         theme: catalog_theme,
         title: catalog.title().to_string(),
+        updated: catalog.updated()
     };
 
     Ok(proc_catalog)

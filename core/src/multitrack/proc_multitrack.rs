@@ -1,7 +1,9 @@
 // SPDX-FileCopyrightText: 2026 Simon Repp
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-use chrono::NaiveDate;
+use std::cmp::Ordering;
+
+use chrono::{DateTime, NaiveDate, Utc};
 use serde::{Deserialize, Serialize};
 
 use crate::{
@@ -18,7 +20,9 @@ use crate::{
     ProcFeeds,
     ProcPodcastMeta,
     ProcTheme,
-    ProcTrack
+    ProcTrack,
+    ProcTrackOrder,
+    TrackOrder
 };
 
 /// A preprocessed multitrack release (transformed from the original [Multitrack]).
@@ -51,10 +55,12 @@ pub struct ProcMultitrack {
     pub more: Option<HtmlAndStripped>,
     pub more_label: Option<String>,
     pub offline: bool,
+    pub order: ProcTrackOrder,
     pub permalink: String,
     pub platform_integration: PlatformIntegration,
     pub podcast: ProcPodcastMeta,
     pub presentation: Presentation,
+    pub published: Option<DateTime<Utc>>,
     pub released: Option<NaiveDate>,
     pub source_path: String,
     pub speed_controls: bool,
@@ -64,7 +70,7 @@ pub struct ProcMultitrack {
     pub title: String,
     pub tracks: Vec<ProcTrack>,
     pub unlisted: bool,
-    pub unlisted_tracks: Vec<ProcTrack>
+    pub updated: Option<DateTime<Utc>>
 }
 
 impl ProcMultitrack {
@@ -85,12 +91,27 @@ impl ProcMultitrack {
         longest_track_duration
     }
 
-    pub fn public_tracks(&self) -> Vec<ProcTrack> {
+    pub fn public_tracks_unsorted(&self) -> Vec<ProcTrack> {
         self.tracks
             .iter()
             .filter(|track| !track.unlisted)
             .map(|track| track.clone())
             .collect::<Vec<ProcTrack>>()
+    }
+
+    pub fn public_tracks_in_feed_order(&self) -> Vec<ProcTrack> {
+        let mut tracks = self.public_tracks_unsorted();
+        tracks.sort_by(|a, b| ProcTrack::cmp_feed_criteria(a, b));
+        tracks
+    }
+
+    pub fn public_tracks_in_track_order(&self) -> Vec<ProcTrack> {
+        let mut public_tracks = self.public_tracks_unsorted();
+
+        let (comparison, direction) = ProcTrack::track_order_comparison_and_direction(self.order);
+        public_tracks.sort_by(|a, b| comparison(a, b, direction));
+
+        public_tracks
     }
 
     /// Returns true if there is at least one track on this release on

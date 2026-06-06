@@ -5,7 +5,7 @@ use std::hash::{DefaultHasher, Hash, Hasher};
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex};
 
-use chrono::NaiveDate;
+use chrono::{DateTime, NaiveDate, Utc};
 use log::info;
 use sanitize_filename::sanitize;
 use serde::{Deserialize, Serialize};
@@ -26,6 +26,7 @@ use crate::{
     FairDir,
     Feeds,
     FileMeta,
+    HeuristicFilenameMeta,
     ImageView,
     Link,
     Locale,
@@ -36,6 +37,7 @@ use crate::{
     PlatformIntegration,
     PodcastCategory,
     Price,
+    ProcTrackOrder,
     Processing,
     Reporter,
     Scope,
@@ -47,7 +49,6 @@ use crate::{
     ThemePaint,
     Track,
     TrackDefaultChains,
-    TrackNumber,
     TrackOrder,
     UnrecognizedOptionError,
     UpdateError
@@ -190,7 +191,7 @@ impl Multitrack {
     pub fn artists(&self, site: &Site) -> (Vec<String>, Vec<String>) {
         let mut support_artists = Vec::new();
 
-        let tracks = self.public_tracks_ref();
+        let tracks = self.public_tracks_unsorted();
 
         // If the artists were overridden in the multitrack manifest or
         // through a default in a parent manifest, use this as first choice
@@ -340,7 +341,7 @@ impl Multitrack {
     /// artists override in the multitrack manifest, but factoring in false
     /// aliases specified for artists at the site level.
     pub fn derived_main_artists(&self, site: &Site) -> Vec<String> {
-        let tracks = self.public_tracks_ref();
+        let tracks = self.public_tracks_unsorted();
 
         // If there is at least one track whose tags specify an "album
         // artist", we collect the album artists from the tags of all
@@ -524,19 +525,21 @@ impl Multitrack {
         locale: &Locale,
         site: &Site
     ) -> Arc<Archives> {
-        let mut hasher = DefaultHasher::new();
+        let mut archive_hasher = DefaultHasher::new();
 
         // TODO: Consider further if there are aspects of the dependency graph missing
         //       that need to be included in the hash signature.
         // TODO: Are the filenames represented at all? Should they? (With which filename
         //       the tracks and extras and cover are written into the zip)
+        // TODO: Take into account tracks potentially not being written to the archive at
+        //       all because they contribute no audio file, no extras, no cover, etc.
 
         if let Some(described_image) = self.manifest.settings.multitrack.cover.value() {
             // The image description is not used for building multitrack
             // archives, so we only hash the image's content hash itself
-            described_image.hash.hash(&mut hasher);
+            described_image.hash.hash(&mut archive_hasher);
         } else if let Some(image_view) = &self.automatic_cover {
-            image_view.hash.hash(&mut hasher);
+            image_view.hash.hash(&mut archive_hasher);
         }
 
         if self.extra_downloads().bundled() && !self.extras.is_empty() {
@@ -545,58 +548,70 @@ impl Multitrack {
             // guarantee coming from where they are initialized, we sort them here.
             let mut extras_sorted = self.extras.clone();
             extras_sorted.sort_by(|a, b| a.sanitized_filename.cmp(&b.sanitized_filename));
-            extras_sorted.hash(&mut hasher);
+            extras_sorted.hash(&mut archive_hasher);
         }
 
-        self.title().hash(&mut hasher);
+        self.title().hash(&mut archive_hasher);
 
-        let public_tracks = self.public_tracks_in_track_order_ref();
+        // We first derive hashes for all tracks rather than directly hashing
+        // track details into the archive right away. This way we can sort
+        // these (track) hashes before we apply them to the archive hashing
+        // process, which we need to do for hash stability.
+        let mut track_hashes = self.public_tracks_unsorted()
+            .iter()
+            .map(|track| {
+                let mut track_hasher = DefaultHasher::new();
 
-        // TODO: TrackNumbering could also be part of signature (how the files
-        // are numbered in the filename)
-        for (track, number) in public_tracks.iter().zip(TrackNumber(1)) {
-            if let Some(audio_view) = &track.audio_view {
-                let tag_mapping = TagMapping::for_multitrack_track(
-                    audio_view,
-                    self,
-                    number,
-                    site,
-                    track
-                );
+                if let Some(audio_view) = &track.audio_view {
+                    let tag_mapping = TagMapping::for_multitrack_track(
+                        audio_view,
+                        self,
+                        site,
+                        track
+                    );
 
-                tag_mapping.hash(&mut hasher);
-                audio_view.hash.hash(&mut hasher);
-            }
+                    tag_mapping.hash(&mut track_hasher);
+                    audio_view.hash.hash(&mut track_hasher);
+                }
 
-            // The image description (or other metadata of the image) is not
-            // used, we only hash the hash (!) of the image content itself
-            if let Some(described_image) = track.manifest.settings.cover.value() {
-                described_image.hash.hash(&mut hasher);
-            } else if let Some(image_view) = &track.automatic_cover {
-                image_view.hash.hash(&mut hasher);
-            }
+                // The image description (or other metadata of the image) is not
+                // used, we only hash the hash (!) of the image content itself
+                if let Some(described_image) = track.manifest.settings.cover.value() {
+                    described_image.hash.hash(&mut track_hasher);
+                } else if let Some(image_view) = &track.automatic_cover {
+                    image_view.hash.hash(&mut track_hasher);
+                }
 
-            if self.extra_downloads().bundled() &&
-                track.extra_downloads().bundled() &&
-                !track.extras.is_empty()
-            {
-                // There is no relevant order for extras, they are just included in the zip as
-                // files. For hashing we need to ensure a stable order, and as there is no such
-                // guarantee coming from where they are initialized, we sort them here.
-                let mut extras_sorted = track.extras.clone();
-                extras_sorted.sort_by(|a, b| a.sanitized_filename.cmp(&b.sanitized_filename));
-                extras_sorted.hash(&mut hasher);
+                if self.extra_downloads().bundled() &&
+                    track.extra_downloads().bundled() &&
+                    !track.extras.is_empty()
+                {
+                    // There is no relevant order for extras, they are just included in the zip as
+                    // files. For hashing we need to ensure a stable order, and as there is no such
+                    // guarantee coming from where they are initialized, we sort them here.
+                    let mut extras_sorted = track.extras.clone();
+                    extras_sorted.sort_by(|a, b| a.sanitized_filename.cmp(&b.sanitized_filename));
+                    extras_sorted.hash(&mut track_hasher);
 
-                let extras_label = track
-                    .extras_label()
-                    .map(|string| string.as_str())
-                    .unwrap_or(&**locale.translations.extras);
+                    let extras_label = track
+                        .extras_label()
+                        .map(|string| string.as_str())
+                        .unwrap_or(&**locale.translations.extras);
 
-                extras_label.hash(&mut hasher);
-            }
-        }
+                    extras_label.hash(&mut track_hasher);
+                }
 
-        let signature = hasher.finish();
+                track_hasher.finish()
+            })
+            .collect::<Vec<_>>();
+
+        // Tracks inside an archive do not have any implicit order. Even if
+        // the track numbers imply one, the tracks still are only files. For
+        // hash stability it is still crucial for track hashes to be applied
+        // in a stable order, therefore we sort the hashes of the tracks.
+        track_hashes.sort();
+
+        let signature = archive_hasher.finish();
 
         cache.lock().unwrap().get_or_create_archives(signature)
     }
@@ -825,20 +840,15 @@ impl Multitrack {
         !self.offline() && !self.unlisted()
     }
 
-    /// Returns all non-offline and non-unlisted tracks on the multitrack as
-    /// references (constrained to the current thread and multitrack
-    /// lifetime), already sorted in track order.
-    pub fn public_tracks_in_track_order_ref<'a>(&'a self) -> Vec<&'a Track> {
-        let mut public_tracks = self.public_tracks_ref();
+    /// Returns all non-offline and non-unlisted tracks on the multitrack,
+    /// sorted in the given track order.
+    pub fn public_tracks_sorted<'a>(
+        &'a self,
+        order: ProcTrackOrder
+    ) -> Vec<&'a Track> {
+        let mut public_tracks = self.public_tracks_unsorted();
 
-        let order = self.order();
-        let presentation = self.presentation();
-
-        let (comparison, direction) = Track::track_order_comparison_and_direction(
-            order,
-            presentation
-        );
-
+        let (comparison, direction) = Track::track_order_comparison_and_direction(order);
         public_tracks.sort_by(|a, b| comparison(a, b, direction));
 
         public_tracks
@@ -846,8 +856,8 @@ impl Multitrack {
 
     /// Returns all non-offline and non-unlisted tracks on the multitrack as
     /// references (constrained to the current thread and multitrack
-    /// lifetime).
-    pub fn public_tracks_ref<'a>(&'a self) -> Vec<&'a Track> {
+    /// lifetime), in no particular order.
+    pub fn public_tracks_unsorted<'a>(&'a self) -> Vec<&'a Track> {
         fn recursively_append<'a>(
             multitrack_subdir: &'a MultitrackSubdir,
             tracks: &mut Vec<&'a Track>
@@ -882,9 +892,27 @@ impl Multitrack {
         tracks
     }
 
+    pub fn published(&self) -> Option<DateTime<Utc>> {
+        self.manifest.settings.multitrack.published.value().copied()
+    }
+
+    /// Returns all non-offline tracks on the multitrack, sorted in the given
+    /// track order.
+    pub fn published_tracks_sorted<'a>(
+        &'a self,
+        order: ProcTrackOrder
+    ) -> Vec<&'a Track> {
+        let mut published_tracks = self.published_tracks_unsorted();
+
+        let (comparison, direction) = Track::track_order_comparison_and_direction(order);
+        published_tracks.sort_by(|a, b| comparison(a, b, direction));
+
+        published_tracks
+    }
+
     /// Returns all non-offline tracks on the multitrack as references
     /// (constrained to the current thread and multitrack lifetime).
-    pub fn published_tracks_ref<'a>(&'a self) -> Vec<&'a Track> {
+    pub fn published_tracks_unsorted<'a>(&'a self) -> Vec<&'a Track> {
         fn recursively_append<'a>(
             multitrack_subdir: &'a MultitrackSubdir,
             tracks: &mut Vec<&'a Track>
@@ -908,44 +936,6 @@ impl Multitrack {
 
         for track in &self.dirless_tracks {
             if !track.offline() {
-                tracks.push(track);
-            }
-        }
-
-        for dir in &self.dirs {
-            recursively_append(dir, &mut tracks)
-        }
-
-        tracks
-    }
-
-    /// Returns all non-offline but unlisted tracks on the multitrack as
-    /// references (constrained to the current thread and multitrack
-    /// lifetime).
-    pub fn published_unlisted_tracks_ref<'a>(&'a self) -> Vec<&'a Track> {
-        fn recursively_append<'a>(
-            multitrack_subdir: &'a MultitrackSubdir,
-            tracks: &mut Vec<&'a Track>
-        ) {
-            match multitrack_subdir {
-                MultitrackSubdir::Group(track_group) => {
-                    for dir in &track_group.dirs {
-                        recursively_append(dir, tracks);
-                    }
-                }
-                MultitrackSubdir::Invalid(_) => (),
-                MultitrackSubdir::Track(track) => {
-                    if !track.offline() && track.unlisted() {
-                        tracks.push(track);
-                    }
-                }
-            }
-        }
-
-        let mut tracks: Vec<&Track> = Vec::new();
-
-        for track in &self.dirless_tracks {
-            if !track.offline() && track.unlisted() {
                 tracks.push(track);
             }
         }
@@ -1000,6 +990,7 @@ impl Multitrack {
 
             let mut track = Track::new(
                 multitrack.outgoing_default_chains(),
+                true,
                 source_path
             );
 
@@ -1057,13 +1048,9 @@ impl Multitrack {
         // TODO: Print warning if only some tracks have track numbers as
         // tags (must happen elsewhere though)
 
-        // TODO: This has to happen elsewhere - dynamically at usage time
-        // (UI)/preprocess time, OR we have an interior mutable payload
-        // inside each Arc<Track> that allows to recompute this afterwards.
-        // The latter could be implemented using Mutex<HeuristicFilenameMeta>
-        // or OnceLock (https://doc.rust-lang.org/std/sync/struct.OnceLock.html)
-        // or (less likely) LazyLock (https://doc.rust-lang.org/std/sync/struct.LazyLock.html)
-        // HeuristicFilenameMeta::compute(&mut dirless_tracks);
+        // We have already read all tracks, so we can compute heuristics for
+        // them now
+        multitrack.recompute_heuristic_filename_meta();
 
         if !multitrack.manifest.settings.multitrack.cover.is_set() && !fair_dir.image_files.is_empty() {
             if let Some(image_path) = Multitrack::pick_automatic_cover(&fair_dir.image_files) {
@@ -1109,6 +1096,22 @@ impl Multitrack {
         }
 
         Ok(Arc::new(multitrack))
+    }
+
+    fn recompute_heuristic_filename_meta(&self) {
+        HeuristicFilenameMeta::compute(&self.tracks_unsorted());
+    }
+
+    /// Regenerates the in-memory content (= stored eno markup) of the
+    /// manifest, but notably does not write the manifest file to disk.
+    pub fn regenerate_manifest_in_memory(&mut self) -> Result<(), UpdateError> {
+        if self.manifest.syntax_error.is_some() {
+            return Err(UpdateError::InvalidManifest);
+        }
+
+        self.manifest.regenerate();
+
+        Ok(())
     }
 
     pub fn released(&self) -> Option<NaiveDate> {
@@ -1221,7 +1224,7 @@ impl Multitrack {
 
         let mut album_tag_appearances: Vec<AlbumTagAppearances> = Vec::new();
 
-        for track in &self.public_tracks_ref() {
+        for track in &self.public_tracks_unsorted() {
             if let Some(audio_view) = &track.audio_view {
                 if let Some(title) = audio_view.tag_meta.album() {
                     if let Some(appearances) = &mut album_tag_appearances
@@ -1252,42 +1255,8 @@ impl Multitrack {
         }
     }
 
-    /// Returns all tracks on the multitrack as as atomically counted
-    /// references (freely movable and cloneable across threads).
-    pub fn tracks_arc(&self) -> Vec<Arc<Track>> {
-        fn recursively_append<'a>(
-            multitrack_subdir: &'a MultitrackSubdir,
-            tracks: &mut Vec<Arc<Track>>
-        ) {
-            match multitrack_subdir {
-                MultitrackSubdir::Group(track_group) => {
-                    for dir in &track_group.dirs {
-                        recursively_append(dir, tracks);
-                    }
-                }
-                MultitrackSubdir::Invalid(_) => (),
-                MultitrackSubdir::Track(track) => {
-                    tracks.push(Arc::clone(track));
-                }
-            }
-        }
-
-        let mut tracks = Vec::new();
-
-        for track in &self.dirless_tracks {
-            tracks.push(Arc::clone(track));
-        }
-
-        for dir in &self.dirs {
-            recursively_append(dir, &mut tracks)
-        }
-
-        tracks
-    }
-
-    /// Returns all tracks on the multitrack as references (constrained to the
-    /// current thread and multitrack lifetime).
-    pub fn tracks_ref<'a>(&'a self) -> Vec<&'a Track> {
+    /// Returns all tracks on the multitrack, in no particular order
+    pub fn tracks_unsorted<'a>(&'a self) -> Vec<&'a Track> {
         fn recursively_append<'a>(
             multitrack_subdir: &'a MultitrackSubdir,
             tracks: &mut Vec<&'a Track>
@@ -1309,6 +1278,40 @@ impl Multitrack {
 
         for track in &self.dirless_tracks {
             tracks.push(track);
+        }
+
+        for dir in &self.dirs {
+            recursively_append(dir, &mut tracks)
+        }
+
+        tracks
+    }
+
+    /// Returns all tracks on the multitrack as atomically counted references
+    /// (freely movable and cloneable across threads), in no particular
+    /// order.
+    pub fn tracks_unsorted_arc(&self) -> Vec<Arc<Track>> {
+        fn recursively_append<'a>(
+            multitrack_subdir: &'a MultitrackSubdir,
+            tracks: &mut Vec<Arc<Track>>
+        ) {
+            match multitrack_subdir {
+                MultitrackSubdir::Group(track_group) => {
+                    for dir in &track_group.dirs {
+                        recursively_append(dir, tracks);
+                    }
+                }
+                MultitrackSubdir::Invalid(_) => (),
+                MultitrackSubdir::Track(track) => {
+                    tracks.push(Arc::clone(track));
+                }
+            }
+        }
+
+        let mut tracks = Vec::new();
+
+        for track in &self.dirless_tracks {
+            tracks.push(Arc::clone(track));
         }
 
         for dir in &self.dirs {
@@ -1374,17 +1377,9 @@ impl Multitrack {
             }
         }
 
-        Ok(())
-    }
-
-    /// Regenerates the in-memory content (= stored eno markup) of the
-    /// manifest, but notably does not write the manifest file to disk.
-    pub fn regenerate_manifest_in_memory(&mut self) -> Result<(), UpdateError> {
-        if self.manifest.syntax_error.is_some() {
-            return Err(UpdateError::InvalidManifest);
-        }
-
-        self.manifest.regenerate();
+        // A track filename may have changed, so we need to recompute
+        // heuristics for all tracks now
+        self.recompute_heuristic_filename_meta();
 
         Ok(())
     }
@@ -1404,6 +1399,10 @@ impl Multitrack {
             content.clone(),
             context
         );
+    }
+
+    pub fn updated(&self) -> Option<DateTime<Utc>> {
+        self.manifest.settings.multitrack.updated.value().copied()
     }
 
     /// Writes the manifest to disk using the latest loaded (or re-generated)

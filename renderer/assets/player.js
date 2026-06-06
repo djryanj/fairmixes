@@ -185,7 +185,6 @@ function open(track) {
         dockedPlayer.titleWrapper.replaceChildren(track.title.cloneNode(true));
     }
 
-    // Not available on a track player
     if (dockedPlayer.number) {
         dockedPlayer.nextTrackButton.toggleAttribute('disabled', !track.nextTrack);
         dockedPlayer.number.textContent = track.number.textContent;

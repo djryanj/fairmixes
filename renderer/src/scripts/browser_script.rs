@@ -30,12 +30,6 @@ use super::scope_js;
 const BROWSER_JS: &str = include_str!(env!("FAIRCAMP_BROWSER_JS"));
 const BROWSER_JS_FILENAME: &str = "browser.js";
 
-/// Whether a track stands on its own or is contained in a multitrack
-enum TrackContext {
-    Multitrack,
-    Standalone
-}
-
 fn artist_js_object(artist: &ProcArtist) -> String {
     let mut artist_props = Vec::new();
 
@@ -91,12 +85,8 @@ pub fn generate_browser_js(
         .iter()
         .map(|release| {
             match release {
-                ProcReleaseRef::Multitrack(multitrack) => {
-                    multitrack_js_object(multitrack, site)
-                }
-                ProcReleaseRef::Track(track) => {
-                    track_js_object(site, track, TrackContext::Standalone)
-                }
+                ProcReleaseRef::Multitrack(multitrack) => multitrack_js_object(multitrack, site),
+                ProcReleaseRef::Track(track) => track_js_object(site, track)
             }
         })
         .collect::<Vec<String>>()
@@ -191,9 +181,7 @@ fn multitrack_js_object(
 
     let tracks = multitrack.tracks
         .iter()
-        .map(|track| {
-            track_js_object(site, track, TrackContext::Multitrack)
-        })
+        .map(|track| track_js_object(site, track))
         .collect::<Vec<String>>()
         .join(",");
 
@@ -203,11 +191,7 @@ fn multitrack_js_object(
     format!("{{{multitrack_props_joined}}}")
 }
 
-fn track_js_object(
-    site: &ProcSite,
-    track: &ProcTrack,
-    track_context: TrackContext
-) -> String {
+fn track_js_object(site: &ProcSite, track: &ProcTrack) -> String {
     let mut track_props = Vec::new();
 
     // TODO: Transition to replacement property for label mode (`search.show_artists`?)
@@ -227,9 +211,12 @@ fn track_js_object(
         track_props.push(format!("coverPath:'{track_permalink}/{target_filename}'"));
     }
 
-    if matches!(track_context, TrackContext::Multitrack) {
-        let track_number_formatted = &track.number_formatted;
-        track_props.push(format!("number:'{track_number_formatted}'"));
+    if let Some(number) = &track.number {
+        let track_number_formatted = number.formatted.as_str();
+
+        if !track_number_formatted.is_empty() {
+            track_props.push(format!("number:'{track_number_formatted}'"));
+        }
     }
 
     let track_page_prefix = track_page_prefix(track);

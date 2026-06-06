@@ -194,16 +194,15 @@ impl Site {
         }
     }
 
-    /// Returns all artists on the catalog as references (constrained to the
-    /// current thread and catalog lifetime).
-    pub fn artists_arc(&self) -> Vec<Arc<Artist>> {
-        fn recursively_append(
-            artists: &mut Vec<Arc<Artist>>,
-            site_subdir: &SiteSubdir
+    /// Returns all artists on the site
+    pub fn artists<'a>(&'a self) -> Vec<&'a Artist> {
+        fn recursively_append<'a>(
+            artists: &mut Vec<&'a Artist>,
+            site_subdir: &'a SiteSubdir
         ) {
             match site_subdir {
                 SiteSubdir::Artist(artist) => {
-                    artists.push(Arc::clone(artist));
+                    artists.push(artist);
                 }
                 SiteSubdir::Group(site_group) => {
                     for site_subdir in &site_group.dirs {
@@ -226,16 +225,16 @@ impl Site {
         artists
     }
 
-    /// Returns all artists on the catalog as references (constrained to the
-    /// current thread and catalog lifetime).
-    pub fn artists_ref<'a>(&'a self) -> Vec<&'a Artist> {
-        fn recursively_append<'a>(
-            artists: &mut Vec<&'a Artist>,
-            site_subdir: &'a SiteSubdir
+    /// Returns all artists on the site as atomically counted
+    /// references (freely movable and cloneable across threads).
+    pub fn artists_arc(&self) -> Vec<Arc<Artist>> {
+        fn recursively_append(
+            artists: &mut Vec<Arc<Artist>>,
+            site_subdir: &SiteSubdir
         ) {
             match site_subdir {
                 SiteSubdir::Artist(artist) => {
-                    artists.push(artist);
+                    artists.push(Arc::clone(artist));
                 }
                 SiteSubdir::Group(site_group) => {
                     for site_subdir in &site_group.dirs {
@@ -285,7 +284,7 @@ impl Site {
     fn detect_artist_name_collisions(&self) -> Result<(), Vec<String>> {
         let mut errors = Vec::new();
 
-        let artists = self.artists_ref();
+        let artists = self.artists();
         let mut artists_iter = artists.iter();
 
         // Iterate all artists
@@ -584,10 +583,8 @@ impl Site {
         releases
     }
 
-    /// Returns all non-offline and non-unlisted multitracks/tracks of the
-    /// site as references (constrained to the current thread and site
-    /// lifetime).
-    pub fn public_releases_ref<'a>(&'a self) -> Vec<ReleaseRef<'a>> {
+    /// Returns all non-offline and non-unlisted releases on the site
+    pub fn public_releases<'a>(&'a self) -> Vec<ReleaseRef<'a>> {
         fn recursively_append<'a>(
             releases: &mut Vec<ReleaseRef<'a>>,
             site_subdir: &'a SiteSubdir
@@ -625,9 +622,8 @@ impl Site {
         releases
     }
 
-    /// Returns all non-offline artists on the site as references
-    /// (constrained to the current thread and site lifetime).
-    pub fn published_artists_ref<'a>(&'a self) -> Vec<&'a Artist> {
+    /// Returns all non-offline artists on the site
+    pub fn published_artists<'a>(&'a self) -> Vec<&'a Artist> {
         fn recursively_append<'a>(
             artists: &mut Vec<&'a Artist>,
             site_subdir: &'a SiteSubdir
@@ -659,9 +655,8 @@ impl Site {
         artists
     }
 
-    /// Returns all non-offline catalogs on the site as references
-    /// (constrained to the current thread and site lifetime).
-    pub fn published_catalogs_ref<'a>(&'a self) -> Vec<&'a Catalog> {
+    /// Returns all non-offline catalogs on the site
+    pub fn published_catalogs<'a>(&'a self) -> Vec<&'a Catalog> {
         fn recursively_append<'a>(
             catalogs: &mut Vec<&'a Catalog>,
             site_subdir: &'a SiteSubdir
@@ -693,9 +688,8 @@ impl Site {
         catalogs
     }
 
-    /// Returns all non-offline multitracks/tracks of the site as references
-    /// (constrained to the current thread and site lifetime).
-    pub fn published_releases_ref<'a>(&'a self) -> Vec<ReleaseRef<'a>> {
+    /// Returns all non-offline releases on the site
+    pub fn published_releases<'a>(&'a self) -> Vec<ReleaseRef<'a>> {
         fn recursively_append<'a>(
             releases: &mut Vec<ReleaseRef<'a>>,
             site_subdir: &'a SiteSubdir
@@ -833,10 +827,43 @@ impl Site {
         Ok(())
     }
 
-    /// Returns all multitracks/tracks on the site as atomically counted
-    /// references (freely movable and cloneable across threads). Use
-    /// [public_releases_arc] and [published_releases_arc] to get
-    /// multitracks/tracks that are not unlisted/offline, respectively.
+    /// Returns all releases on the site
+    pub fn releases<'a>(&'a self) -> Vec<ReleaseRef<'a>> {
+        fn recursively_append<'a>(
+            releases: &mut Vec<ReleaseRef<'a>>,
+            site_subdir: &'a SiteSubdir
+        ) {
+            match site_subdir {
+                SiteSubdir::Artist(_) |
+                SiteSubdir::Catalog(_) |
+                SiteSubdir::Invalid(_) => (),
+                SiteSubdir::Group(site_group) => {
+                    for site_subdir in &site_group.dirs {
+                        recursively_append(releases, site_subdir);
+                    }
+                }
+                SiteSubdir::Multitrack(multitrack) => {
+                    let release = ReleaseRef::Multitrack(&multitrack);
+                    releases.push(release);
+                }
+                SiteSubdir::Track(track) => {
+                    let release = ReleaseRef::Track(&track);
+                    releases.push(release);
+                }
+            }
+        }
+
+        let mut releases = Vec::new();
+
+        for site_subdir in &self.dirs {
+            recursively_append(&mut releases, site_subdir)
+        }
+
+        releases
+    }
+
+    /// Returns all releases on the site as atomically counted references
+    /// (freely movable and cloneable across threads)
     pub fn releases_arc(&self) -> Vec<ReleaseArc> {
         fn recursively_append(
             releases: &mut Vec<ReleaseArc>,
@@ -871,61 +898,21 @@ impl Site {
         releases
     }
 
-    /// Returns all non-unlisted multitracks/tracks on the catalog as
-    /// references (constrained to the current thread and catalog lifetime).
-    /// Use [public_releases_arc] to get only multitracks/tracks that are not
-    /// unlisted.
-    pub fn releases_ref<'a>(&'a self) -> Vec<ReleaseRef<'a>> {
-        fn recursively_append<'a>(
-            releases: &mut Vec<ReleaseRef<'a>>,
-            site_subdir: &'a SiteSubdir
-        ) {
-            match site_subdir {
-                SiteSubdir::Artist(_) |
-                SiteSubdir::Catalog(_) |
-                SiteSubdir::Invalid(_) => (),
-                SiteSubdir::Group(site_group) => {
-                    for site_subdir in &site_group.dirs {
-                        recursively_append(releases, site_subdir);
-                    }
-                }
-                SiteSubdir::Multitrack(multitrack) => {
-                    let release = ReleaseRef::Multitrack(&multitrack);
-                    releases.push(release);
-                }
-                SiteSubdir::Track(track) => {
-                    let release = ReleaseRef::Track(&track);
-                    releases.push(release);
-                }
-            }
-        }
-
-        let mut releases = Vec::new();
-
-        for site_subdir in &self.dirs {
-            recursively_append(&mut releases, site_subdir)
-        }
-
-        releases
-    }
-
     pub fn title(&self, context: &Context) -> String {
         // Preferably utilize an explicitly user-set title
         if let Some(catalog_title) = &self.manifest.settings.site.title.value() {
             return catalog_title.to_string()
         }
 
-        // If an artist is set as the homepage, use its name as a fallback
-        // title
-        for artist in self.artists_ref() {
+        // If an artist is set as the homepage, use its name as a fallback title
+        for artist in self.artists() {
             if artist.homepage() {
                 return artist.name().to_string();
             }
         }
 
-        // If a release is set as the homepage, use its name as a fallback
-        // title
-        for release in self.releases_ref() {
+        // If a release is set as the homepage, use its name as a fallback title
+        for release in self.releases() {
             match release {
                 ReleaseRef::Multitrack(multitrack) => {
                     if multitrack.homepage() {
@@ -991,8 +978,9 @@ impl Site {
             .unwrap_or(UrlSeed::default())
     }
 
+    // TODO: We do not yet factor in catalogs here!
     /// Checks the (either auto-generated or user-assigned) permalinks of all
-    /// artists and releases in the catalog, printing errors when any two
+    /// artists and releases on the site, printing errors when any two
     /// conflict with each other. Also prints warnings if there are
     /// auto-generated permalinks, as these are not truly permanent and
     /// should be replaced with manually specified ones. Returns whether all
@@ -1058,7 +1046,7 @@ impl Site {
                         used_permalinks.insert(permalink.value, usage);
                     }
 
-                    for track in multitrack.tracks_arc() {
+                    for track in multitrack.tracks_unsorted_arc() {
                         let permalink = track.permalink(Some(multitrack));
 
                         if let Some(previous_usage) = used_permalinks.get(&permalink.value) {

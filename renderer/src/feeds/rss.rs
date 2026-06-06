@@ -10,6 +10,7 @@
 //! RSS 2.0 specification for reference:
 //! https://www.rssboard.org/rss-specification
 
+use chrono::{DateTime, Utc};
 use indoc::formatdoc;
 
 use faircamp_core::{
@@ -61,6 +62,7 @@ pub struct RssItem<'a> {
     pub cover_url: Option<String>,
     pub description: RssDescription<'a>,
     pub explicit: bool,
+    pub pub_date: Option<DateTime<Utc>>,
     pub title: String,
     pub url: String
 }
@@ -129,27 +131,45 @@ fn render_item(
     // track without audio (which can not be included in a podcast rss feed
     // at all, the item would not comply with the standard's requirements).
     if let Ok(item_extensions) = render_item_extensions(rss_item) {
-        let description = if let RssDescription::Plain(description) = &rss_item.description {
-            html_double_escape_outside_attribute(description)
+        let mut item_children = Vec::new();
+
+        // description
+
+        if let RssDescription::Plain(description) = &rss_item.description {
+            let description = html_double_escape_outside_attribute(description);
+            item_children.push(format!("<description>{description}</description>"));
         } else if let RssDescription::Html(description_html) = &rss_item.description {
-            html_escape_outside_attribute(description_html)
-        } else {
-            String::new()
+            let description = html_escape_outside_attribute(description_html);
+            item_children.push(format!("<description>{description}</description>"));
         };
 
-        let title = html_double_escape_outside_attribute(&rss_item.title);
+        // guid
 
         let url = &rss_item.url;
+        item_children.push(format!("<guid>{url}</guid>"));
 
-        let item_xml = formatdoc!(r#"
-            <item>
-                {description}
-                <guid>{url}</guid>
-                <link>{url}</link>
-                <title>{title}</title>
-                {item_extensions}
-            </item>
-        "#);
+        // link
+
+        let url = &rss_item.url;
+        item_children.push(format!("<link>{url}</link>"));
+
+        // pubDate
+
+        if let Some(pub_date) = &rss_item.pub_date {
+            let pub_date = pub_date.to_rfc2822();
+            item_children.push(format!("<pubDate>{pub_date}</pubDate>"));
+        }
+
+        // title
+
+        let title = html_double_escape_outside_attribute(&rss_item.title);
+        item_children.push(format!("<title>{title}</title>"));
+
+        // Put everything together
+
+        let item_children_joined = item_children.join("\n");
+
+        let item_xml = format!("<item>{item_children_joined}{item_extensions}</item>");
 
         Some(item_xml)
     } else {

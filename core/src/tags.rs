@@ -168,7 +168,6 @@ impl TagMapping {
     pub fn for_multitrack_track(
         audio_view: &AudioView,
         multitrack: &Multitrack,
-        number: TrackNumber,
         site: &Site,
         track: &Track
     ) -> TagMapping {
@@ -201,7 +200,7 @@ impl TagMapping {
                     TagAction::Remove => None,
                     TagAction::Rewrite => {
                         if multitrack_main_artists.is_empty() ||
-                            multitrack.public_tracks_ref().iter().all(|track| {
+                            multitrack.public_tracks_unsorted().iter().all(|track| {
                                 let iterated_track_artists = track.artists(site);
 
                                 // Does any of the multitrack main artists NOT
@@ -290,20 +289,7 @@ impl TagMapping {
                         audio_view.tag_meta.number().map(|number| TrackNumber(number))
                     }
                     TagAction::Remove => None,
-                    // TODO: Maybe rethink this one (also with new additions of heuristic audio meta)
-                    // This does intentionally not (directly) utilize track number metadata
-                    // gathered from the original audio files, here's why:
-                    // - If all tracks came with track number metadata, the tracks will have
-                    //   been sorted by it, and hence we arrive at the same result anyway (except
-                    //   if someone supplied track number metadata that didn't regularly go from
-                    //   1 to [n] in steps of 1, which is however quite an edge case and raises
-                    //   questions also regarding presentation on the multitrack page itself.)
-                    // - If no track metadata was supplied, we here use the same order as has
-                    //   been determined when the Multitrack is built (alphabetical)
-                    // - If there was a mix of tracks with track numbers and tracks without, it's
-                    //   going to be a bit of a mess (hard to do anything about it), but this will
-                    //   also show on the multitrack page itself already
-                    TagAction::Rewrite => Some(number)
+                    TagAction::Rewrite => track.number().map(|number| TrackNumber(number))
                 };
 
                 TagMapping::Custom {
@@ -321,7 +307,6 @@ impl TagMapping {
 
     pub fn for_standalone_track(
         audio_view: &AudioView,
-        number: TrackNumber,
         site: &Site,
         track: &Track
     ) -> TagMapping {
@@ -399,20 +384,7 @@ impl TagMapping {
                         audio_view.tag_meta.number().map(|number| TrackNumber(number))
                     }
                     TagAction::Remove => None,
-                    // TODO: Maybe rethink this one (also with new additions of heuristic audio meta)
-                    // This does intentionally not (directly) utilize track number metadata
-                    // gathered from the original audio files, here's why:
-                    // - If all tracks came with track number metadata, the tracks will have
-                    //   been sorted by it, and hence we arrive at the same result anyway (except
-                    //   if someone supplied track number metadata that didn't regularly go from
-                    //   1 to [n] in steps of 1, which is however quite an edge case and raises
-                    //   questions also regarding presentation on the multitrack page itself.)
-                    // - If no track metadata was supplied, we here use the same order as has
-                    //   been determined when the Multitrack is built (alphabetical)
-                    // - If there was a mix of tracks with track numbers and tracks without, it's
-                    //   going to be a bit of a mess (hard to do anything about it), but this will
-                    //   also show on the multitrack page itself already
-                    TagAction::Rewrite => Some(number)
+                    TagAction::Rewrite => track.number().map(|number| TrackNumber(number))
                 };
 
                 TagMapping::Custom {

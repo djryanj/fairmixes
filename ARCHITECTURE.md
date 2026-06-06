@@ -1,5 +1,5 @@
 <!--
-    SPDX-FileCopyrightText: 2022-2025 Simon Repp
+    SPDX-FileCopyrightText: 2022-2026 Simon Repp
     SPDX-License-Identifier: CC0-1.0
 -->
 
@@ -18,6 +18,37 @@ security, and therefore cannot be included directly from disk through the `file:
 A build generated with `--no-clean-urls` primarily makes sense for local, disk-only consumption,
 but this only works if scripts can still run, and that necessitates working without `type="module"`
 (otherwise everyone would need to browse their local faircamp build with a server, always).
+
+## Track numbers considered an optional, explicit choice
+
+Two key considerations:
+- Let's say you have a podcast with explicitly numbered episodes and you set
+  episode #13 as offline or unlisted because you need to revoke it due to
+  content licensing issues. In this case it would be very unwelcome to you if
+  Faircamp just accounted for the gap in numbering by shifting all following
+  episode numbers down by one.
+- Likewise, if you have an album and need to temporarily set a track offline
+  or unlisted due to a mistake, you also wouldn't want numbering to
+  temporarily shift due to that.
+
+A less critical consideration:
+- If an artist has the preference to generally not number their tracks,
+  instead generally opting for an alphabetical publication of tracks, it
+  would be unwelcome for Faircamp to just assign and display numbers that
+  aren't present in the source data at all. Although numbering can be
+  configured to not be shown, it would be better if Faircamp recognized the
+  intent from the source data alone.
+
+The above-described scenarios imply that it's probably best not to have
+Faircamp automatically assign and display track numbers, instead letting
+artists and site operators assign them via tags, through the `number`
+manifest setting on tracks, and through implied numbering in the filenames,
+and if that's used, Faircamp automatically picks it up.
+
+As a future perspective, an "auto-number" setting of sorts could be
+considered, although this might be more tricky to do than it sounds (both in
+terms of implementation and designing/exposing it in a way that is
+intuitively understandable from a user perspective).
 
 ## Heuristic to pick a cover image when there are multiple images
 
@@ -72,41 +103,21 @@ metadata storing an artist "Alice (feat. Bob)".
 
 ## Heuristic audio metadata
 
-If the filenames of the majority of the tracks in a release fulfill certain
-criteria, track number and title metadata is derived from the filename. This
-metadata is used as fallback if we don't have track number or title metadata
-in the audio file tag data itself.
+If the names of most audio files (or track directories) in a multitrack
+release have a common and consistent numbering pattern, track number and
+title metadata is extracted from the filename. This metadata is used as
+fallback if there is no track number or title metadata in the audio file tag
+data itself.
 
-E.g.: A release with the track filenames "1. Alice Song" and "2. Bob Song" will
-result in track #1 "Alice Song" and track #2 "Bob Song". A release with
-the track filenames "1 Good Example" and "3 Things I wanted to tell you" won't
-(track numbers don't monotonically increase). A release with the track
-filenames "01 - Foo" and "02  Bar" won't (inconsistent separator) - but if
-there were a larger number of tracks in the release and only a certain
-amount of the tracks had a "wrong" separator that would be tolerated and
+For instance: A release with the track filenames "1. Alice Song" and "2. Bob
+Song" will result in track #1 "Alice Song" and track #2 "Bob Song". A release
+with the track filenames "1 Good Example" and "3 Things I wanted to tell you"
+won't (track numbers do not consistently increase). A release with the track
+filenames "01 - Foo" and "02  Bar" won't (inconsistent separator), but if
+there were a larger number of tracks in the release and only a certain amount
+of the tracks had a "wrong" separator that would be tolerated and
 "  " considered a separator exceptionally although the others would for
 instance be " - ".
-
-## Hotlinking countermeasures
-
-Faircamp does not generally try to obfuscate anything about the site/url
-hierarchy it generates - it would be technically pointless, and faircamp
-rather aims to provide a site that is highly serviceable and easy to study
-and understand on a technical level. However, if an artist or a label faces
-blatant cases of hotlinking, e.g. publicly circulating direct download urls
-to not-for-free releases, faircamp provides mechanisms for changing/rotating
-parts of the asset download urls with a new deployment, thereby rendering
-any already circulating hotlinks to downloads dysfunctional.
-
-## Image descriptions are brought to the fore
-
-Barriers that the blind or weak-sighted face on the web are most often
-invisible to those that can see. An image without a description is just an
-image to those who can see it, and the problem thus stays out of sight and
-out of mind to those able to solve it. Faircamp brings those images to
-everyone's attention instead, pointing them out not only during building, but
-also in the generated site itself, where it's then in plain sight to everyone
-that there are barriers to those without sight, until solved.
 
 ## Permalink conflicts are never automatically solved
 
@@ -126,23 +137,6 @@ using.
 - A visitor that views an unlisted thing (release or artist) is made aware
   of it through an "Unlisted" badge next to the title or name, hinting at
   the fact that it is unwanted for the thing to be publicly shared
-
-## JavaScript-free functionality
-
-On all pages, the first thing appearing within the `body` element is an inline
-script appending the `.js_enabled` class to the `body` element:
-
-```js
-<script>document.body.classList.add('js_enabled');</script>
-```
-
-Browser JS engines immediately execute this *before* further parsing the
-document, hence we can make alterations based on whether JS is available or
-not without introducing any flicker or jumping on the page during the initial
-load phase. At the time of writing this mechanism is also likely to be more
-robust than the `@media (scripting)` feature (which is not yet sufficiently
-available in all browsers and also misses JavaScript being blocked by way
-of plugins sometimes).
 
 ## Behavior around release and track extras
 

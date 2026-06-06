@@ -5,9 +5,10 @@ use std::cmp::Ordering;
 use std::path::PathBuf;
 use std::sync::{Arc, Mutex};
 
-use chrono::NaiveDate;
+use chrono::{DateTime, NaiveDate, Utc};
 use log::info;
 
+use faircamp_util::CloneableMutex;
 use faircamp_util::ffs;
 
 use crate::{
@@ -60,7 +61,12 @@ mod proc_track;
 mod track_defaults;
 mod track_settings;
 
-pub use proc_track::{ProcTrack, ProcTrackWithMultitrackContext};
+pub use proc_track::{
+    ProcTrack,
+    ProcTrackNumber,
+    ProcTrackOrder,
+    ProcTrackWithMultitrackContext
+};
 pub use track_defaults::{TrackDefaultChains, TrackDefaults};
 pub use track_settings::TrackSettings;
 
@@ -73,10 +79,18 @@ pub struct Track {
     pub automatic_cover: Option<ImageView>,
     pub default_chains: TrackDefaultChains,
     pub dir_errors: Vec<String>,
+    pub dirless: bool,
     pub dirs: Vec<IdleSubdir>,
     pub extras: Vec<Extra>,
-    // TODO: Re-check if we need this post-creation (if not we don't need to store it on Track)
-    pub heuristic_filename_meta: Option<HeuristicFilenameMeta>,
+    // TODO: Performance-wise it's not ideal that this is solved through a
+    // mutex, maybe consider a better (global) solution. This will be tricky
+    // though! We could think about removing the entire Arc<...>
+    // encapsulation inside the site tree, instead making the entire site
+    // tree one big Mutex<Arc<...>> contained structure (which changes
+    // everything, who knows what implications this might have). As a
+    // collateral this could make it easier to handle the artist replacement
+    // (with aliases) at runtime.
+    pub heuristic_filename_meta: CloneableMutex<Option<HeuristicFilenameMeta>>,
     pub manifest: Manifest<TrackSettings>,
     /// Relative path of the track audio file (for "dirless" tracks that
     /// reside directly in the multitrack directory), or otherwise the track
@@ -161,7 +175,7 @@ impl Track {
             for artist_from_tag in artists_from_tags {
                 let mut replace = false;
 
-                for artist in &site.artists_ref() {
+                for artist in &site.artists() {
                     for false_alias in artist.false_aliases_ref() {
                         if artist_from_tag == false_alias {
                             artists_from_tags_dealiased.push(artist.name().to_string());
@@ -190,8 +204,9 @@ impl Track {
         direction.orient(ordering)
     }
 
-    /// Tracks without track number are sorted to the back, regardless of sort
-    /// direction, title sort is applied as a fallback to stabilize order.
+    /// Tracks without track number are sorted to the bottom, regardless of
+    /// sort direction, title sort is applied as a fallback to stabilize
+    /// order.
     pub fn cmp_number_then_title(
         a: &Track,
         b: &Track,
@@ -208,8 +223,28 @@ impl Track {
         }
     }
 
-    /// Tracks without release date are sorted to the back, regardless of sort
-    /// direction, title sort is applied as a fallback to stabilize order.
+    /// Tracks without publication date/time are sorted to the bottom,
+    /// regardless of sort direction, title sort is applied as a fallback to
+    /// stabilize order.
+    pub fn cmp_published_then_title(
+        a: &Track,
+        b: &Track,
+        direction: SortDirection
+    ) -> Ordering {
+        match (a.published(), b.published()) {
+            (Some(a_published), Some(b_published)) => {
+                let ordering = a_published.cmp(&b_published);
+                direction.orient(ordering)
+            }
+            (Some(_), None) => Ordering::Less,
+            (None, Some(_)) => Ordering::Greater,
+            (None, None) => Track::cmp_title(a, b, direction)
+        }
+    }
+
+    /// Tracks without release date are sorted to the bottom, regardless of
+    /// sort direction, title sort is applied as a fallback to stabilize
+    /// order.
     pub fn cmp_released_then_title(
         a: &Track,
         b: &Track,
@@ -242,6 +277,28 @@ impl Track {
     ) -> Ordering {
         let ordering = a.title().cmp(&b.title());
         direction.orient(ordering)
+    }
+
+    /// Tracks without update or publication date/time are sorted to the
+    /// bottom, regardless of sort direction, title sort is applied as a
+    /// fallback to stabilize order.
+    pub fn cmp_updated_or_published_then_title(
+        a: &Track,
+        b: &Track,
+        direction: SortDirection
+    ) -> Ordering {
+        let a_date_criterion = a.updated().or(a.published());
+        let b_date_criterion = b.updated().or(b.published());
+
+        match (a_date_criterion, b_date_criterion) {
+            (Some(a_date_criterion), Some(b_date_criterion)) => {
+                let ordering = a_date_criterion.cmp(&b_date_criterion);
+                direction.orient(ordering)
+            }
+            (Some(_), None) => Ordering::Less,
+            (None, Some(_)) => Ordering::Greater,
+            (None, None) => Track::cmp_title(a, b, direction)
+        }
     }
 
     pub fn collect_errors(&self, errors: &mut Vec<Error>) {
@@ -413,6 +470,7 @@ impl Track {
 
     pub fn new(
         default_chains: TrackDefaultChains,
+        dirless: bool,
         source_path: SourcePath
     ) -> Track {
         let manifest = Manifest::new(TrackSettings::new());
@@ -422,9 +480,10 @@ impl Track {
             automatic_cover: None,
             default_chains,
             dir_errors: Vec::new(),
+            dirless,
             dirs: Vec::new(),
             extras: Vec::new(),
-            heuristic_filename_meta: None,
+            heuristic_filename_meta: CloneableMutex::new(None),
             manifest,
             source_path
         }
@@ -446,7 +505,7 @@ impl Track {
         }
 
         // If the filename contains a heuristically determined track number, use that as third choice
-        if let Some(heuristic_filename_meta) = &self.heuristic_filename_meta {
+        if let Some(heuristic_filename_meta) = &*self.heuristic_filename_meta.lock().unwrap() {
             return Some(heuristic_filename_meta.number);
         }
 
@@ -517,6 +576,10 @@ impl Track {
         !self.offline() && !self.unlisted()
     }
 
+    pub fn published(&self) -> Option<DateTime<Utc>> {
+        self.manifest.settings.published.value().copied()
+    }
+
     pub fn read_track_dir<R: Reporter>(
         cache: &Mutex<Cache>,
         context: &Context,
@@ -528,6 +591,7 @@ impl Track {
 
         let mut track = Track::new(
             default_chains,
+            false,
             source_path.clone()
         );
 
@@ -797,7 +861,7 @@ impl Track {
                 {
                     // Take the title from tag meta (first choice)
                     title_from_tag
-                } else if let Some(heuristic_filename_meta) = &self.heuristic_filename_meta {
+                } else if let Some(heuristic_filename_meta) = &*self.heuristic_filename_meta.lock().unwrap() {
                     // Take the title from heuristic filename meta (second choice)
                     heuristic_filename_meta.title.clone()
                 } else if let Some(audio_view) = &self.audio_view {
@@ -821,28 +885,25 @@ impl Track {
     }
 
     /// Returns a comparison function and sort direction according to the
-    /// passed [TrackOrder]
+    /// passed [ProcTrackOrder]
     pub fn track_order_comparison_and_direction(
-        order: TrackOrder,
-        presentation: Presentation
+        order: ProcTrackOrder
     ) -> (Comparison<Track>, SortDirection) {
         match order {
-            TrackOrder::Auto => {
-                match presentation {
-                    Presentation::Album => (Track::cmp_number_then_title, Asc),
-                    Presentation::Podcast => (Track::cmp_released_then_title, Desc)
-                }
-            }
-            TrackOrder::FileNameAsc => (Track::cmp_file_name, Asc),
-            TrackOrder::FileNameDesc => (Track::cmp_file_name, Desc),
-            TrackOrder::ReleasedAsc => (Track::cmp_released_then_title, Asc),
-            TrackOrder::ReleasedDesc => (Track::cmp_released_then_title, Desc),
-            TrackOrder::SourcePathAsc => (Track::cmp_source_path, Asc),
-            TrackOrder::SourcePathDesc => (Track::cmp_source_path, Desc),
-            TrackOrder::TitleAsc => (Track::cmp_title, Asc),
-            TrackOrder::TitleDesc => (Track::cmp_title, Desc),
-            TrackOrder::TrackNumberAsc => (Track::cmp_number_then_title, Asc),
-            TrackOrder::TrackNumberDesc => (Track::cmp_number_then_title, Desc)
+            ProcTrackOrder::FileNameAsc => (Track::cmp_file_name, Asc),
+            ProcTrackOrder::FileNameDesc => (Track::cmp_file_name, Desc),
+            ProcTrackOrder::PublishedAsc => (Track::cmp_published_then_title, Asc),
+            ProcTrackOrder::PublishedDesc => (Track::cmp_published_then_title, Desc),
+            ProcTrackOrder::ReleasedAsc => (Track::cmp_released_then_title, Asc),
+            ProcTrackOrder::ReleasedDesc => (Track::cmp_released_then_title, Desc),
+            ProcTrackOrder::SourcePathAsc => (Track::cmp_source_path, Asc),
+            ProcTrackOrder::SourcePathDesc => (Track::cmp_source_path, Desc),
+            ProcTrackOrder::TitleAsc => (Track::cmp_title, Asc),
+            ProcTrackOrder::TitleDesc => (Track::cmp_title, Desc),
+            ProcTrackOrder::TrackNumberAsc => (Track::cmp_number_then_title, Asc),
+            ProcTrackOrder::TrackNumberDesc => (Track::cmp_number_then_title, Desc),
+            ProcTrackOrder::UpdatedAsc => (Track::cmp_updated_or_published_then_title, Asc),
+            ProcTrackOrder::UpdatedDesc => (Track::cmp_updated_or_published_then_title, Desc)
         }
     }
 
@@ -920,6 +981,10 @@ impl Track {
             content,
             context
         );
+    }
+
+    pub fn updated(&self) -> Option<DateTime<Utc>> {
+        self.manifest.settings.updated.value().copied()
     }
 
     /// Writes the manifest to disk using the latest loaded (or re-generated)

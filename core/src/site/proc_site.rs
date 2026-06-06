@@ -211,11 +211,13 @@ impl ProcSite {
             permalink: String::from("homepage"),
             platform_integration: PlatformIntegration::default(),
             podcast: ProcPodcastMeta::default(),
+            published: None,
             source_path: String::from(""),
             synopsis: None,
             theme: ProcTheme::default(),
             // TODO: Best effort title determination from available site content?
-            title: String::from("Faircamp")
+            title: String::from("Faircamp"),
+            updated: None
         };
 
         self.catalogs.push(catalog);
@@ -335,9 +337,19 @@ impl ProcSite {
         releases
     }
 
-    /// Returns a "flattened" list of all tracks in the catalog,
-    /// in no particular order.
-    pub fn public_tracks<'a>(&'a self) -> Vec<ProcTrackWithMultitrackContext<'a>> {
+    pub fn public_tracks_in_feed_order<'a>(
+        &'a self
+    ) -> Vec<ProcTrackWithMultitrackContext<'a>> {
+        let mut tracks = self.public_tracks_unsorted();
+        tracks.sort_by(|a, b| ProcTrackWithMultitrackContext::cmp_feed_criteria(a, b));
+        tracks
+    }
+
+    /// Returns a flattened list of all non-unlisted tracks on the site, in no
+    /// particular order.
+    fn public_tracks_unsorted<'a>(
+        &'a self
+    ) -> Vec<ProcTrackWithMultitrackContext<'a>> {
         let mut tracks = Vec::new();
 
         for release in &self.releases {
@@ -372,7 +384,21 @@ impl ProcSite {
         tracks
     }
 
-    pub fn public_tracks_for_artist<'a>(&'a self, artist: &str) -> Vec<ProcTrackWithMultitrackContext<'a>> {
+    pub fn public_tracks_for_artist_in_feed_order<'a>(
+        &'a self,
+        artist: &str
+    ) -> Vec<ProcTrackWithMultitrackContext<'a>> {
+        let mut tracks = self.public_tracks_for_artist_unsorted(artist);
+        tracks.sort_by(|a, b| ProcTrackWithMultitrackContext::cmp_feed_criteria(a, b));
+        tracks
+    }
+
+    /// Returns a flattened list of all non-unlisted tracks of the artist on
+    /// the site, in no particular order.
+    pub fn public_tracks_for_artist_unsorted<'a>(
+        &'a self,
+        artist: &str
+    ) -> Vec<ProcTrackWithMultitrackContext<'a>> {
         let mut tracks = Vec::new();
 
         for release in &self.releases {

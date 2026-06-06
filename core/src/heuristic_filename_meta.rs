@@ -1,18 +1,19 @@
 // SPDX-FileCopyrightText: 2024-2026 Simon Repp
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-use serde_derive::{Serialize, Deserialize};
+use serde_derive::{Deserialize, Serialize};
 
 use crate::Track;
 
 /// This is initialized and subsequently fed one track after the other,
-/// analyzing the track's filename for the most probable separator pattern
-/// between track number and title. At the end the gathered metrics ("what
-/// kind of separator pattern is found how often?") are used to determine
-/// which separator pattern has most likely been used in the naming of the
-/// files of an release. If the evidence is inconclusive (e.g. wildly
-/// different separator patterns found), no separator pattern is assumed
-/// and consequently no heuristic audio meta gathered from the filenames.
+/// analyzing the track's directory or file name for the most probable
+/// separator pattern between track number and title. At the end the gathered
+/// metrics ("what kind of separator pattern is found how often?") are used
+/// to determine which separator pattern has most likely been used in the
+/// naming of the files of an release. If the evidence is inconclusive
+/// (e.g. wildly different separator patterns found), no separator pattern is
+/// assumed and consequently no heuristic audio meta gathered from the
+/// filenames.
 struct CommonSeparatorPattern {
     colon_space: u16,
     dot_space: u16,
@@ -50,8 +51,10 @@ pub struct HeuristicFilenameMeta {
 }
 
 impl HeuristicFilenameMeta {
-    /// Analyzes all tracks of a release (looking only at each filename), and if
-    /// it finds a reasonable pattern, extracts and stores heuristically determined
+    /// Tries to extract implicit track number/title meta information by
+    /// looking for common patterns in the (a) audio file names or (b) track
+    /// directory names of all tracks in a multitrack release. If it finds a
+    /// common pattern, it extracts and stores heuristically determined
     /// metadata (track number and title) on each track.
     ///
     /// The criteria is roughly:
@@ -59,90 +62,143 @@ impl HeuristicFilenameMeta {
     /// - These numbers must start at 0 or 1 and increase monotonically throughout.
     /// - All filenames need a common separator following the track number.
     ///   Some recognized variants: ".", ". ", " ", " - ", "-" (any amount of whitespace is recognized in these patterns)
-    pub fn compute(release_tracks: &mut Vec<Track>) {
-        if release_tracks.is_empty() {
-            return;
+    pub fn compute(
+        tracks: &[&Track]
+    ) -> bool {
+        if tracks.is_empty() {
+            return false;
         }
 
-        struct SplitFilestem {
-            number: u16,
-            remainder: String
-        }
+        fn extract(file_names: &[String], tracks: &[&Track]) -> bool {
+            struct SplitFileName {
+                number: u16,
+                remainder: String
+            }
 
-        let mut split_filestems = Vec::new();
+            let mut split_filenames = Vec::new();
 
-        for track in &mut *release_tracks {
-            if let Some(audio_view) = &track.audio_view {
-                let file_stem = audio_view.file_meta.path.file_stem().unwrap().to_string_lossy();
-
-                match file_stem.find(|c: char| !c.is_ascii_digit()) {
-                    Some(split_index) => {
-                        if split_index == 0 { return; } // No track number
-
-                        let number = file_stem[..split_index].parse::<u16>().unwrap();
-                        let remainder = file_stem[split_index..].to_string();
-
-                        let split_filename = SplitFilestem {
-                            number,
-                            remainder
-                        };
-
-                        split_filestems.push(split_filename);
+            for file_name in file_names {
+                if let Some(split_index) = file_name.find(|c: char| !c.is_ascii_digit()) {
+                    if split_index == 0 {
+                        // No track number
+                        return false;
                     }
-                    None => return // File stem empty or only filled with track number
+
+                    let number = file_name[..split_index].parse::<u16>().unwrap();
+                    let remainder = file_name[split_index..].to_string();
+
+                    let split_filename = SplitFileName {
+                        number,
+                        remainder
+                    };
+
+                    split_filenames.push(split_filename);
+                } else {
+                    // File name empty or only filled with track number
+                    return false;
                 }
-            } else {
-                // If there is just a single track without an audio file
-                // (and thus filename) attempting to order all of them based
-                // on the filenames becomes an impossibility (or at least,
-                // results will be arbitrary).
-                return;
+            }
+
+            // Sort ascending
+            split_filenames.sort_by(|a, b| a.number.cmp(&b.number));
+
+            // Check if numbering starts on 0 or 1
+            if split_filenames[0].number > 1 {
+                return false;
+            }
+
+            // Check if numbering is increasing monotonically
+            let mut expected_number = &split_filenames[0].number + 1;
+            for split_filestem in &split_filenames[1..] {
+                if split_filestem.number != expected_number {
+                    // Numbering is not monotonic
+                    return false;
+                }
+
+                expected_number += 1;
+            }
+
+            let mut common_separator_pattern = CommonSeparatorPattern::new();
+
+            // Collect all occuring separator patterns
+            for split_filestem in &split_filenames {
+                common_separator_pattern.add(&split_filestem.remainder);
+            }
+
+            // Determine if there is a common separator pattern occuring in
+            // all filenames
+            let separator_pattern = match common_separator_pattern.determine() {
+                Some(separator_pattern) => separator_pattern,
+                None => {
+                    // No discernible tendency towards any separator, we don't guess
+                    return false;
+                }
+            };
+
+            // Based on the found common separator pattern, extract heuristic
+            // metadata from all tracks
+            for (file_name, track) in file_names.iter().zip(tracks) {
+                let split_index = file_name.find(|c: char| !c.is_ascii_digit()).unwrap();
+
+                let number = file_name[..split_index].parse::<u32>().unwrap();
+                let remainder = &file_name[split_index..];
+
+                let title = separator_pattern.trim_separator_prefix(remainder);
+
+                *track.heuristic_filename_meta.lock().unwrap() = Some(HeuristicFilenameMeta::new(number, title));
+            }
+
+            true
+        }
+
+        // Collect the file stems of all audio files of all tracks. If any
+        // track does not have an audio file we collect None.(If there is
+        // just a single track without an audio file (and thus filename)
+        // attempting to order all of them based on the filenames becomes an
+        // impossibility (or at least, results will be arbitrary), therefore
+        // in that case we skip this heuristic)
+        let file_stems = tracks
+            .iter()
+            .map(|track| {
+                track.audio_view
+                    .as_ref()
+                    .map(|audio_view| {
+                        audio_view.file_meta.path
+                        .file_stem()
+                        .unwrap()
+                        .to_string_lossy()
+                        .to_string()
+                    })
+            })
+            .collect::<Option<Vec<String>>>();
+
+
+        if let Some(file_stems) = file_stems {
+            if extract(&file_stems, tracks) {
+                return true;
             }
         }
 
-        // Sort ascending
-        split_filestems.sort_by(|a, b| a.number.cmp(&b.number));
+        // Collect the dir names of all track dirs. If any track is dirless we
+        // skip this heuristic.
+        let dir_names = tracks
+            .iter()
+            .map(|track| {
+                if track.dirless {
+                    None
+                } else {
+                    Some(track.source_path.final_dir_unchecked().to_string())
+                }
+            })
+            .collect::<Option<Vec<String>>>();
 
-        // Check if numbering starts on 0 or 1
-        if split_filestems[0].number > 1 {
-            return;
+        if let Some(dir_names) = dir_names {
+            if extract(&dir_names, tracks) {
+                return true;
+            }
         }
 
-        // Check if numbering is increasing monotonically
-        let mut expected_number = &split_filestems[0].number + 1;
-        for split_filestem in &split_filestems[1..] {
-            if split_filestem.number != expected_number { return; } // Numbering is not monotonic
-            expected_number += 1;
-        }
-
-        let mut common_separator_pattern = CommonSeparatorPattern::new();
-
-        for split_filestem in &split_filestems {
-            common_separator_pattern.add(&split_filestem.remainder);
-        }
-
-        let separator_pattern = match common_separator_pattern.determine() {
-            Some(separator_pattern) => separator_pattern,
-            None => return // No discernible tendency towards any separator, we don't guess
-        };
-
-        for track in &mut *release_tracks {
-            // TODO: Here we are accessing audio_view as if we knew we
-            // are guaranteed to find it - is that actually sound? (e.g.
-            // because the caller makes sure all tracks have audio?)
-            let audio_view = track.audio_view.as_ref().unwrap();
-
-            let file_stem = audio_view.file_meta.path.file_stem().unwrap().to_string_lossy();
-
-            let split_index = file_stem.find(|c: char| !c.is_ascii_digit()).unwrap();
-
-            let number = file_stem[..split_index].parse::<u32>().unwrap();
-            let remainder = &file_stem[split_index..];
-
-            let title = separator_pattern.trim_separator_prefix(remainder);
-
-            track.heuristic_filename_meta = Some(HeuristicFilenameMeta::new(number, title));
-        }
+        false
     }
 
     pub fn new(number: u32, title: String) -> HeuristicFilenameMeta {

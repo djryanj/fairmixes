@@ -264,6 +264,8 @@ pub use theme::{
 };
 pub use track::{
     ProcTrack,
+    ProcTrackNumber,
+    ProcTrackOrder,
     ProcTrackWithMultitrackContext,
     Track,
     TrackDefaultChains,

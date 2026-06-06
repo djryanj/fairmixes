@@ -19,6 +19,7 @@ use faircamp_util::{
 
 use crate::{
     Archive,
+    Asc,
     Asset,
     AssetIntent,
     Cache,
@@ -36,11 +37,11 @@ use crate::{
     ProcFeedImage,
     ProcMultitrack,
     ProcPodcastMeta,
+    ProcTrackOrder,
     Reporter,
     Site,
     TagMapping,
-    Track,
-    TrackNumber
+    Track
 };
 use crate::markdown;
 use crate::util::uid;
@@ -125,7 +126,10 @@ pub fn preprocess_downloadable_files<R: Reporter>(
 ) -> Result<Vec<ProcArchive>, PreprocessingError> {
     if
         multitrack.download_access().disabled_or_external() ||
-        multitrack.public_tracks_ref().iter().all(|track| track.audio_view.is_none())
+        // TODO: Here we exclude tracks without audio_view, but we don't do
+        // this when we compute the archive hash – consider which of the two
+        // is correct and then use the same logic in both spots.
+        multitrack.public_tracks_unsorted().iter().all(|track| track.audio_view.is_none())
     {
         return Ok(Vec::new());
     }
@@ -191,12 +195,24 @@ pub fn preprocess_downloadable_files<R: Reporter>(
 
         let mut used_filenames_multitrack_level = HashSet::new();
 
-        let public_tracks = multitrack.public_tracks_in_track_order_ref();
+        let mut public_tracks_in_stable_order = multitrack.public_tracks_unsorted();
 
-        for (track, number) in public_tracks.iter().zip(TrackNumber(1)) {
+        // The order in which we process tracks is mostly irrelevant, given
+        // that ordering inside a zip archive is considered a
+        // representational choice from a user perspective. However, as we
+        // are potentially resolving file naming conflicts when we add extra
+        // files for each track, and because we also care about deterministic
+        // stability, we sort them anway. Our sort criteria – track number
+        // and title – are the most obvious criteria and both contained in
+        // the subset of properties that are factored into the hash
+        // signature for the archive.
+        public_tracks_in_stable_order.sort_by(|a, b| {
+            Track::cmp_number_then_title(a, b, Asc)
+        });
+
+        for track in public_tracks_in_stable_order {
             let track_basename = compute_track_asset_basename(
                 ASSET_BASENAME_IN_ARCHIVE_MAX_CHARS,
-                number,
                 site,
                 track,
             );
@@ -205,7 +221,6 @@ pub fn preprocess_downloadable_files<R: Reporter>(
                 let tag_mapping = TagMapping::for_multitrack_track(
                     audio_view,
                     multitrack,
-                    number,
                     site,
                     track
                 );
@@ -453,7 +468,9 @@ pub fn preprocess_multitrack<R: Reporter>(
     let mut feed_image = None;
     let multitrack_cover;
 
-    let public_tracks = multitrack.public_tracks_in_track_order_ref();
+    // We already need to resolve the final track ordering, so we can use it
+    // for various preprocessing steps that depend on this information
+    let order = ProcTrackOrder::new(multitrack);
 
     // Write multitrack cover image
     if let Some(image_view) = multitrack.cover() {
@@ -497,12 +514,24 @@ pub fn preprocess_multitrack<R: Reporter>(
             .to_snapshot(image_mutable.clone())
             .persist(&context.cache_dir)?;
     } else {
+        // Procedural cover generation factors in (and thus depends on) the
+        // final presentational order of tracks on the site. However, we only
+        // use the configured order criterion (e.g. track number or release
+        // date), and discard the sort direction, instead always sorting in
+        // ascending order. The reason for this is that the overall
+        // appearance of the procedural cover arguably depends on the order
+        // of tracks, but the notion of top/bottom/first/last does not exist
+        // as such in the generated covers. Therefore it's preferable for us
+        // to increase stability and avoid re-processing covers with
+        // semantically meaningless differences.
+        let public_tracks_in_ascending_track_order = multitrack.public_tracks_sorted(order.asc());
+
         let procedural_cover = cache.lock().unwrap().get_or_create_procedural_cover(
             context,
             multitrack.theme_cover_generator(),
             processing,
             &multitrack.title(),
-            &public_tracks
+            &public_tracks_in_ascending_track_order
         )?;
 
         let content_hash = url_safe_hash_base64(&procedural_cover.signature);
@@ -519,58 +548,21 @@ pub fn preprocess_multitrack<R: Reporter>(
         // now? (could be trivial to re-use cover image(s) 1:1?)
     }
 
-    let public_tracks_and_numbers = public_tracks
-        .into_iter()
-        .zip(TrackNumber(1))
-        .collect::<Vec<(&Track, TrackNumber)>>();
+    // Technically we could leave these tracks unsorted as order only becomes
+    // relevant when we actually render artifacts (html, rss, m3u, etc.) in
+    // the renderer, but for more deterministic results we do it anyway. We
+    // use the final resolved track order, but force ascending direction,
+    // given this factor does not matter for stabilizing order here.
+    let published_tracks_in_ascending_track_order = multitrack.published_tracks_sorted(order.asc());
 
-    let tracks = public_tracks_and_numbers
-        .par_iter()
-        .map(|(track, number)| {
-            let tag_mapping_option = if let Some(audio_view) = &track.audio_view {
-                let tag_mapping = TagMapping::for_multitrack_track(
-                    audio_view,
-                    multitrack,
-                    *number,
-                    site,
-                    track
-                );
-
-                Some(tag_mapping)
-            } else {
-                None
-            };
-
-            preprocess_track(
-                build_invocation_time,
-                cache,
-                context,
-                Some(multitrack),
-                *number,
-                processing,
-                site,
-                &tag_mapping_option,
-                track
-            )
-        })
-        .collect::<Result<_, _>>()?;
-
-    // There is no need to sort unlisted tracks for processing as we do not
-    // ever show them next to other tracks.
-    let unlisted_tracks = multitrack
-        .published_unlisted_tracks_ref()
+    // Preprocess non-offline tracks inside the multitrack release
+    let tracks = published_tracks_in_ascending_track_order
         .par_iter()
         .map(|track| {
-            // For numbering of unlisted tracks we use either the number from
-            // the manifest/tag/filename heuristics or just default to 1
-            // (including for multiple).
-            let number = TrackNumber(track.number().unwrap_or(1));
-
             let tag_mapping_option = if let Some(audio_view) = &track.audio_view {
                 let tag_mapping = TagMapping::for_multitrack_track(
                     audio_view,
                     multitrack,
-                    number,
                     site,
                     track
                 );
@@ -585,7 +577,6 @@ pub fn preprocess_multitrack<R: Reporter>(
                 cache,
                 context,
                 Some(multitrack),
-                number,
                 processing,
                 site,
                 &tag_mapping_option,
@@ -656,10 +647,12 @@ pub fn preprocess_multitrack<R: Reporter>(
         more,
         more_label: multitrack.more_label().cloned(),
         offline: multitrack.offline(),
+        order,
         permalink: multitrack.permalink().value,
         platform_integration: multitrack.platform_integration(),
         podcast,
         presentation: multitrack.presentation(),
+        published: multitrack.published(),
         released: multitrack.released(),
         source_path: multitrack.source_path.normalized().to_string(),
         speed_controls: multitrack.speed_controls(),
@@ -669,7 +662,7 @@ pub fn preprocess_multitrack<R: Reporter>(
         title,
         tracks,
         unlisted: multitrack.unlisted(),
-        unlisted_tracks
+        updated: multitrack.updated()
     };
 
     Ok(proc_multitrack)

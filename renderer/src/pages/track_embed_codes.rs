@@ -67,7 +67,12 @@ pub fn track_embed_codes_html(
     let (embed_copy_code, embed_display_code) = embed_code(&embed_url, &t_audio_player_widget_for_xxx);
 
     let r_copy_button = copy_button("content", &embed_copy_code, &translations.copy);
-    let track_number_formatted = &track.number_formatted;
+
+    let track_number_formatted = track.number
+        .as_ref()
+        .map(|number| number.formatted.as_str())
+        .unwrap_or("");
+
     let track_title_escaped = html_escape_outside_attribute(&track_title);
 
     let t_embed = &translations.embed;

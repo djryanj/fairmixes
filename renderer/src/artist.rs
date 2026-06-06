@@ -178,14 +178,13 @@ fn render_artist_feeds(
         build.stats.add_image(feed_image.size);
     }
 
-    let public_tracks = site.public_tracks_for_artist(&artist.name);
+    let public_tracks_in_feed_order = site.public_tracks_for_artist_in_feed_order(&artist.name);
 
     if artist.feeds.atom {
         let authors = vec![AtomAuthor::from_artist(artist, base_url, site)];
         let feed_image = &artist.feed_image;
 
-        // TODO: Sort by relevant criteria?
-        let entries = public_tracks
+        let entries = public_tracks_in_feed_order
             .iter()
             .map(|track_with_multitrack_context| {
                 let track = &track_with_multitrack_context.track;
@@ -194,6 +193,12 @@ fn render_artist_feeds(
                     .iter()
                     .map(|artist| AtomAuthor::from_lookup(artist, base_url, site))
                     .collect::<Vec<AtomAuthor>>();
+
+                let published = track.published
+                    .or({
+                        track_with_multitrack_context.multitrack
+                            .and_then(|multitrack| multitrack.published)
+                    });
 
                 let summary = if let Some(synopsis) = &track.synopsis {
                     AtomEntrySummary::Plain(synopsis)
@@ -210,11 +215,19 @@ fn render_artist_feeds(
                     format!("{artists} – {title}")
                 };
 
+                let updated = track.updated
+                    .or({
+                        track_with_multitrack_context.multitrack
+                            .and_then(|multitrack| multitrack.updated)
+                    });
+
                 AtomEntry {
                     authors,
                     permalink: track.permalink.clone(),
+                    published,
                     summary,
-                    title
+                    title,
+                    updated
                 }
             })
             .collect::<Vec<AtomEntry>>();
@@ -260,7 +273,7 @@ fn render_artist_feeds(
         let explicit = artist.podcast.explicit;
         let feed_image = &artist.feed_image;
 
-        let items = public_tracks
+        let items = public_tracks_in_feed_order
             .iter()
             .map(|track_with_multitrack_context| {
                 let ProcTrackWithMultitrackContext { multitrack, track } = &track_with_multitrack_context;
@@ -354,6 +367,12 @@ fn render_artist_feeds(
 
                 let explicit = track.podcast_explicit;
 
+                let pub_date = track.published
+                    .or({
+                        track_with_multitrack_context.multitrack
+                            .and_then(|multitrack| multitrack.published)
+                    });
+
                 let title = {
                     let artists = track.artists.join(", ");
                     let title = &track.title;
@@ -368,6 +387,7 @@ fn render_artist_feeds(
                     cover_url,
                     description,
                     explicit,
+                    pub_date,
                     title,
                     url
                 }

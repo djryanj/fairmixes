@@ -79,14 +79,17 @@ const ASSET_BASENAME_ON_FILESYSTEM_MAX_CHARS: usize = 64;
 /// directory and in multitrack archives.
 pub fn compute_track_asset_basename(
     max_chars: usize,
-    number: TrackNumber,
     site: &Site,
     track: &Track
 ) -> String {
-    let number_double_digit_zero_padded = number.double_digit_zero_padded();
+    let number = match track.number() {
+        Some(number) => format!("{} ", TrackNumber(number).double_digit_zero_padded()),
+        None => String::new()
+    };
+
     let title = sanitize(track.title());
 
-    if title.chars().count() + 3 > max_chars {
+    if number.len() + title.chars().count() > max_chars {
         let truncated_title = String::from_iter(
             title
                 .chars()
@@ -94,13 +97,13 @@ pub fn compute_track_asset_basename(
                 .collect::<Vec<char>>()
         );
 
-        return format!("{number_double_digit_zero_padded} {truncated_title}...");
+        return format!("{number}{truncated_title}...");
     }
 
     let track_artists = track.artists(site);
 
     if track_artists.is_empty() {
-        return format!("{number_double_digit_zero_padded} {title}");
+        return format!("{number}{title}");
     }
 
     let track_artists_joined = track_artists
@@ -110,11 +113,11 @@ pub fn compute_track_asset_basename(
         .join(", ");
 
     let number_artists_and_title = format!(
-        "{number_double_digit_zero_padded} {track_artists_joined} - {title}"
+        "{number}{track_artists_joined} - {title}"
     );
 
     if number_artists_and_title.chars().count() > max_chars {
-         format!("{number_double_digit_zero_padded} {title}")
+         format!("{number}{title}")
     } else {
         number_artists_and_title
     }
@@ -173,7 +176,7 @@ pub fn preprocess<R: Reporter>(
     let language_code = site.language();
     let locale = Locale::from_code(&language_code);
 
-    let catalogs = site.published_catalogs_ref()
+    let catalogs = site.published_catalogs()
         .iter()
         .map(|catalog| {
             preprocess_catalog(
@@ -186,7 +189,7 @@ pub fn preprocess<R: Reporter>(
         })
         .collect::<Result<_, _>>()?;
 
-    let artists = site.published_artists_ref()
+    let artists = site.published_artists()
         .iter()
         .map(|artist| {
             preprocess_artist(
@@ -199,14 +202,14 @@ pub fn preprocess<R: Reporter>(
         })
         .collect::<Result<_, _>>()?;
 
-    let releases = site.published_releases_ref()
+    let releases = site.published_releases()
         .iter()
         .map(|release| {
             match release {
                 ReleaseRef::Multitrack(multitrack) => {
                     // TODO: This always computes peaks, even if we don't need
                     // them - potentially optimize
-                    multitrack.published_tracks_ref()
+                    multitrack.published_tracks_unsorted()
                         .par_iter()
                         .try_for_each(|track| {
                             ensure_meta_and_peaks(
@@ -237,12 +240,9 @@ pub fn preprocess<R: Reporter>(
                         track
                     )?;
 
-                    let number = TrackNumber(1);
-
                     let tag_mapping_option = if let Some(audio_view) = &track.audio_view {
                         let tag_mapping = TagMapping::for_standalone_track(
                             audio_view,
-                            number,
                             site,
                             track,
                         );
@@ -257,7 +257,6 @@ pub fn preprocess<R: Reporter>(
                         cache,
                         context,
                         None,
-                        number,
                         processing,
                         site,
                         &tag_mapping_option,

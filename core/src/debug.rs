@@ -28,7 +28,7 @@ fn format_artist(artist: &Artist) -> String {
 /// and folders in the site directory map to faircamp's internally generated
 /// data model.
 pub fn debug_site(site: &Site) {
-    let artists = site.artists_ref();
+    let artists = site.artists();
 
     let r_artists = match artists.is_empty() {
         true => String::from("Empty"),
@@ -39,11 +39,11 @@ pub fn debug_site(site: &Site) {
             .join("")
     };
 
-    let releases_ref = site.releases_ref();
+    let releases = site.releases();
 
-    let r_releases = match releases_ref.is_empty() {
+    let r_releases = match releases.is_empty() {
         true => String::from("Empty"),
-        false => releases_ref
+        false => releases
             .iter()
             .map(|release| {
                 match release {
