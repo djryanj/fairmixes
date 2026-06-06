@@ -584,7 +584,7 @@ searchable: no
 ```
 
 Controls whether this track page shows up in the search navigation
-(by default it does).
+(by default it does, unless it is unlisted).
 
 ## track.speed_controls @defaultable @setting
 

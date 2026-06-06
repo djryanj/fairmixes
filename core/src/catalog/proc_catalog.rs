@@ -32,6 +32,7 @@ pub struct ProcCatalog {
     pub platform_integration: PlatformIntegration,
     pub podcast: ProcPodcastMeta,
     pub published: Option<DateTime<Utc>>,
+    pub searchable: bool,
     pub source_path: String,
     pub synopsis: Option<String>,
     pub theme: ProcTheme,

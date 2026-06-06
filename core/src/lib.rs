@@ -213,8 +213,7 @@ pub use processed_site::{
     ProcCoverAsset,
     ProcExtra,
     ProcPodcastMeta,
-    ProcRelease,
-    ProcReleaseRef
+    ProcRelease
 };
 pub use processing::{
     Cancelled,

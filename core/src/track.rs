@@ -36,7 +36,6 @@ use crate::{
     Multitrack,
     Permalink,
     PlatformIntegration,
-    Presentation,
     Price,
     Processing,
     Reporter,
@@ -51,7 +50,6 @@ use crate::{
     ThemeMode,
     ThemePaint,
     TrackNumbering,
-    TrackOrder,
     UnrecognizedOptionError,
     UpdateError,
     Waveforms
@@ -747,6 +745,14 @@ impl Track {
 
     pub fn released(&self) -> Option<NaiveDate> {
         self.manifest.settings.released.value().copied()
+    }
+
+    pub fn searchable(&self) -> bool {
+        self.manifest.settings.searchable
+            .value()
+            .or(self.default_chains.searchable.closest())
+            .map(|yes_bool| yes_bool.into())
+            .unwrap_or(false)
     }
 
     pub fn speed_controls(&self) -> bool {

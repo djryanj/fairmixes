@@ -467,10 +467,10 @@ searchable: no
 ```
 
 Controls whether this artist shows up in the search navigation (by default it
-does). Note that you don't need to set this when the circumstances indirectly
-imply its use, for instance: An artist with neither a [ref:local_page] nor
-[ref:external_page] can not be linked to, hence it automatically won't show
-up in the search.
+does, unless it is unlisted). Note that you don't need to set this when the
+circumstances indirectly imply its use, for instance: An artist with neither
+a [ref:local_page] nor [ref:external_page] can not be linked to, hence it
+automatically won't show up in the search.
 
 ## artist.synopsis @setting
 

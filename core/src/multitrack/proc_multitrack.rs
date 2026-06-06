@@ -1,8 +1,6 @@
 // SPDX-FileCopyrightText: 2026 Simon Repp
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-use std::cmp::Ordering;
-
 use chrono::{DateTime, NaiveDate, Utc};
 use serde::{Deserialize, Serialize};
 
@@ -21,8 +19,7 @@ use crate::{
     ProcPodcastMeta,
     ProcTheme,
     ProcTrack,
-    ProcTrackOrder,
-    TrackOrder
+    ProcTrackOrder
 };
 
 /// A preprocessed multitrack release (transformed from the original [Multitrack]).
@@ -62,6 +59,7 @@ pub struct ProcMultitrack {
     pub presentation: Presentation,
     pub published: Option<DateTime<Utc>>,
     pub released: Option<NaiveDate>,
+    pub searchable: bool,
     pub source_path: String,
     pub speed_controls: bool,
     pub support_artists: Vec<String>,
@@ -112,6 +110,19 @@ impl ProcMultitrack {
         public_tracks.sort_by(|a, b| comparison(a, b, direction));
 
         public_tracks
+    }
+
+    pub fn searchable_tracks_in_track_order(&self) -> Vec<ProcTrack> {
+        let mut searchable_traks = self.tracks
+            .iter()
+            .filter(|track| !track.unlisted && track.searchable)
+            .map(|track| track.clone())
+            .collect::<Vec<ProcTrack>>();
+
+        let (comparison, direction) = ProcTrack::track_order_comparison_and_direction(self.order);
+        searchable_traks.sort_by(|a, b| comparison(a, b, direction));
+
+        searchable_traks
     }
 
     /// Returns true if there is at least one track on this release on

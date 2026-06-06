@@ -359,6 +359,14 @@ impl Catalog {
         Ok(Arc::new(catalog))
     }
 
+    pub fn searchable(&self) -> bool {
+        self.manifest.settings.searchable
+            .value()
+            .or(self.default_chains.searchable.closest())
+            .map(|yes_bool| yes_bool.into())
+            .unwrap_or(false)
+    }
+
     pub fn theme(&self) -> Theme {
         let cover_generator = self.manifest.settings.theme.cover_generator
             .value()

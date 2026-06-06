@@ -6,6 +6,7 @@ use std::path::PathBuf;
 use serde::{Deserialize, Serialize};
 
 use crate::{
+    Asc,
     DownloadAccessBundle,
     Feeds,
     Link,
@@ -14,7 +15,6 @@ use crate::{
     ProcCatalog,
     ProcPodcastMeta,
     ProcRelease,
-    ProcReleaseRef,
     ProcTheme,
     ProcTrackWithMultitrackContext,
     SiteAsset,
@@ -212,6 +212,7 @@ impl ProcSite {
             platform_integration: PlatformIntegration::default(),
             podcast: ProcPodcastMeta::default(),
             published: None,
+            searchable: false,
             source_path: String::from(""),
             synopsis: None,
             theme: ProcTheme::default(),
@@ -267,47 +268,11 @@ impl ProcSite {
             })
     }
 
-    /// All artists in the catalog that are not unlisted
-    pub fn public_artists(&self) -> Vec<&ProcArtist> {
-        self.artists
-            .iter()
-            .filter_map(|artist| {
-                match artist.unlisted {
-                    true => None,
-                    false => Some(artist)
-                }
-            })
-            .collect()
-    }
-
-    pub fn public_releases<'a>(&'a self) -> Vec<ProcReleaseRef<'a>> {
-        let mut releases = Vec::new();
-
-        for release in &self.releases {
-            match release {
-                ProcRelease::Multitrack(multitrack) => {
-                    if !multitrack.unlisted {
-                        let release = ProcReleaseRef::Multitrack(multitrack);
-                        releases.push(release);
-                    }
-                }
-                ProcRelease::Track(track) => {
-                    if !track.unlisted {
-                        let release = ProcReleaseRef::Track(track);
-                        releases.push(release);
-                    }
-                }
-            }
-        }
-
-        releases
-    }
-
-    pub fn public_releases_for_artist<'a>(
+    pub fn public_releases_for_artist_in_release_order<'a>(
         &'a self,
         artist: &str
-    ) -> Vec<ProcReleaseRef<'a>> {
-        let mut releases = Vec::new();
+    ) -> Vec<&'a ProcRelease> {
+        let mut public_releases = Vec::new();
 
         for release in &self.releases {
             match release {
@@ -317,8 +282,7 @@ impl ProcSite {
                             .iter()
                             .any(|main_artist| *main_artist == artist)
                     {
-                        let release = ProcReleaseRef::Multitrack(multitrack);
-                        releases.push(release);
+                        public_releases.push(release);
                     }
                 }
                 ProcRelease::Track(track) => {
@@ -327,14 +291,40 @@ impl ProcSite {
                             .iter()
                             .any(|track_artist| *track_artist == artist)
                     {
-                        let release = ProcReleaseRef::Track(track);
-                        releases.push(release);
+                        public_releases.push(release);
                     }
                 }
             }
         }
 
-        releases
+        public_releases.sort_by(|a, b| ProcRelease::cmp_released_then_title(a, b, Asc));
+
+        public_releases
+    }
+
+    pub fn public_releases_in_release_order<'a>(
+        &'a self
+    ) -> Vec<&'a ProcRelease> {
+        let mut public_releases = Vec::new();
+
+        for release in &self.releases {
+            match release {
+                ProcRelease::Multitrack(multitrack) => {
+                    if !multitrack.unlisted {
+                        public_releases.push(release);
+                    }
+                }
+                ProcRelease::Track(track) => {
+                    if !track.unlisted {
+                        public_releases.push(release);
+                    }
+                }
+            }
+        }
+
+        public_releases.sort_by(|a, b| ProcRelease::cmp_released_then_title(a, b, Asc));
+
+        public_releases
     }
 
     pub fn public_tracks_in_feed_order<'a>(
@@ -446,6 +436,46 @@ impl ProcSite {
         }
 
         tracks
+    }
+
+    /// All artists on the site that are non-unlisted, searchable, and have
+    /// either a local or external page (which constitutes the reason for
+    /// them to even show up in the search)
+    pub fn searchable_artists_in_alphabetical_order(&self) -> Vec<&ProcArtist> {
+        let mut searchable_artists = self.artists
+            .iter()
+            .filter(|artist| {
+                !artist.unlisted &&
+                artist.searchable &&
+                (artist.local_page || artist.external_page.is_some())
+            })
+            .collect::<Vec<_>>();
+
+        searchable_artists.sort_by(|a, b| {
+            // TODO: Use proper icu/unicode-based collation, (or for instance
+            // the `caseless` crate).
+            a.name.to_lowercase().cmp(&b.name.to_lowercase())
+        });
+
+        searchable_artists
+    }
+
+    /// All releases on the site that are non-unlisted and searchable and have
+    /// a local page (which constitutes the reason for them to even show up
+    /// in the search)
+    pub fn searchable_releases_in_release_order(&self) -> Vec<&ProcRelease> {
+        let mut searchable_releases = self.releases
+            .iter()
+            .filter(|release|
+                !release.unlisted() &&
+                release.searchable() &&
+                release.local_page()
+            )
+            .collect::<Vec<_>>();
+
+        searchable_releases.sort_by(|a, b| ProcRelease::cmp_released_then_title(a, b, Asc));
+
+        searchable_releases
     }
 
     /// Whether at least one multitrack or track uses unlock codes for

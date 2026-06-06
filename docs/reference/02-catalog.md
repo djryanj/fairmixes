@@ -371,7 +371,7 @@ searchable: no
 ```
 
 Controls whether this catalog page shows up in the search navigation
-(by default it does).
+(by default it does, unless it is unlisted).
 
 ## catalog.synopsis @setting
 

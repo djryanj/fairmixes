@@ -12,10 +12,9 @@ use faircamp_core::{
     ProcArtistImage,
     ProcCover,
     ProcMultitrack,
-    ProcReleaseRef,
+    ProcRelease,
     ProcSite,
-    ProcTrack,
-    SortDirection
+    ProcTrack
 };
 use faircamp_translations::Translations;
 use faircamp_util::{
@@ -748,25 +747,15 @@ pub fn releases(
     build: &Build,
     index_suffix: IndexSuffix,
     root_prefix: RootPrefix,
-    releases: &[ProcReleaseRef],
+    releases_presorted: &[&ProcRelease],
     site: &ProcSite
 ) -> String {
-    let mut releases_desc_by_date = releases.to_vec();
-
-    releases_desc_by_date.sort_by(|release_a, release_b| {
-        ProcReleaseRef::cmp_released(
-            release_a,
-            release_b,
-            SortDirection::Desc
-        )
-    });
-
-    releases_desc_by_date
+    releases_presorted
         .iter()
         .rev()
         .map(|release| {
             match release {
-                ProcReleaseRef::Multitrack(multitrack) => {
+                ProcRelease::Multitrack(multitrack) => {
                     let multitrack_permalink = &multitrack.permalink;
 
                     let href = format!("{root_prefix}{multitrack_permalink}{index_suffix}");
@@ -810,7 +799,7 @@ pub fn releases(
                         </div>
                     "#)
                 }
-                ProcReleaseRef::Track(track) => {
+                ProcRelease::Track(track) => {
                     let track_permalink = &track.permalink;
 
                     let href = format!("{root_prefix}{track_permalink}{index_suffix}");

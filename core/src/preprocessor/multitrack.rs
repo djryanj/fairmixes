@@ -654,6 +654,7 @@ pub fn preprocess_multitrack<R: Reporter>(
         presentation: multitrack.presentation(),
         published: multitrack.published(),
         released: multitrack.released(),
+        searchable: multitrack.searchable(),
         source_path: multitrack.source_path.normalized().to_string(),
         speed_controls: multitrack.speed_controls(),
         support_artists,

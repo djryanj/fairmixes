@@ -53,6 +53,7 @@ pub struct ProcTrack {
     pub podcast_explicit: bool,
     pub published: Option<DateTime<Utc>>,
     pub released: Option<NaiveDate>,
+    pub searchable: bool,
     pub source_path: String,
     pub speed_controls: bool,
     pub synopsis: Option<String>,

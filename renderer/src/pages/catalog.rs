@@ -141,12 +141,11 @@ pub fn catalog_html(
         "#)
     };
 
-    let public_releases = site.public_releases();
     let r_releases = releases(
         build,
         index_suffix,
         root_prefix,
-        &public_releases,
+        &site.public_releases_in_release_order(),
         site
     );
 

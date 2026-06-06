@@ -15,7 +15,7 @@ use faircamp_core::{
     ProcCatalog,
     ProcCover,
     ProcMultitrack,
-    ProcReleaseRef,
+    ProcRelease,
     ProcSite,
     ProcTrack,
     SiteUrl
@@ -60,7 +60,7 @@ pub fn generate_for_artist(
     base_url: &SiteUrl,
     site: &ProcSite
 ) -> String {
-    let releases = site.public_releases_for_artist(&artist.name);
+    let releases = site.public_releases_for_artist_in_release_order(&artist.name);
 
     let r_releases = generate_releases(
         base_url,
@@ -101,7 +101,7 @@ pub fn generate_for_catalog(
     let catalog_title = &catalog.title;
 
     // TODO: Eventually follow up with Site<->Catalog separation
-    let releases = site.public_releases();
+    let releases = site.public_releases_in_release_order();
 
     let r_releases = generate_releases(
         base_url,
@@ -165,14 +165,14 @@ pub fn generate_for_multitrack(
 
 pub fn generate_releases(
     base_url: &SiteUrl,
-    releases: &[ProcReleaseRef],
+    releases: &[&ProcRelease],
     site: &ProcSite,
 ) -> String {
     releases
         .iter()
         .filter_map(|release| {
             match release {
-                ProcReleaseRef::Multitrack(multitrack) => {
+                ProcRelease::Multitrack(multitrack) => {
                     let extimg = match &multitrack.cover {
                         Some(cover) => {
                             let file_name = cover_playlist_image(cover);
@@ -201,7 +201,7 @@ pub fn generate_releases(
 
                     Some(content)
                 }
-                ProcReleaseRef::Track(track) => {
+                ProcRelease::Track(track) => {
                     if let Some(r_track) = generate_track(
                         base_url,
                         site,

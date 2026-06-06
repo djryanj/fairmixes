@@ -6,10 +6,9 @@ use indoc::formatdoc;
 use faircamp_core::{
     ProcArtist,
     ProcMultitrack,
-    ProcReleaseRef,
+    ProcRelease,
     ProcSite,
-    ProcTrack,
-    SortDirection
+    ProcTrack
 };
 use faircamp_util::ffs;
 use faircamp_util::{
@@ -29,6 +28,8 @@ use super::scope_js;
 
 const BROWSER_JS: &str = include_str!(env!("FAIRCAMP_BROWSER_JS"));
 const BROWSER_JS_FILENAME: &str = "browser.js";
+
+// TODO: Catalogs are not included in search yet
 
 fn artist_js_object(artist: &ProcArtist) -> String {
     let mut artist_props = Vec::new();
@@ -71,22 +72,12 @@ pub fn generate_browser_js(
     build: &mut Build,
     site: &ProcSite,
 ) -> Result<(), ffs::Error> {
-    let mut releases_asc_by_date = site.public_releases();
-
-    releases_asc_by_date.sort_by(|release_a, release_b| {
-        ProcReleaseRef::cmp_released(
-            release_a,
-            release_b,
-            SortDirection::Asc
-        )
-    });
-
-    let r_releases = releases_asc_by_date
+    let r_releases = site.searchable_releases_in_release_order()
         .iter()
         .map(|release| {
             match release {
-                ProcReleaseRef::Multitrack(multitrack) => multitrack_js_object(multitrack, site),
-                ProcReleaseRef::Track(track) => track_js_object(site, track)
+                ProcRelease::Multitrack(multitrack) => multitrack_js_object(multitrack, site),
+                ProcRelease::Track(track) => track_js_object(site, track)
             }
         })
         .collect::<Vec<String>>()
@@ -95,22 +86,9 @@ pub fn generate_browser_js(
     let artists = {
         let mut artists = Vec::new();
 
-        let mut public_artists_asc_by_name = site.public_artists();
-
-        public_artists_asc_by_name.sort_by(|artist_a, artist_b| {
-            // TODO: Use proper icu/unicode-based collation, (or for instance
-            // the `caseless` crate).
-            let a_name_lowercase = artist_a.name.to_lowercase();
-            let b_name_lowercase = artist_b.name.to_lowercase();
-
-            a_name_lowercase.cmp(&b_name_lowercase)
-        });
-
-        for artist in public_artists_asc_by_name {
-            if artist.searchable && (artist.local_page || artist.external_page.is_some()) {
-                let artist_js = artist_js_object(artist);
-                artists.push(artist_js);
-            }
+        for artist in site.searchable_artists_in_alphabetical_order() {
+            let artist_js = artist_js_object(artist);
+            artists.push(artist_js);
         }
 
         artists.join(",")
@@ -179,7 +157,7 @@ fn multitrack_js_object(
     let multitrack_title_escaped = js_escape_inside_single_quoted_string(&multitrack.title);
     multitrack_props.push(format!("title:'{multitrack_title_escaped}'"));
 
-    let tracks = multitrack.tracks
+    let tracks = multitrack.searchable_tracks_in_track_order()
         .iter()
         .map(|track| track_js_object(site, track))
         .collect::<Vec<String>>()

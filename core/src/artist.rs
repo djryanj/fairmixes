@@ -408,7 +408,11 @@ impl Artist {
     }
 
     pub fn searchable(&self) -> bool {
-        self.manifest.settings.searchable.is_set() || true
+        self.manifest.settings.searchable
+            .value()
+            .or(self.default_chains.searchable.closest())
+            .map(|yes_bool| yes_bool.into())
+            .unwrap_or(false)
     }
 
     pub fn synopsis(&self) -> Option<&String> {

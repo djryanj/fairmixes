@@ -103,6 +103,7 @@ pub fn preprocess_catalog<R: Reporter>(
         platform_integration: catalog.platform_integration(),
         podcast,
         published: catalog.published(),
+        searchable: catalog.searchable(),
         source_path: catalog.source_path.normalized().to_string(),
         synopsis: catalog.synopsis().cloned(),
         theme: catalog_theme,

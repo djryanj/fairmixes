@@ -151,13 +151,11 @@ pub fn artist_html(
         artist_name_escaped.clone()
     };
 
-    let public_releases = site.public_releases_for_artist(&artist.name);
-
     let r_releases = releases(
         build,
         index_suffix,
         root_prefix,
-        &public_releases,
+        &site.public_releases_for_artist_in_release_order(&artist.name),
         site
     );
 

@@ -5,8 +5,6 @@
 /// - https://validator.w3.org/feed/docs/atom.html (more approachable)
 /// - https://datatracker.ietf.org/doc/html/rfc4287 (more formal)
 
-use std::fmt::{Display, Formatter};
-
 use chrono::{DateTime, Utc};
 use indoc::formatdoc;
 

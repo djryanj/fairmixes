@@ -1192,6 +1192,15 @@ impl Multitrack {
         }
     }
 
+    pub fn searchable(&self) -> bool {
+        self.manifest.settings.multitrack.searchable
+            .value()
+            .or(self.manifest.settings.universal.searchable.value())
+            .or(self.default_chains.multitrack.searchable.closest())
+            .map(|yes_bool| yes_bool.into())
+            .unwrap_or(false)
+    }
+
     pub fn theme_cover_generator(&self) -> CoverGenerator {
         self.manifest.settings.multitrack.theme.cover_generator
             .value()

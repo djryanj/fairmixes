@@ -149,13 +149,9 @@ pub fn multitrack_album_html(
 
     let varying_track_artists = multitrack.varying_track_artists();
 
-    let r_tracks = multitrack.tracks
+    let r_tracks = multitrack.public_tracks_in_track_order()
         .iter()
         .filter_map(|track| {
-            if track.unlisted {
-                return None;
-            }
-
             let track_html = render_track(
                 build,
                 index_suffix,

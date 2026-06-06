@@ -271,6 +271,7 @@ pub fn preprocess_track<R: Reporter>(
         podcast_explicit: track.podcast_explicit(),
         published: track.published(),
         released: track.released(),
+        searchable: track.searchable(),
         source_path: track.source_path.normalized().to_string(),
         speed_controls: track.speed_controls(),
         synopsis: track.synopsis().cloned(),
