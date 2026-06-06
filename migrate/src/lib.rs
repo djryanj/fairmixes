@@ -5,6 +5,7 @@ use std::path::{Path, PathBuf};
 
 use faircamp_util::ffs;
 use faircamp_util::deduplicate_filestem;
+use faircamp_version::VERSION_WITHOUT_PATCH;
 
 mod v1_to_v2;
 
@@ -106,8 +107,8 @@ pub fn migrate_v1_to_v2(v1_site_dir: &Path) -> Result<MigrationResult, ffs::Erro
         v2_site_dir = v2_site_dir.with_file_name(&v2_site_dir_name);
     }
 
-    let migration_report_file_name = format!("{v2_site_dir_name}_migration_report.html");
-    let migration_report_file = v2_site_dir.with_file_name(migration_report_file_name);
+    let migration_report_file_name = format!("faircamp_{VERSION_WITHOUT_PATCH}_migration_report.html");
+    let migration_report_file = v2_site_dir.join(migration_report_file_name);
 
     let report = v1_to_v2::migrate(v1_site_dir, &v2_site_dir)?;
 

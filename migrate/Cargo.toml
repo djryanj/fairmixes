@@ -4,6 +4,7 @@
 [dependencies]
 enolib.workspace = true
 faircamp-util = { path = "../util" }
+faircamp-version = { path = "../version" }
 sanitize-filename.workspace = true
 
 [package]

@@ -2236,6 +2236,7 @@ version = "1.7.0"
 dependencies = [
  "enolib",
  "faircamp-util",
+ "faircamp-version",
  "sanitize-filename",
 ]
 
