@@ -23,6 +23,7 @@ import { EditorActions } from "./editor_actions.slint";
 import { EditorState } from "./editor_state.slint";
 
 export component EditorWindow inherits Window {
+    callback notify_built <=> notifications.notify_built;
     callback notify_saved <=> notifications.notify_saved;
     callback notify_updated <=> notifications.notify_updated;
 

@@ -31,10 +31,6 @@ export global Globals  {
     /// in the browser
     callback open_url(url: string);
 
-    // Briefly fades in and out a (global, window-wide) notification
-    // communicating that the last made changes have been saved.
-    callback notify_saved;
-
     callback persist_manifest(
         content: string,
         object_id: ObjectId,

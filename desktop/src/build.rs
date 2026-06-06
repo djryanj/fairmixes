@@ -132,6 +132,7 @@ pub fn bind_build(
 
                 editor_state.set_active_mode(ActiveMode::Edit);
                 editor_state.set_previewable(true);
+                editor_window.invoke_notify_built();
             };
 
             if let Err(err) = gui_context.cache.lock().unwrap().optimize(

@@ -64,11 +64,22 @@ component Notification inherits HorizontalLayout {
 }
 
 export component Notifications inherits HorizontalLayout {
+    callback notify_built;
     callback notify_saved;
     callback notify_updated;
 
     alignment: end;
     z: 1.0;
+
+    notify_built => {
+        built.opacity = 1;
+
+        if built_fade_timer.running {
+            built_fade_timer.restart();
+        } else {
+            built_fade_timer.start();
+        }
+    }
 
     notify_saved => {
         saved.opacity = 1;
@@ -87,6 +98,15 @@ export component Notifications inherits HorizontalLayout {
             updated_fade_timer.restart();
         } else {
             updated_fade_timer.start();
+        }
+    }
+
+    built_fade_timer := Timer {
+        interval: 3s;
+        running: false;
+        triggered => {
+            self.stop();
+            built.opacity = 0;
         }
     }
 
@@ -115,6 +135,14 @@ export component Notifications inherits HorizontalLayout {
         spacing: 1rem;
 
         Rectangle {
+            built := Notification {
+                accent_color: #0981c9;
+                icon: @image-url("icons/success.svg");
+                text: @tr("Build complete");
+                y: (updated.opacity > 0 ? -(updated.height + 1rem) : 0) +
+                    (saved.opacity > 0 ? -(saved.height + 1rem) : 0);
+            }
+
             saved := Notification {
                 accent_color: #fabd00;
                 icon: @image-url("icons/success.svg");

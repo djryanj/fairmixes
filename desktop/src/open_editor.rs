@@ -536,13 +536,6 @@ fn activate_editor_window(
 
     about::bind_show_about(&editor_actions);
 
-    // Bind save notification callback
-    let editor_window_weak = editor_window.as_weak();
-    globals.on_notify_saved(move || {
-        let editor_window = editor_window_weak.unwrap();
-        editor_window.invoke_notify_saved();
-    });
-
     build::bind_build(&editor_window, &gui_context);
     preprocess::bind_preprocess(&editor_window, &gui_context);
 
