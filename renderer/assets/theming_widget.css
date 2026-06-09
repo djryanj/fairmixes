@@ -16,7 +16,7 @@
     opacity: 1;
 }
 .theming_widget .controls {
-    background: var(--bg-2-overlay-theming-widget);
+    background: var(--bg-2-80-theming-widget);
     border-radius: .2rem;
     column-gap: 1rem;
     display: grid;
@@ -58,7 +58,7 @@
     top: -.6rem;
 }
 .theming_widget .levels .level > div {
-    background: var(--bg-1-overlay-theming-widget);
+    background: var(--bg-1-80-theming-widget);
     left: -50%;
     padding: .2rem;
     position: relative;
@@ -94,7 +94,7 @@
     height: 1rem;
 }
 .theming_widget .palette .tone > span {
-    background: var(--bg-1-overlay-theming-widget);
+    background: var(--bg-1-80-theming-widget);
     border-radius: .2rem;
     left: 50%;
     padding: .2rem;

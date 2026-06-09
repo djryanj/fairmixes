@@ -202,7 +202,7 @@ pub use podcast::{
     PodcastCategory,
     PodcastDefaultChains,
     PodcastDefaults,
-    PodcastOptions
+    PodcastSettings
 };
 pub use preprocessor::preprocess;
 pub use preprocessor::PreprocessingError;
@@ -246,6 +246,11 @@ pub use streaming_quality::StreamingQuality;
 pub use tag_meta::TagMeta;
 pub use tags::{TagAgenda, TagMapping};
 pub use theme::{
+    OkaPercent,
+    OkcPercent,
+    OkhDegrees,
+    OklPercent,
+    Oklch,
     ProcBackgroundAsset,
     ProcTheme,
     ProcThemePaint,
@@ -255,10 +260,11 @@ pub use theme::{
     ThemeDefaults,
     ThemeFont,
     ThemeMode,
-    ThemeOptions,
+    ThemeOklch,
     ThemePaint,
+    ThemeParamsOklch,
+    ThemeSettings,
     ThemeVarsHsl,
-    ThemeVarsOklch,
     Waveforms
 };
 pub use track::{

@@ -247,7 +247,7 @@ button.link {
     align-items: center;
     -webkit-backdrop-filter: blur(3px) brightness(60%);
     backdrop-filter: blur(3px) brightness(60%);
-    background: var(--bg-1-overlay);
+    background: var(--bg-1-80);
     display: flex;
     padding-bottom: env(safe-area-inset-bottom, 0);
 }
@@ -715,22 +715,22 @@ svg * { pointer-events: none; /* prevent click events on sub elements of an svg 
 }
 .js_enabled .track_playback {
     align-items: center;
-    background: var(--bg-1-overlay);
+    background: var(--bg-1-80);
     color: var(--bg-2);
     justify-content: center;
 }
 .js_enabled .track .track_playback:focus-visible,
 .js_enabled .track .track_playback:hover {
-    background: var(--bg-2-overlay);
+    background: var(--bg-2-80);
     color: var(--fg-1);
 }
 .track.active .track_playback {
-    background: var(--bg-acc-overlay);
+    background: var(--bg-acc-80);
     color: var(--fg-acc);
 }
 .track.active .track_playback:focus-visible,
 .track.active .track_playback:hover {
-    background: var(--mg-acc-overlay);
+    background: var(--mg-acc-80);
 }
 .track .track_playback img {
     border-radius: .3rem;
@@ -784,7 +784,7 @@ input::placeholder {
 }
 input[type="number"],
 input[type="text"] {
-    background-color: var(--bg-1-overlay);
+    background-color: var(--bg-1-80);
     border: 1px solid var(--bg-mg);
     color: var(--fg-2);
 }
@@ -864,7 +864,7 @@ input[type="text"].disabled,
     width: max-content;
 }
 .waveform .decoration {
-    background: var(--bg-2-overlay);
+    background: var(--bg-2-80);
     border-color: var(--fg-3);
     border-left: 1px solid;
     border-radius: .2rem;
@@ -923,7 +923,7 @@ body.js_enabled #confirm_price .non_interactive { display: none; }
     align-items: center;
     -webkit-backdrop-filter: blur(3px) brightness(60%);
     backdrop-filter: blur(3px) brightness(60%);
-    background: var(--bg-acc-overlay);
+    background: var(--bg-acc-80);
     bottom: 0;
     color: var(--fg-acc);
     display: flex;

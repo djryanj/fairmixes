@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Simon Repp
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { Select } from "form.slint";
+import { Select, ThemePaint } from "form.slint";
 import { ThemeDocsData, ThemeSettingsData } from "model.slint";
 import { Section } from "pane.slint";
 
@@ -37,6 +37,13 @@ export component ThemeSettings inherits VerticalLayout {
         ];
     }
 
+    ThemePaint {
+        dark: true;
+        docs: docs.dark;
+        label: @tr("Dark Color Scheme");
+        option: settings.dark;
+    }
+
     Select {
         docs: docs.font;
         label: @tr("Font");
@@ -53,6 +60,13 @@ export component ThemeSettings inherits VerticalLayout {
             "system-sans",
             "system-serif"
         ];
+    }
+
+    ThemePaint {
+        dark: false;
+        docs: docs.light;
+        label: @tr("Light Color Scheme");
+        option: settings.light;
     }
 
     Select {

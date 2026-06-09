@@ -25,12 +25,12 @@ use crate::{
     MultilineString,
     Permalink,
     PlatformIntegration,
-    PodcastOptions,
+    PodcastSettings,
     Scope,
     Setting,
     SourcePath,
     Synopsis,
-    ThemeOptions,
+    ThemeSettings,
     UnrecognizedOptionError,
     YesBool
 };
@@ -54,11 +54,11 @@ pub struct ArtistSettings {
     pub offline: Setting<MaybeScopedSetting, Flag>,
     pub permalink: Setting<MaybeScopedSetting, Permalink>,
     pub platform_integration: Setting<MaybeScopedSetting, PlatformIntegration>,
-    pub podcast: PodcastOptions,
+    pub podcast: PodcastSettings,
     pub published: Setting<MaybeScopedSetting, DateTime<Utc>>,
     pub searchable: Setting<MaybeScopedSetting, YesBool>,
     pub synopsis: Setting<MaybeScopedSetting, Synopsis>,
-    pub theme: ThemeOptions,
+    pub theme: ThemeSettings,
     pub unlisted: Setting<MaybeScopedSetting, Flag>,
     pub updated: Setting<MaybeScopedSetting, DateTime<Utc>>
 }
@@ -112,11 +112,11 @@ impl ArtistSettings {
             offline: Setting::new("offline", scope),
             permalink: Setting::new("permalink", scope),
             platform_integration: Setting::new("platform_integration", scope),
-            podcast: PodcastOptions::new(scope),
+            podcast: PodcastSettings::new(scope),
             published: Setting::new("published", scope),
             searchable: Setting::new("searchable", scope),
             synopsis: Setting::new("synopsis", scope),
-            theme: ThemeOptions::new(scope),
+            theme: ThemeSettings::new(scope),
             unlisted: Setting::new("unlisted", scope),
             updated: Setting::new("updated", scope)
         }

@@ -9,7 +9,8 @@ use faircamp_core::{
     Context,
     ImageReference,
     SiteAsset,
-    SourcePath
+    SourcePath,
+    ThemePaint
 };
 
 pub trait FromEditorExtended: Sized {
@@ -63,6 +64,78 @@ impl FromEditorExtended for ImageReference {
             }
 
             unreachable!();
+        }
+    }
+}
+
+impl FromEditorExtended for ThemePaint {
+    fn from_editor_extended(
+        cache: &Mutex<Cache>,
+        context: &Context,
+        source_path: &SourcePath,
+        string: &str
+    ) -> Option<ThemePaint> {
+        if string.is_empty() {
+            None
+        } else {
+            let mut theme_paint = ThemePaint::new();
+
+            let mut split_iter = string.split('\n');
+
+            let mut pop = || {
+                let line = split_iter.next().unwrap();
+
+                if line.is_empty() {
+                    None
+                } else {
+                    Some(line)
+                }
+            };
+
+            // IMPORTANT: The order must be kept in sync with how we encode
+            // this in the corresponding ToEditor trait implementation
+
+            theme_paint.accent_brightening = pop().map(|line| line.parse().unwrap());
+            theme_paint.accent_chroma = pop().map(|line| line.parse().unwrap());
+            theme_paint.accent_hue = pop().map(|line| line.parse().unwrap());
+            theme_paint.background_alpha = pop().map(|line| line.parse().unwrap());
+
+            theme_paint.background_image = pop()
+                .and_then(|line| {
+                    let user_path = Path::new(line);
+
+                    // Obtain the absolute path for image lookup
+                    if let Ok(absolute_path) = context.site_dir
+                        .join(source_path.filesystem_relative())
+                        .join(user_path)
+                        .canonicalize()
+                    {
+                        let source_path = absolute_path
+                            .strip_prefix(&context.site_dir)
+                            .unwrap()
+                            .to_path_buf();
+
+                        let obtained_image = cache
+                            .lock()
+                            .unwrap()
+                            .get_or_create_image_view(context, &source_path);
+
+                        let image_reference = ImageReference::new(
+                            obtained_image,
+                            user_path.display().to_string()
+                        );
+
+                        Some(image_reference)
+                    } else {
+                        None
+                    }
+                });
+
+            theme_paint.base_chroma = pop().map(|line| line.parse().unwrap());
+            theme_paint.base_hue = pop().map(|line| line.parse().unwrap());
+            theme_paint.dynamic_range = pop().map(|line| line.parse().unwrap());
+
+            Some(theme_paint)
         }
     }
 }

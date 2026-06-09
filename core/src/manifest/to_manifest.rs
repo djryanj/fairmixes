@@ -469,9 +469,8 @@ impl ToManifest for ThemePaint {
         }
 
         if let Some(background_image) = &self.background_image {
-            // TODO: Does not retain path as entered by user
-            let path = &background_image.file_meta.path.to_string_lossy().to_string();
-            out.push_str(&format!("\nbackground_image = {path}"));
+            let user_path = &background_image.user_path;
+            out.push_str(&format!("\nbackground_image = {user_path}"));
         }
 
         if let Some(base_chroma) = &self.base_chroma {

@@ -1,7 +1,6 @@
 // SPDX-FileCopyrightText: 2026 Simon Repp
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-use std::ops::Range;
 use std::path::PathBuf;
 
 use indoc::formatdoc;
@@ -10,11 +9,13 @@ use serde::{Deserialize, Serialize};
 use faircamp_util::url_safe_hash_base64;
 
 use crate::{
+    OkaPercent,
+    OkcPercent,
+    OkhDegrees,
     ThemeBase,
     ThemeFont,
     ThemePaint,
     ThemeVarsHsl,
-    ThemeVarsOklch,
     Waveforms
 };
 
@@ -103,12 +104,12 @@ impl ProcTheme {
             {bg_overlay}
             --bg-1: hsl(0 0% {background_1_lightness}%);
             --bg-1-90: hsl(0 0% {background_1_lightness}% / 90%);
-            --bg-1-overlay: hsl(0 0% {background_1_lightness}% / 80%);
+            --bg-1-80: hsl(0 0% {background_1_lightness}% / 80%);
             --bg-2: hsl(0 0% {background_2_lightness}%);
-            --bg-2-overlay: hsl(0 0% {background_2_lightness}% / 80%);
+            --bg-2-80: hsl(0 0% {background_2_lightness}% / 80%);
             --bg-3: hsl(0 0% {background_3_lightness}%);
             --bg-acc: hsl(0 0% {background_accent_lightness}%);
-            --bg-acc-overlay: hsl(0 0% {background_accent_lightness}% / 80%);
+            --bg-acc-80: hsl(0 0% {background_accent_lightness}% / 80%);
             --bg-mg: hsl(0 0% {background_middleground_lightness}%);
             --fg-1: hsl(0 0% {foreground_1_lightness}%);
             --fg-1-focus: var({foreground_1_focus_variable});
@@ -120,7 +121,7 @@ impl ProcTheme {
             --fg-mg: hsl(0 0% {foreground_middleground_lightness}%);
             --mg: hsl(0 0% {middleground_lightness}%);
             --mg-acc: hsl(0 0% {middleground_accent_lightness}%);
-            --mg-acc-overlay: hsl(0 0% {middleground_accent_lightness}% / 80%);
+            --mg-acc-80: hsl(0 0% {middleground_accent_lightness}% / 80%);
         "#)
     }
 
@@ -129,183 +130,61 @@ impl ProcTheme {
         paint: &ProcThemePaint,
         prefix: &str
     ) -> String {
-        let oklch = |l: f32, c: f32, h: u16| format!("oklch({l}% {c}% {h})");
-        let oklcha = |l: f32, c: f32, h: u16, a: f32| format!("oklch({l}% {c}% {h} / {a}%)");
+        let accent_brightening = paint.accent_brightening;
+        let accent_chroma = paint.accent_chroma;
+        let accent_hue = paint.accent_hue;
+        let base_chroma = paint.base_chroma;
+        let base_hue = paint.base_hue;
+        let dynamic_range = paint.dynamic_range;
 
-        fn pick_from_range(factor: u8, variable: &Range<f32>) -> f32 {
-            variable.start + (factor as f32 / 100.0) * (variable.end - variable.start)
-        }
+        let theme_oklch = base.params().compute(
+            accent_brightening,
+            accent_chroma,
+            accent_hue,
+            base_chroma,
+            base_hue,
+            dynamic_range
+        );
 
-        let background_1_lightness = pick_from_range(paint.dynamic_range, &base.vars().background_1_lightness_range);
-        let background_2_lightness = pick_from_range(paint.dynamic_range, &base.vars().background_2_lightness_range);
-        let background_3_lightness = pick_from_range(paint.dynamic_range, &base.vars().background_3_lightness_range);
-        let background_accent_lightness = pick_from_range(paint.accent_brightening, &base.vars().background_accent_lightness_range);
-        let background_middleground_lightness = pick_from_range(paint.dynamic_range, &base.vars().background_middleground_lightness_range);
-        let foreground_1_lightness = base.vars().foreground_1_lightness;
-        let foreground_2_lightness = base.vars().foreground_2_lightness;
-        let foreground_3_lightness = base.vars().foreground_3_lightness;
-        let foreground_accent_lightness = base.vars().foreground_accent_lightness;
-        let foreground_middleground_lightness = base.vars().foreground_middleground_lightness;
-        let middleground_accent_lightness = pick_from_range(paint.accent_brightening, &base.vars().middleground_accent_lightness_range);
-        let middleground_lightness = base.vars().middleground_lightness;
-        let veil_alpha = pick_from_range(paint.dynamic_range, &base.vars().veil_alpha_range);
-
-        let bg_overlay = match paint.background_image.is_some() {
-            true => {
-                let background_overlay_alpha = 100 - paint.background_alpha;
-                let bg_overlay = oklcha(
-                    background_1_lightness,
-                    paint.base_chroma as f32 * ThemeVarsOklch::chroma_attenuator(background_1_lightness),
-                    paint.base_hue,
-                    background_overlay_alpha as f32
-                );
-                format!("--{prefix}bg-overlay: {bg_overlay};")
-            }
-            false => String::new()
+        let bg_overlay = if paint.background_image.is_some() {
+            let bg_overlay_a = OkaPercent(100.0 - paint.background_alpha as f32);
+            let bg_overlay = theme_oklch.bg_1.alpha(bg_overlay_a).css();
+            format!("--{prefix}bg-overlay: {bg_overlay}")
+        } else {
+            String::new()
         };
 
-        let bg_1 = oklch(
-            background_1_lightness,
-            paint.base_chroma as f32 * ThemeVarsOklch::chroma_attenuator(background_1_lightness),
-            paint.base_hue
-        );
-
-        let bg_1_90 = oklcha(
-            background_1_lightness,
-            paint.base_chroma as f32 * ThemeVarsOklch::chroma_attenuator(background_1_lightness),
-            paint.base_hue,
-            90.0
-        );
-
-        let bg_1_overlay = oklcha(
-            background_1_lightness,
-            paint.base_chroma as f32 * ThemeVarsOklch::chroma_attenuator(background_1_lightness),
-            paint.base_hue,
-            80.0
-        );
-
-        let bg_2 = oklch(
-            background_2_lightness,
-            paint.base_chroma as f32 * ThemeVarsOklch::chroma_attenuator(background_2_lightness),
-            paint.base_hue
-        );
-
-        let bg_2_overlay = oklcha(
-            background_2_lightness,
-            paint.base_chroma as f32 * ThemeVarsOklch::chroma_attenuator(background_2_lightness),
-            paint.base_hue,
-            80.0
-        );
-
-        let bg_3 = oklch(
-            background_3_lightness,
-            paint.base_chroma as f32 * ThemeVarsOklch::chroma_attenuator(background_3_lightness),
-            paint.base_hue
-        );
-
-        let bg_acc = oklch(
-            background_accent_lightness,
-            // TODO: accent_chroma used to bypass the chroma_attenuator attenuation (when
-            //       it was not assigned from the fallback source of base_chroma) – check if the
-            //       new behavior (which ALWAYS applies the attenuator) is problematic or somehow
-            //       too different.
-            paint.accent_chroma as f32 * ThemeVarsOklch::chroma_attenuator(background_accent_lightness),
-            paint.accent_hue
-        );
-
-        let bg_acc_overlay = oklcha(
-            background_accent_lightness,
-            // TODO: accent_chroma used to bypass the chroma_attenuator attenuation (when
-            //       it was not assigned from the fallback source of base_chroma) – check if the
-            //       new behavior (which ALWAYS applies the attenuator) is problematic or somehow
-            //       too different.
-            paint.accent_chroma as f32 * ThemeVarsOklch::chroma_attenuator(background_accent_lightness),
-            paint.accent_hue,
-            80.0
-        );
-
-        let bg_mg = oklch(
-            background_middleground_lightness,
-            paint.base_chroma as f32 * ThemeVarsOklch::chroma_attenuator(background_middleground_lightness),
-            paint.base_hue
-        );
-
-        let fg_1 = oklch(
-            foreground_1_lightness,
-            paint.base_chroma as f32 * ThemeVarsOklch::chroma_attenuator(foreground_1_lightness),
-            paint.base_hue
-        );
-
-        let fg_1_focus = format!("var({})", base.vars().foreground_1_focus_variable);
-        let fg_1_veil = oklcha(
-            foreground_1_lightness,
-            0.0,
-            0,
-            veil_alpha
-        );
-
-        let fg_2 = oklch(
-            foreground_2_lightness,
-            paint.base_chroma as f32 * ThemeVarsOklch::chroma_attenuator(foreground_2_lightness),
-            paint.base_hue
-        );
-
-        let fg_3 = oklch(
-            foreground_3_lightness,
-            paint.base_chroma as f32 * ThemeVarsOklch::chroma_attenuator(foreground_3_lightness),
-            paint.base_hue
-        );
-
-        let fg_3_focus = format!("var({})", base.vars().foreground_3_focus_variable);
-        let fg_acc = oklch(
-            foreground_accent_lightness,
-            0.0,
-            0
-        );
-
-        let fg_mg = oklch(
-            foreground_middleground_lightness,
-            paint.base_chroma as f32 * ThemeVarsOklch::chroma_attenuator(foreground_middleground_lightness),
-            paint.base_hue
-        );
-
-        let mg = oklch(
-            middleground_lightness,
-            paint.base_chroma as f32 * ThemeVarsOklch::chroma_attenuator(middleground_lightness),
-            paint.base_hue
-        );
-
-        let mg_acc = oklch(
-            middleground_accent_lightness,
-            // TODO: accent_chroma used to bypass the chroma_attenuator attenuation (when
-            //       it was not assigned from the fallback source of base_chroma) – check if the
-            //       new behavior (which ALWAYS applies the attenuator) is problematic or somehow
-            //       too different.
-            paint.accent_chroma as f32 * ThemeVarsOklch::chroma_attenuator(middleground_accent_lightness),
-            paint.accent_hue
-        );
-
-        let mg_acc_overlay = oklcha(
-            middleground_accent_lightness,
-            // TODO: accent_chroma used to bypass the chroma_attenuator attenuation (when
-            //       it was not assigned from the fallback source of base_chroma) – check if the
-            //       new behavior (which ALWAYS applies the attenuator) is problematic or somehow
-            //       too different.
-            paint.accent_chroma as f32 * ThemeVarsOklch::chroma_attenuator(middleground_accent_lightness),
-            paint.accent_hue,
-            80.0
-        );
+        let bg_1 = theme_oklch.bg_1.css();
+        let bg_1_80 = theme_oklch.bg_1.alpha(OkaPercent(80.0)).css();
+        let bg_1_90 = theme_oklch.bg_1.alpha(OkaPercent(90.0)).css();
+        let bg_2 = theme_oklch.bg_2.css();
+        let bg_2_80 = theme_oklch.bg_2.alpha(OkaPercent(80.0)).css();
+        let bg_3 = theme_oklch.bg_3.css();
+        let bg_acc = theme_oklch.bg_acc.css();
+        let bg_acc_80 = theme_oklch.bg_acc.alpha(OkaPercent(80.0)).css();
+        let bg_mg = theme_oklch.bg_mg.css();
+        let fg_1 = theme_oklch.fg_1.css();
+        let fg_1_focus = format!("var({})", theme_oklch.fg_1_focus_var);
+        let fg_1_veil = theme_oklch.fg_1_veil.css();
+        let fg_2 = theme_oklch.fg_2.css();
+        let fg_3 = theme_oklch.fg_3.css();
+        let fg_3_focus = format!("var({})", theme_oklch.fg_3_focus_var);
+        let fg_acc = theme_oklch.fg_acc.chroma(OkcPercent(0.0)).hue(OkhDegrees(0.0)).css();
+        let fg_mg = theme_oklch.fg_mg.css();
+        let mg = theme_oklch.mg.css();
+        let mg_acc = theme_oklch.mg_acc.css();
+        let mg_acc_80 = theme_oklch.mg_acc.alpha(OkaPercent(80.0)).css();
 
         formatdoc!(r#"
             {bg_overlay}
             --{prefix}bg-1: {bg_1};
             --{prefix}bg-1-90: {bg_1_90};
-            --{prefix}bg-1-overlay: {bg_1_overlay};
+            --{prefix}bg-1-80: {bg_1_80};
             --{prefix}bg-2: {bg_2};
-            --{prefix}bg-2-overlay: {bg_2_overlay};
+            --{prefix}bg-2-80: {bg_2_80};
             --{prefix}bg-3: {bg_3};
             --{prefix}bg-acc: {bg_acc};
-            --{prefix}bg-acc-overlay: {bg_acc_overlay};
+            --{prefix}bg-acc-80: {bg_acc_80};
             --{prefix}bg-mg: {bg_mg};
             --{prefix}fg-1: {fg_1};
             --{prefix}fg-1-focus: {fg_1_focus};
@@ -317,7 +196,7 @@ impl ProcTheme {
             --{prefix}fg-mg: {fg_mg};
             --{prefix}mg: {mg};
             --{prefix}mg-acc: {mg_acc};
-            --{prefix}mg-acc-overlay: {mg_acc_overlay};
+            --{prefix}mg-acc-80: {mg_acc_80};
         "#)
     }
 

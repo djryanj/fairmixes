@@ -11,6 +11,7 @@ mod build;
 mod create_artist;
 mod create_catalog;
 mod editor_config;
+mod editor_serde;
 mod fold;
 mod from_editor;
 mod from_editor_extended;

@@ -84,7 +84,7 @@ button.link {
 .player button[disabled] { color: var(--bg-3); }
 .player .elements {
     align-items: center;
-    background: var(--bg-1-overlay);
+    background: var(--bg-1-80);
     border-bottom-left-radius: .3rem;
     border-bottom-right-radius: .3rem;
     display: flex;

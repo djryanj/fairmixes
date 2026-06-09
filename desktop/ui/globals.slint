@@ -5,6 +5,8 @@ import {
     ActivePane,
     AttributeData,
     ContextId,
+    EditorThemePaint,
+    EditorThemePalette,
     Id,
     LabelsAndValues,
     NavigationMode,
@@ -49,6 +51,12 @@ export global Globals  {
         values: [string]
     );
 
+    pure callback preview_palette(
+        dark: bool,
+        theme_paint: EditorThemePaint
+    ) -> EditorThemePalette;
+
+    callback select_background_image(source_path: string) -> string;
     callback select_image(id: Id) -> bool;
 
     callback update_log();

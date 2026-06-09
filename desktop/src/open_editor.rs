@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Simon Repp
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::rc::Rc;
 use std::sync::{Arc, Mutex};
 use std::thread;
@@ -10,6 +10,7 @@ use indoc::formatdoc;
 use rfd::FileDialog;
 use slint::{
     CloseRequestResponse,
+    Color,
     ComponentHandle,
     Model,
     ModelRc,
@@ -21,9 +22,11 @@ use slint::{
 use faircamp_core::{
     Cache,
     Context,
+    Oklch,
     Processing,
     ProcessingMessageCategory,
-    Site
+    Site,
+    ThemeBase
 };
 
 use crate::{
@@ -34,6 +37,7 @@ use crate::{
     EditorActions,
     EditorConfig,
     EditorState,
+    EditorThemePalette,
     EditorWindow,
     Globals,
     GuiContext,
@@ -47,6 +51,7 @@ use crate::about;
 use crate::build;
 use crate::create_artist;
 use crate::create_catalog;
+use crate::editor_serde;
 use crate::fold;
 use crate::gui_reporter;
 use crate::navigation_data;
@@ -317,6 +322,130 @@ fn activate_editor_window(
         }
     });
 
+    {
+        let gui_context = Arc::clone(&gui_context);
+        let editor_window_weak = editor_window.as_weak();
+
+        globals.on_select_background_image(move |source_path| {
+            let start_dir  = gui_context.context.site_dir
+                .join(&source_path);
+
+            let file_option = FileDialog::new()
+                .add_filter("Supported image (.gif|.jpg|.jpeg|.png|.webp)", &["gif", "jpg", "jpeg", "png", "webp"])
+                .set_directory(start_dir)
+                .pick_file();
+
+            if let Some(absolute_path) = file_option {
+                let editor_window = editor_window_weak.unwrap();
+
+                // TODO: If the image is outside of the site directory we need to
+                // copy the file! (here and also for selecting regular images)
+                // Technically we could (should maybe?) also catch this in our
+                // FromManifest implementations for images - check if the path
+                // lies within the site directory
+
+                let absolute_dir = gui_context.context.site_dir.join(&source_path);
+
+                // We walk upwards from the (manifest) dir to find the first common
+                // directory with the image path, and then we build the final user
+                // path (which we write to the manifest) by concatenating the path
+                // upwards we took (e.g. "../../") with the rest of the path that
+                // leads to the image from there.
+                absolute_dir
+                    .ancestors()
+                    .enumerate()
+                    .find_map(|(distance, ancestor)| {
+                        if let Ok(remainder) = absolute_path.strip_prefix(ancestor) {
+                            let user_path = Path::new(&"../".repeat(distance)).join(remainder);
+                            Some(user_path.display().to_string().into())
+                        } else {
+                            None
+                        }
+                    })
+                    .unwrap()
+            } else {
+                SharedString::new()
+            }
+        });
+    }
+
+    globals.on_preview_palette(move |dark, editor_theme_paint| {
+        fn slint_color(oklch: &Oklch) -> Color {
+            // Convert from our 0-100% range to slint's 0-1 range
+            let l = oklch.l.0 / 100.0;
+
+            // Convert from our 0-100% range to slint's 0-"~0.4" range¹,
+            // but we only go up to 0.37 because according to a more
+            // in-depth source² oklch does never exceed 0.37 in P3 or
+            // sRGB.
+            // (¹ https://evilmartians.com/chronicles/oklch-in-css-why-quit-rgb-hsl)
+            // (² https://docs.rs/slint/latest/slint/struct.Color.html#method.from_oklch)
+            let c = (oklch.c.0 / 100.0) * 0.37;
+
+            let h = oklch.h.0;
+
+            let a = match &oklch.a {
+                Some(a) => a.0,
+                None => 1.0
+            };
+
+            Color::from_oklch(l, c, h, a)
+        }
+
+        fn unpack_or_default(default: i32, number: i32) -> i32 {
+            if number == -1 {
+                default
+            } else {
+                number
+            }
+        }
+
+        let accent_brightening = unpack_or_default(50, editor_theme_paint.accent_brightening) as u8;
+        let base_chroma = unpack_or_default(0, editor_theme_paint.base_chroma) as u8;
+        let base_hue = unpack_or_default(0, editor_theme_paint.base_hue) as u16;
+        let dynamic_range = unpack_or_default(0, editor_theme_paint.dynamic_range) as u8;
+
+        let accent_chroma = unpack_or_default(base_chroma as i32, editor_theme_paint.accent_chroma) as u8;
+        let accent_hue = unpack_or_default(base_hue as i32, editor_theme_paint.accent_hue) as u16;
+
+        let theme_base = if dark { ThemeBase::Dark } else { ThemeBase::Light };
+
+        let theme_oklch = theme_base.params().compute(
+            accent_brightening,
+            accent_chroma,
+            accent_hue,
+            base_chroma,
+            base_hue,
+            dynamic_range
+        );
+
+        let bg_1 = slint_color(&theme_oklch.bg_1);
+        let bg_2 = slint_color(&theme_oklch.bg_2);
+        let bg_3 = slint_color(&theme_oklch.bg_3);
+        let bg_acc = slint_color(&theme_oklch.bg_acc);
+        let bg_mg = slint_color(&theme_oklch.bg_mg);
+        let fg_1 = slint_color(&theme_oklch.fg_1);
+        let fg_2 = slint_color(&theme_oklch.fg_2);
+        let fg_3 = slint_color(&theme_oklch.fg_3);
+        let fg_mg = slint_color(&theme_oklch.fg_mg);
+        let mg = slint_color(&theme_oklch.mg);
+        let mg_acc = slint_color(&theme_oklch.mg_acc);
+
+        EditorThemePalette {
+            bg_1,
+            bg_2,
+            bg_3,
+            bg_acc,
+            bg_mg,
+            fg_1,
+            fg_2,
+            fg_3,
+            fg_mg,
+            mg,
+            mg_acc
+        }
+    });
+
     globals.on_open_in_file_browser({
         let gui_context_moving = Arc::clone(&gui_context);
 
@@ -380,21 +509,26 @@ fn activate_editor_window(
     // AttributesField-related globals
 
     globals.on_deserialize_attributes(move |string| {
-        let mut lines = string.lines().peekable();
         let mut attributes = Vec::new();
 
-        while lines.peek().is_some() {
-            let key = lines.next().unwrap().into();
-            let value = lines.next().unwrap().into();
+        if !string.is_empty() {
+            let mut split_iter = string.split('\n').peekable();
 
-            let attribute = AttributeData {
-                key,
-                value
-            };
+            while split_iter.peek().is_some() {
+                let key = split_iter.next().unwrap().into();
+                let value = split_iter.next().unwrap().into();
 
-            attributes.push(attribute);
+                let attribute = AttributeData {
+                    key,
+                    value
+                };
+
+                attributes.push(attribute);
+            }
         }
 
+        // If there are no attributes yet, we add an empty one for the user to
+        // fill out right away
         if attributes.is_empty() {
             let attribute = AttributeData {
                 key: SharedString::new(),
@@ -445,7 +579,7 @@ fn activate_editor_window(
     globals.on_deserialize_items(move |string| {
         let mut items = Vec::new();
 
-        for line in string.lines() {
+        for line in string.split('\n') {
             items.push(SharedString::from(line));
         }
 
@@ -519,6 +653,10 @@ fn activate_editor_window(
 
     let site_languages_data = LabelsAndValues::from_faircamp_translations();
     globals.set_site_languages(site_languages_data);
+
+    // Bind de/serialization callbacks in editor
+
+    editor_serde::bind(&editor_window);
 
     // Bind on_toggle_folded handler that is called when the user
     // folds/unfolds things in the navigation sidebar

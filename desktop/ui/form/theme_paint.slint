@@ -1,0 +1,429 @@
+// SPDX-FileCopyrightText: 2026 Simon Repp
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+import { Button, CheckBox, Slider } from "std-widgets.slint";
+
+import { DocsLink } from "docs_link.slint";
+import { EditorSerde } from "editor_serde.slint";
+import { Globals } from "globals.slint";
+import {
+    DocsData,
+    EditorThemePaint,
+    EditorThemePalette,
+    OptionData
+} from "model.slint";
+import { SavedHint } from "saved_hint.slint";
+
+component BackgroundImage {
+    property <string> local_value: value;
+    in property <string> source_path;
+    in-out property <string> value;
+
+    VerticalLayout {
+        spacing: 0.5rem;
+
+        Text {
+            text: @tr("Background Image");
+        }
+
+        HorizontalLayout {
+            spacing: 1.2rem;
+
+            check_box := CheckBox {
+                checked: !value.is-empty;
+                toggled => {
+                    if self.checked {
+                        value = local_value;
+                    } else {
+                        value = "";
+                    }
+                }
+            }
+
+            if !local_value.is-empty : Image {
+                source: Globals.image(local_value, source_path);
+            }
+
+            button := Button {
+                text: @tr("Select image");
+
+                clicked => {
+                    let user_path = Globals.select_background_image(source_path);
+
+                    if !user_path.is-empty {
+                        // TODO: Slint seems to have a bug that surfaces here: If we simply assign
+                        // user_path to local_value and value with two regular assignments, there
+                        // is a moved-value compilation error at a late stage of slint's code
+                        // generation process. To work around this we force a new allocation by
+                        // interpolating user_path into an otherwise empty string.
+                        local_value = "\{user_path}";
+                        value = user_path;
+                    }
+                }
+            }
+        }
+    }
+}
+
+component ColorSwatch inherits Rectangle {
+    border-radius: 3px;
+    height: 1.5rem;
+    width: 1.5rem;
+}
+
+component NumberProperty {
+    in property <int> default;
+    in property <bool> initial_focus: false;
+    in property <int> maximum;
+    in property <int> minimum;
+    in property <string> name;
+    in-out property <int> value;
+
+    VerticalLayout {
+        spacing: 1.5rem;
+
+        Text {
+            font-weight: 500;
+            text: name;
+        }
+
+        HorizontalLayout {
+            spacing: 0.5rem;
+
+            check_box := CheckBox {
+                checked: value >= 0;
+                toggled => {
+                    if self.checked {
+                        value = slider.value;
+                    } else {
+                        value = -1;
+                    }
+                }
+            }
+
+            slider := Slider {
+                enabled: value >= 0;
+                maximum: maximum;
+                minimum: minimum;
+                value: value >= 0 ? value : default;
+
+                changed(new_value) => {
+                    if check_box.checked {
+                        value = new_value;
+                    }
+                }
+            }
+        }
+    }
+
+    Timer {
+        interval: 1ms;
+        triggered => {
+            if initial_focus {
+                check_box.focus();
+            }
+
+            self.stop();
+        }
+    }
+}
+
+component ThemePaintVisual {
+    in property <bool> dark;
+    in property <EditorThemePaint> theme_paint;
+
+    property <EditorThemePalette> theme_palette: Globals.preview_palette(dark, theme_paint);
+
+    HorizontalLayout {
+        spacing: 0.2rem;
+
+        ColorSwatch { background: theme_palette.bg_acc; }
+        ColorSwatch { background: theme_palette.mg_acc; }
+        ColorSwatch { background: theme_palette.bg_1; }
+        ColorSwatch { background: theme_palette.bg_2; }
+        ColorSwatch { background: theme_palette.bg_3; }
+        ColorSwatch { background: theme_palette.bg_mg; }
+        ColorSwatch { background: theme_palette.mg; }
+        ColorSwatch { background: theme_palette.fg_mg; }
+        ColorSwatch { background: theme_palette.fg_3; }
+        ColorSwatch { background: theme_palette.fg_2; }
+        ColorSwatch { background: theme_palette.fg_1; }
+    }
+}
+
+export component ThemePaint inherits VerticalLayout {
+    in property <bool> dark;
+    in property <DocsData> docs;
+    in property <string> label;
+    in property <OptionData> option;
+
+    property <string> active_valid: option.valid.length > 0 ? option.valid[option.valid.length - 1] : "";
+    property <int> active_valid_index: option.valid.length > 0 ? option.valid.length - 1 : 0;
+    property <EditorThemePaint> theme_paint: EditorSerde.deserialize_theme_paint(active_valid);
+    property <bool> edit_mode: false;
+    property <EditorThemePaint> empty_theme_paint: {
+        accent_brightening: -1,
+        accent_chroma: -1,
+        accent_hue: -1,
+        background_alpha: -1,
+        background_image: "",
+        base_chroma: -1,
+        base_hue: -1,
+        dynamic_range: -1
+    };
+
+    function save() {
+        let serialized = EditorSerde.serialize_theme_paint(theme_paint);
+
+        if serialized.is-empty {
+            if active_valid.is-empty {
+                saved_hint.trigger();
+                edit_mode = false;
+            } else {
+                let success = Globals.persist_set(
+                    option.id,
+                    active_valid_index,
+                    ""
+                );
+
+                if success {
+                    saved_hint.trigger();
+                    edit_mode = false;
+                }
+            }
+        } else {
+            let success = Globals.persist_set(
+                option.id,
+                active_valid_index,
+                serialized
+            );
+
+            if success {
+                saved_hint.trigger();
+                edit_mode = false;
+            }
+        }
+    }
+
+    spacing: 1rem;
+
+    HorizontalLayout {
+        alignment: space-between;
+
+        HorizontalLayout {
+            spacing: 1rem;
+
+            Text {
+                font-size: 1.1rem;
+                text: label;
+            }
+
+            saved_hint := SavedHint { }
+        }
+
+        DocsLink {
+            docs: docs;
+        }
+    }
+
+    for valid[index] in option.valid : HorizontalLayout {
+        if index != active_valid_index: HorizontalLayout {
+            alignment: start;
+            spacing: 1rem;
+
+            Text {
+                text: @tr("Unused setting (overridden by a subsequent re-declaration):");
+            }
+
+            Text {
+                text: valid;
+            }
+
+            Button {
+                text: @tr("Discard");
+
+                clicked => {
+                    Globals.persist_set(
+                        option.id,
+                        index,
+                        ""
+                    );
+                }
+            }
+        }
+    }
+
+    if !edit_mode : HorizontalLayout {
+        spacing: 1rem;
+
+        if !active_valid.is-empty : VerticalLayout {
+            ThemePaintVisual {
+                dark: dark;
+                theme_paint: theme_paint;
+            }
+        }
+
+        if active_valid.is-empty : HorizontalLayout {
+            spacing: 1rem;
+
+            ThemePaintVisual {
+                dark: dark;
+                theme_paint: EditorSerde.deserialize_theme_paint(option.default_chain[0].value);
+            }
+
+            // TODO: Visualize further (overridden) default themes
+        }
+
+        Button {
+            text: active_valid.is-empty ? @tr("Override") : @tr("Edit");
+
+            clicked => {
+                edit_mode = true;
+            }
+        }
+    }
+
+    if edit_mode : VerticalLayout {
+        spacing: 1rem;
+
+        ThemePaintVisual {
+            dark: dark;
+            theme_paint: theme_paint;
+        }
+
+        NumberProperty {
+            default: 0;
+            maximum: 100;
+            minimum: 0;
+            name: @tr("Dynamic Range (from shaded greys/colors to high contrast black/white) (0-100%)");
+            value <=> theme_paint.dynamic_range;
+        }
+
+        NumberProperty {
+            default: 0;
+            maximum: 100;
+            minimum: 0;
+            name: @tr("Base Chroma (Colorfulness) (0-100%)");
+            value <=> theme_paint.base_chroma;
+        }
+
+        NumberProperty {
+            default: 0;
+            maximum: 360;
+            minimum: 0;
+            name: @tr("Base Hue (0-360°)");
+            value <=> theme_paint.base_hue;
+        }
+
+        NumberProperty {
+            default: 50;
+            initial_focus: true;
+            maximum: 100;
+            minimum: 0;
+            name: @tr("Accent Brightening (0-100%)");
+            value <=> theme_paint.accent_brightening;
+        }
+
+        NumberProperty {
+            default: 0;
+            maximum: 100;
+            minimum: 0;
+            name: @tr("Accent Chroma (Colorfulness) (0-100%)");
+            value <=> theme_paint.accent_chroma;
+        }
+
+        NumberProperty {
+            default: 0;
+            maximum: 360;
+            minimum: 0;
+            name: @tr("Accent Hue (0-360°)");
+            value <=> theme_paint.accent_hue;
+        }
+
+        NumberProperty {
+            default: 10;
+            maximum: 100;
+            minimum: 0;
+            name: @tr("Background Alpha: From fully transparent (0%) to fully opaque (100%)");
+            value <=> theme_paint.background_alpha;
+        }
+
+        BackgroundImage {
+            source_path: option.id.source_path;
+            value <=> theme_paint.background_image;
+        }
+
+        if edit_mode : HorizontalLayout {
+            spacing: 1rem;
+
+            Button {
+                clicked => save();
+                text: @tr("Save");
+            }
+
+            Button {
+                text: @tr("Cancel");
+
+                clicked => {
+                    edit_mode = false;
+                    theme_paint = EditorSerde.deserialize_theme_paint(active_valid);
+                }
+            }
+
+            Button {
+                text: @tr("Clear");
+
+                clicked => {
+                    theme_paint = empty_theme_paint;
+                }
+            }
+
+            if !active_valid.is-empty : Button {
+                text: @tr("Delete setting");
+
+                clicked => {
+                    let success = Globals.persist_set(
+                        option.id,
+                        active_valid_index,
+                        ""
+                    );
+
+                    if success {
+                        saved_hint.trigger();
+                        edit_mode = false;
+                        theme_paint = empty_theme_paint;
+                    }
+                }
+            }
+        }
+    }
+
+    for invalid_option[index] in option.invalid: HorizontalLayout {
+        spacing: 1rem;
+
+        VerticalLayout {
+            spacing: 0.5rem;
+
+            Text {
+                color: red;
+                text: invalid_option.error;
+            }
+
+            Text {
+                text: invalid_option.content;
+            }
+        }
+
+        Button {
+            text: @tr("Discard");
+
+            clicked => {
+                Globals.persist_set(
+                    option.id,
+                    -1 - index,
+                    ""
+                );
+            }
+        }
+    }
+}

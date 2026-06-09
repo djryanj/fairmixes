@@ -25,7 +25,7 @@ use crate::{
 };
 
 #[derive(Clone, Debug)]
-pub struct ThemeOptions {
+pub struct ThemeSettings {
     pub cover_generator: Setting<MaybeScopedSetting, CoverGenerator>,
     pub dark: Setting<MaybeScopedSetting, ThemePaint>,
     pub font: Setting<MaybeScopedSetting, ThemeFont>,
@@ -35,7 +35,7 @@ pub struct ThemeOptions {
     pub waveforms: Setting<MaybeScopedSetting, Waveforms>
 }
 
-impl ThemeOptions {
+impl ThemeSettings {
     pub const ALLOWED_KEYS: &[&str] = &[
         "theme.cover_generator",
         "theme.dark",
@@ -117,7 +117,7 @@ impl ThemeOptions {
             "theme.round_corners" => self.round_corners.from_manifest(element, explicit_scope),
             "theme.waveforms" => self.waveforms.from_manifest(element, explicit_scope),
             _ => {
-                let error = UnrecognizedOptionError::bad_key(ThemeOptions::ALLOWED_KEYS);
+                let error = UnrecognizedOptionError::bad_key(ThemeSettings::ALLOWED_KEYS);
                 return Err(error);
             }
         }
@@ -125,15 +125,15 @@ impl ThemeOptions {
         Ok(())
     }
 
-    pub fn new(scope: Scope) -> ThemeOptions {
-        ThemeOptions {
-            cover_generator: Setting::new("cover_generator", scope),
-            dark: Setting::new("dark", scope),
-            font: Setting::new("font", scope),
-            mode: Setting::new("mode", scope),
-            light: Setting::new("light", scope),
-            round_corners: Setting::new("round_corners", scope),
-            waveforms: Setting::new("waveforms", scope)
+    pub fn new(scope: Scope) -> ThemeSettings {
+        ThemeSettings {
+            cover_generator: Setting::new("theme.cover_generator", scope),
+            dark: Setting::new("theme.dark", scope),
+            font: Setting::new("theme.font", scope),
+            mode: Setting::new("theme.mode", scope),
+            light: Setting::new("theme.light", scope),
+            round_corners: Setting::new("theme.round_corners", scope),
+            waveforms: Setting::new("theme.waveforms", scope)
         }
     }
 }

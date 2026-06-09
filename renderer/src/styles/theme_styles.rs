@@ -262,12 +262,12 @@ fn generate_vars(theme: &ProcTheme) -> String {
                         {bg_overlay}
                         --bg-1: var(--dark, var(--dark-bg-1)) var(--light, var(--light-bg-1));
                         --bg-1-90: var(--dark, var(--dark-bg-1-90)) var(--light, var(--light-bg-1-90));
-                        --bg-1-overlay: var(--dark, var(--dark-bg-1-overlay)) var(--light, var(--light-bg-1-overlay));
+                        --bg-1-80: var(--dark, var(--dark-bg-1-80)) var(--light, var(--light-bg-1-80));
                         --bg-2: var(--dark, var(--dark-bg-2)) var(--light, var(--light-bg-2));
-                        --bg-2-overlay: var(--dark, var(--dark-bg-2-overlay)) var(--light, var(--light-bg-2-overlay));
+                        --bg-2-80: var(--dark, var(--dark-bg-2-80)) var(--light, var(--light-bg-2-80));
                         --bg-3: var(--dark, var(--dark-bg-3)) var(--light, var(--light-bg-3));
                         --bg-acc: var(--dark, var(--dark-bg-acc)) var(--light, var(--light-bg-acc));
-                        --bg-acc-overlay: var(--dark, var(--dark-bg-acc-overlay)) var(--light, var(--light-bg-acc-overlay));
+                        --bg-acc-80: var(--dark, var(--dark-bg-acc-80)) var(--light, var(--light-bg-acc-80));
                         --bg-mg: var(--dark, var(--dark-bg-mg)) var(--light, var(--light-bg-mg));
                         --fg-1: var(--dark, var(--dark-fg-1)) var(--light, var(--light-fg-1));
                         --fg-1-focus: var(--dark, var(--dark-fg-1-focus)) var(--light, var(--light-fg-1-focus));
@@ -279,7 +279,7 @@ fn generate_vars(theme: &ProcTheme) -> String {
                         --fg-mg: var(--dark, var(--dark-fg-mg)) var(--light, var(--light-fg-mg));
                         --mg: var(--dark, var(--dark-mg)) var(--light, var(--light-mg));
                         --mg-acc: var(--dark, var(--dark-mg-acc)) var(--light, var(--light-mg-acc));
-                        --mg-acc-overlay: var(--dark, var(--dark-mg-acc-overlay)) var(--light, var(--light-mg-acc-overlay));
+                        --mg-acc-80: var(--dark, var(--dark-mg-acc-80)) var(--light, var(--light-mg-acc-80));
                     }}
                 }}
             "#)

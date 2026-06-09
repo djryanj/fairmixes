@@ -1,0 +1,9 @@
+// SPDX-FileCopyrightText: 2026 Simon Repp
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+import { EditorThemePaint } from "model.slint";
+
+export global EditorSerde  {
+    pure callback deserialize_theme_paint(string: string) -> EditorThemePaint;
+    pure callback serialize_theme_paint(theme_paint: EditorThemePaint) -> string;
+}

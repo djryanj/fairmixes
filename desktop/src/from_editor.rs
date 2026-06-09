@@ -31,7 +31,6 @@ use faircamp_core::{
     Synopsis,
     ThemeFont,
     ThemeMode,
-    ThemePaint,
     TrackNumbering,
     TrackOrder,
     UrlSeed,
@@ -369,13 +368,6 @@ impl FromEditor for TrackOrder {
     }
 }
 
-impl FromEditor for ThemePaint {
-    fn from_editor(string: &str) -> Option<ThemePaint> {
-        // TODO: Implement
-        todo!()
-    }
-}
-
 impl FromEditor for u32 {
     fn from_editor(string: &str) -> Option<u32> {
         let trimmed = string.trim();
@@ -405,12 +397,12 @@ impl FromEditor for Vec<DownloadLink> {
         if string.is_empty() {
             None
         } else {
-            let mut lines = string.lines().peekable();
+            let mut split_iter = string.split('\n').peekable();
             let mut links = Vec::new();
 
-            while lines.peek().is_some() {
-                let label = lines.next().unwrap().trim();
-                let target = lines.next().unwrap().trim();
+            while split_iter.peek().is_some() {
+                let label = split_iter.next().unwrap().trim();
+                let target = split_iter.next().unwrap().trim();
 
                 if target.is_empty() {
                     continue;
@@ -435,12 +427,12 @@ impl FromEditor for Vec<Link> {
         if string.is_empty() {
             None
         } else {
-            let mut lines = string.lines().peekable();
+            let mut split_iter = string.split('\n').peekable();
             let mut links = Vec::new();
 
-            while lines.peek().is_some() {
-                let label = lines.next().unwrap().trim();
-                let target = lines.next().unwrap().trim();
+            while split_iter.peek().is_some() {
+                let label = split_iter.next().unwrap().trim();
+                let target = split_iter.next().unwrap().trim();
 
                 if target.is_empty() {
                     continue;

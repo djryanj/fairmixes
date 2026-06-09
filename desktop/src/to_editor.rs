@@ -258,8 +258,33 @@ impl ToEditor for ThemeMode {
 
 impl ToEditor for ThemePaint {
     fn to_editor(&self) -> SharedString {
-        // TODO: Implement
-        SharedString::from("TODO")
+        let mut encoded = Vec::new();
+
+        fn push(encoded: &mut Vec<String>, value_option: Option<impl ToString>) {
+            match value_option {
+                Some(value) => encoded.push(value.to_string()),
+                None => encoded.push(String::new()),
+            }
+        }
+
+        // IMPORTANT: The order must be kept in sync with how we decode this
+        // in the corresponding FromEditorExtended trait implementation
+
+        push(&mut encoded, self.accent_brightening);
+        push(&mut encoded, self.accent_chroma);
+        push(&mut encoded, self.accent_hue);
+        push(&mut encoded, self.background_alpha);
+
+        push(
+            &mut encoded,
+            self.background_image.as_ref().map(|image_reference| &image_reference.user_path)
+        );
+
+        push(&mut encoded, self.base_chroma);
+        push(&mut encoded, self.base_hue);
+        push(&mut encoded, self.dynamic_range);
+
+        SharedString::from(&encoded.join("\n"))
     }
 }
 

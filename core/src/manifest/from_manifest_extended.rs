@@ -51,13 +51,12 @@ impl FromManifestExtended for ImageReference {
                     true => {
                         let source_path = absolute_path
                             .strip_prefix(&context.site_dir)
-                            .unwrap()
-                            .to_path_buf();
+                            .unwrap();
 
                         let obtained_image = cache
                             .lock()
                             .unwrap()
-                            .get_or_create_image_view(context, &source_path);
+                            .get_or_create_image_view(context, source_path);
 
                         let image_reference = ImageReference::new(
                             obtained_image,
@@ -185,20 +184,34 @@ impl FromManifestExtended for ThemePaint {
                         }
                     }
                     "background_image" => {
-                        if let Some(path_relative_to_manifest) = attribute.value() {
-                            let absolute_path = dir.join(&path_relative_to_manifest);
+                        if let Some(value) = attribute.value() {
+                            let absolute_path = dir.join(&value);
 
                             if absolute_path.exists() {
-                                let path_relative_to_catalog = absolute_path.strip_prefix(&context.site_dir).unwrap();
-                                let image = cache.lock().unwrap().get_or_create_image_view(context, path_relative_to_catalog);
-                                theme_paint.background_image = Some(image);
+                                let user_path = value.to_string();
+
+                                let source_path = absolute_path
+                                    .strip_prefix(&context.site_dir)
+                                    .unwrap();
+
+                                let obtained_image = cache
+                                    .lock()
+                                    .unwrap()
+                                    .get_or_create_image_view(context, source_path);
+
+                                let image_reference = ImageReference::new(
+                                    obtained_image,
+                                    user_path
+                                );
+
+                                theme_paint.background_image = Some(image_reference);
                             } else {
                                 fn message(data: &CustomMessageData, _key: &str, _scope: &DerivedScope) -> String {
-                                    let path_relative_to_manifest = data.string();
-                                    format!("Invalid background_image setting value '{path_relative_to_manifest}' (The referenced file was not found)")
+                                    let absolute_path = data.string();
+                                    format!("The referenced file {absolute_path} was not found.")
                                 }
 
-                                let data = CustomMessageData::String(path_relative_to_manifest.to_string());
+                                let data = CustomMessageData::String(absolute_path.display().to_string());
 
                                 return Err(InvalidOptionError::CustomMessage { data, message });
                             }

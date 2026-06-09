@@ -153,10 +153,10 @@ function updateCssVariables() {
         background3LightnessRange, // based on dynamicRange
         backgroundAccentLightnessRange, // based on accentBrightening
         backgroundMiddlegroundLightnessRange, // based on dynamicRange
-        foreground1FocusVariable,
+        foreground1FocusVar,
         foreground1Lightness,
         foreground2Lightness,
-        foreground3FocusVariable,
+        foreground3FocusVar,
         foreground3Lightness,
         foregroundAccentLightness,
         foregroundMiddlegroundLightness,
@@ -203,30 +203,30 @@ function updateCssVariables() {
     set('--bg-overlay', oklch(background1Lightness, baseChroma * chromaAttenuator(background1Lightness), baseHue, 100 - backgroundAlpha));
     set('--bg-1', oklch(background1Lightness, baseChroma * chromaAttenuator(background1Lightness), baseHue));
     set('--bg-1-90', oklch(background1Lightness, baseChroma * chromaAttenuator(background1Lightness), baseHue, 90));
-    set('--bg-1-overlay', oklch(background1Lightness, baseChroma * chromaAttenuator(background1Lightness), baseHue, 80));
+    set('--bg-1-80', oklch(background1Lightness, baseChroma * chromaAttenuator(background1Lightness), baseHue, 80));
     set('--bg-2', oklch(background2Lightness, baseChroma * chromaAttenuator(background2Lightness), baseHue));
-    set('--bg-2-overlay', oklch(background2Lightness, baseChroma * chromaAttenuator(background2Lightness), baseHue, 80));
+    set('--bg-2-80', oklch(background2Lightness, baseChroma * chromaAttenuator(background2Lightness), baseHue, 80));
     set('--bg-3', oklch(background3Lightness, baseChroma * chromaAttenuator(background3Lightness), baseHue));
     set('--bg-acc', oklch(backgroundAccentLightness, accentChroma !== null ? accentChroma : baseChroma * chromaAttenuator(backgroundAccentLightness), accentHue ?? baseHue));
-    set('--bg-acc-overlay', oklch(backgroundAccentLightness, accentChroma !== null ? accentChroma : baseChroma * chromaAttenuator(backgroundAccentLightness), accentHue ?? baseHue, 80));
+    set('--bg-acc-80', oklch(backgroundAccentLightness, accentChroma !== null ? accentChroma : baseChroma * chromaAttenuator(backgroundAccentLightness), accentHue ?? baseHue, 80));
     set('--bg-mg', oklch(backgroundMiddlegroundLightness, baseChroma * chromaAttenuator(backgroundMiddlegroundLightness), baseHue));
     set('--fg-1', oklch(foreground1Lightness, baseChroma * chromaAttenuator(foreground1Lightness), baseHue));
-    set('--fg-1-focus', `var(${foreground1FocusVariable})`);
+    set('--fg-1-focus', `var(${foreground1FocusVar})`);
     set('--fg-1-veil', oklch(foreground1Lightness, 0, 0, veilAlpha));
     set('--fg-2', oklch(foreground2Lightness, baseChroma * chromaAttenuator(foreground2Lightness), baseHue));
     set('--fg-3', oklch(foreground3Lightness, baseChroma * chromaAttenuator(foreground3Lightness), baseHue));
-    set('--fg-3-focus', `var(${foreground3FocusVariable})`);
+    set('--fg-3-focus', `var(${foreground3FocusVar})`);
     set('--fg-acc', oklch(foregroundAccentLightness, 0, 0));
     set('--fg-mg', oklch(foregroundMiddlegroundLightness, baseChroma * chromaAttenuator(foregroundMiddlegroundLightness), baseHue));
     set('--mg', oklch(middlegroundLightness, baseChroma * chromaAttenuator(middlegroundLightness), baseHue));
     set('--mg-acc', oklch(middlegroundAccentLightness, accentChroma !== null ? accentChroma : baseChroma * chromaAttenuator(middlegroundAccentLightness), accentHue ?? baseHue));
-    set('--mg-acc-overlay', oklch(middlegroundAccentLightness, accentChroma !== null ? accentChroma : baseChroma * chromaAttenuator(middlegroundAccentLightness), accentHue ?? baseHue, 80));
+    set('--mg-acc-80', oklch(middlegroundAccentLightness, accentChroma !== null ? accentChroma : baseChroma * chromaAttenuator(middlegroundAccentLightness), accentHue ?? baseHue, 80));
 
     set('--fg-1-theming-widget', oklch(foreground1Lightness, 0, 0));
     set('--fg-2-theming-widget', oklch(foreground2Lightness, 0, 0));
     set('--bg-1-theming-widget', oklch(background1Lightness, 0, 0));
-    set('--bg-1-overlay-theming-widget', oklch(background1Lightness, 0, 0, 90));
-    set('--bg-2-overlay-theming-widget', oklch(background2Lightness, 0, 0, 90));
+    set('--bg-1-80-theming-widget', oklch(background1Lightness, 0, 0, 90));
+    set('--bg-2-80-theming-widget', oklch(background2Lightness, 0, 0, 90));
     set('--mg-theming-widget', oklch(middlegroundLightness, 0, 0, 90));
 }
 

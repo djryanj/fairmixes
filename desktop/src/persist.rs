@@ -505,9 +505,27 @@ pub fn persist_artist(
                     SettingId::Searchable => persist_value(index, &mut artist_settings.searchable, &value),
                     SettingId::Synopsis => persist_value(index, &mut artist_settings.synopsis, &value),
                     SettingId::ThemeCoverGenerator => persist_value(index, &mut artist_settings.theme.cover_generator, &value),
-                    SettingId::ThemeDark => persist_value(index, &mut artist_settings.theme.dark, &value),
+                    SettingId::ThemeDark => {
+                        persist_value_extended(
+                            &gui_context.cache,
+                            &gui_context.context,
+                            index,
+                            &mut artist_settings.theme.dark,
+                            &artist_mut.source_path,
+                            &value
+                        )
+                    }
                     SettingId::ThemeFont => persist_value(index, &mut artist_settings.theme.font, &value),
-                    SettingId::ThemeLight => persist_value(index, &mut artist_settings.theme.light, &value),
+                    SettingId::ThemeLight => {
+                        persist_value_extended(
+                            &gui_context.cache,
+                            &gui_context.context,
+                            index,
+                            &mut artist_settings.theme.light,
+                            &artist_mut.source_path,
+                            &value
+                        )
+                    }
                     SettingId::ThemeMode => persist_value(index, &mut artist_settings.theme.mode, &value),
                     SettingId::ThemeRoundCorners => persist_value(index, &mut artist_settings.theme.round_corners, &value),
                     SettingId::ThemeWaveforms => persist_value(index, &mut artist_settings.theme.waveforms, &value),
@@ -595,9 +613,27 @@ pub fn persist_catalog(
                     SettingId::Synopsis => persist_value(index, &mut catalog_settings.synopsis, &value),
                     SettingId::Title => persist_value(index, &mut catalog_settings.title, &value),
                     SettingId::ThemeCoverGenerator => persist_value(index, &mut catalog_settings.theme.cover_generator, &value),
-                    SettingId::ThemeDark => persist_value(index, &mut catalog_settings.theme.dark, &value),
+                    SettingId::ThemeDark => {
+                        persist_value_extended(
+                            &gui_context.cache,
+                            &gui_context.context,
+                            index,
+                            &mut catalog_settings.theme.dark,
+                            &catalog_mut.source_path,
+                            &value
+                        )
+                    }
                     SettingId::ThemeFont => persist_value(index, &mut catalog_settings.theme.font, &value),
-                    SettingId::ThemeLight => persist_value(index, &mut catalog_settings.theme.light, &value),
+                    SettingId::ThemeLight => {
+                        persist_value_extended(
+                            &gui_context.cache,
+                            &gui_context.context,
+                            index,
+                            &mut catalog_settings.theme.light,
+                            &catalog_mut.source_path,
+                            &value
+                        )
+                    }
                     SettingId::ThemeMode => persist_value(index, &mut catalog_settings.theme.mode, &value),
                     SettingId::ThemeRoundCorners => persist_value(index, &mut catalog_settings.theme.round_corners, &value),
                     SettingId::ThemeWaveforms => persist_value(index, &mut catalog_settings.theme.waveforms, &value),
@@ -698,9 +734,27 @@ pub fn persist_multitrack(
                     SettingId::Searchable => persist_value(index, &mut multitrack_settings.searchable, &value),
                     SettingId::Synopsis => persist_value(index, &mut multitrack_settings.synopsis, &value),
                     SettingId::ThemeCoverGenerator => persist_value(index, &mut multitrack_settings.theme.cover_generator, &value),
-                    SettingId::ThemeDark => persist_value(index, &mut multitrack_settings.theme.dark, &value),
+                    SettingId::ThemeDark => {
+                        persist_value_extended(
+                            &gui_context.cache,
+                            &gui_context.context,
+                            index,
+                            &mut multitrack_settings.theme.dark,
+                            &multitrack_mut.source_path,
+                            &value
+                        )
+                    }
                     SettingId::ThemeFont => persist_value(index, &mut multitrack_settings.theme.font, &value),
-                    SettingId::ThemeLight => persist_value(index, &mut multitrack_settings.theme.light, &value),
+                    SettingId::ThemeLight => {
+                        persist_value_extended(
+                            &gui_context.cache,
+                            &gui_context.context,
+                            index,
+                            &mut multitrack_settings.theme.light,
+                            &multitrack_mut.source_path,
+                            &value
+                        )
+                    }
                     SettingId::ThemeMode => persist_value(index, &mut multitrack_settings.theme.mode, &value),
                     SettingId::ThemeRoundCorners => persist_value(index, &mut multitrack_settings.theme.round_corners, &value),
                     SettingId::ThemeWaveforms => persist_value(index, &mut multitrack_settings.theme.waveforms, &value),
@@ -734,9 +788,27 @@ pub fn persist_multitrack(
                     SettingId::SpeedControls => persist_value(index, &mut track_defaults.speed_controls, &value),
                     SettingId::StreamingQuality => persist_value(index, &mut track_defaults.streaming_quality, &value),
                     SettingId::ThemeCoverGenerator => persist_value(index, &mut track_defaults.theme.cover_generator, &value),
-                    SettingId::ThemeDark => persist_value(index, &mut track_defaults.theme.dark, &value),
+                    SettingId::ThemeDark => {
+                        persist_value_extended(
+                            &gui_context.cache,
+                            &gui_context.context,
+                            index,
+                            &mut track_defaults.theme.dark,
+                            &multitrack_mut.source_path,
+                            &value
+                        )
+                    }
                     SettingId::ThemeFont => persist_value(index, &mut track_defaults.theme.font, &value),
-                    SettingId::ThemeLight => persist_value(index, &mut track_defaults.theme.light, &value),
+                    SettingId::ThemeLight => {
+                        persist_value_extended(
+                            &gui_context.cache,
+                            &gui_context.context,
+                            index,
+                            &mut track_defaults.theme.light,
+                            &multitrack_mut.source_path,
+                            &value
+                        )
+                    }
                     SettingId::ThemeMode => persist_value(index, &mut track_defaults.theme.mode, &value),
                     SettingId::ThemeRoundCorners => persist_value(index, &mut track_defaults.theme.round_corners, &value),
                     SettingId::ThemeWaveforms => persist_value(index, &mut track_defaults.theme.waveforms, &value),
@@ -768,9 +840,27 @@ pub fn persist_multitrack(
                     SettingId::Price => persist_value(index, &mut universal_settings.price, &value),
                     SettingId::Searchable => persist_value(index, &mut universal_settings.searchable, &value),
                     SettingId::ThemeCoverGenerator => persist_value(index, &mut universal_settings.theme.cover_generator, &value),
-                    SettingId::ThemeDark => persist_value(index, &mut universal_settings.theme.dark, &value),
+                    SettingId::ThemeDark => {
+                        persist_value_extended(
+                            &gui_context.cache,
+                            &gui_context.context,
+                            index,
+                            &mut universal_settings.theme.dark,
+                            &multitrack_mut.source_path,
+                            &value
+                        )
+                    }
                     SettingId::ThemeFont => persist_value(index, &mut universal_settings.theme.font, &value),
-                    SettingId::ThemeLight => persist_value(index, &mut universal_settings.theme.light, &value),
+                    SettingId::ThemeLight => {
+                        persist_value_extended(
+                            &gui_context.cache,
+                            &gui_context.context,
+                            index,
+                            &mut universal_settings.theme.light,
+                            &multitrack_mut.source_path,
+                            &value
+                        )
+                    }
                     SettingId::ThemeMode => persist_value(index, &mut universal_settings.theme.mode, &value),
                     SettingId::ThemeRoundCorners => persist_value(index, &mut universal_settings.theme.round_corners, &value),
                     SettingId::ThemeWaveforms => persist_value(index, &mut universal_settings.theme.waveforms, &value),
@@ -838,9 +928,27 @@ pub fn persist_site(
                     SettingId::PodcastExplicit => persist_value(index, &mut artist_defaults.podcast.explicit, &value),
                     SettingId::Searchable => persist_value(index, &mut artist_defaults.searchable, &value),
                     SettingId::ThemeCoverGenerator => persist_value(index, &mut artist_defaults.theme.cover_generator, &value),
-                    SettingId::ThemeDark => persist_value(index, &mut artist_defaults.theme.dark, &value),
+                    SettingId::ThemeDark => {
+                        persist_value_extended(
+                            &gui_context.cache,
+                            &gui_context.context,
+                            index,
+                            &mut artist_defaults.theme.dark,
+                            &SourcePath::root_path(),
+                            &value
+                        )
+                    }
                     SettingId::ThemeFont => persist_value(index, &mut artist_defaults.theme.font, &value),
-                    SettingId::ThemeLight => persist_value(index, &mut artist_defaults.theme.light, &value),
+                    SettingId::ThemeLight => {
+                        persist_value_extended(
+                            &gui_context.cache,
+                            &gui_context.context,
+                            index,
+                            &mut artist_defaults.theme.light,
+                            &SourcePath::root_path(),
+                            &value
+                        )
+                    }
                     SettingId::ThemeMode => persist_value(index, &mut artist_defaults.theme.mode, &value),
                     SettingId::ThemeRoundCorners => persist_value(index, &mut artist_defaults.theme.round_corners, &value),
                     SettingId::ThemeWaveforms => persist_value(index, &mut artist_defaults.theme.waveforms, &value),
@@ -861,9 +969,27 @@ pub fn persist_site(
                     SettingId::PodcastExplicit => persist_value(index, &mut catalog_defaults.podcast.explicit, &value),
                     SettingId::Searchable => persist_value(index, &mut catalog_defaults.searchable, &value),
                     SettingId::ThemeCoverGenerator => persist_value(index, &mut catalog_defaults.theme.cover_generator, &value),
-                    SettingId::ThemeDark => persist_value(index, &mut catalog_defaults.theme.dark, &value),
+                    SettingId::ThemeDark => {
+                        persist_value_extended(
+                            &gui_context.cache,
+                            &gui_context.context,
+                            index,
+                            &mut catalog_defaults.theme.dark,
+                            &SourcePath::root_path(),
+                            &value
+                        )
+                    }
                     SettingId::ThemeFont => persist_value(index, &mut catalog_defaults.theme.font, &value),
-                    SettingId::ThemeLight => persist_value(index, &mut catalog_defaults.theme.light, &value),
+                    SettingId::ThemeLight => {
+                        persist_value_extended(
+                            &gui_context.cache,
+                            &gui_context.context,
+                            index,
+                            &mut catalog_defaults.theme.light,
+                            &SourcePath::root_path(),
+                            &value
+                        )
+                    }
                     SettingId::ThemeMode => persist_value(index, &mut catalog_defaults.theme.mode, &value),
                     SettingId::ThemeRoundCorners => persist_value(index, &mut catalog_defaults.theme.round_corners, &value),
                     SettingId::ThemeWaveforms => persist_value(index, &mut catalog_defaults.theme.waveforms, &value),
@@ -923,9 +1049,27 @@ pub fn persist_site(
                     SettingId::Price => persist_value(index, &mut multitrack_defaults.price, &value),
                     SettingId::Searchable => persist_value(index, &mut multitrack_defaults.searchable, &value),
                     SettingId::ThemeCoverGenerator => persist_value(index, &mut multitrack_defaults.theme.cover_generator, &value),
-                    SettingId::ThemeDark => persist_value(index, &mut multitrack_defaults.theme.dark, &value),
+                    SettingId::ThemeDark => {
+                        persist_value_extended(
+                            &gui_context.cache,
+                            &gui_context.context,
+                            index,
+                            &mut multitrack_defaults.theme.dark,
+                            &SourcePath::root_path(),
+                            &value
+                        )
+                    }
                     SettingId::ThemeFont => persist_value(index, &mut multitrack_defaults.theme.font, &value),
-                    SettingId::ThemeLight => persist_value(index, &mut multitrack_defaults.theme.light, &value),
+                    SettingId::ThemeLight => {
+                        persist_value_extended(
+                            &gui_context.cache,
+                            &gui_context.context,
+                            index,
+                            &mut multitrack_defaults.theme.light,
+                            &SourcePath::root_path(),
+                            &value
+                        )
+                    }
                     SettingId::ThemeMode => persist_value(index, &mut multitrack_defaults.theme.mode, &value),
                     SettingId::ThemeRoundCorners => persist_value(index, &mut multitrack_defaults.theme.round_corners, &value),
                     SettingId::ThemeWaveforms => persist_value(index, &mut multitrack_defaults.theme.waveforms, &value),
@@ -956,9 +1100,27 @@ pub fn persist_site(
                     SettingId::SpeedControls => persist_value(index, &mut track_defaults.speed_controls, &value),
                     SettingId::StreamingQuality => persist_value(index, &mut track_defaults.streaming_quality, &value),
                     SettingId::ThemeCoverGenerator => persist_value(index, &mut track_defaults.theme.cover_generator, &value),
-                    SettingId::ThemeDark => persist_value(index, &mut track_defaults.theme.dark, &value),
+                    SettingId::ThemeDark => {
+                        persist_value_extended(
+                            &gui_context.cache,
+                            &gui_context.context,
+                            index,
+                            &mut track_defaults.theme.dark,
+                            &SourcePath::root_path(),
+                            &value
+                        )
+                    }
                     SettingId::ThemeFont => persist_value(index, &mut track_defaults.theme.font, &value),
-                    SettingId::ThemeLight => persist_value(index, &mut track_defaults.theme.light, &value),
+                    SettingId::ThemeLight => {
+                        persist_value_extended(
+                            &gui_context.cache,
+                            &gui_context.context,
+                            index,
+                            &mut track_defaults.theme.light,
+                            &SourcePath::root_path(),
+                            &value
+                        )
+                    }
                     SettingId::ThemeMode => persist_value(index, &mut track_defaults.theme.mode, &value),
                     SettingId::ThemeRoundCorners => persist_value(index, &mut track_defaults.theme.round_corners, &value),
                     SettingId::ThemeWaveforms => persist_value(index, &mut track_defaults.theme.waveforms, &value),
@@ -990,9 +1152,27 @@ pub fn persist_site(
                     SettingId::Price => persist_value(index, &mut universal_defaults.price, &value),
                     SettingId::Searchable => persist_value(index, &mut universal_defaults.searchable, &value),
                     SettingId::ThemeCoverGenerator => persist_value(index, &mut universal_defaults.theme.cover_generator, &value),
-                    SettingId::ThemeDark => persist_value(index, &mut universal_defaults.theme.dark, &value),
+                    SettingId::ThemeDark => {
+                        persist_value_extended(
+                            &gui_context.cache,
+                            &gui_context.context,
+                            index,
+                            &mut universal_defaults.theme.dark,
+                            &SourcePath::root_path(),
+                            &value
+                        )
+                    }
                     SettingId::ThemeFont => persist_value(index, &mut universal_defaults.theme.font, &value),
-                    SettingId::ThemeLight => persist_value(index, &mut universal_defaults.theme.light, &value),
+                    SettingId::ThemeLight => {
+                        persist_value_extended(
+                            &gui_context.cache,
+                            &gui_context.context,
+                            index,
+                            &mut universal_defaults.theme.light,
+                            &SourcePath::root_path(),
+                            &value
+                        )
+                    }
                     SettingId::ThemeMode => persist_value(index, &mut universal_defaults.theme.mode, &value),
                     SettingId::ThemeRoundCorners => persist_value(index, &mut universal_defaults.theme.round_corners, &value),
                     SettingId::ThemeWaveforms => persist_value(index, &mut universal_defaults.theme.waveforms, &value),
@@ -1062,9 +1242,27 @@ pub fn persist_site_group(
                     SettingId::PodcastExplicit => persist_value(index, &mut artist_defaults.podcast.explicit, &value),
                     SettingId::Searchable => persist_value(index, &mut artist_defaults.searchable, &value),
                     SettingId::ThemeCoverGenerator => persist_value(index, &mut artist_defaults.theme.cover_generator, &value),
-                    SettingId::ThemeDark => persist_value(index, &mut artist_defaults.theme.dark, &value),
+                    SettingId::ThemeDark => {
+                        persist_value_extended(
+                            &gui_context.cache,
+                            &gui_context.context,
+                            index,
+                            &mut artist_defaults.theme.dark,
+                            &site_group_mut.source_path,
+                            &value
+                        )
+                    }
                     SettingId::ThemeFont => persist_value(index, &mut artist_defaults.theme.font, &value),
-                    SettingId::ThemeLight => persist_value(index, &mut artist_defaults.theme.light, &value),
+                    SettingId::ThemeLight => {
+                        persist_value_extended(
+                            &gui_context.cache,
+                            &gui_context.context,
+                            index,
+                            &mut artist_defaults.theme.light,
+                            &site_group_mut.source_path,
+                            &value
+                        )
+                    }
                     SettingId::ThemeMode => persist_value(index, &mut artist_defaults.theme.mode, &value),
                     SettingId::ThemeRoundCorners => persist_value(index, &mut artist_defaults.theme.round_corners, &value),
                     SettingId::ThemeWaveforms => persist_value(index, &mut artist_defaults.theme.waveforms, &value),
@@ -1085,9 +1283,27 @@ pub fn persist_site_group(
                     SettingId::PodcastExplicit => persist_value(index, &mut catalog_defaults.podcast.explicit, &value),
                     SettingId::Searchable => persist_value(index, &mut catalog_defaults.searchable, &value),
                     SettingId::ThemeCoverGenerator => persist_value(index, &mut catalog_defaults.theme.cover_generator, &value),
-                    SettingId::ThemeDark => persist_value(index, &mut catalog_defaults.theme.dark, &value),
+                    SettingId::ThemeDark => {
+                        persist_value_extended(
+                            &gui_context.cache,
+                            &gui_context.context,
+                            index,
+                            &mut catalog_defaults.theme.dark,
+                            &site_group_mut.source_path,
+                            &value
+                        )
+                    }
                     SettingId::ThemeFont => persist_value(index, &mut catalog_defaults.theme.font, &value),
-                    SettingId::ThemeLight => persist_value(index, &mut catalog_defaults.theme.light, &value),
+                    SettingId::ThemeLight => {
+                        persist_value_extended(
+                            &gui_context.cache,
+                            &gui_context.context,
+                            index,
+                            &mut catalog_defaults.theme.light,
+                            &site_group_mut.source_path,
+                            &value
+                        )
+                    }
                     SettingId::ThemeMode => persist_value(index, &mut catalog_defaults.theme.mode, &value),
                     SettingId::ThemeRoundCorners => persist_value(index, &mut catalog_defaults.theme.round_corners, &value),
                     SettingId::ThemeWaveforms => persist_value(index, &mut catalog_defaults.theme.waveforms, &value),
@@ -1120,9 +1336,27 @@ pub fn persist_site_group(
                     SettingId::Price => persist_value(index, &mut multitrack_defaults.price, &value),
                     SettingId::Searchable => persist_value(index, &mut multitrack_defaults.searchable, &value),
                     SettingId::ThemeCoverGenerator => persist_value(index, &mut multitrack_defaults.theme.cover_generator, &value),
-                    SettingId::ThemeDark => persist_value(index, &mut multitrack_defaults.theme.dark, &value),
+                    SettingId::ThemeDark => {
+                        persist_value_extended(
+                            &gui_context.cache,
+                            &gui_context.context,
+                            index,
+                            &mut multitrack_defaults.theme.dark,
+                            &site_group_mut.source_path,
+                            &value
+                        )
+                    }
                     SettingId::ThemeFont => persist_value(index, &mut multitrack_defaults.theme.font, &value),
-                    SettingId::ThemeLight => persist_value(index, &mut multitrack_defaults.theme.light, &value),
+                    SettingId::ThemeLight => {
+                        persist_value_extended(
+                            &gui_context.cache,
+                            &gui_context.context,
+                            index,
+                            &mut multitrack_defaults.theme.light,
+                            &site_group_mut.source_path,
+                            &value
+                        )
+                    }
                     SettingId::ThemeMode => persist_value(index, &mut multitrack_defaults.theme.mode, &value),
                     SettingId::ThemeRoundCorners => persist_value(index, &mut multitrack_defaults.theme.round_corners, &value),
                     SettingId::ThemeWaveforms => persist_value(index, &mut multitrack_defaults.theme.waveforms, &value),
@@ -1153,9 +1387,27 @@ pub fn persist_site_group(
                     SettingId::SpeedControls => persist_value(index, &mut track_defaults.speed_controls, &value),
                     SettingId::StreamingQuality => persist_value(index, &mut track_defaults.streaming_quality, &value),
                     SettingId::ThemeCoverGenerator => persist_value(index, &mut track_defaults.theme.cover_generator, &value),
-                    SettingId::ThemeDark => persist_value(index, &mut track_defaults.theme.dark, &value),
+                    SettingId::ThemeDark => {
+                        persist_value_extended(
+                            &gui_context.cache,
+                            &gui_context.context,
+                            index,
+                            &mut track_defaults.theme.dark,
+                            &site_group_mut.source_path,
+                            &value
+                        )
+                    }
                     SettingId::ThemeFont => persist_value(index, &mut track_defaults.theme.font, &value),
-                    SettingId::ThemeLight => persist_value(index, &mut track_defaults.theme.light, &value),
+                    SettingId::ThemeLight => {
+                        persist_value_extended(
+                            &gui_context.cache,
+                            &gui_context.context,
+                            index,
+                            &mut track_defaults.theme.light,
+                            &site_group_mut.source_path,
+                            &value
+                        )
+                    }
                     SettingId::ThemeMode => persist_value(index, &mut track_defaults.theme.mode, &value),
                     SettingId::ThemeRoundCorners => persist_value(index, &mut track_defaults.theme.round_corners, &value),
                     SettingId::ThemeWaveforms => persist_value(index, &mut track_defaults.theme.waveforms, &value),
@@ -1187,9 +1439,27 @@ pub fn persist_site_group(
                     SettingId::Price => persist_value(index, &mut universal_defaults.price, &value),
                     SettingId::Searchable => persist_value(index, &mut universal_defaults.searchable, &value),
                     SettingId::ThemeCoverGenerator => persist_value(index, &mut universal_defaults.theme.cover_generator, &value),
-                    SettingId::ThemeDark => persist_value(index, &mut universal_defaults.theme.dark, &value),
+                    SettingId::ThemeDark => {
+                        persist_value_extended(
+                            &gui_context.cache,
+                            &gui_context.context,
+                            index,
+                            &mut universal_defaults.theme.dark,
+                            &site_group_mut.source_path,
+                            &value
+                        )
+                    }
                     SettingId::ThemeFont => persist_value(index, &mut universal_defaults.theme.font, &value),
-                    SettingId::ThemeLight => persist_value(index, &mut universal_defaults.theme.light, &value),
+                    SettingId::ThemeLight => {
+                        persist_value_extended(
+                            &gui_context.cache,
+                            &gui_context.context,
+                            index,
+                            &mut universal_defaults.theme.light,
+                            &site_group_mut.source_path,
+                            &value
+                        )
+                    }
                     SettingId::ThemeMode => persist_value(index, &mut universal_defaults.theme.mode, &value),
                     SettingId::ThemeRoundCorners => persist_value(index, &mut universal_defaults.theme.round_corners, &value),
                     SettingId::ThemeWaveforms => persist_value(index, &mut universal_defaults.theme.waveforms, &value),
@@ -1286,9 +1556,27 @@ pub fn persist_track(
                     SettingId::StreamingQuality => persist_value(index, &mut track_settings.streaming_quality, &value),
                     SettingId::Synopsis => persist_value(index, &mut track_settings.synopsis, &value),
                     SettingId::ThemeCoverGenerator => persist_value(index, &mut track_settings.theme.cover_generator, &value),
-                    SettingId::ThemeDark => persist_value(index, &mut track_settings.theme.dark, &value),
+                    SettingId::ThemeDark => {
+                        persist_value_extended(
+                            &gui_context.cache,
+                            &gui_context.context,
+                            index,
+                            &mut track_settings.theme.dark,
+                            &track_mut.source_path,
+                            &value
+                        )
+                    }
                     SettingId::ThemeFont => persist_value(index, &mut track_settings.theme.font, &value),
-                    SettingId::ThemeLight => persist_value(index, &mut track_settings.theme.light, &value),
+                    SettingId::ThemeLight => {
+                        persist_value_extended(
+                            &gui_context.cache,
+                            &gui_context.context,
+                            index,
+                            &mut track_settings.theme.light,
+                            &track_mut.source_path,
+                            &value
+                        )
+                    }
                     SettingId::ThemeMode => persist_value(index, &mut track_settings.theme.mode, &value),
                     SettingId::ThemeRoundCorners => persist_value(index, &mut track_settings.theme.round_corners, &value),
                     SettingId::ThemeWaveforms => persist_value(index, &mut track_settings.theme.waveforms, &value),
@@ -1369,9 +1657,27 @@ pub fn persist_track_group(
                     SettingId::SpeedControls => persist_value(index, &mut track_defaults.speed_controls, &value),
                     SettingId::StreamingQuality => persist_value(index, &mut track_defaults.streaming_quality, &value),
                     SettingId::ThemeCoverGenerator => persist_value(index, &mut track_defaults.theme.cover_generator, &value),
-                    SettingId::ThemeDark => persist_value(index, &mut track_defaults.theme.dark, &value),
+                    SettingId::ThemeDark => {
+                        persist_value_extended(
+                            &gui_context.cache,
+                            &gui_context.context,
+                            index,
+                            &mut track_defaults.theme.dark,
+                            &track_group_mut.source_path,
+                            &value
+                        )
+                    }
                     SettingId::ThemeFont => persist_value(index, &mut track_defaults.theme.font, &value),
-                    SettingId::ThemeLight => persist_value(index, &mut track_defaults.theme.light, &value),
+                    SettingId::ThemeLight => {
+                        persist_value_extended(
+                            &gui_context.cache,
+                            &gui_context.context,
+                            index,
+                            &mut track_defaults.theme.light,
+                            &track_group_mut.source_path,
+                            &value
+                        )
+                    }
                     SettingId::ThemeMode => persist_value(index, &mut track_defaults.theme.mode, &value),
                     SettingId::ThemeRoundCorners => persist_value(index, &mut track_defaults.theme.round_corners, &value),
                     SettingId::ThemeWaveforms => persist_value(index, &mut track_defaults.theme.waveforms, &value),

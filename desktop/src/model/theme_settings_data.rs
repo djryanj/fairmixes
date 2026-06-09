@@ -8,7 +8,7 @@ use faircamp_core::{
     ThemeDefaults,
     ThemeFont,
     ThemeMode,
-    ThemeOptions,
+    ThemeSettings,
     Waveforms
 };
 
@@ -88,54 +88,54 @@ impl ThemeSettingsData {
     pub fn from_options(
         id: &IdBuilderWithContext,
         theme_default_chains: &ThemeDefaultChains,
-        theme_options: &ThemeOptions
+        theme_settings: &ThemeSettings
     ) -> ThemeSettingsData {
         let cover_generator = OptionData::with_default_chain_and_system_default(
             &theme_default_chains.cover_generator,
             id.for_setting(SettingId::ThemeCoverGenerator),
-            &theme_options.cover_generator,
+            &theme_settings.cover_generator,
             Some(CoverGenerator::default())
         );
 
         let dark = OptionData::with_default_chain_and_system_default(
             &theme_default_chains.dark,
             id.for_setting(SettingId::ThemeDark),
-            &theme_options.dark,
+            &theme_settings.dark,
             None
         );
 
         let font = OptionData::with_default_chain_and_system_default(
             &theme_default_chains.font,
             id.for_setting(SettingId::ThemeFont),
-            &theme_options.font,
+            &theme_settings.font,
             Some(ThemeFont::default())
         );
 
         let light = OptionData::with_default_chain_and_system_default(
             &theme_default_chains.light,
             id.for_setting(SettingId::ThemeLight),
-            &theme_options.light,
+            &theme_settings.light,
             None
         );
 
         let mode = OptionData::with_default_chain_and_system_default(
             &theme_default_chains.mode,
             id.for_setting(SettingId::ThemeMode),
-            &theme_options.mode,
+            &theme_settings.mode,
             Some(ThemeMode::default())
         );
 
         let round_corners = OptionData::with_default_chain_and_system_default(
             &theme_default_chains.round_corners,
             id.for_setting(SettingId::ThemeRoundCorners),
-            &theme_options.round_corners,
+            &theme_settings.round_corners,
             Some(EnabledBool::Disabled)
         );
 
         let waveforms = OptionData::with_default_chain_and_system_default(
             &theme_default_chains.waveforms,
             id.for_setting(SettingId::ThemeWaveforms),
-            &theme_options.waveforms,
+            &theme_settings.waveforms,
             Some(Waveforms::default())
         );
 

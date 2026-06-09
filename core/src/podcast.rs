@@ -3,22 +3,13 @@
 
 use std::sync::LazyLock;
 
-use enolib::Element;
 use serde_derive::{Deserialize, Serialize};
 
-use crate::{
-    DefaultChain,
-    Emitter,
-    Error,
-    MaybeScopedSetting,
-    Origin,
-    Scope,
-    ScopedSetting,
-    Setting,
-    SourcePath,
-    UnrecognizedOptionError,
-    YesBool
-};
+mod podcast_defaults;
+mod podcast_settings;
+
+pub use podcast_defaults::{PodcastDefaultChains, PodcastDefaults};
+pub use podcast_settings::PodcastSettings;
 
 // We expect(unused) because rustc does not factor in construction in
 // LazyLock<...> context and produces a false positive warning
@@ -33,24 +24,6 @@ pub struct ApplePodcastsCategory {
 pub struct PodcastCategory {
     pub category: String,
     pub subcategory: Option<String>
-}
-
-#[derive(Clone, Debug)]
-pub struct PodcastDefaults {
-    pub categories: Setting<ScopedSetting, Vec<PodcastCategory>>,
-    pub explicit: Setting<ScopedSetting, YesBool>
-}
-
-#[derive(Clone, Debug)]
-pub struct PodcastDefaultChains {
-    pub categories: DefaultChain<Vec<PodcastCategory>>,
-    pub explicit: DefaultChain<YesBool>
-}
-
-#[derive(Clone, Debug)]
-pub struct PodcastOptions {
-    pub categories: Setting<MaybeScopedSetting, Vec<PodcastCategory>>,
-    pub explicit: Setting<MaybeScopedSetting, YesBool>
 }
 
 impl PodcastCategory {
@@ -92,139 +65,6 @@ impl TryFrom<&str> for PodcastCategory {
             }
         } else {
             Ok(PodcastCategory::new(string.to_string(), None))
-        }
-    }
-}
-
-impl PodcastDefaultChains {
-    pub fn merge(
-        &self,
-        defaults: &PodcastDefaults,
-        origin: &Origin
-    ) -> PodcastDefaultChains {
-        PodcastDefaultChains {
-            categories: self.categories.merge(&defaults.categories, origin),
-            explicit: self.explicit.merge(&defaults.explicit, origin)
-        }
-    }
-
-    pub fn new() -> PodcastDefaultChains {
-        PodcastDefaultChains {
-            categories: DefaultChain::new(),
-            explicit: DefaultChain::new()
-        }
-    }
-
-    pub fn push_defaults(
-        &mut self,
-        defaults: &PodcastDefaults,
-        origin: &Origin
-    ) {
-        self.categories.push(&defaults.categories, origin);
-        self.explicit.push(&defaults.explicit, origin);
-    }
-}
-
-impl PodcastDefaults {
-    pub const ALLOWED_KEYS: &[&str] = &[
-        "podcast.categories",
-        "podcast.explicit"
-    ];
-
-    pub fn collect_errors(
-        &self,
-        errors: &mut Vec<Error>,
-        source_path: &SourcePath
-    ) {
-        self.categories.collect_errors(errors, source_path);
-        self.explicit.collect_errors(errors, source_path);
-    }
-
-    pub fn count_errors(&self, count: &mut usize) {
-        self.categories.count_errors(count);
-        self.explicit.count_errors(count);
-    }
-
-    pub fn emit(&self, emitter: &mut Emitter) {
-        self.categories.emit(emitter);
-        self.explicit.emit(emitter);
-    }
-
-    pub fn from_manifest(
-        &mut self,
-        element: &Element,
-        key: &str
-    ) -> Result<(), UnrecognizedOptionError> {
-        match key {
-            "podcast.categories" => self.categories.from_manifest(element),
-            "podcast.explicit" => self.explicit.from_manifest(element),
-            _ => {
-                let error = UnrecognizedOptionError::bad_key(PodcastDefaults::ALLOWED_KEYS);
-                return Err(error);
-            }
-        }
-
-        Ok(())
-    }
-
-    pub fn new(scope: Scope) -> PodcastDefaults {
-        PodcastDefaults {
-            categories: Setting::new("podcast.categories", scope),
-            explicit: Setting::new("podcast.explicit", scope)
-        }
-    }
-}
-
-impl PodcastOptions {
-    pub const ALLOWED_KEYS: &[&str] = &[
-        "podcast.categories",
-        "podcast.explicit"
-    ];
-
-    pub fn collect_errors(
-        &self,
-        errors: &mut Vec<Error>,
-        source_path: &SourcePath
-    ) {
-        self.categories.collect_errors(errors, source_path);
-        self.explicit.collect_errors(errors, source_path);
-    }
-
-    pub fn count_errors(&self, count: &mut usize) {
-        self.categories.count_errors(count);
-        self.explicit.count_errors(count);
-    }
-
-    pub fn emit(
-        &self,
-        emitter: &mut Emitter
-    ) {
-        self.categories.emit(emitter);
-        self.explicit.emit(emitter);
-    }
-
-    pub fn from_manifest(
-        &mut self,
-        element: &Element,
-        explicit_scope: bool,
-        key: &str
-    ) -> Result<(), UnrecognizedOptionError> {
-        match key {
-            "podcast.categories" => self.categories.from_manifest(element, explicit_scope),
-            "podcast.explicit" => self.explicit.from_manifest(element, explicit_scope),
-            _ => {
-                let error = UnrecognizedOptionError::bad_key(PodcastOptions::ALLOWED_KEYS);
-                return Err(error);
-            }
-        }
-
-        Ok(())
-    }
-
-    pub fn new(scope: Scope) -> PodcastOptions {
-        PodcastOptions {
-            categories: Setting::new("podcast.categories", scope),
-            explicit: Setting::new("podcast.explicit", scope)
         }
     }
 }

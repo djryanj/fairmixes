@@ -4,7 +4,7 @@
 use faircamp_core::{
     PodcastDefaultChains,
     PodcastDefaults,
-    PodcastOptions,
+    PodcastSettings,
     YesBool
 };
 
@@ -44,19 +44,19 @@ impl PodcastSettingsData {
     pub fn from_options(
         id: &IdBuilderWithContext,
         podcast_default_chains: &PodcastDefaultChains,
-        podcast_options: &PodcastOptions
+        podcast_settings: &PodcastSettings
     ) -> PodcastSettingsData {
         let categories = OptionData::with_default_chain_and_system_default(
             &podcast_default_chains.categories,
             id.for_setting(SettingId::PodcastCategories),
-            &podcast_options.categories,
+            &podcast_settings.categories,
             None
         );
 
         let explicit = OptionData::with_default_chain_and_system_default(
             &podcast_default_chains.explicit,
             id.for_setting(SettingId::PodcastExplicit),
-            &podcast_options.explicit,
+            &podcast_settings.explicit,
             Some(YesBool::No)
         );
 
