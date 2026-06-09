@@ -79,6 +79,7 @@ Jannis<br>
 [keef](https://key13.uk)<br>
 [kel](https://mastodon.online/@kel)<br>
 [Khawla A.G.](https://lingo.lol/@khawla)<br>
+[kryst4line](https://dragon.gal/)<br>
 [Kristoffer Lislegaard](https://lisleg.com/)<br>
 [Lee Tusman](https://leetusman.com/)<br>
 [Léon van Kammen](https://2wa.isvery.ninja)<br>
@@ -133,6 +134,7 @@ luce<br>
 [Vac](https://river.group.lt/@vac)<br>
 [Venya](https://venya.soundslike.pro/)<br>
 [Yonder](https://spacey.space/@yonder)<br>
+[waybeforenow](https://codeberg.org/waybeforenow)<br>
 [Wesley Sinks](https://linuxcreative.com)<br>
 [wileyfoxyx](https://codeberg.org/wileyfoxyx)<br>
 [Will Chatham](https://www.willchatham.com/)<br>
