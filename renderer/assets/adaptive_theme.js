@@ -27,6 +27,12 @@ function toggleTheme(clickedTheme) {
         pinnedTheme = clickedTheme;
         localStorage.setItem('FAIRCAMP_PINNED_THEME', clickedTheme);
     }
+
+    // This interacts with the theming widget (when is is enabled). Make sure
+    // to keep this in sync with the theming_widget.js implementation
+    if (window.themingWidgetNotifyPinned) {
+        window.themingWidgetNotifyPinned(pinnedTheme);
+    }
 }
 
 toggleDark.addEventListener('click', () => toggleTheme('dark'));

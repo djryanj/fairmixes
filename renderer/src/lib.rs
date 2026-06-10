@@ -36,6 +36,7 @@ mod multitrack;
 mod scripts;
 mod site;
 mod styles;
+mod theming_widget;
 mod track;
 mod widgets;
 

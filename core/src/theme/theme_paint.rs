@@ -20,12 +20,12 @@ impl ThemePaint {
         self.accent_brightening.unwrap_or(50)
     }
 
-    pub fn accent_chroma(&self) -> u8 {
-        self.accent_chroma.unwrap_or(self.base_chroma())
+    pub fn accent_chroma(&self) -> Option<u8> {
+        self.accent_chroma
     }
 
-    pub fn accent_hue(&self) -> u16 {
-        self.accent_hue.unwrap_or(self.base_hue())
+    pub fn accent_hue(&self) -> Option<u16> {
+        self.accent_hue
     }
 
     pub fn background_alpha(&self) -> u8 {

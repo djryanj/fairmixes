@@ -1,3 +1,50 @@
+const supportedColorSchemes = document.querySelector('meta[name=color-scheme]').content;
+
+let theme;
+
+if (supportedColorSchemes === 'dark' || supportedColorSchemes === 'light') {
+    // In this case adaptive theming is off, so we can just work with a
+    // single, static theme
+    theme = supportedColorSchemes;
+} else {
+    // In this case adaptive theming is on, so we determine what the current
+    // preferred or pinned theme is, and register watchers/hook to update
+    // this later at runtime. This notably interacts with our
+    // adaptive_theme.js implementation, so make sure to keep the two in
+    // sync.
+
+    const PREFERS_DARK_COLOR_SCHEME = matchMedia('(prefers-color-scheme: dark)');
+
+    function preferredColorScheme() {
+        return PREFERS_DARK_COLOR_SCHEME.matches ? 'dark' : 'light';
+    }
+
+    let pinnedTheme = localStorage.getItem('FAIRCAMP_PINNED_THEME');
+
+    theme = pinnedTheme || preferredColorScheme();
+
+    PREFERS_DARK_COLOR_SCHEME.addEventListener('change', ({ matches }) => {
+        if (!pinnedTheme) {
+            theme = matches ? 'dark' : 'light';
+            updateState(true);
+        }
+    });
+
+    // Register a hook that (if present) adaptive_theme.js calls to notify us of a
+    // theme being pinned/unpinned
+    window.themingWidgetNotifyPinned = newPinnedTheme => {
+        pinnedTheme = newPinnedTheme;
+
+        if (pinnedTheme) {
+            theme = pinnedTheme;
+        } else {
+            theme = preferredColorScheme();
+        }
+
+        updateState(true);
+    };
+}
+
 const OPTIONS_MAP = {
     accentBrightening: {
         defaultValue: 50,
@@ -30,14 +77,6 @@ const OPTIONS_MAP = {
         tooltip: 'Sets the background alpha (opaqueness) of the background image, if there is one (0-100%, Default 10%)',
         unit: '%'
     },
-    base: {
-        defaultValue: 'dark',
-        enumValues: ['dark', 'light'],
-        key: 'base',
-        label: 'Base',
-        range: [0, 1],
-        tooltip: 'Toggle between dark and light theme base'
-    },
     baseChroma: {
         defaultValue: 0,
         key: 'base_chroma',
@@ -68,25 +107,40 @@ const OPTIONS = [
     OPTIONS_MAP.accentChroma,
     OPTIONS_MAP.accentHue,
     OPTIONS_MAP.backgroundAlpha,
-    OPTIONS_MAP.base,
     OPTIONS_MAP.baseChroma,
     OPTIONS_MAP.baseHue,
     OPTIONS_MAP.dynamicRange
 ];
 
-const persistedJson = window.localStorage.getItem('faircamp_theming_widget_persistence');
-const persisted = persistedJson ? JSON.parse(persistedJson) : null;
+// We persist and retrieve custom theme configurations in the theming widget
+// across the scope of one theme (with the stylesheet filename being the
+// key). For instance, if the entire site uses the same theme (from a build
+// perspective), the theming widget will alter and remember the appearance of
+// the theme across the entire site. If there is a seperate theme set on an
+// artist page, that artist page's theme can be seperately experimented
+// with – the theming widget will store modifications for both themes
+// separately, and retrieve the right one for the current page.
+const storageKey = `FAIRCAMP_THEMING_WIDGET_${BUILD_OPTIONS.stylesheetFilename}`;
 
-// Every time a new build is made, the persisted options of the theming widget
-// are discarded, and build time is the marker to determine a new build has
+const snapshotJson = window.localStorage.getItem(storageKey);
+const snapshot = snapshotJson ? JSON.parse(snapshotJson) : null;
+
+// Every time a new build is made, all snapshots of the theming widget are
+// discarded, and build time is the marker to determine a new build has
 // happened.
-if (persisted && persisted.build_time === BUILD_OPTIONS.build_time) {
+if (snapshot && snapshot.buildInvocationTime === BUILD_OPTIONS.buildInvocationTime) {
     for (const option of OPTIONS) {
-        option.value = persisted[option.key];
+        option.value = {
+            dark: snapshot.dark[option.key],
+            light: snapshot.light[option.key],
+        };
     }
 } else {
     for (const option of OPTIONS) {
-        option.value = BUILD_OPTIONS[option.key];
+        option.value = {
+            dark: BUILD_OPTIONS.dark[option.key],
+            light: BUILD_OPTIONS.light[option.key],
+        };
     }
 }
 
@@ -96,16 +150,23 @@ function persistDebounced() {
 
     persistTimeout = setTimeout(
         () => {
-            const persistence = { build_time: BUILD_OPTIONS.build_time };
+            const dark = {};
+            const light = {};
+
             for (const option of OPTIONS) {
-                persistence[option.key] = option.value;
+                dark[option.key] = option.value.dark;
+                light[option.key] = option.value.light;
             }
 
+            const snapshot = {
+                buildInvocationTime: BUILD_OPTIONS.buildInvocationTime,
+                dark,
+                light,
+                stylesheetFilename: BUILD_OPTIONS.stylesheetFilename
+            };
+
             persistTimeout = null;
-            window.localStorage.setItem(
-                'faircamp_theming_widget_persistence',
-                JSON.stringify(persistence)
-            );
+            window.localStorage.setItem(storageKey, JSON.stringify(snapshot));
         },
         250
     );
@@ -135,126 +196,156 @@ function chromaAttenuator(lightness) {
     }
 }
 
-function updateCssVariables() {
-    const accentBrightening = OPTIONS_MAP.accentBrightening.value;
-    const accentChroma = OPTIONS_MAP.accentChroma.value;
-    const accentHue = OPTIONS_MAP.accentHue.value;
-    const backgroundAlpha = OPTIONS_MAP.backgroundAlpha.value;
-    const base = OPTIONS_MAP.base.value;
-    const baseChroma = OPTIONS_MAP.baseChroma.value;
-    const baseHue = OPTIONS_MAP.baseHue.value;
-    const dynamicRange = OPTIONS_MAP.dynamicRange.value;
-
-    const themeVars = base === 'dark' ? DARK_THEME : LIGHT_THEME;
-
-    const {
-        background1LightnessRange, // based on dynamicRange
-        background2LightnessRange, // based on dynamicRange
-        background3LightnessRange, // based on dynamicRange
-        backgroundAccentLightnessRange, // based on accentBrightening
-        backgroundMiddlegroundLightnessRange, // based on dynamicRange
-        foreground1FocusVar,
-        foreground1Lightness,
-        foreground2Lightness,
-        foreground3FocusVar,
-        foreground3Lightness,
-        foregroundAccentLightness,
-        foregroundMiddlegroundLightness,
-        middlegroundAccentLightnessRange, // based on accentBrightening
-        middlegroundLightness,
-        veilAlphaRange
-    } = themeVars;
-
-    const pickFromRange = (factor, variable) => variable[0] + (factor / 100) * (variable[1] - variable[0]);
-
-    const oklch = (l, c, h, a) => (a === undefined) ? `oklch(${l}% ${c}% ${h})` : `oklch(${l}% ${c}% ${h} / ${a}%)`;
-    const set = (key, value) => document.querySelector(':root').style.setProperty(key, value);
-
-    const background1Lightness = pickFromRange(dynamicRange, background1LightnessRange);
-    const background2Lightness = pickFromRange(dynamicRange, background2LightnessRange);
-    const background3Lightness = pickFromRange(dynamicRange, background3LightnessRange);
-    const backgroundAccentLightness = pickFromRange(accentBrightening, backgroundAccentLightnessRange);
-    const backgroundMiddlegroundLightness = pickFromRange(dynamicRange, backgroundMiddlegroundLightnessRange);
-    const middlegroundAccentLightness = pickFromRange(accentBrightening, middlegroundAccentLightnessRange);
-    const veilAlpha = pickFromRange(dynamicRange, veilAlphaRange);
-
-    document.querySelector('.level[data-name="background_1"]').style.setProperty('left', `${background1Lightness}%`);
-    document.querySelector('.level[data-name="background_2"]').style.setProperty('left', `${background2Lightness}%`);
-    document.querySelector('.level[data-name="background_3"]').style.setProperty('left', `${background3Lightness}%`);
-    document.querySelector('.level[data-name="background_middleground"]').style.setProperty('left', `${backgroundMiddlegroundLightness}%`);
-    document.querySelector('.level[data-name="foreground_1"]').style.setProperty('left', `${foreground1Lightness}%`);
-    document.querySelector('.level[data-name="foreground_2"]').style.setProperty('left', `${foreground2Lightness}%`);
-    document.querySelector('.level[data-name="foreground_3"]').style.setProperty('left', `${foreground3Lightness}%`);
-    document.querySelector('.level[data-name="foreground_middleground"]').style.setProperty('left', `${foregroundMiddlegroundLightness}%`);
-    document.querySelector('.level[data-name="middleground"]').style.setProperty('left', `${middlegroundLightness}%`);
-
-    document.querySelector('.tone .monochrome[data-name="background_1"]').style.setProperty('background', `oklch(${background1Lightness}% 0% 0)`);
-    document.querySelector('.tone .monochrome[data-name="background_2"]').style.setProperty('background', `oklch(${background2Lightness}% 0% 0)`);
-    document.querySelector('.tone .monochrome[data-name="background_3"]').style.setProperty('background', `oklch(${background3Lightness}% 0% 0)`);
-    document.querySelector('.tone .monochrome[data-name="background_accent"]').style.setProperty('background', `oklch(${backgroundAccentLightness}% 0% 0)`);
-    document.querySelector('.tone .monochrome[data-name="background_middleground"]').style.setProperty('background', `oklch(${backgroundMiddlegroundLightness}% 0% 0)`);
-    document.querySelector('.tone .monochrome[data-name="foreground_1"]').style.setProperty('background', `oklch(${foreground1Lightness}% 0% 0)`);
-    document.querySelector('.tone .monochrome[data-name="foreground_2"]').style.setProperty('background', `oklch(${foreground2Lightness}% 0% 0)`);
-    document.querySelector('.tone .monochrome[data-name="foreground_3"]').style.setProperty('background', `oklch(${foreground3Lightness}% 0% 0)`);
-    document.querySelector('.tone .monochrome[data-name="foreground_middleground"]').style.setProperty('background', `oklch(${foregroundMiddlegroundLightness}% 0% 0)`);
-    document.querySelector('.tone .monochrome[data-name="middleground"]').style.setProperty('background', `oklch(${middlegroundLightness}% 0% 0)`);
-    document.querySelector('.tone .monochrome[data-name="middleground_accent"]').style.setProperty('background', `oklch(${middlegroundAccentLightness}% 0% 0)`);
-
-    set('--bg-overlay', oklch(background1Lightness, baseChroma * chromaAttenuator(background1Lightness), baseHue, 100 - backgroundAlpha));
-    set('--bg-1', oklch(background1Lightness, baseChroma * chromaAttenuator(background1Lightness), baseHue));
-    set('--bg-1-90', oklch(background1Lightness, baseChroma * chromaAttenuator(background1Lightness), baseHue, 90));
-    set('--bg-1-80', oklch(background1Lightness, baseChroma * chromaAttenuator(background1Lightness), baseHue, 80));
-    set('--bg-2', oklch(background2Lightness, baseChroma * chromaAttenuator(background2Lightness), baseHue));
-    set('--bg-2-80', oklch(background2Lightness, baseChroma * chromaAttenuator(background2Lightness), baseHue, 80));
-    set('--bg-3', oklch(background3Lightness, baseChroma * chromaAttenuator(background3Lightness), baseHue));
-    set('--bg-acc', oklch(backgroundAccentLightness, accentChroma !== null ? accentChroma : baseChroma * chromaAttenuator(backgroundAccentLightness), accentHue ?? baseHue));
-    set('--bg-acc-80', oklch(backgroundAccentLightness, accentChroma !== null ? accentChroma : baseChroma * chromaAttenuator(backgroundAccentLightness), accentHue ?? baseHue, 80));
-    set('--bg-mg', oklch(backgroundMiddlegroundLightness, baseChroma * chromaAttenuator(backgroundMiddlegroundLightness), baseHue));
-    set('--fg-1', oklch(foreground1Lightness, baseChroma * chromaAttenuator(foreground1Lightness), baseHue));
-    set('--fg-1-focus', `var(${foreground1FocusVar})`);
-    set('--fg-1-veil', oklch(foreground1Lightness, 0, 0, veilAlpha));
-    set('--fg-2', oklch(foreground2Lightness, baseChroma * chromaAttenuator(foreground2Lightness), baseHue));
-    set('--fg-3', oklch(foreground3Lightness, baseChroma * chromaAttenuator(foreground3Lightness), baseHue));
-    set('--fg-3-focus', `var(${foreground3FocusVar})`);
-    set('--fg-acc', oklch(foregroundAccentLightness, 0, 0));
-    set('--fg-mg', oklch(foregroundMiddlegroundLightness, baseChroma * chromaAttenuator(foregroundMiddlegroundLightness), baseHue));
-    set('--mg', oklch(middlegroundLightness, baseChroma * chromaAttenuator(middlegroundLightness), baseHue));
-    set('--mg-acc', oklch(middlegroundAccentLightness, accentChroma !== null ? accentChroma : baseChroma * chromaAttenuator(middlegroundAccentLightness), accentHue ?? baseHue));
-    set('--mg-acc-80', oklch(middlegroundAccentLightness, accentChroma !== null ? accentChroma : baseChroma * chromaAttenuator(middlegroundAccentLightness), accentHue ?? baseHue, 80));
-
-    set('--fg-1-theming-widget', oklch(foreground1Lightness, 0, 0));
-    set('--fg-2-theming-widget', oklch(foreground2Lightness, 0, 0));
-    set('--bg-1-theming-widget', oklch(background1Lightness, 0, 0));
-    set('--bg-1-80-theming-widget', oklch(background1Lightness, 0, 0, 90));
-    set('--bg-2-80-theming-widget', oklch(background2Lightness, 0, 0, 90));
-    set('--mg-theming-widget', oklch(middlegroundLightness, 0, 0, 90));
+// Return a css oklch declaration for the passed lcha values
+function oklch(l, c, h, a) {
+    if (a === undefined) {
+        return `oklch(${l}% ${c}% ${h})`;
+    } else {
+        return `oklch(${l}% ${c}% ${h} / ${a}%)`;
+    }
 }
 
-function updateState() {
+// Given x percent (0-100), return the value that lies x percent on the
+// numerical spectrum going from range[0] to range[1]. For instance, 50% on
+// the range [0, 42] is 21.
+function pickFromRange(percent, range) {
+    return range[0] + (percent / 100) * (range[1] - range[0]);
+}
+
+function updateCssVariables() {
+    const themeParams = theme === 'dark' ? DARK_THEME : LIGHT_THEME;
+
+    const accentBrightening = OPTIONS_MAP.accentBrightening.value[theme];
+    const accentChroma = OPTIONS_MAP.accentChroma.value[theme];
+    const accentHue = OPTIONS_MAP.accentHue.value[theme];
+    const backgroundAlpha = OPTIONS_MAP.backgroundAlpha.value[theme];
+    const baseChroma = OPTIONS_MAP.baseChroma.value[theme];
+    const baseHue = OPTIONS_MAP.baseHue.value[theme];
+    const dynamicRange = OPTIONS_MAP.dynamicRange.value[theme];
+
+    const {
+        bg1LRange,
+        bg2LRange,
+        bg3LRange,
+        bgAccLRange,
+        bgMgLRange,
+        fg1FocusVar,
+        fg1L,
+        fg2L,
+        fg3FocusVar,
+        fg3L,
+        fgAccL,
+        fgMgL,
+        mgAccLRange,
+        mgL,
+        veilARange
+    } = themeParams;
+
+    const bg1L = pickFromRange(dynamicRange, bg1LRange);
+    const bg2L = pickFromRange(dynamicRange, bg2LRange);
+    const bg3L = pickFromRange(dynamicRange, bg3LRange);
+    const bgAccL = pickFromRange(accentBrightening, bgAccLRange);
+    const bgMgL = pickFromRange(dynamicRange, bgMgLRange);
+    const mgAccL = pickFromRange(accentBrightening, mgAccLRange);
+    const veilA = pickFromRange(dynamicRange, veilARange);
+
+    document.querySelector('.level[data-name="bg_1"]').style.setProperty('left', `${bg1L}%`);
+    document.querySelector('.level[data-name="bg_2"]').style.setProperty('left', `${bg2L}%`);
+    document.querySelector('.level[data-name="bg_3"]').style.setProperty('left', `${bg3L}%`);
+    document.querySelector('.level[data-name="bg_mg"]').style.setProperty('left', `${bgMgL}%`);
+    document.querySelector('.level[data-name="fg_1"]').style.setProperty('left', `${fg1L}%`);
+    document.querySelector('.level[data-name="fg_2"]').style.setProperty('left', `${fg2L}%`);
+    document.querySelector('.level[data-name="fg_3"]').style.setProperty('left', `${fg3L}%`);
+    document.querySelector('.level[data-name="fg_mg"]').style.setProperty('left', `${fgMgL}%`);
+    document.querySelector('.level[data-name="mg"]').style.setProperty('left', `${mgL}%`);
+
+    document.querySelector('.tone .monochrome[data-name="bg_1"]').style.setProperty('background', `oklch(${bg1L}% 0% 0)`);
+    document.querySelector('.tone .monochrome[data-name="bg_2"]').style.setProperty('background', `oklch(${bg2L}% 0% 0)`);
+    document.querySelector('.tone .monochrome[data-name="bg_3"]').style.setProperty('background', `oklch(${bg3L}% 0% 0)`);
+    document.querySelector('.tone .monochrome[data-name="bg_acc"]').style.setProperty('background', `oklch(${bgAccL}% 0% 0)`);
+    document.querySelector('.tone .monochrome[data-name="bg_mg"]').style.setProperty('background', `oklch(${bgMgL}% 0% 0)`);
+    document.querySelector('.tone .monochrome[data-name="fg_1"]').style.setProperty('background', `oklch(${fg1L}% 0% 0)`);
+    document.querySelector('.tone .monochrome[data-name="fg_2"]').style.setProperty('background', `oklch(${fg2L}% 0% 0)`);
+    document.querySelector('.tone .monochrome[data-name="fg_3"]').style.setProperty('background', `oklch(${fg3L}% 0% 0)`);
+    document.querySelector('.tone .monochrome[data-name="fg_mg"]').style.setProperty('background', `oklch(${fgMgL}% 0% 0)`);
+    document.querySelector('.tone .monochrome[data-name="mg"]').style.setProperty('background', `oklch(${mgL}% 0% 0)`);
+    document.querySelector('.tone .monochrome[data-name="mg_acc"]').style.setProperty('background', `oklch(${mgAccL}% 0% 0)`);
+
+    const set = (key, value) => document.body.style.setProperty(key, value);
+
+    set('--bg-overlay', oklch(bg1L, baseChroma * chromaAttenuator(bg1L), baseHue, 100 - backgroundAlpha));
+    set('--bg-1', oklch(bg1L, baseChroma * chromaAttenuator(bg1L), baseHue));
+    set('--bg-1-90', oklch(bg1L, baseChroma * chromaAttenuator(bg1L), baseHue, 90));
+    set('--bg-1-80', oklch(bg1L, baseChroma * chromaAttenuator(bg1L), baseHue, 80));
+    set('--bg-2', oklch(bg2L, baseChroma * chromaAttenuator(bg2L), baseHue));
+    set('--bg-2-80', oklch(bg2L, baseChroma * chromaAttenuator(bg2L), baseHue, 80));
+    set('--bg-3', oklch(bg3L, baseChroma * chromaAttenuator(bg3L), baseHue));
+    set('--bg-acc', oklch(bgAccL, accentChroma !== null ? accentChroma : baseChroma * chromaAttenuator(bgAccL), accentHue ?? baseHue));
+    set('--bg-acc-80', oklch(bgAccL, accentChroma !== null ? accentChroma : baseChroma * chromaAttenuator(bgAccL), accentHue ?? baseHue, 80));
+    set('--bg-mg', oklch(bgMgL, baseChroma * chromaAttenuator(bgMgL), baseHue));
+    set('--fg-1', oklch(fg1L, baseChroma * chromaAttenuator(fg1L), baseHue));
+    set('--fg-1-focus', `var(${fg1FocusVar})`);
+    set('--fg-1-veil', oklch(fg1L, 0, 0, veilA));
+    set('--fg-2', oklch(fg2L, baseChroma * chromaAttenuator(fg2L), baseHue));
+    set('--fg-3', oklch(fg3L, baseChroma * chromaAttenuator(fg3L), baseHue));
+    set('--fg-3-focus', `var(${fg3FocusVar})`);
+    set('--fg-acc', oklch(fgAccL, 0, 0));
+    set('--fg-mg', oklch(fgMgL, baseChroma * chromaAttenuator(fgMgL), baseHue));
+    set('--mg', oklch(mgL, baseChroma * chromaAttenuator(mgL), baseHue));
+    set('--mg-acc', oklch(mgAccL, accentChroma !== null ? accentChroma : baseChroma * chromaAttenuator(mgAccL), accentHue ?? baseHue));
+    set('--mg-acc-80', oklch(mgAccL, accentChroma !== null ? accentChroma : baseChroma * chromaAttenuator(mgAccL), accentHue ?? baseHue, 80));
+
+    set('--fg-1-theming-widget', oklch(fg1L, 0, 0));
+    set('--fg-2-theming-widget', oklch(fg2L, 0, 0));
+    set('--bg-1-theming-widget', oklch(bg1L, 0, 0));
+    set('--bg-1-80-theming-widget', oklch(bg1L, 0, 0, 90));
+    set('--bg-2-80-theming-widget', oklch(bg2L, 0, 0, 90));
+    set('--mg-theming-widget', oklch(mgL, 0, 0, 90));
+}
+
+function updateSettings() {
+    for (const option of OPTIONS) {
+        const { defaultValue, unit, value } = option;
+
+        option.input.value = value[theme] ?? option.input.min;
+        option.spanValue.textContent = `${value[theme] ?? 'None'}${value[theme] !== null && unit ? unit : ''}${value[theme] === defaultValue ? ' (Default)' : ''}`;
+    }
+}
+
+function updateState(includeSettings = false) {
     updateCssVariables();
     updateTextarea();
+
+    if (includeSettings) {
+        updateSettings();
+    }
 }
 
 function updateTextarea() {
-    const customized = OPTIONS.filter(option => option.value !== option.defaultValue);
+    const customized = OPTIONS
+        .filter(option => option.value[theme] !== option.defaultValue);
 
     let message = '';
+
     if (customized.length === 0) {
         message += 'Tip:\n'
         message += '- Middle-click a slider to reset its value\n'
-        message += '- Middle-click the area that contains this text for advanced tooling\n'
+        message += '- Middle-click this text area to toggle advanced tooling\n'
     } else {
-        message += '> Copy these customizations to a manifest in your catalog\n';
-        message += 'theme:\n'
-        message += customized.map(option => `${option.key} = ${option.value}`).join('\n');
+        message += '> Copy these customizations to a manifest\n';
+        message += `theme.${theme}:\n`
+        message += customized.map(option => `${option.key} = ${option.value[theme]}`).join('\n');
     }
+
     customizations.value = message;
 }
 
 for (const option of OPTIONS) {
-    const { defaultValue, enumValues, label, key, range, tooltip, unit, value } = option;
+    const { defaultValue, label, key, range, tooltip, unit, value } = option;
 
-    const valueLabel = () => `${option.value ?? 'None'}${option.value !== null && unit ? unit : ''}${option.value === defaultValue ? ' (Default)' : ''}`;
+    // Access through option.value (rather than value directly) is
+    // intentional (due to later evaluation context of this function)
+    const valueLabel = () => `${option.value[theme] ?? 'None'}${option.value[theme] !== null && unit ? unit : ''}${option.value[theme] === defaultValue ? ' (Default)' : ''}`;
 
     const spanValue = document.createElement('span');
 
@@ -268,23 +359,15 @@ for (const option of OPTIONS) {
     input.title = tooltip;
     input.type = 'range';
 
-    if (enumValues) {
-        input.value = enumValues.indexOf(value);
-    } else {
-        input.value = value ?? input.min;
-    }
+    input.value = value[theme] ?? input.min;
 
     input.addEventListener('mousedown', event => {
         // Middle click
         if (event.button === 1) {
             event.preventDefault();
-            option.value = defaultValue;
+            option.value[theme] = defaultValue;
 
-            if (enumValues) {
-                input.value = enumValues.indexOf(option.value);
-            } else {
-                input.value = option.value ?? input.min;
-            }
+            input.value = option.value[theme] ?? input.min;
 
             updateState();
 
@@ -295,12 +378,10 @@ for (const option of OPTIONS) {
     });
 
     input.addEventListener('input', () => {
-        if (enumValues) {
-            option.value = enumValues[input.valueAsNumber];
-        } else if (input.valueAsNumber < range[0]) {
-            option.value = null;
+        if (input.valueAsNumber < range[0]) {
+            option.value[theme] = null;
         } else {
-            option.value = input.valueAsNumber;
+            option.value[theme] = input.valueAsNumber;
         }
 
         updateState();
@@ -325,6 +406,9 @@ for (const option of OPTIONS) {
     div.appendChild(spanValue);
 
     document.querySelector('.theming_widget .controls').appendChild(div);
+
+    option.input = input;
+    option.spanValue = spanValue;
 }
 
 updateState();

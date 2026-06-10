@@ -29,11 +29,10 @@
 .theming_widget .controls [data-name="accent_brightening"] { grid-area: 1 / 2; }
 .theming_widget .controls [data-name="accent_chroma"] { grid-area: 2 / 2; }
 .theming_widget .controls [data-name="accent_hue"] { grid-area: 3 / 2; }
-.theming_widget .controls [data-name="background_alpha"] { grid-area: 4 / 2; }
-.theming_widget .controls [data-name="base"] { grid-area: 1 / 1; }
-.theming_widget .controls [data-name="base_chroma"] { grid-area: 3 / 1; }
-.theming_widget .controls [data-name="base_hue"] { grid-area: 4 / 1; }
-.theming_widget .controls [data-name="dynamic_range"] { grid-area: 2 / 1; }
+.theming_widget .controls [data-name="background_alpha"] { grid-area: 4 / 1; }
+.theming_widget .controls [data-name="base_chroma"] { grid-area: 2 / 1; }
+.theming_widget .controls [data-name="base_hue"] { grid-area: 3 / 1; }
+.theming_widget .controls [data-name="dynamic_range"] { grid-area: 1 / 1; }
 .theming_widget .levels {
     font-size: .7rem;
     height: 1rem;

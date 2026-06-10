@@ -405,8 +405,17 @@ fn activate_editor_window(
         let base_hue = unpack_or_default(0, editor_theme_paint.base_hue) as u16;
         let dynamic_range = unpack_or_default(0, editor_theme_paint.dynamic_range) as u8;
 
-        let accent_chroma = unpack_or_default(base_chroma as i32, editor_theme_paint.accent_chroma) as u8;
-        let accent_hue = unpack_or_default(base_hue as i32, editor_theme_paint.accent_hue) as u16;
+        let accent_chroma = if editor_theme_paint.accent_chroma == -1 {
+            None
+        } else {
+            Some(editor_theme_paint.accent_chroma as u8)
+        };
+
+        let accent_hue = if editor_theme_paint.accent_hue == -1 {
+            None
+        } else {
+            Some(editor_theme_paint.accent_hue as u16)
+        };
 
         let theme_base = if dark { ThemeBase::Dark } else { ThemeBase::Light };
 

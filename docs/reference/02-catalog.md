@@ -220,8 +220,7 @@ local_page: no
 
 For the time being still experimental: Controls whether a dedicated page
 should be rendered for the catalog. This allows, for instance, to expose
-embeds or feeds for the catalog without featuring the catalog on the site
-itself.
+feeds for the catalog without featuring the catalog on the site itself.
 
 ## catalog.m3u @defaultable @setting
 

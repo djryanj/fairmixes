@@ -26,6 +26,7 @@ use crate::{
 use crate::favicon;
 use crate::feeds;
 use crate::paths::index_suffix;
+use crate::theming_widget::theming_widget;
 use crate::widgets::player_icon_templates;
 
 pub struct Layout {
@@ -69,149 +70,6 @@ pub fn render_site_metadata(
         })
         .collect::<Vec<String>>()
         .join("")
-}
-
-fn theming_widget(
-    build: &Build,
-    site: &ProcSite
-) -> String {
-    // TODO: Restore and follow up
-    // let accent_brightening = &catalog.theme.accent_brightening;
-    // let accent_chroma = match &catalog.theme.accent_chroma {
-    //     Some(chroma) => chroma.to_string(),
-    //     None => String::from("null")
-    // };
-    // let accent_hue = match catalog.theme.accent_hue {
-    //     Some(hue) => hue.to_string(),
-    //     None => String::from("null")
-    // };
-    // let background_alpha = &catalog.theme.background_alpha;
-    // let base = catalog.theme.base.to_key();
-    // let base_chroma = &catalog.theme.base_chroma;
-    // let base_hue = catalog.theme.base_hue;
-    // let build_invocation_time = build.build_invocation_time;
-    // let dynamic_range = catalog.theme.dynamic_range;
-
-    // let mut script = formatdoc!(r#"
-    //     const BUILD_OPTIONS = {{
-    //         'accent_brightening': {accent_brightening},
-    //         'accent_chroma': {accent_chroma},
-    //         'accent_hue': {accent_hue},
-    //         'background_alpha': {background_alpha},
-    //         'base': '{base}',
-    //         'base_chroma': {base_chroma},
-    //         'base_hue': {base_hue},
-    //         'build_invocation_time': '{build_invocation_time}',
-    //         'dynamic_range': {dynamic_range}
-    //     }};
-    // "#);
-
-    // let dark_js = ThemeBase::Dark.vars().print_js("DARK_THEME");
-    // let light_js = ThemeBase::Light.vars().print_js("LIGHT_THEME");
-
-    let mut script = String::new();
-    let dark_js = String::new();
-    let light_js = String::new();
-
-    script.push_str(&dark_js);
-    script.push_str(&light_js);
-    script.push_str(include_str!("../assets/theming_widget.js"));
-
-    formatdoc!(r#"
-        <div class="theming_widget advanced">
-            <div class="levels">
-                <div class="beam"></div>
-                <div class="level" data-name="background_1">
-                    <div>bg-1</div>
-                </div>
-                <div class="level" data-name="background_2">
-                    <div>bg-2</div>
-                </div>
-                <div class="level" data-name="background_3">
-                    <div>bg-3</div>
-                </div>
-                <div class="level" data-name="background_middleground">
-                    <div>bg-mg</div>
-                </div>
-                <div class="level" data-name="foreground_1">
-                    <div>fg-1</div>
-                </div>
-                <div class="level" data-name="foreground_2">
-                    <div>fg-2</div>
-                </div>
-                <div class="level" data-name="foreground_3">
-                    <div>fg-3</div>
-                </div>
-                <div class="level" data-name="foreground_middleground">
-                    <div>fg-mg</div>
-                </div>
-                <div class="level" data-name="middleground">
-                    <div>mg</div>
-                </div>
-            </div>
-            <div class="palette">
-                <div class="tone">
-                    <span>bg-acc</span>
-                    <div style="background: var(--bg-acc);"></div>
-                    <div class="monochrome" data-name="background_accent"></div>
-                </div>
-                <div class="tone">
-                    <span>mg-acc</span>
-                    <div style="background: var(--mg-acc);"></div>
-                    <div class="monochrome" data-name="middleground_accent"></div>
-                </div>
-                <div class="tone">
-                    <span>bg-1</span>
-                    <div style="background: var(--bg-1);"></div>
-                    <div class="monochrome" data-name="background_1"></div>
-                </div>
-                <div class="tone">
-                    <span>bg-2</span>
-                    <div style="background: var(--bg-2);"></div>
-                    <div class="monochrome" data-name="background_2"></div>
-                </div>
-                <div class="tone">
-                    <span>bg-3</span>
-                    <div style="background: var(--bg-3);"></div>
-                    <div class="monochrome" data-name="background_3"></div>
-                </div>
-                <div class="tone">
-                    <span>bg-mg</span>
-                    <div style="background: var(--bg-mg);"></div>
-                    <div class="monochrome" data-name="background_middleground"></div>
-                </div>
-                <div class="tone">
-                    <span>mg</span>
-                    <div style="background: var(--mg);"></div>
-                    <div class="monochrome" data-name="middleground"></div>
-                </div>
-                <div class="tone">
-                    <span>fg-mg</span>
-                    <div style="background: var(--fg-mg);"></div>
-                    <div class="monochrome" data-name="foreground_middleground"></div>
-                </div>
-                <div class="tone">
-                    <span>fg-3</span>
-                    <div style="background: var(--fg-3);"></div>
-                    <div class="monochrome" data-name="foreground_3"></div>
-                </div>
-                <div class="tone">
-                    <span>fg-2</span>
-                    <div style="background: var(--fg-2);"></div>
-                    <div class="monochrome" data-name="foreground_2"></div>
-                </div>
-                <div class="tone">
-                    <span>fg-1</span>
-                    <div style="background: var(--fg-1);"></div>
-                    <div class="monochrome" data-name="foreground_1"></div>
-                </div>
-            </div>
-            <div class="controls">
-                <textarea class="manifest" readonly></textarea>
-            </div>
-        </div>
-        <script>{script}</script>
-    "#)
 }
 
 impl Layout {
@@ -349,7 +207,7 @@ impl Layout {
         };
 
         let r_theming_widget = if build.theming_widget {
-            theming_widget(build, site)
+            theming_widget(build, theme)
         } else {
             String::new()
         };
@@ -369,8 +227,9 @@ impl Layout {
 
         // Add theme stylesheet
 
-        let theme_css_hash = build.asset_hashes.theme_css.get(&theme.stylesheet_filename()).unwrap();
         let theme_stylesheet_filename = theme.stylesheet_filename();
+
+        let theme_css_hash = build.asset_hashes.theme_css.get(&theme_stylesheet_filename).unwrap();
         let theme_stylesheet = format!(r#"<link href="{root_prefix}{theme_stylesheet_filename}?{theme_css_hash}" rel="stylesheet">"#);
 
         stylesheets.push(theme_stylesheet);

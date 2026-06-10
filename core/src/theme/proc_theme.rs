@@ -40,8 +40,8 @@ pub struct ProcTheme {
 #[derive(Clone, Debug, Deserialize, Hash, Serialize)]
 pub struct ProcThemePaint {
     pub accent_brightening: u8,
-    pub accent_chroma: u8,
-    pub accent_hue: u16,
+    pub accent_chroma: Option<u8>,
+    pub accent_hue: Option<u16>,
     pub background_alpha: u8,
     pub background_image: Option<ProcBackgroundAsset>,
     pub base_chroma: u8,
@@ -51,18 +51,7 @@ pub struct ProcThemePaint {
 
 impl Default for ProcTheme {
     fn default() -> ProcTheme {
-        let paint = ThemePaint::new();
-
-        let proc_paint = ProcThemePaint {
-            accent_brightening: paint.accent_brightening(),
-            accent_chroma: paint.accent_chroma(),
-            accent_hue: paint.accent_hue(),
-            background_alpha: paint.background_alpha(),
-            background_image: None,
-            base_chroma: paint.base_chroma(),
-            base_hue: paint.base_hue(),
-            dynamic_range: paint.dynamic_range()
-        };
+        let proc_paint = ProcThemePaint::default();
 
         ProcTheme {
             dark: Some(proc_paint.clone()),
@@ -202,5 +191,22 @@ impl ProcTheme {
 
     pub fn stylesheet_filename(&self) -> String {
         format!("theme-{}.css", url_safe_hash_base64(self))
+    }
+}
+
+impl Default for ProcThemePaint {
+    fn default() -> ProcThemePaint {
+        let paint = ThemePaint::new();
+
+        ProcThemePaint {
+            accent_brightening: paint.accent_brightening(),
+            accent_chroma: paint.accent_chroma(),
+            accent_hue: paint.accent_hue(),
+            background_alpha: paint.background_alpha(),
+            background_image: None,
+            base_chroma: paint.base_chroma(),
+            base_hue: paint.base_hue(),
+            dynamic_range: paint.dynamic_range()
+        }
     }
 }

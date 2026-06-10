@@ -83,8 +83,8 @@ impl ThemeParamsOklch {
     pub fn compute(
         &self,
         accent_brightening: u8,
-        accent_chroma: u8,
-        accent_hue: u16,
+        accent_chroma: Option<u8>,
+        accent_hue: Option<u16>,
         base_chroma: u8,
         base_hue: u16,
         dynamic_range: u8,
@@ -114,7 +114,7 @@ impl ThemeParamsOklch {
         //       it was not assigned from the fallback source of base_chroma) – check if the
         //       new behavior (which ALWAYS applies the attenuator) is problematic or somehow
         //       too different.
-        let bg_acc_c = OkcPercent(accent_chroma as f32 * chroma_attenuator(bg_acc_l));
+        let bg_acc_c = OkcPercent(accent_chroma.unwrap_or(base_chroma) as f32 * chroma_attenuator(bg_acc_l));
         let bg_mg_c = OkcPercent(base_chroma as f32 * chroma_attenuator(bg_mg_l));
         let fg_1_c = OkcPercent(base_chroma as f32 * chroma_attenuator(fg_1_l));
         let fg_1_veil_c = OkcPercent(0.0);
@@ -127,12 +127,12 @@ impl ThemeParamsOklch {
         //       it was not assigned from the fallback source of base_chroma) – check if the
         //       new behavior (which ALWAYS applies the attenuator) is problematic or somehow
         //       too different.
-        let mg_acc_c = OkcPercent(accent_chroma as f32 * chroma_attenuator(mg_acc_l));
+        let mg_acc_c = OkcPercent(accent_chroma.unwrap_or(base_chroma) as f32 * chroma_attenuator(mg_acc_l));
 
         let bg_1_h = OkhDegrees(base_hue as f32);
         let bg_2_h = OkhDegrees(base_hue as f32);
         let bg_3_h = OkhDegrees(base_hue as f32);
-        let bg_acc_h = OkhDegrees(accent_hue as f32);
+        let bg_acc_h = OkhDegrees(accent_hue.unwrap_or(base_hue) as f32);
         let bg_mg_h = OkhDegrees(base_hue as f32);
         let fg_1_h = OkhDegrees(base_hue as f32);
         let fg_1_veil_h = OkhDegrees(0.0);
@@ -141,7 +141,7 @@ impl ThemeParamsOklch {
         let fg_acc_h = OkhDegrees(0.0);
         let fg_mg_h = OkhDegrees(base_hue as f32);
         let mg_h = OkhDegrees(base_hue as f32);
-        let mg_acc_h = OkhDegrees(accent_hue as f32);
+        let mg_acc_h = OkhDegrees(accent_hue.unwrap_or(base_hue) as f32);
 
         let fg_1_veil_a = OkaPercent(pick_from_range(dynamic_range, &self.veil_a_range));
 
@@ -214,21 +214,21 @@ impl ThemeParamsOklch {
 
         formatdoc!(r#"
             const {constant_name} = {{
-                background1LightnessRange: [{bg_1_l_start}, {bg_1_l_end}],
-                background2LightnessRange: [{bg_2_l_start}, {bg_2_l_end}],
-                background3LightnessRange: [{bg_3_l_start}, {bg_3_l_end}],
-                backgroundAccentLightnessRange: [{bg_acc_l_start}, {bg_acc_l_end}],
-                backgroundMiddlegroundLightnessRange: [{bg_mg_l_start}, {bg_mg_l_end}],
-                foreground1FocusVar: '{fg_1_focus_var}',
-                foreground1Lightness: {fg_1_l},
-                foreground2Lightness: {fg_2_l},
-                foreground3FocusVar: '{fg_3_focus_var}',
-                foreground3Lightness: {fg_3_l},
-                foregroundAccentLightness: {fg_acc_l},
-                foregroundMiddlegroundLightness: {fg_mg_l},
-                middlegroundAccentLightnessRange: [{mg_acc_l_start}, {mg_acc_l_end}],
-                middlegroundLightness: {mg_l},
-                veilAlphaRange: [{veil_a_range_start}, {veil_a_range_end}]
+                bg1LRange: [{bg_1_l_start}, {bg_1_l_end}],
+                bg2LRange: [{bg_2_l_start}, {bg_2_l_end}],
+                bg3LRange: [{bg_3_l_start}, {bg_3_l_end}],
+                bgAccLRange: [{bg_acc_l_start}, {bg_acc_l_end}],
+                bgMgLRange: [{bg_mg_l_start}, {bg_mg_l_end}],
+                fg1FocusVar: '{fg_1_focus_var}',
+                fg1L: {fg_1_l},
+                fg2L: {fg_2_l},
+                fg3FocusVar: '{fg_3_focus_var}',
+                fg3L: {fg_3_l},
+                fgAccL: {fg_acc_l},
+                fgMgL: {fg_mg_l},
+                mgAccLRange: [{mg_acc_l_start}, {mg_acc_l_end}],
+                mgL: {mg_l},
+                veilARange: [{veil_a_range_start}, {veil_a_range_end}]
             }};
         "#)
     }
