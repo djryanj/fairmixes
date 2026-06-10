@@ -117,6 +117,16 @@ assets after each build and lets you use `faircamp --optimize-cache`
 and/or `faircamp --wipe-cache` accordingly whenever you're done with
 your changes and e.g. don't expect to generate any new builds for a while.
 
+## site.disable_faircamp_signature @setting
+
+```eno
+disable_faircamp_signature
+```
+
+By default faircamp adds a subtle faircamp signature (faircamp logo, title and
+version) to the footer. If you want to disable this (no judgement!) you can use
+this option.
+
 ## site.disable_favicon @setting
 
 Out of the box faircamp includes its default favicon on your site. If you
@@ -127,16 +137,6 @@ favicon additionally use [ref:assets] to include it in your build and
 ```eno
 disable_favicon
 ```
-
-## site.faircamp_signature @setting
-
-```eno
-faircamp_signature
-```
-
-By default faircamp adds a subtle faircamp signature (faircamp logo, title and
-version) to the footer. If you want to disable this (no judgement!) you can use
-this option.
 
 ## site.language @setting
 

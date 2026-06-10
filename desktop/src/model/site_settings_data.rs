@@ -34,14 +34,14 @@ impl SiteSettingsData {
             &site_settings.clean_urls
         );
 
+        let disable_faircamp_signature = OptionData::without_any_defaults(
+            id.for_setting(SettingId::DisableFaircampSignature),
+            &site_settings.disable_faircamp_signature
+        );
+
         let disable_favicon = OptionData::without_any_defaults(
             id.for_setting(SettingId::DisableFavicon),
             &site_settings.disable_favicon
-        );
-
-        let faircamp_signature = OptionData::without_any_defaults(
-            id.for_setting(SettingId::FaircampSignature),
-            &site_settings.faircamp_signature
         );
 
         let language = OptionData::with_system_default(
@@ -74,8 +74,8 @@ impl SiteSettingsData {
             assets,
             base_url,
             clean_urls,
+            disable_faircamp_signature,
             disable_favicon,
-            faircamp_signature,
             language,
             links,
             metadata,

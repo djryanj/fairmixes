@@ -35,9 +35,8 @@ pub struct SiteSettings {
     pub base_url: Setting<MaybeScopedSetting, SiteUrl>,
     pub cache_optimization: Setting<MaybeScopedSetting, CacheOptimization>,
     pub clean_urls: Setting<MaybeScopedSetting, Flag>,
+    pub disable_faircamp_signature: Setting<MaybeScopedSetting, Flag>,
     pub disable_favicon: Setting<MaybeScopedSetting, Flag>,
-    // TODO: Probably should be disable_faircamp_signature?
-    pub faircamp_signature: Setting<MaybeScopedSetting, Flag>,
     pub language: Setting<MaybeScopedSetting, String>,
     pub links: Setting<MaybeScopedSetting, Vec<Link>>,
     /// Arbitrary html content with interpolated filenames like {{example.css}}
@@ -54,8 +53,8 @@ impl SiteSettings {
         "base_url",
         "cache_optimization",
         "clean_urls",
+        "disable_faircamp_signature",
         "disable_favicon",
-        "faircamp_signature",
         "language",
         "links",
         "metadata",
@@ -68,8 +67,8 @@ impl SiteSettings {
         self.base_url.emit(emitter);
         self.cache_optimization.emit(emitter);
         self.clean_urls.emit(emitter);
+        self.disable_faircamp_signature.emit(emitter);
         self.disable_favicon.emit(emitter);
-        self.faircamp_signature.emit(emitter);
         self.language.emit(emitter);
         self.links.emit(emitter);
         self.metadata.emit(emitter);
@@ -85,8 +84,8 @@ impl SiteSettings {
             base_url: Setting::new("base_url", scope),
             cache_optimization: Setting::new("cache_optimization", scope),
             clean_urls: Setting::new("clean_urls", scope),
+            disable_faircamp_signature: Setting::new("disable_faircamp_signature", scope),
             disable_favicon: Setting::new("disable_favicon", scope),
-            faircamp_signature: Setting::new("faircamp_signature", scope),
             language: Setting::new("language", scope),
             links: Setting::new("links", scope),
             metadata: Setting::new("metadata", scope),
@@ -117,8 +116,8 @@ impl SiteSettings {
             "base_url" => self.base_url.from_manifest(element, explicit_scope),
             "cache_optimization" => self.cache_optimization.from_manifest(element, explicit_scope),
             "clean_urls" => self.clean_urls.from_manifest(element, explicit_scope),
+            "disable_faircamp_signature" => self.disable_faircamp_signature.from_manifest(element, explicit_scope),
             "disable_favicon" => self.disable_favicon.from_manifest(element, explicit_scope),
-            "faircamp_signature" => self.faircamp_signature.from_manifest(element, explicit_scope),
             "language" => self.language.from_manifest(element, explicit_scope),
             "links" => self.links.from_manifest(element, explicit_scope),
             "metadata" => self.metadata.from_manifest(element, explicit_scope),
@@ -145,8 +144,8 @@ impl ErrorCollector for SiteSettings {
         self.base_url.collect_errors(errors, source_path);
         self.cache_optimization.collect_errors(errors, source_path);
         self.clean_urls.collect_errors(errors, source_path);
+        self.disable_faircamp_signature.collect_errors(errors, source_path);
         self.disable_favicon.collect_errors(errors, source_path);
-        self.faircamp_signature.collect_errors(errors, source_path);
         self.language.collect_errors(errors, source_path);
         self.links.collect_errors(errors, source_path);
         self.metadata.collect_errors(errors, source_path);
@@ -159,8 +158,8 @@ impl ErrorCollector for SiteSettings {
         self.base_url.count_errors(count);
         self.cache_optimization.count_errors(count);
         self.clean_urls.count_errors(count);
+        self.disable_faircamp_signature.count_errors(count);
         self.disable_favicon.count_errors(count);
-        self.faircamp_signature.count_errors(count);
         self.language.count_errors(count);
         self.links.count_errors(count);
         self.metadata.count_errors(count);

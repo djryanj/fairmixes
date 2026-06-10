@@ -375,7 +375,7 @@ impl Site {
     }
 
     pub fn faircamp_signature(&self) -> bool {
-        self.manifest.settings.site.faircamp_signature.is_set()
+        !self.manifest.settings.site.disable_faircamp_signature.is_set()
     }
 
     pub fn favicon(&self) -> bool {
