@@ -482,58 +482,63 @@ A mysterious artist of many talents.
 
 A short (256 characters max), plaintext introduction text for the artist.
 
-## artist.theme @defaultable @setting
-
-With this you can adjust the visual appearance of your artist's page.
-
-> Tip: There is a `--theming-widget` CLI option that lets you interactively
-> explore color-related theme settings. Just build your catalog with the option enabled and
-> every page will then contain the theming widget (don't forget to turn it off
-> before deployment).
-
-### Base
+## artist.theme.dark @defaultable @setting
 
 ```eno
-theme:
-base = light
-```
-
-This sets the overall appearance, choose between `dark` (the default) and `light`.
-
-### Dynamic range
-
-```eno
-theme:
-dynamic_range = 24
-```
-
-At the highest dynamic range (100%) the theme appears the most "black" or "white"
-(depending on your theme `base`) and the least colorful (depending on your chroma
-settings, see below). The lower the dynamic range (0% being the default) the more it
-will have a differentiated gray feeling (again interacting with your theme `base`),
-and become over-all more colorfully tinted with rising base chroma levels. Tip: By
-trying different values with the --theming-widget option you can interactively get
-a good feeling of what this does and how you want to set it.
-
-### Detail color adjustments
-
-```eno
-theme:
+theme.dark:
 accent_brightening = 85
 accent_chroma = 50
 accent_hue = 23
 base_chroma = 34
 base_hue = 180
+background_alpha = 23
+background_image = simple_texture.jpg
 ```
 
-A site's theme is initially monochromatic (without color).
+Adjusts the colors and/or background image of the dark theme. Note that
+[ref:theme.mode] needs to be either `adaptive` or `dark` for this to have any
+effect, otherwise the dark theme is never displayed.
 
-With `base_chroma` (0-100 (%)) you can control the overall "colorfulness"
-of your site, while the `base_hue` (0-360 (degrees)) setting adjusts
-what base color the theme is built on.
+> Tip: With the `--theming-widget` CLI option you can interactively
+> explore the [ref:theme.dark] and [ref:theme.light] theme settings.
+> Build your site with this option enabled and every page will contain
+> the theming widget (don't forget to turn it off before deployment).
+
+### Dynamic range
+
+```eno
+theme.dark:
+dynamic_range = 24
+```
+
+At the highest `dynamic_range` (100%) the dark theme is darkest and the least
+colorful (depending on chroma settings, see below). The lower the
+`dynamic_range` (0% being the default) the more it will have a differentiated
+dark grey feeling and become more colorfully tinted with rising `base_chroma`
+levels.
+
+Tip: By interatively exploring different values with the `--theming-widget`
+option you can get a good feeling of what this does and how you want to set
+it.
+
+### Base and accent colors
+
+```eno
+theme.dark:
+base_chroma = 34
+base_hue = 180
+accent_brightening = 85
+accent_chroma = 50
+accent_hue = 23
+```
+
+The theme is initially monochromatic (without color).
+
+With `base_chroma` (0-100 (%)) you control the colorfulness of the theme,
+while the `base_hue` (0-360 (degrees)) setting sets the shade of the color.
 
 Some elements on the page are accentuated (prominent buttons and the
-"timeline" of the audio player). The colorfulness of the accentuation can be
+"timeline" of the audio player). The colorfulness of the accentuation is
 customized with the `accent_chroma` (0-100 (%)) setting, while the
 `accent_hue` (0-360 (degrees)) setting adjusts its shade. The
 `accent_brightening` (0-100 (%)) setting allows you to brighten or darken
@@ -543,18 +548,19 @@ and deeper colors still.
 ### Background image
 
 ```eno
-theme:
+theme.dark:
 background_alpha = 23
-background_image = squiggly_monsters_texture.jpg
+background_image = simple_texture.jpg
 ```
 
-The previously described settings can be handled carefree - no matter the settings,
-your site will stay readable (at worst it may look funny). When you set a
-background image however, choose carefully what image you use and how opaque
-you make it. Sharp details and strong contrasts within the image and against
-the text of the site will render the site hard to read or even unreadable.
-That said, `background_image` lets you reference the image to use, and with
-`background_alpha` (0-100 (%)) you can optionally control its opaqueness.
+The previously described [ref:theme.dark] settings can be handled carefree - no
+matter the settings, your site will stay readable (at worst it may look
+funny). When you set a background image however, choose carefully what image
+you use and how opaque you make it. Sharp details and strong contrasts within
+the image and against the text of the site will render the site hard to read
+or even unreadable. That said, `background_image` lets you reference the
+image to use, and with `background_alpha` (0-100 (%)) you can optionally
+control its opaqueness.
 
 ## artist.theme.font @defaultable @setting
 
@@ -591,6 +597,101 @@ can not generically automate away, therefore this requires manual integration
 through the [ref:site.assets] and [ref:site.metadata] options - this also
 gives a great amount of flexibility, including the possibility to use multiple
 fonts and tweak their integration down to the last detail where needed.
+
+## artist.theme.light @defaultable @setting
+
+```eno
+theme.light:
+accent_brightening = 85
+accent_chroma = 50
+accent_hue = 23
+base_chroma = 34
+base_hue = 180
+background_alpha = 23
+background_image = simple_texture.jpg
+```
+
+Adjusts the colors and/or background image of the light theme. Note that
+[ref:theme.mode] needs to be either `adaptive` or `light` for this to have
+any effect, otherwise the light theme is never displayed.
+
+> Tip: With the `--theming-widget` CLI option you can interactively
+> explore the [ref:theme.dark] and [ref:theme.light] theme settings.
+> Build your site with this option enabled and every page will contain
+> the theming widget (don't forget to turn it off before deployment).
+
+### Dynamic range
+
+```eno
+theme.light:
+dynamic_range = 24
+```
+
+At the highest `dynamic_range` (100%) the light theme is the most bright and
+the least colorful (depending on chroma settings, see below). The lower the
+`dynamic_range` (0% being the default) the more it will have a differentiated
+light grey feeling and become more colorfully tinted with rising
+`base_chroma` levels.
+
+Tip: By interatively exploring different values with the `--theming-widget`
+option you can get a good feeling of what this does and how you want to set
+it.
+
+### Base and accent colors
+
+```eno
+theme.light:
+base_chroma = 34
+base_hue = 180
+accent_brightening = 85
+accent_chroma = 50
+accent_hue = 23
+```
+
+The theme is initially monochromatic (without color).
+
+With `base_chroma` (0-100 (%)) you control the colorfulness of the theme,
+while the `base_hue` (0-360 (degrees)) setting sets the shade of the color.
+
+Some elements on the page are accentuated (prominent buttons and the
+"timeline" of the audio player). The colorfulness of the accentuation is
+customized with the `accent_chroma` (0-100 (%)) setting, while the
+`accent_hue` (0-360 (degrees)) setting adjusts its shade. The
+`accent_brightening` (0-100 (%)) setting allows you to brighten or darken
+this color accent (it's at 50% by default), which allows for stronger
+and deeper colors still.
+
+### Background image
+
+```eno
+theme.light:
+background_alpha = 23
+background_image = simple_texture.jpg
+```
+
+The previously described [ref:theme.light] settings can be handled carefree - no
+matter the settings, your site will stay readable (at worst it may look
+funny). When you set a background image however, choose carefully what image
+you use and how opaque you make it. Sharp details and strong contrasts within
+the image and against the text of the site will render the site hard to read
+or even unreadable. That said, `background_image` lets you reference the
+image to use, and with `background_alpha` (0-100 (%)) you can optionally
+control its opaqueness.
+
+## artist.theme.mode @defaultable @setting
+
+```eno
+theme.mode: light
+```
+
+This controls the overall appearance of your site – `dark`, `light` or `adaptive`.
+
+The default setting is `adaptive`, which means that a dark or
+light theme will be displayed automatically, based on browser/system
+preferences of each site visitor.
+
+With `dark` and `light` you can instead opt for a fixed dark or light
+appearance for all visitors.
 
 ## artist.theme.round_corners @defaultable @setting
 
