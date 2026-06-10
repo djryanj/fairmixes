@@ -628,10 +628,12 @@ impl Multitrack {
     }
 
     pub fn local_page(&self) -> bool {
-        // TODO: Potentially pick up from defaults and universal setings as
-        // well (although that setting's inheritability and type (flag vs.
-        // bool) is still tbd)
-        self.manifest.settings.multitrack.local_page.is_set() || true
+        self.manifest.settings.multitrack.local_page
+            .value()
+            .or(self.manifest.settings.universal.local_page.value())
+            .or(self.default_chains.multitrack.local_page.closest())
+            .map(|yes_bool| yes_bool.into())
+            .unwrap_or(true)
     }
 
     pub fn local_error_count(&self) -> usize {

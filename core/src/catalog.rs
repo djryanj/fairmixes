@@ -175,7 +175,11 @@ impl Catalog {
     }
 
     pub fn local_page(&self) -> bool {
-        self.manifest.settings.local_page.is_set() || true
+        self.manifest.settings.local_page
+            .value()
+            .or(self.default_chains.local_page.closest())
+            .map(|yes_bool| yes_bool.into())
+            .unwrap_or(true)
     }
 
     /// Whether an m3u playlist should be generated and provided for the
