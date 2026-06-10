@@ -1212,22 +1212,15 @@ impl Multitrack {
             .unwrap_or_default()
     }
 
-    /// Determines the title either directly from the manifest, or by scanning
-    /// the tags metadata on the tracks for the most often recurring 'album'
-    /// tag.
-    pub fn title(&self) -> String {
-        // If the title is set/overriden in the manifest, use this as first
-        // choice
-        if let Some(title) = self.manifest.settings.multitrack.title.value() {
-            return title.to_string();
-        }
+    /// Derives the title by scanning the tags metadata on the tracks for the
+    /// most often recurring 'album' tag
+    pub fn derived_title(&self) -> Option<String> {
+        // To derive the multitrack title we get the 'album' metadata from
+        // each track in a multitrack. As each track in a multitrack could
+        // have a different 'album' specified, we count how often each
+        // distinct 'album' tag is present on a track in the multitrack, and
+        // then we select the 'album' title we've encountered most.
 
-        // To implicitly obtain the multitrack title we get
-        // the 'album' metadata from each track in a multitrack. As
-        // each track in a multitrack could have a different 'album'
-        // specified, we count how often each distinct 'album'
-        // tag is present on a track in the multitrack, and then
-        // we select the 'album' title we've encountered most.
         struct AlbumTagAppearances {
             count: usize,
             title: String
@@ -1257,12 +1250,24 @@ impl Multitrack {
         // Sort most often occuring title to the end of the Vec
         album_tag_appearances.sort_by(|a, b| a.count.cmp(&b.count));
 
-        match album_tag_appearances.pop() {
-            Some(appearances) => appearances.title,
-            None => {
-                // Fall back to directory name
-                self.source_path.final_dir_unchecked().to_string()
-            }
+        album_tag_appearances.pop().map(|appearances| appearances.title)
+    }
+
+    /// Determines the title either directly from the manifest, by scanning
+    /// the tags metadata on the tracks for the most often recurring 'album'
+    /// tag, or as last resort falling back to the directory name
+    pub fn title(&self) -> String {
+        if let Some(title) = self.manifest.settings.multitrack.title.value() {
+            // If the title is set/overriden in the manifest, use this as first
+            // choice
+            title.to_string()
+        } else if let Some(derived_title) = self.derived_title() {
+            // If a title can be derived from the 'album' tag metadata on the
+            // tracks, use this as second choice
+            derived_title
+        } else {
+            // At last, fall back to directory name
+            self.source_path.final_dir_unchecked().to_string()
         }
     }
 

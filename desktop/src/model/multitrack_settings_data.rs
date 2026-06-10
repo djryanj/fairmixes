@@ -29,6 +29,7 @@ use crate::{
 impl MultitrackSettingsData {
     pub fn with_default_chains(
         derived_main_artists: Vec<String>,
+        derived_title: Option<String>,
         id: &IdBuilder,
         multitrack_default_chains: &MultitrackDefaultChains,
         multitrack_options: &MultitrackSettings
@@ -240,7 +241,8 @@ impl MultitrackSettingsData {
             &multitrack_options.theme
         );
 
-        let title = OptionData::without_any_defaults(
+        let title = OptionData::with_tag_default(
+            derived_title.as_ref(),
             id.for_setting(SettingId::Title),
             &multitrack_options.title
         );
