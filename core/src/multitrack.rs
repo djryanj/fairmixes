@@ -1125,7 +1125,7 @@ impl Multitrack {
             .value()
             .or(self.default_chains.multitrack.speed_controls.closest())
             .map(|enabled_bool| enabled_bool.into())
-            .unwrap_or(true)
+            .unwrap_or(false)
     }
 
     pub fn synopsis(&self) -> Option<&String> {
@@ -1200,7 +1200,7 @@ impl Multitrack {
             .or(self.manifest.settings.universal.searchable.value())
             .or(self.default_chains.multitrack.searchable.closest())
             .map(|yes_bool| yes_bool.into())
-            .unwrap_or(false)
+            .unwrap_or(true)
     }
 
     pub fn theme_cover_generator(&self) -> CoverGenerator {

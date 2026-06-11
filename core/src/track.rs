@@ -756,7 +756,7 @@ impl Track {
             .value()
             .or(self.default_chains.searchable.closest())
             .map(|yes_bool| yes_bool.into())
-            .unwrap_or(false)
+            .unwrap_or(true)
     }
 
     pub fn speed_controls(&self) -> bool {
@@ -764,7 +764,7 @@ impl Track {
             .value()
             .or(self.default_chains.speed_controls.closest())
             .map(|enabled_bool| enabled_bool.into())
-            .unwrap_or(true)
+            .unwrap_or(false)
     }
 
     pub fn streaming_quality(&self) -> StreamingQuality {

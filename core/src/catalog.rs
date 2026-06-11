@@ -368,7 +368,7 @@ impl Catalog {
             .value()
             .or(self.default_chains.searchable.closest())
             .map(|yes_bool| yes_bool.into())
-            .unwrap_or(false)
+            .unwrap_or(true)
     }
 
     pub fn theme(&self) -> Theme {
