@@ -68,13 +68,13 @@ function truncateArtistList(artists, othersLink)  {
 function appendMultitrack(release) {
     const multitrackPagePath = rootPrefix + release.pagePrefix + indexSuffix;
 
-    let imgRelease;
+    let imgMultitrack;
     if (release.coverPath) {
-        imgRelease = document.createElement('img');
-        imgRelease.src = rootPrefix + release.coverPath;
+        imgMultitrack = document.createElement('img');
+        imgMultitrack.src = rootPrefix + release.coverPath;
     } else {
-        imgRelease = document.createElement('span');
-        imgRelease.classList.add('placeholder');
+        imgMultitrack = document.createElement('span');
+        imgMultitrack.classList.add('placeholder');
     }
 
     const aText = document.createElement('a');
@@ -82,7 +82,7 @@ function appendMultitrack(release) {
 
     const aImage = aText.cloneNode(true);
     aImage.tabIndex = -1;
-    aImage.appendChild(imgRelease);
+    aImage.appendChild(imgMultitrack);
 
     aText.dataset.searchable = 'true';
     aText.textContent = release.title;
@@ -98,24 +98,28 @@ function appendMultitrack(release) {
     }
 
     const row = document.createElement('div');
+
+    row.dataset.release = '';
+
     row.appendChild(aImage);
     row.appendChild(details);
+
     browseResults.appendChild(row);
 
     for (const track of release.tracks) {
-        appendTrack(track, imgRelease);
+        appendTrack(track, imgMultitrack);
     }
 }
 
-function appendTrack(track, imgRelease) {
+function appendTrack(track, imgMultitrack) {
     const trackPagePath = rootPrefix + track.pagePrefix + indexSuffix;
 
     let imgTrack;
     if (track.coverPath) {
         imgTrack = document.createElement('img');
         imgTrack.src = rootPrefix + track.coverPath;
-    } else if (imgRelease) {
-        imgTrack = imgRelease.cloneNode(true);
+    } else if (imgMultitrack) {
+        imgTrack = imgMultitrack.cloneNode(true);
     } else {
         imgTrack = document.createElement('span');
         imgTrack.classList.add('placeholder');
@@ -154,19 +158,20 @@ function appendTrack(track, imgRelease) {
     row.appendChild(aImage);
     row.appendChild(details);
 
-    if (imgRelease) {
-        row.dataset.multitrackTrack = '';
+    if (imgMultitrack) {
         row.style.setProperty('display', 'none');
+    } else {
+        row.dataset.release = '';
     }
 
     browseResults.appendChild(row);
 }
 
-for (const flatRelease of RELEASES) {
-    if (flatRelease.multitrack) {
-        appendMultitrack(flatRelease);
+for (const release of RELEASES) {
+    if (release.multitrack) {
+        appendMultitrack(release);
     } else {
-        appendTrack(flatRelease);
+        appendTrack(release);
     }
 }
 
@@ -278,7 +283,7 @@ searchField.addEventListener('input', () => {
         }
     } else {
         for (const element of browseResults.children) {
-            const display = element.dataset.multitrackTrack !== undefined;
+            const display = element.dataset.release !== undefined;
             element.style.setProperty('display', display ? null : 'none');
         }
 

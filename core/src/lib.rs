@@ -41,6 +41,7 @@ mod platform_integration;
 mod podcast;
 mod preprocessor;
 mod price;
+mod proc_release;
 mod procedural_cover;
 mod processed_site;
 mod processing;
@@ -206,14 +207,14 @@ pub use podcast::{
 };
 pub use preprocessor::preprocess;
 pub use preprocessor::PreprocessingError;
+pub use proc_release::ProcRelease;
 pub use price::Price;
 pub use processed_site::{
     ProcArchive,
     ProcCover,
     ProcCoverAsset,
     ProcExtra,
-    ProcPodcastMeta,
-    ProcRelease
+    ProcPodcastMeta
 };
 pub use processing::{
     Cancelled,
