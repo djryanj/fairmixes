@@ -8,6 +8,7 @@ use std::fmt::{Display, Formatter};
 use indoc::{formatdoc, indoc};
 
 use faircamp_core::{
+    DownloadLink,
     Link,
     ProcArtistImage,
     ProcCover,
@@ -299,6 +300,53 @@ pub fn download_entry(
         "#,
         size = format_bytes(size)
     )
+}
+
+/// Returns a tuple (button, modal), where button is the "Download" button
+/// that goes into a multitrack/track header element, and modal is a hidden
+/// modal containing the download links, initially hidden, that should be
+/// appended to the bottom of the page.
+pub fn external_downloads(
+    download_links: &Vec<DownloadLink>,
+    translations: &Translations
+) -> (String, String) {
+    let external_icon = faircamp_icons::external(&translations.external_link);
+
+    let t_download = &translations.download;
+    let button = formatdoc!(r##"
+        <a href="#external_downloads">
+            {external_icon}
+            <span>{t_download}</span>
+        </a>
+    "##);
+
+    let download_buttons = download_links
+        .iter()
+        .map(|download_link| {
+            let label = download_link.label();
+            let url = download_link.url();
+
+            formatdoc!(r#"
+                <a class="button emphasized" href="{url}" target="_blank">
+                    {external_icon}
+                    <span>{label}</span>
+                </a>
+            "#)
+        })
+        .collect::<Vec<_>>()
+        .join("\n");
+
+    let t_close = &translations.close;
+    let modal = formatdoc!(r##"
+        <div class="external_downloads" id="external_downloads">
+            <div>
+                {download_buttons}
+                <a class="button" href="#">{t_close}</a>
+            </div>
+        </div>
+    "##);
+
+    (button, modal)
 }
 
 /// Returns a two-field tuple where the fields have the following use:

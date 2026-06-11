@@ -42,6 +42,10 @@ pub struct Layout {
     /// and append templates for icons (loading/pause/play) used at runtime
     /// to the end of the page.
     player_script: bool,
+    /// Custom page markup that should be appended to the bottom of the body
+    /// because it is not initially visible anyhow (templates, modal dialogs
+    /// and such)
+    trailing_content: Vec<String>,
     /// If true we inject a script tag for unlock.js into the head of the page
     unlock_script: bool
 }
@@ -89,6 +93,10 @@ impl Layout {
         self.player_script = true;
     }
 
+    pub fn add_trailing_content(&mut self, html: String) {
+        self.trailing_content.push(html);
+    }
+
     pub fn add_unlock_script(&mut self) {
         self.unlock_script = true;
     }
@@ -100,6 +108,7 @@ impl Layout {
             no_indexing: false,
             opengraph_meta: None,
             player_script: false,
+            trailing_content: Vec::new(),
             unlock_script: false
         }
     }
@@ -375,6 +384,8 @@ impl Layout {
         let scripts = scripts.join("\n");
         let stylesheets = stylesheets.join("\n");
 
+        let trailing_content = self.trailing_content.join("\n");
+
         formatdoc!(r##"
             <!DOCTYPE html>
             <html {dir_attribute} lang="{language_code}">
@@ -432,6 +443,7 @@ impl Layout {
                     {r_theming_widget}
                     <aside class="js_notice">{t_javascript_is_disabled_text}</aside>
                     {templates}
+                    {trailing_content}
                 </body>
             </html>
         "##)

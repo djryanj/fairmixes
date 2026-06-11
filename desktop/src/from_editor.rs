@@ -402,16 +402,16 @@ impl FromEditor for Vec<DownloadLink> {
 
             while split_iter.peek().is_some() {
                 let label = split_iter.next().unwrap().trim();
-                let target = split_iter.next().unwrap().trim();
+                let url = split_iter.next().unwrap().trim();
 
-                if target.is_empty() {
+                if url.is_empty() {
                     continue;
                 }
 
                 let link = if label.is_empty() {
-                    DownloadLink::url(target)
+                    DownloadLink::with_url(url)
                 } else {
-                    DownloadLink::labelled_url(label, target)
+                    DownloadLink::with_label(label, url)
                 };
 
                 links.push(link);

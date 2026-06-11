@@ -39,6 +39,7 @@ use crate::paths::{
 use crate::widgets::SPEED_CONTROLS;
 use crate::widgets::{
     copy_button,
+    external_downloads,
     link_action,
     list_track_artists,
     multitrack_cover_image,
@@ -87,21 +88,11 @@ pub fn track_html(
         }
         DownloadAccessBundle::Disabled => None,
         DownloadAccessBundle::External { download_links } => {
-            let external_icon = faircamp_icons::external(&translations.external_link);
-            let t_download = &translations.download;
+            let (button, modal) = external_downloads(download_links, translations);
 
-            // TODO: Implement label+url handling (currently discarding label
-            // and only using url)
-            // TODO: Implement link-drop down button or separate landing page
-            // for multiple download download_links
-            let url = &download_links[0].url;
+            layout.add_trailing_content(modal);
 
-            Some(formatdoc!(r#"
-                <a href="{url}" target="_blank">
-                    {external_icon}
-                    <span>{t_download}</span>
-                </a>
-            "#))
+            Some(button)
         }
         DownloadAccessBundle::Free => {
             if track.download_assets_available() {

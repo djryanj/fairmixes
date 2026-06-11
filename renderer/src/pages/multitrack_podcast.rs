@@ -36,6 +36,7 @@ use crate::paths::{
 use crate::widgets::SPEED_CONTROLS;
 use crate::widgets::{
     copy_button,
+    external_downloads,
     link_action,
     list_multitrack_artists,
     list_track_artists,
@@ -73,33 +74,23 @@ pub fn multitrack_podcast_html(
                 let unlock_icon = faircamp_icons::unlock(&translations.unlock);
                 let t_download = &translations.download;
 
-                formatdoc!(r#"
+                Some(formatdoc!(r#"
                     <a href="{multitrack_prefix}{t_unlock_permalink}/{page_hash}{index_suffix}">
                         {unlock_icon}
                         <span>{t_download}</span>
                     </a>
-                "#)
+                "#))
             } else {
-                String::new()
+                None
             }
         }
-        DownloadAccessBundle::Disabled => String::new(),
+        DownloadAccessBundle::Disabled => None,
         DownloadAccessBundle::External { download_links } => {
-            let external_icon = faircamp_icons::external(&translations.external_link);
-            let t_download = &translations.download;
+            let (button, modal) = external_downloads(download_links, translations);
 
-            // TODO: Implement label+url handling (currently discarding label
-            // and only using url)
-            // TODO: Implement link-drop down button or separate landing page
-            // for multiple download download_links
-            let url = &download_links[0].url;
+            layout.add_trailing_content(modal);
 
-            formatdoc!(r#"
-                <a href="{url}" target="_blank">
-                    {external_icon}
-                    <span>{t_download}</span>
-                </a>
-            "#)
+            Some(button)
         }
         DownloadAccessBundle::Free => {
             if multitrack.download_assets_available() {
@@ -111,14 +102,14 @@ pub fn multitrack_podcast_html(
 
                 let download_icon = faircamp_icons::DOWNLOAD;
                 let t_download = &translations.download;
-                formatdoc!(r#"
+                Some(formatdoc!(r#"
                     <a href="{multitrack_prefix}{t_downloads_permalink}/{page_hash}{index_suffix}">
                         {download_icon}
                         <span>{t_download}</span>
                     </a>
-                "#)
+                "#))
             } else {
-                String::new()
+                None
             }
         }
         DownloadAccessBundle::Paycurtain { payment_info, .. } => {
@@ -131,14 +122,14 @@ pub fn multitrack_podcast_html(
 
                 let buy_icon = faircamp_icons::buy(&translations.buy);
                 let t_download = &translations.download;
-                formatdoc!(r#"
+                Some(formatdoc!(r#"
                     <a href="{multitrack_prefix}{t_purchase_permalink}/{page_hash}{index_suffix}">
                         {buy_icon}
                         <span>{t_download}</span>
                     </a>
-                "#)
+                "#))
             } else {
-                String::new()
+                None
             }
         }
     };
@@ -186,7 +177,7 @@ pub fn multitrack_podcast_html(
 
     primary_actions.push(listen_button);
 
-    if !download_link.is_empty() {
+    if let Some(download_link) = download_link {
         primary_actions.push(download_link);
     }
 
