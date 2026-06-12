@@ -247,6 +247,13 @@ pub fn generate_track(
     track: &ProcTrack
 ) -> Option<String> {
     if let Some(track_audio) = &track.audio {
+        if !track_audio.streamable {
+            // An M3U entry without (streamable) audio probably makes no
+            // sense, given it's a protocol meant for direct playback rather
+            // than "reading" purposes
+            return None;
+        }
+
         let artists = track.artists.join(", ");
 
         let track_title = &track.title;

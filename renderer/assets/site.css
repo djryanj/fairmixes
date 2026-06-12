@@ -895,11 +895,11 @@ input[type="text"].disabled,
     margin-top: 1rem;
 }
 .waveform {
-    cursor: pointer;
     margin-top: .35rem;
     position: relative;
     width: max-content;
 }
+.track.streamable .waveform { cursor: pointer; }
 .waveform .decoration {
     background: var(--bg-2-80);
     border-color: var(--fg-3);

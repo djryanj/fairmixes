@@ -71,6 +71,7 @@ pub struct RssItemAudio<'a> {
     pub duration: f32,
     pub size: u64,
     pub source_type: &'a str,
+    pub streamable: bool,
     pub url: String
 }
 
@@ -122,15 +123,15 @@ fn render_item(
     // rss or podcast rss specific markup). A result of Err(()) indicates the
     // item should be discarded entirely because its output would not comply
     // with the specification minimum requirements of the specific feed type.
-    render_item_extensions: &mut impl FnMut(&RssItem) -> Result<String, ()>,
+    render_item_extensions: &mut impl FnMut(&RssItem) -> Option<String>,
     rss_item: &RssItem
 ) -> Option<String> {
     // Execute closure that may add e.g. media rss or podcast rss specific
-    // markup. If the closure returns Err(()) it tells us that the specific
+    // markup. If the closure returns None it tells us that the specific
     // handler does not want the item rendered at all, e.g. because it is a
     // track without audio (which can not be included in a podcast rss feed
     // at all, the item would not comply with the standard's requirements).
-    if let Ok(item_extensions) = render_item_extensions(rss_item) {
+    if let Some(item_extensions) = render_item_extensions(rss_item) {
         let mut item_children = Vec::new();
 
         // description
@@ -188,7 +189,7 @@ pub fn render_rss(
     feed_url: &str,
     // Specific item-level extension markup added by the caller (e.g. media
     // rss or podcast rss specific markup).
-    item_extensions: &mut impl FnMut(&RssItem) -> Result<String, ()>,
+    item_extensions: &mut impl FnMut(&RssItem) -> Option<String>,
     prefix: Option<Prefix>,
     rss_channel: &RssChannel,
     site: &ProcSite
@@ -292,7 +293,7 @@ pub fn select_suitable_audio_asset(track_audio: &ProcAudio) -> Option<&ProcAudio
     for audio_asset in &track_audio.assets {
         if audio_asset.stream {
             // We currently only consider mp3 for RSS feed audio, but maybe we
-            // can eventually (or already?) consider Opus(or something else)
+            // can eventually (or already?) consider Opus (or something else)
             // as well?
             if let ProcAudioFormat::Mp3 { bitrate } = &audio_asset.format {
                 if let Some(selection) = &selection_option {

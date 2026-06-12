@@ -58,6 +58,7 @@ pub struct TrackDefaultChains {
     pub podcast_explicit: DefaultChain<YesBool>,
     pub price: DefaultChain<Price>,
     pub searchable: DefaultChain<YesBool>,
+    pub streamable: DefaultChain<YesBool>,
     pub speed_controls: DefaultChain<EnabledBool>,
     pub streaming_quality: DefaultChain<StreamingQuality>,
     pub tags: DefaultChain<TagAgenda>,
@@ -84,6 +85,7 @@ pub struct TrackDefaults {
     pub podcast_explicit: Setting<ScopedSetting, YesBool>,
     pub price: Setting<ScopedSetting, Price>,
     pub searchable: Setting<ScopedSetting, YesBool>,
+    pub streamable: Setting<ScopedSetting, YesBool>,
     pub speed_controls: Setting<ScopedSetting, EnabledBool>,
     pub streaming_quality: Setting<ScopedSetting, StreamingQuality>,
     pub tags: Setting<ScopedSetting, TagAgenda>,
@@ -112,6 +114,7 @@ impl TrackDefaultChains {
             podcast_explicit: DefaultChain::new(),
             price: DefaultChain::new(),
             searchable: DefaultChain::new(),
+            streamable: DefaultChain::new(),
             speed_controls: DefaultChain::new(),
             streaming_quality: DefaultChain::new(),
             tags: DefaultChain::new(),
@@ -142,6 +145,7 @@ impl TrackDefaultChains {
         self.podcast_explicit.push(&defaults.podcast_explicit, origin);
         self.price.push(&defaults.price, origin);
         self.searchable.push(&defaults.searchable, origin);
+        self.streamable.push(&defaults.streamable, origin);
         self.speed_controls.push(&defaults.speed_controls, origin);
         self.streaming_quality.push(&defaults.streaming_quality, origin);
         self.tags.push(&defaults.tags, origin);
@@ -194,6 +198,7 @@ impl TrackDefaults {
         "podcast.explicit",
         "price",
         "searchable",
+        "streamable",
         "speed_controls",
         "streaming_quality",
         "tags",
@@ -222,6 +227,7 @@ impl TrackDefaults {
             podcast_explicit: Setting::new("podcast.explicit", scope),
             price: Setting::new("price", scope),
             searchable: Setting::new("searchable", scope),
+            streamable: Setting::new("streamable", scope),
             speed_controls: Setting::new("speed_controls", scope),
             streaming_quality: Setting::new("streaming_quality", scope),
             tags: Setting::new("tags", scope),
@@ -256,6 +262,7 @@ impl TrackDefaults {
             "podcast.explicit" => self.podcast_explicit.from_manifest(element),
             "price" => self.price.from_manifest(element),
             "searchable" => self.searchable.from_manifest(element),
+            "streamable" => self.streamable.from_manifest(element),
             "speed_controls" => self.speed_controls.from_manifest(element),
             "streaming_quality" => self.streaming_quality.from_manifest(element),
             "tags" => self.tags.from_manifest(element),
@@ -299,6 +306,7 @@ impl Emit for TrackDefaults {
         self.podcast_explicit.emit(emitter);
         self.price.emit(emitter);
         self.searchable.emit(emitter);
+        self.streamable.emit(emitter);
         self.speed_controls.emit(emitter);
         self.streaming_quality.emit(emitter);
         self.tags.emit(emitter);
@@ -330,6 +338,7 @@ impl ErrorCollector for TrackDefaults {
         self.podcast_explicit.collect_errors(errors, source_path);
         self.price.collect_errors(errors, source_path);
         self.searchable.collect_errors(errors, source_path);
+        self.streamable.collect_errors(errors, source_path);
         self.speed_controls.collect_errors(errors, source_path);
         self.streaming_quality.collect_errors(errors, source_path);
         self.tags.collect_errors(errors, source_path);
@@ -355,6 +364,7 @@ impl ErrorCollector for TrackDefaults {
         self.podcast_explicit.count_errors(count);
         self.price.count_errors(count);
         self.searchable.count_errors(count);
+        self.streamable.count_errors(count);
         self.speed_controls.count_errors(count);
         self.streaming_quality.count_errors(count);
         self.tags.count_errors(count);

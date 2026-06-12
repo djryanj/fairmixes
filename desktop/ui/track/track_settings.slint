@@ -33,6 +33,7 @@ import {
     Released,
     Searchable,
     SpeedControls,
+    Streamable,
     StreamingQuality,
     Synopsis,
     Tags,
@@ -231,6 +232,11 @@ export component TrackSettings inherits Pane {
 
     Section {
         title: @tr("Extended Track Settings");
+    }
+
+    Streamable {
+        docs: TrackDocs.streamable;
+        option: EditorState.track.locals.streamable;
     }
 
     StreamingQuality {

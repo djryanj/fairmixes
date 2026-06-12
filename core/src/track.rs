@@ -767,6 +767,14 @@ impl Track {
             .unwrap_or(false)
     }
 
+    pub fn streamable(&self) -> bool {
+        self.manifest.settings.streamable
+            .value()
+            .or(self.default_chains.streamable.closest())
+            .map(|yes_bool| yes_bool.into())
+            .unwrap_or(true)
+    }
+
     pub fn streaming_quality(&self) -> StreamingQuality {
         self.manifest.settings.streaming_quality
             .value()

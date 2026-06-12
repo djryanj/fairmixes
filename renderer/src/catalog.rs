@@ -284,12 +284,14 @@ fn render_catalog_feeds(
                         let track_permalink = &track.permalink;
                         let track_filename_urlencoded = urlencoding::encode(&track_filename);
                         let filepath = format!("{track_permalink}/{format_dir}/{track_hash}/{track_filename_urlencoded}");
+                        let streamable = track_audio.streamable;
                         let url = file_url(base_url, filepath);
 
                         let rss_item_audio = RssItemAudio {
                             duration,
                             size,
                             source_type,
+                            streamable,
                             url
                         };
 

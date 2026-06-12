@@ -18,10 +18,23 @@ use crate::{
 };
 use crate::widgets::player_icon_templates;
 
-pub struct EmbedLayout;
+pub struct EmbedLayout {
+    player_script: bool
+}
 
 impl EmbedLayout {
+    pub fn add_player_script(&mut self) {
+        self.player_script = true;
+    }
+
+    pub fn new() -> EmbedLayout {
+        EmbedLayout {
+            player_script: false
+        }
+    }
+
     pub fn render(
+        &self,
         body: &str,
         build: &Build,
         link_url: &str,
@@ -42,14 +55,23 @@ impl EmbedLayout {
 
         let lang = &locale.language_code;
 
-        let templates = player_icon_templates(translations);
-
         let theme_css_hash = build.asset_hashes.theme_css
             .get(&theme.stylesheet_filename())
             .unwrap();
         let theme_stylesheet_filename = theme.stylesheet_filename();
 
         let title_escaped = html_escape_outside_attribute(title);
+
+        let player_script;
+        let templates;
+
+        if self.player_script {
+            player_script = format!(r#"<script defer src="{root_prefix}embeds.js?{embeds_js_hash}"></script>"#);
+            templates = player_icon_templates(translations);
+        } else {
+            player_script = String::new();
+            templates = String::new();
+        };
 
         let t_javascript_is_disabled_listen_at_xxx = translations
             .javascript_is_disabled_listen_at_xxx(
@@ -66,7 +88,7 @@ impl EmbedLayout {
                     <meta name="viewport" content="width=device-width, initial-scale=1">
                     <link href="{root_prefix}{theme_stylesheet_filename}?{theme_css_hash}" rel="stylesheet">
                     <link href="{root_prefix}embeds.css?{embeds_css_hash}" rel="stylesheet">
-                    <script defer src="{root_prefix}embeds.js?{embeds_js_hash}"></script>
+                    {player_script}
                 </head>
                 <body>
                     <script>document.body.classList.add('js_enabled');</script>

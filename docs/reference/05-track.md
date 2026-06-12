@@ -602,6 +602,17 @@ speed_controls: enabled
 
 By using `disabled` as value this setting can also be reverted.
 
+## track.streamable @defaultable @setting
+
+```eno
+streamable: no
+```
+
+Controls whether this track may be streamed from the website (by default it's
+`yes`). Note that setting this to `no` implicitly removes the track or, where
+technically supported, hides the audio in your Atom/RSS feeds and M3U
+playlists as well.
+
 ## track.streaming_quality @defaultable @setting
 
 ```eno

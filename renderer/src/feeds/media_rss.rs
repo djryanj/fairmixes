@@ -17,12 +17,12 @@ use super::MEDIA_RSS_FILENAME;
 use super::rss::{RssChannel, RssItem};
 use super::rss::render_rss;
 
-pub fn render_item_extensions(rss_item: &RssItem) -> Result<String, ()> {
+pub fn render_item_extensions(rss_item: &RssItem) -> Option<String> {
     // TODO: Implement
     if let Some(_rss_item_audio) = &rss_item.audio {
-        Ok(String::new())
+        Some(String::new())
     } else {
-        Err(())
+        None
     }
 }
 

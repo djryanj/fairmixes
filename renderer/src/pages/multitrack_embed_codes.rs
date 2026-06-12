@@ -57,7 +57,7 @@ pub fn multitrack_embed_codes_html(
 
     let multitrack_permalink = &multitrack.permalink;
 
-    let embed_url = page_index_url(base_url, format!("{multitrack_permalink}/embed/all"), site);
+    let embed_url = page_index_url(base_url, format!("{multitrack_permalink}/embed"), site);
 
     let (embed_copy_code, embed_display_code) = embed_code(&embed_url, &t_audio_player_widget_for_xxx);
 

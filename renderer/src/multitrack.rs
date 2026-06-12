@@ -170,23 +170,30 @@ pub fn render_multitrack(
 
         // Render multitrack embed pages
         if multitrack.embedding {
-            let root_prefix = if multitrack.homepage { RootPrefix("") } else { RootPrefix("../") };
+            let root_prefix = if multitrack.homepage { RootPrefix("../") } else { RootPrefix("../../") };
 
             // Render embed codes page (where people copy the iframe code)
 
-            let embed_codes_dir = multitrack_dir.join("embed_codes");
+            // If there is no streamable audio we do not render the embed
+            // codes page. We do however always render the embeds themselves
+            // because someone might have embedded the release before its
+            // audio became unstreamable. For this we display a notice about
+            // the tracks not being available for streaming in the embed.
+            if multitrack.any_streamable_audio() {
+                let embed_codes_dir = multitrack_dir.join("embed_codes");
 
-            ffs::create_dir_all(&embed_codes_dir)?;
+                ffs::create_dir_all(&embed_codes_dir)?;
 
-            let embed_codes_html = multitrack_embed_codes_html(
-                base_url,
-                build,
-                multitrack,
-                root_prefix,
-                site
-            );
+                let embed_codes_html = multitrack_embed_codes_html(
+                    base_url,
+                    build,
+                    multitrack,
+                    root_prefix,
+                    site
+                );
 
-            ffs::write(embed_codes_dir.join("index.html"), &embed_codes_html)?;
+                ffs::write(embed_codes_dir.join("index.html"), &embed_codes_html)?;
+            }
 
             // Render embed page (which contains the actual embedded player)
 
@@ -538,12 +545,14 @@ fn render_multitrack_feeds(
                         let track_permalink = &track.permalink;
                         let track_filename_urlencoded = urlencoding::encode(&track_filename);
                         let filepath = format!("{track_permalink}/{format_dir}/{track_hash}/{track_filename_urlencoded}");
+                        let streamable = track_audio.streamable;
                         let url = file_url(base_url, filepath);
 
                         let rss_item_audio = RssItemAudio {
                             duration,
                             size,
                             source_type,
+                            streamable,
                             url
                         };
 

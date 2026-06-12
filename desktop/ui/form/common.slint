@@ -342,6 +342,20 @@ export component Searchable inherits Select {
     ];
 }
 
+export component Streamable inherits Select {
+    label: @tr("Streamable");
+
+    option_labels: [
+        @tr("Allow visitors to stream this track"),
+        @tr("Disallow streaming of this track")
+    ];
+
+    option_values: [
+        "yes",
+        "no"
+    ];
+}
+
 export component SpeedControls inherits Select {
     label: @tr("Speed Controls");
 

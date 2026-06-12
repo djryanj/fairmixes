@@ -256,6 +256,13 @@ impl ProcTrack {
         (self.extra_downloads.separate() && !self.extras.is_empty())
     }
 
+    /// Whether there is audio and whether it may be streamed
+    pub fn streamable(&self) -> bool {
+        self.audio
+            .as_ref()
+            .is_some_and(|track_audio| track_audio.streamable)
+    }
+
     /// Returns a comparison function and sort direction according to the
     /// passed [ProcTrackOrder]
     pub fn track_order_comparison_and_direction(

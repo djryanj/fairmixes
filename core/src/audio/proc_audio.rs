@@ -18,7 +18,8 @@ use crate::{
 pub struct ProcAudio {
     pub assets: Vec<ProcAudioAsset>,
     pub duration: f32,
-    pub peaks: Vec<u8>
+    pub peaks: Vec<u8>,
+    pub streamable: bool
 }
 
 #[derive(Clone, Debug, Deserialize, Serialize)]

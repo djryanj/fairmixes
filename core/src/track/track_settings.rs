@@ -76,6 +76,7 @@ pub struct TrackSettings {
     pub released: Setting<MaybeScopedSetting, NaiveDate>,
     pub searchable: Setting<MaybeScopedSetting, YesBool>,
     pub speed_controls: Setting<MaybeScopedSetting, EnabledBool>,
+    pub streamable: Setting<MaybeScopedSetting, YesBool>,
     pub streaming_quality: Setting<MaybeScopedSetting, StreamingQuality>,
     pub synopsis: Setting<MaybeScopedSetting, Synopsis>,
     pub tags: Setting<MaybeScopedSetting, TagAgenda>,
@@ -117,6 +118,7 @@ impl TrackSettings {
         "released",
         "searchable",
         "speed_controls",
+        "streamable",
         "streaming_quality",
         "synopsis",
         "tags",
@@ -160,6 +162,7 @@ impl TrackSettings {
             released: Setting::new("released", scope),
             searchable: Setting::new("searchable", scope),
             speed_controls: Setting::new("speed_controls", scope),
+            streamable: Setting::new("streamable", scope),
             streaming_quality: Setting::new("streaming_quality", scope),
             synopsis: Setting::new("synopsis", scope),
             tags: Setting::new("tags", scope),
@@ -218,6 +221,7 @@ impl TrackSettings {
             "released" => self.released.from_manifest(element, explicit_scope),
             "searchable" => self.searchable.from_manifest(element, explicit_scope),
             "speed_controls" => self.speed_controls.from_manifest(element, explicit_scope),
+            "streamable" => self.streamable.from_manifest(element, explicit_scope),
             "streaming_quality" => self.streaming_quality.from_manifest(element, explicit_scope),
             "synopsis" => self.synopsis.from_manifest(element, explicit_scope),
             "tags" => self.tags.from_manifest(element, explicit_scope),
@@ -277,6 +281,7 @@ impl Emit for TrackSettings {
         self.released.emit(emitter);
         self.searchable.emit(emitter);
         self.speed_controls.emit(emitter);
+        self.streamable.emit(emitter);
         self.streaming_quality.emit(emitter);
         self.synopsis.emit(emitter);
         self.tags.emit(emitter);
@@ -323,6 +328,7 @@ impl ErrorCollector for TrackSettings {
         self.released.collect_errors(errors, source_path);
         self.searchable.collect_errors(errors, source_path);
         self.speed_controls.collect_errors(errors, source_path);
+        self.streamable.collect_errors(errors, source_path);
         self.streaming_quality.collect_errors(errors, source_path);
         self.synopsis.collect_errors(errors, source_path);
         self.tags.collect_errors(errors, source_path);
@@ -363,6 +369,7 @@ impl ErrorCollector for TrackSettings {
         self.released.count_errors(count);
         self.searchable.count_errors(count);
         self.speed_controls.count_errors(count);
+        self.streamable.count_errors(count);
         self.streaming_quality.count_errors(count);
         self.synopsis.count_errors(count);
         self.tags.count_errors(count);

@@ -164,10 +164,15 @@ pub fn render_track(
     }
 
     // Render track embed pages
-    if let Some(base_url) = &site.base_url {
-        if track.embedding {
-            // Render embed codes page (where people copy the iframe code)
+    if let Some(base_url) = &site.base_url && track.embedding {
+        // Render embed codes page (where people copy the iframe code)
 
+        // If there is no streamable audio we do not render the embed codes
+        // page. We do however always render the embed itself because someone
+        // might have embedded the track before its audio became
+        // unstreamable. For this we display a notice about the track not
+        // being available for streaming in the embed.
+        if track.streamable() {
             let embed_codes_dir = track_dir.join("embed_codes");
 
             ffs::create_dir_all(&embed_codes_dir)?;
@@ -182,23 +187,23 @@ pub fn render_track(
 
 
             ffs::write(embed_codes_dir.join("index.html"), &embed_codes_html)?;
-
-            // Render embed page (which contains the actual embedded player)
-
-            let track_embed_dir = track_dir.join("embed");
-
-            ffs::create_dir_all(&track_embed_dir)?;
-
-            let embed_html = track_embed_html(
-                base_url,
-                build,
-                multitrack,
-                site,
-                track
-            );
-
-            ffs::write(track_embed_dir.join("index.html"), &embed_html)?;
         }
+
+        // Render embed page (which contains the actual embedded player)
+
+        let track_embed_dir = track_dir.join("embed");
+
+        ffs::create_dir_all(&track_embed_dir)?;
+
+        let embed_html = track_embed_html(
+            base_url,
+            build,
+            multitrack,
+            site,
+            track
+        );
+
+        ffs::write(track_embed_dir.join("index.html"), &embed_html)?;
     }
 
     // Render track download/purchase/unlock page

@@ -59,8 +59,8 @@ pub fn render_plain_rss(
     ffs::write(path, xml)
 }
 
-pub fn render_item_extensions(_rss_item: &RssItem) -> Result<String, ()> {
+pub fn render_item_extensions(_rss_item: &RssItem) -> Option<String> {
     // The plain RSS feed just re-uses the RSS base markup in the
     // rss module, adding nothing at all.
-    Ok(String::new())
+    Some(String::new())
 }

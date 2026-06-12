@@ -162,8 +162,9 @@ pub fn track_html(
     let cover_or_playback_button;
     let data_duration;
     let data_longest_duration;
+    let streamable_class;
     let time;
-    let waveform_and_audio;
+    let waveform_and_or_audio;
 
     let play_icon = faircamp_icons::play(&translations.play);
 
@@ -212,52 +213,64 @@ pub fn track_html(
             String::new()
         };
 
-        cover_or_playback_button = formatdoc!(r#"
-            <button class="track_playback" tabindex="-1">
-                <span class="icon">
-                    {play_icon}
-                </span>
-                {r_cover_micro}
-            </button>
-        "#);
 
         data_duration = format!(r#"data-duration="{duration_seconds}""#);
         data_longest_duration = format!(r#"data-longest-duration="{duration_seconds}""#);
 
         time = format!(r#"<span class="time">{track_duration_formatted}</span>"#);
 
-        waveform_and_audio = formatdoc!(r#"
-            {r_waveform}
-            <audio controls preload="none">
-                {audio_sources}
-            </audio>
-        "#);
+        if track_audio.streamable {
+            cover_or_playback_button = formatdoc!(r#"
+                <button class="track_playback" tabindex="-1">
+                    <span class="icon">
+                        {play_icon}
+                    </span>
+                    {r_cover_micro}
+                </button>
+            "#);
+
+            streamable_class = "streamable";
+
+            waveform_and_or_audio = formatdoc!(r#"
+                {r_waveform}
+                <audio controls preload="none">
+                    {audio_sources}
+                </audio>
+            "#);
+        } else {
+            cover_or_playback_button = formatdoc!(r#"
+                <span class="track_playback">
+                    {r_cover_micro}
+                </span>
+            "#);
+
+            streamable_class = "";
+            waveform_and_or_audio = r_waveform;
+        }
     } else {
         compact = "";
 
-        // TODO: Probably needs css follow-up (to get some of the
-        // styling .track_playback applies in the playback button
-        // variant)
         cover_or_playback_button = formatdoc!(r#"
-            <span>
+            <span class="track_playback">
                 {r_cover_micro}
             </span>
         "#);
 
         data_duration = String::new();
         data_longest_duration = String::new();
+        streamable_class = "";
         time = String::new();
-        waveform_and_audio = String::new();
+        waveform_and_or_audio = String::new();
     }
 
     let r_track = formatdoc!(r#"
-        <div class="track" {data_duration}>
+        <div class="track {streamable_class}" {data_duration}>
             {cover_or_playback_button}
             <div>
                 <div>
                     <span class="title">{track_title_escaped}</span>
                 </div>
-                {waveform_and_audio}
+                {waveform_and_or_audio}
             </div>
             </span>
             <div>
@@ -268,15 +281,17 @@ pub fn track_html(
 
     let mut primary_actions = Vec::new();
 
-    let t_listen = &translations.listen;
-    let listen_button = formatdoc!(r#"
-        <button class="emphasized listen">
-            <span class="icon">{play_icon}</span>
-            <span class="label">{t_listen}</span>
-        </button>
-    "#);
+    if track.streamable() {
+        let t_listen = &translations.listen;
+        let listen_button = formatdoc!(r#"
+            <button class="emphasized listen">
+                <span class="icon">{play_icon}</span>
+                <span class="label">{t_listen}</span>
+            </button>
+        "#);
 
-    primary_actions.push(listen_button);
+        primary_actions.push(listen_button);
+    }
 
     if let Some(download_link) = download_link {
         primary_actions.push(download_link);
@@ -383,21 +398,26 @@ pub fn track_html(
         secondary_actions.push(r_copy_link);
     }
 
-    if track.embedding && site.base_url.is_some() {
+    if track.embedding && track.streamable() && site.base_url.is_some() {
         let embed_icon = faircamp_icons::embed(&translations.embed);
         let t_embed = &translations.embed;
+
         // TODO: /embed/ uses no embed_permalink translation? Should(n't) it?
         //       Later note: A reason against translation might be url stability.
         //       The embed url is supposed to be as long-term stable as possible,
         //       but interpolating a translation makes the url instable in case
         //       of (intended or accidental) translation changes and changes of the
         //       the locale of the faircamp page in general.
+        // TODO: But the above note does not actually apply to /embed_codes/ (!)
+        //       (the page where you get the embed codes, not the embed itself)
+        //        so that permalink can definitely be translated?
         let embed_link = formatdoc!(r#"
             <a href="{track_prefix}embed_codes{index_suffix}">
                 {embed_icon}
                 <span>{t_embed}</span>
             </a>
         "#);
+
         secondary_actions.push(embed_link);
     }
 

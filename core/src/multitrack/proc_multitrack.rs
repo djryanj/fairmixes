@@ -72,6 +72,15 @@ pub struct ProcMultitrack {
 }
 
 impl ProcMultitrack {
+    /// Whether there is at least a single track that is not unlisted, has
+    /// audio, and is allowed to be streamed. Used e.g. to determine whether
+    /// we need a listen button on a multitrack page.
+    pub fn any_streamable_audio(&self) -> bool {
+        self.tracks
+            .iter()
+            .any(|track| !track.unlisted && track.streamable())
+    }
+
     pub fn download_assets_available(&self) -> bool {
         !self.archives.is_empty() ||
         (self.extra_downloads.enabled() && !self.extras.is_empty())

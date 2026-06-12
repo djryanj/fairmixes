@@ -34,89 +34,96 @@ pub fn track_embed_html(
     site: &ProcSite,
     track: &ProcTrack
 ) -> String {
+    let mut embed_layout = EmbedLayout::new();
+
     let root_prefix = RootPrefix("../../");
     let track_prefix = TrackPrefix("../");
     let translations = &build.locale.translations;
 
-    // TODO: Right now we assume audio is always present - this will crash in
-    // the case of embeds being enabled but audio missing. Following up:
-    // Should embeds without audio be a thing? Why and how should this look?
-    let audio_sources = track.audio.as_ref().unwrap().assets
-        .iter()
-        .filter(|audio_asset| audio_asset.stream)
-        .map(|audio_asset| {
-            let format_dir = &audio_asset.key;
-            let format_extension = audio_asset.extension();
+    let body = if let Some(track_audio) = &track.audio && track_audio.streamable {
+        embed_layout.add_player_script();
 
-            let asset_basename = &track.asset_basename;
-            let track_filename = format!("{asset_basename}{format_extension}");
+        let audio_sources = track_audio.assets
+            .iter()
+            .filter(|audio_asset| audio_asset.stream)
+            .map(|audio_asset| {
+                let format_dir = &audio_asset.key;
+                let format_extension = audio_asset.extension();
 
-            let track_hash = hash_with_salt(&site.url_salt, |hasher| {
-                track.permalink.hash(hasher);
-                format_dir.hash(hasher);
-                track_filename.hash(hasher);
-            });
+                let asset_basename = &track.asset_basename;
+                let track_filename = format!("{asset_basename}{format_extension}");
 
-            let source_type = audio_asset.format.source_type();
-            let src = format!("{track_prefix}/{format_dir}/{track_hash}/{track_filename}");
+                let track_hash = hash_with_salt(&site.url_salt, |hasher| {
+                    track.permalink.hash(hasher);
+                    format_dir.hash(hasher);
+                    track_filename.hash(hasher);
+                });
 
-            format!(r#"<source src="{src}" type="{source_type}">"#)
-        })
-        .collect::<Vec<String>>()
-        .join("\n");
+                let source_type = audio_asset.format.source_type();
+                let src = format!("{track_prefix}/{format_dir}/{track_hash}/{track_filename}");
 
-    let track_title = &track.title;
-    // TODO: Don't assume it's always present (see above)
-    let track_duration_seconds = track.audio.as_ref().unwrap().duration;
-    let track_title_attribute_escaped = html_escape_inside_attribute(&track_title);
-    let track_title_escaped = html_escape_outside_attribute(&track_title);
+                format!(r#"<source src="{src}" type="{source_type}">"#)
+            })
+            .collect::<Vec<String>>()
+            .join("\n");
 
-    let track_rendered = formatdoc!(r#"
-        <div class="track" data-duration="{track_duration_seconds}">
-            <span class="track_header">
-                <span class="title" title="{track_title_attribute_escaped}">{track_title_escaped}</span>
-            </span>
-            <audio controls preload="none">
-                {audio_sources}
-            </audio>
-            <input autocomplete="off" max="{track_duration_seconds}" min="0" step="any" type="range" value="0">
-        </div>
-    "#);
+        let track_title = &track.title;
+        let track_duration_seconds = track_audio.duration;
+        let track_title_attribute_escaped = html_escape_inside_attribute(&track_title);
+        let track_title_escaped = html_escape_outside_attribute(&track_title);
 
-    let speed_controls = if track.speed_controls { SPEED_CONTROLS } else { "" };
-    let r_volume_controls = volume_controls(translations);
-
-    let play_icon = faircamp_icons::play(&translations.play);
-    let t_playback_position = &translations.playback_position;
-    let body = formatdoc!(r##"
-        {track_rendered}
-        <div class="player">
-            <div class="timeline">
-                <input aria-label="{t_playback_position}" aria-valuetext="" autocomplete="off" max="" min="0" step="any" type="range" value="0">
-                <div class="base"></div>
-                <div class="progress" style="width: 0%;"></div>
-            </div>
-            <div class="elements">
-                <button class="playback">
-                    {play_icon}
-                </button>
-                {speed_controls}
-                {r_volume_controls}
-                <span class="track_info">
-                    <span class="title_wrapper"></span>
+        let track_rendered = formatdoc!(r#"
+            <div class="track" data-duration="{track_duration_seconds}">
+                <span class="track_header">
+                    <span class="title" title="{track_title_attribute_escaped}">{track_title_escaped}</span>
                 </span>
-                <span class="time">
-                    <span class="current"></span>
-                    <span>/</span>
-                    <span class="total"></span>
-                </span>
+                <audio controls preload="none">
+                    {audio_sources}
+                </audio>
+                <input autocomplete="off" max="{track_duration_seconds}" min="0" step="any" type="range" value="0">
             </div>
-        </div>
-    "##);
+        "#);
+
+        let speed_controls = if track.speed_controls { SPEED_CONTROLS } else { "" };
+        let r_volume_controls = volume_controls(translations);
+
+        let play_icon = faircamp_icons::play(&translations.play);
+        let t_playback_position = &translations.playback_position;
+
+        formatdoc!(r##"
+            {track_rendered}
+            <div class="player">
+                <div class="timeline">
+                    <input aria-label="{t_playback_position}" aria-valuetext="" autocomplete="off" max="" min="0" step="any" type="range" value="0">
+                    <div class="base"></div>
+                    <div class="progress" style="width: 0%;"></div>
+                </div>
+                <div class="elements">
+                    <button class="playback">
+                        {play_icon}
+                    </button>
+                    {speed_controls}
+                    {r_volume_controls}
+                    <span class="track_info">
+                        <span class="title_wrapper"></span>
+                    </span>
+                    <span class="time">
+                        <span class="current"></span>
+                        <span>/</span>
+                        <span class="total"></span>
+                    </span>
+                </div>
+            </div>
+        "##)
+    } else {
+        // TODO: Link to the track on the faircamp site. Translate and
+        // layout/design this embed variant
+        String::from("This track is currently not available for streaming")
+    };
 
     let link_url = page_index_url(base_url, &track.permalink, site);
 
-    EmbedLayout::render(
+    embed_layout.render(
         &body,
         build,
         &link_url,

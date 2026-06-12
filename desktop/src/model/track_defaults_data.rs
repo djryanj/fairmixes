@@ -159,6 +159,13 @@ impl TrackDefaultsData {
             Some(EnabledBool::Disabled)
         );
 
+        let streamable = OptionData::with_default_chain_and_system_default(
+            &track_default_chains.streamable,
+            id.for_setting(SettingId::Streamable),
+            &track_defaults.streamable,
+            Some(YesBool::Yes)
+        );
+
         let streaming_quality = OptionData::with_default_chain_and_system_default(
             &track_default_chains.streaming_quality,
             id.for_setting(SettingId::StreamingQuality),
@@ -205,6 +212,7 @@ impl TrackDefaultsData {
             price,
             searchable,
             speed_controls,
+            streamable,
             streaming_quality,
             tags,
             theme,
@@ -326,6 +334,12 @@ impl TrackDefaultsData {
             Some(EnabledBool::Disabled)
         );
 
+        let streamable = OptionData::with_system_default(
+            id.for_setting(SettingId::Streamable),
+            &track_defaults.streamable,
+            Some(YesBool::Yes)
+        );
+
         let streaming_quality = OptionData::with_system_default(
             id.for_setting(SettingId::StreamingQuality),
             &track_defaults.streaming_quality,
@@ -368,6 +382,7 @@ impl TrackDefaultsData {
             price,
             searchable,
             speed_controls,
+            streamable,
             streaming_quality,
             tags,
             theme,

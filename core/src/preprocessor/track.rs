@@ -207,7 +207,8 @@ pub fn preprocess_track<R: Reporter>(
         let proc_audio = ProcAudio {
             assets: audio_assets,
             duration: audio_meta.duration_seconds,
-            peaks: audio_mutable.peaks.as_ref().unwrap().clone()
+            peaks: audio_mutable.peaks.as_ref().unwrap().clone(),
+            streamable: track.streamable()
         };
 
         Some(proc_audio)

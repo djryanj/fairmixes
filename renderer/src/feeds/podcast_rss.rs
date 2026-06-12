@@ -43,8 +43,14 @@ use super::rss::render_rss;
 // See https://github.com/Podcastindex-org/podcast-namespace/blob/main/docs/1.0.md#guid
 const PODCAST_NAMESPACE_UUID: &str = "ead4c236-bf58-58c6-a2c6-a6b28d128cb6";
 
-pub fn render_item_extensions(rss_item: &RssItem) -> Result<String, ()> {
+pub fn render_item_extensions(rss_item: &RssItem) -> Option<String> {
     if let Some(rss_item_audio) = &rss_item.audio {
+        if !rss_item_audio.streamable {
+            // A podcast item without (streamable) audio is probably not
+            // valid, so we currently don't render these at all
+            return None;
+        }
+
         let mut extensions = Vec::new();
 
         // enclosure
@@ -81,9 +87,9 @@ pub fn render_item_extensions(rss_item: &RssItem) -> Result<String, ()> {
         // TODO: Consider further items for future implementation:
         // https://github.com/Podcast-Standards-Project/PSP-1-Podcast-RSS-Specification?tab=readme-ov-file#required-item-elements
 
-        Ok(extensions.join("\n"))
+        Some(extensions.join("\n"))
     } else {
-        Err(())
+        None
     }
 }
 
@@ -110,7 +116,7 @@ pub fn render_podcast_rss(
     // the relevant author might be some artist on whatever we are actually generating the
     // feed for here?
     // TODO: Maybe we want to offer a podcast.author property to expose this
-    // explicitly?(but evaluate the concrete usecase/need for this)
+    // explicitly? (but evaluate the concrete usecase/need for this)
     if let Some(artist) = site.artists
         .iter()
         .find(|artist| artist.homepage)

@@ -20,6 +20,7 @@ import {
     Price,
     Searchable,
     SpeedControls,
+    Streamable,
     StreamingQuality,
     Tags,
     UnlockInfo
@@ -104,6 +105,11 @@ export component TrackDefaults inherits Pane {
 
     Section {
         title: @tr("Extended Track Settings");
+    }
+
+    Streamable {
+        docs: TrackDocs.streamable;
+        option: track_defaults.streamable;
     }
 
     StreamingQuality {
