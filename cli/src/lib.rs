@@ -2,6 +2,7 @@
 // SPDX-FileCopyrightText: 2025 Sandro Santilli
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+use std::env;
 use std::fs;
 use std::net::IpAddr;
 use std::path::PathBuf;
@@ -33,10 +34,7 @@ mod style;
 
 use args::Edition;
 use cli_reporter::CliReporter;
-use style::{
-    BLUE,
-    RED
-};
+use style::{BLUE, RED};
 
 const DOCS_URL: &str = "https://faircamp.org/docs";
 
@@ -48,6 +46,17 @@ pub enum PostBuildAction {
         ip: Option<IpAddr>,
         port: Option<u16>
     }
+}
+
+/// Obtain the file name of the currently running executable
+/// (for instance "faircamp" or "faircamp-cli").
+fn faircamp_executable() -> String {
+    env::current_exe()
+        .ok()
+        .and_then(|path| {
+            path.file_name().map(|os_str| os_str.to_string_lossy().to_string())
+        })
+        .unwrap_or(String::from("faircamp"))
 }
 
 fn handle(args: ArgMatches) -> ExitCode {
@@ -114,18 +123,20 @@ fn handle(args: ArgMatches) -> ExitCode {
         } else if !args.get_flag("run-anyway") && faircamp_migrate::detect_v1(&site_dir) {
             let site_dir_display = site_dir.display();
 
+            let faircamp_executable = faircamp_executable();
+
             let message = formatdoc!("
                 It looks like you are processing a Faircamp 1.0 site directory.
-                Most things work the same in Faircamp 2.0, but many details and 2-3 foundational things changed.
+                Most things work the same in Faircamp 2.0, but many details and a few foundational things changed.
                 To help you migrate, Faircamp can attempt to automatically migrate your site directory to 2.0:
 
                 1. Your site will be migrated to a _new directory_, your original site directory is _left untouched_
                 2. Migration is 100% automatic, but a report will inform you about all noteworthy changes made
                 3. Your Faircamp (1.0) site should be mostly error-free for migration, otherwise this will not work well
 
-                If you want to migrate, run faircamp --migrate, for instance:
+                If you want to migrate, run {faircamp_executable} --migrate, for instance:
 
-                faircamp --migrate {site_dir_display}
+                {faircamp_executable} --migrate {site_dir_display}
 
                 If you want to process this site as-is (not recommended), re-run your previous command with --run-anyway
             ");
@@ -169,16 +180,21 @@ fn handle(args: ArgMatches) -> ExitCode {
             return ExitCode::SUCCESS;
         } else {
             let tree_file_path_display = tree_file_path.display();
+
+            let faircamp_executable = faircamp_executable();
+
             let message = formatdoc!("
                 A build directory must be specified in conjunction with the --render-tree option.
 
                 To implicitly use the default build directory (.faircamp_build) inside a site directory use:
-                faircamp --render-tree {tree_file_path_display} [CATALOG_DIR]
+                {faircamp_executable} --render-tree {tree_file_path_display} [CATALOG_DIR]
 
                 To explicity specify the build directory use:
-                faircamp --build-dir [BUILD_DIR] --render-tree {tree_file_path_display}
+                {faircamp_executable} --build-dir [BUILD_DIR] --render-tree {tree_file_path_display}
             ");
+
             eprintln!("{message}");
+
             return ExitCode::FAILURE;
         }
     }
