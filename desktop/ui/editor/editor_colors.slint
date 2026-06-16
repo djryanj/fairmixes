@@ -1,0 +1,103 @@
+// SPDX-FileCopyrightText: 2026 Simon Repp
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+import { Palette } from "std-widgets.slint";
+
+struct Colors {
+    b0: color,
+    b1: color,
+    b2: color,
+    b3: color,
+    defaults_background: color,
+    defaults_foreground: color,
+    docs_background: color,
+    docs_foreground: color,
+    f0: color,
+    f1: color,
+    f2: color,
+    f3: color,
+    m0: color,
+    success_foreground: color,
+    system_default_background: color,
+    system_default_foreground: color,
+    tags_background: color,
+    tags_foreground: color
+}
+
+export global EditorColors {
+    out property <color> b0: adaptive_colors().b0;
+    out property <color> b1: adaptive_colors().b1;
+    out property <color> b2: adaptive_colors().b2;
+    out property <color> b3: adaptive_colors().b3;
+    out property <color> defaults_background: adaptive_colors().defaults_background;
+    out property <color> defaults_foreground: adaptive_colors().defaults_foreground;
+    out property <color> docs_background: adaptive_colors().docs_background;
+    out property <color> docs_foreground: adaptive_colors().docs_foreground;
+    out property <color> f0: adaptive_colors().f0;
+    out property <color> f1: adaptive_colors().f1;
+    out property <color> f2: adaptive_colors().f2;
+    out property <color> f3: adaptive_colors().f3;
+    out property <color> m0: adaptive_colors().m0;
+    out property <color> success_foreground: adaptive_colors().success_foreground;
+    out property <color> system_default_background: adaptive_colors().system_default_background;
+    out property <color> system_default_foreground: adaptive_colors().system_default_foreground;
+    out property <color> tags_background: adaptive_colors().tags_background;
+    out property <color> tags_foreground: adaptive_colors().tags_foreground;
+
+    function adaptive_colors() -> Colors {
+        if Palette.color-scheme == ColorScheme.dark {
+            dark_colors
+        } else {
+            light_colors
+        }
+    }
+
+    // We use the `a.mix(b, xx%)` approach for darkening/brightening colors
+    // throughout because it produces much more predictable results than
+    // slint's native brighter()/darker() methods (e.g. brightening pure
+    // black seems to be a no-op – probably due to it being a multiplication
+    // by 0 – with slint's brighter() method)
+
+    property <Colors> dark_colors: {
+        b0: Palette.background,
+        b1: Palette.background.mix(hsv(0, 0, 1.0), 96%),
+        b2: Palette.background.mix(hsv(0, 0, 1.0), 92%),
+        b3: Palette.background.mix(hsv(0, 0, 1.0), 88%),
+        defaults_background: #4c253c,
+        defaults_foreground: #ffffff,
+        docs_background: #253d61,
+        docs_foreground: #ffffff,
+        f0: Palette.foreground,
+        f1: Palette.foreground.mix(hsv(0, 0, 0.0), 90%),
+        f2: Palette.foreground.mix(hsv(0, 0, 0.0), 80%),
+        f3: Palette.foreground.mix(hsv(0, 0, 0.0), 70%),
+        m0: Palette.foreground.mix(Palette.background, 0.5),
+        success_foreground: #9ec738,
+        system_default_background: #14444e,
+        system_default_foreground: #000000,
+        tags_background: #38254c,
+        tags_foreground: #ffffff
+    };
+
+    // #dac29e nice beige, potentially use for something
+    property <Colors> light_colors: {
+        b0: Palette.background,
+        b1: Palette.background.mix(hsv(0, 0, 0.0), 96%),
+        b2: Palette.background.mix(hsv(0, 0, 0.0), 92%),
+        b3: Palette.background.mix(hsv(0, 0, 0.0), 88%),
+        defaults_background: #cbdab3,
+        defaults_foreground: #000000,
+        docs_background: #d2dcfc,
+        docs_foreground: #000000,
+        f0: Palette.foreground,
+        f1: Palette.foreground.mix(hsv(0, 0, 1.0), 90%),
+        f2: Palette.foreground.mix(hsv(0, 0, 1.0), 80%),
+        f3: Palette.foreground.mix(hsv(0, 0, 1.0), 70%),
+        m0: Palette.foreground.mix(Palette.background, 0.5),
+        success_foreground: #88a40c,
+        system_default_background: #e1c0bb,
+        system_default_foreground: #000000,
+        tags_background: #b3ceda,
+        tags_foreground: #000000
+    };
+}

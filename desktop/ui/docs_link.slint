@@ -1,9 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Simon Repp
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { Palette } from "std-widgets.slint";
-
-import { EditorColors } from "colors.slint";
+import { EditorColors } from "editor/editor_colors.slint";
 import { Globals } from "globals.slint";
 import { ExternalIcon } from "icons.slint";
 import { DocsData } from "model.slint";
@@ -33,8 +31,8 @@ export component DocsLink inherits Rectangle {
         Rectangle {
             border-bottom-left-radius: 3px;
             border-top-left-radius: 3px;
-            border-color: Palette.foreground.with_alpha(0.2);
-            border-width: 0.5px;
+            border-color: EditorColors.b3;
+            border-width: 1px;
 
             HorizontalLayout {
                 padding-bottom: 0.2rem;
@@ -50,7 +48,7 @@ export component DocsLink inherits Rectangle {
         }
 
         Rectangle {
-            background: EditorColors.docs_background.with_alpha(highlighted ? 1 : 0.8);
+            background: EditorColors.docs_background.with-alpha(highlighted ? 1 : 0.8);
             border-bottom-right-radius: 3px;
             border-top-right-radius: 3px;
 

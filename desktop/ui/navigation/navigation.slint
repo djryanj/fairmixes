@@ -9,6 +9,7 @@ import {
 } from "std-widgets.slint";
 
 import { EditorActions } from "editor/editor_actions.slint";
+import { EditorColors } from "editor/editor_colors.slint";
 import { EditorState } from "editor/editor_state.slint";
 import { SizableIcon } from "icons.slint";
 import {
@@ -68,6 +69,7 @@ component HeaderAction inherits Rectangle {
     in property <string> label;
 
     property <bool> highlighted: focus_scope.has-focus || touch_area.has-hover;
+    property <color> foreground_color: highlighted ? EditorColors.f0 : EditorColors.f3;
 
     accessible-action-default => activated();
     accessible-label: label;
@@ -87,14 +89,15 @@ component HeaderAction inherits Rectangle {
 
     HorizontalLayout {
         accessible-role: none;
-        opacity: highlighted ? 1 : 0.8;
         spacing: 0.2rem;
 
         if icon_only : SizableIcon {
+            color: foreground_color;
             source: icon;
         }
 
         if !icon_only : SizableIcon {
+            color: foreground_color;
             source: icon;
         }
 
@@ -102,6 +105,7 @@ component HeaderAction inherits Rectangle {
             alignment: center;
 
             Text {
+                color: foreground_color;
                 text: label;
             }
         }
@@ -123,12 +127,9 @@ component FlatNavigation inherits VerticalLayout {
                     label: @tr("Site");
 
                     HeaderAction {
+                        activated => EditorActions.set_navigation_mode(NavigationMode.Tree);
                         icon: @image-url("icons/index.svg");
                         label: @tr("Flat");
-
-                        activated => {
-                            EditorActions.set_navigation_mode(NavigationMode.Tree);
-                        }
                     }
                 }
 
@@ -145,13 +146,10 @@ component FlatNavigation inherits VerticalLayout {
                     label: @tr("Catalogs");
 
                     HeaderAction {
+                        activated => EditorActions.create_catalog();
                         icon: @image-url("icons/create.svg");
                         icon_only: true;
                         label: @tr("Create catalog");
-
-                        activated => {
-                            EditorActions.create_catalog();
-                        }
                     }
                 }
 
@@ -168,13 +166,11 @@ component FlatNavigation inherits VerticalLayout {
                     label: @tr("Artists");
 
                     HeaderAction {
+                        activated => EditorActions.create_artist();
                         icon: @image-url("icons/create.svg");
                         icon_only: true;
                         label: @tr("Create artist");
 
-                        activated => {
-                            EditorActions.create_artist();
-                        }
                     }
                 }
 
@@ -191,13 +187,11 @@ component FlatNavigation inherits VerticalLayout {
                     label: @tr("Releases");
 
                     HeaderAction {
+                        activated => EditorActions.create_release();
                         icon: @image-url("icons/create.svg");
                         icon_only: true;
                         label: @tr("Add release");
 
-                        activated => {
-                            EditorActions.create_release();
-                        }
                     }
                 }
 
@@ -235,14 +229,11 @@ component TreeNavigation inherits VerticalLayout {
             Header {
                 label: @tr("Site");
 
-                    HeaderAction {
-                        icon: @image-url("icons/index.svg");
-                        label: @tr("Tree");
-
-                        activated => {
-                            EditorActions.set_navigation_mode(NavigationMode.Flat);
-                        }
-                    }
+                HeaderAction {
+                    activated => EditorActions.set_navigation_mode(NavigationMode.Flat);
+                    icon: @image-url("icons/index.svg");
+                    label: @tr("Tree");
+                }
             }
 
             if EditorState.navigation.tree.length > 0 : VerticalLayout {

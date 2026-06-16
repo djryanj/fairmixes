@@ -1,10 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Simon Repp
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { Palette } from "std-widgets.slint";
-
 import { EditorActions } from "editor/editor_actions.slint";
-import { EditorColors } from "colors.slint";
+import { EditorColors } from "editor/editor_colors.slint";
 import { Globals } from "globals.slint";
 import { DefaultIcon } from "icons.slint";
 import { DefaultChainLinkData, Id, OriginType } from "model.slint";
@@ -48,7 +46,7 @@ component DefaultChainLink inherits HorizontalLayout {
     }
 
     Rectangle {
-        background: origin_background(default_chain_link.origin.type).with_alpha(touch_area.has-hover ? 0.8 : 1);
+        background: origin_background(default_chain_link.origin.type).with-alpha(touch_area.has-hover ? 0.8 : 1);
         border-radius: 3px;
         opacity: active ? 1 : 0.5;
 
@@ -59,7 +57,7 @@ component DefaultChainLink inherits HorizontalLayout {
             Rectangle {
                 if !active : Path {
                     height: 100%;
-                    stroke: Palette.foreground;
+                    stroke: EditorColors.f0;
                     stroke-width: 1px;
                     width: 100%;
 
@@ -108,7 +106,7 @@ export component Default inherits HorizontalLayout {
     in property <[DefaultChainLinkData]> default_chain;
 
     Rectangle {
-        border-color: Palette.foreground.with_alpha(0.1);
+        border-color: EditorColors.b3;
         border-radius: 3px;
         border-width: 1px;
 

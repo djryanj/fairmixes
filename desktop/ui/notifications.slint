@@ -1,8 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Simon Repp
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { Palette } from "std-widgets.slint";
-
+import { EditorColors } from "editor/editor_colors.slint";
 import { SizableIcon } from "icons.slint";
 
 component Notification inherits HorizontalLayout {
@@ -40,12 +39,12 @@ component Notification inherits HorizontalLayout {
     }
 
     Rectangle {
-        background: Palette.background;
+        background: EditorColors.b0;
         border-bottom-right-radius: 4px;
         border-top-right-radius: 4px;
 
         Rectangle {
-            background: Palette.foreground.with_alpha(0.05);
+            background: EditorColors.b1;
             border-bottom-right-radius: 4px;
             border-top-right-radius: 4px;
 
@@ -55,7 +54,7 @@ component Notification inherits HorizontalLayout {
                 padding-right: 1rem;
 
                 Text {
-                    color: Palette.foreground;
+                    color: EditorColors.f0;
                     text: text;
                 }
             }

@@ -1,14 +1,14 @@
 // SPDX-FileCopyrightText: 2026 Simon Repp
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { Palette } from "std-widgets.slint";
-
+import { EditorColors } from "editor/editor_colors.slint";
 import { NavigationItemType } from "model.slint";
 
 export component SizableIcon inherits Image {
+    in property <color> color: EditorColors.f0;
     in property <float> size: 1;
 
-    colorize: Palette.foreground;
+    colorize: color;
     preferred-height: size * 16px;
     preferred-width: size * 16px;
 }
@@ -30,7 +30,7 @@ export component DirIcon inherits Image {
         if type == NavigationItemType.Track { return #f4a261; }
         if type == NavigationItemType.TrackGroup { return #f4a261; }
 
-        Palette.foreground
+        EditorColors.f0
     }
 
     function custom_description(type: NavigationItemType) -> string {
@@ -70,7 +70,7 @@ export component FoldedIcon inherits Image {
     in property <bool> folded;
 
     accessible-label: folded ? @tr("Folded") : @tr("Unfolded");
-    colorize: Palette.foreground;
+    colorize: EditorColors.f0;
     preferred-height: 16px;
     preferred-width: 16px;
     source: folded ? @image-url("icons/chevron_right.svg") : @image-url("icons/chevron_down.svg");

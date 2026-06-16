@@ -1,9 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Simon Repp
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { Palette } from "std-widgets.slint";
-
 import { EditorActions } from "editor/editor_actions.slint";
+import { EditorColors } from "editor/editor_colors.slint";
 import {
     DirIcon,
     ErrorIcon,
@@ -42,10 +41,10 @@ export component FlatNavigationItem inherits HorizontalLayout {
 
         states [
             highlighted when active: {
-                background: Palette.foreground.with-alpha(0.1);
+                background: EditorColors.b2;
             }
             hovered when !active && highlighted: {
-                background: Palette.foreground.with-alpha(0.05);
+                background: EditorColors.b1;
             }
         ]
 

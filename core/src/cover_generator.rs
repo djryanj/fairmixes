@@ -252,7 +252,7 @@ impl CoverGenerator {
         let fill_lightness = if matches!(brightness, Dark) { 0.2 } else { 0.8 };
 
         let mut block_color = Color::from_rgba(block_lightness, block_lightness, block_lightness, 0.0).unwrap();
-        let mut fill_color = Color::from_rgba(fill_lightness, fill_lightness, fill_lightness, 1.0).unwrap();
+        let fill_color = Color::from_rgba(fill_lightness, fill_lightness, fill_lightness, 1.0).unwrap();
 
         let mut paint = Paint::default();
         paint.anti_alias = true;

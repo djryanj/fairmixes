@@ -38,7 +38,7 @@ impl TrackSettingsData {
         let artists_tag_default = tag_meta
             .as_ref()
             .and_then(|tag_meta| {
-                let artists = tag_meta.artists().as_ref();
+                let artists = tag_meta.artists();
 
                 if artists.is_empty() {
                     None

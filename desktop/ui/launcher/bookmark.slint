@@ -1,8 +1,9 @@
 // SPDX-FileCopyrightText: 2026 Simon Repp
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { Button, Palette } from "std-widgets.slint";
+import { Button } from "std-widgets.slint";
 
+import { EditorColors } from "editor/editor_colors.slint";
 import { SizableIcon } from "icons.slint";
 import { LauncherActions } from "launcher/launcher_actions.slint";
 import { BookmarkData } from "model.slint";
@@ -49,7 +50,7 @@ export component Bookmark inherits Rectangle {
 
     accessible-action-default => open_in_editor();
     accessible-role: button;
-    background: Palette.foreground.with-alpha(highlighted ? 0.05 : 0);
+    background: highlighted ? EditorColors.b1 : EditorColors.b0;
     border-radius: 5px;
 
     function open_in_editor() {

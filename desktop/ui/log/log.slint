@@ -1,9 +1,10 @@
 // SPDX-FileCopyrightText: 2026 Simon Repp
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { Palette, ScrollView } from "std-widgets.slint";
+import { ScrollView } from "std-widgets.slint";
 
 import { EditorState } from "editor/editor_state.slint";
+import { EditorColors } from "editor/editor_colors.slint";
 import { Globals } from "globals.slint";
 import { LogLineData } from "model.slint";
 
@@ -31,7 +32,7 @@ export component Log inherits VerticalLayout {
     max-height: 25rem;
 
     Rectangle {
-        background: Palette.foreground.with-alpha(0.1);
+        background: EditorColors.b2;
         height: 1px;
     }
 
