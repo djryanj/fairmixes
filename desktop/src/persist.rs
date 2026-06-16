@@ -388,8 +388,6 @@ pub fn bind_persist_set(
         let editor_window = editor_window_weak.unwrap();
         let editor_state = editor_window.global::<EditorState>();
 
-        dbg!(&id, index, &value);
-
         match id.object_id {
             ObjectId::Artist => {
                 persist_artist(

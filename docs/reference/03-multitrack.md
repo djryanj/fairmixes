@@ -764,6 +764,31 @@ Nobody thought it possible, until somebody did it. The release that started it a
 A short (256 characters max), plaintext introduction text for your release,
 this is prominently featured atop your release page.
 
+## multitrack.theme.cover_generator @defaultable @setting
+
+```eno
+theme.cover_generator: space_time_rupture_light
+```
+
+Faircamp generates procedural cover images for all releases for which you do
+not provide your own cover image. With this setting you can choose from a set
+of algorithms. Note that procedural covers will probably undergo bigger
+changes in the future – this is still open and ongoing experimentation.
+
+Available cover generators:
+- `best_rillen_dark`
+- `best_rillen_light`
+- `blocks_dark`
+- `blocks_light`
+- `glass_splinters_dark`
+- `glass_splinters_light`
+- `lovely_tunes_dark` (default)
+- `lovely_tunes_light`
+- `scratchy_faint_rillen_dark`
+- `scratchy_faint_rillen_light`
+- `space_time_rupture_dark`
+- `space_time_rupture_light`
+
 ## multitrack.theme.dark @defaultable @setting
 
 ```eno

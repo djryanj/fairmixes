@@ -191,8 +191,6 @@ Universally declares the following settings:
 ## universal.theme.cover_generator @setting @universal
 
 Universally declares the following settings:
-- [ref:artist.theme.cover_generator]
-- [ref:catalog.theme.cover_generator]
 - [ref:multitrack.theme.cover_generator]
 - [ref:track.theme.cover_generator]
 

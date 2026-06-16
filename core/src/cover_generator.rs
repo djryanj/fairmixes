@@ -29,14 +29,27 @@ use crate::{
 };
 use crate::util::uid;
 
+enum Brightness {
+    Dark,
+    Light
+}
+
+use Brightness::{Dark, Light};
+
 #[derive(Clone, Copy, Debug, Hash)]
 pub enum CoverGenerator {
-    BestRillen,
-    Blocks,
-    GlassSplinters,
-    LooneyTunes,
-    ScratchyFaintRillen,
-    SpaceTimeRupture
+    BestRillenDark,
+    BestRillenLight,
+    BlocksDark,
+    BlocksLight,
+    GlassSplintersDark,
+    GlassSplintersLight,
+    LovelyTunesDark,
+    LovelyTunesLight,
+    ScratchyFaintRillenDark,
+    ScratchyFaintRillenLight,
+    SpaceTimeRuptureDark,
+    SpaceTimeRuptureLight
 }
 
 /// An iterator for peaks (which are technically Vec<u8> where each peak is in
@@ -90,17 +103,21 @@ pub fn shortest_track_duration_unchecked(tracks: &[&Track]) -> f32 {
 }
 
 impl CoverGenerator {
-    pub const ALL_KEYS: [&'static str; 6] = [
-        "best_rillen",
-        "blocks",
-        "glass_splinters",
-        "looney_tunes",
-        "scratchy_faint_rillen",
-        "space_time_rupture"
+    pub const ALL_KEYS: [&'static str; 12] = [
+        "best_rillen_dark",
+        "best_rillen_light",
+        "blocks_dark",
+        "blocks_light",
+        "glass_splinters_dark",
+        "glass_splinters_light",
+        "lovely_tunes_dark",
+        "lovely_tunes_light",
+        "scratchy_faint_rillen_dark",
+        "scratchy_faint_rillen_light",
+        "space_time_rupture_dark",
+        "space_time_rupture_light"
     ];
 
-    // TODO: We need to ensure our covers have no alpha and are baked
-    // against a background color derived from the theme (e.g.).
     pub fn generate<R: Reporter>(
         &self,
         context: &Context,
@@ -119,12 +136,18 @@ impl CoverGenerator {
             let output_path = context.cache_dir.join(&filename);
 
             match self {
-                CoverGenerator::BestRillen => CoverGenerator::generate_best_rillen(edge_size, &output_path, tracks),
-                CoverGenerator::Blocks => CoverGenerator::generate_blocks(edge_size, &output_path, signature, tracks),
-                CoverGenerator::GlassSplinters => CoverGenerator::generate_glass_splinters(edge_size, &output_path, tracks),
-                CoverGenerator::LooneyTunes => CoverGenerator::generate_looney_tunes(edge_size, &output_path, tracks),
-                CoverGenerator::ScratchyFaintRillen => CoverGenerator::generate_scratchy_faint_rillen(edge_size, &output_path, tracks),
-                CoverGenerator::SpaceTimeRupture => CoverGenerator::generate_space_time_rupture(edge_size, &output_path, tracks)
+                CoverGenerator::BestRillenDark => CoverGenerator::generate_best_rillen(Dark, edge_size, &output_path, tracks),
+                CoverGenerator::BestRillenLight => CoverGenerator::generate_best_rillen(Light, edge_size, &output_path, tracks),
+                CoverGenerator::BlocksDark => CoverGenerator::generate_blocks(Dark, edge_size, &output_path, signature, tracks),
+                CoverGenerator::BlocksLight => CoverGenerator::generate_blocks(Light, edge_size, &output_path, signature, tracks),
+                CoverGenerator::GlassSplintersDark => CoverGenerator::generate_glass_splinters(Dark, edge_size, &output_path, tracks),
+                CoverGenerator::GlassSplintersLight => CoverGenerator::generate_glass_splinters(Light, edge_size, &output_path, tracks),
+                CoverGenerator::LovelyTunesDark => CoverGenerator::generate_lovely_tunes(Dark, edge_size, &output_path, tracks),
+                CoverGenerator::LovelyTunesLight => CoverGenerator::generate_lovely_tunes(Light, edge_size, &output_path, tracks),
+                CoverGenerator::ScratchyFaintRillenDark => CoverGenerator::generate_scratchy_faint_rillen(Dark, edge_size, &output_path, tracks),
+                CoverGenerator::ScratchyFaintRillenLight => CoverGenerator::generate_scratchy_faint_rillen(Light, edge_size, &output_path, tracks),
+                CoverGenerator::SpaceTimeRuptureDark => CoverGenerator::generate_space_time_rupture(Dark, edge_size, &output_path, tracks),
+                CoverGenerator::SpaceTimeRuptureLight => CoverGenerator::generate_space_time_rupture(Light, edge_size, &output_path, tracks)
             }
 
             ProceduralCoverAsset::new(context, filename)
@@ -145,6 +168,7 @@ impl CoverGenerator {
     }
 
     fn generate_best_rillen(
+        brightness: Brightness,
         edge_size: u32,
         file_path: &Path,
         tracks: &[&Track]
@@ -154,12 +178,10 @@ impl CoverGenerator {
         let edge_center = edge_size as f32 / 2.0;
         let radius = edge_size as f32 / 3.0;
 
-        // TODO: Make this dynamic again (1.0 or 0.0), depending on ?
-        // (probably needs an additional dark/light option just for the cover
-        // generator now that we have adaptive theming?)
-        let stroke_lightness = 0.0;
+        let fill_lightness = if matches!(brightness, Dark) { 0.2 } else { 0.8 };
+        let stroke_lightness = if matches!(brightness, Dark) { 1.0 } else { 0.0 };
 
-        let fill_color = Color::from_rgba(stroke_lightness, stroke_lightness, stroke_lightness, 0.025).unwrap();
+        let fill_color = Color::from_rgba(fill_lightness, fill_lightness, fill_lightness, 1.0).unwrap();
         let mut stroke_color = Color::from_rgba(stroke_lightness, stroke_lightness, stroke_lightness, 1.0).unwrap();
 
         let mut paint = Paint::default();
@@ -220,17 +242,17 @@ impl CoverGenerator {
     }
 
     fn generate_blocks(
+        brightness: Brightness,
         edge_size: u32,
         file_path: &Path,
         signature: u64,
         _tracks: &[&Track]
     ) {
-        // TODO: Make this dynamic again (1.0 or 0.0), depending on ?
-        // (probably needs an additional dark/light option just for
-        // the cover generator now that we have adaptive theming?)
-        let stroke_lightness = 0.0;
+        let block_lightness = if matches!(brightness, Dark) { 1.0 } else { 0.0 };
+        let fill_lightness = if matches!(brightness, Dark) { 0.2 } else { 0.8 };
 
-        let mut fill_color = Color::from_rgba(stroke_lightness, stroke_lightness, stroke_lightness, 0.025).unwrap();
+        let mut block_color = Color::from_rgba(block_lightness, block_lightness, block_lightness, 0.0).unwrap();
+        let mut fill_color = Color::from_rgba(fill_lightness, fill_lightness, fill_lightness, 1.0).unwrap();
 
         let mut paint = Paint::default();
         paint.anti_alias = true;
@@ -245,9 +267,11 @@ impl CoverGenerator {
 
         for horizontal_index in 0..squares {
             for vertical_index in 0..squares {
-                let alpha = rng.random_range(0.0..1.0);
-                fill_color.set_alpha(alpha);
-                paint.set_color(fill_color);
+                let alpha = rng.random_range(0.0..0.5);
+
+                block_color.set_alpha(alpha);
+
+                paint.set_color(block_color);
 
                 let rect = Rect::from_xywh(
                     horizontal_index as f32 * square_edge_size,
@@ -269,18 +293,17 @@ impl CoverGenerator {
     }
 
     fn generate_glass_splinters(
+        brightness: Brightness,
         edge_size: u32,
         file_path: &Path,
         tracks: &[&Track]
     ) {
         let edge_center = edge_size as f32 / 2.0;
 
-        // TODO: Make this dynamic again (1.0 or 0.0), depending on ?
-        // (probably needs an additional dark/light option just for the cover
-        // generator now that we have adaptive theming?)
-        let stroke_lightness = 0.0;
+        let fill_lightness = if matches!(brightness, Dark) { 0.2 } else { 0.8 };
+        let stroke_lightness = if matches!(brightness, Dark) { 1.0 } else { 0.0 };
 
-        let fill_color = Color::from_rgba(stroke_lightness, stroke_lightness, stroke_lightness, 0.025).unwrap();
+        let fill_color = Color::from_rgba(fill_lightness, fill_lightness, fill_lightness, 1.0).unwrap();
         let stroke_color = Color::from_rgba(stroke_lightness, stroke_lightness, stroke_lightness, 1.0).unwrap();
 
         let mut paint = Paint::default();
@@ -355,7 +378,8 @@ impl CoverGenerator {
         pixmap.save_png(file_path).unwrap();
     }
 
-    fn generate_looney_tunes(
+    fn generate_lovely_tunes(
+        brightness: Brightness,
         edge_size: u32,
         file_path: &Path,
         tracks: &[&Track]
@@ -365,12 +389,10 @@ impl CoverGenerator {
         let edge_center = edge_size as f32 / 2.0;
         let radius = edge_size as f32 / 3.0;
 
-        // TODO: Make this dynamic again (1.0 or 0.0), depending on ?
-        // (probably needs an additional dark/light option just for the cover
-        // generator now that we have adaptive theming?)
-        let stroke_lightness = 0.0;
+        let fill_lightness = if matches!(brightness, Dark) { 0.2 } else { 0.8 };
+        let stroke_lightness = if matches!(brightness, Dark) { 1.0 } else { 0.0 };
 
-        let fill_color = Color::from_rgba(stroke_lightness, stroke_lightness, stroke_lightness, 0.025).unwrap();
+        let fill_color = Color::from_rgba(fill_lightness, fill_lightness, fill_lightness, 1.0).unwrap();
         let stroke_color = Color::from_rgba(stroke_lightness, stroke_lightness, stroke_lightness, 1.0).unwrap();
 
         let mut pixmap = Pixmap::new(edge_size, edge_size).unwrap();
@@ -433,6 +455,7 @@ impl CoverGenerator {
     }
 
     fn generate_scratchy_faint_rillen(
+        brightness: Brightness,
         edge_size: u32,
         file_path: &Path,
         tracks: &[&Track]
@@ -440,12 +463,10 @@ impl CoverGenerator {
         let edge_center = edge_size as f32 / 2.0;
         let radius = edge_size as f32 / 3.0;
 
-        // TODO: Make this dynamic again (1.0 or 0.0), depending on ?
-        // (probably needs an additional dark/light option just for the cover
-        // generator now that we have adaptive theming?)
-        let stroke_lightness = 0.0;
+        let fill_lightness = if matches!(brightness, Dark) { 0.2 } else { 0.8 };
+        let stroke_lightness = if matches!(brightness, Dark) { 1.0 } else { 0.0 };
 
-        let fill_color = Color::from_rgba(stroke_lightness, stroke_lightness, stroke_lightness, 0.025).unwrap();
+        let fill_color = Color::from_rgba(fill_lightness, fill_lightness, fill_lightness, 1.0).unwrap();
         let stroke_color = Color::from_rgba(stroke_lightness, stroke_lightness, stroke_lightness, 1.0).unwrap();
 
         let mut paint = Paint::default();
@@ -501,18 +522,17 @@ impl CoverGenerator {
     }
 
     fn generate_space_time_rupture(
+        brightness: Brightness,
         edge_size: u32,
         file_path: &Path,
         tracks: &[&Track]
     ) {
         let edge_center = edge_size as f32 / 2.0;
 
-        // TODO: Make this dynamic again (1.0 or 0.0), depending on ?
-        // (probably needs an additional dark/light option just for the cover
-        // generator now that we have adaptive theming?)
-        let stroke_lightness = 0.0;
+        let fill_lightness = if matches!(brightness, Dark) { 0.2 } else { 0.8 };
+        let stroke_lightness = if matches!(brightness, Dark) { 1.0 } else { 0.0 };
 
-        let fill_color = Color::from_rgba(stroke_lightness, stroke_lightness, stroke_lightness, 0.025).unwrap();
+        let fill_color = Color::from_rgba(fill_lightness, fill_lightness, fill_lightness, 1.0).unwrap();
         let stroke_color = Color::from_rgba(stroke_lightness, stroke_lightness, stroke_lightness, 1.0).unwrap();
 
         let mut paint = Paint::default();
@@ -590,30 +610,42 @@ impl CoverGenerator {
 
     pub fn key(&self) -> &'static str {
         match self {
-            CoverGenerator::BestRillen => "best_rillen",
-            CoverGenerator::Blocks => "blocks",
-            CoverGenerator::GlassSplinters => "glass_splinters",
-            CoverGenerator::LooneyTunes => "looney_tunes",
-            CoverGenerator::ScratchyFaintRillen => "scratchy_faint_rillen",
-            CoverGenerator::SpaceTimeRupture => "space_time_rupture"
+            CoverGenerator::BestRillenDark => "best_rillen_dark",
+            CoverGenerator::BestRillenLight => "best_rillen_light",
+            CoverGenerator::BlocksDark => "blocks_dark",
+            CoverGenerator::BlocksLight => "blocks_light",
+            CoverGenerator::GlassSplintersDark => "glass_splinters_dark",
+            CoverGenerator::GlassSplintersLight => "glass_splinters_light",
+            CoverGenerator::LovelyTunesDark => "lovely_tunes_dark",
+            CoverGenerator::LovelyTunesLight => "lovely_tunes_light",
+            CoverGenerator::ScratchyFaintRillenDark => "scratchy_faint_rillen_dark",
+            CoverGenerator::ScratchyFaintRillenLight => "scratchy_faint_rillen_light",
+            CoverGenerator::SpaceTimeRuptureDark => "space_time_rupture_dark",
+            CoverGenerator::SpaceTimeRuptureLight => "space_time_rupture_light"
         }
     }
 
     pub fn name(&self) -> &str {
         match self {
-            CoverGenerator::BestRillen => "Beste Rillen",
-            CoverGenerator::Blocks => "Blocks",
-            CoverGenerator::GlassSplinters => "Glass Splinters",
-            CoverGenerator::LooneyTunes => "Looney Tunes",
-            CoverGenerator::ScratchyFaintRillen => "Scratchy Faint Rillen",
-            CoverGenerator::SpaceTimeRupture => "Space Time Rupture"
+            CoverGenerator::BestRillenDark => "Beste Rillen (Dark)",
+            CoverGenerator::BestRillenLight => "Beste Rillen (Light)",
+            CoverGenerator::BlocksDark => "Blocks (Dark)",
+            CoverGenerator::BlocksLight => "Blocks (Light)",
+            CoverGenerator::GlassSplintersDark => "Glass Splinters (Dark)",
+            CoverGenerator::GlassSplintersLight => "Glass Splinters (Light)",
+            CoverGenerator::LovelyTunesDark => "Lovely Tunes (Dark)",
+            CoverGenerator::LovelyTunesLight => "Lovely Tunes (Light)",
+            CoverGenerator::ScratchyFaintRillenDark => "Scratchy Faint Rillen (Dark)",
+            CoverGenerator::ScratchyFaintRillenLight => "Scratchy Faint Rillen (Light)",
+            CoverGenerator::SpaceTimeRuptureDark => "Space Time Rupture (Dark)",
+            CoverGenerator::SpaceTimeRuptureLight => "Space Time Rupture (Light)"
         }
     }
 }
 
 impl Default for CoverGenerator {
     fn default() -> CoverGenerator {
-        CoverGenerator::LooneyTunes
+        CoverGenerator::LovelyTunesDark
     }
 }
 
@@ -622,12 +654,18 @@ impl TryFrom<&str> for CoverGenerator {
 
     fn try_from(key: &str) -> Result<CoverGenerator, ()> {
         match key {
-            "best_rillen" => Ok(CoverGenerator::BestRillen),
-            "blocks" => Ok(CoverGenerator::Blocks),
-            "glass_splinters" => Ok(CoverGenerator::GlassSplinters),
-            "looney_tunes" => Ok(CoverGenerator::LooneyTunes),
-            "scratchy_faint_rillen" => Ok(CoverGenerator::ScratchyFaintRillen),
-            "space_time_rupture" => Ok(CoverGenerator::SpaceTimeRupture),
+            "best_rillen_dark" => Ok(CoverGenerator::BestRillenDark),
+            "best_rillen_light" => Ok(CoverGenerator::BestRillenLight),
+            "blocks_dark" => Ok(CoverGenerator::BlocksDark),
+            "blocks_light" => Ok(CoverGenerator::BlocksLight),
+            "glass_splinters_dark" => Ok(CoverGenerator::GlassSplintersDark),
+            "glass_splinters_light" => Ok(CoverGenerator::GlassSplintersLight),
+            "lovely_tunes_dark" => Ok(CoverGenerator::LovelyTunesDark),
+            "lovely_tunes_light" => Ok(CoverGenerator::LovelyTunesLight),
+            "scratchy_faint_rillen_dark" => Ok(CoverGenerator::ScratchyFaintRillenDark),
+            "scratchy_faint_rillen_light" => Ok(CoverGenerator::ScratchyFaintRillenLight),
+            "space_time_rupture_dark" => Ok(CoverGenerator::SpaceTimeRuptureDark),
+            "space_time_rupture_light" => Ok(CoverGenerator::SpaceTimeRuptureLight),
             _ => Err(())
         }
     }

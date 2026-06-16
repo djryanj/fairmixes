@@ -57,7 +57,38 @@ it equals "cover" it's our first pick, followed by "front", then
 "album". If there are e.g. both "cover.jpg" and "cover.png" in
 the directory it's going to be a random pick between the two,
 same thing if none of our "special" strings appear, then we just
-randomly pick the first image we iterate over. 
+randomly pick the first image we iterate over.
+
+## Procedural covers are still an open design process
+
+Procedural covers in 1.x used transparency and adaptively rendered dark/light
+variants to dynamically blend into the theme at runtime: The foreground being
+mostly opaque, thin lines using the theme's foreground color. The background
+being a solid foreground color fill with very low opacity, creating a thin
+veil that frames the cover. With covers being 90% see-through the theme
+colors also bled into the cover images, as if they were part of it, further
+making the covers blend in.
+
+Adaptive theming and the need for opaque cover images (mandated e.g. by itunes
+podcast spec) would have made it very costly and complex to keep up with this
+approach, so we abadoned it in 2.0. We now use fully opaque cover images
+whose color scheme is baked in (a cover image is either dark or light, it
+can't be both). When we generate the site they are now treated 100% like
+regular user-supplied covers, meaning it's a fully opaque raster graphic and
+always the same regardless of the theme (a dark procedural cover stays dark
+when the user dynamically toggles to the light theme).
+
+The current deficiencies with this are: Procedural covers are just a solid
+rectangles with some linework on top, which visually only works if the colors
+match the theme perfectly (but there is no connection between the two
+anymore). We now need more complex procedural graphics with texture,
+differentiated greys and dynamic range, including procedural coloring
+options, including multi-hue graphics.
+
+Another angle from which we should approach this is making covers fully
+optional, instead displaying very simple, purely css placeholder frames
+(see the respective TODO notes in the codebase) when procedural cover
+generation is disabled (which is not a supported option yet).
 
 ## Steps/algorithm to arrive at release.main_artists, release.support_artists
 
