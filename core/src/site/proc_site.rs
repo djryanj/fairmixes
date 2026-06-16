@@ -185,12 +185,68 @@ impl ProcSite {
         // 5. In any other case we automatically create a simplified catalog
         // page featuring all releases
 
-        // TODO: We could make an effort to obtain potentially available user
-        // defaults, e.g. reaching back to [Site] to see if anything points
-        // to the user wanting to have copy_links (or something else)
+        // Auto-derive a theme from all available content. Approach: If
+        // catalogs exist we use the theme used by most of them. Otherwise we
+        // use the theme that is used by most artist and releases, combined.
+        let theme = {
+            struct ThemeAppearances {
+                count: usize,
+                stylesheet_filename: String,
+                theme: ProcTheme
+            }
+
+            let mut theme_appearances: Vec<ThemeAppearances> = Vec::new();
+
+            let mut register_theme_appearance = |theme: &ProcTheme| {
+                let stylesheet_filename = theme.stylesheet_filename();
+
+                if let Some(appearances) = &mut theme_appearances
+                    .iter_mut()
+                    .find(|appearances| appearances.stylesheet_filename == stylesheet_filename)
+                {
+                    appearances.count += 1;
+                } else {
+                    let appearances = ThemeAppearances {
+                        count: 1,
+                        stylesheet_filename,
+                        theme: theme.clone()
+                    };
+
+                    theme_appearances.push(appearances);
+                }
+            };
+
+            if !self.catalogs.is_empty() {
+                for catalog in &self.catalogs {
+                    register_theme_appearance(&catalog.theme);
+                }
+            } else {
+                for artist in &self.artists {
+                    register_theme_appearance(&artist.theme);
+                }
+
+                for release in &self.releases {
+                    register_theme_appearance(release.theme());
+                }
+            }
+
+            // Sort most often occuring themes to the start of the Vec
+            theme_appearances.sort_by(|a, b| b.count.cmp(&a.count));
+
+            theme_appearances
+                .drain(..)
+                .next()
+                .map(|appearances| appearances.theme)
+                .unwrap_or(ProcTheme::default())
+        };
+
+        // TODO: We could make an effort to obtain more available user
+        // defaults, e.g. reaching back to [ProcSite] to see if anything
+        // points to the user wanting to have copy_links (or something else)
         // enabled/disabled, or looking at the existing objects
         // (artists, releases, catalogs) to mirror their default settings as
-        // best as possible (they might contradict each other of course)
+        // best as possible (they might contradict each other of course so we
+        // would need to make assumptions based on frequency of use etc.)
         let catalog = ProcCatalog {
             copy_link: false,
             feed_image: None,
@@ -215,7 +271,7 @@ impl ProcSite {
             searchable: false,
             source_path: String::from(""),
             synopsis: None,
-            theme: ProcTheme::default(),
+            theme,
             // TODO: Best effort title determination from available site content?
             title: String::from("Faircamp"),
             updated: None

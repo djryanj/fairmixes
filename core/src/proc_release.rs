@@ -8,6 +8,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::{
     ProcMultitrack,
+    ProcTheme,
     ProcTrack,
     SortDirection
 };
@@ -69,6 +70,13 @@ impl ProcRelease {
         match self {
             ProcRelease::Multitrack(multitrack) => multitrack.searchable,
             ProcRelease::Track(track) => track.searchable
+        }
+    }
+
+    pub fn theme(&self) -> &ProcTheme {
+        match self {
+            ProcRelease::Multitrack(multitrack) => &multitrack.theme,
+            ProcRelease::Track(track) => &track.theme
         }
     }
 
