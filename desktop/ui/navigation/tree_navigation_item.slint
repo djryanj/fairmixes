@@ -97,9 +97,18 @@ export component TreeNavigationItem inherits HorizontalLayout {
                 VerticalLayout {
                     alignment: center;
 
-                    Text {
-                        font-weight: active ? 600 : 400;
-                        text: tree_item.label;
+                    HorizontalLayout {
+                        spacing: 0.3rem;
+
+                        if !tree_item.number.is-empty : Text {
+                            color: EditorColors.f2;
+                            text: tree_item.number;
+                        }
+
+                        Text {
+                            font-weight: active ? 600 : 400;
+                            text: tree_item.label;
+                        }
                     }
                 }
 

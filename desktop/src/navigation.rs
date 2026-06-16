@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Simon Repp
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+use std::cmp::Ordering;
 use std::rc::Rc;
 
 use slint::{
@@ -20,6 +21,7 @@ use crate::{
     FlatNavigationItemData,
     GroupData,
     NavigationData,
+    NavigationItemType,
     TreeNavigationItemData
 };
 
@@ -51,6 +53,45 @@ pub fn navigation_data(
         &mut releases,
         &mut tree
     );
+
+    // TODO: Use proper icu/unicode-based collation (or for instance the
+    // `caseless` crate) for all sorting here
+
+    artists.sort_by(|a, b| {
+        a.label.to_lowercase().cmp(&b.label.to_lowercase())
+    });
+
+    catalogs.sort_by(|a, b| {
+        a.label.to_lowercase().cmp(&b.label.to_lowercase())
+    });
+
+    // Sort tracks (by number or alphabetically) only for now
+    releases.sort_by(|a, b| {
+        if matches!(a.r#type, NavigationItemType::Track) &&
+            matches!(b.r#type, NavigationItemType::Track) {
+            if !a.number.is_empty() && !b.number.is_empty() {
+                a.number.cmp(&b.number)
+            } else {
+                a.label.to_lowercase().cmp(&b.label.to_lowercase())
+            }
+        } else {
+            Ordering::Equal
+        }
+    });
+
+    // Sort tracks (by number or alphabetically) only for now
+    tree.sort_by(|a, b| {
+        if matches!(a.r#type, NavigationItemType::Track) &&
+            matches!(b.r#type, NavigationItemType::Track) {
+            if !a.number.is_empty() && !b.number.is_empty() {
+                a.number.cmp(&b.number)
+            } else {
+                a.label.to_lowercase().cmp(&b.label.to_lowercase())
+            }
+        } else {
+            Ordering::Equal
+        }
+    });
 
     NavigationData {
         artists: ModelRc::from(Rc::new(VecModel::from(artists))),

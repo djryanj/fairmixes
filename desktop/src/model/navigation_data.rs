@@ -51,6 +51,7 @@ impl FlatNavigationItemData {
             groups,
             homepage,
             label,
+            number: SharedString::new(),
             offline,
             source_path,
             r#type: NavigationItemType::Artist,
@@ -78,6 +79,7 @@ impl FlatNavigationItemData {
             groups,
             homepage,
             label,
+            number: SharedString::new(),
             offline,
             source_path,
             r#type: NavigationItemType::Catalog,
@@ -101,6 +103,7 @@ impl FlatNavigationItemData {
             groups,
             homepage: false,
             label,
+            number: SharedString::new(),
             offline: false,
             source_path,
             r#type: NavigationItemType::Invalid,
@@ -128,6 +131,7 @@ impl FlatNavigationItemData {
             groups,
             homepage,
             label,
+            number: SharedString::new(),
             offline,
             source_path,
             r#type: NavigationItemType::Multitrack,
@@ -147,6 +151,7 @@ impl FlatNavigationItemData {
             groups: ModelRc::from(Rc::new(VecModel::from(Vec::new()))),
             homepage: false,
             label,
+            number: SharedString::new(),
             offline: false,
             source_path: SharedString::new(),
             r#type: NavigationItemType::Site,
@@ -167,6 +172,10 @@ impl FlatNavigationItemData {
         let source_path = SharedString::from(track.source_path.filesystem_relative());
         let unlisted = track.unlisted();
 
+        let number = track.number()
+            .map(|number| format!("{number:02}").into())
+            .unwrap_or(SharedString::new());
+
         FlatNavigationItemData {
             depth,
             errors,
@@ -175,6 +184,7 @@ impl FlatNavigationItemData {
             groups,
             homepage,
             label,
+            number,
             offline,
             source_path,
             r#type: NavigationItemType::Track,
@@ -200,8 +210,9 @@ impl TreeNavigationItemData {
             errors,
             filtered: depth > 1,
             folding: Folding::Folded,
-            label,
             homepage,
+            label,
+            number: SharedString::new(),
             offline,
             source_path,
             r#type: NavigationItemType::Artist,
@@ -225,8 +236,9 @@ impl TreeNavigationItemData {
             errors,
             filtered: depth > 1,
             folding: Folding::Folded,
-            label,
             homepage,
+            label,
+            number: SharedString::new(),
             offline,
             source_path,
             r#type: NavigationItemType::Catalog,
@@ -248,6 +260,7 @@ impl TreeNavigationItemData {
             folding: Folding::Unfoldable,
             homepage: false,
             label,
+            number: SharedString::new(),
             offline: false,
             source_path,
             r#type: NavigationItemType::Invalid,
@@ -271,8 +284,9 @@ impl TreeNavigationItemData {
             errors,
             filtered: depth > 1,
             folding: Folding::Folded,
-            label,
             homepage,
+            label,
+            number: SharedString::new(),
             offline,
             source_path,
             r#type: NavigationItemType::Multitrack,
@@ -289,8 +303,9 @@ impl TreeNavigationItemData {
             errors,
             filtered: false,
             folding: Folding::Unfolded,
-            label,
             homepage: false,
+            label,
+            number: SharedString::new(),
             offline: false,
             source_path: SharedString::new(),
             r#type: NavigationItemType::Site,
@@ -313,6 +328,7 @@ impl TreeNavigationItemData {
             folding: Folding::Folded,
             homepage: false,
             label,
+            number: SharedString::new(),
             offline: false,
             source_path,
             r#type: NavigationItemType::SiteGroup,
@@ -331,13 +347,18 @@ impl TreeNavigationItemData {
         let source_path = SharedString::from(track.source_path.filesystem_relative());
         let unlisted = track.unlisted();
 
+        let number = track.number()
+            .map(|number| format!("{number:02}").into())
+            .unwrap_or(SharedString::new());
+
         TreeNavigationItemData {
             depth,
             errors,
             filtered: depth > 1,
             folding: Folding::Folded,
-            label,
             homepage,
+            label,
+            number,
             offline,
             source_path,
             r#type: NavigationItemType::Track,
@@ -360,6 +381,7 @@ impl TreeNavigationItemData {
             folding: Folding::Folded,
             homepage: false,
             label,
+            number: SharedString::new(),
             offline: false,
             source_path,
             r#type: NavigationItemType::TrackGroup,
@@ -381,6 +403,7 @@ impl TreeNavigationItemData {
             folding: Folding::Folded,
             homepage: false,
             label,
+            number: SharedString::new(),
             offline: false,
             source_path,
             r#type: NavigationItemType::Valid,

@@ -105,9 +105,18 @@ export component FlatNavigationItem inherits HorizontalLayout {
                 VerticalLayout {
                     alignment: center;
 
-                    Text {
-                        font-weight: active ? 600 : 400;
-                        text: flat_item.label;
+                    HorizontalLayout {
+                        spacing: 0.3rem;
+
+                        if !flat_item.number.is-empty : Text {
+                            color: EditorColors.f2;
+                            text: flat_item.number;
+                        }
+
+                        Text {
+                            font-weight: active ? 600 : 400;
+                            text: flat_item.label;
+                        }
                     }
                 }
 

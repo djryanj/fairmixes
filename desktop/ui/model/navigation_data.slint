@@ -34,6 +34,8 @@ export struct FlatNavigationItemData {
     groups: [GroupData],
     homepage: bool,
     label: string,
+    // Only used by tracks with track number, otherwise left empty
+    number: string,
     offline: bool,
     source_path: string,
     type: NavigationItemType,
@@ -47,6 +49,8 @@ export struct TreeNavigationItemData {
     folding: Folding,
     homepage: bool,
     label: string,
+    // Only used by tracks with track number, otherwise left empty
+    number: string,
     offline: bool,
     source_path: string,
     type: NavigationItemType,
