@@ -26,7 +26,8 @@ import {
     Unlisted,
     Updated
 } from "form.slint";
-import { Pane, Section } from "pane.slint";
+import { ActiveSection } from "model.slint";
+import { Pane, PaneInner } from "pane.slint";
 import { PodcastSettings } from "podcast/podcast_settings.slint";
 import { ThemeSettings } from "theme/theme_settings.slint";
 import { UnrecognizedOptions } from "unrecognized_options.slint";
@@ -34,136 +35,156 @@ import { UnrecognizedOptions } from "unrecognized_options.slint";
 import { ArtistDocs } from "./artist_docs.slint";
 
 export component ArtistSettings inherits Pane {
-    if EditorState.artist.unrecognized_options.length > 0 : UnrecognizedOptions {
-        unrecognized_options: EditorState.artist.unrecognized_options;
+    // Feeds and playlists
+    if EditorState.active_section == ActiveSection.FeedsAndPlaylists : PaneInner {
+        Feeds {
+            docs: ArtistDocs.feeds;
+            option: EditorState.artist.locals.feeds;
+        }
+
+        M3UPlaylist {
+            docs: ArtistDocs.m3u;
+            option: EditorState.artist.locals.m3u;
+        }
     }
 
-    Field {
-        docs: ArtistDocs.name;
-        label: @tr("Name");
-        option: EditorState.artist.locals.name;
+    // General
+    if EditorState.active_section == ActiveSection.General : PaneInner {
+        if EditorState.artist.unrecognized_options.length > 0 : UnrecognizedOptions {
+            unrecognized_options: EditorState.artist.unrecognized_options;
+        }
+
+        Field {
+            docs: ArtistDocs.name;
+            label: @tr("Name");
+            option: EditorState.artist.locals.name;
+        }
+
+        SplitLinesField {
+            docs: ArtistDocs.aliases;
+            label: @tr("Aliases");
+            option: EditorState.artist.locals.aliases;
+        }
+
+        SplitLinesField {
+            docs: ArtistDocs.false_aliases;
+            label: @tr("False Aliases");
+            option: EditorState.artist.locals.false_aliases;
+        }
+
+        Permalink {
+            docs: ArtistDocs.permalink;
+            option: EditorState.artist.locals.permalink;
+        }
+
+        ExternalPage {
+            docs: ArtistDocs.external_page;
+            option: EditorState.artist.locals.external_page;
+        }
+
+        Published {
+            docs: ArtistDocs.published;
+            option: EditorState.artist.locals.published;
+        }
+
+        Updated {
+            docs: ArtistDocs.updated;
+            option: EditorState.artist.locals.updated;
+        }
+
+        CopyLink {
+            docs: ArtistDocs.copy_link;
+            option: EditorState.artist.locals.copy_link;
+        }
+
+        PlatformIntegration {
+            docs: ArtistDocs.platform_integration;
+            option: EditorState.artist.locals.platform_integration;
+        }
     }
 
-    SplitLinesField {
-        docs: ArtistDocs.aliases;
-        label: @tr("Aliases");
-        option: EditorState.artist.locals.aliases;
+    // Image
+    if EditorState.active_section == ActiveSection.Image : PaneInner {
+        ImageField {
+            docs: ArtistDocs.image;
+            label: @tr("Image");
+            option: EditorState.artist.locals.image;
+        }
+
+        MultilineField {
+            docs: ArtistDocs.image_description;
+            label: @tr("Image Description");
+            option: EditorState.artist.locals.image_description;
+        }
     }
 
-    SplitLinesField {
-        docs: ArtistDocs.false_aliases;
-        label: @tr("False Aliases");
-        option: EditorState.artist.locals.false_aliases;
+    // Links
+    if EditorState.active_section == ActiveSection.Links : PaneInner {
+        Links {
+            docs: ArtistDocs.links;
+            option: EditorState.artist.locals.links;
+        }
     }
 
-    Permalink {
-        docs: ArtistDocs.permalink;
-        option: EditorState.artist.locals.permalink;
+    // Podcast
+    if EditorState.active_section == ActiveSection.Podcast : PaneInner {
+        PodcastSettings {
+            docs: ArtistDocs.podcast;
+            settings: EditorState.artist.locals.podcast;
+        }
     }
 
-    ExternalPage {
-        docs: ArtistDocs.external_page;
-        option: EditorState.artist.locals.external_page;
+    // Synopsis & More
+    if EditorState.active_section == ActiveSection.SynopsisAndMore : PaneInner {
+        Synopsis {
+            docs: ArtistDocs.synopsis;
+            option: EditorState.artist.locals.synopsis;
+        }
+
+        MoreLabel {
+            docs: ArtistDocs.more_label;
+            option: EditorState.artist.locals.more_label;
+        }
+
+        More {
+            docs: ArtistDocs.more;
+            option: EditorState.artist.locals.more;
+        }
     }
 
-    Synopsis {
-        docs: ArtistDocs.synopsis;
-        option: EditorState.artist.locals.synopsis;
+    // Theme
+    if EditorState.active_section == ActiveSection.Theme : PaneInner {
+        ThemeSettings {
+            docs: ArtistDocs.theme;
+            settings: EditorState.artist.locals.theme;
+        }
     }
 
-    ImageField {
-        docs: ArtistDocs.image;
-        label: @tr("Image");
-        option: EditorState.artist.locals.image;
-    }
+    // Visibility
+    if EditorState.active_section == ActiveSection.Visibility : PaneInner {
+        Offline {
+            docs: ArtistDocs.offline;
+            option: EditorState.artist.locals.offline;
+        }
 
-    MultilineField {
-        docs: ArtistDocs.image_description;
-        label: @tr("Image Description");
-        option: EditorState.artist.locals.image_description;
-    }
+        Unlisted {
+            docs: ArtistDocs.unlisted;
+            option: EditorState.artist.locals.unlisted;
+        }
 
-    Links {
-        docs: ArtistDocs.links;
-        option: EditorState.artist.locals.links;
-    }
+        Homepage {
+            docs: ArtistDocs.homepage;
+            option: EditorState.artist.locals.homepage;
+        }
 
-    Published {
-        docs: ArtistDocs.published;
-        option: EditorState.artist.locals.published;
-    }
+        LocalPage {
+            docs: ArtistDocs.local_page;
+            option: EditorState.artist.locals.local_page;
+        }
 
-    Updated {
-        docs: ArtistDocs.updated;
-        option: EditorState.artist.locals.updated;
-    }
-
-    More {
-        docs: ArtistDocs.more;
-        option: EditorState.artist.locals.more;
-    }
-
-    MoreLabel {
-        docs: ArtistDocs.more_label;
-        option: EditorState.artist.locals.more_label;
-    }
-
-    Section {
-        title: @tr("General Settings");
-    }
-
-    M3UPlaylist {
-        docs: ArtistDocs.m3u;
-        option: EditorState.artist.locals.m3u;
-    }
-
-    CopyLink {
-        docs: ArtistDocs.copy_link;
-        option: EditorState.artist.locals.copy_link;
-    }
-
-    Offline {
-        docs: ArtistDocs.offline;
-        option: EditorState.artist.locals.offline;
-    }
-
-    Unlisted {
-        docs: ArtistDocs.unlisted;
-        option: EditorState.artist.locals.unlisted;
-    }
-
-    Homepage {
-        docs: ArtistDocs.homepage;
-        option: EditorState.artist.locals.homepage;
-    }
-
-    LocalPage {
-        docs: ArtistDocs.local_page;
-        option: EditorState.artist.locals.local_page;
-    }
-
-    Searchable {
-        docs: ArtistDocs.searchable;
-        option: EditorState.artist.locals.searchable;
-    }
-
-    PlatformIntegration {
-        docs: ArtistDocs.platform_integration;
-        option: EditorState.artist.locals.platform_integration;
-    }
-
-    Feeds {
-        docs: ArtistDocs.feeds;
-        option: EditorState.artist.locals.feeds;
-    }
-
-    PodcastSettings {
-        docs: ArtistDocs.podcast;
-        settings: EditorState.artist.locals.podcast;
-    }
-
-    ThemeSettings {
-        docs: ArtistDocs.theme;
-        settings: EditorState.artist.locals.theme;
+        Searchable {
+            docs: ArtistDocs.searchable;
+            option: EditorState.artist.locals.searchable;
+        }
     }
 }

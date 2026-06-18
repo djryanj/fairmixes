@@ -1,0 +1,258 @@
+// SPDX-FileCopyrightText: 2026 Simon Repp
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+import { ActivePane, ActiveSection } from "model.slint";
+
+export struct PaneMenuItemData {
+    pane: ActivePane,
+    sections: [ActiveSection]
+}
+
+export global Panes {
+    out property <[PaneMenuItemData]> artist: [
+        {
+            pane: ActivePane.ArtistSettings,
+            sections: [
+                ActiveSection.General,
+                ActiveSection.Image,
+                ActiveSection.SynopsisAndMore,
+                ActiveSection.Links,
+                ActiveSection.FeedsAndPlaylists,
+                ActiveSection.Podcast,
+                ActiveSection.Theme,
+                ActiveSection.Visibility
+            ]
+        },
+        {
+            pane: ActivePane.ArtistManifest
+        }
+    ];
+
+    out property <[PaneMenuItemData]> catalog: [
+        {
+            pane: ActivePane.CatalogSettings,
+            sections: [
+                ActiveSection.General,
+                ActiveSection.Image,
+                ActiveSection.SynopsisAndMore,
+                ActiveSection.Links,
+                ActiveSection.FeedsAndPlaylists,
+                ActiveSection.Podcast,
+                ActiveSection.Theme,
+                ActiveSection.Visibility
+            ]
+        },
+        {
+            pane: ActivePane.CatalogManifest
+        }
+    ];
+
+    out property <[PaneMenuItemData]> multitrack: [
+        {
+            pane: ActivePane.MultitrackSettings,
+            sections: [
+                ActiveSection.General,
+                ActiveSection.Cover,
+                ActiveSection.Downloads,
+                ActiveSection.SynopsisAndMore,
+                ActiveSection.Links,
+                ActiveSection.FeedsAndPlaylists,
+                ActiveSection.Podcast,
+                ActiveSection.Theme,
+                ActiveSection.Visibility
+            ]
+        },
+        {
+            pane: ActivePane.TrackSettings,
+            sections: [
+                ActiveSection.General,
+                ActiveSection.Cover,
+                ActiveSection.Downloads,
+                ActiveSection.Podcast,
+                ActiveSection.Theme,
+                ActiveSection.Visibility
+            ]
+        },
+        {
+            pane: ActivePane.UniversalSettings,
+            sections: [
+                ActiveSection.General,
+                ActiveSection.MultitrackAndTrack,
+                ActiveSection.Downloads,
+                ActiveSection.Podcast,
+                ActiveSection.Theme,
+                ActiveSection.Visibility
+            ]
+        },
+        {
+            pane: ActivePane.MultitrackManifest
+        }
+    ];
+
+    out property <[PaneMenuItemData]> site: [
+        {
+            pane: ActivePane.SiteSettings,
+            sections: [
+                ActiveSection.General,
+                ActiveSection.Advanced,
+                ActiveSection.Links,
+                ActiveSection.AssetsAndMetadata
+            ]
+        },
+        {
+            pane: ActivePane.ArtistSettings,
+            sections: [
+                ActiveSection.General,
+                ActiveSection.FeedsAndPlaylists,
+                ActiveSection.Podcast,
+                ActiveSection.Theme,
+                ActiveSection.Visibility
+            ]
+        },
+        {
+            pane: ActivePane.CatalogSettings,
+            sections: [
+                ActiveSection.General,
+                ActiveSection.FeedsAndPlaylists,
+                ActiveSection.Podcast,
+                ActiveSection.Theme,
+                ActiveSection.Visibility
+            ]
+        },
+        {
+            pane: ActivePane.MultitrackSettings,
+            sections: [
+                ActiveSection.General,
+                ActiveSection.Downloads,
+                ActiveSection.FeedsAndPlaylists,
+                ActiveSection.Podcast,
+                ActiveSection.Theme,
+                ActiveSection.Visibility
+            ]
+        },
+        {
+            pane: ActivePane.TrackSettings,
+            sections: [
+                ActiveSection.General,
+                ActiveSection.Downloads,
+                ActiveSection.Podcast,
+                ActiveSection.Theme,
+                ActiveSection.Visibility
+            ]
+        },
+        {
+            pane: ActivePane.UniversalSettings,
+            sections: [
+                ActiveSection.General,
+                ActiveSection.MultitrackAndTrack,
+                ActiveSection.Downloads,
+                ActiveSection.FeedsAndPlaylists,
+                ActiveSection.Podcast,
+                ActiveSection.Theme,
+                ActiveSection.Visibility
+            ]
+        },
+        {
+            pane: ActivePane.SiteManifest
+        }
+    ];
+
+    out property <[PaneMenuItemData]> site_group: [
+        {
+            pane: ActivePane.SiteGroup
+        },
+        {
+            pane: ActivePane.ArtistSettings,
+            sections: [
+                ActiveSection.General,
+                ActiveSection.FeedsAndPlaylists,
+                ActiveSection.Podcast,
+                ActiveSection.Theme,
+                ActiveSection.Visibility
+            ]
+        },
+        {
+            pane: ActivePane.CatalogSettings,
+            sections: [
+                ActiveSection.General,
+                ActiveSection.FeedsAndPlaylists,
+                ActiveSection.Podcast,
+                ActiveSection.Theme,
+                ActiveSection.Visibility
+            ]
+        },
+        {
+            pane: ActivePane.MultitrackSettings,
+            sections: [
+                ActiveSection.General,
+                ActiveSection.Downloads,
+                ActiveSection.FeedsAndPlaylists,
+                ActiveSection.Podcast,
+                ActiveSection.Theme,
+                ActiveSection.Visibility
+            ]
+        },
+        {
+            pane: ActivePane.TrackSettings,
+            sections: [
+                ActiveSection.General,
+                ActiveSection.Downloads,
+                ActiveSection.Podcast,
+                ActiveSection.Theme,
+                ActiveSection.Visibility
+            ]
+        },
+        {
+            pane: ActivePane.UniversalSettings,
+            sections: [
+                ActiveSection.General,
+                ActiveSection.MultitrackAndTrack,
+                ActiveSection.Downloads,
+                ActiveSection.FeedsAndPlaylists,
+                ActiveSection.Podcast,
+                ActiveSection.Theme,
+                ActiveSection.Visibility
+            ]
+        },
+        {
+            pane: ActivePane.DefaultsManifest
+        }
+    ];
+
+    out property <[PaneMenuItemData]> track: [
+        {
+            pane: ActivePane.TrackSettings,
+            sections: [
+                ActiveSection.General,
+                ActiveSection.Downloads,
+                ActiveSection.SynopsisAndMore,
+                ActiveSection.Links,
+                ActiveSection.Podcast,
+                ActiveSection.Theme,
+                ActiveSection.Visibility
+            ]
+        },
+        {
+            pane: ActivePane.TrackManifest
+        }
+    ];
+
+    out property <[PaneMenuItemData]> track_group: [
+        {
+            pane: ActivePane.TrackGroup
+        },
+        {
+            pane: ActivePane.TrackSettings,
+            sections: [
+                ActiveSection.General,
+                ActiveSection.Downloads,
+                ActiveSection.Podcast,
+                ActiveSection.Theme,
+                ActiveSection.Visibility
+            ]
+        },
+        {
+            pane: ActivePane.DefaultsManifest
+        }
+    ];
+}

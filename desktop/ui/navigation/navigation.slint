@@ -129,7 +129,7 @@ component FlatNavigation inherits VerticalLayout {
                     HeaderAction {
                         activated => EditorActions.set_navigation_mode(NavigationMode.Tree);
                         icon: @image-url("icons/index.svg");
-                        label: @tr("Flat");
+                        label: @tr("Tree");
                     }
                 }
 
@@ -232,7 +232,7 @@ component TreeNavigation inherits VerticalLayout {
                 HeaderAction {
                     activated => EditorActions.set_navigation_mode(NavigationMode.Flat);
                     icon: @image-url("icons/index.svg");
-                    label: @tr("Tree");
+                    label: @tr("Flat");
                 }
             }
 

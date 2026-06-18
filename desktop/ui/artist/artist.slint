@@ -4,16 +4,13 @@
 import { EditorState } from "editor/editor_state.slint";
 import { Manifest } from "manifest.slint";
 import { ActivePane, ObjectId } from "model.slint";
-import { PaneSwitcher } from "pane_switcher.slint";
 
 import { ArtistDocs } from "./artist_docs.slint";
 import { ArtistSettings } from "./artist_settings.slint";
 
 export component Artist inherits Rectangle {
-    if EditorState.active_pane == ActivePane.Locals : ArtistSettings {}
-
-    // Manifest
-    if EditorState.active_pane == ActivePane.Manifest : Manifest {
+    // Artist manifest
+    if EditorState.active_pane == ActivePane.ArtistManifest : Manifest {
         content: EditorState.artist.manifest;
         docs: ArtistDocs.manifest;
         label: @tr("Artist manifest");
@@ -21,19 +18,6 @@ export component Artist inherits Rectangle {
         source_path: EditorState.artist.source_path;
     }
 
-    PaneSwitcher {
-        heading: @tr("Artist: {}", EditorState.artist.display_name);
-        parent_width: parent.width;
-        source_path: EditorState.artist.source_path;
-
-        pane_labels: [
-            @tr("Artist Settings"),
-            @tr("Artist Manifest (artist.eno)")
-        ];
-
-        pane_values: [
-            ActivePane.Locals,
-            ActivePane.Manifest
-        ];
-    }
+    // Artist settings
+    if EditorState.active_pane == ActivePane.ArtistSettings : ArtistSettings {}
 }

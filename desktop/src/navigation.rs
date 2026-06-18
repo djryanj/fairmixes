@@ -158,7 +158,11 @@ pub fn recurse_multitrack_subdirs(
                 tree.push(tree_item);
 
                 let mut descendant_groups = groups.clone();
-                let group = GroupData::from(track_group.dir_name(), &track_group.source_path);
+                let group = GroupData::from(
+                    track_group.dir_name(),
+                    &track_group.source_path,
+                    NavigationItemType::TrackGroup
+                );
                 descendant_groups.push(group);
 
                 recurse_multitrack_subdirs(
@@ -235,7 +239,13 @@ pub fn recurse_site_subdirs(
                 tree.push(tree_item);
 
                 let mut descendant_groups = groups.clone();
-                let group = GroupData::from(artist.dir_name(), &artist.source_path);
+
+                let group = GroupData::from(
+                    artist.dir_name(),
+                    &artist.source_path,
+                    NavigationItemType::Artist
+                );
+
                 descendant_groups.push(group);
 
                 recurse_idle_subdirs(
@@ -262,7 +272,13 @@ pub fn recurse_site_subdirs(
                 tree.push(tree_item);
 
                 let mut descendant_groups = groups.clone();
-                let group = GroupData::from(catalog.dir_name(), &catalog.source_path);
+
+                let group = GroupData::from(
+                    catalog.dir_name(),
+                    &catalog.source_path,
+                    NavigationItemType::Catalog
+                );
+
                 descendant_groups.push(group);
 
                 recurse_idle_subdirs(
@@ -282,7 +298,13 @@ pub fn recurse_site_subdirs(
                 tree.push(tree_item);
 
                 let mut descendant_groups = groups.clone();
-                let group = GroupData::from(site_group.dir_name(), &site_group.source_path);
+
+                let group = GroupData::from(
+                    site_group.dir_name(),
+                    &site_group.source_path,
+                    NavigationItemType::SiteGroup
+                );
+
                 descendant_groups.push(group);
 
                 recurse_site_subdirs(
@@ -325,10 +347,6 @@ pub fn recurse_site_subdirs(
                 );
 
                 tree.push(tree_item);
-
-                // let mut descendant_groups = groups.clone();
-                // let group = GroupData::from(multitrack.dir_name(), &multitrack.source_path);
-                // descendant_groups.push(group);
 
                 // TODO: Very soon we will need to get a combined
                 // (and orderable - maybe by custom user site tree ordering)
@@ -381,7 +399,13 @@ pub fn recurse_site_subdirs(
                 tree.push(tree_item);
 
                 let mut descendant_groups = groups.clone();
-                let group = GroupData::from(track.dir_name(), &track.source_path);
+
+                let group = GroupData::from(
+                    track.dir_name(),
+                    &track.source_path,
+                    NavigationItemType::Track
+                );
+
                 descendant_groups.push(group);
 
                 recurse_idle_subdirs(

@@ -7,7 +7,7 @@ import { MultitrackDefaultsData } from "./multitrack_defaults_data.slint";
 import { SiteSettingsData } from "./site_settings_data.slint";
 import { TrackDefaultsData } from "./track_defaults_data.slint";
 import { UnrecognizedOptionData } from "./unrecognized_option_data.slint";
-import { UniversalSettingsData } from "./universal_settings_data.slint";
+import { UniversalDefaultsData } from "./universal_defaults_data.slint";
 
 export enum ActiveMode {
     Build,
@@ -16,14 +16,39 @@ export enum ActiveMode {
 }
 
 export enum ActivePane {
-    ArtistDefaults,
-    CatalogDefaults,
-    Locals,
-    Manifest,
-    MultitrackDefaults,
-    ReleaseDefaults,
-    TrackDefaults,
+    ArtistManifest,
+    ArtistSettings,
+    CatalogManifest,
+    CatalogSettings,
+    DefaultsManifest,
+    MultitrackManifest,
+    MultitrackSettings,
+    None,
+    SiteSettings,
+    SiteManifest,
+    SiteGroup,
+    TrackGroup,
+    TrackManifest,
+    TrackSettings,
     UniversalSettings
+}
+
+export enum ActiveSection {
+    Advanced,
+    AssetsAndMetadata,
+    Cover,
+    Default,
+    Downloads,
+    FeedsAndPlaylists,
+    General,
+    Image,
+    Links,
+    MultitrackAndTrack,
+    None,
+    Podcast,
+    SynopsisAndMore,
+    Theme,
+    Visibility
 }
 
 export enum ActiveView {
@@ -48,5 +73,5 @@ export struct SiteData {
     site_settings: SiteSettingsData,
     track_defaults: TrackDefaultsData,
     unrecognized_options: [UnrecognizedOptionData],
-    universal_defaults: UniversalSettingsData
+    universal_defaults: UniversalDefaultsData
 }

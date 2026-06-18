@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Simon Repp
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+import { EditorState } from "editor/editor_state.slint";
 import {
     Artists,
     CopyLink,
@@ -25,8 +26,8 @@ import {
     Tags,
     UnlockInfo
 } from "form.slint";
-import { TrackDefaultsData } from "model.slint";
-import { Pane, Section } from "pane.slint";
+import { ActiveSection, TrackDefaultsData } from "model.slint";
+import { Pane, PaneInner } from "pane.slint";
 import { ThemeSettings } from "theme/theme_settings.slint";
 
 import { TrackDocs } from "./track_docs.slint";
@@ -34,126 +35,133 @@ import { TrackDocs } from "./track_docs.slint";
 export component TrackDefaults inherits Pane {
     in property <TrackDefaultsData> track_defaults;
 
-    Artists {
-        docs: TrackDocs.artists;
-        option: track_defaults.artists;
+    // Downloads
+    if EditorState.active_section == ActiveSection.Downloads : PaneInner {
+        DownloadFormats {
+            docs: TrackDocs.download_formats;
+            option: track_defaults.download_formats;
+        }
+
+        ExtraDownloads {
+            docs: TrackDocs.extra_downloads;
+            option: track_defaults.extra_downloads;
+        }
+
+        ExtrasLabel {
+            docs: TrackDocs.extras_label;
+            option: track_defaults.extras_label;
+        }
+
+        DownloadAccess {
+            docs: TrackDocs.download_access;
+            option: track_defaults.download_access;
+        }
+
+        DownloadCodes {
+            docs: TrackDocs.download_codes;
+            option: track_defaults.download_codes;
+        }
+
+        DownloadLinks {
+            docs: TrackDocs.download_links;
+            option: track_defaults.download_links;
+        }
+
+        UnlockInfo {
+            docs: TrackDocs.unlock_info;
+            option: track_defaults.unlock_info;
+        }
+
+        Price {
+            docs: TrackDocs.price;
+            option: track_defaults.price;
+        }
+
+        PaymentInfo {
+            docs: TrackDocs.payment_info;
+            option: track_defaults.payment_info;
+        }
     }
 
-    CopyLink {
-        docs: TrackDocs.copy_link;
-        option: track_defaults.copy_link;
+    // General
+    if EditorState.active_section == ActiveSection.General : PaneInner {
+        Artists {
+            docs: TrackDocs.artists;
+            option: track_defaults.artists;
+        }
+
+        CopyLink {
+            docs: TrackDocs.copy_link;
+            option: track_defaults.copy_link;
+        }
+
+        Embedding {
+            docs: TrackDocs.embedding;
+            option: track_defaults.embedding;
+        }
+
+        MoreLabel {
+            docs: TrackDocs.more_label;
+            option: track_defaults.more_label;
+        }
+
+        Streamable {
+            docs: TrackDocs.streamable;
+            option: track_defaults.streamable;
+        }
+
+        StreamingQuality {
+            docs: TrackDocs.streaming_quality;
+            option: track_defaults.streaming_quality;
+        }
+
+        SpeedControls {
+            docs: TrackDocs.speed_controls;
+            option: track_defaults.speed_controls;
+        }
+
+        Tags {
+            docs: TrackDocs.tags;
+            option: track_defaults.tags;
+        }
+
+        Numbering {
+            docs: TrackDocs.numbering;
+            option: track_defaults.numbering;
+        }
+
+        PlatformIntegration {
+            docs: TrackDocs.platform_integration;
+            option: track_defaults.platform_integration;
+        }
     }
 
-    Embedding {
-        docs: TrackDocs.embedding;
-        option: track_defaults.embedding;
+    // Podcast
+    if EditorState.active_section == ActiveSection.Podcast : PaneInner {
+        ExplicitContent {
+            docs: TrackDocs.podcast_explicit;
+            option: track_defaults.podcast_explicit;
+        }
     }
 
-    MoreLabel {
-        docs: TrackDocs.more_label;
-        option: track_defaults.more_label;
+    // Theme
+    if EditorState.active_section == ActiveSection.Theme : PaneInner {
+        ThemeSettings {
+            docs: TrackDocs.theme;
+            settings: track_defaults.theme;
+        }
     }
 
-    Section {
-        title: @tr("Download Settings");
-    }
+    // Visibility
+    if EditorState.active_section == ActiveSection.Visibility : PaneInner {
+        LocalPage {
+            docs: TrackDocs.local_page;
+            option: track_defaults.local_page;
+        }
 
-    DownloadFormats {
-        docs: TrackDocs.download_formats;
-        option: track_defaults.download_formats;
-    }
-
-    ExtraDownloads {
-        docs: TrackDocs.extra_downloads;
-        option: track_defaults.extra_downloads;
-    }
-
-    ExtrasLabel {
-        docs: TrackDocs.extras_label;
-        option: track_defaults.extras_label;
-    }
-
-    DownloadAccess {
-        docs: TrackDocs.download_access;
-        option: track_defaults.download_access;
-    }
-
-    DownloadCodes {
-        docs: TrackDocs.download_codes;
-        option: track_defaults.download_codes;
-    }
-
-    DownloadLinks {
-        docs: TrackDocs.download_links;
-        option: track_defaults.download_links;
-    }
-
-    UnlockInfo {
-        docs: TrackDocs.unlock_info;
-        option: track_defaults.unlock_info;
-    }
-
-    Price {
-        docs: TrackDocs.price;
-        option: track_defaults.price;
-    }
-
-    PaymentInfo {
-        docs: TrackDocs.payment_info;
-        option: track_defaults.payment_info;
-    }
-
-    Section {
-        title: @tr("Extended Track Settings");
-    }
-
-    Streamable {
-        docs: TrackDocs.streamable;
-        option: track_defaults.streamable;
-    }
-
-    StreamingQuality {
-        docs: TrackDocs.streaming_quality;
-        option: track_defaults.streaming_quality;
-    }
-
-    SpeedControls {
-        docs: TrackDocs.speed_controls;
-        option: track_defaults.speed_controls;
-    }
-
-    Tags {
-        docs: TrackDocs.tags;
-        option: track_defaults.tags;
-    }
-
-    Numbering {
-        docs: TrackDocs.numbering;
-        option: track_defaults.numbering;
-    }
-
-    LocalPage {
-        docs: TrackDocs.local_page;
-        option: track_defaults.local_page;
-    }
-
-    Searchable {
-        docs: TrackDocs.searchable;
-        option: track_defaults.searchable;
-    }
-
-    PlatformIntegration {
-        docs: TrackDocs.platform_integration;
-        option: track_defaults.platform_integration;
-    }
-
-    ExplicitContent {
-        docs: TrackDocs.podcast_explicit;
-        option: track_defaults.podcast_explicit;
-    }
-
-    ThemeSettings {
-        docs: TrackDocs.theme;
-        settings: track_defaults.theme;
+        Searchable {
+            docs: TrackDocs.searchable;
+            option: track_defaults.searchable;
+        }
     }
 }

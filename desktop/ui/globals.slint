@@ -3,12 +3,14 @@
 
 import {
     ActivePane,
+    ActiveSection,
     AttributeData,
     ContextId,
     EditorThemePaint,
     EditorThemePalette,
     Id,
     LabelsAndValues,
+    NavigationItemType,
     NavigationMode,
     ObjectId,
     OptionData,
@@ -79,11 +81,11 @@ export global Globals  {
 
     pure callback validate_filesystem_safe_string(string: string) -> string;
 
-    // TODO: Return line number (and potentially additonal context) regarding
+    // TODO: Return line number (and potentially additional context) regarding
     // why it didn't validate
     pure callback validate_download_codes(lines: string) -> bool;
 
-    // TODO: Return line number (and potentially additonal context) regarding
+    // TODO: Return line number (and potentially additional context) regarding
     // why it didn't validate
     pure callback validate_podcast_categories(lines: string) -> bool;
 
@@ -103,20 +105,83 @@ export global Globals  {
     /// an error message, or an empty string if it's a valid url)
     pure callback validate_url(url: string) -> string;
 
-    /// This basically translates from originating scope of a default to
-    /// the respective user interface pane. E.g. if the origin scope is
-    /// Artist, we map to the Artist Defaults, etc.
-    pure public function settingDefaultsPane(origin_scope: OriginScope) -> ActivePane {
+    /// Translates from navigation item type to
+    /// the respective default user interface pane. E.g. if the item type is
+    /// Artist, we map to the Artist Settings, etc.
+    pure public function defaultPaneForNavigationItemType(type: NavigationItemType) -> ActivePane {
+        if type == NavigationItemType.Artist {
+            ActivePane.ArtistSettings
+        } else if type == NavigationItemType.Catalog {
+            ActivePane.CatalogSettings
+        } else if type == NavigationItemType.Invalid {
+            ActivePane.None
+        } else if type == NavigationItemType.Multitrack {
+            ActivePane.MultitrackSettings
+        } else if type == NavigationItemType.Site {
+            ActivePane.SiteSettings
+        } else if type == NavigationItemType.SiteGroup {
+            ActivePane.SiteGroup
+        } else if type == NavigationItemType.Track {
+            ActivePane.TrackSettings
+        } else if type == NavigationItemType.TrackGroup {
+            ActivePane.TrackGroup
+        } else if type == NavigationItemType.Valid {
+            ActivePane.None
+        } else {
+            ActivePane.None
+        }
+    }
+
+    /// Translates from originating scope of a default to
+    /// the respective interface pane. E.g. if the origin scope is
+    /// Artist, we map to ArtistSettings, etc.
+    pure public function default_pane_for_origin_scope(origin_scope: OriginScope) -> ActivePane {
         if origin_scope == OriginScope.Artist {
-            ActivePane.ArtistDefaults
+            ActivePane.ArtistSettings
         } else if origin_scope == OriginScope.Catalog {
-            ActivePane.CatalogDefaults
+            ActivePane.CatalogSettings
         } else if origin_scope == OriginScope.Multitrack {
-            ActivePane.MultitrackDefaults
+            ActivePane.MultitrackSettings
         } else if origin_scope == OriginScope.Track {
-            ActivePane.TrackDefaults
-        } else /* if origin_scope == OriginScope.Universal */ {
+            ActivePane.TrackSettings
+        } else if origin_scope == OriginScope.Universal {
             ActivePane.UniversalSettings
+        } else {
+            ActivePane.None
+        }
+    }
+
+    // Translates from id of a default to the respective default section. E.g.
+    // if the id is DownloadCodes we map to Download section, etc.
+    pure callback default_section_for_id_and_origin_scope(
+        id: Id,
+        origin_scope: OriginScope
+    ) -> ActiveSection;
+
+    /// Translates from navigation item type to
+    /// the respective default section. E.g. if the item type is
+    /// Artist, we map to the general (artist) settings, etc.
+    pure public function defaults_section_for_navigation_item_type(type: NavigationItemType) -> ActiveSection {
+        if type == NavigationItemType.Artist {
+            ActiveSection.General
+        } else if type == NavigationItemType.Catalog {
+            ActiveSection.General
+        } else if type == NavigationItemType.Invalid {
+            ActiveSection.None
+        } else if type == NavigationItemType.Multitrack {
+            ActiveSection.General
+        } else if type == NavigationItemType.Site {
+            ActiveSection.General
+        } else if type == NavigationItemType.SiteGroup {
+            ActiveSection.None
+        } else if type == NavigationItemType.Track {
+            ActiveSection.General
+        } else if type == NavigationItemType.TrackGroup {
+            ActiveSection.None
+        } else if type == NavigationItemType.Valid {
+            ActiveSection.None
+        } else {
+            ActiveSection.None
         }
     }
 

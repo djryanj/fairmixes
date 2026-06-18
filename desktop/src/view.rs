@@ -38,7 +38,7 @@ pub fn bind_view(
     let editor_actions = editor_window.global::<EditorActions>();
     let editor_window_weak = editor_window.as_weak();
 
-    editor_actions.on_view(move |pane, source_path_shared| {
+    editor_actions.on_view(move |pane, section, source_path_shared| {
         let editor_window = editor_window_weak.unwrap();
         let editor_state = editor_window.global::<EditorState>();
 
@@ -119,6 +119,7 @@ pub fn bind_view(
 
         editor_state.set_active_source_path(source_path_shared);
         editor_state.set_active_pane(pane);
+        editor_state.set_active_section(section);
     });
 }
 

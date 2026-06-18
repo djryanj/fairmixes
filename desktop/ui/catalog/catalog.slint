@@ -4,16 +4,13 @@
 import { EditorState } from "editor/editor_state.slint";
 import { Manifest } from "manifest.slint";
 import { ActivePane, ObjectId } from "model.slint";
-import { PaneSwitcher } from "pane_switcher.slint";
 
 import { CatalogDocs } from "./catalog_docs.slint";
 import { CatalogSettings } from "./catalog_settings.slint";
 
 export component Catalog inherits Rectangle {
-    if EditorState.active_pane == ActivePane.Locals : CatalogSettings {}
-
-    // Manifest
-    if EditorState.active_pane == ActivePane.Manifest : Manifest {
+    // Catalog manifest
+    if EditorState.active_pane == ActivePane.CatalogManifest : Manifest {
         content: EditorState.catalog.manifest;
         docs: CatalogDocs.manifest;
         label: @tr("Catalog manifest");
@@ -21,19 +18,6 @@ export component Catalog inherits Rectangle {
         source_path: EditorState.catalog.source_path;
     }
 
-    PaneSwitcher {
-        heading: @tr("Catalog: {}", EditorState.catalog.display_title);
-        parent_width: parent.width;
-        source_path: EditorState.catalog.source_path;
-
-        pane_labels: [
-            @tr("Catalog Settings"),
-            @tr("Catalog Manifest (catalog.eno)")
-        ];
-
-        pane_values: [
-            ActivePane.Locals,
-            ActivePane.Manifest
-        ];
-    }
+    // Catalog settings
+    if EditorState.active_pane == ActivePane.CatalogSettings : CatalogSettings {}
 }

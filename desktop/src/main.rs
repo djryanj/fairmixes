@@ -19,6 +19,7 @@ mod gui_context;
 mod gui_reporter;
 mod launcher;
 mod launcher_config;
+mod mappings;
 mod migrator;
 mod model;
 mod navigation;

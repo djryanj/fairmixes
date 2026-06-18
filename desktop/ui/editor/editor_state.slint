@@ -4,6 +4,7 @@
 import {
     ActiveMode,
     ActivePane,
+    ActiveSection,
     ActiveView,
     ArtistData,
     CatalogData,
@@ -25,7 +26,8 @@ export global EditorState {
     in property <string> window_title;
 
     in property <ActiveMode> active_mode: ActiveMode.Launch;
-    in property <ActivePane> active_pane: ActivePane.Locals;
+    in property <ActivePane> active_pane: ActivePane.None;
+    in property <ActiveSection> active_section: ActiveSection.Default;
     in property <string> active_source_path;
     in property <ActiveView> active_view: ActiveView.Site;
 

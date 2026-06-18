@@ -3,29 +3,82 @@
 
 import { ScrollView } from "std-widgets.slint";
 
+import { Globals } from "globals.slint";
+import { EditorState } from "editor/editor_state.slint";
+import { ActiveView } from "model.slint";
+
+component Heading inherits VerticalLayout {
+    padding-bottom: 3rem;
+
+    pure function derive_title(active_view: ActiveView) -> string {
+        if active_view == ActiveView.Artist {
+            @tr("Artist: {}", EditorState.artist.display_name)
+        } else if active_view == ActiveView.Catalog {
+            @tr("Catalog: {}", EditorState.catalog.display_title)
+        } else if active_view == ActiveView.Dashboard {
+            @tr("Dashboard")
+        } else if active_view == ActiveView.InvalidDir {
+            @tr("Invalid Directory")
+        } else if active_view == ActiveView.Multitrack {
+            @tr("Multitrack: {}", EditorState.multitrack.display_title)
+        } else if active_view == ActiveView.Site {
+            @tr("Site: {}", EditorState.site.display_title)
+        } else if active_view == ActiveView.SiteGroup {
+            @tr("Site Group: {}", EditorState.site_group.dir_name)
+        } else if active_view == ActiveView.Track {
+            @tr("Track: {}", EditorState.track.display_title)
+        } else if active_view == ActiveView.TrackGroup {
+            @tr("Track Group: {}", EditorState.track_group.dir_name)
+        } else if active_view == ActiveView.ValidDir {
+            @tr("Valid Directory")
+        } else {
+            "Unimplemented"
+        }
+    }
+
+    Text {
+        font-size: 1.6rem;
+        font-weight: 600;
+        text: derive_title(EditorState.active_view);
+    }
+
+    Text {
+        font-size: 1rem;
+        text: EditorState.active_source_path.is-empty ? "/" : EditorState.active_source_path;
+
+        TouchArea {
+            clicked => Globals.open_in_file_browser(EditorState.active_source_path);
+            mouse-cursor: pointer;
+        }
+    }
+}
+
 export component Pane inherits ScrollView {
     horizontal-scrollbar-policy: always-off;
 
     VerticalLayout {
         padding-bottom: 5rem;
-        padding-top: 8rem; // 5 + 3 (to offset the floating PaneSwitcher)
         HorizontalLayout {
             alignment: center;
             vertical-stretch: 0;
 
-            VerticalLayout {
-                alignment: start;
-                max-width: 50rem;
-                preferred-width: 50rem;
-                spacing: 3rem;
-
-                @children
-            }
+            @children
         }
         VerticalLayout {
             // DO NOT REMOVE (consumes remaining vertical space)
         }
     }
+}
+
+export component PaneInner inherits VerticalLayout {
+    alignment: start;
+    max-width: 50rem;
+    preferred-width: 50rem;
+    spacing: 3rem;
+
+    Heading {}
+
+    @children
 }
 
 export component Section inherits HorizontalLayout {

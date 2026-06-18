@@ -3,7 +3,8 @@
 
 import { EditorActions } from "editor/editor_actions.slint";
 import { EditorColors } from "editor/editor_colors.slint";
-import { ActivePane, GroupData } from "model.slint";
+import { Globals } from "globals.slint";
+import { ActivePane, ActiveSection, GroupData } from "model.slint";
 
 export component Group inherits HorizontalLayout {
     in property <GroupData> group;
@@ -11,10 +12,10 @@ export component Group inherits HorizontalLayout {
     property <bool> highlighted: focus_scope.has-focus || touch_area.has-hover;
 
     function view() {
-        EditorActions.view(
-            ActivePane.Locals,
-            group.source_path
-        );
+        let pane = Globals.defaultPaneForNavigationItemType(group.type);
+        let section = Globals.defaults_section_for_navigation_item_type(group.type);
+
+        EditorActions.view(pane, section, group.source_path);
     }
 
     Rectangle {

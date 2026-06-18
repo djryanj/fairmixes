@@ -18,7 +18,7 @@ use crate::{
     ObjectId,
     TrackDefaultsData,
     UnrecognizedOptionData,
-    UniversalSettingsData
+    UniversalDefaultsData
 };
 
 impl MultitrackData {
@@ -52,7 +52,7 @@ impl MultitrackData {
             .map(|unrecognized_option| UnrecognizedOptionData::from(unrecognized_option))
             .collect::<Vec<_>>();
 
-        let universal_settings = UniversalSettingsData::without_any_defaults(
+        let universal_settings = UniversalDefaultsData::without_any_defaults(
             &id_builder,
             &multitrack.manifest.settings.universal,
         );

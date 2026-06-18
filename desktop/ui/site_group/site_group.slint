@@ -8,81 +8,54 @@ import { EditorState } from "editor/editor_state.slint";
 import { Manifest } from "manifest.slint";
 import { MultitrackDefaults } from "multitrack/multitrack_defaults.slint";
 import { ActivePane, ObjectId } from "model.slint";
-import { PaneSwitcher } from "pane_switcher.slint";
+import { Pane, PaneInner } from "pane.slint";
 import { TrackDefaults } from "track/track_defaults.slint";
 import { UnrecognizedOptions } from "unrecognized_options.slint";
-import { UniversalSettings } from "universal/universal_settings.slint";
+import { UniversalDefaults } from "universal/universal_defaults.slint";
 
 import { SiteGroupDocs } from "./site_group_docs.slint";
 
 export component SiteGroup inherits Rectangle {
     // Artist defaults
-    if EditorState.active_pane == ActivePane.ArtistDefaults : ArtistDefaults {
+    if EditorState.active_pane == ActivePane.ArtistSettings : ArtistDefaults {
         artist_defaults: EditorState.site_group.artist_defaults;
     }
 
     // Catalog defaults
-    if EditorState.active_pane == ActivePane.CatalogDefaults : CatalogDefaults {
+    if EditorState.active_pane == ActivePane.CatalogSettings : CatalogDefaults {
         catalog_defaults: EditorState.site_group.catalog_defaults;
     }
 
-    // Universal defaults
-    if EditorState.active_pane == ActivePane.UniversalSettings : UniversalSettings {
-        universal_settings: EditorState.site_group.universal_defaults;
-    }
-
-    // Manifest
-    if EditorState.active_pane == ActivePane.Manifest : Manifest {
+    // Defaults manifest
+    if EditorState.active_pane == ActivePane.DefaultsManifest : Manifest {
         content: EditorState.site_group.manifest;
         docs: SiteGroupDocs.manifest;
-        label: @tr("Site group manifest");
+        label: @tr("Defaults manifest");
         object_id: ObjectId.SiteGroup;
         source_path: EditorState.site_group.source_path;
     }
 
     // Multitrack defaults
-    if EditorState.active_pane == ActivePane.MultitrackDefaults : MultitrackDefaults {
+    if EditorState.active_pane == ActivePane.MultitrackSettings : MultitrackDefaults {
         multitrack_defaults: EditorState.site_group.multitrack_defaults;
     }
 
     // Site group directory overview?
-    if EditorState.active_pane == ActivePane.Locals : VerticalLayout {
-        // tbd
+    if EditorState.active_pane == ActivePane.SiteGroup : Pane {
+        PaneInner {
+            UnrecognizedOptions {
+                unrecognized_options: EditorState.site_group.unrecognized_options;
+            }
+        }
     }
 
     // Track defaults
-    if EditorState.active_pane == ActivePane.TrackDefaults : TrackDefaults {
+    if EditorState.active_pane == ActivePane.TrackSettings : TrackDefaults {
         track_defaults: EditorState.site_group.track_defaults;
     }
 
-    // Unrecognized options
-    UnrecognizedOptions {
-        unrecognized_options: EditorState.site_group.unrecognized_options;
-    }
-
-    PaneSwitcher {
-        heading: @tr("Site Group: {}", EditorState.site_group.dir_name);
-        parent_width: parent.width;
-        source_path: EditorState.site_group.source_path;
-
-        pane_labels: [
-            @tr("Site Group"),
-            @tr("Artist Defaults"),
-            @tr("Catalog Defaults"),
-            @tr("Multitrack Defaults"),
-            @tr("Track Defaults"),
-            @tr("Universal Defaults"),
-            @tr("Defaults Manifest (defaults.eno)")
-        ];
-
-        pane_values: [
-            ActivePane.Locals,
-            ActivePane.ArtistDefaults,
-            ActivePane.CatalogDefaults,
-            ActivePane.MultitrackDefaults,
-            ActivePane.TrackDefaults,
-            ActivePane.UniversalSettings,
-            ActivePane.Manifest
-        ];
+    // Universal settings
+    if EditorState.active_pane == ActivePane.UniversalSettings : UniversalDefaults {
+        universal_defaults: EditorState.site_group.universal_defaults;
     }
 }

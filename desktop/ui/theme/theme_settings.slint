@@ -3,7 +3,6 @@
 
 import { Select, ThemePaint } from "form.slint";
 import { ThemeDocsData, ThemeSettingsData } from "model.slint";
-import { Section } from "pane.slint";
 
 export component ThemeSettings inherits VerticalLayout {
     in property <ThemeDocsData> docs;
@@ -11,8 +10,60 @@ export component ThemeSettings inherits VerticalLayout {
 
     spacing: 3rem;
 
-    Section {
-        title: @tr("Theme Settings");
+    Select {
+        docs: docs.mode;
+        label: @tr("Mode");
+        option: settings.mode;
+        option_labels: ["Adaptive", "Dark", "Light"];
+        option_values: ["adaptive", "dark", "light"];
+    }
+
+    ThemePaint {
+        dark: true;
+        docs: docs.dark;
+        label: @tr("Dark Color Scheme");
+        option: settings.dark;
+    }
+
+    ThemePaint {
+        dark: false;
+        docs: docs.light;
+        label: @tr("Light Color Scheme");
+        option: settings.light;
+    }
+
+    Select {
+        docs: docs.round_corners;
+        label: @tr("Round corners");
+        option: settings.round_corners;
+        option_labels: ["Enabled", "Disabled"];
+        option_values: ["enabled", "disabled"];
+    }
+
+    Select {
+        docs: docs.waveforms;
+        label: @tr("Waveforms");
+        option: settings.waveforms;
+        option_labels: ["Absolute", "Relative", "Disabled"];
+        option_values: ["absolute", "relative", "disabled"];
+    }
+
+    Select {
+        docs: docs.font;
+        label: @tr("Font");
+        option: settings.font;
+        option_labels: [
+            "Bundled Default",
+            "System Monospace",
+            "System Sans-serif",
+            "System Serif"
+        ];
+        option_values: [
+            "bundled-default",
+            "system-mono",
+            "system-sans",
+            "system-serif"
+        ];
     }
 
     Select {
@@ -47,61 +98,5 @@ export component ThemeSettings inherits VerticalLayout {
             "space_time_rupture_darke",
             "space_time_rupture_light"
         ];
-    }
-
-    ThemePaint {
-        dark: true;
-        docs: docs.dark;
-        label: @tr("Dark Color Scheme");
-        option: settings.dark;
-    }
-
-    Select {
-        docs: docs.font;
-        label: @tr("Font");
-        option: settings.font;
-        option_labels: [
-            "Bundled Default",
-            "System Monospace",
-            "System Sans-serif",
-            "System Serif"
-        ];
-        option_values: [
-            "bundled-default",
-            "system-mono",
-            "system-sans",
-            "system-serif"
-        ];
-    }
-
-    ThemePaint {
-        dark: false;
-        docs: docs.light;
-        label: @tr("Light Color Scheme");
-        option: settings.light;
-    }
-
-    Select {
-        docs: docs.mode;
-        label: @tr("Mode");
-        option: settings.mode;
-        option_labels: ["Adaptive", "Dark", "Light"];
-        option_values: ["adaptive", "dark", "light"];
-    }
-
-    Select {
-        docs: docs.round_corners;
-        label: @tr("Round corners");
-        option: settings.round_corners;
-        option_labels: ["Enabled", "Disabled"];
-        option_values: ["enabled", "disabled"];
-    }
-
-    Select {
-        docs: docs.waveforms;
-        label: @tr("Waveforms");
-        option: settings.waveforms;
-        option_labels: ["Absolute", "Relative", "Disabled"];
-        option_values: ["absolute", "relative", "disabled"];
     }
 }

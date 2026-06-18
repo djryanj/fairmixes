@@ -10,14 +10,14 @@ use crate::{
     PodcastSettingsData,
     SettingId,
     ThemeSettingsData,
-    UniversalSettingsData
+    UniversalDefaultsData
 };
 
-impl UniversalSettingsData {
+impl UniversalDefaultsData {
     pub fn without_any_defaults(
         id: &IdBuilder,
         universal_settings: &UniversalSettings
-    ) -> UniversalSettingsData {
+    ) -> UniversalDefaultsData {
         let id = id.with_context(ContextId::UniversalSettings);
 
         let artists = OptionData::without_any_defaults(
@@ -120,7 +120,7 @@ impl UniversalSettingsData {
             &universal_settings.unlock_info
         );
 
-        UniversalSettingsData {
+        UniversalDefaultsData {
             artists,
             copy_link,
             download_access,

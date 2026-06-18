@@ -54,6 +54,7 @@ use crate::create_catalog;
 use crate::editor_serde;
 use crate::fold;
 use crate::gui_reporter;
+use crate::mappings;
 use crate::navigation_data;
 use crate::open_url;
 use crate::persist;
@@ -336,8 +337,6 @@ fn activate_editor_window(
                 .pick_file();
 
             if let Some(absolute_path) = file_option {
-                let editor_window = editor_window_weak.unwrap();
-
                 // TODO: If the image is outside of the site directory we need to
                 // copy the file! (here and also for selecting regular images)
                 // Technically we could (should maybe?) also catch this in our
@@ -682,6 +681,8 @@ fn activate_editor_window(
     // Set up various handlers
 
     about::bind_show_about(&editor_actions);
+
+    mappings::bind(&editor_window);
 
     build::bind_build(&editor_window, &gui_context);
     preprocess::bind_preprocess(&editor_window, &gui_context);

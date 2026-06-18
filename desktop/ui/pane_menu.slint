@@ -1,0 +1,204 @@
+// SPDX-FileCopyrightText: 2026 Simon Repp
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+import { EditorColors } from "editor/editor_colors.slint";
+import { EditorState } from "editor/editor_state.slint";
+import { ActivePane, ActiveSection } from "model.slint";
+import { PaneMenuItemData } from "panes.slint";
+
+struct SectionItem {
+    label: string,
+    section: ActiveSection
+}
+
+component Section inherits VerticalLayout {
+    in property <ActivePane> pane;
+    in property <ActiveSection> section;
+
+    property <bool> active: pane == EditorState.active_pane && section == EditorState.active_section;
+    property <bool> interacting: focus_scope.has-focus || touch_area.has-hover;
+
+    function open() {
+        if pane != EditorState.active_pane {
+            EditorState.active_pane = pane;
+        }
+
+        EditorState.active_section = section;
+    }
+
+    function section_label(section: ActiveSection) -> string {
+        if section == ActiveSection.Advanced {
+            @tr("Advanced")
+        } else if section == ActiveSection.AssetsAndMetadata {
+            @tr("Assets & Metadata")
+        } else if section == ActiveSection.Advanced {
+            @tr("Advanced")
+        } else if section == ActiveSection.Cover {
+            @tr("Cover")
+        } else if section == ActiveSection.Downloads {
+            @tr("Downloads")
+        } else if section == ActiveSection.FeedsAndPlaylists {
+            @tr("Feeds & Playlists")
+        } else if section == ActiveSection.General {
+            @tr("General")
+        } else if section == ActiveSection.Image {
+            @tr("Image")
+        } else if section == ActiveSection.Links {
+            @tr("Links")
+        } else if section == ActiveSection.MultitrackAndTrack {
+            @tr("Multitrack & Track")
+        } else if section == ActiveSection.Podcast {
+            @tr("Podcast")
+        } else if section == ActiveSection.SynopsisAndMore {
+            @tr("Synopsis & More")
+        } else if section == ActiveSection.Theme {
+            @tr("Theme")
+        } else if section == ActiveSection.Visibility {
+            @tr("Visibility")
+        } else {
+            "Unimplemented"
+        }
+    }
+
+    Rectangle {
+        background: interacting ? EditorColors.b2 : (active ? EditorColors.b1 : EditorColors.b0);
+        border-radius: 3px;
+
+        HorizontalLayout {
+            alignment: start;
+            padding-bottom: 0.4rem;
+            padding-left: 2rem;
+            padding-right: 1rem;
+            padding-top: 0.4rem;
+
+            Text {
+                font-weight: 500;
+                text: section_label(section);
+            }
+        }
+
+        focus_scope := FocusScope {}
+
+        touch_area := TouchArea {
+            clicked => open();
+            mouse-cursor: pointer;
+        }
+    }
+}
+
+
+
+component PaneMenuItem inherits VerticalLayout {
+    callback opened(ActivePane);
+    callback toggle(ActivePane);
+
+    in property <PaneMenuItemData> menu_item;
+
+    in property <bool> open;
+    property <bool> interacting: focus_scope.has-focus || touch_area.has-hover;
+
+    function pane_label(pane: ActivePane) -> string {
+        if pane == ActivePane.ArtistManifest {
+            @tr("Artist Manifest")
+        } else if pane == ActivePane.ArtistSettings {
+            @tr("Artist Settings")
+        } else if pane == ActivePane.CatalogManifest {
+            @tr("Catalog Manifest")
+        } else if pane == ActivePane.CatalogSettings {
+            @tr("Catalog Settings")
+        } else if pane == ActivePane.DefaultsManifest {
+            @tr("Defaults Manifest")
+        } else if pane == ActivePane.MultitrackManifest {
+            @tr("Multitrack Manifest")
+        } else if pane == ActivePane.MultitrackSettings {
+            @tr("Multitrack Settings")
+        } else if pane == ActivePane.SiteGroup {
+            @tr("Site Group")
+        } else if pane == ActivePane.SiteManifest {
+            @tr("Site Manifest")
+        } else if pane == ActivePane.SiteSettings {
+            @tr("Site Settings")
+        } else if pane == ActivePane.TrackGroup {
+            @tr("Track Group")
+        } else if pane == ActivePane.TrackManifest {
+            @tr("Track Manifest")
+        } else if pane == ActivePane.TrackSettings {
+            @tr("Track Settings")
+        } else if pane == ActivePane.UniversalSettings {
+            @tr("Universal Settings")
+        } else {
+            "Unimplemented"
+        }
+    }
+
+    Rectangle {
+        background: interacting ? EditorColors.b2 : EditorColors.b0;
+        border-radius: 3px;
+
+        HorizontalLayout {
+            alignment: start;
+            padding-bottom: 0.4rem;
+            padding-left: 1rem;
+            padding-right: 1rem;
+            padding-top: 0.4rem;
+
+            Text {
+                font-weight: 600;
+                text: pane_label(menu_item.pane);
+            }
+        }
+
+        focus_scope := FocusScope {}
+
+        touch_area := TouchArea {
+            clicked => {
+                if menu_item.sections.length == 0 {
+                    EditorState.active_pane = menu_item.pane;
+                    EditorState.active_section = ActiveSection.None;
+                } else {
+                    toggle(menu_item.pane);
+                }
+            }
+            mouse-cursor: pointer;
+        }
+    }
+
+    if open : VerticalLayout {
+        for section in menu_item.sections : Section {
+            pane: menu_item.pane;
+            section: section;
+        }
+    }
+}
+
+export component PaneMenu inherits VerticalLayout {
+    in property <[PaneMenuItemData]> menu_items;
+
+    property <ActivePane> open_pane: EditorState.active_pane;
+
+    alignment: start;
+    min-width: 16rem;
+    preferred-width: 16rem;
+
+    function open(pane: ActivePane) {
+        if open_pane == pane {
+            open_pane = ActivePane.None;
+        } else {
+            open_pane = pane;
+        }
+    }
+
+    function toggle(pane: ActivePane) {
+        if open_pane == pane {
+            open_pane = ActivePane.None;
+        } else {
+            open_pane = pane;
+        }
+    }
+
+    for menu_item in menu_items : PaneMenuItem {
+        open: menu_item.pane == open_pane;
+        menu_item: menu_item;
+        toggle(pane) => toggle(pane);
+    }
+}

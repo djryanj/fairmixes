@@ -5,11 +5,18 @@ import { EditorActions } from "editor/editor_actions.slint";
 import { EditorColors } from "editor/editor_colors.slint";
 import { Globals } from "globals.slint";
 import { DefaultIcon } from "icons.slint";
-import { DefaultChainLinkData, Id, OriginType } from "model.slint";
+import {
+    ActiveSection,
+    DefaultChainLinkData,
+    Id,
+    OptionData,
+    OriginType
+} from "model.slint";
 
 component DefaultChainLink inherits HorizontalLayout {
     in property <bool> active;
     in property <DefaultChainLinkData> default_chain_link;
+    in property <Id> id;
 
     pure function origin_background(origin_type: OriginType) -> color {
         if origin_type == OriginType.SystemDefault {
@@ -92,7 +99,8 @@ component DefaultChainLink inherits HorizontalLayout {
 
             clicked => {
                 EditorActions.view(
-                    Globals.settingDefaultsPane(default_chain_link.origin_scope),
+                    Globals.default_pane_for_origin_scope(default_chain_link.origin_scope),
+                    Globals.default_section_for_id_and_origin_scope(id, default_chain_link.origin_scope),
                     default_chain_link.origin.source_path
                 );
             }
@@ -103,7 +111,7 @@ component DefaultChainLink inherits HorizontalLayout {
 export component Default inherits HorizontalLayout {
     callback override;
 
-    in property <[DefaultChainLinkData]> default_chain;
+    in property <OptionData> setting;
 
     Rectangle {
         border-color: EditorColors.b3;
@@ -132,7 +140,7 @@ export component Default inherits HorizontalLayout {
                             Text {
                                 horizontal-alignment: left;
                                 opacity: 0.8;
-                                text: default_chain[default_chain.length - 1].value;
+                                text: setting.default_chain[setting.default_chain.length - 1].value;
                             }
 
                             Text {
@@ -152,9 +160,10 @@ export component Default inherits HorizontalLayout {
             HorizontalLayout {
                 spacing: 0.4rem;
 
-                for index in default_chain.length : DefaultChainLink {
+                for index in setting.default_chain.length : DefaultChainLink {
                     active: index == 0;
-                    default_chain_link: default_chain[default_chain.length - 1 - index];
+                    default_chain_link: setting.default_chain[setting.default_chain.length - 1 - index];
+                    id: setting.id;
                 }
 
                 // for default_chain_link[index] in default_chain : DefaultChainLink {

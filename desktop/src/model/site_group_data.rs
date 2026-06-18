@@ -20,7 +20,7 @@ use crate::{
     SiteGroupData,
     TrackDefaultsData,
     UnrecognizedOptionData,
-    UniversalSettingsData
+    UniversalDefaultsData
 };
 
 impl From<&SiteGroup> for SiteGroupData {
@@ -60,7 +60,7 @@ impl From<&SiteGroup> for SiteGroupData {
             .map(|unrecognized_option| UnrecognizedOptionData::from(unrecognized_option))
             .collect::<Vec<_>>();
 
-        let universal_defaults = UniversalSettingsData::without_any_defaults(
+        let universal_defaults = UniversalDefaultsData::without_any_defaults(
             &id_builder,
             &site_group.manifest.settings.universal,
         );

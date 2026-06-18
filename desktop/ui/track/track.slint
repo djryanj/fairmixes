@@ -4,17 +4,13 @@
 import { EditorState } from "editor/editor_state.slint";
 import { Manifest } from "manifest.slint";
 import { ActivePane, ObjectId } from "model.slint";
-import { PaneSwitcher } from "pane_switcher.slint";
 
 import { TrackDocs } from "./track_docs.slint";
 import { TrackSettings } from "./track_settings.slint";
 
 export component Track inherits Rectangle {
-    // Track options
-    if EditorState.active_pane == ActivePane.Locals : TrackSettings {}
-
-    // Manifest
-    if EditorState.active_pane == ActivePane.Manifest : Manifest {
+    // Track manifest
+    if EditorState.active_pane == ActivePane.TrackManifest : Manifest {
         content: EditorState.track.manifest;
         docs: TrackDocs.manifest;
         label: @tr("Track manifest");
@@ -22,19 +18,6 @@ export component Track inherits Rectangle {
         source_path: EditorState.track.source_path;
     }
 
-    PaneSwitcher {
-        heading: @tr("Track: {}", EditorState.track.display_title);
-        parent_width: parent.width;
-        source_path: EditorState.track.source_path;
-
-        pane_labels: [
-            @tr("Track Settings"),
-            @tr("Track Manifest (track.eno)")
-        ];
-
-        pane_values: [
-            ActivePane.Locals,
-            ActivePane.Manifest
-        ];
-    }
+    // Track settings
+    if EditorState.active_pane == ActivePane.TrackSettings : TrackSettings {}
 }

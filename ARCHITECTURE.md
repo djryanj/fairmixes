@@ -10,6 +10,16 @@ to arrive at, so they don't have to be thought through over and over again.
 Also if changes becomes necessary the thinking process can start from an
 already documented thought process, instead of starting at zero.
 
+## Behavior around release and track extras
+
+Release extras are by default bundled inside release downloads (zip archives).
+If bundled release extras and track extras are enabled, track extras will
+be included inside release downloads.
+
+The presence of release and track extras can cause downloads (archive or
+seperate) to be generated even if there are no download formats
+(release_downloads/track_downloads) configured (!).
+
 ## Client-side scripting does not use ESM
 
 None of the client-side JavaScript in faircamp uses `<script ... type="module">` in its inclusion.
@@ -19,36 +29,49 @@ A build generated with `--no-clean-urls` primarily makes sense for local, disk-o
 but this only works if scripts can still run, and that necessitates working without `type="module"`
 (otherwise everyone would need to browse their local faircamp build with a server, always).
 
-## Track numbers considered an optional, explicit choice
+## "Defaults" vs. "Settings": It's complicated
 
-Two key considerations:
-- Let's say you have a podcast with explicitly numbered episodes and you set
-  episode #13 as offline or unlisted because you need to revoke it due to
-  content licensing issues. In this case it would be very unwelcome to you if
-  Faircamp just accounted for the gap in numbering by shifting all following
-  episode numbers down by one.
-- Likewise, if you have an album and need to temporarily set a track offline
-  or unlisted due to a mistake, you also wouldn't want numbering to
-  temporarily shift due to that.
+Since 2.0, Faircamp generally uses the term "setting" to refer to anything
+that can be configured/set in manifests. In some places we also need to
+differentiate though: Settings that are directly set on an object
+(artist, track, etc.) are not the same as the ones we can set for it on one
+of its parents. These are a subset and we usually call them "defaults".
+However, on a multitrack there are settings that apply both locally to the
+multitrack and as defaults for its tracks, blurring the line between defaults
+and settings. In the codebase there are some inconsitencies in that regard
+therefore. The current idea is to talk about "settings" as much as possible
+in the user-facing parts (user interface) to avoid the confusion when it
+comes to settings that are "both settings and defaults", while keeping the
+technical differentiation more hidden in the code, where we need to
+differentiate for technical reasons.
 
-A less critical consideration:
-- If an artist has the preference to generally not number their tracks,
-  instead generally opting for an alphabetical publication of tracks, it
-  would be unwelcome for Faircamp to just assign and display numbers that
-  aren't present in the source data at all. Although numbering can be
-  configured to not be shown, it would be better if Faircamp recognized the
-  intent from the source data alone.
+## Different artists may share the same alias
 
-The above-described scenarios imply that it's probably best not to have
-Faircamp automatically assign and display track numbers, instead letting
-artists and site operators assign them via tags, through the `number`
-manifest setting on tracks, and through implied numbering in the filenames,
-and if that's used, Faircamp automatically picks it up.
+A catalog may have the following explicitly defined artists next to each other:
 
-As a future perspective, an "auto-number" setting of sorts could be
-considered, although this might be more tricky to do than it sounds (both in
-terms of implementation and designing/exposing it in a way that is
-intuitively understandable from a user perspective).
+- "Alice" (name) with an alias "Alice (feat. Bob)"
+- "Bob" (name) with an alias "Alice (feat. Bob)"
+
+This allows both "Alice" and "Bob" to exist and be assigned to a track with
+metadata storing an artist "Alice (feat. Bob)".
+
+## Heuristic audio metadata
+
+If the names of most audio files (or track directories) in a multitrack
+release have a common and consistent numbering pattern, track number and
+title metadata is extracted from the filename. This metadata is used as
+fallback if there is no track number or title metadata in the audio file tag
+data itself.
+
+For instance: A release with the track filenames "1. Alice Song" and "2. Bob
+Song" will result in track #1 "Alice Song" and track #2 "Bob Song". A release
+with the track filenames "1 Good Example" and "3 Things I wanted to tell you"
+won't (track numbers do not consistently increase). A release with the track
+filenames "01 - Foo" and "02  Bar" won't (inconsistent separator), but if
+there were a larger number of tracks in the release and only a certain amount
+of the tracks had a "wrong" separator that would be tolerated and
+"  " considered a separator exceptionally although the others would for
+instance be " - ".
 
 ## Heuristic to pick a cover image when there are multiple images
 
@@ -58,6 +81,12 @@ it equals "cover" it's our first pick, followed by "front", then
 the directory it's going to be a random pick between the two,
 same thing if none of our "special" strings appear, then we just
 randomly pick the first image we iterate over.
+
+## Permalink conflicts are never automatically solved
+
+Faircamp does not automatically resolve permalink conflicts because doing so
+might inadvertently break links that people out on the web are already
+using.
 
 ## Procedural covers are still an open design process
 
@@ -89,6 +118,18 @@ Another angle from which we should approach this is making covers fully
 optional, instead displaying very simple, purely css placeholder frames
 (see the respective TODO notes in the codebase) when procedural cover
 generation is disabled (which is not a supported option yet).
+
+## Reference reading on single vs. multiple enclosures
+
+As faircamp renders RSS feeds for data where one *item* (in the RSS sense) is
+associated with multiple tracks (which would logically map to multiple
+*enclosures* in the RSS sense) the question of the permissibility of multiple
+enclosures per item became relevant. These are three posts that provided good
+insight on the question, for future reference:
+
+Dave Winer – One enclosure per item or multiple?: http://scripting.com/2017/05/21/oneEnclosurePerItemOrMultiple.html
+The RSS Blog – Multi-Enclosures, Part I: https://rssweblog.com/?guid=20070520140855
+The RSS Blog – Multi-Enclosures, Part II: https://rssweblog.com/?guid=20070522234541
 
 ## Steps/algorithm to arrive at release.main_artists, release.support_artists
 
@@ -122,39 +163,36 @@ logic to automatically arrive at the catalog artist:
   number of track associated with them
 - If there's yet another tie, abritrarily pick the first one of the tied
 
-## Different artists may share the same alias
+## Track numbers considered an optional, explicit choice
 
-A catalog may have the following explicitly defined artists next to each other:
+Two key considerations:
+- Let's say you have a podcast with explicitly numbered episodes and you set
+  episode #13 as offline or unlisted because you need to revoke it due to
+  content licensing issues. In this case it would be very unwelcome to you if
+  Faircamp just accounted for the gap in numbering by shifting all following
+  episode numbers down by one.
+- Likewise, if you have an album and need to temporarily set a track offline
+  or unlisted due to a mistake, you also wouldn't want numbering to
+  temporarily shift due to that.
 
-- "Alice" (name) with an alias "Alice (feat. Bob)"
-- "Bob" (name) with an alias "Alice (feat. Bob)"
+A less critical consideration:
+- If an artist has the preference to generally not number their tracks,
+  instead generally opting for an alphabetical publication of tracks, it
+  would be unwelcome for Faircamp to just assign and display numbers that
+  aren't present in the source data at all. Although numbering can be
+  configured to not be shown, it would be better if Faircamp recognized the
+  intent from the source data alone.
 
-This allows both "Alice" and "Bob" to exist and be assigned to a track with
-metadata storing an artist "Alice (feat. Bob)".
+The above-described scenarios imply that it's probably best not to have
+Faircamp automatically assign and display track numbers, instead letting
+artists and site operators assign them via tags, through the `number`
+manifest setting on tracks, and through implied numbering in the filenames,
+and if that's used, Faircamp automatically picks it up.
 
-## Heuristic audio metadata
-
-If the names of most audio files (or track directories) in a multitrack
-release have a common and consistent numbering pattern, track number and
-title metadata is extracted from the filename. This metadata is used as
-fallback if there is no track number or title metadata in the audio file tag
-data itself.
-
-For instance: A release with the track filenames "1. Alice Song" and "2. Bob
-Song" will result in track #1 "Alice Song" and track #2 "Bob Song". A release
-with the track filenames "1 Good Example" and "3 Things I wanted to tell you"
-won't (track numbers do not consistently increase). A release with the track
-filenames "01 - Foo" and "02  Bar" won't (inconsistent separator), but if
-there were a larger number of tracks in the release and only a certain amount
-of the tracks had a "wrong" separator that would be tolerated and
-"  " considered a separator exceptionally although the others would for
-instance be " - ".
-
-## Permalink conflicts are never automatically solved
-
-Faircamp does not automatically resolve permalink conflicts because doing so
-might inadvertently break links that people out on the web are already
-using.
+As a future perspective, an "auto-number" setting of sorts could be
+considered, although this might be more tricky to do than it sounds (both in
+terms of implementation and designing/exposing it in a way that is
+intuitively understandable from a user perspective).
 
 ## Visibility considerations around unlisted releases
 
@@ -168,25 +206,3 @@ using.
 - A visitor that views an unlisted thing (release or artist) is made aware
   of it through an "Unlisted" badge next to the title or name, hinting at
   the fact that it is unwanted for the thing to be publicly shared
-
-## Behavior around release and track extras
-
-Release extras are by default bundled inside release downloads (zip archives).
-If bundled release extras and track extras are enabled, track extras will
-be included inside release downloads.
-
-The presence of release and track extras can cause downloads (archive or
-seperate) to be generated even if there are no download formats
-(release_downloads/track_downloads) configured (!).
-
-## Reference reading on single vs. multiple enclosures
-
-As faircamp renders RSS feeds for data where one *item* (in the RSS sense) is
-associated with multiple tracks (which would logically map to multiple
-*enclosures* in the RSS sense) the question of the permissibility of multiple
-enclosures per item became relevant. These are three posts that provided good
-insight on the question, for future reference:
-
-Dave Winer – One enclosure per item or multiple?: http://scripting.com/2017/05/21/oneEnclosurePerItemOrMultiple.html
-The RSS Blog – Multi-Enclosures, Part I: https://rssweblog.com/?guid=20070520140855
-The RSS Blog – Multi-Enclosures, Part II: https://rssweblog.com/?guid=20070522234541

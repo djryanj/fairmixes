@@ -6,74 +6,48 @@ import { CatalogDefaults } from "catalog/catalog_defaults.slint";
 import { EditorState } from "editor/editor_state.slint";
 import { Manifest } from "manifest.slint";
 import { ActivePane, ObjectId } from "model.slint";
-import { PaneSwitcher } from "pane_switcher.slint";
+import { Pane } from "pane.slint";
 import { MultitrackDefaults } from "multitrack/multitrack_defaults.slint";
 import { TrackDefaults } from "track/track_defaults.slint";
 
 import { SiteDocs } from "./site_docs.slint";
 import { SiteSettings } from "./site_settings.slint";
-import { UniversalSettings } from "universal/universal_settings.slint";
+import { UniversalDefaults } from "universal/universal_defaults.slint";
 
 export component Site inherits Rectangle {
     // Artist defaults
-    if EditorState.active_pane == ActivePane.ArtistDefaults : ArtistDefaults {
+    if EditorState.active_pane == ActivePane.ArtistSettings : ArtistDefaults {
         artist_defaults: EditorState.site.artist_defaults;
     }
 
     // Catalog defaults
-    if EditorState.active_pane == ActivePane.CatalogDefaults : CatalogDefaults {
+    if EditorState.active_pane == ActivePane.CatalogSettings : CatalogDefaults {
         catalog_defaults: EditorState.site.catalog_defaults;
     }
 
-    // Manifest
-    if EditorState.active_pane == ActivePane.Manifest : Manifest {
+    // Multitrack defaults
+    if EditorState.active_pane == ActivePane.MultitrackSettings : MultitrackDefaults {
+        multitrack_defaults: EditorState.site.multitrack_defaults;
+    }
+
+    // Site manifest
+    if EditorState.active_pane == ActivePane.SiteManifest : Manifest {
         content: EditorState.site.manifest;
         docs: SiteDocs.manifest;
         label: @tr("Site manifest");
         object_id: ObjectId.Site;
     }
 
-    // Multitrack defaults
-    if EditorState.active_pane == ActivePane.MultitrackDefaults : MultitrackDefaults {
-        multitrack_defaults: EditorState.site.multitrack_defaults;
-    }
-
-    // Site options
-    if EditorState.active_pane == ActivePane.Locals : SiteSettings {}
+    // Site settings
+    if EditorState.active_pane == ActivePane.SiteSettings : SiteSettings {}
 
     // Track defaults
-    if EditorState.active_pane == ActivePane.TrackDefaults : TrackDefaults {
+    if EditorState.active_pane == ActivePane.TrackSettings : TrackDefaults {
         track_defaults: EditorState.site.track_defaults;
     }
 
-    // Universal defaults
-    if EditorState.active_pane == ActivePane.UniversalSettings : UniversalSettings {
-        universal_settings: EditorState.site.universal_defaults;
-    }
-
-    PaneSwitcher {
-        heading: @tr("Site: {}", EditorState.site.display_title);
-        parent_width: parent.width;
-        source_path: "";
-
-        pane_labels: [
-            @tr("Site Settings"),
-            @tr("Artist Defaults"),
-            @tr("Catalog Defaults"),
-            @tr("Multitrack Defaults"),
-            @tr("Track Defaults"),
-            @tr("Universal Defaults"),
-            @tr("Site Manifest (site.eno)")
-        ];
-
-        pane_values: [
-            ActivePane.Locals,
-            ActivePane.ArtistDefaults,
-            ActivePane.CatalogDefaults,
-            ActivePane.MultitrackDefaults,
-            ActivePane.TrackDefaults,
-            ActivePane.UniversalSettings,
-            ActivePane.Manifest
-        ];
+    // Universal settings
+    if EditorState.active_pane == ActivePane.UniversalSettings : UniversalDefaults {
+        universal_defaults: EditorState.site.universal_defaults;
     }
 }

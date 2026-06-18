@@ -196,7 +196,8 @@ export component M3UPlaylist inherits Select {
     ];
 }
 
-export component More inherits Field {
+// TODO: (Conditionally) hint at markdown support where applicable
+export component More inherits MultilineField {
     label: @tr("More");
 }
 

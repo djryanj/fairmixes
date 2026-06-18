@@ -4,54 +4,33 @@
 import { EditorState } from "editor/editor_state.slint";
 import { Manifest } from "manifest.slint";
 import { ActivePane, ObjectId } from "model.slint";
-import { PaneSwitcher } from "pane_switcher.slint";
+import { Pane, PaneInner } from "pane.slint";
 import { TrackDefaults } from "track/track_defaults.slint";
 import { UnrecognizedOptions } from "unrecognized_options.slint";
 
 import { TrackGroupDocs } from "./track_group_docs.slint";
 
 export component TrackGroup inherits Rectangle {
-    // Manifest
-    if EditorState.active_pane == ActivePane.Manifest : Manifest {
+    // Defaults manifest
+    if EditorState.active_pane == ActivePane.DefaultsManifest : Manifest {
         content: EditorState.track_group.manifest;
         docs: TrackGroupDocs.manifest;
-        label: @tr("Multitrack group manifest");
+        label: @tr("Defaults manifest");
         object_id: ObjectId.TrackGroup;
         source_path: EditorState.track_group.source_path;
     }
 
-    // Multitrack group directory overview?
-    if EditorState.active_pane == ActivePane.Locals : VerticalLayout {
-        // tbd
-    }
-
-    // Track defaults
-    if EditorState.active_pane == ActivePane.TrackDefaults : VerticalLayout {
-        TrackDefaults {
-            track_defaults: EditorState.track_group.track_defaults;
+    // Track group directory overview?
+    if EditorState.active_pane == ActivePane.TrackGroup : Pane {
+        PaneInner {
+            UnrecognizedOptions {
+                unrecognized_options: EditorState.track_group.unrecognized_options;
+            }
         }
     }
 
-    // Unrecognized options
-    UnrecognizedOptions {
-        unrecognized_options: EditorState.track_group.unrecognized_options;
-    }
-
-    PaneSwitcher {
-        heading: @tr("Track Group: {}", EditorState.track_group.dir_name);
-        parent_width: parent.width;
-        source_path: EditorState.track_group.source_path;
-
-        pane_labels: [
-            @tr("Track Group"),
-            @tr("Track Defaults"),
-            @tr("Defaults Manifest (defaults.eno)")
-        ];
-
-        pane_values: [
-            ActivePane.Locals,
-            ActivePane.TrackDefaults,
-            ActivePane.Manifest
-        ];
+    // Track defaults
+    if EditorState.active_pane == ActivePane.TrackSettings : TrackDefaults {
+        track_defaults: EditorState.track_group.track_defaults;
     }
 }

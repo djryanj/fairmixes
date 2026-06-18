@@ -12,6 +12,8 @@ import { Log } from "log/log.slint";
 import { Multitrack } from "multitrack/multitrack.slint";
 import { Navigation } from "navigation/navigation.slint";
 import { Notifications } from "notifications.slint";
+import { PaneMenu } from "pane_menu.slint";
+import { Panes } from "panes.slint";
 import { Site } from "site/site.slint";
 import { SiteGroup } from "site_group/site_group.slint";
 import { Track } from "track/track.slint";
@@ -173,15 +175,23 @@ export component EditorWindow inherits Window {
 
             Navigation {}
 
+            if EditorState.active_view == ActiveView.Artist : PaneMenu { menu_items: Panes.artist; }
+            if EditorState.active_view == ActiveView.Catalog : PaneMenu { menu_items: Panes.catalog; }
+            if EditorState.active_view == ActiveView.Multitrack : PaneMenu { menu_items: Panes.multitrack; }
+            if EditorState.active_view == ActiveView.Site : PaneMenu { menu_items: Panes.site; }
+            if EditorState.active_view == ActiveView.SiteGroup : PaneMenu { menu_items: Panes.site_group; }
+            if EditorState.active_view == ActiveView.Track : PaneMenu { menu_items: Panes.track; }
+            if EditorState.active_view == ActiveView.TrackGroup : PaneMenu { menu_items: Panes.track_group; }
+
             if EditorState.active_view == ActiveView.Artist : Artist {}
             if EditorState.active_view == ActiveView.Catalog : Catalog {}
             if EditorState.active_view == ActiveView.Dashboard : Dashboard {}
             if EditorState.active_view == ActiveView.InvalidDir : InvalidDir {}
             if EditorState.active_view == ActiveView.Multitrack : Multitrack {}
-            if EditorState.active_view == ActiveView.TrackGroup : TrackGroup {}
             if EditorState.active_view == ActiveView.Site : Site {}
             if EditorState.active_view == ActiveView.SiteGroup : SiteGroup {}
             if EditorState.active_view == ActiveView.Track : Track {}
+            if EditorState.active_view == ActiveView.TrackGroup : TrackGroup {}
             if EditorState.active_view == ActiveView.ValidDir : ValidDir {}
         }
         if EditorState.active_mode == ActiveMode.Launch : Launching {}

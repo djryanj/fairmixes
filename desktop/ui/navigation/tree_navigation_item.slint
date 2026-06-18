@@ -3,6 +3,7 @@
 
 import { EditorActions } from "editor/editor_actions.slint";
 import { EditorColors } from "editor/editor_colors.slint";
+import { Globals } from "globals.slint";
 import {
     DirIcon,
     ErrorIcon,
@@ -12,6 +13,7 @@ import {
 } from "icons.slint";
 import {
     ActivePane,
+    ActiveSection,
     Folding,
     TreeNavigationItemData
 } from "model.slint";
@@ -25,10 +27,10 @@ export component TreeNavigationItem inherits HorizontalLayout {
     }
 
     function view() {
-        EditorActions.view(
-            ActivePane.Locals,
-            tree_item.source_path
-        );
+        let pane = Globals.defaultPaneForNavigationItemType(tree_item.type);
+        let section = Globals.defaults_section_for_navigation_item_type(tree_item.type);
+
+        EditorActions.view(pane, section, tree_item.source_path);
     }
 
     if !tree_item.filtered : Rectangle {
