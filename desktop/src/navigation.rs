@@ -13,6 +13,7 @@ use faircamp_core::{
     Context,
     IdleSubdir,
     MultitrackSubdir,
+    ReleaseRef,
     Site,
     SiteSubdir
 };
@@ -29,11 +30,8 @@ pub fn navigation_data(
     context: &Context,
     site: &Site
 ) -> NavigationData {
-    let mut artists = Vec::new();
-    let mut catalogs = Vec::new();
     let groups = Vec::new();
     let mut invalid_dirs = Vec::new();
-    let mut releases = Vec::new();
     let mut tree = Vec::new();
 
     let flat_item = FlatNavigationItemData::from_site(context, site);
@@ -44,54 +42,117 @@ pub fn navigation_data(
     let depth = 1;
 
     recurse_site_subdirs(
-        &mut artists,
-        &mut catalogs,
         depth,
         &site.dirs,
         groups,
         &mut invalid_dirs,
-        &mut releases,
         &mut tree
     );
 
-    // TODO: Use proper icu/unicode-based collation (or for instance the
-    // `caseless` crate) for all sorting here
+    let artists = site.artists_with_groups_in_alphabetical_order()
+        .iter()
+        .map(|artist_with_groups| {
+            let groups = artist_with_groups.groups
+                .iter()
+                .map(|site_group| {
+                    GroupData::from(
+                        site_group.dir_name(),
+                        &site_group.source_path,
+                        NavigationItemType::SiteGroup
+                    )
+                })
+                .collect::<Vec<_>>();
 
-    artists.sort_by(|a, b| {
-        a.label.to_lowercase().cmp(&b.label.to_lowercase())
-    });
+            FlatNavigationItemData::from_artist(
+                &artist_with_groups.artist,
+                groups
+            )
+        })
+        .collect::<Vec<_>>();
 
-    catalogs.sort_by(|a, b| {
-        a.label.to_lowercase().cmp(&b.label.to_lowercase())
-    });
+    let catalogs = site.catalogs_with_groups_in_alphabetical_order()
+        .iter()
+        .map(|catalog_with_groups| {
+            let groups = catalog_with_groups.groups
+                .iter()
+                .map(|site_group| {
+                    GroupData::from(
+                        site_group.dir_name(),
+                        &site_group.source_path,
+                        NavigationItemType::SiteGroup
+                    )
 
-    // Sort tracks (by number or alphabetically) only for now
-    releases.sort_by(|a, b| {
-        if matches!(a.r#type, NavigationItemType::Track) &&
-            matches!(b.r#type, NavigationItemType::Track) {
-            if !a.number.is_empty() && !b.number.is_empty() {
-                a.number.cmp(&b.number)
-            } else {
-                a.label.to_lowercase().cmp(&b.label.to_lowercase())
+                })
+                .collect::<Vec<_>>();
+
+            FlatNavigationItemData::from_catalog(
+                &catalog_with_groups.catalog,
+                groups
+            )
+        })
+        .collect::<Vec<_>>();
+
+    let mut releases = Vec::new();
+    for release_with_groups in site.releases_with_groups_in_alphabetical_order() {
+        let release_groups = release_with_groups.groups
+            .iter()
+            .map(|site_group| {
+                GroupData::from(
+                    site_group.dir_name(),
+                    &site_group.source_path,
+                    NavigationItemType::SiteGroup
+                )
+
+            })
+            .collect::<Vec<_>>();
+
+        match release_with_groups.release {
+            ReleaseRef::Multitrack(multitrack) => {
+                let flat_item = FlatNavigationItemData::from_multitrack(
+                    release_groups.clone(),
+                    multitrack
+                );
+
+                releases.push(flat_item);
+
+                // Append tracks
+                for track_with_groups in multitrack.tracks_with_groups_in_navigation_order() {
+                    let depth_in_list = 1;
+
+                    let mut track_groups = release_groups.clone();
+
+                    for track_group in track_with_groups.groups {
+                        let group_data = GroupData::from(
+                            track_group.dir_name(),
+                            &track_group.source_path,
+                            NavigationItemType::TrackGroup
+                        );
+
+                        track_groups.push(group_data);
+                    }
+
+                    let flat_item = FlatNavigationItemData::from_track(
+                        depth_in_list,
+                        track_groups,
+                        &track_with_groups.track
+                    );
+
+                    releases.push(flat_item);
+                }
             }
-        } else {
-            Ordering::Equal
-        }
-    });
+            ReleaseRef::Track(track) => {
+                let depth_in_list = 0;
 
-    // Sort tracks (by number or alphabetically) only for now
-    tree.sort_by(|a, b| {
-        if matches!(a.r#type, NavigationItemType::Track) &&
-            matches!(b.r#type, NavigationItemType::Track) {
-            if !a.number.is_empty() && !b.number.is_empty() {
-                a.number.cmp(&b.number)
-            } else {
-                a.label.to_lowercase().cmp(&b.label.to_lowercase())
+                let flat_item = FlatNavigationItemData::from_track(
+                    depth_in_list,
+                    release_groups,
+                    track
+                );
+
+                releases.push(flat_item);
             }
-        } else {
-            Ordering::Equal
-        }
-    });
+        };
+    }
 
     NavigationData {
         artists: ModelRc::from(Rc::new(VecModel::from(artists))),
@@ -144,10 +205,43 @@ pub fn recurse_multitrack_subdirs(
     dirs: &[MultitrackSubdir],
     groups: Vec<GroupData>,
     invalid_dirs: &mut Vec<FlatNavigationItemData>,
-    releases: &mut Vec<FlatNavigationItemData>,
     tree: &mut Vec<TreeNavigationItemData>
 ) {
-    for dir in dirs {
+    let mut dirs_sorted = dirs.to_vec();
+
+    dirs_sorted.sort_by(|a, b| {
+        match (a, b) {
+            (MultitrackSubdir::Track(a_track), MultitrackSubdir::Track(b_track)) => {
+                // TODO: Use proper icu/unicode-based collation (or for instance
+                // the `caseless` crate) for sorting
+                match (a_track.number(), b_track.number()) {
+                    (Some(a_number), Some(b_number)) => a_number.cmp(&b_number),
+                    (Some(_), None) => Ordering::Less,
+                    (None, Some(_)) => Ordering::Greater,
+                    (None, None) => a_track.title().cmp(&b_track.title())
+                }
+            }
+            (MultitrackSubdir::Track(_), _) => Ordering::Less,
+            (_, MultitrackSubdir::Track(_)) => Ordering::Greater,
+            _ => {
+                let a_criterion = match a {
+                    MultitrackSubdir::Group(track_group) => track_group.dir_name(),
+                    MultitrackSubdir::Invalid(invalid_dir) => invalid_dir.dir_name(),
+                    MultitrackSubdir::Track(_) => unreachable!()
+                };
+
+                let b_criterion = match b {
+                    MultitrackSubdir::Group(track_group) => track_group.dir_name(),
+                    MultitrackSubdir::Invalid(invalid_dir) => invalid_dir.dir_name(),
+                    MultitrackSubdir::Track(_) => unreachable!()
+                };
+
+                a_criterion.cmp(&b_criterion)
+            }
+        }
+    });
+
+    for dir in dirs_sorted {
         match dir {
             MultitrackSubdir::Group(track_group) => {
                 let tree_item = TreeNavigationItemData::from_track_group(
@@ -170,7 +264,6 @@ pub fn recurse_multitrack_subdirs(
                     &track_group.dirs,
                     descendant_groups,
                     invalid_dirs,
-                    releases,
                     tree
                 );
             }
@@ -190,16 +283,6 @@ pub fn recurse_multitrack_subdirs(
                 tree.push(tree_item);
             }
             MultitrackSubdir::Track(track) => {
-                let depth_in_list = 1;
-
-                let flat_item = FlatNavigationItemData::from_track(
-                    depth_in_list,
-                    groups.clone(),
-                    &track
-                );
-
-                releases.push(flat_item);
-
                 let tree_item = TreeNavigationItemData::from_track(
                     depth,
                     &track
@@ -212,25 +295,15 @@ pub fn recurse_multitrack_subdirs(
 }
 
 pub fn recurse_site_subdirs(
-    artists: &mut Vec<FlatNavigationItemData>,
-    catalogs: &mut Vec<FlatNavigationItemData>,
     depth: i32,
     dirs: &[SiteSubdir],
     groups: Vec<GroupData>,
     invalid_dirs: &mut Vec<FlatNavigationItemData>,
-    releases: &mut Vec<FlatNavigationItemData>,
     tree: &mut Vec<TreeNavigationItemData>
 ) {
     for dir in dirs {
         match dir {
             SiteSubdir::Artist(artist) => {
-                let flat_item = FlatNavigationItemData::from_artist(
-                    groups.clone(),
-                    &artist
-                );
-
-                artists.push(flat_item);
-
                 let tree_item = TreeNavigationItemData::from_artist(
                     depth,
                     &artist
@@ -257,13 +330,6 @@ pub fn recurse_site_subdirs(
                 );
             }
             SiteSubdir::Catalog(catalog) => {
-                let flat_item = FlatNavigationItemData::from_catalog(
-                    groups.clone(),
-                    &catalog
-                );
-
-                catalogs.push(flat_item);
-
                 let tree_item = TreeNavigationItemData::from_catalog(
                     depth,
                     &catalog
@@ -308,13 +374,10 @@ pub fn recurse_site_subdirs(
                 descendant_groups.push(group);
 
                 recurse_site_subdirs(
-                    artists,
-                    catalogs,
                     depth + 1,
                     &site_group.dirs,
                     descendant_groups,
                     invalid_dirs,
-                    releases,
                     tree
                 );
             }
@@ -334,13 +397,6 @@ pub fn recurse_site_subdirs(
                 tree.push(tree_item);
             }
             SiteSubdir::Multitrack(multitrack) => {
-                let flat_item = FlatNavigationItemData::from_multitrack(
-                    groups.clone(),
-                    &multitrack
-                );
-
-                releases.push(flat_item);
-
                 let tree_item = TreeNavigationItemData::from_multitrack(
                     depth,
                     &multitrack
@@ -357,21 +413,23 @@ pub fn recurse_site_subdirs(
                     &multitrack.dirs,
                     groups.clone(),
                     invalid_dirs,
-                    releases,
                     tree
                 );
 
-                for track in &multitrack.dirless_tracks {
-                    let depth_in_list = 1;
+                let mut dirless_tracks_sorted = multitrack.dirless_tracks.clone();
 
-                    let flat_item = FlatNavigationItemData::from_track(
-                        depth_in_list,
-                        groups.clone(),
-                        &track
-                    );
+                dirless_tracks_sorted.sort_by(|a, b| {
+                    // TODO: Use proper icu/unicode-based collation (or for instance
+                    // the `caseless` crate) for sorting
+                    match (a.number(), b.number()) {
+                        (Some(a_number), Some(b_number)) => a_number.cmp(&b_number),
+                        (Some(_), None) => Ordering::Less,
+                        (None, Some(_)) => Ordering::Greater,
+                        (None, None) => a.title().cmp(&b.title())
+                    }
+                });
 
-                    releases.push(flat_item);
-
+                for track in dirless_tracks_sorted {
                     let tree_item = TreeNavigationItemData::from_track(
                         depth + 1,
                         &track
@@ -381,16 +439,6 @@ pub fn recurse_site_subdirs(
                 }
             }
             SiteSubdir::Track(track) => {
-                let depth_in_list = 0;
-
-                let flat_item = FlatNavigationItemData::from_track(
-                    depth_in_list,
-                    groups.clone(),
-                    &track
-                );
-
-                releases.push(flat_item);
-
                 let tree_item = TreeNavigationItemData::from_track(
                     depth,
                     &track

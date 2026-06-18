@@ -60,6 +60,16 @@ pub use site_settings::SiteSettings;
 
 const PERMALINK_CONFLICT_RESOLUTION_HINT: &str = "In order to resolve the conflict, explicitly specify non-conflicting permalinks for all involved artists/releases through manifests using the 'permalink: example' option.";
 
+pub struct ArtistWithGroups<'a> {
+    pub artist: &'a Artist,
+    pub groups: Vec<&'a SiteGroup>
+}
+
+pub struct CatalogWithGroups<'a> {
+    pub catalog: &'a Catalog,
+    pub groups: Vec<&'a SiteGroup>
+}
+
 #[derive(Clone, Debug)]
 pub struct Site {
     pub dir_errors: Vec<String>,
@@ -83,6 +93,11 @@ pub enum ReleaseArc {
 pub enum ReleaseRef<'a> {
     Multitrack(&'a Multitrack),
     Track(&'a Track)
+}
+
+pub struct ReleaseWithGroups<'a> {
+    pub groups: Vec<&'a SiteGroup>,
+    pub release: ReleaseRef<'a>,
 }
 
 pub enum GetAny {
@@ -225,6 +240,65 @@ impl Site {
         artists
     }
 
+    /// Returns all artists on the site alongside the groups they're in
+    pub fn artists_with_groups_in_alphabetical_order<'a>(
+        &'a self
+    ) -> Vec<ArtistWithGroups<'a>> {
+        fn recursively_append<'a>(
+            artists_with_groups: &mut Vec<ArtistWithGroups<'a>>,
+            groups: Vec<&'a SiteGroup>,
+            site_subdir: &'a SiteSubdir
+        ) {
+            match site_subdir {
+                SiteSubdir::Artist(artist) => {
+                    let artist_with_group = ArtistWithGroups {
+                        artist,
+                        groups
+                    };
+
+                    artists_with_groups.push(artist_with_group);
+                }
+                SiteSubdir::Group(site_group) => {
+                    let mut extended_groups = groups.clone();
+
+                    extended_groups.push(site_group);
+
+                    for site_subdir in &site_group.dirs {
+                        recursively_append(
+                            artists_with_groups,
+                            extended_groups.clone(),
+                            site_subdir
+                        );
+                    }
+                }
+                SiteSubdir::Catalog(_) |
+                SiteSubdir::Invalid(_) |
+                SiteSubdir::Multitrack(_) |
+                SiteSubdir::Track(_) => ()
+            }
+        }
+
+        let mut artists_with_groups = Vec::new();
+
+        for site_subdir in &self.dirs {
+            let groups = Vec::new();
+
+            recursively_append(
+                &mut artists_with_groups,
+                groups,
+                site_subdir
+            );
+        }
+
+        artists_with_groups.sort_by(|a, b| {
+            // TODO: Use proper icu/unicode-based collation (or for instance
+            // the `caseless` crate) for sorting
+            a.artist.name().to_lowercase().cmp(&b.artist.name().to_lowercase())
+        });
+
+        artists_with_groups
+    }
+
     /// Returns all artists on the site as atomically counted
     /// references (freely movable and cloneable across threads).
     pub fn artists_arc(&self) -> Vec<Arc<Artist>> {
@@ -273,6 +347,65 @@ impl Site {
             .value()
             .copied()
             .unwrap_or(CacheOptimization::Default)
+    }
+
+    /// Returns all catalogs with the site groups they're in
+    pub fn catalogs_with_groups_in_alphabetical_order<'a>(
+        &'a self
+    ) -> Vec<CatalogWithGroups<'a>> {
+        fn recursively_append<'a>(
+            catalogs_with_groups: &mut Vec<CatalogWithGroups<'a>>,
+            groups: Vec<&'a SiteGroup>,
+            site_subdir: &'a SiteSubdir
+        ) {
+            match site_subdir {
+                SiteSubdir::Artist(_) |
+                SiteSubdir::Invalid(_) |
+                SiteSubdir::Multitrack(_) |
+                SiteSubdir::Track(_) => (),
+                SiteSubdir::Catalog(catalog) => {
+                    let catalog_with_group = CatalogWithGroups {
+                        catalog,
+                        groups
+                    };
+
+                    catalogs_with_groups.push(catalog_with_group);
+                }
+                SiteSubdir::Group(site_group) => {
+                    let mut extended_groups = groups.clone();
+
+                    extended_groups.push(site_group);
+
+                    for site_subdir in &site_group.dirs {
+                        recursively_append(
+                            catalogs_with_groups,
+                            extended_groups.clone(),
+                            site_subdir
+                        );
+                    }
+                }
+            }
+        }
+
+        let mut catalogs_with_groups = Vec::new();
+
+        for site_subdir in &self.dirs {
+            let groups = Vec::new();
+
+            recursively_append(
+                &mut catalogs_with_groups,
+                groups,
+                site_subdir
+            );
+        }
+
+        catalogs_with_groups.sort_by(|a, b| {
+            // TODO: Use proper icu/unicode-based collation (or for instance
+            // the `caseless` crate) for sorting
+            a.catalog.title().to_lowercase().cmp(&b.catalog.title().to_lowercase())
+        });
+
+        catalogs_with_groups
     }
 
     pub fn clean_urls(&self) -> bool {
@@ -862,6 +995,70 @@ impl Site {
         releases
     }
 
+    /// Returns all releases on the site alongside their site groups
+    pub fn releases_with_groups_in_alphabetical_order<'a>(
+        &'a self
+    ) -> Vec<ReleaseWithGroups<'a>> {
+        fn recursively_append<'a>(
+            groups: Vec<&'a SiteGroup>,
+            releases_with_groups: &mut Vec<ReleaseWithGroups<'a>>,
+            site_subdir: &'a SiteSubdir
+        ) {
+            match site_subdir {
+                SiteSubdir::Artist(_) |
+                SiteSubdir::Catalog(_) |
+                SiteSubdir::Invalid(_) => (),
+                SiteSubdir::Group(site_group) => {
+                    for site_subdir in &site_group.dirs {
+                        recursively_append(
+                            groups.clone(),
+                            releases_with_groups,
+                            site_subdir
+                        );
+                    }
+                }
+                SiteSubdir::Multitrack(multitrack) => {
+                    let release = ReleaseRef::Multitrack(&multitrack);
+                    let release_with_group = ReleaseWithGroups {
+                        groups,
+                        release
+                    };
+
+                    releases_with_groups.push(release_with_group);
+                }
+                SiteSubdir::Track(track) => {
+                    let release = ReleaseRef::Track(&track);
+                    let release_with_group = ReleaseWithGroups {
+                        groups,
+                        release
+                    };
+
+                    releases_with_groups.push(release_with_group);
+                }
+            }
+        }
+
+        let mut releases_with_groups = Vec::new();
+
+        for site_subdir in &self.dirs {
+            let groups = Vec::new();
+
+            recursively_append(
+                groups,
+                &mut releases_with_groups,
+                site_subdir
+            );
+        }
+
+        releases_with_groups.sort_by(|a, b| {
+            // TODO: Use proper icu/unicode-based collation (or for instance
+            // the `caseless` crate) for sorting
+            a.release.title().to_lowercase().cmp(&b.release.title().to_lowercase())
+        });
+
+        releases_with_groups
+    }
+
     /// Returns all releases on the site as atomically counted references
     /// (freely movable and cloneable across threads)
     pub fn releases_arc(&self) -> Vec<ReleaseArc> {
@@ -1207,5 +1404,14 @@ impl Site {
         let manifest_path = self.manifest_path(context);
 
         self.manifest.write_to_disk(&manifest_path)
+    }
+}
+
+impl<'a> ReleaseRef<'a> {
+    pub fn title(&self) -> String {
+        match self {
+            ReleaseRef::Multitrack(multitrack) => multitrack.title(),
+            ReleaseRef::Track(track) => track.title()
+        }
     }
 }

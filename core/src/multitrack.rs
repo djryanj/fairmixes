@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2021-2026 Simon Repp
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+use std::cmp::Ordering;
 use std::hash::{DefaultHasher, Hash, Hasher};
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex};
@@ -49,6 +50,7 @@ use crate::{
     ThemePaint,
     Track,
     TrackDefaultChains,
+    TrackGroup,
     TrackOrder,
     UnrecognizedOptionError,
     UpdateError
@@ -91,6 +93,11 @@ pub struct Multitrack {
 pub enum Presentation {
     Album,
     Podcast
+}
+
+pub struct TrackWithGroups<'a> {
+    pub groups: Vec<&'a TrackGroup>,
+    pub track: &'a Track
 }
 
 impl Hash for Extra {
@@ -1335,6 +1342,79 @@ impl Multitrack {
         }
 
         tracks
+    }
+
+    /// Returns all tracks on the multitrack together with its groups,
+    /// sorted by number or title
+    pub fn tracks_with_groups_in_navigation_order<'a>(
+        &'a self
+    ) -> Vec<TrackWithGroups<'a>> {
+        fn recursively_append<'a>(
+            multitrack_subdir: &'a MultitrackSubdir,
+            groups: Vec<&'a TrackGroup>,
+            tracks_with_groups: &mut Vec<TrackWithGroups<'a>>
+        ) {
+            match multitrack_subdir {
+                MultitrackSubdir::Group(track_group) => {
+                    let mut extended_groups = groups.clone();
+
+                    extended_groups.push(track_group);
+
+                    for dir in &track_group.dirs {
+                        recursively_append(
+                            dir,
+                            extended_groups.clone(),
+                            tracks_with_groups
+                        );
+                    }
+                }
+                MultitrackSubdir::Invalid(_) => (),
+                MultitrackSubdir::Track(track) => {
+                    let track_with_group = TrackWithGroups {
+                        groups,
+                        track
+                    };
+
+                    tracks_with_groups.push(track_with_group);
+                }
+            }
+        }
+
+        let mut tracks_with_groups = Vec::new();
+
+        for track in &self.dirless_tracks {
+            let groups = Vec::new();
+
+            let track_with_group = TrackWithGroups {
+                groups,
+                track
+            };
+
+            tracks_with_groups.push(track_with_group);
+        }
+
+        for dir in &self.dirs {
+            let groups = Vec::new();
+
+            recursively_append(
+                dir,
+                groups,
+                &mut tracks_with_groups
+            );
+        }
+
+        tracks_with_groups.sort_by(|a, b| {
+            // TODO: Use proper icu/unicode-based collation (or for instance
+            // the `caseless` crate) for sorting
+            match (a.track.number(), b.track.number()) {
+                (Some(a_number), Some(b_number)) => a_number.cmp(&b_number),
+                (Some(_), None) => Ordering::Less,
+                (None, Some(_)) => Ordering::Greater,
+                (None, None) => a.track.title().cmp(&b.track.title())
+            }
+        });
+
+        tracks_with_groups
     }
 
     pub fn unlisted(&self) -> bool {

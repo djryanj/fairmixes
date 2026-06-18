@@ -32,8 +32,8 @@ use crate::{
 
 impl FlatNavigationItemData {
     pub fn from_artist(
-        groups: Vec<GroupData>,
-        artist: &Artist
+        artist: &Artist,
+        groups: Vec<GroupData>
     ) -> FlatNavigationItemData {
         let errors = artist.local_error_count() as i32;
         let groups = ModelRc::from(Rc::new(VecModel::from(groups)));
@@ -60,8 +60,8 @@ impl FlatNavigationItemData {
     }
 
     pub fn from_catalog(
-        groups: Vec<GroupData>,
-        catalog: &Catalog
+        catalog: &Catalog,
+        groups: Vec<GroupData>
     ) -> FlatNavigationItemData {
         let errors = catalog.local_error_count() as i32;
         let groups = ModelRc::from(Rc::new(VecModel::from(groups)));
