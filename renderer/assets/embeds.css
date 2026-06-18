@@ -81,7 +81,10 @@ button.link {
 .player button:hover {
     color: var(--fg-2);
 }
-.player button[disabled] { color: var(--bg-3); }
+.player button[disabled] {
+    color: var(--fg-2);
+    opacity: .2;
+}
 .player .elements {
     align-items: center;
     background: var(--bg-1-80);
@@ -238,6 +241,11 @@ path.loading_right {
 .release_artists { font-size: 1.1rem; }
 .release_artists a { color: var(--fg-3); }
 .release_artists a:hover { color: var(--fg-3-focus); }
+.speed .multiplier {
+    font-size: .9em;
+    font-variant: tabular-nums;
+}
+.speed .x { font-size: .7em; }
 svg {
     display: block;
     fill: currentColor;

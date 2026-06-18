@@ -263,8 +263,10 @@ pub fn track_html(
         waveform_and_or_audio = String::new();
     }
 
+    let data_speed_controls = if track.speed_controls { "data-speed-controls" } else { "" };
+
     let r_track = formatdoc!(r#"
-        <div class="track {streamable_class}" {data_duration}>
+        <div class="track {streamable_class}" {data_duration} {data_speed_controls}>
             {cover_or_playback_button}
             <div>
                 <div>

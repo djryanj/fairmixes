@@ -113,8 +113,10 @@ pub fn multitrack_embed_html(
                         false => String::new()
                     };
 
+                    let data_speed_controls = if track.speed_controls { "data-speed-controls" } else { "" };
+
                     Some(formatdoc!(r#"
-                        <div class="track" data-duration="{track_duration_seconds}">
+                        <div class="track" data-duration="{track_duration_seconds}" {data_speed_controls}>
                             <div class="track_header">
                                 <span class="number">{track_number_formatted}</span>
                                 <span>
@@ -136,13 +138,14 @@ pub fn multitrack_embed_html(
 
         let tall = if multitrack.varying_track_artists() { "tall" } else { "" };
 
-        let speed_controls = if multitrack.speed_controls { SPEED_CONTROLS } else { "" };
         let r_volume_controls = volume_controls(translations);
 
         let next_track_icon = faircamp_icons::next_track(&translations.next_track);
         let play_icon = faircamp_icons::play(&translations.play);
         let previous_track_icon = faircamp_icons::previous_track(&translations.previous_track);
         let t_playback_position = &translations.playback_position;
+
+        let speed_controls = if multitrack.any_speed_controls() { SPEED_CONTROLS } else { "" };
 
         formatdoc!(r##"
             {tracks_rendered}

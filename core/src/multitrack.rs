@@ -1127,14 +1127,6 @@ impl Multitrack {
         self.manifest.settings.multitrack.released.value().copied()
     }
 
-    pub fn speed_controls(&self) -> bool {
-        self.manifest.settings.multitrack.speed_controls
-            .value()
-            .or(self.default_chains.multitrack.speed_controls.closest())
-            .map(|enabled_bool| enabled_bool.into())
-            .unwrap_or(false)
-    }
-
     pub fn synopsis(&self) -> Option<&String> {
         self.manifest.settings.multitrack.synopsis.value()
             .map(|multiline_string| &multiline_string.content)

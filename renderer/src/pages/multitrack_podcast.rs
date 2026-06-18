@@ -380,7 +380,8 @@ pub fn multitrack_podcast_html(
         if multitrack.theme.waveforms.disabled() { "compact" } else { "" }
     };
 
-    let speed_controls = if multitrack.speed_controls { SPEED_CONTROLS } else { "" };
+    let speed_controls = if multitrack.any_speed_controls() { SPEED_CONTROLS } else { "" };
+
     let r_volume_controls = volume_controls(translations);
 
     let next_track_icon = faircamp_icons::next_track(&translations.next_track);
@@ -648,8 +649,10 @@ fn render_track(
         String::new()
     };
 
+    let data_speed_controls = if track.speed_controls { "data-speed-controls" } else { "" };
+
     formatdoc!(r#"
-        <div class="track {streamable_class}" {data_duration}>
+        <div class="track {streamable_class}" {data_duration} {data_speed_controls}>
             {cover_or_playback_button}
             <div>
                 <div>

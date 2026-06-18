@@ -76,7 +76,6 @@ pub struct MultitrackSettings {
     pub published: Setting<MaybeScopedSetting, DateTime<Utc>>,
     pub released: Setting<MaybeScopedSetting, NaiveDate>,
     pub searchable: Setting<MaybeScopedSetting, YesBool>,
-    pub speed_controls: Setting<MaybeScopedSetting, EnabledBool>,
     pub synopsis: Setting<MaybeScopedSetting, Synopsis>,
     pub theme: ThemeSettings,
     pub title: Setting<MaybeScopedSetting, String>,
@@ -117,7 +116,6 @@ impl MultitrackSettings {
         "published",
         "released",
         "searchable",
-        "speed_controls",
         "synopsis",
         "theme",
         "title",
@@ -157,7 +155,6 @@ impl MultitrackSettings {
         self.published.emit(emitter);
         self.released.emit(emitter);
         self.searchable.emit(emitter);
-        self.speed_controls.emit(emitter);
         self.synopsis.emit(emitter);
         self.theme.emit(emitter);
         self.title.emit(emitter);
@@ -200,7 +197,6 @@ impl MultitrackSettings {
             published: Setting::new("published", scope),
             released: Setting::new("released", scope),
             searchable: Setting::new("searchable", scope),
-            speed_controls: Setting::new("speed_controls", scope),
             synopsis: Setting::new("synopsis", scope),
             theme: ThemeSettings::new(scope),
             title: Setting::new("title", scope),
@@ -255,7 +251,6 @@ impl MultitrackSettings {
             "presentation" => self.presentation.from_manifest(element, explicit_scope),
             "price" => self.price.from_manifest(element, explicit_scope),
             "searchable" => self.searchable.from_manifest(element, explicit_scope),
-            "speed_controls" => self.speed_controls.from_manifest(element, explicit_scope),
             "published" => self.published.from_manifest(element, explicit_scope),
             "released" => self.released.from_manifest(element, explicit_scope),
             "synopsis" => self.synopsis.from_manifest(element, explicit_scope),
@@ -321,7 +316,6 @@ impl ErrorCollector for MultitrackSettings {
         self.published.collect_errors(errors, source_path);
         self.released.collect_errors(errors, source_path);
         self.searchable.collect_errors(errors, source_path);
-        self.speed_controls.collect_errors(errors, source_path);
         self.synopsis.collect_errors(errors, source_path);
         self.theme.collect_errors(errors, source_path);
         self.title.collect_errors(errors, source_path);
@@ -361,7 +355,6 @@ impl ErrorCollector for MultitrackSettings {
         self.published.count_errors(count);
         self.released.count_errors(count);
         self.searchable.count_errors(count);
-        self.speed_controls.count_errors(count);
         self.synopsis.count_errors(count);
         self.theme.count_errors(count);
         self.title.count_errors(count);

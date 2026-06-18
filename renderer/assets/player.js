@@ -308,7 +308,11 @@ function play(track) {
         // flag is not set - these we know to originate from the
         // system/browser.
         track.solicitedPlayback = true;
-        setSpeed(track);
+
+        if (dockedPlayer.speedButton) {
+            setSpeed(track);
+        }
+
         setVolume(track);
         track.audio.play();
     }
@@ -477,6 +481,20 @@ function setActive(track) {
 
     // Emphasize active track in the track list.
     track.container.classList.add('active');
+
+    if (dockedPlayer.speedButton) {
+        // Enable or disable speed controls and reset speed for this track
+        if (track.speedControls) {
+            dockedPlayer.speedButton.disabled = false;
+        } else {
+            dockedPlayer.speedButton.disabled = true;
+
+            if (speed !== 100) {
+                speed = 100;
+                dockedPlayer.speedMultiplier.textContent = (speed / 100).toFixed(1);
+            }
+        }
+    }
 }
 
 function setSpeed(track) {
@@ -644,28 +662,33 @@ if (dockedPlayer.nextTrackButton) {
 if (dockedPlayer.speedButton) {
     dockedPlayer.speedButton.addEventListener('auxclick', event => {
         event.preventDefault();
-        speed = 100;
-        updateSpeed();
+
+        if (activeTrack.speedControls) {
+            speed = 100;
+            updateSpeed();
+        }
     });
 
     dockedPlayer.speedButton.addEventListener('click', () => {
-        if (speed < 100) {
-            speed = 100;
-        } else if (speed < 120) {
-            speed = 120;
-        } else if (speed < 140) {
-            speed = 140;
-        } else if (speed < 160) {
-            speed = 160;
-        } else if (speed < 180) {
-            speed = 180;
-        } else if (speed < 200) {
-            speed = 200;
-        } else {
-            speed = 100;
-        }
+        if (activeTrack.speedControls) {
+            if (speed < 100) {
+                speed = 100;
+            } else if (speed < 120) {
+                speed = 120;
+            } else if (speed < 140) {
+                speed = 140;
+            } else if (speed < 160) {
+                speed = 160;
+            } else if (speed < 180) {
+                speed = 180;
+            } else if (speed < 200) {
+                speed = 200;
+            } else {
+                speed = 100;
+            }
 
-        updateSpeed();
+            updateSpeed();
+        }
     });
 
     // Prevent context menu from opening when using right-click to reset
@@ -673,28 +696,32 @@ if (dockedPlayer.speedButton) {
     dockedPlayer.speedButton.addEventListener('contextmenu', event => event.preventDefault());
 
     dockedPlayer.speedButton.addEventListener('keydown', event => {
-        if (event.key === 'ArrowDown' && speed > 30) {
-            speed -= 10;
-        } else if (event.key === 'ArrowUp' && speed < 300) {
-            speed += 10;
-        } else {
-            return;
-        }
+        if (activeTrack.speedControls) {
+            if (event.key === 'ArrowDown' && speed > 30) {
+                speed -= 10;
+            } else if (event.key === 'ArrowUp' && speed < 300) {
+                speed += 10;
+            } else {
+                return;
+            }
 
-        updateSpeed();
+            updateSpeed();
+        }
 
         event.preventDefault();
         event.stopPropagation();
     });
 
     dockedPlayer.speedButton.addEventListener('wheel', event => {
-        if (event.deltaY < 0 && speed < 300) {
-            speed += 10;
-        } else if (event.deltaY > 0 && speed > 30) {
-            speed -= 10;
-        }
+        if (activeTrack.speedControls) {
+            if (event.deltaY < 0 && speed < 300) {
+                speed += 10;
+            } else if (event.deltaY > 0 && speed > 30) {
+                speed -= 10;
+            }
 
-        updateSpeed();
+            updateSpeed();
+        }
 
         event.preventDefault();
     });
@@ -948,6 +975,7 @@ for (const container of document.querySelectorAll('.track')) {
         track.audio = audio;
         track.playbackButton = container.querySelector('.track_playback');
         track.playbackButtonIcon = container.querySelector('.track_playback .icon');
+        track.speedControls = container.hasAttribute('data-speed-controls');
 
         // We only unmute tracks right before they play, muting them again at any
         // pause event. We do this because a bug in browsers on apple systems can

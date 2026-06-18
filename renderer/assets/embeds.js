@@ -242,6 +242,11 @@ function play(track) {
         // flag is not set - these we know to originate from the
         // system/browser.
         track.solicitedPlayback = true;
+
+        if (player.speedButton) {
+            setSpeed(track);
+        }
+
         setVolume(track);
         track.audio.play();
     }
@@ -400,6 +405,20 @@ function seek(track, onComplete = null) {
 
 function setActive(track) {
     activeTrack = track;
+
+    if (player.speedButton) {
+        // Enable or disable speed controls and reset speed for this track
+        if (track.speedControls) {
+            player.speedButton.disabled = false;
+        } else {
+            player.speedButton.disabled = true;
+
+            if (speed !== 100) {
+                speed = 100;
+                player.speedMultiplier.textContent = (speed / 100).toFixed(1);
+            }
+        }
+    }
 }
 
 function setSpeed(track) {
@@ -570,28 +589,33 @@ if (player.previousTrackButton) {
 if (player.speedButton) {
     player.speedButton.addEventListener('auxclick', event => {
         event.preventDefault();
-        speed = 100;
-        updateSpeed();
+
+        if (activeTrack?.speedControls) {
+            speed = 100;
+            updateSpeed();
+        }
     });
 
     player.speedButton.addEventListener('click', () => {
-        if (speed < 100) {
-            speed = 100;
-        } else if (speed < 120) {
-            speed = 120;
-        } else if (speed < 140) {
-            speed = 140;
-        } else if (speed < 160) {
-            speed = 160;
-        } else if (speed < 180) {
-            speed = 180;
-        } else if (speed < 200) {
-            speed = 200;
-        } else {
-            speed = 100;
-        }
+        if (activeTrack?.speedControls) {
+            if (speed < 100) {
+                speed = 100;
+            } else if (speed < 120) {
+                speed = 120;
+            } else if (speed < 140) {
+                speed = 140;
+            } else if (speed < 160) {
+                speed = 160;
+            } else if (speed < 180) {
+                speed = 180;
+            } else if (speed < 200) {
+                speed = 200;
+            } else {
+                speed = 100;
+            }
 
-        updateSpeed();
+            updateSpeed();
+        }
     });
 
     // Prevent context menu from opening when using right-click to reset
@@ -599,28 +623,34 @@ if (player.speedButton) {
     player.speedButton.addEventListener('contextmenu', event => event.preventDefault());
 
     player.speedButton.addEventListener('keydown', event => {
-        if (event.key === 'ArrowDown' && speed > 30) {
-            speed -= 10;
-        } else if (event.key === 'ArrowUp' && speed < 300) {
-            speed += 10;
-        } else {
-            return;
-        }
+        if (activeTrack?.speedControls) {
+            if (event.key === 'ArrowDown' && speed > 30) {
+                speed -= 10;
+            } else if (event.key === 'ArrowUp' && speed < 300) {
+                speed += 10;
+            } else {
+                return;
+            }
 
-        updateSpeed();
+            updateSpeed();
+        }
 
         event.preventDefault();
         event.stopPropagation();
     });
 
-    player.speedButton.addEventListener('wheel', () => {
-        if (event.deltaY < 0 && speed < 300) {
-            speed += 10;
-        } else if (event.deltaY > 0 && speed > 30) {
-            speed -= 10;
+    player.speedButton.addEventListener('wheel', event => {
+        if (activeTrack?.speedControls) {
+            if (event.deltaY < 0 && speed < 300) {
+                speed += 10;
+            } else if (event.deltaY > 0 && speed > 30) {
+                speed -= 10;
+            }
+
+            updateSpeed();
         }
 
-        updateSpeed();
+        event.preventDefault();
     });
 }
 
@@ -808,6 +838,7 @@ for (const container of document.querySelectorAll('.track')) {
     const audio = container.querySelector('audio');
     const input = container.querySelector('input');
     const number = container.querySelector('.number');
+    const speedControls = container.hasAttribute('data-speed-controls');
     const title = container.querySelector('.title');
 
     const duration = parseFloat(container.dataset.duration);
@@ -819,6 +850,7 @@ for (const container of document.querySelectorAll('.track')) {
         duration,
         input,
         number,
+        speedControls,
         title
     };
 

@@ -242,7 +242,10 @@ button.link {
 .docked_player button:hover {
     color: var(--fg-2);
 }
-.docked_player button[disabled] { color: var(--bg-3); }
+.docked_player button[disabled] {
+    color: var(--fg-2);
+    opacity: .2;
+}
 .docked_player .elements {
     align-items: center;
     -webkit-backdrop-filter: blur(3px) brightness(60%);

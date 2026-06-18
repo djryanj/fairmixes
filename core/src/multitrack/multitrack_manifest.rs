@@ -81,7 +81,6 @@ pub struct MultitrackDefaultChains {
     pub presentation: DefaultChain<Presentation>,
     pub price: DefaultChain<Price>,
     pub searchable: DefaultChain<YesBool>,
-    pub speed_controls: DefaultChain<EnabledBool>,
     pub theme: ThemeDefaultChains,
     pub unlock_info: DefaultChain<MultilineString>
 }
@@ -108,7 +107,6 @@ pub struct MultitrackDefaults {
     pub presentation: Setting<ScopedSetting, Presentation>,
     pub price: Setting<ScopedSetting, Price>,
     pub searchable: Setting<ScopedSetting, YesBool>,
-    pub speed_controls: Setting<ScopedSetting, EnabledBool>,
     pub theme: ThemeDefaults,
     pub unlock_info: Setting<ScopedSetting, MultilineString>
 }
@@ -145,7 +143,6 @@ impl MultitrackDefaultChains {
             presentation: DefaultChain::new(),
             price: DefaultChain::new(),
             searchable: DefaultChain::new(),
-            speed_controls: DefaultChain::new(),
             theme: ThemeDefaultChains::new(),
             unlock_info: DefaultChain::new()
         }
@@ -176,7 +173,6 @@ impl MultitrackDefaultChains {
         self.presentation.push(&defaults.presentation, origin);
         self.price.push(&defaults.price, origin);
         self.searchable.push(&defaults.searchable, origin);
-        self.speed_controls.push(&defaults.speed_controls, origin);
         self.theme.push_defaults(&defaults.theme, origin);
         self.unlock_info.push(&defaults.unlock_info, origin);
     }
@@ -231,7 +227,6 @@ impl MultitrackDefaults {
         "presentation",
         "price",
         "searchable",
-        "speed_controls",
         "theme",
         "unlock_info"
     ];
@@ -257,7 +252,6 @@ impl MultitrackDefaults {
         self.presentation.emit(emitter);
         self.price.emit(emitter);
         self.searchable.emit(emitter);
-        self.speed_controls.emit(emitter);
         self.theme.emit(emitter);
         self.unlock_info.emit(emitter);
     }
@@ -286,7 +280,6 @@ impl MultitrackDefaults {
             presentation: Setting::new("presentation", scope),
             price: Setting::new("price", scope),
             searchable: Setting::new("searchable", scope),
-            speed_controls: Setting::new("speed_controls", scope),
             theme: ThemeDefaults::new(scope),
             unlock_info: Setting::new("unlock_info", scope),
         }
@@ -320,7 +313,6 @@ impl MultitrackDefaults {
             "presentation" => self.presentation.from_manifest(element),
             "price" => self.price.from_manifest(element),
             "searchable" => self.searchable.from_manifest(element),
-            "speed_controls" => self.speed_controls.from_manifest(element),
             "unlock_info" => self.unlock_info.from_manifest(element),
             _ if key.starts_with("podcast.") => self.podcast.from_manifest(element, key)?,
             _ if key.starts_with("theme.") => {
@@ -369,7 +361,6 @@ impl ErrorCollector for MultitrackDefaults {
         self.presentation.collect_errors(errors, source_path);
         self.price.collect_errors(errors, source_path);
         self.searchable.collect_errors(errors, source_path);
-        self.speed_controls.collect_errors(errors, source_path);
         self.theme.collect_errors(errors, source_path);
         self.unlock_info.collect_errors(errors, source_path);
     }
@@ -395,7 +386,6 @@ impl ErrorCollector for MultitrackDefaults {
         self.presentation.count_errors(count);
         self.price.count_errors(count);
         self.searchable.count_errors(count);
-        self.speed_controls.count_errors(count);
         self.theme.count_errors(count);
         self.unlock_info.count_errors(count);
     }

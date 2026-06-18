@@ -61,7 +61,6 @@ pub struct ProcMultitrack {
     pub released: Option<NaiveDate>,
     pub searchable: bool,
     pub source_path: String,
-    pub speed_controls: bool,
     pub support_artists: Vec<String>,
     pub synopsis: Option<String>,
     pub theme: ProcTheme,
@@ -79,6 +78,14 @@ impl ProcMultitrack {
         self.tracks
             .iter()
             .any(|track| !track.unlisted && track.streamable())
+    }
+
+    /// Whether there is at least a single track that is not unlisted and has
+    /// speed controls enabled
+    pub fn any_speed_controls(&self) -> bool {
+        self.tracks
+            .iter()
+            .any(|track| !track.unlisted && track.speed_controls)
     }
 
     pub fn download_assets_available(&self) -> bool {
