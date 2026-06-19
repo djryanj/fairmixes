@@ -228,7 +228,6 @@ fn handle(args: ArgMatches) -> ExitCode {
         site_dir
     };
 
-    let clean_urls = !args.get_flag("no-clean-urls");
     let deploy_destination = args.get_one::<String>("deploy-destination").cloned();
 
     if args.get_flag("verbose") {
@@ -385,7 +384,7 @@ fn handle(args: ArgMatches) -> ExitCode {
     // (audio, zip archives, images) to the cache directory, producing
     // the "processed site tree" that references all preprocessed text and
     // assets with absolute paths, ready to be passed on to rendering.
-    let proc_site = match faircamp_core::preprocess(
+    let mut proc_site = match faircamp_core::preprocess(
         invocation_time,
         &cache,
         &context,
@@ -442,6 +441,12 @@ fn handle(args: ArgMatches) -> ExitCode {
         return ExitCode::SUCCESS;
     }
 
+    // Allows to force-disable clean urls even if set in the site manifest
+    // settings (especially to enable automated, archivable builds)
+    if args.get_flag("no-clean-urls") {
+        proc_site.clean_urls = false;
+    }
+
     // Rendering itself can fail when the filenames of user assets collide
     // with assets used by faircamp.
     match faircamp_renderer::render(
@@ -488,7 +493,7 @@ fn handle(args: ArgMatches) -> ExitCode {
             }
         }
         PostBuildAction::Preview { ip, port } => {
-            if site.clean_urls() || theming_widget {
+            if proc_site.clean_urls || theming_widget {
                 // TODO: Handle error instead of unwrapping
                 // Here we serve the preview through an actual http server. In
                 // the case of clean urls, so that /foo/ gets resolved

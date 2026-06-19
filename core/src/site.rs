@@ -409,7 +409,7 @@ impl Site {
     }
 
     pub fn clean_urls(&self) -> bool {
-        self.manifest.settings.site.clean_urls.is_set() || true
+        self.manifest.settings.site.clean_urls.is_set()
     }
 
     pub fn dealias_artists(&self, artists: &[String]) -> Vec<String> {

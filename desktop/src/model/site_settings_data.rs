@@ -34,7 +34,6 @@ impl SiteSettingsData {
             &site_settings.base_url
         );
 
-        // TODO: Shouldn't this be disable_clean_urls?
         let clean_urls = OptionData::without_any_defaults(
             id.for_setting(SettingId::CleanUrls),
             &site_settings.clean_urls
