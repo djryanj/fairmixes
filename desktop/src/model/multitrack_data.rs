@@ -26,13 +26,13 @@ impl MultitrackData {
         let display_title = multitrack.title().into();
         let source_path = SharedString::from(multitrack.source_path.filesystem_relative());
 
-        let derived_main_artists = multitrack.derived_main_artists(site);
+        let derived_artists = multitrack.derived_artists(site);
         let derived_title = multitrack.derived_title();
 
         let id_builder = IdBuilder::new(ObjectId::Multitrack, source_path.clone());
 
         let locals = MultitrackSettingsData::with_default_chains(
-            derived_main_artists,
+            derived_artists,
             derived_title,
             &id_builder,
             &multitrack.default_chains.multitrack,

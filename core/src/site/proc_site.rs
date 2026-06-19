@@ -26,6 +26,7 @@ use crate::{
 /// The preprocessed site (transformed from the original [Site]).
 #[derive(Debug, Deserialize, Serialize)]
 pub struct ProcSite {
+    pub artist_attribution: bool,
     pub artists: Vec<ProcArtist>,
     /// Regardless of how the user supplied it, we are storing the base_url in
     /// a normalized form that ensures a trailing slash is always present
@@ -35,12 +36,9 @@ pub struct ProcSite {
     pub clean_urls: bool,
     pub faircamp_signature: bool,
     pub favicon: bool,
-    pub feature_support_artists: bool,
-    pub label_mode: bool,
     pub language_code: String,
     pub links: Vec<Link>,
     pub releases: Vec<ProcRelease>,
-    pub show_support_artists: bool,
     pub site_assets: Vec<ProcSiteAsset>,
     pub site_metadata: Option<ProcSiteMetadata>,
     pub title: String,
@@ -170,7 +168,7 @@ impl ProcSite {
             if self.releases.iter().all(|release| {
                 match release {
                     ProcRelease::Multitrack(multitrack) => {
-                        multitrack.main_artists.contains(&artist.name)
+                        multitrack.artists.contains(&artist.name)
                     }
                     ProcRelease::Track(track) => {
                         track.artists.contains(&artist.name)
@@ -334,9 +332,9 @@ impl ProcSite {
             match release {
                 ProcRelease::Multitrack(multitrack) => {
                     if !multitrack.unlisted &&
-                        multitrack.main_artists
+                        multitrack.artists
                             .iter()
-                            .any(|main_artist| *main_artist == artist)
+                            .any(|multitrack_artist| *multitrack_artist == artist)
                     {
                         public_releases.push(release);
                     }
@@ -451,14 +449,14 @@ impl ProcSite {
             match release {
                 ProcRelease::Multitrack(multitrack) => {
                     if !multitrack.unlisted {
-                        let is_release_main_artist = multitrack.main_artists
+                        let is_multitrack_artist = multitrack.artists
                             .iter()
-                            .any(|main_artist| *main_artist == artist);
+                            .any(|multitrack_artist| *multitrack_artist == artist);
 
                         for track in &multitrack.tracks {
                             if !track.unlisted &&
                                 (
-                                    is_release_main_artist ||
+                                    is_multitrack_artist ||
                                     track.artists
                                         .iter()
                                         .any(|track_artist| *track_artist == artist)
@@ -496,7 +494,7 @@ impl ProcSite {
 
     /// All artists on the site that are non-unlisted, searchable, and have
     /// either a local or external page (which constitutes the reason for
-    /// them to even show up in the search)
+    /// them to even show up in the search).
     pub fn searchable_artists_in_alphabetical_order(&self) -> Vec<&ProcArtist> {
         let mut searchable_artists = self.artists
             .iter()

@@ -165,8 +165,7 @@ impl Migration {
                                     }
                                 }
                                 "feature_support_artists" => {
-                                    // TODO: Link to the mentioned documentation resources!
-                                    self.messages.push(String::from("Important: feature_support_artists (and label mode in general) has been replaced with a more flexible, granular system, please consult the documentation resources to manually migrate that part of your site (if needed)"));
+                                    self.messages.push(String::from("Important (manual action might be required): feature_support_artists (and artist presentation in general) has been replaced with an explicit, simple approach in 2.0: All artists that should have their own page must be explicitly declared with their own artist directory and manifest. Please do this for all artists that were previously covered by feature_support_artists (if you still would like them to have their own pages)."));
                                 }
                                 "feeds" => {
                                     if let Some(value) = element.value() {
@@ -276,8 +275,7 @@ impl Migration {
                                     }
                                 }
                                 "label_mode" => {
-                                    // TODO: Link to the mentioned documentation resources!
-                                    self.messages.push(String::from("Important: label_mode (with its related settings) has been replaced with a more flexible, granular system, please consult the documentation resources to manually migrate that part of your site (if needed)"));
+                                    self.messages.push(String::from("Important (manual action might be required): label_mode (with its related settings) has been replaced with an explicit, simple approach in 2.0: All artists that should have their own page must be explicitly declared with their own artist directory and manifest. Please do this for all artists that were previously covered by label_mode (if you still would like them to have their own pages)."));
                                 }
                                 "language" => {
                                     self.v2_site_manifest.other.push(element.snippet_with_options(&enolib::TextPrinter, false));
@@ -514,8 +512,7 @@ impl Migration {
                                     self.v2_site_manifest.other.push(setting);
                                 }
                                 "show_support_artists" => {
-                                    // TODO: Link to the mentioned documentation resources!
-                                    self.messages.push(String::from("Important: show_support_artists (and label mode in general) has been replaced with a more flexible, granular system, please consult the documentation resources to manually migrate that part of your site (if needed)"));
+                                    self.messages.push(String::from("Important (manual action might be required): show_support_artists has been removed in favor of a simple approach: If all artists of a release should always be shown with it, make them all the (main) release artists. Conversely: If they aren't as important to be listed with the release itself, it's probably fine for them to only be listed alongside their respective tracks. If needed, please add artists to the (main) artists of releases where show_support_artists previously covered their presentation."));
                                 }
                                 "site_assets" => {
                                     if let Some(values) = element.item_values() {

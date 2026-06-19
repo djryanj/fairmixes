@@ -24,8 +24,7 @@ metadata and settings:
   directory.
 - The [artist.eno](artists-artist-eno.html) manifests each go into a separate
   directory that is dedicated to a single artist (note that this is mostly
-  relevant if you have a site that features multiple artists and uses
-  [label mode](catalog-catalog-eno.html#label_mode)). As you'd expect,
+  relevant if you have a site that features multiple artists. As you'd expect,
   this is where you specify options and metadata for that specific artist.
 
 ```folder_example

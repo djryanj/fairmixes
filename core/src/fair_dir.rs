@@ -219,7 +219,7 @@ impl FairDir {
                         .any(|unsupported_audio_extension| extension.eq_ignore_ascii_case(unsupported_audio_extension))
                     {
                         let extension_display = extension.display();
-                        let error = format!("Support for reading audio files with the extension '{extension_display}' is not yet supported.");
+                        let error = format!("Audio files with the extension '{extension_display}' are not (yet) supported.");
                         fair_dir.errors.push(error);
                     } else {
                         fair_dir.extra_files.push(path);

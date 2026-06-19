@@ -60,7 +60,7 @@ const ASSET_BASENAME_IN_ARCHIVE_MAX_CHARS: usize = 128;
 /// Use the gathered manifest data and tag metadata for the multitrack to compute
 /// the basename for multitrack archives we are writing in our build directory.
 pub fn compute_multitrack_asset_basename(
-    main_artists: &[String],
+    artists: &[String],
     max_chars: usize,
     title: &str
 ) -> String {
@@ -77,22 +77,22 @@ pub fn compute_multitrack_asset_basename(
         return format!("{truncated_sanitized_title}...");
     }
 
-    if main_artists.is_empty() {
+    if artists.is_empty() {
         return sanitized_title;
     }
 
-    let sanitized_main_artists = main_artists
+    let sanitized_artists = artists
         .iter()
         .map(|artist| sanitize(&artist))
         .collect::<Vec<String>>()
         .join(", ");
 
-    let sanitized_main_artists_and_title = format!("{sanitized_main_artists} - {sanitized_title}");
+    let sanitized_artists_and_title = format!("{sanitized_artists} - {sanitized_title}");
 
-    if sanitized_main_artists_and_title.chars().count() > max_chars {
+    if sanitized_artists_and_title.chars().count() > max_chars {
         sanitized_title
     } else {
-        sanitized_main_artists_and_title
+        sanitized_artists_and_title
     }
 }
 
@@ -612,7 +612,7 @@ pub fn preprocess_multitrack<R: Reporter>(
     let more = multitrack.more()
         .map(|more| markdown::to_html_and_stripped(site.base_url(), more));
 
-    let (main_artists, support_artists) = multitrack.artists(site);
+    let artists = multitrack.artists(site);
 
     let podcast = ProcPodcastMeta {
         categories: multitrack.podcast_categories().to_vec(),
@@ -622,13 +622,14 @@ pub fn preprocess_multitrack<R: Reporter>(
     let title = multitrack.title();
 
     let asset_basename = compute_multitrack_asset_basename(
-        &main_artists,
+        &artists,
         ASSET_BASENAME_ON_FILESYSTEM_MAX_CHARS,
         &title
     );
 
     let proc_multitrack = ProcMultitrack {
         archives,
+        artists,
         asset_basename,
         copy_link: multitrack.copy_link(),
         cover: multitrack_cover,
@@ -643,7 +644,6 @@ pub fn preprocess_multitrack<R: Reporter>(
         links: multitrack.links().to_vec(),
         local_page: multitrack.local_page(),
         m3u: multitrack.m3u(),
-        main_artists,
         more,
         more_label: multitrack.more_label().cloned(),
         offline: multitrack.offline(),
@@ -656,7 +656,6 @@ pub fn preprocess_multitrack<R: Reporter>(
         released: multitrack.released(),
         searchable: multitrack.searchable(),
         source_path: multitrack.source_path.normalized().to_string(),
-        support_artists,
         synopsis: multitrack.synopsis().cloned(),
         theme: multitrack_theme,
         title,

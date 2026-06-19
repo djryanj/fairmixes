@@ -23,6 +23,7 @@ pub fn bind(editor_window: &EditorWindow) {
         // "Go-to setting X" though, theoretically.
         match id.setting_id {
             SettingId::Aliases => ActiveSection::General,
+            SettingId::ArtistAttribution => ActiveSection::General,
             SettingId::Artists => {
                 match origin_scope {
                     OriginScope::Artist => unreachable!(),

@@ -181,7 +181,7 @@ impl TagMapping {
                 title: title_action,
                 track: track_action
             } => {
-                let (multitrack_main_artists, _multitrack_support_artists) = multitrack.artists(site);
+                let multitrack_artists = multitrack.artists(site);
                 let track_artists = track.artists(site);
 
                 let album_mapped = match album_action {
@@ -199,38 +199,42 @@ impl TagMapping {
                     }
                     TagAction::Remove => None,
                     TagAction::Rewrite => {
-                        if multitrack_main_artists.is_empty() ||
+                        if multitrack_artists.is_empty() ||
                             multitrack.public_tracks_unsorted().iter().all(|track| {
                                 let iterated_track_artists = track.artists(site);
 
-                                // Does any of the multitrack main artists NOT
-                                // appear on this iterated track?
-                                for multitrack_main_artist in &multitrack_main_artists {
+                                // Does any of the multitrack artists NOT appear on this iterated
+                                // track?
+                                for multitrack_artist in &multitrack_artists {
                                     if !iterated_track_artists
                                         .iter()
-                                        .any(|iterated_track_artist| iterated_track_artist != multitrack_main_artist) {
+                                        .any(|iterated_track_artist| iterated_track_artist != multitrack_artist) {
                                         return false;
                                     }
                                 }
 
-                                // Does any of the artists on this iterated track
-                                // NOT appear as a multitrack main artist? (inverse of above)
+                                // Does any of the artists on this iterated track NOT appear as a
+                                // multitrack artist?(inverse of above)
                                 for iterated_track_artist in &iterated_track_artists {
-                                    if !multitrack_main_artists
+                                    if !multitrack_artists
                                         .iter()
-                                        .any(|multitrack_main_artist| multitrack_main_artist != iterated_track_artist) {
+                                        .any(|multitrack_artist| multitrack_artist != iterated_track_artist) {
                                         return false;
                                     }
                                 }
 
                                 true
-                            }) {
+                            })
+                        {
                             // The album artist tag is not needed when ...
-                            // - We don't know the multitrack's main artist(s) (not sure if that can even be the case, but for correctness sake)
-                            // - Each track is by the same artist(s), which are at the same time also the multitrack's main artist(s)
+                            // - There are no multitrack artist(s) (e.g. a podcast where neither the
+                            //   multitrack nor the tracks have artists specified because it does
+                            //   not apply)
+                            // - Each track is by the same artist(s), which are at the same time
+                            //   also the multitrack's artist(s)
                             None
                         } else {
-                            let album_artists = multitrack_main_artists
+                            let album_artists = multitrack_artists
                                 .iter()
                                 .map(|artist| artist.clone())
                                 .collect::<Vec<String>>()
@@ -250,7 +254,7 @@ impl TagMapping {
                     }
                     TagAction::Remove => None,
                     TagAction::Rewrite => {
-                        // TODO: If there are no track artists, should we use multitrack_main_artists instead?
+                        // TODO: If there are no track artists, should we use multitrack_artists instead?
                         match track_artists.is_empty() {
                             true => None,
                             false => Some(

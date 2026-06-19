@@ -278,18 +278,16 @@ pub fn preprocess<R: Reporter>(
         .map(|site_metadata| ProcSiteMetadata::from(site_metadata));
 
     let mut proc_site = ProcSite {
+        artist_attribution: site.artist_attribution(),
         artists,
         base_url: site.base_url().cloned(),
         catalogs,
         clean_urls: site.clean_urls(),
         faircamp_signature: site.faircamp_signature(),
-        feature_support_artists: site.feature_support_artists,
         favicon: site.favicon().clone(),
-        label_mode: site.label_mode,
         language_code,
         links: site.links().to_vec(),
         releases,
-        show_support_artists: site.show_support_artists,
         site_assets,
         site_metadata,
         title: site.title(context),

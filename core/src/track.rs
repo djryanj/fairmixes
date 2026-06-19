@@ -151,43 +151,24 @@ impl Track {
         }
     }
 
-    /// Returns the artists for this track, factoring in false aliases
+    /// Returns the artists for this track, either as explicitly overriden in
+    /// manifests, or based on tag metadata, factoring in false aliases
     /// specified for artists at the catalog level.
     pub fn artists(&self, site: &Site) -> Vec<String> {
         // If the artists were overridden in the track manifest or through a
         // default in a parent manifest, use this as first choice
-        if let Some(artists) = self.manifest.settings.artists
+        if let Some(artists_from_manifest) = self.manifest.settings.artists
             .value()
             .or(self.default_chains.artists.closest())
         {
-            return artists.clone();
+            return artists_from_manifest.clone();
         }
 
         // If an audio file is available, use the artist tag(s) from it as
-        // second choice
+        // second choice, replacing false aliases with their actual names
         if let Some(audio_view) = &self.audio_view {
             let artists_from_tags = audio_view.tag_meta.artists();
-
-            let mut artists_from_tags_dealiased = Vec::new();
-
-            for artist_from_tag in artists_from_tags {
-                let mut replace = false;
-
-                for artist in &site.artists() {
-                    for false_alias in artist.false_aliases_ref() {
-                        if artist_from_tag == false_alias {
-                            artists_from_tags_dealiased.push(artist.name().to_string());
-                            replace = true;
-                        }
-                    }
-                }
-
-                if !replace {
-                    artists_from_tags_dealiased.push(artist_from_tag.to_string());
-                }
-            }
-
-            return artists_from_tags_dealiased;
+            return site.dealias_artists(artists_from_tags);
         }
 
         Vec::new()

@@ -26,6 +26,13 @@ use crate::{
 #[derive(Clone, Debug, Deserialize, Serialize)]
 pub struct ProcMultitrack {
     pub archives: Vec<ProcArchive>,
+    /// This stores only names, so to obtain full artist objects during
+    /// rendering the artists need to be fetched from the site by matching
+    /// their names against those of these artists. However, note that a full
+    /// artist object only exists for those artists which have been
+    /// explicitly defined (with their own directory and manifest), otherwise
+    /// there really is just a name for an artist.
+    pub artists: Vec<String>,
     pub asset_basename: String,
     pub copy_link: bool,
     pub cover: Option<ProcCover>,
@@ -42,13 +49,6 @@ pub struct ProcMultitrack {
     pub links: Vec<Link>,
     pub local_page: bool,
     pub m3u: bool,
-    /// This stores only names, so to obtain full artist objects during
-    /// rendering the artists need to be fetched from the site by matching
-    /// their names against those of these artists. However, note that a full
-    /// artist object only exists for those artists which have been
-    /// explicitly defined (with their own manifest etc.), otherwise there
-    /// really is just a name for an artist.
-    pub main_artists: Vec<String>,
     pub more: Option<HtmlAndStripped>,
     pub more_label: Option<String>,
     pub offline: bool,
@@ -61,7 +61,6 @@ pub struct ProcMultitrack {
     pub released: Option<NaiveDate>,
     pub searchable: bool,
     pub source_path: String,
-    pub support_artists: Vec<String>,
     pub synopsis: Option<String>,
     pub theme: ProcTheme,
     pub title: String,

@@ -192,35 +192,21 @@ impl Multitrack {
         }
     }
 
-    /// Returns the main and support artists for this multitrack, excluding
-    /// artists on offline or unlisted tracks, factoring in false aliases
-    /// specified for artists at the site level.
-    pub fn artists(&self, site: &Site) -> (Vec<String>, Vec<String>) {
-        let mut support_artists = Vec::new();
-
+    /// Returns the artists for this multitrack release, either as explicitly
+    /// overridden in manifests or derived from the public tracks of the
+    /// release, factoring in false aliases specified for artists at the site
+    /// level.
+    pub fn artists(&self, site: &Site) -> Vec<String> {
         let tracks = self.public_tracks_unsorted();
 
         // If the artists were overridden in the multitrack manifest or
         // through a default in a parent manifest, use this as first choice
-        if let Some(artists) = self.manifest.settings.multitrack.artists
+        if let Some(artists_from_manifest) = self.manifest.settings.multitrack.artists
             .value()
             .or(self.manifest.settings.universal.artists.value())
             .or(self.default_chains.multitrack.artists.closest())
         {
-            let main_artists_from_manifest = artists.clone();
-
-            // All track artists that are not already stored as main_artists
-            // are now added as support_artists.
-            for track in &tracks {
-                for track_artist in track.artists(site) {
-                    if !main_artists_from_manifest.contains(&track_artist) &&
-                        !support_artists.contains(&track_artist) {
-                        support_artists.push(track_artist.clone());
-                    }
-                }
-            }
-
-            return (main_artists_from_manifest, support_artists);
+            return artists_from_manifest.clone();
         }
 
         // If there is at least one track whose tags specify an "album
@@ -234,30 +220,19 @@ impl Multitrack {
                 )
             })
         {
-            let mut main_artists_from_album_artist_tags = Vec::new();
+            let mut artists_from_album_artist_tags = Vec::new();
 
             for track in &tracks {
                 if let Some(audio_view) = &track.audio_view {
                     for artist in audio_view.tag_meta.album_artists() {
-                        if !main_artists_from_album_artist_tags.contains(artist) {
-                            main_artists_from_album_artist_tags.push(artist.clone());
+                        if !artists_from_album_artist_tags.contains(artist) {
+                            artists_from_album_artist_tags.push(artist.clone());
                         }
                     }
                 }
             }
 
-            // All (regular) track artists that are not already stored as
-            // main_artists are now added as support_artists.
-            for track in &tracks {
-                for track_artist in track.artists(site) {
-                    if !main_artists_from_album_artist_tags.contains(&track_artist) &&
-                        !support_artists.contains(&track_artist) {
-                        support_artists.push(track_artist);
-                    }
-                }
-            }
-
-            return (main_artists_from_album_artist_tags, support_artists);
+            return site.dealias_artists(&artists_from_album_artist_tags);
         }
 
         // As third choice we select the artist(s) that appear in the "artist"
@@ -295,17 +270,15 @@ impl Multitrack {
             .map(|appearances| appearances.count)
             .unwrap_or(0);
 
-        let mut main_artists_from_most_recurring_artist_tags = Vec::new();
+        let mut artists_from_most_recurring_artist_tags = Vec::new();
 
         for appearances in track_artist_appearances {
             if appearances.count == max_appearances {
-                main_artists_from_most_recurring_artist_tags.push(appearances.artist);
-            } else {
-                support_artists.push(appearances.artist);
+                artists_from_most_recurring_artist_tags.push(appearances.artist);
             }
         }
 
-        (main_artists_from_most_recurring_artist_tags, support_artists)
+        artists_from_most_recurring_artist_tags
     }
 
     pub fn collect_errors(&self, errors: &mut Vec<Error>) {
@@ -343,16 +316,16 @@ impl Multitrack {
             .map(|image_description| image_description.content())
     }
 
-    /// Returns the main artists for this multitrack only as automatically
-    /// derived from the tags on tracks, not taking into account an explicit
-    /// artists override in the multitrack manifest, but factoring in false
+    /// Returns the artists for this multitrack only as automatically derived
+    /// from the tags on public tracks, not taking into account an explicit
+    /// artists override in the multitrack manifest, factoring in false
     /// aliases specified for artists at the site level.
-    pub fn derived_main_artists(&self, site: &Site) -> Vec<String> {
+    pub fn derived_artists(&self, site: &Site) -> Vec<String> {
         let tracks = self.public_tracks_unsorted();
 
         // If there is at least one track whose tags specify an "album
         // artist", we collect the album artists from the tags of all
-        // tracks (additively), as our second choice
+        // tracks (additively), as our first choice
         if tracks
             .iter()
             .any(|track| {
@@ -361,22 +334,22 @@ impl Multitrack {
                 )
             })
         {
-            let mut main_artists_from_album_artist_tags = Vec::new();
+            let mut artists_from_album_artist_tags = Vec::new();
 
             for track in &tracks {
                 if let Some(audio_view) = &track.audio_view {
                     for artist in audio_view.tag_meta.album_artists() {
-                        if !main_artists_from_album_artist_tags.contains(artist) {
-                            main_artists_from_album_artist_tags.push(artist.clone());
+                        if !artists_from_album_artist_tags.contains(artist) {
+                            artists_from_album_artist_tags.push(artist.clone());
                         }
                     }
                 }
             }
 
-            return main_artists_from_album_artist_tags;
+            return site.dealias_artists(&artists_from_album_artist_tags);
         }
 
-        // As third choice we select the artist(s) that appear in the "artist"
+        // As second choice we select the artist(s) that appear in the "artist"
         // tag on the highest number of tracks.
         struct TrackArtistAppearances {
             artist: String,
@@ -411,15 +384,15 @@ impl Multitrack {
             .map(|appearances| appearances.count)
             .unwrap_or(0);
 
-        let mut main_artists_from_most_recurring_artist_tags = Vec::new();
+        let mut artists_from_most_recurring_artist_tags = Vec::new();
 
         for appearances in track_artist_appearances {
             if appearances.count == max_appearances {
-                main_artists_from_most_recurring_artist_tags.push(appearances.artist);
+                artists_from_most_recurring_artist_tags.push(appearances.artist);
             }
         }
 
-        main_artists_from_most_recurring_artist_tags
+        artists_from_most_recurring_artist_tags
     }
 
     pub fn dir_name(&self) -> &str {

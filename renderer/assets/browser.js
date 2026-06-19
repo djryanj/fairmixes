@@ -10,10 +10,20 @@ const statusField = browser.querySelector('[role="status"]');
 const indexSuffix = window.location.pathname.endsWith('index.html') ? 'index.html' : '';
 const rootPrefix = browser.dataset.rootPrefix;
 
-function truncateArtistList(artists, othersLink)  {
+function renderArtist(artistObject) {
+    if (artistObject.externalPage) {
+        return `<a href="${artistObject.externalPage}">${artistObject.name}</a>`;
+    } else if (artistObject.url) {
+        return `<a href="${rootPrefix}${artistObject.url}${indexSuffix}">${artistObject.name}</a>`;
+    } else {
+        return artistObject.name;
+    }
+}
+
+function truncateArtistList(artistNames, othersLink)  {
     const MAX_CHARS = 40;
 
-    const artistsMapped = artists
+    const artistObjects = artistNames
         .map(artistName => {
             for (const artist of ARTISTS) {
                 if (artist.name === artistName || artist.aliases?.includes(artistName)) {
@@ -24,9 +34,9 @@ function truncateArtistList(artists, othersLink)  {
             return { name: artistName };
         });
 
-    if (artistsMapped.length > 2) {
-        const nameChars = artistsMapped.reduce((sum, artist) => sum + artist.name.length, 0);
-        const separatorChars = (artistsMapped.length - 1) * 2; // All separating ", " between the artists
+    if (artistObjects.length > 2) {
+        const nameChars = artistObjects.reduce((sum, artist) => sum + artist.name.length, 0);
+        const separatorChars = (artistObjects.length - 1) * 2; // All separating ", " between the artists
 
         if (nameChars + separatorChars > MAX_CHARS) {
             // Here we have more than two artists, we have a char limit, and
@@ -35,7 +45,7 @@ function truncateArtistList(artists, othersLink)  {
             // ones as fit, e.g. "[artist],[artist] and others"
             let charsUsed = 0;
 
-            const truncatedArtists = artistsMapped
+            const artistObjectsTruncated = artistObjects
                 .filter(artist => {
                     if (charsUsed === 0) {
                         charsUsed += artist.name.length;
@@ -46,23 +56,13 @@ function truncateArtistList(artists, othersLink)  {
                     return charsUsed < MAX_CHARS;
                 });
 
-            const rArtists = truncatedArtists
-                .map(artist => {
-                    const url = artist.externalPage ?? `${rootPrefix}${artist.url}${indexSuffix}`;
-                    return `<a href="${url}">${artist.name}</a>`;
-                })
-                .join(", ");
+            const rArtists = artistObjectsTruncated.map(renderArtist).join(", ");
 
             return BROWSER_JS_T.xxxAndOthers(rArtists, othersLink);
         }
     }
 
-    return artistsMapped
-        .map(artist => {
-            const url = artist.externalPage ?? `${rootPrefix}${artist.url}${indexSuffix}`;
-            return `<a href="${url}">${artist.name}</a>`;
-        })
-        .join(", ");
+    return artistObjects.map(renderArtist).join(", ");
 }
 
 function appendMultitrack(release) {

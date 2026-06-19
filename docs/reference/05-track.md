@@ -44,9 +44,10 @@ page).
 
 If your audio file is not tagged, or the tags contain inaccurate values, or
 for any other reason, you can use the `track_artists` option to explicitly
-set one or multiple artists for the track. Note that this can implicitly
-affect the main artists of a parent multitrack release (which can be explicitly
-set with the [ref:multitrack.artists] setting in the [ref:multitrack.eno] manifest too).
+set one or multiple artists for the track. Note that for tracks inside a
+multitrack release this can implicitly affect the artists of the multitrack
+release (which can be explicitly set with the[ref:multitrack.artists] setting
+in the [ref:multitrack.eno] manifest too).
 
 To set a single artist for a track:
 

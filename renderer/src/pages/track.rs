@@ -299,34 +299,55 @@ pub fn track_html(
         primary_actions.push(download_link);
     }
 
-    let artists = list_track_artists(
-        build,
-        index_suffix,
-        root_prefix,
-        site,
-        Truncation::Pass,
-        track
-    );
+    // If a more text exists we render the more section (if not we apply
+    // further criteria afterwards)
+    let mut render_more_section = track.more.is_some();
 
-    let artists_truncation = Truncation::Truncate {
-        max_chars: 80,
-        others_link: String::from("#more")
+    let artists;
+    let artists_truncated;
+
+    if site.artist_attribution {
+        let artist_list = list_track_artists(
+            build,
+            index_suffix,
+            root_prefix,
+            site,
+            Truncation::Pass,
+            track
+        );
+
+        let artists_truncation = Truncation::Truncate {
+            max_chars: 80,
+            others_link: String::from("#more")
+        };
+
+        let artist_list_truncated = list_track_artists(
+            build,
+            index_suffix,
+            root_prefix,
+            site,
+            artists_truncation,
+            track
+        );
+
+        // If the artists were truncated in the header area, we need to render
+        // them in full in the more section, which we then need to render in
+        // general.
+        render_more_section = render_more_section || artist_list_truncated.truncated;
+
+        artists = format!(r#"<div class="release_artists">{artist_list}</div>"#);
+        artists_truncated = format!(r#"<div class="release_artists">{artist_list_truncated}</div>"#);
+    } else {
+        artists = String::new();
+        artists_truncated = String::new();
     };
 
-    let artists_truncated = list_track_artists(
-        build,
-        index_suffix,
-        root_prefix,
-        site,
-        artists_truncation,
-        track
-    );
-
-    let r_more = if track.more.is_some() || artists_truncated.truncated {
+    let r_more = if render_more_section  {
         let more_label = match &track.more_label {
             Some(label) => label,
             None => *translations.more
         };
+
         let more_icon = faircamp_icons::more(Some(&translations.more));
         let more_link = formatdoc!(r##"
             <a class="more" href="#more">
@@ -350,7 +371,7 @@ pub fn track_html(
                     <div class="page_more">
                         <div class="release_info">
                             <h1>{track_title_escaped}</h1>
-                            <div class="release_artists">{artists}</div>
+                            {artists}
                         </div>
                         {r_more}
                     </div>
@@ -500,7 +521,7 @@ pub fn track_html(
                         <span class="number">{track_number_formatted}</span>
                         {track_title_with_unlisted_badge}
                     </h1>
-                    <div class="release_artists">{artists_truncated}</div>
+                    {artists_truncated}
                     {r_primary_actions}
                     {synopsis}
                     {r_secondary_actions}

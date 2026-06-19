@@ -417,16 +417,9 @@ fn render_multitrack_feeds(
 
         let mut authors = Vec::new();
 
-        for artist in &multitrack.main_artists {
+        for artist in &multitrack.artists {
             let author = AtomAuthor::from_lookup(artist, base_url, site);
             authors.push(author);
-        }
-
-        if site.show_support_artists {
-            for artist in &multitrack.support_artists {
-                let author = AtomAuthor::from_lookup(artist, base_url, site);
-                authors.push(author);
-            }
         }
 
         let entries = public_tracks_in_feed_order

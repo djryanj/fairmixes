@@ -59,20 +59,16 @@ pub fn debug_site(site: &Site) {
                         let r_multitrack_formats = format!("({} multitrack formats)", multitrack.download_formats().len());
                         // TODO: Somewhere restore "{} track formats" track.download_formats.len() information (Enumerate tracks probably!)
 
-                        let (main_artists, support_artists) = multitrack.artists(site);
+                        let artists = multitrack.artists(site);
 
-                        let r_main_artists = match main_artists.is_empty() {
+                        let r_artists = match artists.is_empty() {
                             true => String::from("Empty"),
-                            false => main_artists.join(", ")
-                        };
-                        let r_support_artists = match support_artists.is_empty() {
-                            true => String::from("Empty"),
-                            false => support_artists.join(", ")
+                            false => artists.join(", ")
                         };
 
                         let title = multitrack.title();
 
-                        format!("\n- Title: {title}\n  Main Artists: {r_main_artists}\n  Support Artists: {r_support_artists}\n  Downloads: {r_download_access}\n Download Formats: {r_multitrack_formats}", )
+                        format!("\n- Title: {title}\n  Artists: {r_artists}\n  Downloads: {r_download_access}\n Download Formats: {r_multitrack_formats}", )
                     }
                     ReleaseRef::Track(track) => {
                         let r_download_access = match track.download_access() {

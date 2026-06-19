@@ -131,37 +131,19 @@ Dave Winer – One enclosure per item or multiple?: http://scripting.com/2017/05
 The RSS Blog – Multi-Enclosures, Part I: https://rssweblog.com/?guid=20070520140855
 The RSS Blog – Multi-Enclosures, Part II: https://rssweblog.com/?guid=20070522234541
 
-## Steps/algorithm to arrive at release.main_artists, release.support_artists
+## Steps to determine the artists of at multitrack release
 
-A release has *main artist(s)* and *support artist(s)*. Picture e.g. a
-release with ten tracks by Alice, where on one track she collaborated with
-Bob. That makes Alice the main artist, and Bob a support artist on the
-release.
+Faircamp uses the following cascade of conditions to determine the artists of
+a multitrack release, with the first that applies outranking the ones below
+in priority:
 
-Faircamp uses the following cascade of conditions to determine main and
-support artists, with the first that applies outranking the ones below in
-priority:
-- Manifest options `release.artist`, `release.artists`
-  (`release.support_artist` and `release.support_artists` are *planned*
-  to be added soon but don't exist yet)
-- `Album Artist` tag (if present on any audio file(s) in the release)
-  adds the given artist to the main artists
-- If no `Album Artist` tag is present on any track, the artist encountered
-  in the `Artist` tag on the highest number of tracks will be the main
-  artist (the others will appear as support artists), in case of a tie,
-  all artists with the same highest number of track appearances will
-  become main artists.
-
-## Steps/algorithm to arrive at catalog.artist
-
-In *artist mode* (the default), one artist is made the *catalog artist*. If
-there are multiple artists across all releases/tracks the following is the
-logic to automatically arrive at the catalog artist:
-
-- Pick the artist that is a main artist on the highest number of releases
-- In case of a tie, pick the artist among the tied ones that has the highest
-  number of track associated with them
-- If there's yet another tie, abritrarily pick the first one of the tied
+- Explicitly specified `artists` in the manifest are considered first
+- Any `Album Artist` tag encountered on one of the audio file(s) in the
+  release adds the given artist to the multitrack artists
+- If no `Album Artist` tag is present on any track, the artist encountered in
+  the `Artist` tag on the highest number of tracks will be the release artist.
+  In case of a tie, all artists with the same highest number of track
+  appearances will become release artists.
 
 ## Track numbers considered an optional, explicit choice
 
@@ -195,6 +177,8 @@ terms of implementation and designing/exposing it in a way that is
 intuitively understandable from a user perspective).
 
 ## Visibility considerations around unlisted releases
+
+<!-- TODO: Update for 2.0 -->
 
 - Unlisted releases are not listed anywhere, that means neither on the
   home/index/releases page, nor on any artist's page

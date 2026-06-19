@@ -11,6 +11,7 @@ use crate::{
     CacheOptimization,
     Context,
     Emitter,
+    EnabledBool,
     Error,
     ErrorCollector,
     Flag,
@@ -28,6 +29,7 @@ use crate::{
 
 #[derive(Clone, Debug)]
 pub struct SiteSettings {
+    pub artist_attribution: Setting<MaybeScopedSetting, EnabledBool>,
     /// Files specified through the site_assets option that are meant to be
     /// included in the build, e.g. to reference/include them from custom
     /// site_metadata.
@@ -49,6 +51,7 @@ pub struct SiteSettings {
 
 impl SiteSettings {
     pub const ALLOWED_KEYS: &[&str] = &[
+        "artist_attribution",
         "assets",
         "base_url",
         "cache_optimization",
@@ -63,6 +66,7 @@ impl SiteSettings {
     ];
 
     pub fn emit(&self, emitter: &mut Emitter) {
+        self.artist_attribution.emit(emitter);
         self.assets.emit(emitter);
         self.base_url.emit(emitter);
         self.cache_optimization.emit(emitter);
@@ -80,6 +84,7 @@ impl SiteSettings {
         let scope = Scope::Site;
 
         SiteSettings {
+            artist_attribution: Setting::new("artist_attribution", scope),
             assets: Setting::new("assets", scope),
             base_url: Setting::new("base_url", scope),
             cache_optimization: Setting::new("cache_optimization", scope),
@@ -104,6 +109,7 @@ impl SiteSettings {
         key: &str
     ) -> Result<(), UnrecognizedOptionError> {
         match key {
+            "artist_attribution" => self.artist_attribution.from_manifest(element, explicit_scope),
             "assets" => {
                 self.assets.from_manifest_extended(
                     cache,
@@ -140,6 +146,7 @@ impl ErrorCollector for SiteSettings {
         errors: &mut Vec<Error>,
         source_path: &SourcePath
     ) {
+        self.artist_attribution.collect_errors(errors, source_path);
         self.assets.collect_errors(errors, source_path);
         self.base_url.collect_errors(errors, source_path);
         self.cache_optimization.collect_errors(errors, source_path);
@@ -154,6 +161,7 @@ impl ErrorCollector for SiteSettings {
     }
 
     fn count_errors(&self, count: &mut usize) {
+        self.artist_attribution.count_errors(count);
         self.assets.count_errors(count);
         self.base_url.count_errors(count);
         self.cache_optimization.count_errors(count);

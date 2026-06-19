@@ -999,6 +999,7 @@ pub fn persist_site(
                 let site_settings = &mut site_mut.manifest.settings.site;
 
                 match id.setting_id {
+                    SettingId::ArtistAttribution => persist_value(index, &mut site_settings.artist_attribution, &value),
                     SettingId::Assets => {
                         persist_value_extended(
                             &gui_context.cache,

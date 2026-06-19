@@ -28,7 +28,7 @@ use crate::{
 
 impl MultitrackSettingsData {
     pub fn with_default_chains(
-        derived_main_artists: Vec<String>,
+        derived_artists: Vec<String>,
         derived_title: Option<String>,
         id: &IdBuilder,
         multitrack_default_chains: &MultitrackDefaultChains,
@@ -36,10 +36,10 @@ impl MultitrackSettingsData {
     ) -> MultitrackSettingsData {
         let id = id.with_context(ContextId::Locals);
 
-        let artists_tag_default = if derived_main_artists.is_empty() {
+        let artists_tag_default = if derived_artists.is_empty() {
             None
         } else {
-            Some(derived_main_artists)
+            Some(derived_artists)
         };
 
         let artists = OptionData::with_default_chain_and_tag_default(

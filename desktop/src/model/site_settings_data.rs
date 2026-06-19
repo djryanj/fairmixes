@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Simon Repp
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-use faircamp_core::SiteSettings;
+use faircamp_core::{EnabledBool, SiteSettings};
 
 use crate::{
     ContextId,
@@ -17,6 +17,12 @@ impl SiteSettingsData {
         site_settings: &SiteSettings
     ) -> SiteSettingsData {
         let id = id.with_context(ContextId::Locals);
+
+        let artist_attribution = OptionData::with_system_default(
+            id.for_setting(SettingId::ArtistAttribution),
+            &site_settings.artist_attribution,
+            Some(EnabledBool::Enabled)
+        );
 
         let assets = OptionData::without_any_defaults(
             id.for_setting(SettingId::Assets),
@@ -71,6 +77,7 @@ impl SiteSettingsData {
         );
 
         SiteSettingsData {
+            artist_attribution,
             assets,
             base_url,
             clean_urls,

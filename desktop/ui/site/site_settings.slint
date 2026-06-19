@@ -92,6 +92,22 @@ export component SiteSettings inherits Pane {
             option_labels: Globals.site_languages.labels;
             option_values: Globals.site_languages.values;
         }
+
+        Select {
+            docs: SiteDocs.artist_attribution;
+            label: @tr("Artist Attribution (Display artist names next to releases and tracks)");
+            option: EditorState.site.site_settings.artist_attribution;
+
+            option_labels: [
+                @tr("Enabled"),
+                @tr("Disabled")
+            ];
+
+            option_values: [
+                "enabled",
+                "disabled"
+            ];
+        }
     }
 
     // Links

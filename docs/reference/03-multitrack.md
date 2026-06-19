@@ -82,18 +82,18 @@ well, so it can also be "Cover.jpg", for instance.
 
 If your audio files are not tagged, or the tags contain inaccurate values, or
 for any other reason, you can use the `artists` option to explicitly set one
-or multiple main artists for this multitrack release. Note that this does not
-set the artists on the tracks themselves (for this use the
-[ref:track.artists] setting) but rather the "album artists", so to speak.
+or multiple artists for this multitrack release. Note that this does not set
+the artists on the tracks themselves (for this use the [ref:track.artists]
+setting) but rather the "album artists", so to speak.
 
-To set a single main artist for a multitrack release:
+To set a single artist for a multitrack release:
 
 ```eno
 artists:
 - Alice
 ```
 
-To set multiple main artist for a multitrack release:
+To set multiple artist for a multitrack release:
 
 ```eno
 artists:

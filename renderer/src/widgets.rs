@@ -396,13 +396,9 @@ pub fn link_action(link: &Link, translations: &Translations) -> String {
     }
 }
 
-/// Render the artists of a multitrack release in the style of "Alice, Bob", where each
-/// (Alice, Bob) can be a link too, depending on the multitrack release and site.
-/// In *label mode*, all main artists of a release are shown and linked to
-/// their artist page. In *artist mode*, only the catalog artist is ever
-/// linked (to the site's homepage in this case). Whether support artists are
-/// listed depends on the catalog settings, by default they are not. The
-/// catalog artist and main artists are always sorted first, in that order.
+/// Render the artists of a multitrack release in the style of "Alice, Bob",
+/// where each(Alice, Bob) can be a link too, depending on the multitrack
+/// release and site.
 pub fn list_multitrack_artists(
     build: &Build,
     index_suffix: IndexSuffix,
@@ -411,17 +407,17 @@ pub fn list_multitrack_artists(
     site: &ProcSite,
     truncation: Truncation
 ) -> TruncatedList {
-    let mut main_artists_sorted = multitrack.main_artists
+    let mut artists_sorted = multitrack.artists
         .iter()
         .map(|artist| get_artist(site, artist))
         .collect::<Vec<ArtistLookup>>();
 
-    // Sort so a potential artist associated with the index page comes first
-    main_artists_sorted.sort_by(|artist_a, artist_b| {
+    // Sort so a potential artist associated with the homepage comes first
+    artists_sorted.sort_by(|artist_a, artist_b| {
         if artist_a.homepage() {
-            return Ordering::Less;
+            Ordering::Less
         } else if artist_b.homepage() {
-            return Ordering::Greater;
+            Ordering::Greater
         } else {
             Ordering::Equal
         }
@@ -429,7 +425,7 @@ pub fn list_multitrack_artists(
 
     let mut truncatable_items: Vec<TruncatableMarkup> = Vec::new();
 
-    for artist in &main_artists_sorted {
+    for artist in &artists_sorted {
         let name_length = artist.name().chars().count();
         let name_escaped = html_escape_outside_attribute(artist.name());
 
@@ -485,79 +481,6 @@ pub fn list_multitrack_artists(
         };
 
         truncatable_items.push(truncatable_markup);
-    }
-
-    if site.label_mode && site.feature_support_artists {
-        for artist in &multitrack.support_artists {
-            let artist = get_artist(site, artist);
-
-            let name_length = artist.name().chars().count();
-            let name_escaped = html_escape_outside_attribute(artist.name());
-
-            if let Some(link) = &artist.external_page() {
-                let external_artist_link = format!(r#"<a href="{link}" target="_blank">{name_escaped}</a>"#);
-
-                let truncatable_markup = TruncatableMarkup {
-                    name_length,
-                    name_markup: external_artist_link
-                };
-
-                truncatable_items.push(truncatable_markup);
-
-                continue;
-            } else if !artist.unlisted() {
-                if let Some(permalink) = &artist.permalink() {
-                    let artist_link = format!(r#"<a href="{root_prefix}{permalink}{index_suffix}">{name_escaped}</a>"#);
-
-                    let truncatable_markup = TruncatableMarkup {
-                        name_length,
-                        name_markup: artist_link
-                    };
-
-                    truncatable_items.push(truncatable_markup);
-
-                    continue;
-                }
-            }
-
-            // Fall back to plain representation
-
-            let truncatable_markup = TruncatableMarkup {
-                name_length,
-                name_markup: name_escaped
-            };
-
-            truncatable_items.push(truncatable_markup);
-        }
-    } else if site.show_support_artists {
-        for artist in &multitrack.support_artists {
-            let artist = get_artist(site, artist);
-
-            let name_length = artist.name().chars().count();
-            let name_escaped = html_escape_outside_attribute(artist.name());
-
-            if let Some(link) = &artist.external_page() {
-                let external_artist_link = format!(r#"<a href="{link}" target="_blank">{name_escaped}</a>"#);
-
-                let truncatable_markup = TruncatableMarkup {
-                    name_length,
-                    name_markup: external_artist_link
-                };
-
-                truncatable_items.push(truncatable_markup);
-
-                continue;
-            }
-
-            // Fall back to plain representation
-
-            let truncatable_markup = TruncatableMarkup {
-                name_length,
-                name_markup: name_escaped
-            };
-
-            truncatable_items.push(truncatable_markup);
-        }
     }
 
     truncate_artist_list(
@@ -808,7 +731,7 @@ pub fn releases(
 
                     let href = format!("{root_prefix}{multitrack_permalink}{index_suffix}");
 
-                    let artists = if site.label_mode {
+                    let artists = if site.artist_attribution {
                         let artists_truncation = Truncation::Truncate {
                             max_chars: 40,
                             others_link: format!("{href}#more")
@@ -852,7 +775,7 @@ pub fn releases(
 
                     let href = format!("{root_prefix}{track_permalink}{index_suffix}");
 
-                    let artists = if site.label_mode {
+                    let artists = if site.artist_attribution {
                         let artists_truncation = Truncation::Truncate {
                             max_chars: 40,
                             others_link: format!("{href}#more")
@@ -1015,62 +938,53 @@ pub fn truncate_artist_list(
     truncatable_items: Vec<TruncatableMarkup>,
     truncation: Truncation
 ) -> TruncatedList {
-    if truncatable_items.len() > 2 {
-        if let Truncation::Truncate { max_chars, others_link } = truncation {
-            let name_chars: usize = truncatable_items.iter().map(|item| item.name_length).sum();
-            let separator_chars = (truncatable_items.len() - 1) * 2; // All separating ", " between the artists
+    if truncatable_items.len() > 2 &&
+        let Truncation::Truncate { max_chars, others_link } = truncation
+    {
+        let name_chars: usize = truncatable_items.iter().map(|item| item.name_length).sum();
+        let separator_chars = (truncatable_items.len() - 1) * 2; // All separating ", " between the artists
 
-            if name_chars + separator_chars > max_chars {
-                // Here we have more than two artists, we have a char limit,
-                // and we cannot fit all artists within the limit, thus
-                // we truncate the list.
+        if name_chars + separator_chars > max_chars {
+            // Here we have more than two artists, we have a char limit,
+            // and we cannot fit all artists within the limit, thus
+            // we truncate the list: We show at least one artist, then as many
+            // additional ones as fit, e.g. "[artist],[artist] and
+            // more"
 
-                if site.label_mode {
-                    // In label mode we show at least one artist, then as many
-                    // additional ones as fit, e.g. "[artist],[artist] and
-                    // more"
-                    let mut chars_used = 0;
-                    let truncated_items = truncatable_items
-                        .into_iter()
-                        .filter(|item| {
-                            if chars_used == 0 {
-                                chars_used += item.name_length;
-                                return true;
-                            }
+            // TODO: Potentially introduce an additional "importance" property
+            // and sort artists based on that before we truncate. This could
+            // be used to ensure that an artist that is associated with most
+            // tracks is more likely to be shown, while an artist that is
+            // only featured on a single track is more likely to be included
+            // in the "and others" summarization.
 
-                            chars_used += item.name_length;
-                            chars_used < max_chars
-                        });
+            let mut chars_used = 0;
+            let truncated_items = truncatable_items
+                .into_iter()
+                .filter(|item| {
+                    if chars_used == 0 {
+                        chars_used += item.name_length;
+                        return true;
+                    }
 
-                    let r_items = truncated_items
-                        .into_iter()
-                        .map(|item| item.name_markup).collect::<Vec<String>>()
-                        .join(", ");
+                    chars_used += item.name_length;
+                    chars_used < max_chars
+                });
 
-                    let html = build.locale.translations.xxx_and_others(
-                        &r_items,
-                        &others_link
-                    );
+            let r_items = truncated_items
+                .into_iter()
+                .map(|item| item.name_markup).collect::<Vec<String>>()
+                .join(", ");
 
-                    return TruncatedList {
-                        html,
-                        truncated: true
-                    };
-                }
+            let html = build.locale.translations.xxx_and_others(
+                &r_items,
+                &others_link
+            );
 
-                let html = build.locale.translations.xxx_and_others(
-                    &truncatable_items[0].name_markup,
-                    &others_link
-                );
-
-                // In artist mode we show only "[catalog artist] and others".
-                // Our sorting ensures the catalog artist is the first one,
-                // so we can just take that.
-                return TruncatedList {
-                    html,
-                    truncated: true
-                };
-            }
+            return TruncatedList {
+                html,
+                truncated: true
+            };
         }
     }
 

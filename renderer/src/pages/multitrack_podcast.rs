@@ -138,7 +138,7 @@ pub fn multitrack_podcast_html(
 
     let more_icon = faircamp_icons::more(Some(&translations.more));
 
-    let varying_track_artists = multitrack.varying_track_artists();
+    let show_track_artists = multitrack.varying_track_artists() && site.artist_attribution;
 
     let r_tracks = multitrack.public_tracks_in_track_order()
         .iter()
@@ -149,10 +149,10 @@ pub fn multitrack_podcast_html(
                 multitrack,
                 multitrack_prefix,
                 root_prefix,
+                show_track_artists,
                 site,
                 track,
-                translations,
-                varying_track_artists
+                translations
             );
 
             Some(track_html)
@@ -183,34 +183,54 @@ pub fn multitrack_podcast_html(
         primary_actions.push(download_link);
     }
 
-    let artists = list_multitrack_artists(
-        build,
-        index_suffix,
-        multitrack,
-        root_prefix,
-        site,
-        Truncation::Pass
-    );
+    // If a more text exists we render the more section
+    let mut render_more_section = multitrack.more.is_some();
 
-    let artists_truncation = Truncation::Truncate {
-        max_chars: 80,
-        others_link: String::from("#more")
+    let artists;
+    let artists_truncated;
+
+    if site.artist_attribution {
+        let artist_list = list_multitrack_artists(
+            build,
+            index_suffix,
+            multitrack,
+            root_prefix,
+            site,
+            Truncation::Pass
+        );
+
+        let artists_truncation = Truncation::Truncate {
+            max_chars: 80,
+            others_link: String::from("#more")
+        };
+
+        let artist_list_truncated = list_multitrack_artists(
+            build,
+            index_suffix,
+            multitrack,
+            root_prefix,
+            site,
+            artists_truncation
+        );
+
+        // If the artists were truncated in the header area, we need to render
+        // them in full in the more section, which we then need to render in
+        // general.
+        render_more_section = render_more_section || artist_list_truncated.truncated;
+
+        artists = format!(r#"<div class="release_artists">{artist_list}</div>"#);
+        artists_truncated = format!(r#"<div class="release_artists">{artist_list_truncated}</div>"#);
+    } else {
+        artists = String::new();
+        artists_truncated = String::new();
     };
 
-    let artists_truncated = list_multitrack_artists(
-        build,
-        index_suffix,
-        multitrack,
-        root_prefix,
-        site,
-        artists_truncation
-    );
-
-    let r_more = if multitrack.more.is_some() || artists_truncated.truncated {
+    let r_more = if render_more_section  {
         let more_label = match &multitrack.more_label {
             Some(label) => label,
             None => *translations.more
         };
+
         let more_link = formatdoc!(r##"
             <a class="more" href="#more">
                 {more_icon} {more_label}
@@ -233,7 +253,7 @@ pub fn multitrack_podcast_html(
                     <div class="page_more">
                         <div class="release_info">
                             <h1>{multitrack_title_escaped}</h1>
-                            <div class="release_artists">{artists}</div>
+                            {artists}
                         </div>
                         {r_more}
                     </div>
@@ -372,9 +392,9 @@ pub fn multitrack_podcast_html(
         None => String::new()
     };
 
-    let tall = if varying_track_artists { "tall" } else { "" };
+    let tall = if show_track_artists { "tall" } else { "" };
 
-    let compact_tall = if varying_track_artists {
+    let compact_tall = if show_track_artists {
         if multitrack.theme.waveforms.disabled() { "" } else { "tall" }
     } else {
         if multitrack.theme.waveforms.disabled() { "compact" } else { "" }
@@ -392,7 +412,7 @@ pub fn multitrack_podcast_html(
                 <div class="cover">{cover}</div>
                 <div class="abstract">
                     <h1>{multitrack_title_with_unlisted_badge}</h1>
-                    <div class="release_artists">{artists_truncated}</div>
+                    {artists_truncated}
                     {r_primary_actions}
                     {synopsis}
                     {r_secondary_actions}
@@ -497,10 +517,10 @@ fn render_track(
     multitrack: &ProcMultitrack,
     multitrack_prefix: MultitrackPrefix,
     root_prefix: RootPrefix,
+    show_track_artists: bool,
     site: &ProcSite,
     track: &ProcTrack,
-    translations: &Translations,
-    varying_track_artists: bool
+    translations: &Translations
 ) -> String {
     let track_permalink = &track.permalink;
 
@@ -618,25 +638,24 @@ fn render_track(
 
     let track_title_escaped = html_escape_outside_attribute(&track.title);
 
-    let track_artists = match varying_track_artists {
-        true => {
-            let artists_truncation = Truncation::Truncate {
-                max_chars: 80,
-                others_link: format!("{root_prefix}{track_permalink}{index_suffix}")
-            };
+    let track_artists = if show_track_artists {
+        let artists_truncation = Truncation::Truncate {
+            max_chars: 80,
+            others_link: format!("{root_prefix}{track_permalink}{index_suffix}")
+        };
 
-            let artists_truncated = list_track_artists(
-                build,
-                index_suffix,
-                root_prefix,
-                site,
-                artists_truncation,
-                track
-            );
+        let artists_truncated = list_track_artists(
+            build,
+            index_suffix,
+            root_prefix,
+            site,
+            artists_truncation,
+            track
+        );
 
-            format!(r#"<div class="artists">{artists_truncated}</div>"#)
-        }
-        false => String::new()
+        format!(r#"<div class="artists">{artists_truncated}</div>"#)
+    } else{
+        String::new()
     };
 
     let r_more = if track.more.is_some() {

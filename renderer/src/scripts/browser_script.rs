@@ -132,9 +132,8 @@ fn multitrack_js_object(
 ) -> String {
     let mut multitrack_props = Vec::new();
 
-    // TODO: Transition to replacement property for label mode (`search.show_artists`?)
-    if site.label_mode {
-        let artists_joined = multitrack.main_artists
+    if site.artist_attribution {
+        let artists_joined = multitrack.artists
             .iter()
             .map(|artist| format!("'{artist}'"))
             .collect::<Vec<String>>()
@@ -169,11 +168,13 @@ fn multitrack_js_object(
     format!("{{{multitrack_props_joined}}}")
 }
 
-fn track_js_object(site: &ProcSite, track: &ProcTrack) -> String {
+fn track_js_object(
+    site: &ProcSite,
+    track: &ProcTrack
+) -> String {
     let mut track_props = Vec::new();
 
-    // TODO: Transition to replacement property for label mode (`search.show_artists`?)
-    if site.label_mode {
+    if site.artist_attribution {
         let artists_joined = track.artists
             .iter()
             .map(|artist| format!("'{artist}'"))

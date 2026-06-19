@@ -72,17 +72,10 @@ pub struct CatalogWithGroups<'a> {
 
 #[derive(Clone, Debug)]
 pub struct Site {
+    pub artists: Vec<Arc<Artist>>,
     pub dir_errors: Vec<String>,
     pub dirs: Vec<SiteSubdir>,
-    // TODO: Can we drop this?
-    /// Whether support artists should get their own
-    /// pages and be linked to them
-    pub feature_support_artists: bool,
-    // TODO: Can we drop this?
-    pub label_mode: bool,
-    pub main_artists: Vec<Arc<Artist>>,
-    pub manifest: Manifest<SiteManifest>,
-    pub show_support_artists: bool
+    pub manifest: Manifest<SiteManifest>
 }
 
 pub enum ReleaseArc {
@@ -207,6 +200,13 @@ impl Site {
                 }
             }
         }
+    }
+
+    pub fn artist_attribution(&self) -> bool {
+        self.manifest.settings.site.artist_attribution
+            .value()
+            .map(|enabled_bool| enabled_bool.into())
+            .unwrap_or(true)
     }
 
     /// Returns all artists on the site
@@ -410,6 +410,29 @@ impl Site {
 
     pub fn clean_urls(&self) -> bool {
         self.manifest.settings.site.clean_urls.is_set() || true
+    }
+
+    pub fn dealias_artists(&self, artists: &[String]) -> Vec<String> {
+        let mut artists_dealiased = Vec::new();
+
+        for artist in artists {
+            let mut replace = false;
+
+            for site_artist in self.artists() {
+                for false_alias in site_artist.false_aliases_ref() {
+                    if artist == false_alias {
+                        artists_dealiased.push(site_artist.name().to_string());
+                        replace = true;
+                    }
+                }
+            }
+
+            if !replace {
+                artists_dealiased.push(artist.to_string());
+            }
+        }
+
+        return artists_dealiased;
     }
 
     /// Checks the names and aliases of all artists in the catalog against
@@ -645,13 +668,10 @@ impl Site {
         let manifest = Manifest::new(SiteManifest::new());
 
         Site {
+            artists: Vec::new(),
             dir_errors: Vec::new(),
             dirs: Vec::new(),
-            feature_support_artists: false,
-            label_mode: false,
-            main_artists: Vec::new(),
-            manifest,
-            show_support_artists: false
+            manifest
         }
     }
 
