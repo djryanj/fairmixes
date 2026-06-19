@@ -3,12 +3,11 @@
 
 import { Button, DatePickerPopup, LineEdit } from "std-widgets.slint";
 
-import { DocsLink } from "docs_link.slint";
 import { Globals } from "globals.slint";
 import { DocsData, OptionData } from "model.slint";
-import { SavedHint } from "saved_hint.slint";
 
 import { Default } from "./default.slint";
+import { Header } from "./header.slint";
 
 // TODO: Currently still a non-functional draft, needs further work
 
@@ -36,7 +35,7 @@ export component DateField inherits VerticalLayout {
     function save(text: string) {
         if text.is-empty {
             if active_valid.is-empty {
-                saved_hint.trigger();
+                header.trigger_saved_hint();
                 edit_intent = false;
             } else {
                 let success = Globals.persist_set(
@@ -46,7 +45,7 @@ export component DateField inherits VerticalLayout {
                 );
 
                 if success {
-                    saved_hint.trigger();
+                    header.trigger_saved_hint();
                     edit_intent = false;
                 }
             }
@@ -58,7 +57,7 @@ export component DateField inherits VerticalLayout {
             );
 
             if success {
-                saved_hint.trigger();
+                header.trigger_saved_hint();
                 edit_intent = false;
             }
         }
@@ -66,23 +65,9 @@ export component DateField inherits VerticalLayout {
 
     spacing: 1rem;
 
-    HorizontalLayout {
-        alignment: space-between;
-
-        HorizontalLayout {
-            spacing: 1rem;
-
-            Text {
-                font-size: 1.1rem;
-                text: label;
-            }
-
-            saved_hint := SavedHint { }
-        }
-
-        DocsLink {
-            docs: docs;
-        }
+    header := Header {
+        docs: docs;
+        label: label;
     }
 
     for valid[index] in option.valid : HorizontalLayout {
@@ -207,7 +192,7 @@ export component DateField inherits VerticalLayout {
                 );
 
                 if success {
-                    saved_hint.trigger();
+                    header.trigger_saved_hint();
                     edit_intent = false;
                     line_edit.text = "";
                 }

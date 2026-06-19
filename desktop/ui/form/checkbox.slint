@@ -9,13 +9,18 @@ import { Globals } from "globals.slint";
 import { DocsData, OptionData } from "model.slint";
 import { SavedHint } from "saved_hint.slint";
 
+import { Explainer } from "./explainer.slint";
+
 export component Checkbox inherits VerticalLayout {
     in property <DocsData> docs;
+    in property <string> explainer;
     in property <string> label;
     in property <OptionData> option;
 
     property <string> active_valid: option.valid.length > 0 ? option.valid[option.valid.length - 1] : "";
     property <int> active_valid_index: option.valid.length > 0 ? option.valid.length - 1 : 0;
+
+    spacing: 1rem;
 
     debounced_save_hint := Debounced {
         triggered => saved_hint.trigger();
@@ -118,5 +123,9 @@ export component Checkbox inherits VerticalLayout {
                 );
             }
         }
+    }
+
+    if !explainer.is-empty : Explainer {
+        text: explainer;
     }
 }

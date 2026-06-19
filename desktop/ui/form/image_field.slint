@@ -3,10 +3,10 @@
 
 import { Button } from "std-widgets.slint";
 
-import { DocsLink } from "docs_link.slint";
 import { Globals } from "globals.slint";
 import { DocsData, OptionData } from "model.slint";
-import { SavedHint } from "saved_hint.slint";
+
+import { Header } from "./header.slint";
 
 export component ImageField inherits VerticalLayout {
     in property <DocsData> docs;
@@ -30,23 +30,9 @@ export component ImageField inherits VerticalLayout {
 
     spacing: 1rem;
 
-    HorizontalLayout {
-        alignment: space-between;
-
-        HorizontalLayout {
-            spacing: 1rem;
-
-            Text {
-                font-size: 1.1rem;
-                text: label;
-            }
-
-            saved_hint := SavedHint { }
-        }
-
-        DocsLink {
-            docs: docs;
-        }
+    header := Header {
+        docs: docs;
+        label: label;
     }
 
     for valid[index] in option.valid : HorizontalLayout {
@@ -104,7 +90,7 @@ export component ImageField inherits VerticalLayout {
                 let success = Globals.select_image(option.id);
 
                 if success {
-                    saved_hint.trigger();
+                    header.trigger_saved_hint();
                     edit_intent = false;
                 }
             }
@@ -132,7 +118,7 @@ export component ImageField inherits VerticalLayout {
                     );
 
                     if success {
-                        saved_hint.trigger();
+                        header.trigger_saved_hint();
                         edit_intent = false;
                     }
                 }

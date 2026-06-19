@@ -4,15 +4,16 @@
 import { Button, ComboBox, LineEdit } from "std-widgets.slint";
 
 import { Debounced } from "debounced.slint";
-import { DocsLink } from "docs_link.slint";
 import { Globals } from "globals.slint";
 import { DocsData, OptionData } from "model.slint";
-import { SavedHint } from "saved_hint.slint";
 
 import { Default } from "./default.slint";
+import { Explainer } from "./explainer.slint";
+import { Header } from "./header.slint";
 
 export component Select inherits VerticalLayout {
     in property <DocsData> docs;
+    in property <string> explainer;
     in property <string> label;
     in property <OptionData> option;
     in property <[string]> option_labels;
@@ -42,26 +43,12 @@ export component Select inherits VerticalLayout {
 
     debounced_save_hint := Debounced {
         delay: 1ms;
-        triggered => saved_hint.trigger();
+        triggered => header.trigger_saved_hint();
     }
 
-    HorizontalLayout {
-        alignment: space-between;
-
-        HorizontalLayout {
-            spacing: 1rem;
-
-            Text {
-                font-size: 1.1rem;
-                text: label;
-            }
-
-            saved_hint := SavedHint { }
-        }
-
-        DocsLink {
-            docs: docs;
-        }
+    header := Header {
+        docs: docs;
+        label: label;
     }
 
     for valid[index] in option.valid : HorizontalLayout {
@@ -217,5 +204,9 @@ export component Select inherits VerticalLayout {
                 );
             }
         }
+    }
+
+    if !explainer.is-empty : Explainer {
+        text: explainer;
     }
 }

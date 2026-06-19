@@ -3,7 +3,6 @@
 
 import { Button, CheckBox, Slider } from "std-widgets.slint";
 
-import { DocsLink } from "docs_link.slint";
 import { EditorSerde } from "editor_serde.slint";
 import { Globals } from "globals.slint";
 import {
@@ -12,7 +11,8 @@ import {
     EditorThemePalette,
     OptionData
 } from "model.slint";
-import { SavedHint } from "saved_hint.slint";
+
+import { Header } from "./header.slint";
 
 component BackgroundImage {
     property <string> local_value: value;
@@ -177,7 +177,7 @@ export component ThemePaint inherits VerticalLayout {
 
         if serialized.is-empty {
             if active_valid.is-empty {
-                saved_hint.trigger();
+                header.trigger_saved_hint();
                 edit_mode = false;
             } else {
                 let success = Globals.persist_set(
@@ -187,7 +187,7 @@ export component ThemePaint inherits VerticalLayout {
                 );
 
                 if success {
-                    saved_hint.trigger();
+                    header.trigger_saved_hint();
                     edit_mode = false;
                 }
             }
@@ -199,7 +199,7 @@ export component ThemePaint inherits VerticalLayout {
             );
 
             if success {
-                saved_hint.trigger();
+                header.trigger_saved_hint();
                 edit_mode = false;
             }
         }
@@ -207,23 +207,9 @@ export component ThemePaint inherits VerticalLayout {
 
     spacing: 1rem;
 
-    HorizontalLayout {
-        alignment: space-between;
-
-        HorizontalLayout {
-            spacing: 1rem;
-
-            Text {
-                font-size: 1.1rem;
-                text: label;
-            }
-
-            saved_hint := SavedHint { }
-        }
-
-        DocsLink {
-            docs: docs;
-        }
+    header := Header {
+        docs: docs;
+        label: label;
     }
 
     for valid[index] in option.valid : HorizontalLayout {
@@ -389,7 +375,7 @@ export component ThemePaint inherits VerticalLayout {
                     );
 
                     if success {
-                        saved_hint.trigger();
+                        header.trigger_saved_hint();
                         edit_mode = false;
                         theme_paint = empty_theme_paint;
                     }

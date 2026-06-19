@@ -1,0 +1,14 @@
+// SPDX-FileCopyrightText: 2026 Simon Repp
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+import { EditorColors } from "editor/editor_colors.slint";
+
+export component Explainer inherits HorizontalLayout {
+    in property <string> text;
+
+    Text {
+        color: EditorColors.f3;
+        text: text;
+        wrap: word-wrap;
+    }
+}

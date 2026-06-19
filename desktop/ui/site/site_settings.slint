@@ -25,18 +25,21 @@ export component SiteSettings inherits Pane {
     if EditorState.active_section == ActiveSection.Advanced : PaneInner {
         Checkbox {
             docs: SiteDocs.disable_faircamp_signature;
+            explainer: @tr("Removes faircamp's signature and version information in the site footer");
             label: @tr("Disable faircamp signature");
             option: EditorState.site.site_settings.disable_faircamp_signature;
         }
 
         Checkbox {
             docs: SiteDocs.clean_urls;
-            label: @tr("Clean URLs (shorter/prettier, but complicate offline viewing)");
+            explainer: @tr("Prettier site-internal links, but disadvantageous for archival and offline viewing");
+            label: @tr("Clean URLs");
             option: EditorState.site.site_settings.clean_urls;
         }
 
         Field {
             docs: SiteDocs.url_seed;
+            explainer: @tr("Randomizes your asset URLs to combat hot-linking – informed, careful use recommended");
             label: @tr("URL Seed");
             option: EditorState.site.site_settings.url_seed;
         }
@@ -46,6 +49,7 @@ export component SiteSettings inherits Pane {
     if EditorState.active_section == ActiveSection.AssetsAndMetadata : PaneInner {
         Checkbox {
             docs: SiteDocs.disable_favicon;
+            explainer: @tr("Use this before adding your own favicon, or when you don't want any");
             label: @tr("Disable default favicon");
             option: EditorState.site.site_settings.disable_favicon;
         }
@@ -74,12 +78,14 @@ export component SiteSettings inherits Pane {
 
         Field {
             docs: SiteDocs.title;
+            explainer: @tr("Displayed in the site header/footer, inside feeds, etc.");
             label: @tr("Title");
             option: EditorState.site.site_settings.title;
         }
 
         Field {
             docs: SiteDocs.base_url;
+            explainer: @tr("Required to enable embeds, feeds, playlists and platform integration features");
             label: @tr("Public site address");
             option: EditorState.site.site_settings.base_url;
             validation: FieldValidation.Url;
@@ -87,6 +93,7 @@ export component SiteSettings inherits Pane {
 
         Select {
             docs: SiteDocs.language;
+            explainer: @tr("Changes translations, language metadata, text direction, etc.");
             label: @tr("Language");
             option: EditorState.site.site_settings.language;
             option_labels: Globals.site_languages.labels;
@@ -95,7 +102,8 @@ export component SiteSettings inherits Pane {
 
         Select {
             docs: SiteDocs.artist_attribution;
-            label: @tr("Artist Attribution (Display artist names next to releases and tracks)");
+            explainer: @tr("Display artists next to releases and tracks");
+            label: @tr("Artist Attribution");
             option: EditorState.site.site_settings.artist_attribution;
 
             option_labels: [

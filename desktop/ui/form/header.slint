@@ -1,0 +1,32 @@
+// SPDX-FileCopyrightText: 2026 Simon Repp
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+import { DocsLink } from "docs_link.slint";
+import { EditorColors } from "editor/editor_colors.slint";
+import { DocsData } from "model.slint";
+import { SavedHint } from "saved_hint.slint";
+
+export component Header inherits HorizontalLayout {
+    callback trigger_saved_hint <=> saved_hint.trigger;
+
+    in property <DocsData> docs;
+    in property <string> label;
+
+    alignment: space-between;
+
+    HorizontalLayout {
+        spacing: 1rem;
+
+        Text {
+            font-size: 1.1rem;
+            font-weight: 600;
+            text: label;
+        }
+
+        saved_hint := SavedHint { }
+    }
+
+    DocsLink {
+        docs: docs;
+    }
+}

@@ -4,13 +4,12 @@
 import { Button, TextEdit } from "std-widgets.slint";
 
 import { Debounced } from "debounced.slint";
-import { DocsLink } from "docs_link.slint";
 import { Globals } from "globals.slint";
 import { DocsData, OptionData } from "model.slint";
-import { SavedHint } from "saved_hint.slint";
 import { Validation } from "validation.slint";
 
 import { Default } from "./default.slint";
+import { Header } from "./header.slint";
 
 export enum MultilineFieldValidation {
     None,
@@ -68,26 +67,12 @@ export component MultilineField inherits VerticalLayout {
     // clear confirm/cancel flows in place) - snappier without!? (or is it too much then?)
     debounced_save_hint := Debounced {
         delay: 1ms;
-        triggered => saved_hint.trigger();
+        triggered => header.trigger_saved_hint();
     }
 
-    HorizontalLayout {
-        alignment: space-between;
-
-        HorizontalLayout {
-            spacing: 1rem;
-
-            Text {
-                font-size: 1.1rem;
-                text: label;
-            }
-
-            saved_hint := SavedHint { }
-        }
-
-        DocsLink {
-            docs: docs;
-        }
+    header := Header {
+        docs: docs;
+        label: label;
     }
 
     for valid[index] in option.valid : HorizontalLayout {

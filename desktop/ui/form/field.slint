@@ -3,13 +3,13 @@
 
 import { Button, LineEdit } from "std-widgets.slint";
 
-import { DocsLink } from "docs_link.slint";
 import { Globals } from "globals.slint";
 import { DocsData, OptionData } from "model.slint";
-import { SavedHint } from "saved_hint.slint";
 import { Validation } from "validation.slint";
 
 import { Default } from "./default.slint";
+import { Explainer } from "./explainer.slint";
+import { Header } from "./header.slint";
 
 export enum FieldValidation {
     Date,
@@ -23,6 +23,7 @@ export enum FieldValidation {
 
 export component Field inherits VerticalLayout {
     in property <DocsData> docs;
+    in property <string> explainer;
     in property <string> label;
     in property <InputType> input_type: text;
     in property <OptionData> option;
@@ -50,10 +51,12 @@ export component Field inherits VerticalLayout {
     // displaying it and also using it to enable/disable save functionality.
     property <string> validation_error;
 
+    spacing: 1rem;
+
     function save(text: string) {
         if text.is-empty {
             if active_valid.is-empty {
-                saved_hint.trigger();
+                header.trigger_saved_hint();
                 edit_intent = false;
             } else {
                 let success = Globals.persist_set(
@@ -63,7 +66,7 @@ export component Field inherits VerticalLayout {
                 );
 
                 if success {
-                    saved_hint.trigger();
+                    header.trigger_saved_hint();
                     edit_intent = false;
                 }
             }
@@ -75,31 +78,15 @@ export component Field inherits VerticalLayout {
             );
 
             if success {
-                saved_hint.trigger();
+                header.trigger_saved_hint();
                 edit_intent = false;
             }
         }
     }
 
-    spacing: 1rem;
-
-    HorizontalLayout {
-        alignment: space-between;
-
-        HorizontalLayout {
-            spacing: 1rem;
-
-            Text {
-                font-size: 1.1rem;
-                text: label;
-            }
-
-            saved_hint := SavedHint { }
-        }
-
-        DocsLink {
-            docs: docs;
-        }
+    header := Header {
+        docs: docs;
+        label: label;
     }
 
     for valid[index] in option.valid : HorizontalLayout {
@@ -279,7 +266,7 @@ export component Field inherits VerticalLayout {
                 );
 
                 if success {
-                    saved_hint.trigger();
+                    header.trigger_saved_hint();
                     edit_intent = false;
                     line_edit.text = "";
                     validation_error = "";
@@ -332,5 +319,9 @@ export component Field inherits VerticalLayout {
                 );
             }
         }
+    }
+
+    if !explainer.is-empty : Explainer {
+        text: explainer;
     }
 }

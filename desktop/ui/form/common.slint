@@ -158,6 +158,7 @@ export component Feeds inherits PresetOrCustomSelection {
 }
 
 export component Homepage inherits Checkbox {
+    explainer: @tr("Makes this the homepage of your site – can only be used once");
     label: @tr("Homepage");
 }
 
@@ -232,6 +233,7 @@ export component Numbering inherits Select {
 }
 
 export component Offline inherits Checkbox {
+    explainer: @tr("Entirely skip this entity when generating the site");
     label: @tr("Offline");
 }
 
@@ -401,6 +403,7 @@ export component Title inherits Field {
 }
 
 export component Unlisted inherits Checkbox {
+    explainer: @tr("Do no publicly link to this entity – viewing requires knowing the URL");
     label: @tr("Unlisted");
 }
 

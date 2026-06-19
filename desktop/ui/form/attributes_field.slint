@@ -3,13 +3,12 @@
 
 import { Button, LineEdit } from "std-widgets.slint";
 
-import { DocsLink } from "docs_link.slint";
 import { Globals } from "globals.slint";
 import { AttributeData, DocsData, OptionData } from "model.slint";
-import { SavedHint } from "saved_hint.slint";
 import { Validation } from "validation.slint";
 
 import { Default } from "./default.slint";
+import { Header } from "./header.slint";
 
 export enum AttributesFieldValidation {
     DownloadLinks,
@@ -107,7 +106,7 @@ export component AttributesField inherits VerticalLayout {
 
         if serialized.is-empty {
             if active_valid.is-empty {
-                saved_hint.trigger();
+                header.trigger_saved_hint();
                 edit_intent = false;
             } else {
                 let success = Globals.persist_set(
@@ -117,7 +116,7 @@ export component AttributesField inherits VerticalLayout {
                 );
 
                 if success {
-                    saved_hint.trigger();
+                    header.trigger_saved_hint();
                     edit_intent = false;
                 }
             }
@@ -129,7 +128,7 @@ export component AttributesField inherits VerticalLayout {
             );
 
             if success {
-                saved_hint.trigger();
+                header.trigger_saved_hint();
                 edit_intent = false;
             }
         }
@@ -137,23 +136,9 @@ export component AttributesField inherits VerticalLayout {
 
     spacing: 1rem;
 
-    HorizontalLayout {
-        alignment: space-between;
-
-        HorizontalLayout {
-            spacing: 1rem;
-
-            Text {
-                font-size: 1.1rem;
-                text: label;
-            }
-
-            saved_hint := SavedHint { }
-        }
-
-        DocsLink {
-            docs: docs;
-        }
+    header := Header {
+        docs: docs;
+        label: label;
     }
 
     for valid[index] in option.valid : HorizontalLayout {
@@ -322,7 +307,7 @@ export component AttributesField inherits VerticalLayout {
                     );
 
                     if success {
-                        saved_hint.trigger();
+                        header.trigger_saved_hint();
                         edit_intent = false;
                         attributes = empty_attributes;
                         validation_error = "";
