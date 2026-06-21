@@ -13,6 +13,8 @@ use slint::{
     VecModel
 };
 
+use faircamp_version::VERSION_ADAPTIVE_PATCH;
+
 use crate::{
     BookmarkData,
     LauncherActions,
@@ -76,6 +78,7 @@ pub fn run() {
     slint::select_bundled_translation(&active_language_code).unwrap();
 
     launcher_window.set_languages(languages());
+    launcher_window.set_version(VERSION_ADAPTIVE_PATCH.into());
 
     let active_language = LANGUAGES
         .iter()

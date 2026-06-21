@@ -133,7 +133,7 @@ pub fn bind_view_dashboard(
 
     editor_actions.on_view_dashboard(move || {
         let site = gui_context.site_ref();
-        let dashboard_data = DashboardData::from(&gui_context.context, &*site);
+        let dashboard_data = DashboardData::from(&*site);
 
         let editor_window = editor_window_weak.unwrap();
         let editor_state = editor_window.global::<EditorState>();

@@ -8,12 +8,12 @@ use slint::{
     VecModel
 };
 
-use faircamp_core::{Context, Site};
+use faircamp_core::Site;
 
 use crate::DashboardData;
 
 impl DashboardData {
-     pub fn from(context: &Context, site: &Site) -> DashboardData {
+     pub fn from(site: &Site) -> DashboardData {
         let check = site.check();
 
         let errors = check.errors

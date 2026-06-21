@@ -3,6 +3,7 @@
 
 import { Button } from "std-widgets.slint";
 
+import { EditorColors } from "editor/editor_colors.slint";
 import { Link } from "link.slint";
 import { Globals } from "globals.slint";
 
@@ -10,52 +11,65 @@ export component AboutWindow inherits Window {
     callback close;
     pure callback splash_image() -> image;
 
+    in property <string> version;
+
     icon: @image-url("../../../assets/favicon.svg");
     no-frame: true;
-    preferred-height: 480px;
-    preferred-width: 720px;
-    title: "Faircamp";
+    title: @tr("About Faircamp");
+
+    FocusScope {
+        KeyBinding {
+            activated => close();
+            keys: @keys(Escape);
+        }
+    }
 
     TouchArea {
         clicked => close();
     }
 
-    VerticalLayout {
-        spacing: 10px;
+    Rectangle {
+        background: EditorColors.b1;
+        border-color: EditorColors.b2;
+        border-width: 1px;
 
-        Image {
-            accessible-role: none;
-            image-fit: cover;
-            source: splash_image();
-        }
+        VerticalLayout {
+            padding: 1px;
 
-        HorizontalLayout {
-            alignment: space-between;
-
-            HorizontalLayout {
-                spacing: 10px;
-
-                Link {
-                    text: "Website";
-
-                    clicked => Globals.open_url("https://faircamp.org");
-                }
-
-                Link {
-                    text: "Donate on ko-fi";
-
-                    clicked => Globals.open_url("https://ko-fi.com/simonrepp");
-                }
-
-                Link {
-                    text: "Donate on Liberapay";
-
-                    clicked => Globals.open_url("https://liberapay.com/simonrepp");
-                }
+            Image {
+                accessible-role: none;
+                height: 320px;
+                image-fit: cover;
+                source: splash_image();
+                width: 800px;
             }
 
-            Text {
-                text: "Faircamp 2.0 Alpha Preview";
+            HorizontalLayout {
+                alignment: space-between;
+                padding: 1.4rem;
+
+                HorizontalLayout {
+                    spacing: 1.4rem;
+
+                    Link {
+                        activated => Globals.open_url("https://faircamp.org");
+                        text: "Website";
+                    }
+
+                    Link {
+                        activated => Globals.open_url("https://ko-fi.com/simonrepp");
+                        text: "Donate on ko-fi";
+                    }
+
+                    Link {
+                        activated => Globals.open_url("https://liberapay.com/simonrepp");
+                        text: "Donate on Liberapay";
+                    }
+                }
+
+                Text {
+                    text: "Faircamp \{version}";
+                }
             }
         }
     }

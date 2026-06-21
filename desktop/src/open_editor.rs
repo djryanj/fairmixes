@@ -810,7 +810,7 @@ fn activate_editor_window(
         editor_state.set_navigation_mode(editor_config.navigation_mode().into());
     }
 
-    let dashboard_data = DashboardData::from(&gui_context.context, &*site);
+    let dashboard_data = DashboardData::from(&*site);
 
     editor_state.set_dashboard(dashboard_data);
     editor_state.set_active_view(ActiveView::Dashboard);

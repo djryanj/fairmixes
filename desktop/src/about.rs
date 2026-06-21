@@ -3,6 +3,8 @@
 
 use slint::ComponentHandle;
 
+use faircamp_version::VERSION_ADAPTIVE_PATCH;
+
 use crate::{
     AboutWindow,
     EditorActions,
@@ -14,6 +16,8 @@ use crate::splash_image;
 pub fn bind_show_about(editor_actions: &EditorActions) {
     editor_actions.on_show_about(move || {
         let about_window = AboutWindow::new().unwrap();
+
+        about_window.set_version(VERSION_ADAPTIVE_PATCH.into());
 
         about_window.global::<Globals>().on_open_url(open_url);
 

@@ -59,7 +59,7 @@ pub fn update(
                 }
             }
             ActiveView::Dashboard => {
-                let dashboard_data = DashboardData::from(&gui_context.context, &*site);
+                let dashboard_data = DashboardData::from(&*site);
                 editor_state.set_dashboard(dashboard_data);
             }
             ActiveView::InvalidDir => {

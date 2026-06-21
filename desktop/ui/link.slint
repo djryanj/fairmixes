@@ -3,43 +3,43 @@
 
 import { Palette } from "std-widgets.slint";
 
+import { EditorColors } from "editor/editor_colors.slint";
 import { ExternalIcon } from "icons.slint";
 
 export component Link inherits Rectangle {
-    callback clicked();
+    callback activated();
 
     property <bool> highlighted: focus_scope.has-focus;
     in property <bool> icon: false;
     in property <string> text;
 
-    accessible-action-default => {
-        root.clicked();
-    }
+    accessible-action-default => activated();
     accessible-role: button;
-    background: highlighted ? Palette.accent-background : Palette.background;
+    background: highlighted ? EditorColors.f2 : transparent;
     horizontal-stretch: 0;
     min-width: 0;
-    opacity: touch_area.has-hover ? 0.8 : 1;
     vertical-stretch: 0;
 
-    focus_scope := FocusScope { }
+    focus_scope := FocusScope {
+        KeyBinding {
+            activated => activated();
+            keys: @keys(Return);
+        }
+    }
 
     HorizontalLayout {
         alignment: start;
         spacing: 4px;
 
-        if icon : ExternalIcon { }
+        if icon : ExternalIcon {}
 
         Text {
-            color: highlighted ? Palette.accent-foreground : Palette.foreground;
+            color: highlighted ? EditorColors.b0 : (touch_area.has-hover ? EditorColors.f2 : EditorColors.f0);
             text: text;
 
             touch_area := TouchArea {
+                clicked => activated();
                 mouse-cursor: pointer;
-
-                clicked => {
-                    root.clicked();
-                }
             }
         }
     }

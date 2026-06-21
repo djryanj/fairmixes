@@ -18,6 +18,7 @@ export component LauncherWindow inherits Window {
     in property <string> active_language;
     in property <[BookmarkData]> bookmarks;
     in property <[string]> languages;
+    in property <string> version;
 
     icon: @image-url("../../../assets/favicon.svg");
     no-frame: true;
@@ -82,15 +83,16 @@ export component LauncherWindow inherits Window {
 
                 HorizontalLayout {
                     spacing: 8px;
+
                     Link {
                         // TODO: Introduce a slint module that provides all these static urls in one
                         // spot? (use here and everywhere, e.g. also in menu bar)
-                        clicked => LauncherActions.open_url("https://faircamp.org");
+                        activated => LauncherActions.open_url("https://faircamp.org");
                         text: @tr("Website");
                     }
 
                     Link {
-                        clicked => LauncherActions.open_url("https://faircamp.org/#donate");
+                        activated => LauncherActions.open_url("https://faircamp.org/#donate");
                         text: @tr("Donate");
                     }
                 }
@@ -105,7 +107,7 @@ export component LauncherWindow inherits Window {
                     Text {
                         font-size: 0.9rem;
                         opacity: 0.8;
-                        text: "Faircamp 2.0~preview";
+                        text: "Faircamp \{version}";
                     }
                 }
 
