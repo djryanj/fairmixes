@@ -19,6 +19,7 @@ use faircamp_util::{
 
 use crate::{
     Build,
+    CatalogPrefix,
     Prefix,
     RootPrefix
 };
@@ -85,7 +86,7 @@ pub fn render_catalog(
         }
     }
 
-    // Write catalog homepage theme background image (dark)
+    // Write catalog theme background image (dark)
     if let Some(dark) = &catalog.theme.dark {
         if let Some(asset) = &dark.background_image {
             write_background_image(
@@ -95,7 +96,7 @@ pub fn render_catalog(
         }
     }
 
-    // Write catalog homepage theme background image (light)
+    // Write catalog theme background image (light)
     if let Some(light) = &catalog.theme.light {
         if let Some(asset) = &light.background_image {
             write_background_image(
@@ -109,7 +110,7 @@ pub fn render_catalog(
     if let Some(artist_image) = &catalog.image {
         for asset in &artist_image.all_assets() {
             let target_filename = artist_image_target_filename(asset, &artist_image.content_hash);
-            let target_path = build.dir.join(&target_filename);
+            let target_path = catalog_dir.join(&target_filename);
 
             hard_link_or_copy(&asset.path, target_path)?;
 
@@ -117,14 +118,41 @@ pub fn render_catalog(
         }
     }
 
-    // TODO: homepage true/false conditional rendering (see artist.rs)
-    let catalog_html = catalog_html(
-        build,
-        catalog,
-        site
-    );
+    // Write catalog page
+    if catalog.local_page {
+        let render = |
+            catalog_prefix: CatalogPrefix,
+            index_dir: &Path,
+            root_prefix: RootPrefix
+        | -> Result<(), ffs::Error> {
+            let catalog_html = catalog_html(
+                build,
+                catalog,
+                catalog_prefix,
+                root_prefix,
+                site
+            );
 
-    ffs::write(build.dir.join("index.html"), catalog_html)?;
+            ffs::write(index_dir.join("index.html"), catalog_html)
+        };
+
+        if catalog.homepage {
+            let catalog_permalink = &catalog.permalink;
+            let catalog_prefix = format!("{catalog_permalink}/");
+
+            render(
+                CatalogPrefix(&catalog_prefix),
+                build.dir,
+                RootPrefix("")
+            )?;
+        } else {
+            render(
+                CatalogPrefix(""),
+                &catalog_dir,
+                RootPrefix("../")
+            )?;
+        }
+    }
 
     Ok(())
 }
@@ -233,7 +261,7 @@ fn render_catalog_feeds(
             &atom_feed,
             base_url,
             build,
-            None,
+            prefix,
             site
         )?;
     }
@@ -413,8 +441,8 @@ fn render_catalog_feeds(
         base_url,
         build,
         &catalog.feeds,
-        None,
-        RootPrefix("../"),
+        prefix,
+        RootPrefix("../../"),
         site,
         &catalog.theme,
         &catalog.title

@@ -56,7 +56,6 @@ pub fn render_artist(
 
     build.reserve_filename(artist.permalink.clone());
 
-    ffs::create_dir_all(&artist_dir).unwrap();
 
     // TODO: Should happen elsewhere
     if artist.image
@@ -65,6 +64,7 @@ pub fn render_artist(
     {
         eprintln!("The image for artist '{}' is missing an image description.", artist.name);
     }
+    ffs::create_dir_all(&artist_dir)?;
 
     if let Some(base_url) = &site.base_url {
         // Render artist m3u playlist

@@ -306,7 +306,7 @@ impl Multitrack {
             .or_else(|| {
                 self.automatic_cover
                     .as_ref()
-                    .map(|image_view| image_view.into())
+                    .map(|image_view| image_view)
             })
     }
 
@@ -514,11 +514,9 @@ impl Multitrack {
         // TODO: Take into account tracks potentially not being written to the archive at
         //       all because they contribute no audio file, no extras, no cover, etc.
 
-        if let Some(described_image) = self.manifest.settings.multitrack.cover.value() {
+        if let Some(image_view) = self.cover() {
             // The image description is not used for building multitrack
             // archives, so we only hash the image's content hash itself
-            described_image.hash.hash(&mut archive_hasher);
-        } else if let Some(image_view) = &self.automatic_cover {
             image_view.hash.hash(&mut archive_hasher);
         }
 
@@ -590,6 +588,8 @@ impl Multitrack {
         // hash stability it is still crucial for track hashes to be applied
         // in a stable order, therefore we sort the hashes of the tracks.
         track_hashes.sort();
+
+        track_hashes.hash(&mut archive_hasher);
 
         let signature = archive_hasher.finish();
 

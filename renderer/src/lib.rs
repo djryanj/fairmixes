@@ -56,6 +56,7 @@ use opengraph::{
 };
 use paths::{
     ArtistPrefix,
+    CatalogPrefix,
     IndexSuffix,
     MultitrackPrefix,
     Prefix,

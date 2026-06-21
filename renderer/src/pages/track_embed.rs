@@ -5,12 +5,7 @@ use std::hash::Hash;
 
 use indoc::formatdoc;
 
-use faircamp_core::{
-    SiteUrl,
-    ProcMultitrack,
-    ProcSite,
-    ProcTrack
-};
+use faircamp_core::{SiteUrl, ProcSite, ProcTrack};
 use faircamp_util::{
     hash_with_salt,
     html_escape_inside_attribute,
@@ -30,7 +25,6 @@ use crate::widgets::volume_controls;
 pub fn track_embed_html(
     base_url: &SiteUrl,
     build: &Build,
-    multitrack: Option<&ProcMultitrack>,
     site: &ProcSite,
     track: &ProcTrack
 ) -> String {

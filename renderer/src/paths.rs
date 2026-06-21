@@ -26,6 +26,11 @@ use faircamp_core::{
 #[derive(Clone, Copy)]
 pub struct ArtistPrefix<'a>(pub &'a str);
 
+/// A prefix typed for artists only. A prefix is either empty ("") or
+/// guaranteed to end on a trailing slash (e.g. "../" or "../foo/").
+#[derive(Clone, Copy)]
+pub struct CatalogPrefix<'a>(pub &'a str);
+
 #[derive(Clone, Copy)]
 pub struct IndexHtmlSuffix(pub &'static str);
 
@@ -197,6 +202,18 @@ impl<'a> Display for ArtistPrefix<'a> {
     }
 }
 
+impl<'a> CatalogPrefix<'a> {
+    pub fn into_prefix(self) -> Prefix<'a> {
+        Prefix(self.0)
+    }
+}
+
+impl<'a> Display for CatalogPrefix<'a> {
+    fn fmt(&self, formatter: &mut Formatter) -> std::fmt::Result {
+        write!(formatter, "{}", self.0)
+    }
+}
+
 impl IndexSuffix {
     pub fn as_str(&self) -> &str {
         &self.0
@@ -236,12 +253,6 @@ impl<'a> Prefix<'a> {
 impl<'a> Display for Prefix<'a> {
     fn fmt(&self, formatter: &mut Formatter) -> std::fmt::Result {
         write!(formatter, "{}", self.0)
-    }
-}
-
-impl<'a> RootPrefix<'a> {
-    pub fn into_prefix(self) -> Prefix<'a> {
-        Prefix(self.0)
     }
 }
 

@@ -33,6 +33,7 @@ use crate::paths::{
     cover_image_160_target_filename,
     index_suffix,
     page_index_adaptive_url,
+    page_index_url,
     page_prefix,
     page_prefix_adaptive
 };
@@ -401,9 +402,9 @@ pub fn track_html(
 
         let (content_key, content_value) = match &site.base_url {
             Some(base_url) => {
-                let url = page_index_adaptive_url(
+                let url = page_index_url(
                     base_url,
-                    track_prefix.into_prefix(),
+                    &track.permalink,
                     site
                 );
 

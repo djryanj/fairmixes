@@ -9,6 +9,7 @@ use faircamp_core::{
 };
 use faircamp_util::html_escape_outside_attribute;
 
+use crate::M3U_PLAYLIST_FILENAME;
 use crate::{
     ArtistPrefix,
     Build,
@@ -21,6 +22,7 @@ use crate::artist_opengraph_image;
 use crate::paths::{
     index_suffix,
     page_index_adaptive_url,
+    page_index_url,
     page_prefix_adaptive
 };
 use crate::widgets::{
@@ -83,9 +85,9 @@ pub fn artist_html(
 
         let (content_key, content_value) = match &site.base_url {
             Some(base_url) => {
-                let url = page_index_adaptive_url(
+                let url = page_index_url(
                     base_url,
-                    artist_prefix.into_prefix(),
+                    &artist.permalink,
                     site
                 );
 
@@ -103,19 +105,35 @@ pub fn artist_html(
         actions.push(r_copy_link);
     }
 
-    if artist.feeds.any_requested() {
-        let t_subscribe = &translations.subscribe;
-        let t_subscribe_permalink = &translations.subscribe_permalink;
-        let feed_icon = faircamp_icons::feed(&translations.feed);
+    if site.base_url.is_some() {
+        if artist.feeds.any_requested() {
+            let t_subscribe = &translations.subscribe;
+            let t_subscribe_permalink = &translations.subscribe_permalink;
+            let feed_icon = faircamp_icons::feed(&translations.feed);
 
-        let subscribe_link = format!(r#"
-            <a href="{artist_prefix}{t_subscribe_permalink}{index_suffix}">
-                {feed_icon}
-                <span>{t_subscribe}</span>
-            </a>
-        "#);
+            let subscribe_link = format!(r#"
+                <a href="{artist_prefix}{t_subscribe_permalink}{index_suffix}">
+                    {feed_icon}
+                    <span>{t_subscribe}</span>
+                </a>
+            "#);
 
-        actions.push(subscribe_link);
+            actions.push(subscribe_link);
+        }
+
+        if artist.m3u {
+            let t_m3u_playlist = &translations.m3u_playlist;
+            let stream_icon = faircamp_icons::STREAM;
+
+            let m3u_playlist_link = formatdoc!(r#"
+                <a href="{artist_prefix}{M3U_PLAYLIST_FILENAME}">
+                    {stream_icon}
+                    <span>{t_m3u_playlist}</span>
+                </a>
+            "#);
+
+            actions.push(m3u_playlist_link);
+        }
     }
 
     for link in &artist.links {
@@ -217,7 +235,10 @@ pub fn artist_html(
                     artist_prefix.into_prefix()
                 );
 
-                let opengraph_image = artist_opengraph_image(artist_image, &absolute_artist_prefix);
+                let opengraph_image = artist_opengraph_image(
+                    artist_image,
+                    &absolute_artist_prefix
+                );
 
                 meta.image(opengraph_image);
 

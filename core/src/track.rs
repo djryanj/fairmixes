@@ -304,7 +304,7 @@ impl Track {
             .or_else(|| {
                 self.automatic_cover
                     .as_ref()
-                    .map(|image_view| image_view.into())
+                    .map(|image_view| image_view)
             })
     }
 

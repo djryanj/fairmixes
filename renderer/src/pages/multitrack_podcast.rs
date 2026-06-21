@@ -31,6 +31,7 @@ use crate::paths::{
     cover_image_160_target_filename,
     index_suffix,
     page_index_adaptive_url,
+    page_index_url,
     page_prefix_adaptive
 };
 use crate::widgets::SPEED_CONTROLS;
@@ -282,9 +283,9 @@ pub fn multitrack_podcast_html(
 
         let (content_key, content_value) = match &site.base_url {
             Some(base_url) => {
-                let url = page_index_adaptive_url(
+                let url = page_index_url(
                     base_url,
-                    multitrack_prefix.into_prefix(),
+                    &multitrack.permalink,
                     site
                 );
 

@@ -9,16 +9,18 @@ use faircamp_util::html_escape_outside_attribute;
 use crate::M3U_PLAYLIST_FILENAME;
 use crate::{
     Build,
+    CatalogPrefix,
     Layout,
     OpenGraphMeta,
-    Prefix,
     RelatedFeeds,
     RootPrefix
 };
 use crate::artist_opengraph_image;
 use crate::paths::{
     index_suffix,
-    index_url
+    page_index_adaptive_url,
+    page_index_url,
+    page_prefix_adaptive
 };
 use crate::widgets::{
     artist_image,
@@ -30,23 +32,16 @@ use crate::widgets::{
 pub fn catalog_html(
     build: &Build,
     catalog: &ProcCatalog,
+    catalog_prefix: CatalogPrefix,
+    root_prefix: RootPrefix,
     site: &ProcSite
 ) -> String {
     let index_suffix = index_suffix(site);
-    let root_prefix = RootPrefix("");
     let translations = &build.locale.translations;
 
     let mut layout = Layout::new();
 
     let title_escaped = html_escape_outside_attribute(&catalog.title);
-
-    let home_image = match &catalog.image {
-        Some(home_image) => artist_image(
-            home_image,
-            root_prefix.into_prefix()
-        ),
-        None => String::new()
-    };
 
     let mut actions = Vec::new();
 
@@ -86,42 +81,56 @@ pub fn catalog_html(
         layout.add_clipboard_script();
 
         let (content_key, content_value) = match &site.base_url {
-            Some(base_url) => ("content", index_url(base_url, site)),
+            Some(base_url) => {
+                let url = page_index_url(
+                    base_url,
+                    &catalog.permalink,
+                    site
+                );
+
+                ("content", url)
+            }
             None => ("dynamic-url", String::new())
         };
 
-        let t_copy_link = &translations.copy_link;
-        let r_copy_link = copy_button(content_key, &content_value, t_copy_link);
+        let r_copy_link = copy_button(
+            content_key,
+            &content_value,
+            &translations.copy_link
+        );
+
         actions.push(r_copy_link);
     }
 
-    if catalog.feeds.any_requested() {
-        let t_subscribe = &translations.subscribe;
-        let t_subscribe_permalink = &translations.subscribe_permalink;
-        let feed_icon = faircamp_icons::feed(&translations.feed);
+    if site.base_url.is_some() {
+        if catalog.feeds.any_requested() {
+            let t_subscribe = &translations.subscribe;
+            let t_subscribe_permalink = &translations.subscribe_permalink;
+            let feed_icon = faircamp_icons::feed(&translations.feed);
 
-        let subscribe_link = format!(r#"
-            <a href="{root_prefix}{t_subscribe_permalink}{index_suffix}">
-                {feed_icon}
-                <span>{t_subscribe}</span>
-            </a>
-        "#);
+            let subscribe_link = format!(r#"
+                <a href="{catalog_prefix}{t_subscribe_permalink}{index_suffix}">
+                    {feed_icon}
+                    <span>{t_subscribe}</span>
+                </a>
+            "#);
 
-        actions.push(subscribe_link);
-    }
+            actions.push(subscribe_link);
+        }
 
-    if site.base_url.is_some() && catalog.m3u {
-        let t_m3u_playlist = &translations.m3u_playlist;
-        let stream_icon = faircamp_icons::STREAM;
+        if catalog.m3u {
+            let t_m3u_playlist = &translations.m3u_playlist;
+            let stream_icon = faircamp_icons::STREAM;
 
-        let m3u_playlist_link = formatdoc!(r#"
-            <a href="{M3U_PLAYLIST_FILENAME}">
-                {stream_icon}
-                <span>{t_m3u_playlist}</span>
-            </a>
-        "#);
+            let m3u_playlist_link = formatdoc!(r#"
+                <a href="{catalog_prefix}{M3U_PLAYLIST_FILENAME}">
+                    {stream_icon}
+                    <span>{t_m3u_playlist}</span>
+                </a>
+            "#);
 
-        actions.push(m3u_playlist_link);
+            actions.push(m3u_playlist_link);
+        }
     }
 
     for link in &catalog.links {
@@ -139,6 +148,16 @@ pub fn catalog_html(
                 {joined}
             </div>
         "#)
+    };
+
+    let r_catalog_image = match &catalog.image {
+        Some(proc_artist_image) => {
+            artist_image(
+                proc_artist_image,
+                catalog_prefix.into_prefix()
+            )
+        }
+        None => String::new()
     };
 
     let r_releases = releases(
@@ -163,7 +182,7 @@ pub fn catalog_html(
     let body = formatdoc!(r#"
         <div class="page">
             <div class="page_split">
-                {home_image}
+                {r_catalog_image}
                 <div class="abstract">
                     <h1>{title_escaped}</h1>
                     {synopsis}
@@ -185,7 +204,12 @@ pub fn catalog_html(
         // TODO: Implement content_embeds
 
         if let Some(base_url) = &site.base_url {
-            let catalog_url = index_url(base_url, site);
+            let catalog_url = page_index_adaptive_url(
+                base_url,
+                catalog_prefix.into_prefix(),
+                site
+            );
+
             let mut meta = OpenGraphMeta::new(catalog.title.clone(), catalog_url);
 
             if let Some(synopsis) = &catalog.synopsis {
@@ -193,7 +217,15 @@ pub fn catalog_html(
             }
 
             if let Some(artist_image) = &catalog.image {
-                let opengraph_image = artist_opengraph_image(artist_image, &base_url.with_trailing_slash);
+                let absolute_catalog_prefix = page_prefix_adaptive(
+                    base_url,
+                    catalog_prefix.into_prefix()
+                );
+
+                let opengraph_image = artist_opengraph_image(
+                    artist_image,
+                    &absolute_catalog_prefix
+                );
 
                 meta.image(opengraph_image);
 
@@ -208,7 +240,7 @@ pub fn catalog_html(
 
     let related_feeds = RelatedFeeds::available(
         &catalog.feeds,
-        Prefix("")
+        catalog_prefix.into_prefix()
     );
 
     layout.render(

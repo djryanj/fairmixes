@@ -198,7 +198,6 @@ pub fn render_track(
         let embed_html = track_embed_html(
             base_url,
             build,
-            multitrack,
             site,
             track
         );
