@@ -160,7 +160,7 @@ impl ProcMultitrack {
                 for first_track_artist in &first_track.artists {
                     if !other_track.artists
                         .iter()
-                        .any(|other_track_artist| other_track_artist != first_track_artist) {
+                        .any(|other_track_artist| other_track_artist == first_track_artist) {
                         return true;
                     }
                 }
@@ -170,7 +170,7 @@ impl ProcMultitrack {
                 for other_track_artist in &other_track.artists {
                     if !first_track.artists
                         .iter()
-                        .any(|first_track_artist| first_track_artist != other_track_artist) {
+                        .any(|first_track_artist| first_track_artist == other_track_artist) {
                         return true;
                     }
                 }
