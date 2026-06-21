@@ -142,7 +142,7 @@ impl FromEditorExtended for ThemePaint {
 
 impl FromEditorExtended for Vec<SiteAsset> {
     fn from_editor_extended(
-        cache: &Mutex<Cache>,
+        _cache: &Mutex<Cache>,
         context: &Context,
         source_path: &SourcePath,
         string: &str

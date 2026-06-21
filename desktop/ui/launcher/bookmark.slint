@@ -50,7 +50,7 @@ export component Bookmark inherits Rectangle {
 
     accessible-action-default => open_in_editor();
     accessible-role: button;
-    background: highlighted ? EditorColors.b1 : EditorColors.b0;
+    background: highlighted ? EditorColors.b2 : transparent;
     border-radius: 5px;
 
     function open_in_editor() {
@@ -91,11 +91,13 @@ export component Bookmark inherits Rectangle {
 
             if !bookmark.title.is-empty : Text {
                 text: bookmark.title;
+                wrap: word-wrap;
             }
 
             Text {
                 opacity: 0.7;
                 text: bookmark.path;
+                wrap: word-wrap;
             }
         }
 

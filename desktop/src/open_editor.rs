@@ -325,7 +325,6 @@ fn activate_editor_window(
 
     {
         let gui_context = Arc::clone(&gui_context);
-        let editor_window_weak = editor_window.as_weak();
 
         globals.on_select_background_image(move |source_path| {
             let start_dir  = gui_context.context.site_dir

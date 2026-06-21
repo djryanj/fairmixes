@@ -140,10 +140,28 @@ cargo uninstall faircamp
 
 ## Additional build options
 
+### Custom splash image
+
+You can customize the splash image that is displayed in the graphical desktop
+application laucher and about screen. For this enable the `splash-image`
+feature and set the environment variable `FAIRCAMP_SPLASH_IMAGE` to an
+absolute path pointing to the image (`.png` recommended but other formats
+should work as well):
+
+```
+FAIRCAMP_SPLASH_IMAGE=/path/to/image.png cargo build --feature splash-image
+```
+
+Recommended image dimensions are between 800×320 and 1600×640. The aspect
+ratio should be 2.5, otherwise the image is clipped to cover an area with
+that aspect ratio.
+
+### Version override
+
 All main build targets (desktop application, command line interface, docs) can
-be built with an override package version, which is primarily used to
-distribute prerelase builds and documentation for testing with a temporary
-updated version such as `3.0~pre1`:
+be built with a version override, which is primarily used to distribute
+pre-release builds and documentation for testing with a temporary updated
+version such as `3.0~pre1`:
 
 ```
 FAIRCAMP_VERSION=3.0~pre1 cargo build --package faircamp

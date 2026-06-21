@@ -15,6 +15,7 @@ faircamp-migrate = { path = "../migrate" }
 faircamp-renderer = { path = "../renderer" }
 faircamp-translations = { path = "../translations" }
 faircamp-util = { path = "../util" }
+image_crate.workspace = true
 indoc.workspace = true
 notify.workspace = true
 opener.workspace = true
@@ -28,6 +29,7 @@ webbrowser.workspace = true
 
 [features]
 minify = ["faircamp-renderer/minify"]
+splash-image = []
 
 [package]
 default-run="faircamp"

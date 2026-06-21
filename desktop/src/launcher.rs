@@ -23,6 +23,7 @@ use crate::open_editor;
 use crate::open_migrator;
 use crate::open_url;
 use crate::popup;
+use crate::splash_image;
 
 pub struct Language {
     code: &'static str,
@@ -112,6 +113,8 @@ pub fn run() {
     launcher_window.set_bookmarks(bookmarks_model.into());
 
     launcher_actions.on_close(|| slint::quit_event_loop().unwrap());
+
+    launcher_window.on_splash_image(|| splash_image());
 
     {
         let launcher_config = Arc::clone(&launcher_config);

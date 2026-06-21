@@ -6,8 +6,9 @@ import { Button } from "std-widgets.slint";
 import { Link } from "link.slint";
 import { Globals } from "globals.slint";
 
-export component SplashWindow inherits Window {
+export component AboutWindow inherits Window {
     callback close;
+    pure callback splash_image() -> image;
 
     icon: @image-url("../../../assets/favicon.svg");
     no-frame: true;
@@ -25,7 +26,7 @@ export component SplashWindow inherits Window {
         Image {
             accessible-role: none;
             image-fit: cover;
-            source: @image-url("../images/header.svg");
+            source: splash_image();
         }
 
         HorizontalLayout {

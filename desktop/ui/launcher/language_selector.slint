@@ -11,6 +11,9 @@ export component LanguageSelector inherits Rectangle {
 
     ComboBox {
         current-value: active_language;
+        // Currently disabled because we don't have any reasonable amount of
+        // translations outside of english yet.
+        enabled: false;
         model: languages;
 
         selected(language_code) => LauncherActions.change_language(language_code);

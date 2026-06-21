@@ -4,26 +4,29 @@
 use slint::ComponentHandle;
 
 use crate::{
-    Globals,
+    AboutWindow,
     EditorActions,
-    SplashWindow
+    Globals
 };
 use crate::open_url;
+use crate::splash_image;
 
 pub fn bind_show_about(editor_actions: &EditorActions) {
     editor_actions.on_show_about(move || {
-        let splash_window = SplashWindow::new().unwrap();
+        let about_window = AboutWindow::new().unwrap();
 
-        splash_window.global::<Globals>().on_open_url(open_url);
+        about_window.global::<Globals>().on_open_url(open_url);
 
-        splash_window.on_close({
-            let splash_window_weak = splash_window.as_weak();
+        about_window.on_close({
+            let about_window_weak = about_window.as_weak();
             move || {
-                let splash_window = splash_window_weak.unwrap();
-                splash_window.window().hide().unwrap();
+                let about_window = about_window_weak.unwrap();
+                about_window.window().hide().unwrap();
             }
         });
 
-        splash_window.show().unwrap();
+        about_window.on_splash_image(|| splash_image());
+
+        about_window.show().unwrap();
     });
 }

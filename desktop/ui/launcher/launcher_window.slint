@@ -1,6 +1,9 @@
 // SPDX-FileCopyrightText: 2026 Simon Repp
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+import { ScrollView } from "std-widgets.slint";
+
+import { EditorColors } from "editor/editor_colors.slint";
 import { Link } from "link.slint";
 import { BookmarkData } from "model.slint";
 
@@ -10,14 +13,18 @@ import { BookmarkButton } from "./bookmark_button.slint";
 import { LanguageSelector } from "./language_selector.slint";
 
 export component LauncherWindow inherits Window {
+    pure callback splash_image() -> image;
+
     in property <string> active_language;
     in property <[BookmarkData]> bookmarks;
     in property <[string]> languages;
 
     icon: @image-url("../../../assets/favicon.svg");
     no-frame: true;
-    preferred-height: 480px;
-    preferred-width: 720px;
+    max-height: 640px;
+    max-width: 800px;
+    preferred-height: 640px;
+    preferred-width: 800px;
     title: "Faircamp";
 
     FocusScope {
@@ -28,29 +35,38 @@ export component LauncherWindow inherits Window {
     }
 
     VerticalLayout {
-        alignment: space-between;
-
         Image {
             accessible-role: none;
+            height: 320px;
             image-fit: cover;
-            source: @image-url("../images/header.svg");
+            source: splash_image();
+            width: 800px;
         }
 
-        VerticalLayout {
-            padding: 2rem;
+        Rectangle {
+            background: EditorColors.b1;
 
-            for bookmark[i] in bookmarks : Bookmark {
-                bookmark: bookmark;
-            }
+            ScrollView {
+                horizontal-scrollbar-policy: always-off;
 
-            BookmarkButton {
-                activated => LauncherActions.locate_site();
-                text: @tr("Open existing site");
-            }
+                VerticalLayout {
+                    alignment: start;
+                    padding: 2rem;
 
-            BookmarkButton {
-                activated => LauncherActions.create_site();
-                text: @tr("Create new site");
+                    for bookmark[i] in bookmarks : Bookmark {
+                        bookmark: bookmark;
+                    }
+
+                    BookmarkButton {
+                        activated => LauncherActions.locate_site();
+                        text: @tr("Open existing site");
+                    }
+
+                    BookmarkButton {
+                        activated => LauncherActions.create_site();
+                        text: @tr("Create new site");
+                    }
+                }
             }
         }
 
@@ -67,9 +83,8 @@ export component LauncherWindow inherits Window {
                 HorizontalLayout {
                     spacing: 8px;
                     Link {
-                        // TODO: Introduce a slint module that provides all
-                        // these static urls in one spot? (use here and
-                        // everywhere, e.g. also in menu bar)
+                        // TODO: Introduce a slint module that provides all these static urls in one
+                        // spot? (use here and everywhere, e.g. also in menu bar)
                         clicked => LauncherActions.open_url("https://faircamp.org");
                         text: @tr("Website");
                     }
