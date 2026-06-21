@@ -1,13 +1,14 @@
 // SPDX-FileCopyrightText: 2026 Simon Repp
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-use std::io::Cursor;
-
-use image_crate::ImageReader;
-use slint::{Image, Rgb8Pixel, SharedPixelBuffer};
+use slint::Image;
 
 #[cfg(feature = "splash-image")]
 pub fn splash_image() -> Image {
+    use std::io::Cursor;
+    use image_crate::ImageReader;
+    use slint::{Rgb8Pixel, SharedPixelBuffer};
+
     let image_bytes = include_bytes!(env!("FAIRCAMP_SPLASH_IMAGE"));
 
     let image = ImageReader::new(Cursor::new(image_bytes))
