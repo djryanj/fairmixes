@@ -322,9 +322,13 @@ impl ProcSite {
             })
     }
 
+    /// All non-unlisted releases that are associated with the artist through
+    /// a name or alias. With multitrack releases the artist can be a
+    /// multitrack artist or an artist on one of the tracks inside the
+    /// multitrack to be associated with the multitrack release.
     pub fn public_releases_for_artist_in_release_order<'a>(
         &'a self,
-        artist: &str
+        artist: &ProcArtist
     ) -> Vec<&'a ProcRelease> {
         let mut public_releases = Vec::new();
 
@@ -332,9 +336,28 @@ impl ProcSite {
             match release {
                 ProcRelease::Multitrack(multitrack) => {
                     if !multitrack.unlisted &&
-                        multitrack.artists
-                            .iter()
-                            .any(|multitrack_artist| *multitrack_artist == artist)
+                        (
+                            multitrack.artists
+                                .iter()
+                                .any(|multitrack_artist| {
+                                    *multitrack_artist == artist.name ||
+                                    artist.aliases
+                                        .iter()
+                                        .any(|alias| multitrack_artist == alias)
+                                }) ||
+                            multitrack.tracks
+                                .iter()
+                                .any(|track| {
+                                    track.artists
+                                        .iter()
+                                        .any(|track_artist| {
+                                            *track_artist == artist.name ||
+                                            artist.aliases
+                                                .iter()
+                                                .any(|alias| track_artist == alias)
+                                        })
+                                })
+                        )
                     {
                         public_releases.push(release);
                     }
@@ -343,7 +366,12 @@ impl ProcSite {
                     if !track.unlisted &&
                         track.artists
                             .iter()
-                            .any(|track_artist| *track_artist == artist)
+                            .any(|track_artist| {
+                                *track_artist == artist.name ||
+                                artist.aliases
+                                    .iter()
+                                    .any(|alias| track_artist == alias)
+                            })
                     {
                         public_releases.push(release);
                     }

@@ -155,7 +155,7 @@ pub fn artist_html(
         build,
         index_suffix,
         root_prefix,
-        &site.public_releases_for_artist_in_release_order(&artist.name),
+        &site.public_releases_for_artist_in_release_order(artist),
         site
     );
 

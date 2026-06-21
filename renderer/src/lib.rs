@@ -221,15 +221,18 @@ fn download_format_description(
     }
 }
 
-// TODO: Check this does not bypass public/published
-fn get_artist<'a>(
+/// Match an artist name (e.g. from the artist list of a multitrack or track
+/// release) against the explicitly defined, non-unlisted artists on the
+/// site (both through their names and aliases) and if found return it
+fn get_public_artist<'a>(
     site: &'a ProcSite,
     name: &'a str
 ) -> ArtistLookup<'a> {
     if let Some(artist) = site.artists
         .iter()
         .find(|artist| {
-            artist.name == name || artist.aliases.iter().any(|alias| alias == name)
+            (artist.name == name || artist.aliases.iter().any(|alias| alias == name)) &&
+            !artist.unlisted
         })
     {
         ArtistLookup::found(artist)

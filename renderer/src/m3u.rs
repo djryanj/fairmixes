@@ -60,7 +60,7 @@ pub fn generate_for_artist(
     base_url: &SiteUrl,
     site: &ProcSite
 ) -> String {
-    let releases = site.public_releases_for_artist_in_release_order(&artist.name);
+    let releases = site.public_releases_for_artist_in_release_order(artist);
 
     let r_releases = generate_releases(
         base_url,

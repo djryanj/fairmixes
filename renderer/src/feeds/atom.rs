@@ -23,7 +23,7 @@ use faircamp_core::{
 };
 
 use crate::{Build, Prefix};
-use crate::get_artist;
+use crate::get_public_artist;
 use crate::paths::{
     feed_image_target_filename,
     file_url,
@@ -94,7 +94,7 @@ impl AtomAuthor {
         base_url: &SiteUrl,
         site: &ProcSite
     ) -> AtomAuthor {
-        let artist = get_artist(site, artist_name);
+        let artist = get_public_artist(site, artist_name);
 
         let name = artist_name.to_string();
 

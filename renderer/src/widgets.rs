@@ -35,7 +35,7 @@ use crate::{
     RootPrefix,
     TrackPrefix
 };
-use crate::get_artist;
+use crate::get_public_artist;
 use crate::paths::{
     cover_image_160_target_filename,
     index_html_suffix
@@ -409,7 +409,7 @@ pub fn list_multitrack_artists(
 ) -> TruncatedList {
     let mut artists_sorted = multitrack.artists
         .iter()
-        .map(|artist| get_artist(site, artist))
+        .map(|artist| get_public_artist(site, artist))
         .collect::<Vec<ArtistLookup>>();
 
     // Sort so a potential artist associated with the homepage comes first
@@ -485,7 +485,6 @@ pub fn list_multitrack_artists(
 
     truncate_artist_list(
         build,
-        site,
         truncatable_items,
         truncation
     )
@@ -507,7 +506,7 @@ pub fn list_track_artists(
 ) -> TruncatedList {
     let mut track_artists_sorted = track.artists
         .iter()
-        .map(|artist| get_artist(site, artist))
+        .map(|artist| get_public_artist(site, artist))
         .collect::<Vec<ArtistLookup>>();
 
     // Sort so a potential artist with the singular index page association comes first
@@ -583,7 +582,6 @@ pub fn list_track_artists(
 
     truncate_artist_list(
         build,
-        site,
         truncatable_items,
         truncation
     )
@@ -934,7 +932,6 @@ pub fn track_cover_image_tiny_decorative(
 /// truncated (if needed) and joined with ", ".
 pub fn truncate_artist_list(
     build: &Build,
-    site: &ProcSite,
     truncatable_items: Vec<TruncatableMarkup>,
     truncation: Truncation
 ) -> TruncatedList {
