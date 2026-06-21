@@ -7,7 +7,12 @@ use std::sync::Arc;
 
 use slug::slugify;
 
-use crate::{Artist, Multitrack, Track};
+use crate::{
+    Artist,
+    Catalog,
+    Multitrack,
+    Track
+};
 
 #[derive(Clone, Debug)]
 pub struct Permalink {
@@ -18,6 +23,10 @@ pub struct Permalink {
 pub enum PermalinkUsage {
     Artist {
         artist: Arc<Artist>,
+        permalink: Permalink
+    },
+    Catalog {
+        catalog: Arc<Catalog>,
         permalink: Permalink
     },
     Multitrack {
@@ -119,6 +128,14 @@ impl PermalinkUsage {
                 let value = &permalink.value;
 
                 format!("The artist '{name}' from directory '{artist_dir}' also has the {generated_or_assigned} permalink '{value}'")
+            }
+            PermalinkUsage::Catalog { catalog, permalink } => {
+                let catalog_dir = catalog.source_path.filesystem_relative();
+                let generated_or_assigned = permalink.generated_or_assigned_str();
+                let name = catalog.title();
+                let value = &permalink.value;
+
+                format!("The catalog '{name}' from directory '{catalog_dir}' also has the {generated_or_assigned} permalink '{value}'")
             }
             PermalinkUsage::Multitrack { multitrack, permalink } => {
                 let generated_or_assigned = permalink.generated_or_assigned_str();

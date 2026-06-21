@@ -1048,11 +1048,6 @@ impl Multitrack {
             }
         }
 
-        // TODO: This has to happen later (as a combined check/notice scanning the entire site tree)
-        // if cover.as_ref().is_some_and(|described_image| described_image.description.is_none()) {
-        //     warn_discouraged!("The cover image for multitrack '{}' is missing an image description.", title);
-        // }
-
         for image in images {
             // If the image we're iterating is the cover image for this
             // multitrack release we don't include it as an extra (as it

@@ -42,7 +42,7 @@ component Heading inherits VerticalLayout {
         text: derive_title(EditorState.active_view);
     }
 
-    Text {
+    if EditorState.active_view != ActiveView.Dashboard : Text {
         font-size: 1rem;
         text: EditorState.active_source_path.is-empty ? "/" : EditorState.active_source_path;
 

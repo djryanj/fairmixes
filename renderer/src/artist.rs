@@ -56,14 +56,6 @@ pub fn render_artist(
 
     build.reserve_filename(artist.permalink.clone());
 
-
-    // TODO: Should happen elsewhere
-    if artist.image
-        .as_ref()
-        .is_some_and(|artist_image| artist_image.description.is_none())
-    {
-        eprintln!("The image for artist '{}' is missing an image description.", artist.name);
-    }
     ffs::create_dir_all(&artist_dir)?;
 
     if let Some(base_url) = &site.base_url {

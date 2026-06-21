@@ -58,15 +58,6 @@ pub fn render_catalog(
 
     ffs::create_dir_all(&catalog_dir)?;
 
-    // TODO: This warning should happen elsewhere, disconnected from
-    // imperative build flow (i.e. either in terminal or in GUI)
-    if catalog.image
-        .as_ref()
-        .is_some_and(|artist_image| artist_image.description.is_none())
-    {
-        eprintln!("The catalog home image is missing an image description.");
-    }
-
     if let Some(base_url) = &site.base_url {
         // Render catalog m3u playlist
         if catalog.m3u {

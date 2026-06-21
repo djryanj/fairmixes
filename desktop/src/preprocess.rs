@@ -5,7 +5,7 @@ use std::sync::Arc;
 use std::thread;
 
 use chrono::Utc;
-use indoc::formatdoc;
+use indoc::{formatdoc, indoc};
 use slint::ComponentHandle;
 
 use faircamp_core::PreprocessingError;
@@ -50,6 +50,21 @@ pub fn bind_preprocess(
 
                 editor_state.set_active_mode(ActiveMode::Edit);
             };
+
+            let check = site.check();
+
+            if !check.unrecoverable_errors.is_empty() {
+                let message = indoc!("
+                    Preprocessing has been aborted because unrecoverable errors were encountered, these must be resolved and cannot be ignored.
+                    See the respective messages on the dashboard for directions.
+                ");
+
+                popup::spawn_from_side_thread(message);
+
+                slint::invoke_from_event_loop(enable_edit_mode).unwrap();
+
+                return;
+            }
 
             if let Err(preprocessing_error) = faircamp_core::preprocess(
                 invocation_time,

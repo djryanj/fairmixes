@@ -34,7 +34,7 @@ mod style;
 
 use args::Edition;
 use cli_reporter::CliReporter;
-use style::{BLUE, RED};
+use style::{BLUE, RED, YELLOW};
 
 const DOCS_URL: &str = "https://faircamp.org/docs";
 
@@ -338,10 +338,10 @@ fn handle(args: ArgMatches) -> ExitCode {
         return ExitCode::SUCCESS;
     }
 
-    let unrecoverable_errors = site.unrecoverable_errors();
+    let check = site.check();
 
-    if !unrecoverable_errors.is_empty() {
-        for error in &unrecoverable_errors {
+    if !check.unrecoverable_errors.is_empty() {
+        for error in &check.unrecoverable_errors {
             eprintln!("{error}");
         }
 
@@ -349,12 +349,20 @@ fn handle(args: ArgMatches) -> ExitCode {
         return ExitCode::FAILURE;
     }
 
-    let errors = site.global_errors();
-
-    if !errors.is_empty() {
+    if !check.recommendations.is_empty() {
         println!("");
 
-        for error in &errors {
+        for recommendation in &check.recommendations {
+            println!("{YELLOW}recommendation{YELLOW:#}: {recommendation}");
+        }
+
+        println!("");
+    }
+
+    if !check.errors.is_empty() {
+        println!("");
+
+        for error in &check.errors {
             println!("{RED}error{RED:#}:");
 
             if let Some(location) = error.location() {
@@ -374,7 +382,7 @@ fn handle(args: ArgMatches) -> ExitCode {
     }
 
     // TODO: Re-evaluate sensibility of ignore_errors flag existing, the needs/pros/cons of stopping builds b/c of errors
-    if !errors.is_empty() && !args.get_flag("ignore-errors") {
+    if !check.errors.is_empty() && !args.get_flag("ignore-errors") {
         eprintln!("Build was aborted because errors were encountered while reading the site.");
         eprintln!("You can run faircamp with --ignore-errors if you want to build in spite of errors.");
         return ExitCode::FAILURE;

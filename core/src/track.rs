@@ -674,11 +674,6 @@ impl Track {
             }
         }
 
-        // TODO: This warning needs to happen elsewhere (build time/ui etc.)
-        // if cover.as_ref().is_some_and(|described_image| described_image.description.is_none()) {
-        //     warn_discouraged!("The cover image for track '{}' is missing an image description.", title);
-        // }
-
         let mut extras = Vec::new();
         for image in images {
             // If the image we're iterating is the cover image for this track

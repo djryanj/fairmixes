@@ -5,7 +5,7 @@ use std::collections::HashMap;
 use std::path::PathBuf;
 use std::sync::{Arc, Mutex};
 
-use indoc::{formatdoc, indoc};
+use indoc::formatdoc;
 use log::info;
 use rayon::prelude::*;
 
@@ -58,7 +58,7 @@ pub use site_manifest::{
 };
 pub use site_settings::SiteSettings;
 
-const PERMALINK_CONFLICT_RESOLUTION_HINT: &str = "In order to resolve the conflict, explicitly specify non-conflicting permalinks for all involved artists/releases through manifests using the 'permalink: example' option.";
+const PERMALINK_CONFLICT_RESOLUTION_HINT: &str = "In order to resolve the conflict, explicitly specify non-conflicting permalinks for all involved entities using the permalink setting.";
 
 pub struct ArtistWithGroups<'a> {
     pub artist: &'a Artist,
@@ -103,6 +103,12 @@ pub enum GetAny {
     Track(Arc<Track>),
     TrackGroup(Arc<TrackGroup>),
     ValidDir(Arc<ValidDir>)
+}
+
+pub struct SiteCheck {
+    pub errors: Vec<Error>,
+    pub recommendations: Vec<String>,
+    pub unrecoverable_errors: Vec<String>
 }
 
 pub enum UpdateError {
@@ -349,6 +355,38 @@ impl Site {
             .unwrap_or(CacheOptimization::Default)
     }
 
+    /// Returns all catalogs on the site as atomically counted
+    /// references (freely movable and cloneable across threads).
+    pub fn catalogs_arc(&self) -> Vec<Arc<Catalog>> {
+        fn recursively_append(
+            catalogs: &mut Vec<Arc<Catalog>>,
+            site_subdir: &SiteSubdir
+        ) {
+            match site_subdir {
+                SiteSubdir::Catalog(catalog) => {
+                    catalogs.push(Arc::clone(catalog));
+                }
+                SiteSubdir::Group(site_group) => {
+                    for site_subdir in &site_group.dirs {
+                        recursively_append(catalogs, site_subdir);
+                    }
+                }
+                SiteSubdir::Artist(_) |
+                SiteSubdir::Invalid(_) |
+                SiteSubdir::Multitrack(_) |
+                SiteSubdir::Track(_) => ()
+            }
+        }
+
+        let mut catalogs = Vec::new();
+
+        for site_subdir in &self.dirs {
+            recursively_append(&mut catalogs, site_subdir)
+        }
+
+        catalogs
+    }
+
     /// Returns all catalogs with the site groups they're in
     pub fn catalogs_with_groups_in_alphabetical_order<'a>(
         &'a self
@@ -408,38 +446,36 @@ impl Site {
         catalogs_with_groups
     }
 
+    pub fn check(&self) -> SiteCheck {
+        let mut errors = Vec::new();
+        let mut recommendations = Vec::new();
+        let mut unrecoverable_errors = Vec::new();
+
+        self.collect_artist_name_collisions(&mut unrecoverable_errors);
+        self.collect_global_errors(&mut errors);
+
+        self.collect_permalink_collisions_and_recommendations(
+            &mut unrecoverable_errors,
+            &mut recommendations
+        );
+
+        SiteCheck {
+            errors,
+            recommendations,
+            unrecoverable_errors
+        }
+    }
+
     pub fn clean_urls(&self) -> bool {
         self.manifest.settings.site.clean_urls.is_set()
     }
 
-    pub fn dealias_artists(&self, artists: &[String]) -> Vec<String> {
-        let mut artists_dealiased = Vec::new();
-
-        for artist in artists {
-            let mut replace = false;
-
-            for site_artist in self.artists() {
-                for false_alias in site_artist.false_aliases_ref() {
-                    if artist == false_alias {
-                        artists_dealiased.push(site_artist.name().to_string());
-                        replace = true;
-                    }
-                }
-            }
-
-            if !replace {
-                artists_dealiased.push(artist.to_string());
-            }
-        }
-
-        return artists_dealiased;
-    }
-
     /// Checks the names and aliases of all artists in the catalog against
-    /// each other, returning errors when any two conflict with each other
-    fn detect_artist_name_collisions(&self) -> Result<(), Vec<String>> {
-        let mut errors = Vec::new();
-
+    /// each other, collecting errors for all conflicting pairs
+    fn collect_artist_name_collisions(
+        &self,
+        errors: &mut Vec<String>
+    ) {
         let artists = self.artists();
         let mut artists_iter = artists.iter();
 
@@ -522,34 +558,15 @@ impl Site {
                 }
             }
         }
-
-        if errors.is_empty() {
-            Ok(())
-        } else {
-            Err(errors)
-        }
     }
 
-    pub fn faircamp_signature(&self) -> bool {
-        !self.manifest.settings.site.disable_faircamp_signature.is_set()
-    }
-
-    pub fn favicon(&self) -> bool {
-        !self.manifest.settings.site.disable_favicon.is_set()
-    }
-
-    pub fn get_any(&self, source_path: &SourcePath) -> Option<GetAny> {
-        self.dirs
-            .iter()
-            .find_map(|site_subdir| site_subdir.get_any(source_path))
-    }
-
-    // TODO: Where do/should we cover errors like permalink conflicts and such?
-    //
-    /// Collects and returns all errors throughout the entire site tree
-    pub fn global_errors(&self) -> Vec<Error> {
-        let mut errors = Vec::new();
-
+    /// Collects and returns errors on entities throughout the entire site
+    /// tree (those that exist within these entities, seen in isolation, i.e.
+    /// this does not cover permalink collisions and such)
+    fn collect_global_errors(
+        &self,
+        errors: &mut Vec<Error>
+    ) {
         let root_source_path = SourcePath::root_path();
 
         for dir_error in &self.dir_errors {
@@ -561,21 +578,21 @@ impl Site {
             errors.push(error);
         }
         
-        self.manifest.collect_errors(&mut errors, &root_source_path.join_file("site.eno"));
+        self.manifest.collect_errors(errors, &root_source_path.join_file("site.eno"));
 
         fn recursively_append(
-            mut errors: &mut Vec<Error>,
+            errors: &mut Vec<Error>,
             site_subdir: &SiteSubdir
         ) {
             match site_subdir {
                 SiteSubdir::Artist(artist) => {
-                    artist.collect_errors(&mut errors);
+                    artist.collect_errors(errors);
                 }
                 SiteSubdir::Catalog(catalog) => {
-                    catalog.collect_errors(&mut errors);
+                    catalog.collect_errors(errors);
                 }
                 SiteSubdir::Group(site_group) => {
-                    site_group.collect_errors(&mut errors);
+                    site_group.collect_errors(errors);
 
                     for site_subdir in &site_group.dirs {
                         recursively_append(errors, site_subdir);
@@ -590,15 +607,15 @@ impl Site {
                     errors.push(error);
                 }
                 SiteSubdir::Multitrack(multitrack) => {
-                    multitrack.collect_errors(&mut errors);
+                    multitrack.collect_errors(errors);
 
                     fn recursively_append(
-                        mut errors: &mut Vec<Error>,
+                        errors: &mut Vec<Error>,
                         multitrack_subdir: &MultitrackSubdir
                     ) {
                         match multitrack_subdir {
                             MultitrackSubdir::Group(track_group) => {
-                                track_group.collect_errors(&mut errors);
+                                track_group.collect_errors(errors);
 
                                 for multitrack_subdir in &track_group.dirs {
                                     recursively_append(errors, multitrack_subdir);
@@ -613,7 +630,7 @@ impl Site {
                                 errors.push(error);
                             }
                             MultitrackSubdir::Track(track) => {
-                                track.collect_errors(&mut errors);
+                                track.collect_errors(errors);
                             }
                         }
                     }
@@ -623,16 +640,279 @@ impl Site {
                     }
                 }
                 SiteSubdir::Track(track) => {
-                    track.collect_errors(&mut errors);
+                    track.collect_errors(errors);
                 }
             }
         }
 
         for site_subdir in &self.dirs {
-            recursively_append(&mut errors, site_subdir)
+            recursively_append(errors, site_subdir)
+        }
+    }
+
+    /// Checks the auto-generated and user-assigned permalinks of all entities
+    /// on the site, collecting error when any two conflict each other. Also
+    /// collects recommendations for replacing auto-generated permalinks –
+    /// which are not truly permanent – with user-assigned ones.
+    fn collect_permalink_collisions_and_recommendations(
+        &self,
+        errors: &mut Vec<String>,
+        recommendations: &mut Vec<String>
+    ) {
+        let mut generated_permalinks = (None, None, None, 0);
+        let mut used_permalinks: HashMap<String, PermalinkUsage> = HashMap::new();
+
+        let mut add_generated_usage = |usage: &PermalinkUsage| {
+            if generated_permalinks.2.is_some() {
+                generated_permalinks.3 += 1;
+            } else {
+                let label = match usage {
+                    PermalinkUsage::Artist { artist, .. } => format!("artist '{}'", artist.name()),
+                    PermalinkUsage::Catalog { catalog, .. } => format!("catalog '{}'", catalog.title()),
+                    PermalinkUsage::Multitrack { multitrack, .. } => format!("multitrack '{}'", multitrack.title()),
+                    PermalinkUsage::Track { track, .. } => format!("track '{}'", track.title())
+                };
+
+                if generated_permalinks.1.is_some() {
+                    generated_permalinks.2 = Some(label);
+                } else if generated_permalinks.0.is_some() {
+                    generated_permalinks.1 = Some(label);
+                } else {
+                    generated_permalinks.0 = Some(label);
+                }
+            }
+        };
+
+        for artist in &self.artists_arc() {
+            let permalink = artist.permalink();
+
+            if let Some(previous_usage) = used_permalinks.get(&permalink.value) {
+                let artist_dir = artist.source_path.filesystem_relative();
+                let generated_or_assigned = permalink.generated_or_assigned_str();
+                let name = artist.name();
+                let previous_usage_formatted = previous_usage.as_string();
+                let value = &permalink.value;
+
+                let error = formatdoc!("
+                    Two permalinks are in conflict (= two different pages are competing for the same URL):
+
+                    A) The artist '{name}' from directory '{artist_dir}' has the {generated_or_assigned} permalink '{value}'
+                    B) {previous_usage_formatted}
+
+                    {PERMALINK_CONFLICT_RESOLUTION_HINT}
+                ");
+
+                errors.push(error);
+            } else {
+                let usage = PermalinkUsage::Artist {
+                    artist: Arc::clone(artist),
+                    permalink: permalink.clone()
+                };
+
+                if permalink.generated {
+                    add_generated_usage(&usage);
+                }
+
+                used_permalinks.insert(permalink.value, usage);
+            }
         }
 
-        errors
+        for catalog in &self.catalogs_arc() {
+            let permalink = catalog.permalink();
+
+            if let Some(previous_usage) = used_permalinks.get(&permalink.value) {
+                let catalog_dir = catalog.source_path.filesystem_relative();
+                let generated_or_assigned = permalink.generated_or_assigned_str();
+                let title = catalog.title();
+                let previous_usage_formatted = previous_usage.as_string();
+                let value = &permalink.value;
+
+                let error = formatdoc!("
+                    Two permalinks are in conflict (= two different pages are competing for the same URL):
+
+                    A) The catalog '{title}' from directory '{catalog_dir}' has the {generated_or_assigned} permalink '{value}'
+                    B) {previous_usage_formatted}
+
+                    {PERMALINK_CONFLICT_RESOLUTION_HINT}
+                ");
+
+                errors.push(error);
+            } else {
+                let usage = PermalinkUsage::Catalog {
+                    catalog: Arc::clone(catalog),
+                    permalink: permalink.clone()
+                };
+
+                if permalink.generated {
+                    add_generated_usage(&usage);
+                }
+
+                used_permalinks.insert(permalink.value, usage);
+            }
+        }
+
+        for release in &self.releases_arc() {
+            match release {
+                ReleaseArc::Multitrack(multitrack) => {
+                    let permalink = multitrack.permalink();
+
+                    if let Some(previous_usage) = used_permalinks.get(&permalink.value) {
+                        let generated_or_assigned = permalink.generated_or_assigned_str();
+                        let title = multitrack.title();
+                        let previous_usage_formatted = previous_usage.as_string();
+                        let multitrack_dir = multitrack.source_path.filesystem_relative();
+                        let value = &permalink.value;
+
+                        let error = formatdoc!("
+                            Two permalinks are in conflict (= two different pages are competing for the same URL):
+
+                            A) The multitrack release '{title}' from directory '{multitrack_dir}' has the {generated_or_assigned} permalink '{value}'
+                            B) {previous_usage_formatted}
+
+                            {PERMALINK_CONFLICT_RESOLUTION_HINT}
+                        ");
+
+                        errors.push(error);
+                    } else {
+                        let usage = PermalinkUsage::Multitrack {
+                            multitrack: Arc::clone(multitrack),
+                            permalink: permalink.clone()
+                        };
+
+                        if permalink.generated {
+                            add_generated_usage(&usage);
+                        }
+
+                        used_permalinks.insert(permalink.value, usage);
+                    }
+
+                    for track in multitrack.tracks_unsorted_arc() {
+                        let permalink = track.permalink(Some(multitrack));
+
+                        if let Some(previous_usage) = used_permalinks.get(&permalink.value) {
+                            let generated_or_assigned = permalink.generated_or_assigned_str();
+                            let title = track.title();
+                            let previous_usage_formatted = previous_usage.as_string();
+                            let track_path = track.source_path.filesystem_relative();
+                            let value = &permalink.value;
+
+                            let error = formatdoc!("
+                                Two permalinks are in conflict (= two different pages are competing for the same URL):
+
+                                A) The track '{title}' from path '{track_path}' has the {generated_or_assigned} permalink '{value}'
+                                B) {previous_usage_formatted}
+
+                                {PERMALINK_CONFLICT_RESOLUTION_HINT}
+                            ");
+
+                            errors.push(error);
+                        } else {
+                            let usage = PermalinkUsage::Track {
+                                permalink: permalink.clone(),
+                                track: Arc::clone(&track)
+                            };
+
+                            if permalink.generated {
+                                add_generated_usage(&usage);
+                            }
+
+                            used_permalinks.insert(permalink.value, usage);
+                        }
+                    }
+                }
+                ReleaseArc::Track(track) => {
+                    let permalink = track.permalink(None);
+
+                    if let Some(previous_usage) = used_permalinks.get(&permalink.value) {
+                        let generated_or_assigned = permalink.generated_or_assigned_str();
+                        let title = track.title();
+                        let previous_usage_formatted = previous_usage.as_string();
+                        let track_path = track.source_path.filesystem_relative();
+                        let value = &permalink.value;
+
+                        let error = formatdoc!("
+                            Two permalinks are in conflict (= two different pages are competing for the same URL):
+
+                            A) The track '{title}' from path '{track_path}' has the {generated_or_assigned} permalink '{value}'
+                            B) {previous_usage_formatted}
+
+                            {PERMALINK_CONFLICT_RESOLUTION_HINT}
+                        ");
+
+                        errors.push(error);
+                    } else {
+                        let usage = PermalinkUsage::Track {
+                            permalink: permalink.clone(),
+                            track: Arc::clone(track)
+                        };
+
+                        if permalink.generated {
+                            add_generated_usage(&usage);
+                        }
+
+                        used_permalinks.insert(permalink.value, usage);
+                    }
+                }
+            }
+        }
+
+        match generated_permalinks {
+            (None, None, None, 0) => (),
+            (Some(first), None, None, 0) => {
+                let recommendation = format!("The {first} has no user-assigned permalink, it is recommended to assign one.");
+                recommendations.push(recommendation);
+            }
+            (Some(first), Some(second), None, 0) => {
+                let recommendation = format!("The {first} and the {second} have no user-assigned permalinks, it is recommended to assign some.");
+                recommendations.push(recommendation);
+            }
+            (Some(first), Some(second), Some(third), 0) => {
+                let recommendation = format!("The {first}, the {second} and the {third} have no user-assigned permalinks, it is recommended to assign some.");
+                recommendations.push(recommendation);
+            }
+            (Some(first), Some(second), Some(third), further) => {
+                let recommendation = format!("The {first}, the {second}, the {third} and {further} other things have no user-assigned permalinks, it is recommended to assign some.");
+                recommendations.push(recommendation);
+            }
+            _ => unreachable!()
+        }
+    }
+
+    pub fn dealias_artists(&self, artists: &[String]) -> Vec<String> {
+        let mut artists_dealiased = Vec::new();
+
+        for artist in artists {
+            let mut replace = false;
+
+            for site_artist in self.artists() {
+                for false_alias in site_artist.false_aliases_ref() {
+                    if artist == false_alias {
+                        artists_dealiased.push(site_artist.name().to_string());
+                        replace = true;
+                    }
+                }
+            }
+
+            if !replace {
+                artists_dealiased.push(artist.to_string());
+            }
+        }
+
+        return artists_dealiased;
+    }
+
+    pub fn faircamp_signature(&self) -> bool {
+        !self.manifest.settings.site.disable_faircamp_signature.is_set()
+    }
+
+    pub fn favicon(&self) -> bool {
+        !self.manifest.settings.site.disable_favicon.is_set()
+    }
+
+    pub fn get_any(&self, source_path: &SourcePath) -> Option<GetAny> {
+        self.dirs
+            .iter()
+            .find_map(|site_subdir| site_subdir.get_any(source_path))
     }
 
     pub fn language(&self) -> String {
@@ -968,6 +1248,58 @@ impl Site {
         Ok(())
     }
 
+    /// Collects recommendations for the entire site. For instance: For all
+    /// covers/images without image description, a recommendation is
+    /// generated that one should be included
+    pub fn recommendations(&self) -> Vec<String> {
+        let mut recommendations = Vec::new();
+
+        for artist in self.published_artists() {
+            if artist.image().is_some() && artist.image_description().is_none() {
+                let name = artist.name();
+                let recommendation = format!("The image for the artist {name} has no image description.");
+                recommendations.push(recommendation);
+            }
+        }
+
+        for catalog in self.published_catalogs() {
+            if catalog.image().is_some() && catalog.image_description().is_none() {
+                let title = catalog.title();
+                let recommendation = format!("The image for the catalog {title} has no image description.");
+                recommendations.push(recommendation);
+            }
+        }
+
+        for release in self.published_releases() {
+            match release {
+                ReleaseRef::Multitrack(multitrack) => {
+                    if multitrack.cover().is_some() && multitrack.cover_description().is_none() {
+                        let title = multitrack.title();
+                        let recommendation = format!("The cover for the multitrack release {title} has no cover description.");
+                        recommendations.push(recommendation);
+                    }
+
+                    for track in multitrack.published_tracks_unsorted() {
+                        if track.cover().is_some() && track.cover_description().is_none() {
+                            let title = track.title();
+                            let recommendation = format!("The cover for the track {title} has no cover description.");
+                            recommendations.push(recommendation);
+                        }
+                    }
+                }
+                ReleaseRef::Track(track) => {
+                    if track.cover().is_some() && track.cover_description().is_none() {
+                        let title = track.title();
+                        let recommendation = format!("The cover for the track {title} has no cover description.");
+                        recommendations.push(recommendation);
+                    }
+                }
+            }
+        }
+
+        recommendations
+    }
+
     /// Regenerates the in-memory content (= stored eno markup) of the
     /// manifest, but notably does not write the manifest file to disk.
     pub fn regenerate_manifest_in_memory(&mut self) -> Result<(), UpdateError> {
@@ -1153,24 +1485,6 @@ impl Site {
         }
     }
 
-    pub fn unrecoverable_errors(&self) -> Vec<String> {
-        let mut unrecoverable_errors = Vec::new();
-
-        if let Err(errors) = self.detect_artist_name_collisions() {
-            for error in errors {
-                unrecoverable_errors.push(error);
-            }
-        }
-
-        if let Err(errors) = self.validate_permalinks() {
-            for error in errors {
-                unrecoverable_errors.push(error);
-            }
-        }
-
-        unrecoverable_errors
-    }
-
     /// Resets and reloads the manifest from the passed content string in
     /// memory only - this notably does not write the manifest file to disk.
     pub fn update_manifest_in_memory(
@@ -1193,226 +1507,6 @@ impl Site {
             .value()
             .cloned()
             .unwrap_or(UrlSeed::default())
-    }
-
-    // TODO: We do not yet factor in catalogs here!
-    /// Checks the (either auto-generated or user-assigned) permalinks of all
-    /// artists and releases on the site, printing errors when any two
-    /// conflict with each other. Also prints warnings if there are
-    /// auto-generated permalinks, as these are not truly permanent and
-    /// should be replaced with manually specified ones. Returns whether all
-    /// permalinks were valid (i.e.: whether no conflicts were found).
-    fn validate_permalinks(&self) -> Result<(), Vec<String>> {
-        let mut errors = Vec::new();
-
-        let mut generated_permalinks = (None, None, None, 0);
-        let mut used_permalinks: HashMap<String, PermalinkUsage> = HashMap::new();
-
-        let mut add_generated_usage = |usage: &PermalinkUsage| {
-            if generated_permalinks.2.is_some() {
-                generated_permalinks.3 += 1;
-            } else {
-                let label = match usage {
-                    PermalinkUsage::Artist { artist, .. } => format!("artist '{}'", artist.name()),
-                    PermalinkUsage::Multitrack { multitrack, .. } => format!("multitrack '{}'", multitrack.title()),
-                    PermalinkUsage::Track { track, .. } => format!("track '{}'", track.title())
-                };
-
-                if generated_permalinks.1.is_some() {
-                    generated_permalinks.2 = Some(label);
-                } else if generated_permalinks.0.is_some() {
-                    generated_permalinks.1 = Some(label);
-                } else {
-                    generated_permalinks.0 = Some(label);
-                }
-            }
-        };
-
-        for release in &self.releases_arc() {
-            match release {
-                ReleaseArc::Multitrack(multitrack) => {
-                    let permalink = multitrack.permalink();
-
-                    if let Some(previous_usage) = used_permalinks.get(&permalink.value) {
-                        let generated_or_assigned = permalink.generated_or_assigned_str();
-                        let title = multitrack.title();
-                        let previous_usage_formatted = previous_usage.as_string();
-                        let multitrack_dir = multitrack.source_path.filesystem_relative();
-                        let value = &permalink.value;
-
-                        let error = formatdoc!("
-                            Two permalinks are in conflict (= two different pages are competing for the same URL):
-
-                            A) The multitrack release '{title}' from directory '{multitrack_dir}' has the {generated_or_assigned} permalink '{value}'
-                            B) {previous_usage_formatted}
-
-                            {PERMALINK_CONFLICT_RESOLUTION_HINT}
-                        ");
-
-                        errors.push(error);
-                    } else {
-                        let usage = PermalinkUsage::Multitrack {
-                            multitrack: Arc::clone(multitrack),
-                            permalink: permalink.clone()
-                        };
-
-                        if permalink.generated {
-                            add_generated_usage(&usage);
-                        }
-
-                        used_permalinks.insert(permalink.value, usage);
-                    }
-
-                    for track in multitrack.tracks_unsorted_arc() {
-                        let permalink = track.permalink(Some(multitrack));
-
-                        if let Some(previous_usage) = used_permalinks.get(&permalink.value) {
-                            let generated_or_assigned = permalink.generated_or_assigned_str();
-                            let title = track.title();
-                            let previous_usage_formatted = previous_usage.as_string();
-                            let track_path = track.source_path.filesystem_relative();
-                            let value = &permalink.value;
-
-                            let error = formatdoc!("
-                                Two permalinks are in conflict (= two different pages are competing for the same URL):
-
-                                A) The track '{title}' from path '{track_path}' has the {generated_or_assigned} permalink '{value}'
-                                B) {previous_usage_formatted}
-
-                                {PERMALINK_CONFLICT_RESOLUTION_HINT}
-                            ");
-
-                            errors.push(error);
-                        } else {
-                            let usage = PermalinkUsage::Track {
-                                permalink: permalink.clone(),
-                                track: Arc::clone(&track)
-                            };
-
-                            if permalink.generated {
-                                add_generated_usage(&usage);
-                            }
-
-                            used_permalinks.insert(permalink.value, usage);
-                        }
-                    }
-                }
-                ReleaseArc::Track(track) => {
-                    let permalink = track.permalink(None);
-
-                    if let Some(previous_usage) = used_permalinks.get(&permalink.value) {
-                        let generated_or_assigned = permalink.generated_or_assigned_str();
-                        let title = track.title();
-                        let previous_usage_formatted = previous_usage.as_string();
-                        let track_path = track.source_path.filesystem_relative();
-                        let value = &permalink.value;
-
-                        let error = formatdoc!("
-                            Two permalinks are in conflict (= two different pages are competing for the same URL):
-
-                            A) The track '{title}' from path '{track_path}' has the {generated_or_assigned} permalink '{value}'
-                            B) {previous_usage_formatted}
-
-                            {PERMALINK_CONFLICT_RESOLUTION_HINT}
-                        ");
-
-                        errors.push(error);
-                    } else {
-                        let usage = PermalinkUsage::Track {
-                            permalink: permalink.clone(),
-                            track: Arc::clone(track)
-                        };
-
-                        if permalink.generated {
-                            add_generated_usage(&usage);
-                        }
-
-                        used_permalinks.insert(permalink.value, usage);
-                    }
-                }
-            }
-        }
-
-        for artist in &self.artists_arc() {
-            let permalink = artist.permalink();
-
-            if let Some(previous_usage) = used_permalinks.get(&permalink.value) {
-                let generated_or_assigned = permalink.generated_or_assigned_str();
-                let name = artist.name();
-                let previous_usage_formatted = previous_usage.as_string();
-                let value = &permalink.value;
-
-                let resolution_hint = match &previous_usage {
-                    PermalinkUsage::Artist { .. } => {
-                        // TODO: This resolution hint is actually
-                        // outdated/wrong - update as soon as the new
-                        // architecture consolidates to its final state.
-                        indoc!(r#"
-                            When two artist permalinks are in conflict, a likely cause is that it is actually one and the same artist,
-                            whose name has just been spelled differently on different releases or tracks (e.g. "Alice" being spelled as
-                            "alice" or "Älicë" too). In such cases there are two possible solutions:
-
-                            1. Unify/correct the tags to use the same spelling on all audio files (e.g. using a tag editor)
-                            2. Expliclity define the artist, adding an alias or false alias for each spelling.
-
-                            If in your case there are actually two separate artists whose permalinks just happen to conflict,
-                            use the 'permalink: example' option to manually specify a permalink on at least one of them to
-                            resolve the conflict.
-                        "#)
-                    }
-                    PermalinkUsage::Multitrack { .. } => PERMALINK_CONFLICT_RESOLUTION_HINT,
-                    PermalinkUsage::Track { .. } => PERMALINK_CONFLICT_RESOLUTION_HINT
-                };
-
-                // TODO: Augment with source_path information
-                let error = formatdoc!("
-                    Two permalinks are in conflict (= two different pages are competing for the same URL):
-
-                    A) The artist '{name}' has the {generated_or_assigned} permalink '{value}'
-                    B) {previous_usage_formatted}
-
-                    {resolution_hint}
-                ");
-
-                errors.push(error);
-            } else {
-                let usage = PermalinkUsage::Artist {
-                    artist: Arc::clone(artist),
-                    permalink: permalink.clone()
-                };
-
-                if permalink.generated {
-                    add_generated_usage(&usage);
-                }
-
-                used_permalinks.insert(permalink.value, usage);
-            }
-        }
-
-        match generated_permalinks {
-            (None, None, None, 0) => (),
-            (Some(first), None, None, 0) => {
-                // TODO: Here and below attach to some "recommendations" Vec on Site?
-                // (Either way needs to be moved somewhere, GUI does not see it right now)
-                eprintln!("The {} has no user-assigned permalink, it is recommended to assign one.", first);
-            }
-            (Some(first), Some(second), None, 0) => {
-                eprintln!("The {} and the {} have no user-assigned permalinks, it is recommended to assign some.", first, second);
-            }
-            (Some(first), Some(second), Some(third), 0) => {
-                eprintln!("The {}, the {} and the {} have no user-assigned permalinks, it is recommended to assign some.", first, second, third);
-            }
-            (Some(first), Some(second), Some(third), further) => {
-                eprintln!("The {}, the {}, the {} and {} other things have no user-assigned permalinks, it is recommended to assign some.", first, second, third, further);
-            }
-            _ => unreachable!()
-        }
-
-        if errors.is_empty() {
-            Ok(())
-        } else {
-            Err(errors)
-        }
     }
 
     /// Writes the manifest to disk using the latest loaded (or re-generated)
