@@ -67,6 +67,8 @@ component Section inherits VerticalLayout {
     }
 
     Rectangle {
+        accessible-action-default => open();
+        accessible-role: button;
         background: interacting ? EditorColors.b1 : (active ? EditorColors.b2 : EditorColors.b0);
         border-radius: 3px;
 
@@ -83,7 +85,12 @@ component Section inherits VerticalLayout {
             }
         }
 
-        focus_scope := FocusScope {}
+        focus_scope := FocusScope {
+            KeyBinding {
+                activated => open();
+                keys: @keys(Return);
+            }
+        }
 
         touch_area := TouchArea {
             clicked => open();
@@ -100,6 +107,15 @@ component PaneMenuItem inherits VerticalLayout {
 
     in property <bool> open;
     property <bool> interacting: focus_scope.has-focus || touch_area.has-hover;
+
+    function open_or_toggle() {
+        if menu_item.sections.length == 0 {
+            EditorState.active_pane = menu_item.pane;
+            EditorState.active_section = ActiveSection.None;
+        } else {
+            toggle(menu_item.pane);
+        }
+    }
 
     function pane_label(pane: ActivePane) -> string {
         if pane == ActivePane.ArtistManifest {
@@ -136,6 +152,8 @@ component PaneMenuItem inherits VerticalLayout {
     }
 
     Rectangle {
+        accessible-action-default => open_or_toggle();
+        accessible-role: button;
         background: interacting ? EditorColors.b1 : EditorColors.b0;
         border-radius: 3px;
 
@@ -158,17 +176,15 @@ component PaneMenuItem inherits VerticalLayout {
             }
         }
 
-        focus_scope := FocusScope {}
+        focus_scope := FocusScope {
+            KeyBinding {
+                activated => open_or_toggle();
+                keys: @keys(Return);
+            }
+        }
 
         touch_area := TouchArea {
-            clicked => {
-                if menu_item.sections.length == 0 {
-                    EditorState.active_pane = menu_item.pane;
-                    EditorState.active_section = ActiveSection.None;
-                } else {
-                    toggle(menu_item.pane);
-                }
-            }
+            clicked => open_or_toggle();
             mouse-cursor: pointer;
         }
     }

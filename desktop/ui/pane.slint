@@ -40,11 +40,13 @@ component Heading inherits VerticalLayout {
         font-size: 1.6rem;
         font-weight: 600;
         text: derive_title(EditorState.active_view);
+        wrap: word-wrap;
     }
 
     if EditorState.active_view != ActiveView.Dashboard : Text {
         font-size: 1rem;
         text: EditorState.active_source_path.is-empty ? "/" : EditorState.active_source_path;
+        wrap: word-wrap;
 
         TouchArea {
             clicked => Globals.open_in_file_browser(EditorState.active_source_path);
