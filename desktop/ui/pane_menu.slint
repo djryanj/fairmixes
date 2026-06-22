@@ -3,8 +3,14 @@
 
 import { EditorColors } from "editor/editor_colors.slint";
 import { EditorState } from "editor/editor_state.slint";
+import {
+    ManifestIcon,
+    SettingOutXIcon,
+    SettingOutXYIcon,
+    SettingOutYIcon
+} from "icons.slint";
 import { ActivePane, ActiveSection } from "model.slint";
-import { PaneMenuItemData } from "panes.slint";
+import { PaneIconType, PaneMenuItemData } from "panes.slint";
 
 struct SectionItem {
     label: string,
@@ -61,7 +67,7 @@ component Section inherits VerticalLayout {
     }
 
     Rectangle {
-        background: interacting ? EditorColors.b2 : (active ? EditorColors.b1 : EditorColors.b0);
+        background: interacting ? EditorColors.b1 : (active ? EditorColors.b2 : EditorColors.b0);
         border-radius: 3px;
 
         HorizontalLayout {
@@ -85,8 +91,6 @@ component Section inherits VerticalLayout {
         }
     }
 }
-
-
 
 component PaneMenuItem inherits VerticalLayout {
     callback opened(ActivePane);
@@ -132,7 +136,7 @@ component PaneMenuItem inherits VerticalLayout {
     }
 
     Rectangle {
-        background: interacting ? EditorColors.b2 : EditorColors.b0;
+        background: interacting ? EditorColors.b1 : EditorColors.b0;
         border-radius: 3px;
 
         HorizontalLayout {
@@ -141,6 +145,12 @@ component PaneMenuItem inherits VerticalLayout {
             padding-left: 1rem;
             padding-right: 1rem;
             padding-top: 0.4rem;
+            spacing: 0.4rem;
+
+            if menu_item.icon == PaneIconType.Manifest : ManifestIcon {}
+            if menu_item.icon == PaneIconType.SettingX : SettingOutXIcon {}
+            if menu_item.icon == PaneIconType.SettingXY : SettingOutXYIcon {}
+            if menu_item.icon == PaneIconType.SettingY : SettingOutYIcon {}
 
             Text {
                 font-weight: 600;

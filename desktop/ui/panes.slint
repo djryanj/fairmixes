@@ -3,7 +3,15 @@
 
 import { ActivePane, ActiveSection } from "model.slint";
 
+export enum PaneIconType {
+    Manifest,
+    SettingX,
+    SettingXY,
+    SettingY
+}
+
 export struct PaneMenuItemData {
+    icon: PaneIconType,
     pane: ActivePane,
     sections: [ActiveSection]
 }
@@ -11,6 +19,7 @@ export struct PaneMenuItemData {
 export global Panes {
     out property <[PaneMenuItemData]> artist: [
         {
+            icon: PaneIconType.SettingX,
             pane: ActivePane.ArtistSettings,
             sections: [
                 ActiveSection.General,
@@ -24,12 +33,14 @@ export global Panes {
             ]
         },
         {
+            icon: PaneIconType.Manifest,
             pane: ActivePane.ArtistManifest
         }
     ];
 
     out property <[PaneMenuItemData]> catalog: [
         {
+            icon: PaneIconType.SettingX,
             pane: ActivePane.CatalogSettings,
             sections: [
                 ActiveSection.General,
@@ -43,12 +54,14 @@ export global Panes {
             ]
         },
         {
+            icon: PaneIconType.Manifest,
             pane: ActivePane.CatalogManifest
         }
     ];
 
     out property <[PaneMenuItemData]> multitrack: [
         {
+            icon: PaneIconType.SettingX,
             pane: ActivePane.MultitrackSettings,
             sections: [
                 ActiveSection.General,
@@ -63,6 +76,7 @@ export global Panes {
             ]
         },
         {
+            icon: PaneIconType.SettingY,
             pane: ActivePane.TrackSettings,
             sections: [
                 ActiveSection.General,
@@ -74,6 +88,7 @@ export global Panes {
             ]
         },
         {
+            icon: PaneIconType.SettingXY,
             pane: ActivePane.UniversalSettings,
             sections: [
                 ActiveSection.General,
@@ -85,12 +100,14 @@ export global Panes {
             ]
         },
         {
+            icon: PaneIconType.Manifest,
             pane: ActivePane.MultitrackManifest
         }
     ];
 
     out property <[PaneMenuItemData]> site: [
         {
+            icon: PaneIconType.SettingX,
             pane: ActivePane.SiteSettings,
             sections: [
                 ActiveSection.General,
@@ -100,6 +117,7 @@ export global Panes {
             ]
         },
         {
+            icon: PaneIconType.SettingY,
             pane: ActivePane.ArtistSettings,
             sections: [
                 ActiveSection.General,
@@ -110,6 +128,7 @@ export global Panes {
             ]
         },
         {
+            icon: PaneIconType.SettingY,
             pane: ActivePane.CatalogSettings,
             sections: [
                 ActiveSection.General,
@@ -120,6 +139,7 @@ export global Panes {
             ]
         },
         {
+            icon: PaneIconType.SettingY,
             pane: ActivePane.MultitrackSettings,
             sections: [
                 ActiveSection.General,
@@ -131,6 +151,7 @@ export global Panes {
             ]
         },
         {
+            icon: PaneIconType.SettingY,
             pane: ActivePane.TrackSettings,
             sections: [
                 ActiveSection.General,
@@ -141,6 +162,7 @@ export global Panes {
             ]
         },
         {
+            icon: PaneIconType.SettingY,
             pane: ActivePane.UniversalSettings,
             sections: [
                 ActiveSection.General,
@@ -153,15 +175,18 @@ export global Panes {
             ]
         },
         {
+            icon: PaneIconType.Manifest,
             pane: ActivePane.SiteManifest
         }
     ];
 
     out property <[PaneMenuItemData]> site_group: [
         {
+            icon: PaneIconType.SettingX,
             pane: ActivePane.SiteGroup
         },
         {
+            icon: PaneIconType.SettingY,
             pane: ActivePane.ArtistSettings,
             sections: [
                 ActiveSection.General,
@@ -172,6 +197,7 @@ export global Panes {
             ]
         },
         {
+            icon: PaneIconType.SettingY,
             pane: ActivePane.CatalogSettings,
             sections: [
                 ActiveSection.General,
@@ -182,6 +208,7 @@ export global Panes {
             ]
         },
         {
+            icon: PaneIconType.SettingY,
             pane: ActivePane.MultitrackSettings,
             sections: [
                 ActiveSection.General,
@@ -193,6 +220,7 @@ export global Panes {
             ]
         },
         {
+            icon: PaneIconType.SettingY,
             pane: ActivePane.TrackSettings,
             sections: [
                 ActiveSection.General,
@@ -203,6 +231,7 @@ export global Panes {
             ]
         },
         {
+            icon: PaneIconType.SettingY,
             pane: ActivePane.UniversalSettings,
             sections: [
                 ActiveSection.General,
@@ -215,12 +244,14 @@ export global Panes {
             ]
         },
         {
+            icon: PaneIconType.Manifest,
             pane: ActivePane.DefaultsManifest
         }
     ];
 
     out property <[PaneMenuItemData]> track: [
         {
+            icon: PaneIconType.SettingX,
             pane: ActivePane.TrackSettings,
             sections: [
                 ActiveSection.General,
@@ -233,15 +264,18 @@ export global Panes {
             ]
         },
         {
+            icon: PaneIconType.Manifest,
             pane: ActivePane.TrackManifest
         }
     ];
 
     out property <[PaneMenuItemData]> track_group: [
         {
+            icon: PaneIconType.SettingX,
             pane: ActivePane.TrackGroup
         },
         {
+            icon: PaneIconType.SettingY,
             pane: ActivePane.TrackSettings,
             sections: [
                 ActiveSection.General,
@@ -252,6 +286,7 @@ export global Panes {
             ]
         },
         {
+            icon: PaneIconType.Manifest,
             pane: ActivePane.DefaultsManifest
         }
     ];

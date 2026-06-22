@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { EditorColors } from "editor/editor_colors.slint";
-import { HomepageIcon } from "icons.slint";
+import { DashboardIcon } from "icons.slint";
 
 export component VirtualNavigationItem inherits HorizontalLayout {
     callback activated;
@@ -49,7 +49,7 @@ export component VirtualNavigationItem inherits HorizontalLayout {
             HorizontalLayout {
                 spacing: 0.3rem;
 
-                HomepageIcon {
+                DashboardIcon {
                     accessible-label: @tr("Dashboard");
                 }
 

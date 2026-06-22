@@ -49,7 +49,7 @@ export component DirIcon inherits Image {
         if type == NavigationItemType.Artist { return @image-url("icons/artist.svg"); }
         if type == NavigationItemType.Catalog { return @image-url("icons/catalog.svg"); }
         if type == NavigationItemType.Multitrack { return @image-url("icons/multitrack.svg"); }
-        if type == NavigationItemType.Site { return @image-url("icons/directory.svg"); }
+        if type == NavigationItemType.Site { return @image-url("icons/site.svg"); }
         if type == NavigationItemType.SiteGroup { return @image-url("icons/directory.svg"); }
         if type == NavigationItemType.Track { return @image-url("icons/track.svg"); }
         if type == NavigationItemType.TrackGroup { return @image-url("icons/directory.svg"); }
@@ -80,9 +80,9 @@ export component FoldedIcon inherits Image {
     }
 }
 
-export component FolderIcon inherits SizableIcon {
-    accessible-label: @tr("Folder");
-    source: @image-url("icons/directory.svg");
+export component DashboardIcon inherits SizableIcon {
+    accessible-label: @tr("Dashboard");
+    source: @image-url("icons/dashboard.svg");
 }
 
 export component ErrorIcon inherits SizableIcon {
@@ -95,9 +95,19 @@ export component ExternalIcon inherits SizableIcon {
     source: @image-url("icons/external.svg");
 }
 
+export component FolderIcon inherits SizableIcon {
+    accessible-label: @tr("Folder");
+    source: @image-url("icons/directory.svg");
+}
+
 export component HomepageIcon inherits SizableIcon {
     accessible-label: @tr("Homepage");
     source: @image-url("icons/homepage.svg");
+}
+
+export component ManifestIcon inherits SizableIcon {
+    accessible-label: @tr("Manifest");
+    source: @image-url("icons/edit.svg");
 }
 
 export component OfflineIcon inherits SizableIcon {
@@ -108,6 +118,36 @@ export component OfflineIcon inherits SizableIcon {
 export component RefreshIcon inherits SizableIcon {
     accessible-label: @tr("Refresh");
     source: @image-url("icons/refresh.svg");
+}
+
+export component SiteIcon inherits SizableIcon {
+    accessible-label: @tr("Site");
+    source: @image-url("icons/site.svg");
+}
+
+export component SettingInXIcon inherits SizableIcon {
+    accessible-role: none;
+    source: @image-url("icons/setting_in_x.svg");
+}
+
+export component SettingInYIcon inherits SizableIcon {
+    accessible-role: none;
+    source: @image-url("icons/setting_in_y.svg");
+}
+
+export component SettingOutXIcon inherits SizableIcon {
+    accessible-role: none;
+    source: @image-url("icons/setting_out_x.svg");
+}
+
+export component SettingOutXYIcon inherits SizableIcon {
+    accessible-role: none;
+    source: @image-url("icons/setting_out_xy.svg");
+}
+
+export component SettingOutYIcon inherits SizableIcon {
+    accessible-role: none;
+    source: @image-url("icons/setting_out_y.svg");
 }
 
 export component SuccessIcon inherits SizableIcon {
