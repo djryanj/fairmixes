@@ -1,13 +1,22 @@
+const SEARCH_MESSAGE = 'Enter at least 2 characters';
+
 const rootPrefix = document.querySelector('.search').dataset.rootPrefix;
+const searchButton = document.querySelector('.open_search');
+const searchDialog = document.querySelector('.search');
+const searchInner = document.querySelector('.search .inner');
 const searchInput = document.querySelector('.search input');
-const searchResults = document.querySelector('.search div');
+const searchResults = document.querySelector('.search .results');
 
 let searchMessage;
 
 function initSearch() {
     for (const item of searchItems) {
         const link = document.createElement('a');
+
+        link.addEventListener('click', () => searchDialog.close());
+
         link.href = `${rootPrefix}${item.url}`;
+        link.style.display = 'none';
 
         const title = document.createElement('span');
         title.textContent = item.title;
@@ -41,74 +50,79 @@ function initSearch() {
     }
 
     searchMessage = document.createElement('div');
-    searchMessage.style.display = 'none';
+    searchMessage.textContent = SEARCH_MESSAGE;
     searchResults.append(searchMessage);
 }
 
-function search(query) {
-    if (query.length) {
-        const tokens = query.split(/\s+/);
-
-        if (!tokens.some(token => token.length >= 2)) {
-            for (const item of searchItems) {
-                item.element.style.display = 'none';
-            }
-
-            searchMessage.textContent = 'Enter at least 2 characters';
-            searchMessage.style.display = null;
-        } else {
-            const regexes = tokens
-                .map(token => new RegExp(token.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i'));
-
-            let anyShown = false;
-
-            for (const item of searchItems) {
-                const show = regexes.every(regex => regex.test(item.title));
-                item.element.style.display = show ? null : 'none';
-                anyShown ||= show;
-            }
-
-            if (anyShown) {
-                searchMessage.style.display = 'none';
-            } else {
-                searchMessage.textContent = 'Nothing found';
-                searchMessage.style.display = null;
-            }
-        }
-
-        searchResults.classList.add('active');
-    } else {
-        searchResults.classList.remove('active');
-    }
-}
-
-window.addEventListener('keydown', event => {
-    if (
-        document.activeElement !== searchInput &&
-        (event.key === 's' || event.key === 'S')
-    ) {
-        searchInput.focus();
-        event.preventDefault();
-    }
-});
-
-searchInput.addEventListener('input', event => {
+function openSearch() {
     if (!searchResults.childElementCount) {
         initSearch();
     }
 
-    const query = searchInput.value.trim();
+    searchDialog.showModal();
+}
 
-    search(query);
+function search(query) {
+    const tokens = query.split(/\s+/);
+
+    if (!tokens.some(token => token.length >= 2)) {
+        for (const item of searchItems) {
+            item.element.style.display = 'none';
+        }
+
+        searchMessage.textContent = SEARCH_MESSAGE;
+        searchMessage.style.display = null;
+    } else {
+        const regexes = tokens
+            .map(token => new RegExp(token.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i'));
+
+        let anyShown = false;
+
+        for (const item of searchItems) {
+            const show = regexes.every(regex => regex.test(item.title));
+            item.element.style.display = show ? null : 'none';
+            anyShown ||= show;
+        }
+
+        if (anyShown) {
+            searchMessage.style.display = 'none';
+        } else {
+            searchMessage.textContent = 'Nothing found';
+            searchMessage.style.display = null;
+        }
+    }
+}
+
+window.addEventListener('keydown', event => {
+    if ((event.key === 's' || event.key === 'S') && !searchDialog.open) {
+        openSearch();
+        event.preventDefault();
+    }
 });
 
-searchInput.addEventListener('keydown', event => {
+searchDialog.addEventListener('click', event => {
+    if (!searchInner.contains(event.target)) {
+        searchDialog.close();
+    }
+});
+
+searchDialog.addEventListener('keydown', event => {
     if (event.key === 'Escape') {
         if (searchInput.value === '') {
-            searchInput.blur();
+            searchDialog.close();
         } else {
             searchInput.value = '';
             search('');
+            searchInput.focus();
         }
+
+        event.preventDefault();
     }
+});
+
+searchButton.addEventListener('click', () => openSearch());
+
+searchInput.addEventListener('input', () => {
+    const query = searchInput.value.trim();
+    search(query);
 });
