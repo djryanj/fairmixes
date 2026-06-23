@@ -9,7 +9,7 @@ use slint::{
     VecModel
 };
 
-use faircamp_core::{Multitrack, Site};
+use faircamp_core::{Multitrack, Origin, Site};
 
 use crate::{
     IdBuilder,
@@ -31,11 +31,22 @@ impl MultitrackData {
 
         let id_builder = IdBuilder::new(ObjectId::Multitrack, source_path.clone());
 
+        let mut setting_default_chains = multitrack.default_chains.multitrack.clone();
+
+        // Multitracks are the only objects in the site that apply
+        // (universal) defaults to themselves, therefore we need to merge
+        // these into the default chain that we pass for the
+        // (local) multitrack settings
+        setting_default_chains.push_universal_defaults(
+            &multitrack.manifest.settings.universal,
+            &Origin::Multitrack(multitrack.source_path.clone())
+        );
+
         let locals = MultitrackSettingsData::with_default_chains(
             derived_artists,
             derived_title,
             &id_builder,
-            &multitrack.default_chains.multitrack,
+            &setting_default_chains,
             &multitrack.manifest.settings.multitrack,
         );
 

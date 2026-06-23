@@ -56,16 +56,17 @@ use crate::{
     UpdateError
 };
 
+mod multitrack_defaults;
 mod multitrack_manifest;
 mod multitrack_settings;
 mod proc_multitrack;
 
-pub use multitrack_manifest::{
+pub use multitrack_defaults::{
     MultitrackAndTrackDefaultChains,
     MultitrackDefaultChains,
-    MultitrackDefaults,
-    MultitrackManifest
+    MultitrackDefaults
 };
+pub use multitrack_manifest::MultitrackManifest;
 pub use multitrack_settings::MultitrackSettings;
 pub use proc_multitrack::ProcMultitrack;
 

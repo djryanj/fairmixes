@@ -82,10 +82,12 @@ export component MultilineField inherits VerticalLayout {
 
             Text {
                 text: @tr("Unused setting (overridden by a subsequent re-declaration):");
+                wrap: word-wrap;
             }
 
             Text {
                 text: valid;
+                wrap: word-wrap;
             }
 
             Button {
@@ -108,6 +110,7 @@ export component MultilineField inherits VerticalLayout {
 
             Text {
                 text: active_valid;
+                wrap: word-wrap;
             }
 
             Button {
@@ -248,10 +251,12 @@ export component MultilineField inherits VerticalLayout {
             Text {
                 color: red;
                 text: invalid_option.error;
+                wrap: word-wrap;
             }
 
             Text {
                 text: invalid_option.content;
+                wrap: word-wrap;
             }
         }
 
