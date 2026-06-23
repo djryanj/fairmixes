@@ -5,6 +5,7 @@
 base64.workspace = true
 
 [dependencies]
+clap.workspace = true
 enolib.workspace = true
 faircamp-icons = { path = "../icons" }
 faircamp-util = { path = "../util" }

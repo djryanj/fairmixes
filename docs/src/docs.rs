@@ -7,6 +7,8 @@ use std::path::Path;
 use crate::TransformedMarkdown;
 use crate::transform_markdown;
 
+use faircamp_version::VERSION_ADAPTIVE_PATCH;
+
 pub struct Docs {
     pub clean_urls: bool,
     pub index: Page,
@@ -35,8 +37,19 @@ impl Docs {
         }
     }
 
-    pub fn read(clean_urls: bool) -> Docs {
-        let index_content = match transform_markdown(include_str!("../index.md")) {
+    pub fn read(
+        clean_urls: bool,
+        latest: bool
+    ) -> Docs {
+        let var_latest = if latest {
+            include_str!("../latest.md").replace("[var:version]", VERSION_ADAPTIVE_PATCH)
+        } else {
+            String::new()
+        };
+
+        let index_markdown = include_str!("../index.md").replace("[var:latest]", &var_latest);
+
+        let index_content = match transform_markdown(&index_markdown) {
             Ok(transformed_markdown) => transformed_markdown,
             Err(err) => {
                 panic!("Error in index.md ({err})");

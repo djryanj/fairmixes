@@ -2250,6 +2250,7 @@ name = "faircamp-docs"
 version = "1.7.0"
 dependencies = [
  "base64",
+ "clap",
  "enolib",
  "faircamp-icons",
  "faircamp-util",

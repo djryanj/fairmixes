@@ -1,12 +1,12 @@
 // SPDX-FileCopyrightText: 2023-2026 Simon Repp
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-use std::env;
 use std::fs;
 use std::path::PathBuf;
 
 use faircamp_util::url_safe_hash_base64;
 
+mod args;
 mod docs;
 mod folder_example;
 mod layout;
@@ -26,19 +26,13 @@ use markdown::transform_markdown;
 use page::render_page;
 
 pub fn main() {
-    let mut args = env::args();
+    let args = args::parse();
 
-    let docs_out_dir = match args.nth(1) {
-        Some(path) => PathBuf::from(&path),
-        None => {
-            eprintln!("A single argument is required (directory path to which to write the docs), aborting.");
-            return;
-        }
-    };
+    let clean_urls = args.get_flag("clean-urls");
+    let docs_out_dir = args.get_one::<PathBuf>("docs-out-dir").unwrap();
+    let latest = args.get_flag("latest");
 
-    let clean_urls = env::var_os("FAIRCAMP_DOCS_CLEAN_URLS").is_some();
-
-    let docs = Docs::read(clean_urls);
+    let docs = Docs::read(clean_urls, latest);
 
     if docs_out_dir.exists() {
         let _ = fs::remove_dir_all(&docs_out_dir);

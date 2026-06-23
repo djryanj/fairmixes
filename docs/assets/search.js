@@ -1,4 +1,4 @@
-const SEARCH_MESSAGE = 'Enter at least 2 characters';
+const SEARCH_MESSAGE = 'Begin typing to search';
 
 const rootPrefix = document.querySelector('.search').dataset.rootPrefix;
 const searchButton = document.querySelector('.open_search');

@@ -237,7 +237,7 @@ ol li::marker { color: var(--f1); }
 }
 .buttons a:hover,
 .buttons button:hover {
-    color: var(--l3);
+    color: var(--l2);
 }
 .buttons a:focus-visible,
 .buttons button:focus-visible {
