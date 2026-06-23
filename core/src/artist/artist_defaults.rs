@@ -26,7 +26,7 @@ use crate::{
     ThemeDefaultChains,
     ThemeDefaults,
     UniversalSettings,
-    UnrecognizedOptionError,
+    UnrecognizedSettingError,
     YesBool
 };
 
@@ -152,7 +152,7 @@ impl ArtistDefaults {
         dir: &Path,
         element: &Element,
         key: &str
-    ) -> Result<(), UnrecognizedOptionError> {
+    ) -> Result<(), UnrecognizedSettingError> {
         match key {
             "copy_link" => self.copy_link.from_manifest(element),
             "feeds" => self.feeds.from_manifest(element),
@@ -172,7 +172,7 @@ impl ArtistDefaults {
                 )?
             }
             _ => {
-                let error = UnrecognizedOptionError::bad_key(ArtistDefaults::ALLOWED_KEYS);
+                let error = UnrecognizedSettingError::bad_key(ArtistDefaults::ALLOWED_KEYS);
 
                 return Err(error);
             }

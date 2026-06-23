@@ -23,7 +23,7 @@ use crate::{
     SiteMetadata,
     SiteUrl,
     SourcePath,
-    UnrecognizedOptionError,
+    UnrecognizedSettingError,
     UrlSeed
 };
 
@@ -107,7 +107,7 @@ impl SiteSettings {
         element: &Element,
         explicit_scope: bool,
         key: &str
-    ) -> Result<(), UnrecognizedOptionError> {
+    ) -> Result<(), UnrecognizedSettingError> {
         match key {
             "artist_attribution" => self.artist_attribution.from_manifest(element, explicit_scope),
             "assets" => {
@@ -130,7 +130,7 @@ impl SiteSettings {
             "title" => self.title.from_manifest(element, explicit_scope),
             "url_seed" => self.url_seed.from_manifest(element, explicit_scope),
             _ => {
-                let error = UnrecognizedOptionError::bad_key(SiteSettings::ALLOWED_KEYS);
+                let error = UnrecognizedSettingError::bad_key(SiteSettings::ALLOWED_KEYS);
 
                 return Err(error);
             }

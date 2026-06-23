@@ -51,7 +51,7 @@ use crate::{
     ThemeMode,
     ThemePaint,
     TrackNumbering,
-    UnrecognizedOptionError,
+    UnrecognizedSettingError,
     UpdateError,
     Waveforms
 };
@@ -125,7 +125,7 @@ impl Track {
                     Scope::Site |
                     Scope::Multitrack |
                     Scope::Universal => {
-                        let error = UnrecognizedOptionError::bad_scope(allowed_scopes.to_vec());
+                        let error = UnrecognizedSettingError::bad_scope(allowed_scopes.to_vec());
                         Err(error)
                     }
                     Scope::Track => {
@@ -141,7 +141,7 @@ impl Track {
                 };
 
                 if let Err(error) = result {
-                    self.manifest.register_invalid(
+                    self.manifest.register_unrecognized(
                         element,
                         error,
                         key,

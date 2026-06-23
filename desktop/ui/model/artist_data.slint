@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { ArtistSettingsData } from "./artist_settings_data.slint";
-import { UnrecognizedOptionData } from "./unrecognized_option_data.slint";
+import { UnrecognizedSettingData } from "./unrecognized_setting_data.slint";
 
 export struct ArtistData {
     // The name that comes either from the manifest or from the dir name
@@ -10,5 +10,5 @@ export struct ArtistData {
     locals: ArtistSettingsData,
     manifest: string,
     source_path: string,
-    unrecognized_options: [UnrecognizedOptionData]
+    unrecognized_settings: [UnrecognizedSettingData]
 }

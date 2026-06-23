@@ -1,16 +1,19 @@
 // SPDX-FileCopyrightText: 2026 Simon Repp
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+import { EditorState } from "editor/editor_state.slint";
 import { ActivePane, ActiveSection } from "model.slint";
 
 export enum PaneIconType {
     Manifest,
     SettingX,
     SettingXY,
-    SettingY
+    SettingY,
+    UnrecognizedSettings
 }
 
 export struct PaneMenuItemData {
+    disabled: bool,
     icon: PaneIconType,
     pane: ActivePane,
     sections: [ActiveSection]
@@ -35,6 +38,11 @@ export global Panes {
         {
             icon: PaneIconType.Manifest,
             pane: ActivePane.ArtistManifest
+        },
+        {
+            disabled: EditorState.artist.unrecognized_settings.length == 0,
+            icon: PaneIconType.UnrecognizedSettings,
+            pane: ActivePane.UnrecognizedSettings
         }
     ];
 
@@ -56,6 +64,11 @@ export global Panes {
         {
             icon: PaneIconType.Manifest,
             pane: ActivePane.CatalogManifest
+        },
+        {
+            disabled: EditorState.catalog.unrecognized_settings.length == 0,
+            icon: PaneIconType.UnrecognizedSettings,
+            pane: ActivePane.UnrecognizedSettings
         }
     ];
 
@@ -102,6 +115,11 @@ export global Panes {
         {
             icon: PaneIconType.Manifest,
             pane: ActivePane.MultitrackManifest
+        },
+        {
+            disabled: EditorState.multitrack.unrecognized_settings.length == 0,
+            icon: PaneIconType.UnrecognizedSettings,
+            pane: ActivePane.UnrecognizedSettings
         }
     ];
 
@@ -177,6 +195,11 @@ export global Panes {
         {
             icon: PaneIconType.Manifest,
             pane: ActivePane.SiteManifest
+        },
+        {
+            disabled: EditorState.site.unrecognized_settings.length == 0,
+            icon: PaneIconType.UnrecognizedSettings,
+            pane: ActivePane.UnrecognizedSettings
         }
     ];
 
@@ -246,6 +269,11 @@ export global Panes {
         {
             icon: PaneIconType.Manifest,
             pane: ActivePane.DefaultsManifest
+        },
+        {
+            disabled: EditorState.site_group.unrecognized_settings.length == 0,
+            icon: PaneIconType.UnrecognizedSettings,
+            pane: ActivePane.UnrecognizedSettings
         }
     ];
 
@@ -266,6 +294,11 @@ export global Panes {
         {
             icon: PaneIconType.Manifest,
             pane: ActivePane.TrackManifest
+        },
+        {
+            disabled: EditorState.track.unrecognized_settings.length == 0,
+            icon: PaneIconType.UnrecognizedSettings,
+            pane: ActivePane.UnrecognizedSettings
         }
     ];
 
@@ -288,6 +321,11 @@ export global Panes {
         {
             icon: PaneIconType.Manifest,
             pane: ActivePane.DefaultsManifest
+        },
+        {
+            disabled: EditorState.track_group.unrecognized_settings.length == 0,
+            icon: PaneIconType.UnrecognizedSettings,
+            pane: ActivePane.UnrecognizedSettings
         }
     ];
 }

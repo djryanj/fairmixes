@@ -4,6 +4,7 @@
 import { EditorState } from "editor/editor_state.slint";
 import { Manifest } from "manifest.slint";
 import { ActivePane, ObjectId } from "model.slint";
+import { UnrecognizedSettings } from "unrecognized_settings.slint";
 
 import { TrackDocs } from "./track_docs.slint";
 import { TrackSettings } from "./track_settings.slint";
@@ -20,4 +21,9 @@ export component Track inherits Rectangle {
 
     // Track settings
     if EditorState.active_pane == ActivePane.TrackSettings : TrackSettings {}
+
+    // Unrecognized settings
+    if EditorState.active_pane == ActivePane.UnrecognizedSettings : UnrecognizedSettings {
+        unrecognized_settings: EditorState.track.unrecognized_settings;
+    }
 }

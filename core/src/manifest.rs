@@ -118,9 +118,9 @@ pub enum InvalidOptionError {
 pub struct Manifest<S> {
     pub comments: Vec<Comment>,
     pub content: String,
-    pub invalid_options: Vec<UnrecognizedOption>,
     pub settings: S,
-    pub syntax_error: Option<SyntaxError>
+    pub syntax_error: Option<SyntaxError>,
+    pub unrecognized_settings: Vec<UnrecognizedSetting>
 }
 
 #[derive(Clone, Debug)]
@@ -141,16 +141,16 @@ pub struct SyntaxError {
 }
 
 #[derive(Clone, Debug)]
-pub struct UnrecognizedOption {
+pub struct UnrecognizedSetting {
     pub content: String,
-    pub error: UnrecognizedOptionError,
+    pub error: UnrecognizedSettingError,
     pub key: String,
     pub line_range: RangeInclusive<u32>,
     pub scope: DerivedScope
 }
 
 #[derive(Clone, Debug)]
-pub enum UnrecognizedOptionError {
+pub enum UnrecognizedSettingError {
     BadKey {
         allowed_keys: &'static [&'static str]
     },
@@ -356,10 +356,10 @@ impl<S> Manifest<S> {
         }
     }
 
-    fn emit_invalid_options(&self, emitter: &mut Emitter) {
-        for invalid_option in &self.invalid_options {
-            let line = invalid_option.content.clone();
-            let line_range = invalid_option.line_range.clone();
+    fn emit_unrecognized_settings(&self, emitter: &mut Emitter) {
+        for unrecognized_setting in &self.unrecognized_settings {
+            let line = unrecognized_setting.content.clone();
+            let line_range = unrecognized_setting.line_range.clone();
 
             emitter.register(line, Some(line_range));
         }
@@ -376,9 +376,9 @@ impl<S> Manifest<S> {
         Manifest {
             comments: Vec::new(),
             content: String::new(),
-            invalid_options: Vec::new(),
             settings,
-            syntax_error: None
+            syntax_error: None,
+            unrecognized_settings: Vec::new()
         }
     }
 
@@ -418,21 +418,21 @@ impl<S> Manifest<S> {
         }
     }
 
-    pub fn register_invalid(
+    pub fn register_unrecognized(
         &mut self,
         element: &Element,
-        error: UnrecognizedOptionError,
+        error: UnrecognizedSettingError,
         key: &str,
         scope: DerivedScope
     ) {
-        let invalid_option = UnrecognizedOption::new(
+        let unrecognized_setting = UnrecognizedSetting::new(
             element,
             error,
             key,
             scope
         );
 
-        self.invalid_options.push(invalid_option)
+        self.unrecognized_settings.push(unrecognized_setting)
     }
 
     pub fn write_to_disk(
@@ -449,7 +449,7 @@ impl<S: Emit> Manifest<S> {
 
         self.settings.emit(&mut emitter);
         self.emit_comments(&mut emitter);
-        self.emit_invalid_options(&mut emitter);
+        self.emit_unrecognized_settings(&mut emitter);
 
         self.content = emitter.emit();
     }
@@ -470,10 +470,10 @@ impl<S: ErrorCollector> Manifest<S> {
 
             site_check.error(error);
         } else {
-            for unrecognized_option in &self.invalid_options {
-                let unrecognized_error = unrecognized_option.render_error();
+            for unrecognized_setting in &self.unrecognized_settings {
+                let unrecognized_error = unrecognized_setting.render_error();
                 let error = Error::with_line_number(
-                    *unrecognized_option.line_range.start(),
+                    *unrecognized_setting.line_range.start(),
                     source_path.clone(),
                     unrecognized_error
                 );
@@ -489,7 +489,7 @@ impl<S: ErrorCollector> Manifest<S> {
         if self.syntax_error.is_some() {
             *count += 1;
         } else {
-            *count += self.invalid_options.len();
+            *count += self.unrecognized_settings.len();
 
             self.settings.count_errors(count);
         }
@@ -537,18 +537,18 @@ impl TryFrom<&str> for Synopsis {
     }
 }
 
-impl UnrecognizedOption {
+impl UnrecognizedSetting {
     pub fn new(
         element: &Element,
-        error: UnrecognizedOptionError,
+        error: UnrecognizedSettingError,
         key: impl Into<String>,
         scope: DerivedScope
-    ) -> UnrecognizedOption {
+    ) -> UnrecognizedSetting {
         let content = element.snippet_with_options(&enolib::TextPrinter, false);
         let key = key.into();
         let line_range = element.line_range();
 
-        UnrecognizedOption {
+        UnrecognizedSetting {
             content,
             error,
             key,
@@ -562,7 +562,7 @@ impl UnrecognizedOption {
         let scope = self.scope.to_string();
 
         match &self.error {
-            UnrecognizedOptionError::BadKey { allowed_keys } => {
+            UnrecognizedSettingError::BadKey { allowed_keys } => {
                 let allowed_keys = allowed_keys.join(", ");
                 let key = &self.key;
 
@@ -574,7 +574,7 @@ impl UnrecognizedOption {
                     Also check if you are using the right scope, in case your key does not appear in the list above.
                 ")
             }
-            UnrecognizedOptionError::BadScope { allowed_scopes } => {
+            UnrecognizedSettingError::BadScope { allowed_scopes } => {
                 let allowed_scopes = allowed_scopes
                     .iter()
                     .map(|scope| scope.to_string())
@@ -591,19 +591,19 @@ impl UnrecognizedOption {
     }
 }
 
-impl UnrecognizedOptionError {
+impl UnrecognizedSettingError {
     pub fn bad_key(
         allowed_keys: &'static [&'static str]
-    ) -> UnrecognizedOptionError {
-        UnrecognizedOptionError::BadKey {
+    ) -> UnrecognizedSettingError {
+        UnrecognizedSettingError::BadKey {
             allowed_keys
         }
     }
 
     pub fn bad_scope(
         allowed_scopes: Vec<DerivedScope>
-    ) -> UnrecognizedOptionError {
-        UnrecognizedOptionError::BadScope {
+    ) -> UnrecognizedSettingError {
+        UnrecognizedSettingError::BadScope {
             allowed_scopes
         }
     }

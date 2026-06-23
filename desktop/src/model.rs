@@ -30,7 +30,7 @@ mod track_data;
 mod track_defaults_data;
 mod track_group_data;
 mod track_settings_data;
-mod unrecognized_option_data;
+mod unrecognized_setting_data;
 mod valid_vec_string_data;
 mod universal_settings_data;
 

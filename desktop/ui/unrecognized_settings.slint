@@ -1,0 +1,42 @@
+// SPDX-FileCopyrightText: 2026 Simon Repp
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+import { Button, TextEdit } from "std-widgets.slint";
+
+import { UnrecognizedSettingData } from "model.slint";
+import { Pane, PaneInner } from "pane.slint";
+
+export component UnrecognizedSetting inherits VerticalLayout {
+    in property <UnrecognizedSettingData> unrecognized_setting;
+
+    spacing: 0.5rem;
+
+    Text {
+        text: @tr("The option below has not been recognized. You can make corrections here and update it.");
+        wrap: word-wrap;
+    }
+
+    Text {
+        text: unrecognized_setting.error;
+        wrap: word-wrap;
+    }
+
+    TextEdit {
+        min-height: 3rem;
+        text: unrecognized_setting.content;
+    }
+
+    Button {
+        text: @tr("Update");
+    }
+}
+
+export component UnrecognizedSettings inherits Pane {
+    in property <[UnrecognizedSettingData]> unrecognized_settings;
+
+    PaneInner {
+        for unrecognized_setting in unrecognized_settings : UnrecognizedSetting {
+            unrecognized_setting: unrecognized_setting;
+        }
+    }
+}

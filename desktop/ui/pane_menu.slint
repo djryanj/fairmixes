@@ -4,6 +4,7 @@
 import { EditorColors } from "editor/editor_colors.slint";
 import { EditorState } from "editor/editor_state.slint";
 import {
+    ErrorIcon,
     ManifestIcon,
     SettingOutXIcon,
     SettingOutXYIcon,
@@ -146,6 +147,8 @@ component PaneMenuItem inherits VerticalLayout {
             @tr("Track Settings")
         } else if pane == ActivePane.UniversalSettings {
             @tr("Universal Settings")
+        } else if pane == ActivePane.UnrecognizedSettings {
+            @tr("Unrecognized Settings")
         } else {
             "Unimplemented"
         }
@@ -158,6 +161,8 @@ component PaneMenuItem inherits VerticalLayout {
         border-radius: 3px;
 
         HorizontalLayout {
+            property <color> color: menu_item.disabled ? EditorColors.b2 : EditorColors.f0;
+
             alignment: start;
             padding-bottom: 0.4rem;
             padding-left: 1rem;
@@ -165,18 +170,22 @@ component PaneMenuItem inherits VerticalLayout {
             padding-top: 0.4rem;
             spacing: 0.4rem;
 
-            if menu_item.icon == PaneIconType.Manifest : ManifestIcon {}
-            if menu_item.icon == PaneIconType.SettingX : SettingOutXIcon {}
-            if menu_item.icon == PaneIconType.SettingXY : SettingOutXYIcon {}
-            if menu_item.icon == PaneIconType.SettingY : SettingOutYIcon {}
+            if menu_item.icon == PaneIconType.Manifest : ManifestIcon { color: color; }
+            if menu_item.icon == PaneIconType.SettingX : SettingOutXIcon { color: color; }
+            if menu_item.icon == PaneIconType.SettingXY : SettingOutXYIcon { color: color; }
+            if menu_item.icon == PaneIconType.SettingY : SettingOutYIcon { color: color; }
+            if menu_item.icon == PaneIconType.UnrecognizedSettings : ErrorIcon { color: color; }
 
             Text {
+                color: color;
                 font-weight: 600;
                 text: pane_label(menu_item.pane);
             }
         }
 
         focus_scope := FocusScope {
+            enabled: !menu_item.disabled;
+
             KeyBinding {
                 activated => open_or_toggle();
                 keys: @keys(Return);
@@ -185,6 +194,7 @@ component PaneMenuItem inherits VerticalLayout {
 
         touch_area := TouchArea {
             clicked => open_or_toggle();
+            enabled: !menu_item.disabled;
             mouse-cursor: pointer;
         }
     }

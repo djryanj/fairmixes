@@ -106,7 +106,7 @@ use manifest::{
     Emitter,
     ErrorCollector,
     Manifest,
-    UnrecognizedOptionError
+    UnrecognizedSettingError
 };
 use markdown::HtmlAndStripped;
 use multitrack::Extra;
@@ -184,7 +184,7 @@ pub use manifest::{
     Scoping,
     Setting,
     Synopsis,
-    UnrecognizedOption,
+    UnrecognizedSetting,
     YesBool
 };
 pub use multitrack::{

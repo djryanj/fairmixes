@@ -53,7 +53,7 @@ use crate::{
     TrackDefaultChains,
     TrackGroup,
     TrackOrder,
-    UnrecognizedOptionError,
+    UnrecognizedSettingError,
     UpdateError
 };
 
@@ -149,7 +149,7 @@ impl Multitrack {
                     Scope::Artist |
                     Scope::Catalog |
                     Scope::Site => {
-                        let error = UnrecognizedOptionError::bad_scope(allowed_scopes.to_vec());
+                        let error = UnrecognizedSettingError::bad_scope(allowed_scopes.to_vec());
                         Err(error)
                     }
                     Scope::Multitrack => {
@@ -183,7 +183,7 @@ impl Multitrack {
                 };
 
                 if let Err(error) = result {
-                    self.manifest.register_invalid(
+                    self.manifest.register_unrecognized(
                         element,
                         error,
                         key,

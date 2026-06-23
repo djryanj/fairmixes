@@ -9,6 +9,7 @@ import { ActivePane, ObjectId } from "model.slint";
 import { Pane } from "pane.slint";
 import { MultitrackDefaults } from "multitrack/multitrack_defaults.slint";
 import { TrackDefaults } from "track/track_defaults.slint";
+import { UnrecognizedSettings } from "unrecognized_settings.slint";
 
 import { SiteDocs } from "./site_docs.slint";
 import { SiteSettings } from "./site_settings.slint";
@@ -49,5 +50,10 @@ export component Site inherits Rectangle {
     // Universal settings
     if EditorState.active_pane == ActivePane.UniversalSettings : UniversalDefaults {
         universal_defaults: EditorState.site.universal_defaults;
+    }
+
+    // Unrecognized settings
+    if EditorState.active_pane == ActivePane.UnrecognizedSettings : UnrecognizedSettings {
+        unrecognized_settings: EditorState.site.unrecognized_settings;
     }
 }

@@ -10,7 +10,7 @@ import { MultitrackDefaults } from "multitrack/multitrack_defaults.slint";
 import { ActivePane, ObjectId } from "model.slint";
 import { Pane, PaneInner } from "pane.slint";
 import { TrackDefaults } from "track/track_defaults.slint";
-import { UnrecognizedOptions } from "unrecognized_options.slint";
+import { UnrecognizedSettings } from "unrecognized_settings.slint";
 import { UniversalDefaults } from "universal/universal_defaults.slint";
 
 import { SiteGroupDocs } from "./site_group_docs.slint";
@@ -43,9 +43,7 @@ export component SiteGroup inherits Rectangle {
     // Site group directory overview?
     if EditorState.active_pane == ActivePane.SiteGroup : Pane {
         PaneInner {
-            UnrecognizedOptions {
-                unrecognized_options: EditorState.site_group.unrecognized_options;
-            }
+            // tbd
         }
     }
 
@@ -57,5 +55,10 @@ export component SiteGroup inherits Rectangle {
     // Universal settings
     if EditorState.active_pane == ActivePane.UniversalSettings : UniversalDefaults {
         universal_defaults: EditorState.site_group.universal_defaults;
+    }
+
+    // Unrecognized settings
+    if EditorState.active_pane == ActivePane.UnrecognizedSettings : UnrecognizedSettings {
+        unrecognized_settings: EditorState.site_group.unrecognized_settings;
     }
 }

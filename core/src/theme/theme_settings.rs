@@ -20,7 +20,7 @@ use crate::{
     ThemeFont,
     ThemeMode,
     ThemePaint,
-    UnrecognizedOptionError,
+    UnrecognizedSettingError,
     Waveforms
 };
 
@@ -91,7 +91,7 @@ impl ThemeSettings {
         element: &Element,
         explicit_scope: bool,
         key: &str
-    ) -> Result<(), UnrecognizedOptionError> {
+    ) -> Result<(), UnrecognizedSettingError> {
         match key {
             "theme.cover_generator" => self.cover_generator.from_manifest(element, explicit_scope),
             "theme.dark" => {
@@ -117,7 +117,7 @@ impl ThemeSettings {
             "theme.round_corners" => self.round_corners.from_manifest(element, explicit_scope),
             "theme.waveforms" => self.waveforms.from_manifest(element, explicit_scope),
             _ => {
-                let error = UnrecognizedOptionError::bad_key(ThemeSettings::ALLOWED_KEYS);
+                let error = UnrecognizedSettingError::bad_key(ThemeSettings::ALLOWED_KEYS);
                 return Err(error);
             }
         }

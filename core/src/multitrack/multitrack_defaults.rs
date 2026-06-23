@@ -38,7 +38,7 @@ use crate::{
     TrackDefaultChains,
     TrackOrder,
     UniversalSettings,
-    UnrecognizedOptionError,
+    UnrecognizedSettingError,
     YesBool
 };
 
@@ -281,7 +281,7 @@ impl MultitrackDefaults {
         dir: &Path,
         element: &Element,
         key: &str
-    ) -> Result<(), UnrecognizedOptionError> {
+    ) -> Result<(), UnrecognizedSettingError> {
         match key {
             "artists" => self.artists.from_manifest(element),
             "copy_link" => self.copy_link.from_manifest(element),
@@ -314,7 +314,7 @@ impl MultitrackDefaults {
                 )?
             }
             _ => {
-                let error = UnrecognizedOptionError::bad_key(MultitrackDefaults::ALLOWED_KEYS);
+                let error = UnrecognizedSettingError::bad_key(MultitrackDefaults::ALLOWED_KEYS);
 
                 return Err(error);
             }

@@ -14,9 +14,8 @@ import {
     Select
 } from "form.slint";
 import { Globals } from "globals.slint";
-import { ActiveSection, UnrecognizedOptionData } from "model.slint";
+import { ActiveSection } from "model.slint";
 import { Pane, PaneInner } from "pane.slint";
-import { UnrecognizedOptions } from "unrecognized_options.slint";
 
 import { SiteDocs } from "./site_docs.slint";
 
@@ -72,10 +71,6 @@ export component SiteSettings inherits Pane {
 
     // General
     if EditorState.active_section == ActiveSection.General : PaneInner {
-        if EditorState.site.unrecognized_options.length > 0 : UnrecognizedOptions {
-            unrecognized_options: EditorState.site.unrecognized_options;
-        }
-
         Field {
             docs: SiteDocs.title;
             explainer: @tr("Displayed in the site header/footer, inside feeds, etc.");

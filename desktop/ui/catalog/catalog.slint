@@ -4,6 +4,7 @@
 import { EditorState } from "editor/editor_state.slint";
 import { Manifest } from "manifest.slint";
 import { ActivePane, ObjectId } from "model.slint";
+import { UnrecognizedSettings } from "unrecognized_settings.slint";
 
 import { CatalogDocs } from "./catalog_docs.slint";
 import { CatalogSettings } from "./catalog_settings.slint";
@@ -20,4 +21,9 @@ export component Catalog inherits Rectangle {
 
     // Catalog settings
     if EditorState.active_pane == ActivePane.CatalogSettings : CatalogSettings {}
+
+    // Unrecognized settings
+    if EditorState.active_pane == ActivePane.UnrecognizedSettings : UnrecognizedSettings {
+        unrecognized_settings: EditorState.catalog.unrecognized_settings;
+    }
 }

@@ -19,7 +19,7 @@ use crate::{
     ObjectId,
     SiteGroupData,
     TrackDefaultsData,
-    UnrecognizedOptionData,
+    UnrecognizedSettingData,
     UniversalDefaultsData
 };
 
@@ -55,9 +55,9 @@ impl From<&SiteGroup> for SiteGroupData {
             &site_group.manifest.settings.track
         );
 
-        let unrecognized_options = site_group.manifest.invalid_options
+        let unrecognized_settings = site_group.manifest.unrecognized_settings
             .iter()
-            .map(|unrecognized_option| UnrecognizedOptionData::from(unrecognized_option))
+            .map(|unrecognized_setting| UnrecognizedSettingData::from(unrecognized_setting))
             .collect::<Vec<_>>();
 
         let universal_defaults = UniversalDefaultsData::without_any_defaults(
@@ -73,7 +73,7 @@ impl From<&SiteGroup> for SiteGroupData {
             multitrack_defaults,
             source_path,
             track_defaults,
-            unrecognized_options: ModelRc::from(Rc::new(VecModel::from(unrecognized_options))),
+            unrecognized_settings: ModelRc::from(Rc::new(VecModel::from(unrecognized_settings))),
             universal_defaults
         }
     }

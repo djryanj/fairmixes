@@ -6,7 +6,7 @@ import { CatalogDefaultsData } from "./catalog_defaults_data.slint";
 import { MultitrackDefaultsData } from "./multitrack_defaults_data.slint";
 import { SiteSettingsData } from "./site_settings_data.slint";
 import { TrackDefaultsData } from "./track_defaults_data.slint";
-import { UnrecognizedOptionData } from "./unrecognized_option_data.slint";
+import { UnrecognizedSettingData } from "./unrecognized_setting_data.slint";
 import { UniversalDefaultsData } from "./universal_defaults_data.slint";
 
 export enum ActiveMode {
@@ -30,7 +30,8 @@ export enum ActivePane {
     TrackGroup,
     TrackManifest,
     TrackSettings,
-    UniversalSettings
+    UniversalSettings,
+    UnrecognizedSettings
 }
 
 export enum ActiveSection {
@@ -72,6 +73,6 @@ export struct SiteData {
     multitrack_defaults: MultitrackDefaultsData,
     site_settings: SiteSettingsData,
     track_defaults: TrackDefaultsData,
-    unrecognized_options: [UnrecognizedOptionData],
+    unrecognized_settings: [UnrecognizedSettingData],
     universal_defaults: UniversalDefaultsData
 }

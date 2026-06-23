@@ -200,7 +200,7 @@ impl Site {
                 };
 
                 if let Err(error) = result {
-                    self.manifest.register_invalid(
+                    self.manifest.register_unrecognized(
                         element,
                         error,
                         key,

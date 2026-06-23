@@ -16,7 +16,7 @@ use crate::{
     ArtistSettingsData,
     IdBuilder,
     ObjectId,
-    UnrecognizedOptionData
+    UnrecognizedSettingData
 };
 
 impl From<&Artist> for ArtistData {
@@ -34,9 +34,9 @@ impl From<&Artist> for ArtistData {
 
         let manifest = SharedString::from(&artist.manifest.content);
 
-        let unrecognized_options = artist.manifest.invalid_options
+        let unrecognized_settings = artist.manifest.unrecognized_settings
             .iter()
-            .map(|unrecognized_option| UnrecognizedOptionData::from(unrecognized_option))
+            .map(|unrecognized_setting| UnrecognizedSettingData::from(unrecognized_setting))
             .collect::<Vec<_>>();
 
         ArtistData {
@@ -44,7 +44,7 @@ impl From<&Artist> for ArtistData {
             locals,
             manifest,
             source_path,
-            unrecognized_options: ModelRc::from(Rc::new(VecModel::from(unrecognized_options)))
+            unrecognized_settings: ModelRc::from(Rc::new(VecModel::from(unrecognized_settings)))
         }
      }
 }

@@ -39,7 +39,7 @@ use crate::{
     TagAgenda,
     ThemeSettings,
     TrackNumbering,
-    UnrecognizedOptionError,
+    UnrecognizedSettingError,
     YesBool
 };
 
@@ -182,7 +182,7 @@ impl TrackSettings {
         element: &Element,
         explicit_scope: bool,
         key: &str
-    ) -> Result<(), UnrecognizedOptionError> {
+    ) -> Result<(), UnrecognizedSettingError> {
         match key {
             "artists" => self.artists.from_manifest(element, explicit_scope),
             "copy_link" => self.copy_link.from_manifest(element, explicit_scope),
@@ -240,7 +240,7 @@ impl TrackSettings {
                 )?
             }
             _ => {
-                let error = UnrecognizedOptionError::bad_key(TrackSettings::ALLOWED_KEYS);
+                let error = UnrecognizedSettingError::bad_key(TrackSettings::ALLOWED_KEYS);
 
                 return Err(error);
             }

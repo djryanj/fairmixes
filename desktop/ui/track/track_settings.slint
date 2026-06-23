@@ -45,7 +45,6 @@ import {
 import { ActiveSection } from "model.slint";
 import { Pane, PaneInner } from "pane.slint";
 import { ThemeSettings } from "theme/theme_settings.slint";
-import { UnrecognizedOptions } from "unrecognized_options.slint";
 
 import { TrackDocs } from "./track_docs.slint";
 
@@ -67,10 +66,6 @@ export component TrackSettings inherits Pane {
 
     // General
     if EditorState.active_section == ActiveSection.General : PaneInner {
-        if EditorState.track.unrecognized_options.length > 0 : UnrecognizedOptions {
-            unrecognized_options: EditorState.track.unrecognized_options;
-        }
-
         Field {
             docs: TrackDocs.number;
             input_type: number;

@@ -23,7 +23,7 @@ use crate::{
     SourcePath,
     TrackDefaultChains,
     TrackDefaults,
-    UnrecognizedOptionError,
+    UnrecognizedSettingError,
     UpdateError
 };
 
@@ -67,7 +67,7 @@ impl TrackGroup {
                     Scope::Multitrack |
                     Scope::Site |
                     Scope::Universal => {
-                        let error = UnrecognizedOptionError::bad_scope(allowed_scopes.to_vec());
+                        let error = UnrecognizedSettingError::bad_scope(allowed_scopes.to_vec());
                         Err(error)
                     }
                     Scope::Track => {
@@ -82,7 +82,7 @@ impl TrackGroup {
                 };
 
                 if let Err(error) = result {
-                    self.manifest.register_invalid(
+                    self.manifest.register_unrecognized(
                         element,
                         error,
                         key,

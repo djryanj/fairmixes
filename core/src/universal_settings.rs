@@ -29,7 +29,7 @@ use crate::{
     SiteCheck,
     SourcePath,
     ThemeDefaults,
-    UnrecognizedOptionError,
+    UnrecognizedSettingError,
     YesBool
 };
 
@@ -138,7 +138,7 @@ impl UniversalSettings {
         dir: &Path,
         element: &Element,
         key: &str
-    ) -> Result<(), UnrecognizedOptionError> {
+    ) -> Result<(), UnrecognizedSettingError> {
         match key {
             "artists" => self.artists.from_manifest(element),
             "copy_link" => self.copy_link.from_manifest(element),
@@ -169,7 +169,7 @@ impl UniversalSettings {
                 )?
             }
             _ => {
-                let error = UnrecognizedOptionError::bad_key(UniversalSettings::ALLOWED_KEYS);
+                let error = UnrecognizedSettingError::bad_key(UniversalSettings::ALLOWED_KEYS);
 
                 return Err(error);
             }

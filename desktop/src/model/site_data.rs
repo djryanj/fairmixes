@@ -20,7 +20,7 @@ use crate::{
     SiteData,
     SiteSettingsData,
     TrackDefaultsData,
-    UnrecognizedOptionData,
+    UnrecognizedSettingData,
     UniversalDefaultsData
 };
 
@@ -57,9 +57,9 @@ impl SiteData {
             &site.manifest.settings.track
         );
 
-        let unrecognized_options = site.manifest.invalid_options
+        let unrecognized_settings = site.manifest.unrecognized_settings
             .iter()
-            .map(|unrecognized_option| UnrecognizedOptionData::from(unrecognized_option))
+            .map(|unrecognized_setting| UnrecognizedSettingData::from(unrecognized_setting))
             .collect::<Vec<_>>();
 
         let universal_defaults = UniversalDefaultsData::without_any_defaults(
@@ -75,7 +75,7 @@ impl SiteData {
             multitrack_defaults,
             site_settings,
             track_defaults,
-            unrecognized_options: ModelRc::from(Rc::new(VecModel::from(unrecognized_options))),
+            unrecognized_settings: ModelRc::from(Rc::new(VecModel::from(unrecognized_settings))),
             universal_defaults
         }
     }

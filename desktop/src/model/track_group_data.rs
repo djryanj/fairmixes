@@ -16,7 +16,7 @@ use crate::{
     ObjectId,
     TrackDefaultsData,
     TrackGroupData,
-    UnrecognizedOptionData
+    UnrecognizedSettingData
 };
 
 impl From<&TrackGroup> for TrackGroupData {
@@ -33,9 +33,9 @@ impl From<&TrackGroup> for TrackGroupData {
             &track_group.manifest.settings
         );
 
-        let unrecognized_options = track_group.manifest.invalid_options
+        let unrecognized_settings = track_group.manifest.unrecognized_settings
             .iter()
-            .map(|unrecognized_option| UnrecognizedOptionData::from(unrecognized_option))
+            .map(|unrecognized_setting| UnrecognizedSettingData::from(unrecognized_setting))
             .collect::<Vec<_>>();
 
         TrackGroupData {
@@ -43,7 +43,7 @@ impl From<&TrackGroup> for TrackGroupData {
             manifest,
             source_path,
             track_defaults,
-            unrecognized_options: ModelRc::from(Rc::new(VecModel::from(unrecognized_options)))
+            unrecognized_settings: ModelRc::from(Rc::new(VecModel::from(unrecognized_settings)))
         }
     }
 }

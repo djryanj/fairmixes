@@ -6,6 +6,7 @@ import { Manifest } from "manifest.slint";
 import { ActivePane, ObjectId } from "model.slint";
 import { TrackDefaults } from "track/track_defaults.slint";
 import { UniversalDefaults } from "universal/universal_defaults.slint";
+import { UnrecognizedSettings } from "unrecognized_settings.slint";
 
 import { MultitrackDocs } from "./multitrack_docs.slint";
 import { MultitrackSettings } from "./multitrack_settings.slint";
@@ -31,5 +32,10 @@ export component Multitrack inherits Rectangle {
     // Universal settings
     if EditorState.active_pane == ActivePane.UniversalSettings : UniversalDefaults {
         universal_defaults: EditorState.multitrack.universal_settings;
+    }
+
+    // Unrecognized settings
+    if EditorState.active_pane == ActivePane.UnrecognizedSettings : UnrecognizedSettings {
+        unrecognized_settings: EditorState.multitrack.unrecognized_settings;
     }
 }

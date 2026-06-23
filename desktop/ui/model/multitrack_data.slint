@@ -3,7 +3,7 @@
 
 import { MultitrackSettingsData } from "./multitrack_settings_data.slint";
 import { TrackDefaultsData } from "./track_defaults_data.slint";
-import { UnrecognizedOptionData } from "./unrecognized_option_data.slint";
+import { UnrecognizedSettingData } from "./unrecognized_setting_data.slint";
 import { UniversalDefaultsData } from "./universal_defaults_data.slint";
 
 export struct MultitrackData {
@@ -12,6 +12,6 @@ export struct MultitrackData {
     manifest: string,
     source_path: string,
     track_defaults: TrackDefaultsData,
-    unrecognized_options: [UnrecognizedOptionData],
+    unrecognized_settings: [UnrecognizedSettingData],
     universal_settings: UniversalDefaultsData
 }

@@ -4,6 +4,7 @@
 import { EditorState } from "editor/editor_state.slint";
 import { Manifest } from "manifest.slint";
 import { ActivePane, ObjectId } from "model.slint";
+import { UnrecognizedSettings } from "unrecognized_settings.slint";
 
 import { ArtistDocs } from "./artist_docs.slint";
 import { ArtistSettings } from "./artist_settings.slint";
@@ -20,4 +21,9 @@ export component Artist inherits Rectangle {
 
     // Artist settings
     if EditorState.active_pane == ActivePane.ArtistSettings : ArtistSettings {}
+
+    // Unrecognized settings
+    if EditorState.active_pane == ActivePane.UnrecognizedSettings : UnrecognizedSettings {
+        unrecognized_settings: EditorState.artist.unrecognized_settings;
+    }
 }

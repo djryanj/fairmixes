@@ -31,7 +31,7 @@ use crate::{
     SourcePath,
     Synopsis,
     ThemeSettings,
-    UnrecognizedOptionError,
+    UnrecognizedSettingError,
     YesBool
 };
 
@@ -130,7 +130,7 @@ impl ArtistSettings {
         element: &Element,
         explicit_scope: bool,
         key: &str
-    ) -> Result<(), UnrecognizedOptionError> {
+    ) -> Result<(), UnrecognizedSettingError> {
         match key {
             "aliases" => self.aliases.from_manifest(element, explicit_scope),
             "copy_link" => self.copy_link.from_manifest(element, explicit_scope),
@@ -174,7 +174,7 @@ impl ArtistSettings {
                 )?
             }
             _ => {
-                let error = UnrecognizedOptionError::bad_key(ArtistSettings::ALLOWED_KEYS);
+                let error = UnrecognizedSettingError::bad_key(ArtistSettings::ALLOWED_KEYS);
 
                 return Err(error);
             }

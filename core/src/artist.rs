@@ -32,7 +32,7 @@ use crate::{
     ThemeFont,
     ThemeMode,
     ThemePaint,
-    UnrecognizedOptionError,
+    UnrecognizedSettingError,
     UpdateError,
     Waveforms
 };
@@ -112,13 +112,13 @@ impl Artist {
                     Scope::Multitrack |
                     Scope::Track |
                     Scope::Universal => {
-                        let error = UnrecognizedOptionError::bad_scope(allowed_scopes.to_vec());
+                        let error = UnrecognizedSettingError::bad_scope(allowed_scopes.to_vec());
                         Err(error)
                     }
                 };
 
                 if let Err(error) = result {
-                    self.manifest.register_invalid(
+                    self.manifest.register_unrecognized(
                         element,
                         error,
                         key,

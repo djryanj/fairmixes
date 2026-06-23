@@ -6,7 +6,7 @@ import { Manifest } from "manifest.slint";
 import { ActivePane, ObjectId } from "model.slint";
 import { Pane, PaneInner } from "pane.slint";
 import { TrackDefaults } from "track/track_defaults.slint";
-import { UnrecognizedOptions } from "unrecognized_options.slint";
+import { UnrecognizedSettings } from "unrecognized_settings.slint";
 
 import { TrackGroupDocs } from "./track_group_docs.slint";
 
@@ -23,14 +23,17 @@ export component TrackGroup inherits Rectangle {
     // Track group directory overview?
     if EditorState.active_pane == ActivePane.TrackGroup : Pane {
         PaneInner {
-            UnrecognizedOptions {
-                unrecognized_options: EditorState.track_group.unrecognized_options;
-            }
+            // tbd
         }
     }
 
     // Track defaults
     if EditorState.active_pane == ActivePane.TrackSettings : TrackDefaults {
         track_defaults: EditorState.track_group.track_defaults;
+    }
+
+    // Unrecognized settings
+    if EditorState.active_pane == ActivePane.UnrecognizedSettings : UnrecognizedSettings {
+        unrecognized_settings: EditorState.track_group.unrecognized_settings;
     }
 }

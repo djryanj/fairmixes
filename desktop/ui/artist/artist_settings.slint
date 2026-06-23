@@ -30,7 +30,6 @@ import { ActiveSection } from "model.slint";
 import { Pane, PaneInner } from "pane.slint";
 import { PodcastSettings } from "podcast/podcast_settings.slint";
 import { ThemeSettings } from "theme/theme_settings.slint";
-import { UnrecognizedOptions } from "unrecognized_options.slint";
 
 import { ArtistDocs } from "./artist_docs.slint";
 
@@ -50,10 +49,6 @@ export component ArtistSettings inherits Pane {
 
     // General
     if EditorState.active_section == ActiveSection.General : PaneInner {
-        if EditorState.artist.unrecognized_options.length > 0 : UnrecognizedOptions {
-            unrecognized_options: EditorState.artist.unrecognized_options;
-        }
-
         Field {
             docs: ArtistDocs.name;
             label: @tr("Name");

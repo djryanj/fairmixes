@@ -30,7 +30,7 @@ use crate::{
     SourcePath,
     Synopsis,
     ThemeSettings,
-    UnrecognizedOptionError,
+    UnrecognizedSettingError,
     YesBool
 };
 
@@ -120,7 +120,7 @@ impl CatalogSettings {
         element: &Element,
         explicit_scope: bool,
         key: &str
-    ) -> Result<(), UnrecognizedOptionError> {
+    ) -> Result<(), UnrecognizedSettingError> {
         match key {
             "copy_link" => self.copy_link.from_manifest(element, explicit_scope),
             "feeds" => self.feeds.from_manifest(element, explicit_scope),
@@ -161,7 +161,7 @@ impl CatalogSettings {
                 )?
             }
             _ => {
-                let error = UnrecognizedOptionError::bad_key(CatalogSettings::ALLOWED_KEYS);
+                let error = UnrecognizedSettingError::bad_key(CatalogSettings::ALLOWED_KEYS);
 
                 return Err(error);
             }

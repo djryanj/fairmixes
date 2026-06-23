@@ -13,7 +13,7 @@ use crate::{
     Setting,
     SiteCheck,
     SourcePath,
-    UnrecognizedOptionError,
+    UnrecognizedSettingError,
     YesBool
 };
 
@@ -87,12 +87,12 @@ impl PodcastDefaults {
         &mut self,
         element: &Element,
         key: &str
-    ) -> Result<(), UnrecognizedOptionError> {
+    ) -> Result<(), UnrecognizedSettingError> {
         match key {
             "podcast.categories" => self.categories.from_manifest(element),
             "podcast.explicit" => self.explicit.from_manifest(element),
             _ => {
-                let error = UnrecognizedOptionError::bad_key(PodcastDefaults::ALLOWED_KEYS);
+                let error = UnrecognizedSettingError::bad_key(PodcastDefaults::ALLOWED_KEYS);
                 return Err(error);
             }
         }

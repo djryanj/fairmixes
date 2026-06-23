@@ -5,7 +5,7 @@ import { ArtistDefaultsData } from "./artist_defaults_data.slint";
 import { CatalogDefaultsData } from "./catalog_defaults_data.slint";
 import { MultitrackDefaultsData } from "./multitrack_defaults_data.slint";
 import { TrackDefaultsData } from "./track_defaults_data.slint";
-import { UnrecognizedOptionData } from "./unrecognized_option_data.slint";
+import { UnrecognizedSettingData } from "./unrecognized_setting_data.slint";
 import { UniversalDefaultsData } from "./universal_defaults_data.slint";
 
 export struct SiteGroupData {
@@ -16,6 +16,6 @@ export struct SiteGroupData {
     multitrack_defaults: MultitrackDefaultsData,
     source_path: string,
     track_defaults: TrackDefaultsData,
-    unrecognized_options: [UnrecognizedOptionData],
+    unrecognized_settings: [UnrecognizedSettingData],
     universal_defaults: UniversalDefaultsData
 }
