@@ -9,14 +9,14 @@ import { Pane, PaneInner, Section } from "pane.slint";
 export component Dashboard inherits Rectangle {
     Pane {
         PaneInner {
-            if EditorState.dashboard.unrecoverable_errors.length > 0 : VerticalLayout {
+            if EditorState.dashboard.criticals.length > 0 : VerticalLayout {
                 spacing: 1rem;
 
                 Section {
                     title: @tr("Unrecoverable Errors");
                 }
 
-                for error in EditorState.dashboard.unrecoverable_errors : Text {
+                for error in EditorState.dashboard.criticals : Text {
                     text: error;
                     wrap: word-wrap;
                 }
@@ -31,6 +31,19 @@ export component Dashboard inherits Rectangle {
 
                 for error in EditorState.dashboard.errors : Text {
                     text: error;
+                    wrap: word-wrap;
+                }
+            }
+
+            if EditorState.dashboard.warnings.length > 0 : VerticalLayout {
+                spacing: 1rem;
+
+                Section {
+                    title: @tr("Warnings");
+                }
+
+                for warning in EditorState.dashboard.warnings : Text {
+                    text: warning;
                     wrap: word-wrap;
                 }
             }

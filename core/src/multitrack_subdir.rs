@@ -14,6 +14,7 @@ use crate::{
     InvalidDir,
     Processing,
     Reporter,
+    SiteCheck,
     SourcePath,
     Track,
     TrackDefaultChains,
@@ -29,6 +30,15 @@ pub enum MultitrackSubdir {
 }
 
 impl MultitrackSubdir {
+    /// Collect errors on entities throughout the multitrack subdir
+    pub fn check(&self, site_check: &mut SiteCheck) {
+        match self {
+            MultitrackSubdir::Group(track_group) => track_group.check(site_check),
+            MultitrackSubdir::Invalid(invalid_dir) => invalid_dir.check(site_check),
+            MultitrackSubdir::Track(track) => track.check(site_check)
+        }
+    }
+
     pub fn get_any(&self, source_path: &SourcePath) -> Option<GetAny> {
         match self {
             MultitrackSubdir::Group(track_group) => {

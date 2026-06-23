@@ -17,7 +17,6 @@ use crate::{
     Emit,
     Emitter,
     EnabledBool,
-    Error,
     ErrorCollector,
     ExternalUrl,
     ExtraDownloads,
@@ -33,6 +32,7 @@ use crate::{
     Price,
     Scope,
     Setting,
+    SiteCheck,
     SourcePath,
     StreamingQuality,
     Synopsis,
@@ -294,49 +294,49 @@ impl Emit for TrackSettings {
 }
 
 impl ErrorCollector for TrackSettings {
-    fn collect_errors(
+    fn check(
         &self,
-        errors: &mut Vec<Error>,
+        site_check: &mut SiteCheck,
         source_path: &SourcePath
     ) {
-        self.artists.collect_errors(errors, source_path);
-        self.copy_link.collect_errors(errors, source_path);
-        self.cover.collect_errors(errors, source_path);
-        self.cover_description.collect_errors(errors, source_path);
-        self.download_access.collect_errors(errors, source_path);
-        self.download_codes.collect_errors(errors, source_path);
-        self.download_formats.collect_errors(errors, source_path);
-        self.download_links.collect_errors(errors, source_path);
-        self.embedding.collect_errors(errors, source_path);
-        self.external_page.collect_errors(errors, source_path);
-        self.extra_downloads.collect_errors(errors, source_path);
-        self.extras_label.collect_errors(errors, source_path);
-        self.homepage.collect_errors(errors, source_path);
-        self.links.collect_errors(errors, source_path);
-        self.local_page.collect_errors(errors, source_path);
-        self.more.collect_errors(errors, source_path);
-        self.more_label.collect_errors(errors, source_path);
-        self.number.collect_errors(errors, source_path);
-        self.numbering.collect_errors(errors, source_path);
-        self.offline.collect_errors(errors, source_path);
-        self.payment_info.collect_errors(errors, source_path);
-        self.permalink.collect_errors(errors, source_path);
-        self.platform_integration.collect_errors(errors, source_path);
-        self.podcast_explicit.collect_errors(errors, source_path);
-        self.price.collect_errors(errors, source_path);
-        self.published.collect_errors(errors, source_path);
-        self.released.collect_errors(errors, source_path);
-        self.searchable.collect_errors(errors, source_path);
-        self.speed_controls.collect_errors(errors, source_path);
-        self.streamable.collect_errors(errors, source_path);
-        self.streaming_quality.collect_errors(errors, source_path);
-        self.synopsis.collect_errors(errors, source_path);
-        self.tags.collect_errors(errors, source_path);
-        self.theme.collect_errors(errors, source_path);
-        self.title.collect_errors(errors, source_path);
-        self.unlisted.collect_errors(errors, source_path);
-        self.unlock_info.collect_errors(errors, source_path);
-        self.updated.collect_errors(errors, source_path);
+        self.artists.check(site_check, source_path);
+        self.copy_link.check(site_check, source_path);
+        self.cover.check(site_check, source_path);
+        self.cover_description.check(site_check, source_path);
+        self.download_access.check(site_check, source_path);
+        self.download_codes.check(site_check, source_path);
+        self.download_formats.check(site_check, source_path);
+        self.download_links.check(site_check, source_path);
+        self.embedding.check(site_check, source_path);
+        self.external_page.check(site_check, source_path);
+        self.extra_downloads.check(site_check, source_path);
+        self.extras_label.check(site_check, source_path);
+        self.homepage.check(site_check, source_path);
+        self.links.check(site_check, source_path);
+        self.local_page.check(site_check, source_path);
+        self.more.check(site_check, source_path);
+        self.more_label.check(site_check, source_path);
+        self.number.check(site_check, source_path);
+        self.numbering.check(site_check, source_path);
+        self.offline.check(site_check, source_path);
+        self.payment_info.check(site_check, source_path);
+        self.permalink.check(site_check, source_path);
+        self.platform_integration.check(site_check, source_path);
+        self.podcast_explicit.check(site_check, source_path);
+        self.price.check(site_check, source_path);
+        self.published.check(site_check, source_path);
+        self.released.check(site_check, source_path);
+        self.searchable.check(site_check, source_path);
+        self.speed_controls.check(site_check, source_path);
+        self.streamable.check(site_check, source_path);
+        self.streaming_quality.check(site_check, source_path);
+        self.synopsis.check(site_check, source_path);
+        self.tags.check(site_check, source_path);
+        self.theme.check(site_check, source_path);
+        self.title.check(site_check, source_path);
+        self.unlisted.check(site_check, source_path);
+        self.unlock_info.check(site_check, source_path);
+        self.updated.check(site_check, source_path);
     }
 
     fn count_errors(&self, count: &mut usize) {

@@ -6,9 +6,9 @@ use crate::{
     CatalogDefaults,
     Emit,
     Emitter,
-    Error,
     ErrorCollector,
     MultitrackDefaults,
+    SiteCheck,
     SourcePath,
     TrackDefaults,
     UniversalSettings
@@ -46,16 +46,16 @@ impl Emit for SiteGroupManifest {
 }
 
 impl ErrorCollector for SiteGroupManifest {
-    fn collect_errors(
+    fn check(
         &self,
-        errors: &mut Vec<Error>,
+        site_check: &mut SiteCheck,
         source_path: &SourcePath
     ) {
-        self.artist.collect_errors(errors, source_path);
-        self.catalog.collect_errors(errors, source_path);
-        self.multitrack.collect_errors(errors, source_path);
-        self.track.collect_errors(errors, source_path);
-        self.universal.collect_errors(errors, source_path);
+        self.artist.check(site_check, source_path);
+        self.catalog.check(site_check, source_path);
+        self.multitrack.check(site_check, source_path);
+        self.track.check(site_check, source_path);
+        self.universal.check(site_check, source_path);
     }
 
     fn count_errors(&self, count: &mut usize) {

@@ -16,6 +16,11 @@ impl DashboardData {
      pub fn from(site: &Site) -> DashboardData {
         let check = site.check();
 
+        let criticals = check.criticals
+            .iter()
+            .map(|error| error.into())
+            .collect::<Vec<_>>();
+
         let errors = check.errors
             .iter()
             // TODO: Utilize the entire Error (i.e. create a matching "ErrorData"
@@ -28,15 +33,16 @@ impl DashboardData {
             .map(|recommendation| recommendation.into())
             .collect::<Vec<_>>();
 
-        let unrecoverable_errors = check.unrecoverable_errors
+        let warnings = check.warnings
             .iter()
-            .map(|error| error.into())
+            .map(|warning| warning.into())
             .collect::<Vec<_>>();
 
         DashboardData {
+            criticals: ModelRc::from(Rc::new(VecModel::from(criticals))),
             errors: ModelRc::from(Rc::new(VecModel::from(errors))),
             recommendations: ModelRc::from(Rc::new(VecModel::from(recommendations))),
-            unrecoverable_errors: ModelRc::from(Rc::new(VecModel::from(unrecoverable_errors))),
+            warnings: ModelRc::from(Rc::new(VecModel::from(warnings)))
         }
      }
 }

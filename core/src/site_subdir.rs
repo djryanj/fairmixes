@@ -18,6 +18,7 @@ use crate::{
     Multitrack,
     Processing,
     Reporter,
+    SiteCheck,
     SiteDefaultChains,
     SiteGroup,
     SourcePath,
@@ -44,6 +45,18 @@ pub enum SiteSubdir {
 }
 
 impl SiteSubdir {
+    /// Collect errors on entities throughout the site subdir
+    pub fn check(&self, site_check: &mut SiteCheck) {
+        match self {
+            SiteSubdir::Artist(artist) => artist.check(site_check),
+            SiteSubdir::Catalog(catalog) => catalog.check(site_check),
+            SiteSubdir::Group(site_group) => site_group.check(site_check),
+            SiteSubdir::Invalid(invalid_dir) => invalid_dir.check(site_check),
+            SiteSubdir::Multitrack(multitrack) => multitrack.check(site_check),
+            SiteSubdir::Track(track) => track.check(site_check),
+        }
+    }
+
     pub fn get_any(&self, source_path: &SourcePath) -> Option<GetAny> {
         match self {
             SiteSubdir::Artist(artist) => {

@@ -321,10 +321,6 @@ pub fn render_track(
                     );
 
                     ffs::write(download_page_dir.join("index.html"), &download_html)?;
-                } else {
-                    let track_title = &track.title;
-                    let message = format!("No payment info specified for track '{track_title}', no purchase/download option will be displayed for this track.");
-                    build.warning(message);
                 }
             }
         }

@@ -53,7 +53,7 @@ pub fn bind_preprocess(
 
             let check = site.check();
 
-            if !check.unrecoverable_errors.is_empty() {
+            if !check.criticals.is_empty() {
                 let message = indoc!("
                     Preprocessing has been aborted because unrecoverable errors were encountered, these must be resolved and cannot be ignored.
                     See the respective messages on the dashboard for directions.

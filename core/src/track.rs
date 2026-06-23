@@ -41,6 +41,7 @@ use crate::{
     Reporter,
     Scope,
     Site,
+    SiteCheck,
     SortDirection,
     SourcePath,
     StreamingQuality,
@@ -174,6 +175,29 @@ impl Track {
         Vec::new()
     }
 
+    pub fn check(&self, site_check: &mut SiteCheck) {
+        // Directory errors
+        for dir_error in &self.dir_errors {
+            let error = Error::with_source_path(self.source_path.clone(), dir_error);
+            site_check.error(error);
+        }
+
+        // Manifest errors
+        self.manifest.check(
+            site_check,
+            &self.source_path.join_file("track.eno")
+        );
+
+        // Warning about payment info being missing when paycurtain is enabled
+        if matches!(self.download_access(), DownloadAccess::Paycurtain) {
+            if self.payment_info().is_none() {
+                let title = self.title();
+                let message = format!("No payment info specified for track '{title}', no purchase/download option will be displayed for this track.");
+                site_check.warning(message);
+            }
+        }
+    }
+
     pub fn cmp_file_name(
         a: &Track,
         b: &Track,
@@ -278,15 +302,6 @@ impl Track {
             (None, Some(_)) => Ordering::Greater,
             (None, None) => Track::cmp_title(a, b, direction)
         }
-    }
-
-    pub fn collect_errors(&self, errors: &mut Vec<Error>) {
-        for dir_error in &self.dir_errors {
-            let error = Error::with_source_path(self.source_path.clone(), dir_error);
-            errors.push(error);
-        }
-
-        self.manifest.collect_errors(errors, &self.source_path.join_file("track.eno"));
     }
 
     pub fn copy_link(&self) -> bool {

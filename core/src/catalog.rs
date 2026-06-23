@@ -26,6 +26,7 @@ use crate::{
     Processing,
     Reporter,
     Scope,
+    SiteCheck,
     SourcePath,
     Theme,
     ThemeFont,
@@ -110,13 +111,13 @@ impl Catalog {
         }
     }
 
-    pub fn collect_errors(&self, errors: &mut Vec<Error>) {
+    pub fn check(&self, site_check: &mut SiteCheck) {
         for dir_error in &self.dir_errors {
             let error = Error::with_source_path(self.source_path.clone(), dir_error);
-            errors.push(error);
+            site_check.error(error);
         }
 
-        self.manifest.collect_errors(errors, &self.source_path.join_file("catalog.eno"));
+        self.manifest.check(site_check, &self.source_path.join_file("catalog.eno"));
     }
 
     pub fn copy_link(&self) -> bool {

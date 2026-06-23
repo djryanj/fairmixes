@@ -19,7 +19,6 @@ pub struct Build<'a> {
     reserved_filenames: HashSet<String>,
     pub stats: Stats,
     pub theming_widget: bool,
-    pub warnings: usize
 }
 
 pub struct Stats {
@@ -48,7 +47,6 @@ impl<'a> Build<'a> {
             reserved_filenames: HashSet::new(),
             stats: Stats::new(),
             theming_widget,
-            warnings: 0
         }
     }
 
@@ -60,11 +58,6 @@ impl<'a> Build<'a> {
     /// release/track/.etc. level (using e.g. relative build directory paths).
     pub fn reserve_filename(&mut self, filename: impl Into<String>) -> bool {
         self.reserved_filenames.insert(filename.into())
-    }
-
-    pub fn warning(&mut self, message: String) {
-        eprintln!("{}", &message);
-        self.warnings += 1;
     }
 }
 

@@ -233,6 +233,7 @@ pub use site::{
     ReleaseArc,
     ReleaseRef,
     Site,
+    SiteCheck,
     SiteSettings,
     UpdateError
 };

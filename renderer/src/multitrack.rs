@@ -378,10 +378,6 @@ pub fn render_multitrack(
                     ffs::create_dir_all(&download_page_dir)?;
 
                     ffs::write(download_page_dir.join("index.html"), download_html)?;
-                } else {
-                    let multitrack_title = &multitrack.title;
-                    let message = format!("No payment info specified for multitrack '{multitrack_title}', no purchase/download option will be displayed for this release.");
-                    build.warning(message);
                 }
             }
         }

@@ -5,11 +5,11 @@ use enolib::Element;
 
 use crate::{
     Emitter,
-    Error,
     MaybeScopedSetting,
     PodcastCategory,
     Scope,
     Setting,
+    SiteCheck,
     SourcePath,
     UnrecognizedOptionError,
     YesBool
@@ -27,13 +27,13 @@ impl PodcastSettings {
         "podcast.explicit"
     ];
 
-    pub fn collect_errors(
+    pub fn check(
         &self,
-        errors: &mut Vec<Error>,
+        site_check: &mut SiteCheck,
         source_path: &SourcePath
     ) {
-        self.categories.collect_errors(errors, source_path);
-        self.explicit.collect_errors(errors, source_path);
+        self.categories.check(site_check, source_path);
+        self.explicit.check(site_check, source_path);
     }
 
     pub fn count_errors(&self, count: &mut usize) {

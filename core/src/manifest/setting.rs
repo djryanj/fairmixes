@@ -12,6 +12,7 @@ use crate::{
     Context,
     Error,
     Scope,
+    SiteCheck,
     SourcePath
 };
 use super::{
@@ -186,9 +187,9 @@ impl Scoping for MaybeScopedSetting {
 }
 
 impl<S: Scoping, T> Setting<S, T> {
-    pub fn collect_errors(
+    pub fn check(
         &self,
-        errors: &mut Vec<Error>,
+        site_check: &mut SiteCheck,
         source_path: &SourcePath
     ) {
         for invalid in &self.invalid {
@@ -204,7 +205,7 @@ impl<S: Scoping, T> Setting<S, T> {
                 invalid_error
             );
 
-            errors.push(error);
+            site_check.error(error);
         }
     }
 

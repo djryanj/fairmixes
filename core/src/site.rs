@@ -24,7 +24,6 @@ use crate::{
     Link,
     Manifest,
     Multitrack,
-    MultitrackSubdir,
     Origin,
     PermalinkUsage,
     Processing,
@@ -106,9 +105,10 @@ pub enum GetAny {
 }
 
 pub struct SiteCheck {
+    pub criticals: Vec<String>,
     pub errors: Vec<Error>,
     pub recommendations: Vec<String>,
-    pub unrecoverable_errors: Vec<String>
+    pub warnings: Vec<String>
 }
 
 pub enum UpdateError {
@@ -117,9 +117,12 @@ pub enum UpdateError {
     NotFound
 }
 
-impl From<ffs::Error> for UpdateError {
-    fn from(item: ffs::Error) -> UpdateError {
-        UpdateError::FilesystemError(item)
+impl<'a> ReleaseRef<'a> {
+    pub fn title(&self) -> String {
+        match self {
+            ReleaseRef::Multitrack(multitrack) => multitrack.title(),
+            ReleaseRef::Track(track) => track.title()
+        }
     }
 }
 
@@ -447,23 +450,65 @@ impl Site {
     }
 
     pub fn check(&self) -> SiteCheck {
-        let mut errors = Vec::new();
-        let mut recommendations = Vec::new();
-        let mut unrecoverable_errors = Vec::new();
+        let mut site_check = SiteCheck::new();
 
-        self.collect_artist_name_collisions(&mut unrecoverable_errors);
-        self.collect_global_errors(&mut errors);
+        self.check_artist_name_collisions(&mut site_check);
+        self.check_image_descriptions(&mut site_check);
+        self.check_permalink_collisions_and_omissions(&mut site_check);
 
-        self.collect_permalink_collisions_and_recommendations(
-            &mut unrecoverable_errors,
-            &mut recommendations
+
+        // Directory errors
+        for dir_error in &self.dir_errors {
+            let error = Error::with_source_path(
+                SourcePath::root_path(),
+                dir_error.clone()
+            );
+
+            site_check.error(error);
+        }
+
+        // Manifest errors
+        self.manifest.check(
+            &mut site_check,
+            &SourcePath::root_path().join_file("site.eno")
         );
 
-        SiteCheck {
-            errors,
-            recommendations,
-            unrecoverable_errors
+        // Collect errors on entities throughout the entire site tree
+        // (those that exist within these entities in isolation)
+        for site_subdir in &self.dirs {
+            site_subdir.check(&mut site_check)
         }
+
+        // Report on all things that can not be generated in a build due to
+        // the public site address not being configured (although the user
+        // might expect them to be)
+        if self.base_url().is_none() {
+            let mut not_generated = Vec::new();
+
+            if self.embeds_requested() {
+                not_generated.push("Embeds");
+            }
+
+            if self.platform_integration_requested() {
+                not_generated.push("Platform integration tag metadata");
+            }
+
+            if self.feeds_requested() {
+                not_generated.push("Feeds");
+            }
+
+            if self.m3u_requested() {
+                not_generated.push("M3U playlists");
+            }
+
+            if !not_generated.is_empty() {
+                let r_not_generated = not_generated.join(", ");
+                let message = format!("The public site address has not been configured, therefore the following can not be generated: {r_not_generated}");
+                site_check.warning(message);
+            }
+        }
+
+        site_check
     }
 
     pub fn clean_urls(&self) -> bool {
@@ -472,9 +517,9 @@ impl Site {
 
     /// Checks the names and aliases of all artists in the catalog against
     /// each other, collecting errors for all conflicting pairs
-    fn collect_artist_name_collisions(
+    fn check_artist_name_collisions(
         &self,
-        errors: &mut Vec<String>
+        site_check: &mut SiteCheck
     ) {
         let artists = self.artists();
         let mut artists_iter = artists.iter();
@@ -497,7 +542,7 @@ impl Site {
                         You need to alter (or remove) one of them to resolve this issue.
                     ");
 
-                    errors.push(error);
+                    site_check.critical(error);
                 } else if artist_a.aliases_ref()
                     .into_iter()
                     .any(|alias| alias == artist_b.name())
@@ -515,7 +560,7 @@ impl Site {
                         You need to alter (or remove) one of them to resolve this issue.
                     ");
 
-                    errors.push(error);
+                    site_check.critical(error);
                 } else if artist_b.aliases_ref()
                     .into_iter()
                     .any(|alias| alias == artist_a.name())
@@ -533,7 +578,7 @@ impl Site {
                         You need to alter (or remove) one of them to resolve this issue.
                     ");
 
-                    errors.push(error);
+                    site_check.critical(error);
                 } else if let Some(alias) = artist_a.aliases_ref()
                     .into_iter()
                     .find(|alias_a|
@@ -554,99 +599,56 @@ impl Site {
                         You need to alter (or remove) one of them to resolve this issue.
                     ");
 
-                    errors.push(error);
+                    site_check.critical(error);
                 }
             }
         }
     }
 
-    /// Collects and returns errors on entities throughout the entire site
-    /// tree (those that exist within these entities, seen in isolation, i.e.
-    /// this does not cover permalink collisions and such)
-    fn collect_global_errors(
-        &self,
-        errors: &mut Vec<Error>
-    ) {
-        let root_source_path = SourcePath::root_path();
-
-        for dir_error in &self.dir_errors {
-            let error = Error::with_source_path(
-                root_source_path.clone(),
-                dir_error.clone()
-            );
-
-            errors.push(error);
-        }
-        
-        self.manifest.collect_errors(errors, &root_source_path.join_file("site.eno"));
-
-        fn recursively_append(
-            errors: &mut Vec<Error>,
-            site_subdir: &SiteSubdir
-        ) {
-            match site_subdir {
-                SiteSubdir::Artist(artist) => {
-                    artist.collect_errors(errors);
-                }
-                SiteSubdir::Catalog(catalog) => {
-                    catalog.collect_errors(errors);
-                }
-                SiteSubdir::Group(site_group) => {
-                    site_group.collect_errors(errors);
-
-                    for site_subdir in &site_group.dirs {
-                        recursively_append(errors, site_subdir);
-                    }
-                }
-                SiteSubdir::Invalid(invalid_dir) => {
-                    let error = Error::with_source_path(
-                        invalid_dir.source_path.clone(),
-                        &invalid_dir.error
-                    );
-
-                    errors.push(error);
-                }
-                SiteSubdir::Multitrack(multitrack) => {
-                    multitrack.collect_errors(errors);
-
-                    fn recursively_append(
-                        errors: &mut Vec<Error>,
-                        multitrack_subdir: &MultitrackSubdir
-                    ) {
-                        match multitrack_subdir {
-                            MultitrackSubdir::Group(track_group) => {
-                                track_group.collect_errors(errors);
-
-                                for multitrack_subdir in &track_group.dirs {
-                                    recursively_append(errors, multitrack_subdir);
-                                }
-                            }
-                            MultitrackSubdir::Invalid(invalid_dir) => {
-                                let error = Error::with_source_path(
-                                    invalid_dir.source_path.clone(),
-                                    &invalid_dir.error
-                                );
-
-                                errors.push(error);
-                            }
-                            MultitrackSubdir::Track(track) => {
-                                track.collect_errors(errors);
-                            }
-                        }
-                    }
-
-                    for multitrack_subdir in &multitrack.dirs {
-                        recursively_append(errors, multitrack_subdir)
-                    }
-                }
-                SiteSubdir::Track(track) => {
-                    track.collect_errors(errors);
-                }
+    /// For all covers/images without image description a recommendation is
+    /// generated that one should be included
+    fn check_image_descriptions(&self, site_check: &mut SiteCheck) {
+        for artist in self.published_artists() {
+            if artist.image().is_some() && artist.image_description().is_none() {
+                let name = artist.name();
+                let recommendation = format!("The image for the artist {name} has no image description.");
+                site_check.recommendation(recommendation);
             }
         }
 
-        for site_subdir in &self.dirs {
-            recursively_append(errors, site_subdir)
+        for catalog in self.published_catalogs() {
+            if catalog.image().is_some() && catalog.image_description().is_none() {
+                let title = catalog.title();
+                let recommendation = format!("The image for the catalog {title} has no image description.");
+                site_check.recommendation(recommendation);
+            }
+        }
+
+        for release in self.published_releases() {
+            match release {
+                ReleaseRef::Multitrack(multitrack) => {
+                    if multitrack.cover().is_some() && multitrack.cover_description().is_none() {
+                        let title = multitrack.title();
+                        let recommendation = format!("The cover for the multitrack release {title} has no cover description.");
+                        site_check.recommendation(recommendation);
+                    }
+
+                    for track in multitrack.published_tracks_unsorted() {
+                        if track.cover().is_some() && track.cover_description().is_none() {
+                            let title = track.title();
+                            let recommendation = format!("The cover for the track {title} has no cover description.");
+                            site_check.recommendation(recommendation);
+                        }
+                    }
+                }
+                ReleaseRef::Track(track) => {
+                    if track.cover().is_some() && track.cover_description().is_none() {
+                        let title = track.title();
+                        let recommendation = format!("The cover for the track {title} has no cover description.");
+                        site_check.recommendation(recommendation);
+                    }
+                }
+            }
         }
     }
 
@@ -654,10 +656,9 @@ impl Site {
     /// on the site, collecting error when any two conflict each other. Also
     /// collects recommendations for replacing auto-generated permalinks –
     /// which are not truly permanent – with user-assigned ones.
-    fn collect_permalink_collisions_and_recommendations(
+    fn check_permalink_collisions_and_omissions(
         &self,
-        errors: &mut Vec<String>,
-        recommendations: &mut Vec<String>
+        site_check: &mut SiteCheck
     ) {
         let mut generated_permalinks = (None, None, None, 0);
         let mut used_permalinks: HashMap<String, PermalinkUsage> = HashMap::new();
@@ -702,7 +703,7 @@ impl Site {
                     {PERMALINK_CONFLICT_RESOLUTION_HINT}
                 ");
 
-                errors.push(error);
+                site_check.critical(error);
             } else {
                 let usage = PermalinkUsage::Artist {
                     artist: Arc::clone(artist),
@@ -736,7 +737,7 @@ impl Site {
                     {PERMALINK_CONFLICT_RESOLUTION_HINT}
                 ");
 
-                errors.push(error);
+                site_check.critical(error);
             } else {
                 let usage = PermalinkUsage::Catalog {
                     catalog: Arc::clone(catalog),
@@ -772,7 +773,7 @@ impl Site {
                             {PERMALINK_CONFLICT_RESOLUTION_HINT}
                         ");
 
-                        errors.push(error);
+                        site_check.critical(error);
                     } else {
                         let usage = PermalinkUsage::Multitrack {
                             multitrack: Arc::clone(multitrack),
@@ -805,7 +806,7 @@ impl Site {
                                 {PERMALINK_CONFLICT_RESOLUTION_HINT}
                             ");
 
-                            errors.push(error);
+                            site_check.critical(error);
                         } else {
                             let usage = PermalinkUsage::Track {
                                 permalink: permalink.clone(),
@@ -839,7 +840,7 @@ impl Site {
                             {PERMALINK_CONFLICT_RESOLUTION_HINT}
                         ");
 
-                        errors.push(error);
+                        site_check.critical(error);
                     } else {
                         let usage = PermalinkUsage::Track {
                             permalink: permalink.clone(),
@@ -860,19 +861,19 @@ impl Site {
             (None, None, None, 0) => (),
             (Some(first), None, None, 0) => {
                 let recommendation = format!("The {first} has no user-assigned permalink, it is recommended to assign one.");
-                recommendations.push(recommendation);
+                site_check.recommendation(recommendation);
             }
             (Some(first), Some(second), None, 0) => {
                 let recommendation = format!("The {first} and the {second} have no user-assigned permalinks, it is recommended to assign some.");
-                recommendations.push(recommendation);
+                site_check.recommendation(recommendation);
             }
             (Some(first), Some(second), Some(third), 0) => {
                 let recommendation = format!("The {first}, the {second} and the {third} have no user-assigned permalinks, it is recommended to assign some.");
-                recommendations.push(recommendation);
+                site_check.recommendation(recommendation);
             }
             (Some(first), Some(second), Some(third), further) => {
                 let recommendation = format!("The {first}, the {second}, the {third} and {further} other things have no user-assigned permalinks, it is recommended to assign some.");
-                recommendations.push(recommendation);
+                site_check.recommendation(recommendation);
             }
             _ => unreachable!()
         }
@@ -901,12 +902,66 @@ impl Site {
         return artists_dealiased;
     }
 
+    /// Whether at least one embed was requested to be generated somewhere
+    pub fn embeds_requested(&self) -> bool {
+        fn recursive_check(site_subdir: &SiteSubdir) -> bool {
+            match site_subdir {
+                SiteSubdir::Artist(_) |
+                SiteSubdir::Catalog(_) |
+                SiteSubdir::Invalid(_) => false,
+                SiteSubdir::Group(site_group) => {
+                    site_group.dirs
+                        .iter()
+                        .any(|site_subdir| recursive_check(site_subdir))
+                }
+                SiteSubdir::Multitrack(multitrack) => {
+                    !multitrack.offline() && multitrack.embeds_requested()
+                }
+                SiteSubdir::Track(track) => {
+                    !track.offline() && track.embedding()
+                }
+            }
+        }
+
+        self.dirs
+            .iter()
+            .any(|site_subdir| recursive_check(site_subdir))
+    }
+
     pub fn faircamp_signature(&self) -> bool {
         !self.manifest.settings.site.disable_faircamp_signature.is_set()
     }
 
     pub fn favicon(&self) -> bool {
         !self.manifest.settings.site.disable_favicon.is_set()
+    }
+
+    /// Whether at least one feed was requested to be generated somewhere
+    pub fn feeds_requested(&self) -> bool {
+        fn recursive_check(site_subdir: &SiteSubdir) -> bool {
+            match site_subdir {
+                SiteSubdir::Artist(artist) => {
+                    !artist.offline() && artist.feeds().any_requested()
+                }
+                SiteSubdir::Catalog(catalog) => {
+                    !catalog.offline() && catalog.feeds().any_requested()
+                }
+                SiteSubdir::Group(site_group) => {
+                    site_group.dirs
+                        .iter()
+                        .any(|site_subdir| recursive_check(site_subdir))
+                }
+                SiteSubdir::Invalid(_) => false,
+                SiteSubdir::Multitrack(multitrack) => {
+                    !multitrack.offline() && multitrack.feeds().any_requested()
+                }
+                SiteSubdir::Track(_) => false
+            }
+        }
+
+        self.dirs
+            .iter()
+            .any(|site_subdir| recursive_check(site_subdir))
     }
 
     pub fn get_any(&self, source_path: &SourcePath) -> Option<GetAny> {
@@ -931,9 +986,37 @@ impl Site {
 
     pub fn local_error_count(&self) -> usize {
         let mut count = 0;
-        count += self.dir_errors.len();        
+        count += self.dir_errors.len();
         self.manifest.count_errors(&mut count);
         count
+    }
+
+    /// Whether at least one m3u playlist was requested to be generated somewhere
+    pub fn m3u_requested(&self) -> bool {
+        fn recursive_check(site_subdir: &SiteSubdir) -> bool {
+            match site_subdir {
+                SiteSubdir::Artist(artist) => {
+                    !artist.offline() && artist.m3u()
+                }
+                SiteSubdir::Catalog(catalog) => {
+                    !catalog.offline() && catalog.m3u()
+                }
+                SiteSubdir::Group(site_group) => {
+                    site_group.dirs
+                        .iter()
+                        .any(|site_subdir| recursive_check(site_subdir))
+                }
+                SiteSubdir::Invalid(_) => false,
+                SiteSubdir::Multitrack(multitrack) => {
+                    !multitrack.offline() && multitrack.m3u()
+                }
+                SiteSubdir::Track(_) => false
+            }
+        }
+
+        self.dirs
+            .iter()
+            .any(|site_subdir| recursive_check(site_subdir))
     }
 
     pub fn manifest_path(&self, context: &Context) -> PathBuf {
@@ -973,6 +1056,37 @@ impl Site {
         site_default_chains.track.push_track_defaults(&settings.track, &origin);
 
         site_default_chains
+    }
+
+    /// Whether platform integration was requested somewhere. Offline entities
+    /// are not considered in the determination.
+    pub fn platform_integration_requested(&self) -> bool {
+        fn recursive_check(site_subdir: &SiteSubdir) -> bool {
+            match site_subdir {
+                SiteSubdir::Artist(artist) => {
+                    !artist.offline() && artist.platform_integration().enabled()
+                }
+                SiteSubdir::Catalog(catalog) => {
+                    !catalog.offline() && catalog.platform_integration().enabled()
+                }
+                SiteSubdir::Group(site_group) => {
+                    site_group.dirs
+                        .iter()
+                        .any(|site_subdir| recursive_check(site_subdir))
+                }
+                SiteSubdir::Invalid(_) => false,
+                SiteSubdir::Multitrack(multitrack) => {
+                    !multitrack.offline() && multitrack.platform_integration_requested()
+                }
+                SiteSubdir::Track(track) => {
+                    !track.offline() && track.platform_integration().enabled()
+                }
+            }
+        }
+
+        self.dirs
+            .iter()
+            .any(|site_subdir| recursive_check(site_subdir))
     }
 
     /// Returns all non-offline and non-unlisted multitracks/tracks of
@@ -1248,58 +1362,6 @@ impl Site {
         Ok(())
     }
 
-    /// Collects recommendations for the entire site. For instance: For all
-    /// covers/images without image description, a recommendation is
-    /// generated that one should be included
-    pub fn recommendations(&self) -> Vec<String> {
-        let mut recommendations = Vec::new();
-
-        for artist in self.published_artists() {
-            if artist.image().is_some() && artist.image_description().is_none() {
-                let name = artist.name();
-                let recommendation = format!("The image for the artist {name} has no image description.");
-                recommendations.push(recommendation);
-            }
-        }
-
-        for catalog in self.published_catalogs() {
-            if catalog.image().is_some() && catalog.image_description().is_none() {
-                let title = catalog.title();
-                let recommendation = format!("The image for the catalog {title} has no image description.");
-                recommendations.push(recommendation);
-            }
-        }
-
-        for release in self.published_releases() {
-            match release {
-                ReleaseRef::Multitrack(multitrack) => {
-                    if multitrack.cover().is_some() && multitrack.cover_description().is_none() {
-                        let title = multitrack.title();
-                        let recommendation = format!("The cover for the multitrack release {title} has no cover description.");
-                        recommendations.push(recommendation);
-                    }
-
-                    for track in multitrack.published_tracks_unsorted() {
-                        if track.cover().is_some() && track.cover_description().is_none() {
-                            let title = track.title();
-                            let recommendation = format!("The cover for the track {title} has no cover description.");
-                            recommendations.push(recommendation);
-                        }
-                    }
-                }
-                ReleaseRef::Track(track) => {
-                    if track.cover().is_some() && track.cover_description().is_none() {
-                        let title = track.title();
-                        let recommendation = format!("The cover for the track {title} has no cover description.");
-                        recommendations.push(recommendation);
-                    }
-                }
-            }
-        }
-
-        recommendations
-    }
-
     /// Regenerates the in-memory content (= stored eno markup) of the
     /// manifest, but notably does not write the manifest file to disk.
     pub fn regenerate_manifest_in_memory(&mut self) -> Result<(), UpdateError> {
@@ -1521,11 +1583,35 @@ impl Site {
     }
 }
 
-impl<'a> ReleaseRef<'a> {
-    pub fn title(&self) -> String {
-        match self {
-            ReleaseRef::Multitrack(multitrack) => multitrack.title(),
-            ReleaseRef::Track(track) => track.title()
+impl SiteCheck {
+    pub fn critical(&mut self, critical: String) {
+        self.criticals.push(critical);
+    }
+
+    pub fn error(&mut self, error: Error) {
+        self.errors.push(error);
+    }
+
+    pub fn new() -> SiteCheck {
+        SiteCheck {
+            criticals: Vec::new(),
+            errors: Vec::new(),
+            recommendations: Vec::new(),
+            warnings: Vec::new()
         }
+    }
+
+    pub fn recommendation(&mut self, recommendation: String) {
+        self.recommendations.push(recommendation);
+    }
+
+    pub fn warning(&mut self, warning: String) {
+        self.warnings.push(warning);
+    }
+}
+
+impl From<ffs::Error> for UpdateError {
+    fn from(item: ffs::Error) -> UpdateError {
+        UpdateError::FilesystemError(item)
     }
 }

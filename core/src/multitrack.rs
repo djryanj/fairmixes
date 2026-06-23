@@ -43,6 +43,7 @@ use crate::{
     Reporter,
     Scope,
     Site,
+    SiteCheck,
     SiteDefaultChains,
     SourcePath,
     TagMapping,
@@ -282,13 +283,37 @@ impl Multitrack {
         artists_from_most_recurring_artist_tags
     }
 
-    pub fn collect_errors(&self, errors: &mut Vec<Error>) {
+    pub fn check(&self, site_check: &mut SiteCheck) {
+        // Directory errors
         for dir_error in &self.dir_errors {
             let error = Error::with_source_path(self.source_path.clone(), dir_error);
-            errors.push(error);
+            site_check.error(error);
         }
 
-        self.manifest.collect_errors(errors, &self.source_path.join_file("multitrack.eno"));
+        // Manifest errors
+        self.manifest.check(
+            site_check,
+            &self.source_path.join_file("multitrack.eno")
+        );
+
+        // Warning about payment info being missing when paycurtain is enabled
+        if matches!(self.download_access(), DownloadAccess::Paycurtain) {
+            if self.payment_info().is_none() {
+                let title = self.title();
+                let message = format!("No payment info specified for multitrack '{title}', no purchase/download option will be displayed for this release.");
+                site_check.warning(message);
+            }
+        }
+
+        // Check dirless tracks
+        for track in &self.dirless_tracks {
+            track.check(site_check);
+        }
+
+        // Check subdirectories
+        for multitrack_subdir in &self.dirs {
+            multitrack_subdir.check(site_check);
+        }
     }
 
     pub fn copy_link(&self) -> bool {
@@ -448,6 +473,34 @@ impl Multitrack {
             .or(self.default_chains.multitrack.embedding.closest())
             .map(|enabled_bool| enabled_bool.into())
             .unwrap_or(false)
+    }
+
+    /// Whether at least one track requested embeds. Offline tracks are not
+    /// included in the determination.
+    pub fn embeds_requested(&self) -> bool {
+        for track in &self.dirless_tracks {
+            if !track.offline() && track.embedding() {
+                return true;
+            }
+        }
+
+        fn recursive_check(multitrack_subdir: &MultitrackSubdir) -> bool {
+            match multitrack_subdir {
+                MultitrackSubdir::Invalid(_) => false,
+                MultitrackSubdir::Group(multitrack_subdir) => {
+                    multitrack_subdir.dirs
+                        .iter()
+                        .any(|multitrack_subdir| recursive_check(multitrack_subdir))
+                }
+                MultitrackSubdir::Track(track) => {
+                    !track.offline() && track.embedding()
+                }
+            }
+        }
+
+        self.dirs
+            .iter()
+            .any(|multitrack_subdir| recursive_check(multitrack_subdir))
     }
 
     /// This is only set when the external_page option is specified in the
@@ -758,6 +811,34 @@ impl Multitrack {
             .or(self.default_chains.multitrack.platform_integration.closest())
             .copied()
             .unwrap_or_default()
+    }
+
+    /// Whether at least one track requested platform integration. Offline
+    /// tracks are not included in the determination.
+    pub fn platform_integration_requested(&self) -> bool {
+        for track in &self.dirless_tracks {
+            if !track.offline() && track.platform_integration().enabled() {
+                return true;
+            }
+        }
+
+        fn recursive_check(multitrack_subdir: &MultitrackSubdir) -> bool {
+            match multitrack_subdir {
+                MultitrackSubdir::Invalid(_) => false,
+                MultitrackSubdir::Group(multitrack_subdir) => {
+                    multitrack_subdir.dirs
+                        .iter()
+                        .any(|multitrack_subdir| recursive_check(multitrack_subdir))
+                }
+                MultitrackSubdir::Track(track) => {
+                    !track.offline() && track.platform_integration().enabled()
+                }
+            }
+        }
+
+        self.dirs
+            .iter()
+            .any(|multitrack_subdir| recursive_check(multitrack_subdir))
     }
 
     pub fn podcast_categories(&self) -> &[PodcastCategory] {

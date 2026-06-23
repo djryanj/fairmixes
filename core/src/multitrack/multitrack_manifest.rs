@@ -4,8 +4,8 @@
 use crate::{
     Emit,
     Emitter,
-    Error,
     ErrorCollector,
+    SiteCheck,
     SourcePath,
     TrackDefaults,
     UniversalSettings
@@ -39,14 +39,14 @@ impl Emit for MultitrackManifest {
 }
 
 impl ErrorCollector for MultitrackManifest {
-    fn collect_errors(
+    fn check(
         &self,
-        errors: &mut Vec<Error>,
+        site_check: &mut SiteCheck,
         source_path: &SourcePath
     ) {
-        self.multitrack.collect_errors(errors, source_path);
-        self.track.collect_errors(errors, source_path);
-        self.universal.collect_errors(errors, source_path);
+        self.multitrack.check(site_check, source_path);
+        self.track.check(site_check, source_path);
+        self.universal.check(site_check, source_path);
     }
 
     fn count_errors(&self, count: &mut usize) {

@@ -12,13 +12,13 @@ use crate::{
     Cache,
     Context,
     DerivedScope,
-    Error,
     FairDir,
     Manifest,
     Origin,
     Processing,
     Reporter,
     Scope,
+    SiteCheck,
     SiteDefaultChains,
     SiteSubdir,
     SourcePath,
@@ -118,8 +118,15 @@ impl SiteGroup {
         }
     }
 
-    pub fn collect_errors(&self, errors: &mut Vec<Error>) {
-        self.manifest.collect_errors(errors, &self.source_path.join_file("defaults.eno"));
+    pub fn check(&self, site_check: &mut SiteCheck) {
+        self.manifest.check(
+            site_check,
+            &self.source_path.join_file("defaults.eno")
+        );
+
+        for site_subdir in &self.dirs {
+            site_subdir.check(site_check);
+        }
     }
 
     pub fn dir_name(&self) -> &str {

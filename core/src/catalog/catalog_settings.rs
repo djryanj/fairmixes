@@ -13,7 +13,6 @@ use crate::{
     Emit,
     Emitter,
     EnabledBool,
-    Error,
     ErrorCollector,
     Flag,
     Feeds,
@@ -27,6 +26,7 @@ use crate::{
     PodcastSettings,
     Scope,
     Setting,
+    SiteCheck,
     SourcePath,
     Synopsis,
     ThemeSettings,
@@ -198,32 +198,32 @@ impl Emit for CatalogSettings {
 }
 
 impl ErrorCollector for CatalogSettings {
-    fn collect_errors(
+    fn check(
         &self,
-        errors: &mut Vec<Error>,
+        site_check: &mut SiteCheck,
         source_path: &SourcePath
     ) {
-        self.copy_link.collect_errors(errors, source_path);
-        self.feeds.collect_errors(errors, source_path);
-        self.homepage.collect_errors(errors, source_path);
-        self.image.collect_errors(errors, source_path);
-        self.image_description.collect_errors(errors, source_path);
-        self.links.collect_errors(errors, source_path);
-        self.local_page.collect_errors(errors, source_path);
-        self.m3u.collect_errors(errors, source_path);
-        self.more.collect_errors(errors, source_path);
-        self.more_label.collect_errors(errors, source_path);
-        self.offline.collect_errors(errors, source_path);
-        self.permalink.collect_errors(errors, source_path);
-        self.platform_integration.collect_errors(errors, source_path);
-        self.podcast.collect_errors(errors, source_path);
-        self.published.collect_errors(errors, source_path);
-        self.searchable.collect_errors(errors, source_path);
-        self.synopsis.collect_errors(errors, source_path);
-        self.theme.collect_errors(errors, source_path);
-        self.title.collect_errors(errors, source_path);
-        self.unlisted.collect_errors(errors, source_path);
-        self.updated.collect_errors(errors, source_path);
+        self.copy_link.check(site_check, source_path);
+        self.feeds.check(site_check, source_path);
+        self.homepage.check(site_check, source_path);
+        self.image.check(site_check, source_path);
+        self.image_description.check(site_check, source_path);
+        self.links.check(site_check, source_path);
+        self.local_page.check(site_check, source_path);
+        self.m3u.check(site_check, source_path);
+        self.more.check(site_check, source_path);
+        self.more_label.check(site_check, source_path);
+        self.offline.check(site_check, source_path);
+        self.permalink.check(site_check, source_path);
+        self.platform_integration.check(site_check, source_path);
+        self.podcast.check(site_check, source_path);
+        self.published.check(site_check, source_path);
+        self.searchable.check(site_check, source_path);
+        self.synopsis.check(site_check, source_path);
+        self.theme.check(site_check, source_path);
+        self.title.check(site_check, source_path);
+        self.unlisted.check(site_check, source_path);
+        self.updated.check(site_check, source_path);
     }
 
     fn count_errors(&self, count: &mut usize) {

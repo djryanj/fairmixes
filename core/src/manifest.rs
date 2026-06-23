@@ -13,6 +13,7 @@ use crate::{
     DerivedScope,
     DownloadFormat,
     Error,
+    SiteCheck,
     SourcePath
 };
 
@@ -68,7 +69,7 @@ pub enum EnabledBool {
 }
 
 pub trait ErrorCollector {
-    fn collect_errors(&self, errors: &mut Vec<Error>, source_path: &SourcePath);
+    fn check(&self, site_check: &mut SiteCheck, source_path: &SourcePath);
     fn count_errors(&self, count: &mut usize);
 }
 
@@ -455,9 +456,9 @@ impl<S: Emit> Manifest<S> {
 }
 
 impl<S: ErrorCollector> Manifest<S> {
-    pub fn collect_errors(
+    pub fn check(
         &self,
-        errors: &mut Vec<Error>,
+        site_check: &mut SiteCheck,
         source_path: &SourcePath
     ) {
         if let Some(syntax_error) = &self.syntax_error {
@@ -467,7 +468,7 @@ impl<S: ErrorCollector> Manifest<S> {
                 &syntax_error.message
             );
 
-            errors.push(error);
+            site_check.error(error);
         } else {
             for unrecognized_option in &self.invalid_options {
                 let unrecognized_error = unrecognized_option.render_error();
@@ -477,10 +478,10 @@ impl<S: ErrorCollector> Manifest<S> {
                     unrecognized_error
                 );
 
-                errors.push(error);
+                site_check.error(error);
             }
 
-            self.settings.collect_errors(errors, source_path);
+            self.settings.check(site_check, source_path);
         }
     }
 

@@ -15,7 +15,6 @@ use crate::{
     DownloadLink,
     Emitter,
     EnabledBool,
-    Error,
     ErrorCollector,
     ExtraDownloads,
     Feeds,
@@ -27,6 +26,7 @@ use crate::{
     Scope,
     ScopedSetting,
     Setting,
+    SiteCheck,
     SourcePath,
     ThemeDefaults,
     UnrecognizedOptionError,
@@ -180,31 +180,31 @@ impl UniversalSettings {
 }
 
 impl ErrorCollector for UniversalSettings {
-    fn collect_errors(
+    fn check(
         &self,
-        errors: &mut Vec<Error>,
+        site_check: &mut SiteCheck,
         source_path: &SourcePath
     ) {
-        self.artists.collect_errors(errors, source_path);
-        self.copy_link.collect_errors(errors, source_path);
-        self.download_access.collect_errors(errors, source_path);
-        self.download_codes.collect_errors(errors, source_path);
-        self.download_formats.collect_errors(errors, source_path);
-        self.download_links.collect_errors(errors, source_path);
-        self.embedding.collect_errors(errors, source_path);
-        self.extra_downloads.collect_errors(errors, source_path);
-        self.extras_label.collect_errors(errors, source_path);
-        self.feeds.collect_errors(errors, source_path);
-        self.local_page.collect_errors(errors, source_path);
-        self.m3u.collect_errors(errors, source_path);
-        self.more_label.collect_errors(errors, source_path);
-        self.payment_info.collect_errors(errors, source_path);
-        self.platform_integration.collect_errors(errors, source_path);
-        self.podcast.collect_errors(errors, source_path);
-        self.price.collect_errors(errors, source_path);
-        self.searchable.collect_errors(errors, source_path);
-        self.theme.collect_errors(errors, source_path);
-        self.unlock_info.collect_errors(errors, source_path);
+        self.artists.check(site_check, source_path);
+        self.copy_link.check(site_check, source_path);
+        self.download_access.check(site_check, source_path);
+        self.download_codes.check(site_check, source_path);
+        self.download_formats.check(site_check, source_path);
+        self.download_links.check(site_check, source_path);
+        self.embedding.check(site_check, source_path);
+        self.extra_downloads.check(site_check, source_path);
+        self.extras_label.check(site_check, source_path);
+        self.feeds.check(site_check, source_path);
+        self.local_page.check(site_check, source_path);
+        self.m3u.check(site_check, source_path);
+        self.more_label.check(site_check, source_path);
+        self.payment_info.check(site_check, source_path);
+        self.platform_integration.check(site_check, source_path);
+        self.podcast.check(site_check, source_path);
+        self.price.check(site_check, source_path);
+        self.searchable.check(site_check, source_path);
+        self.theme.check(site_check, source_path);
+        self.unlock_info.check(site_check, source_path);
     }
 
     fn count_errors(&self, count: &mut usize) {

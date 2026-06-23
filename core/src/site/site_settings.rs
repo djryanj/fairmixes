@@ -12,7 +12,6 @@ use crate::{
     Context,
     Emitter,
     EnabledBool,
-    Error,
     ErrorCollector,
     Flag,
     Link,
@@ -20,6 +19,7 @@ use crate::{
     Scope,
     Setting,
     SiteAsset,
+    SiteCheck,
     SiteMetadata,
     SiteUrl,
     SourcePath,
@@ -141,23 +141,23 @@ impl SiteSettings {
 }
 
 impl ErrorCollector for SiteSettings {
-        fn collect_errors(
+        fn check(
         &self,
-        errors: &mut Vec<Error>,
+        site_check: &mut SiteCheck,
         source_path: &SourcePath
     ) {
-        self.artist_attribution.collect_errors(errors, source_path);
-        self.assets.collect_errors(errors, source_path);
-        self.base_url.collect_errors(errors, source_path);
-        self.cache_optimization.collect_errors(errors, source_path);
-        self.clean_urls.collect_errors(errors, source_path);
-        self.disable_faircamp_signature.collect_errors(errors, source_path);
-        self.disable_favicon.collect_errors(errors, source_path);
-        self.language.collect_errors(errors, source_path);
-        self.links.collect_errors(errors, source_path);
-        self.metadata.collect_errors(errors, source_path);
-        self.title.collect_errors(errors, source_path);
-        self.url_seed.collect_errors(errors, source_path);
+        self.artist_attribution.check(site_check, source_path);
+        self.assets.check(site_check, source_path);
+        self.base_url.check(site_check, source_path);
+        self.cache_optimization.check(site_check, source_path);
+        self.clean_urls.check(site_check, source_path);
+        self.disable_faircamp_signature.check(site_check, source_path);
+        self.disable_favicon.check(site_check, source_path);
+        self.language.check(site_check, source_path);
+        self.links.check(site_check, source_path);
+        self.metadata.check(site_check, source_path);
+        self.title.check(site_check, source_path);
+        self.url_seed.check(site_check, source_path);
     }
 
     fn count_errors(&self, count: &mut usize) {

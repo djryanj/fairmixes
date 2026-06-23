@@ -91,34 +91,6 @@ pub fn render_site(
     // everything we wrote to the build directory ourselves beforehand.
     write_user_assets(build, site)?;
 
-    // Report on all things that could (due to configuration/missing data) NOT
-    // be generated (although the user might intuitively expect them to be).
-    if site.base_url.is_none() {
-        let mut not_generated = Vec::new();
-
-        if site.embeds_requested() {
-            not_generated.push("Embeds");
-        }
-
-        if site.platform_integration_requested() {
-            not_generated.push("Platform integration tag metadata");
-        }
-
-        if site.feeds_requested() {
-            not_generated.push("Feeds");
-        }
-
-        if site.m3u_requested() {
-            not_generated.push("M3U playlists");
-        }
-
-        if !not_generated.is_empty() {
-            let r_not_generated = not_generated.join(", ");
-            let message = format!("No site.base_url specified, therefore the following could not be generated: {r_not_generated}");
-            build.warning(message);
-        }
-    }
-
     Ok(())
 }
 

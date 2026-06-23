@@ -12,7 +12,6 @@ use crate::{
     DefaultChain,
     Emitter,
     EnabledBool,
-    Error,
     ErrorCollector,
     Feeds,
     Origin,
@@ -22,6 +21,7 @@ use crate::{
     Scope,
     ScopedSetting,
     Setting,
+    SiteCheck,
     SourcePath,
     ThemeDefaultChains,
     ThemeDefaults,
@@ -183,20 +183,20 @@ impl ArtistDefaults {
 }
 
 impl ErrorCollector for ArtistDefaults {
-    fn collect_errors(
+    fn check(
         &self,
-        errors: &mut Vec<Error>,
+        site_check: &mut SiteCheck,
         source_path: &SourcePath
     ) {
-        self.copy_link.collect_errors(errors, source_path);
-        self.feeds.collect_errors(errors, source_path);
-        self.local_page.collect_errors(errors, source_path);
-        self.m3u.collect_errors(errors, source_path);
-        self.more_label.collect_errors(errors, source_path);
-        self.platform_integration.collect_errors(errors, source_path);
-        self.podcast.collect_errors(errors, source_path);
-        self.searchable.collect_errors(errors, source_path);
-        self.theme.collect_errors(errors, source_path);
+        self.copy_link.check(site_check, source_path);
+        self.feeds.check(site_check, source_path);
+        self.local_page.check(site_check, source_path);
+        self.m3u.check(site_check, source_path);
+        self.more_label.check(site_check, source_path);
+        self.platform_integration.check(site_check, source_path);
+        self.podcast.check(site_check, source_path);
+        self.searchable.check(site_check, source_path);
+        self.theme.check(site_check, source_path);
     }
 
     fn count_errors(&self, count: &mut usize) {

@@ -34,7 +34,7 @@ mod style;
 
 use args::Edition;
 use cli_reporter::CliReporter;
-use style::{BLUE, RED, YELLOW};
+use style::{BLUE, MAGENTA, RED, YELLOW};
 
 const DOCS_URL: &str = "https://faircamp.org/docs";
 
@@ -340,23 +340,13 @@ fn handle(args: ArgMatches) -> ExitCode {
 
     let check = site.check();
 
-    if !check.unrecoverable_errors.is_empty() {
-        for error in &check.unrecoverable_errors {
+    if !check.criticals.is_empty() {
+        for error in &check.criticals {
             eprintln!("{error}");
         }
 
         eprintln!("The build has been aborted because unrecoverable errors were encountered, these must be resolved and cannot be ignored.");
         return ExitCode::FAILURE;
-    }
-
-    if !check.recommendations.is_empty() {
-        println!("");
-
-        for recommendation in &check.recommendations {
-            println!("{YELLOW}recommendation{YELLOW:#}: {recommendation}");
-        }
-
-        println!("");
     }
 
     if !check.errors.is_empty() {
@@ -376,6 +366,26 @@ fn handle(args: ArgMatches) -> ExitCode {
             }
 
             println!("");
+        }
+
+        println!("");
+    }
+
+    if !check.warnings.is_empty() {
+        println!("");
+
+        for warning in &check.warnings {
+            println!("{YELLOW}warning{YELLOW:#}: {warning}");
+        }
+
+        println!("");
+    }
+
+    if !check.recommendations.is_empty() {
+        println!("");
+
+        for recommendation in &check.recommendations {
+            println!("{MAGENTA}recommendation{MAGENTA:#}: {recommendation}");
         }
 
         println!("");
