@@ -40,6 +40,11 @@ pub enum PermalinkUsage {
 }
 
 impl Permalink {
+    /// For permalinks we permit a-z, 0-9, dash and underscore
+    fn allowed_char(c: char) -> bool {
+        c.is_ascii_lowercase() || c.is_ascii_digit() || c == '-' || c == '_'
+    }
+
     pub fn generate(arbitrary_string: &str) -> Permalink {
         Permalink {
             generated: true,
@@ -64,10 +69,7 @@ impl Permalink {
 
     /// Pass a pre-validated permalink, otherwise this will panic.
     pub fn new_unchecked(value: &str) -> Permalink {
-        if value
-            .chars()
-            .all(|c: char| c.is_ascii_alphanumeric() || c == '-' || c == '_')
-        {
+        if value.chars().all(Permalink::allowed_char) {
             Permalink {
                 generated: false,
                 value: value.to_string()
@@ -86,11 +88,7 @@ impl Permalink {
     /// Err(String), when returned, indicates an acceptable variant that can
     /// be suggested to the user
     pub fn validate(value: &str) -> Result<(), String> {
-        // TODO: We allow upper case in permalinks here? (should we?)
-        if value
-            .chars()
-            .all(|c: char| c.is_ascii_alphanumeric() || c == '-' || c == '_')
-        {
+        if value.chars().all(Permalink::allowed_char) {
             Ok(())
         } else {
             let slugified = slugify(value);
