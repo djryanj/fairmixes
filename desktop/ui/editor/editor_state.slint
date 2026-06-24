@@ -2,10 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import {
-    ActiveMode,
-    ActivePane,
-    ActiveSection,
-    ActiveView,
+    EditorMode,
     ArtistData,
     CatalogData,
     DashboardData,
@@ -14,22 +11,25 @@ import {
     MultitrackData,
     NavigationData,
     NavigationMode,
+    PaneType,
     SiteData,
     SiteGroupData,
+    SubpaneType,
     TrackData,
     TrackGroupData,
-    ValidDirData
+    ValidDirData,
+    ViewType
 } from "model.slint";
 
 export global EditorState {
     in property <NavigationMode> navigation_mode: NavigationMode.Flat;
     in property <string> window_title;
 
-    in property <ActiveMode> active_mode: ActiveMode.Launch;
-    in property <ActivePane> active_pane: ActivePane.None;
-    in property <ActiveSection> active_section: ActiveSection.Default;
+    in property <EditorMode> mode: EditorMode.Launch;
+    in property <PaneType> active_pane: PaneType.None;
+    in property <SubpaneType> active_subpane: SubpaneType.Default;
     in property <string> active_source_path;
-    in property <ActiveView> active_view: ActiveView.Site;
+    in property <ViewType> active_view: ViewType.Site;
 
     in property <[string]> computations;
     in property <[LogLineData]> log;

@@ -22,7 +22,7 @@ import {
     Searchable,
     UnlockInfo
 } from "form.slint";
-import { ActiveSection, UniversalDefaultsData } from "model.slint";
+import { SubpaneType, UniversalDefaultsData } from "model.slint";
 import { Pane, PaneInner } from "pane.slint";
 import { PodcastSettings } from "podcast/podcast_settings.slint";
 import { ThemeSettings } from "theme/theme_settings.slint";
@@ -33,7 +33,7 @@ export component UniversalDefaults inherits Pane {
     in property <UniversalDefaultsData> universal_defaults;
 
     // General
-    if EditorState.active_section == ActiveSection.General : PaneInner {
+    if EditorState.active_subpane == SubpaneType.General : PaneInner {
         CopyLink {
             docs: UniversalDocs.copy_link;
             option: universal_defaults.copy_link;
@@ -51,7 +51,7 @@ export component UniversalDefaults inherits Pane {
     }
 
     // Multitrack & Track
-    if EditorState.active_section == ActiveSection.MultitrackAndTrack : PaneInner {
+    if EditorState.active_subpane == SubpaneType.MultitrackAndTrack : PaneInner {
         Artists {
             docs: UniversalDocs.artists;
             option: universal_defaults.artists;
@@ -64,7 +64,7 @@ export component UniversalDefaults inherits Pane {
     }
 
     // Downloads
-    if EditorState.active_section == ActiveSection.Downloads : PaneInner {
+    if EditorState.active_subpane == SubpaneType.Downloads : PaneInner {
         DownloadFormats {
             docs: UniversalDocs.download_formats;
             option: universal_defaults.download_formats;
@@ -112,7 +112,7 @@ export component UniversalDefaults inherits Pane {
     }
 
     // Feeds and playlists
-    if EditorState.active_section == ActiveSection.FeedsAndPlaylists : PaneInner {
+    if EditorState.active_subpane == SubpaneType.FeedsAndPlaylists : PaneInner {
         Feeds {
             docs: UniversalDocs.feeds;
             option: universal_defaults.feeds;
@@ -125,7 +125,7 @@ export component UniversalDefaults inherits Pane {
     }
 
     // Podcast
-    if EditorState.active_section == ActiveSection.Podcast : PaneInner {
+    if EditorState.active_subpane == SubpaneType.Podcast : PaneInner {
         PodcastSettings {
             docs: UniversalDocs.podcast;
             settings: universal_defaults.podcast;
@@ -133,7 +133,7 @@ export component UniversalDefaults inherits Pane {
     }
 
     // Theme
-    if EditorState.active_section == ActiveSection.Theme : PaneInner {
+    if EditorState.active_subpane == SubpaneType.Theme : PaneInner {
         ThemeSettings {
             docs: UniversalDocs.theme;
             settings: universal_defaults.theme;
@@ -141,7 +141,7 @@ export component UniversalDefaults inherits Pane {
     }
 
     // Visibility
-    if EditorState.active_section == ActiveSection.Visibility : PaneInner {
+    if EditorState.active_subpane == SubpaneType.Visibility : PaneInner {
         LocalPage {
             docs: UniversalDocs.local_page;
             option: universal_defaults.local_page;

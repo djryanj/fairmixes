@@ -9,62 +9,6 @@ import { TrackDefaultsData } from "./track_defaults_data.slint";
 import { UnrecognizedSettingData } from "./unrecognized_setting_data.slint";
 import { UniversalDefaultsData } from "./universal_defaults_data.slint";
 
-export enum ActiveMode {
-    Build,
-    Edit,
-    Launch
-}
-
-export enum ActivePane {
-    ArtistManifest,
-    ArtistSettings,
-    CatalogManifest,
-    CatalogSettings,
-    DefaultsManifest,
-    MultitrackManifest,
-    MultitrackSettings,
-    None,
-    SiteSettings,
-    SiteManifest,
-    SiteGroup,
-    TrackGroup,
-    TrackManifest,
-    TrackSettings,
-    UniversalSettings,
-    UnrecognizedSettings
-}
-
-export enum ActiveSection {
-    Advanced,
-    AssetsAndMetadata,
-    Cover,
-    Default,
-    Downloads,
-    FeedsAndPlaylists,
-    General,
-    Image,
-    Links,
-    MultitrackAndTrack,
-    None,
-    Podcast,
-    SynopsisAndMore,
-    Theme,
-    Visibility
-}
-
-export enum ActiveView {
-    Artist,
-    Catalog,
-    Dashboard,
-    InvalidDir,
-    Multitrack,
-    Site,
-    SiteGroup,
-    Track,
-    TrackGroup,
-    ValidDir
-}
-
 export struct SiteData {
     artist_defaults: ArtistDefaultsData,
     catalog_defaults: CatalogDefaultsData,

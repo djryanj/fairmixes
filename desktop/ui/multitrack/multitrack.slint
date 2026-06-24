@@ -3,7 +3,7 @@
 
 import { EditorState } from "editor/editor_state.slint";
 import { Manifest } from "manifest.slint";
-import { ActivePane, ObjectId } from "model.slint";
+import { ObjectId, PaneType } from "model.slint";
 import { TrackDefaults } from "track/track_defaults.slint";
 import { UniversalDefaults } from "universal/universal_defaults.slint";
 import { UnrecognizedSettings } from "unrecognized_settings.slint";
@@ -13,7 +13,7 @@ import { MultitrackSettings } from "./multitrack_settings.slint";
 
 export component Multitrack inherits Rectangle {
     // Multitrack manifest
-    if EditorState.active_pane == ActivePane.MultitrackManifest : Manifest {
+    if EditorState.active_pane == PaneType.MultitrackManifest : Manifest {
         content: EditorState.multitrack.manifest;
         docs: MultitrackDocs.manifest;
         label: @tr("Multitrack manifest");
@@ -22,20 +22,20 @@ export component Multitrack inherits Rectangle {
     }
 
     // Multitrack settings
-    if EditorState.active_pane == ActivePane.MultitrackSettings : MultitrackSettings {}
+    if EditorState.active_pane == PaneType.MultitrackSettings : MultitrackSettings {}
 
     // Track settings
-    if EditorState.active_pane == ActivePane.TrackSettings : TrackDefaults {
+    if EditorState.active_pane == PaneType.TrackSettings : TrackDefaults {
         track_defaults: EditorState.multitrack.track_defaults;
     }
 
     // Universal settings
-    if EditorState.active_pane == ActivePane.UniversalSettings : UniversalDefaults {
+    if EditorState.active_pane == PaneType.UniversalSettings : UniversalDefaults {
         universal_defaults: EditorState.multitrack.universal_settings;
     }
 
     // Unrecognized settings
-    if EditorState.active_pane == ActivePane.UnrecognizedSettings : UnrecognizedSettings {
+    if EditorState.active_pane == PaneType.UnrecognizedSettings : UnrecognizedSettings {
         unrecognized_settings: EditorState.multitrack.unrecognized_settings;
     }
 }

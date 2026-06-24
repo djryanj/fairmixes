@@ -19,7 +19,7 @@ import { SiteGroup } from "site_group/site_group.slint";
 import { Track } from "track/track.slint";
 import { TrackGroup } from "track_group/track_group.slint";
 import { ValidDir } from "valid_dir/valid_dir.slint";
-import { ActiveMode, ActiveView, NavigationMode } from "model.slint";
+import { EditorMode, NavigationMode, ViewType } from "model.slint";
 
 import { EditorActions } from "./editor_actions.slint";
 import { EditorState } from "./editor_state.slint";
@@ -53,24 +53,24 @@ export component EditorWindow inherits Window {
 
             MenuItem {
                 activated => EditorActions.preprocess();
-                enabled: EditorState.active_mode == ActiveMode.Edit;
+                enabled: EditorState.mode == EditorMode.Edit;
                 shortcut: @keys(Control+Shift+B);
                 title: @tr("Preprocess");
             }
             MenuItem {
                 activated => EditorActions.build(false);
-                enabled: EditorState.active_mode == ActiveMode.Edit;
+                enabled: EditorState.mode == EditorMode.Edit;
                 shortcut: @keys(Control+B);
                 title: @tr("Build");
             }
             MenuItem {
                 activated => EditorActions.build(true);
-                enabled: EditorState.active_mode == ActiveMode.Edit;
+                enabled: EditorState.mode == EditorMode.Edit;
                 title: @tr("Build with Theming Widget");
             }
             MenuItem {
                 activated => EditorActions.preview();
-                enabled: EditorState.active_mode == ActiveMode.Edit && EditorState.previewable;
+                enabled: EditorState.mode == EditorMode.Edit && EditorState.previewable;
                 shortcut: @keys(Control+P);
                 title: @tr("Preview");
             }
@@ -93,7 +93,7 @@ export component EditorWindow inherits Window {
             MenuSeparator {}
             MenuItem {
                 checked: EditorState.navigation_mode == NavigationMode.Flat;
-                enabled: EditorState.active_mode == ActiveMode.Edit;
+                enabled: EditorState.mode == EditorMode.Edit;
                 title: @tr("Flat Navigation");
 
                 activated => {
@@ -104,7 +104,7 @@ export component EditorWindow inherits Window {
             }
             MenuItem {
                 checked: EditorState.navigation_mode == NavigationMode.Tree;
-                enabled: EditorState.active_mode == ActiveMode.Edit;
+                enabled: EditorState.mode == EditorMode.Edit;
                 title: @tr("Tree Navigation");
 
                 activated => {
@@ -174,32 +174,32 @@ export component EditorWindow inherits Window {
     }
 
     VerticalLayout {
-        if EditorState.active_mode == ActiveMode.Build : Build {}
-        if EditorState.active_mode == ActiveMode.Edit : HorizontalLayout {
+        if EditorState.mode == EditorMode.Build : Build {}
+        if EditorState.mode == EditorMode.Edit : HorizontalLayout {
             spacing: 1rem;
 
             Navigation {}
 
-            if EditorState.active_view == ActiveView.Artist : PaneMenu { menu_items: Panes.artist; }
-            if EditorState.active_view == ActiveView.Catalog : PaneMenu { menu_items: Panes.catalog; }
-            if EditorState.active_view == ActiveView.Multitrack : PaneMenu { menu_items: Panes.multitrack; }
-            if EditorState.active_view == ActiveView.Site : PaneMenu { menu_items: Panes.site; }
-            if EditorState.active_view == ActiveView.SiteGroup : PaneMenu { menu_items: Panes.site_group; }
-            if EditorState.active_view == ActiveView.Track : PaneMenu { menu_items: Panes.track; }
-            if EditorState.active_view == ActiveView.TrackGroup : PaneMenu { menu_items: Panes.track_group; }
+            if EditorState.active_view == ViewType.Artist : PaneMenu { menu_items: Panes.artist; }
+            if EditorState.active_view == ViewType.Catalog : PaneMenu { menu_items: Panes.catalog; }
+            if EditorState.active_view == ViewType.Multitrack : PaneMenu { menu_items: Panes.multitrack; }
+            if EditorState.active_view == ViewType.Site : PaneMenu { menu_items: Panes.site; }
+            if EditorState.active_view == ViewType.SiteGroup : PaneMenu { menu_items: Panes.site_group; }
+            if EditorState.active_view == ViewType.Track : PaneMenu { menu_items: Panes.track; }
+            if EditorState.active_view == ViewType.TrackGroup : PaneMenu { menu_items: Panes.track_group; }
 
-            if EditorState.active_view == ActiveView.Artist : Artist {}
-            if EditorState.active_view == ActiveView.Catalog : Catalog {}
-            if EditorState.active_view == ActiveView.Dashboard : Dashboard {}
-            if EditorState.active_view == ActiveView.InvalidDir : InvalidDir {}
-            if EditorState.active_view == ActiveView.Multitrack : Multitrack {}
-            if EditorState.active_view == ActiveView.Site : Site {}
-            if EditorState.active_view == ActiveView.SiteGroup : SiteGroup {}
-            if EditorState.active_view == ActiveView.Track : Track {}
-            if EditorState.active_view == ActiveView.TrackGroup : TrackGroup {}
-            if EditorState.active_view == ActiveView.ValidDir : ValidDir {}
+            if EditorState.active_view == ViewType.Artist : Artist {}
+            if EditorState.active_view == ViewType.Catalog : Catalog {}
+            if EditorState.active_view == ViewType.Dashboard : Dashboard {}
+            if EditorState.active_view == ViewType.InvalidDir : InvalidDir {}
+            if EditorState.active_view == ViewType.Multitrack : Multitrack {}
+            if EditorState.active_view == ViewType.Site : Site {}
+            if EditorState.active_view == ViewType.SiteGroup : SiteGroup {}
+            if EditorState.active_view == ViewType.Track : Track {}
+            if EditorState.active_view == ViewType.TrackGroup : TrackGroup {}
+            if EditorState.active_view == ViewType.ValidDir : ValidDir {}
         }
-        if EditorState.active_mode == ActiveMode.Launch : Launching {}
+        if EditorState.mode == EditorMode.Launch : Launching {}
         if EditorState.show_log : Log {}
     }
 

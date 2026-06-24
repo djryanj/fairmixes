@@ -26,7 +26,7 @@ import {
     Tags,
     UnlockInfo
 } from "form.slint";
-import { ActiveSection, TrackDefaultsData } from "model.slint";
+import { SubpaneType, TrackDefaultsData } from "model.slint";
 import { Pane, PaneInner } from "pane.slint";
 import { ThemeSettings } from "theme/theme_settings.slint";
 
@@ -36,7 +36,7 @@ export component TrackDefaults inherits Pane {
     in property <TrackDefaultsData> track_defaults;
 
     // Downloads
-    if EditorState.active_section == ActiveSection.Downloads : PaneInner {
+    if EditorState.active_subpane == SubpaneType.Downloads : PaneInner {
         DownloadFormats {
             docs: TrackDocs.download_formats;
             option: track_defaults.download_formats;
@@ -84,7 +84,7 @@ export component TrackDefaults inherits Pane {
     }
 
     // General
-    if EditorState.active_section == ActiveSection.General : PaneInner {
+    if EditorState.active_subpane == SubpaneType.General : PaneInner {
         Artists {
             docs: TrackDocs.artists;
             option: track_defaults.artists;
@@ -137,7 +137,7 @@ export component TrackDefaults inherits Pane {
     }
 
     // Podcast
-    if EditorState.active_section == ActiveSection.Podcast : PaneInner {
+    if EditorState.active_subpane == SubpaneType.Podcast : PaneInner {
         ExplicitContent {
             docs: TrackDocs.podcast_explicit;
             option: track_defaults.podcast_explicit;
@@ -145,7 +145,7 @@ export component TrackDefaults inherits Pane {
     }
 
     // Theme
-    if EditorState.active_section == ActiveSection.Theme : PaneInner {
+    if EditorState.active_subpane == SubpaneType.Theme : PaneInner {
         ThemeSettings {
             docs: TrackDocs.theme;
             settings: track_defaults.theme;
@@ -153,7 +153,7 @@ export component TrackDefaults inherits Pane {
     }
 
     // Visibility
-    if EditorState.active_section == ActiveSection.Visibility : PaneInner {
+    if EditorState.active_subpane == SubpaneType.Visibility : PaneInner {
         LocalPage {
             docs: TrackDocs.local_page;
             option: track_defaults.local_page;

@@ -11,13 +11,15 @@ export { CatalogSettingsData } from "model/catalog_settings_data.slint";
 export { DashboardData, LastBuildData } from "model/dashboard_data.slint";
 export {
     DocsData,
-    // TODO: PodcastDocsData and ThemeDocsData are currently unused, but could
-    // still get adopted to enforce typing on the respective podcast/theme subfields
-    // on ArtistDocs/CatalogDocs/etc. - we're keeping this around until we make a final
-    // decision of how the docs are structured.
     PodcastDocsData,
     ThemeDocsData
 } from "model/docs_data.slint";
+export {
+    EditorMode,
+    PaneType,
+    SubpaneType,
+    ViewType
+} from "model/editor_state_data.slint";
 export { EditorThemePaint } from "model/editor_theme_paint.slint";
 export { EditorThemePalette } from "model/editor_theme_palette.slint";
 export {
@@ -42,13 +44,7 @@ export {
     OriginScope,
     OriginType
 } from "model/propagation.slint";
-export {
-    ActiveMode,
-    ActivePane,
-    ActiveSection,
-    ActiveView,
-    SiteData
-} from "model/site_data.slint";
+export { SiteData } from "model/site_data.slint";
 export { SiteSettingsData } from "model/site_settings_data.slint";
 export { SiteGroupData } from "model/site_group_data.slint";
 export {

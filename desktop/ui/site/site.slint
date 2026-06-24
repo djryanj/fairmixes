@@ -5,7 +5,7 @@ import { ArtistDefaults } from "artist/artist_defaults.slint";
 import { CatalogDefaults } from "catalog/catalog_defaults.slint";
 import { EditorState } from "editor/editor_state.slint";
 import { Manifest } from "manifest.slint";
-import { ActivePane, ObjectId } from "model.slint";
+import { ObjectId, PaneType } from "model.slint";
 import { Pane } from "pane.slint";
 import { MultitrackDefaults } from "multitrack/multitrack_defaults.slint";
 import { TrackDefaults } from "track/track_defaults.slint";
@@ -17,22 +17,22 @@ import { UniversalDefaults } from "universal/universal_defaults.slint";
 
 export component Site inherits Rectangle {
     // Artist defaults
-    if EditorState.active_pane == ActivePane.ArtistSettings : ArtistDefaults {
+    if EditorState.active_pane == PaneType.ArtistSettings : ArtistDefaults {
         artist_defaults: EditorState.site.artist_defaults;
     }
 
     // Catalog defaults
-    if EditorState.active_pane == ActivePane.CatalogSettings : CatalogDefaults {
+    if EditorState.active_pane == PaneType.CatalogSettings : CatalogDefaults {
         catalog_defaults: EditorState.site.catalog_defaults;
     }
 
     // Multitrack defaults
-    if EditorState.active_pane == ActivePane.MultitrackSettings : MultitrackDefaults {
+    if EditorState.active_pane == PaneType.MultitrackSettings : MultitrackDefaults {
         multitrack_defaults: EditorState.site.multitrack_defaults;
     }
 
     // Site manifest
-    if EditorState.active_pane == ActivePane.SiteManifest : Manifest {
+    if EditorState.active_pane == PaneType.SiteManifest : Manifest {
         content: EditorState.site.manifest;
         docs: SiteDocs.manifest;
         label: @tr("Site manifest");
@@ -40,20 +40,20 @@ export component Site inherits Rectangle {
     }
 
     // Site settings
-    if EditorState.active_pane == ActivePane.SiteSettings : SiteSettings {}
+    if EditorState.active_pane == PaneType.SiteSettings : SiteSettings {}
 
     // Track defaults
-    if EditorState.active_pane == ActivePane.TrackSettings : TrackDefaults {
+    if EditorState.active_pane == PaneType.TrackSettings : TrackDefaults {
         track_defaults: EditorState.site.track_defaults;
     }
 
     // Universal settings
-    if EditorState.active_pane == ActivePane.UniversalSettings : UniversalDefaults {
+    if EditorState.active_pane == PaneType.UniversalSettings : UniversalDefaults {
         universal_defaults: EditorState.site.universal_defaults;
     }
 
     // Unrecognized settings
-    if EditorState.active_pane == ActivePane.UnrecognizedSettings : UnrecognizedSettings {
+    if EditorState.active_pane == PaneType.UnrecognizedSettings : UnrecognizedSettings {
         unrecognized_settings: EditorState.site.unrecognized_settings;
     }
 }

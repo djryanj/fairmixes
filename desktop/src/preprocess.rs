@@ -11,8 +11,8 @@ use slint::ComponentHandle;
 use faircamp_core::PreprocessingError;
 
 use crate::{
-    ActiveMode,
     EditorActions,
+    EditorMode,
     EditorState,
     EditorWindow,
     GuiContext
@@ -34,7 +34,7 @@ pub fn bind_preprocess(
 
         gui_context.processing.reset();
 
-        editor_state.set_active_mode(ActiveMode::Build);
+        editor_state.set_mode(EditorMode::Build);
 
         let invocation_time = Utc::now();
 
@@ -48,7 +48,7 @@ pub fn bind_preprocess(
                 let editor_window = editor_window_weak.unwrap();
                 let editor_state = editor_window.global::<EditorState>();
 
-                editor_state.set_active_mode(ActiveMode::Edit);
+                editor_state.set_mode(EditorMode::Edit);
             };
 
             let check = site.check();

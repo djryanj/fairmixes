@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Simon Repp
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { ActivePane, ActiveSection, NavigationMode } from "model.slint";
+import { NavigationMode, PaneType, SubpaneType } from "model.slint";
 
 export global EditorActions {
     callback build(theming_widget: bool);
@@ -19,8 +19,8 @@ export global EditorActions {
     callback show_about;
     callback tree_navigation_toggle_folded(source_path: string);
     callback view(
-        pane: ActivePane,
-        section: ActiveSection,
+        pane: PaneType,
+        section: SubpaneType,
         source_path: string
     );
     callback view_dashboard();

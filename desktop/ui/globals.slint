@@ -2,8 +2,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import {
-    ActivePane,
-    ActiveSection,
     AttributeData,
     ContextId,
     EditorThemePaint,
@@ -14,7 +12,9 @@ import {
     NavigationMode,
     ObjectId,
     OptionData,
-    OriginScope
+    OriginScope,
+    PaneType,
+    SubpaneType
 } from "model.slint";
 
 export global Globals  {
@@ -110,46 +110,46 @@ export global Globals  {
     /// Translates from navigation item type to
     /// the respective default user interface pane. E.g. if the item type is
     /// Artist, we map to the Artist Settings, etc.
-    pure public function defaultPaneForNavigationItemType(type: NavigationItemType) -> ActivePane {
+    pure public function defaultPaneForNavigationItemType(type: NavigationItemType) -> PaneType {
         if type == NavigationItemType.Artist {
-            ActivePane.ArtistSettings
+            PaneType.ArtistSettings
         } else if type == NavigationItemType.Catalog {
-            ActivePane.CatalogSettings
+            PaneType.CatalogSettings
         } else if type == NavigationItemType.Invalid {
-            ActivePane.None
+            PaneType.None
         } else if type == NavigationItemType.Multitrack {
-            ActivePane.MultitrackSettings
+            PaneType.MultitrackSettings
         } else if type == NavigationItemType.Site {
-            ActivePane.SiteSettings
+            PaneType.SiteSettings
         } else if type == NavigationItemType.SiteGroup {
-            ActivePane.SiteGroup
+            PaneType.SiteGroup
         } else if type == NavigationItemType.Track {
-            ActivePane.TrackSettings
+            PaneType.TrackSettings
         } else if type == NavigationItemType.TrackGroup {
-            ActivePane.TrackGroup
+            PaneType.TrackGroup
         } else if type == NavigationItemType.Valid {
-            ActivePane.None
+            PaneType.None
         } else {
-            ActivePane.None
+            PaneType.None
         }
     }
 
     /// Translates from originating scope of a default to
     /// the respective interface pane. E.g. if the origin scope is
     /// Artist, we map to ArtistSettings, etc.
-    pure public function default_pane_for_origin_scope(origin_scope: OriginScope) -> ActivePane {
+    pure public function default_pane_for_origin_scope(origin_scope: OriginScope) -> PaneType {
         if origin_scope == OriginScope.Artist {
-            ActivePane.ArtistSettings
+            PaneType.ArtistSettings
         } else if origin_scope == OriginScope.Catalog {
-            ActivePane.CatalogSettings
+            PaneType.CatalogSettings
         } else if origin_scope == OriginScope.Multitrack {
-            ActivePane.MultitrackSettings
+            PaneType.MultitrackSettings
         } else if origin_scope == OriginScope.Track {
-            ActivePane.TrackSettings
+            PaneType.TrackSettings
         } else if origin_scope == OriginScope.Universal {
-            ActivePane.UniversalSettings
+            PaneType.UniversalSettings
         } else {
-            ActivePane.None
+            PaneType.None
         }
     }
 
@@ -158,32 +158,32 @@ export global Globals  {
     pure callback default_section_for_id_and_origin_scope(
         id: Id,
         origin_scope: OriginScope
-    ) -> ActiveSection;
+    ) -> SubpaneType;
 
     /// Translates from navigation item type to
     /// the respective default section. E.g. if the item type is
     /// Artist, we map to the general (artist) settings, etc.
-    pure public function defaults_section_for_navigation_item_type(type: NavigationItemType) -> ActiveSection {
+    pure public function defaults_section_for_navigation_item_type(type: NavigationItemType) -> SubpaneType {
         if type == NavigationItemType.Artist {
-            ActiveSection.General
+            SubpaneType.General
         } else if type == NavigationItemType.Catalog {
-            ActiveSection.General
+            SubpaneType.General
         } else if type == NavigationItemType.Invalid {
-            ActiveSection.None
+            SubpaneType.None
         } else if type == NavigationItemType.Multitrack {
-            ActiveSection.General
+            SubpaneType.General
         } else if type == NavigationItemType.Site {
-            ActiveSection.General
+            SubpaneType.General
         } else if type == NavigationItemType.SiteGroup {
-            ActiveSection.None
+            SubpaneType.None
         } else if type == NavigationItemType.Track {
-            ActiveSection.General
+            SubpaneType.General
         } else if type == NavigationItemType.TrackGroup {
-            ActiveSection.None
+            SubpaneType.None
         } else if type == NavigationItemType.Valid {
-            ActiveSection.None
+            SubpaneType.None
         } else {
-            ActiveSection.None
+            SubpaneType.None
         }
     }
 

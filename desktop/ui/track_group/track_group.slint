@@ -3,7 +3,7 @@
 
 import { EditorState } from "editor/editor_state.slint";
 import { Manifest } from "manifest.slint";
-import { ActivePane, ObjectId } from "model.slint";
+import { ObjectId, PaneType } from "model.slint";
 import { Pane, PaneInner } from "pane.slint";
 import { TrackDefaults } from "track/track_defaults.slint";
 import { UnrecognizedSettings } from "unrecognized_settings.slint";
@@ -12,7 +12,7 @@ import { TrackGroupDocs } from "./track_group_docs.slint";
 
 export component TrackGroup inherits Rectangle {
     // Defaults manifest
-    if EditorState.active_pane == ActivePane.DefaultsManifest : Manifest {
+    if EditorState.active_pane == PaneType.DefaultsManifest : Manifest {
         content: EditorState.track_group.manifest;
         docs: TrackGroupDocs.manifest;
         label: @tr("Defaults manifest");
@@ -21,19 +21,19 @@ export component TrackGroup inherits Rectangle {
     }
 
     // Track group directory overview?
-    if EditorState.active_pane == ActivePane.TrackGroup : Pane {
+    if EditorState.active_pane == PaneType.TrackGroup : Pane {
         PaneInner {
             // tbd
         }
     }
 
     // Track defaults
-    if EditorState.active_pane == ActivePane.TrackSettings : TrackDefaults {
+    if EditorState.active_pane == PaneType.TrackSettings : TrackDefaults {
         track_defaults: EditorState.track_group.track_defaults;
     }
 
     // Unrecognized settings
-    if EditorState.active_pane == ActivePane.UnrecognizedSettings : UnrecognizedSettings {
+    if EditorState.active_pane == PaneType.UnrecognizedSettings : UnrecognizedSettings {
         unrecognized_settings: EditorState.track_group.unrecognized_settings;
     }
 }

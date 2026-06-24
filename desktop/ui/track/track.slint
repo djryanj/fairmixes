@@ -3,7 +3,7 @@
 
 import { EditorState } from "editor/editor_state.slint";
 import { Manifest } from "manifest.slint";
-import { ActivePane, ObjectId } from "model.slint";
+import { ObjectId, PaneType } from "model.slint";
 import { UnrecognizedSettings } from "unrecognized_settings.slint";
 
 import { TrackDocs } from "./track_docs.slint";
@@ -11,7 +11,7 @@ import { TrackSettings } from "./track_settings.slint";
 
 export component Track inherits Rectangle {
     // Track manifest
-    if EditorState.active_pane == ActivePane.TrackManifest : Manifest {
+    if EditorState.active_pane == PaneType.TrackManifest : Manifest {
         content: EditorState.track.manifest;
         docs: TrackDocs.manifest;
         label: @tr("Track manifest");
@@ -20,10 +20,10 @@ export component Track inherits Rectangle {
     }
 
     // Track settings
-    if EditorState.active_pane == ActivePane.TrackSettings : TrackSettings {}
+    if EditorState.active_pane == PaneType.TrackSettings : TrackSettings {}
 
     // Unrecognized settings
-    if EditorState.active_pane == ActivePane.UnrecognizedSettings : UnrecognizedSettings {
+    if EditorState.active_pane == PaneType.UnrecognizedSettings : UnrecognizedSettings {
         unrecognized_settings: EditorState.track.unrecognized_settings;
     }
 }

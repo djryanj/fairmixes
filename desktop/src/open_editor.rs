@@ -30,12 +30,11 @@ use faircamp_core::{
 };
 
 use crate::{
-    ActiveMode,
-    ActiveView,
     AttributeData,
     DashboardData,
     EditorActions,
     EditorConfig,
+    EditorMode,
     EditorState,
     EditorThemePalette,
     EditorWindow,
@@ -45,7 +44,8 @@ use crate::{
     GuiReporterSender,
     LabelsAndValues,
     LogLineData,
-    ObjectId
+    ObjectId,
+    ViewType
 };
 use crate::about;
 use crate::build;
@@ -83,7 +83,7 @@ pub fn open_editor(
         CloseRequestResponse::HideWindow
     });
 
-    editor_state.set_active_mode(ActiveMode::Launch);
+    editor_state.set_mode(EditorMode::Launch);
     editor_state.set_window_title(SharedString::from("Launching Faircamp"));
 
     editor_window.show().unwrap();
@@ -843,6 +843,6 @@ fn activate_editor_window(
     let dashboard_data = DashboardData::from(&gui_context, &*site);
 
     editor_state.set_dashboard(dashboard_data);
-    editor_state.set_active_view(ActiveView::Dashboard);
-    editor_state.set_active_mode(ActiveMode::Edit);
+    editor_state.set_active_view(ViewType::Dashboard);
+    editor_state.set_mode(EditorMode::Edit);
 }

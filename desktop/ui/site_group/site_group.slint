@@ -7,7 +7,7 @@ import { Checkbox, Field } from "form.slint";
 import { EditorState } from "editor/editor_state.slint";
 import { Manifest } from "manifest.slint";
 import { MultitrackDefaults } from "multitrack/multitrack_defaults.slint";
-import { ActivePane, ObjectId } from "model.slint";
+import { ObjectId, PaneType } from "model.slint";
 import { Pane, PaneInner } from "pane.slint";
 import { TrackDefaults } from "track/track_defaults.slint";
 import { UnrecognizedSettings } from "unrecognized_settings.slint";
@@ -17,17 +17,17 @@ import { SiteGroupDocs } from "./site_group_docs.slint";
 
 export component SiteGroup inherits Rectangle {
     // Artist defaults
-    if EditorState.active_pane == ActivePane.ArtistSettings : ArtistDefaults {
+    if EditorState.active_pane == PaneType.ArtistSettings : ArtistDefaults {
         artist_defaults: EditorState.site_group.artist_defaults;
     }
 
     // Catalog defaults
-    if EditorState.active_pane == ActivePane.CatalogSettings : CatalogDefaults {
+    if EditorState.active_pane == PaneType.CatalogSettings : CatalogDefaults {
         catalog_defaults: EditorState.site_group.catalog_defaults;
     }
 
     // Defaults manifest
-    if EditorState.active_pane == ActivePane.DefaultsManifest : Manifest {
+    if EditorState.active_pane == PaneType.DefaultsManifest : Manifest {
         content: EditorState.site_group.manifest;
         docs: SiteGroupDocs.manifest;
         label: @tr("Defaults manifest");
@@ -36,29 +36,29 @@ export component SiteGroup inherits Rectangle {
     }
 
     // Multitrack defaults
-    if EditorState.active_pane == ActivePane.MultitrackSettings : MultitrackDefaults {
+    if EditorState.active_pane == PaneType.MultitrackSettings : MultitrackDefaults {
         multitrack_defaults: EditorState.site_group.multitrack_defaults;
     }
 
     // Site group directory overview?
-    if EditorState.active_pane == ActivePane.SiteGroup : Pane {
+    if EditorState.active_pane == PaneType.SiteGroup : Pane {
         PaneInner {
             // tbd
         }
     }
 
     // Track defaults
-    if EditorState.active_pane == ActivePane.TrackSettings : TrackDefaults {
+    if EditorState.active_pane == PaneType.TrackSettings : TrackDefaults {
         track_defaults: EditorState.site_group.track_defaults;
     }
 
     // Universal settings
-    if EditorState.active_pane == ActivePane.UniversalSettings : UniversalDefaults {
+    if EditorState.active_pane == PaneType.UniversalSettings : UniversalDefaults {
         universal_defaults: EditorState.site_group.universal_defaults;
     }
 
     // Unrecognized settings
-    if EditorState.active_pane == ActivePane.UnrecognizedSettings : UnrecognizedSettings {
+    if EditorState.active_pane == PaneType.UnrecognizedSettings : UnrecognizedSettings {
         unrecognized_settings: EditorState.site_group.unrecognized_settings;
     }
 }

@@ -14,14 +14,14 @@ import {
     Select
 } from "form.slint";
 import { Globals } from "globals.slint";
-import { ActiveSection } from "model.slint";
+import { SubpaneType } from "model.slint";
 import { Pane, PaneInner } from "pane.slint";
 
 import { SiteDocs } from "./site_docs.slint";
 
 export component SiteSettings inherits Pane {
     // Advanced
-    if EditorState.active_section == ActiveSection.Advanced : PaneInner {
+    if EditorState.active_subpane == SubpaneType.Advanced : PaneInner {
         Checkbox {
             docs: SiteDocs.disable_faircamp_signature;
             explainer: @tr("Removes faircamp's signature and version information in the site footer");
@@ -45,7 +45,7 @@ export component SiteSettings inherits Pane {
     }
 
     // Assets & Metadata
-    if EditorState.active_section == ActiveSection.AssetsAndMetadata : PaneInner {
+    if EditorState.active_subpane == SubpaneType.AssetsAndMetadata : PaneInner {
         Checkbox {
             docs: SiteDocs.disable_favicon;
             explainer: @tr("Use this before adding your own favicon, or when you don't want any");
@@ -70,7 +70,7 @@ export component SiteSettings inherits Pane {
     }
 
     // General
-    if EditorState.active_section == ActiveSection.General : PaneInner {
+    if EditorState.active_subpane == SubpaneType.General : PaneInner {
         Field {
             docs: SiteDocs.title;
             explainer: @tr("Displayed in the site header/footer, inside feeds, etc.");
@@ -114,7 +114,7 @@ export component SiteSettings inherits Pane {
     }
 
     // Links
-    if EditorState.active_section == ActiveSection.Links : PaneInner {
+    if EditorState.active_subpane == SubpaneType.Links : PaneInner {
         Links {
             docs: SiteDocs.links;
             option: EditorState.site.site_settings.links;

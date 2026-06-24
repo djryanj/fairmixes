@@ -8,7 +8,6 @@ use slint::ComponentHandle;
 use faircamp_core::{GetAny, SourcePath};
 
 use crate::{
-    ActiveView,
     ArtistData,
     CatalogData,
     DashboardData,
@@ -18,7 +17,8 @@ use crate::{
     SiteData,
     SiteGroupData,
     TrackData,
-    TrackGroupData
+    TrackGroupData,
+    ViewType
 };
 use crate::navigation_data;
 
@@ -46,55 +46,55 @@ pub fn update(
         let source_path = SourcePath::new(active_source_path.as_str().to_string());
 
         match active_view {
-            ActiveView::Artist => {
+            ViewType::Artist => {
                 if let Some(GetAny::Artist(artist)) = site.get_any(&source_path) {
                     let artist_data = ArtistData::from(&*artist);
                     editor_state.set_artist(artist_data);
                 }
             }
-            ActiveView::Catalog => {
+            ViewType::Catalog => {
                 if let Some(GetAny::Catalog(catalog)) = site.get_any(&source_path) {
                     let catalog_data = CatalogData::from(&*catalog);
                     editor_state.set_catalog(catalog_data);
                 }
             }
-            ActiveView::Dashboard => {
+            ViewType::Dashboard => {
                 let dashboard_data = DashboardData::from(&gui_context, &*site);
                 editor_state.set_dashboard(dashboard_data);
             }
-            ActiveView::InvalidDir => {
+            ViewType::InvalidDir => {
                 // TODO: Implement
                 todo!()
             }
-            ActiveView::Multitrack => {
+            ViewType::Multitrack => {
                 if let Some(GetAny::Multitrack(multitrack)) = site.get_any(&source_path) {
                     let multitrack_data = MultitrackData::from(&*multitrack, &site_clone);
                     editor_state.set_multitrack(multitrack_data);
                 }
             }
-            ActiveView::Site => {
+            ViewType::Site => {
                 let site_data = SiteData::from(&gui_context.context, &*site);
                 editor_state.set_site(site_data);
             }
-            ActiveView::SiteGroup => {
+            ViewType::SiteGroup => {
                 if let Some(GetAny::SiteGroup(site_group)) = site.get_any(&source_path) {
                     let site_group_data = SiteGroupData::from(&*site_group);
                     editor_state.set_site_group(site_group_data);
                 }
             }
-            ActiveView::Track => {
+            ViewType::Track => {
                 if let Some(GetAny::Track(track)) = site.get_any(&source_path) {
                     let track_data = TrackData::from(&*track);
                     editor_state.set_track(track_data);
                 }
             }
-            ActiveView::TrackGroup => {
+            ViewType::TrackGroup => {
                 if let Some(GetAny::TrackGroup(track_group)) = site.get_any(&source_path) {
                     let track_group_data = TrackGroupData::from(&*track_group);
                     editor_state.set_track_group(track_group_data);
                 }
             }
-            ActiveView::ValidDir => {
+            ViewType::ValidDir => {
                 // TODO: Implement
                 todo!()
             }

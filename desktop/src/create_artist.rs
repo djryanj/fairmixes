@@ -10,12 +10,12 @@ use slint::ComponentHandle;
 use faircamp_util::deduplicate_filename;
 
 use crate::{
-    ActiveView,
     CreateArtist,
     EditorActions,
     EditorState,
     EditorWindow,
-    GuiContext
+    GuiContext,
+    ViewType
 };
 
 pub fn bind_create_artist(
@@ -76,7 +76,7 @@ pub fn bind_create_artist(
 
             let editor_window = editor_window_weak.unwrap();
 
-            editor_window.global::<EditorState>().set_active_view(ActiveView::Artist);
+            editor_window.global::<EditorState>().set_active_view(ViewType::Artist);
         });
 
         create_artist.show().unwrap();

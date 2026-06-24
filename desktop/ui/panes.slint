@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { EditorState } from "editor/editor_state.slint";
-import { ActivePane, ActiveSection } from "model.slint";
+import { PaneType, SubpaneType } from "model.slint";
 
 export enum PaneIconType {
     Manifest,
@@ -15,317 +15,317 @@ export enum PaneIconType {
 export struct PaneMenuItemData {
     disabled: bool,
     icon: PaneIconType,
-    pane: ActivePane,
-    sections: [ActiveSection]
+    pane: PaneType,
+    subpanes: [SubpaneType]
 }
 
 export global Panes {
     out property <[PaneMenuItemData]> artist: [
         {
             icon: PaneIconType.SettingX,
-            pane: ActivePane.ArtistSettings,
-            sections: [
-                ActiveSection.General,
-                ActiveSection.Image,
-                ActiveSection.SynopsisAndMore,
-                ActiveSection.Links,
-                ActiveSection.FeedsAndPlaylists,
-                ActiveSection.Podcast,
-                ActiveSection.Theme,
-                ActiveSection.Visibility
+            pane: PaneType.ArtistSettings,
+            subpanes: [
+                SubpaneType.General,
+                SubpaneType.Image,
+                SubpaneType.SynopsisAndMore,
+                SubpaneType.Links,
+                SubpaneType.FeedsAndPlaylists,
+                SubpaneType.Podcast,
+                SubpaneType.Theme,
+                SubpaneType.Visibility
             ]
         },
         {
             icon: PaneIconType.Manifest,
-            pane: ActivePane.ArtistManifest
+            pane: PaneType.ArtistManifest
         },
         {
             disabled: EditorState.artist.unrecognized_settings.length == 0,
             icon: PaneIconType.UnrecognizedSettings,
-            pane: ActivePane.UnrecognizedSettings
+            pane: PaneType.UnrecognizedSettings
         }
     ];
 
     out property <[PaneMenuItemData]> catalog: [
         {
             icon: PaneIconType.SettingX,
-            pane: ActivePane.CatalogSettings,
-            sections: [
-                ActiveSection.General,
-                ActiveSection.Image,
-                ActiveSection.SynopsisAndMore,
-                ActiveSection.Links,
-                ActiveSection.FeedsAndPlaylists,
-                ActiveSection.Podcast,
-                ActiveSection.Theme,
-                ActiveSection.Visibility
+            pane: PaneType.CatalogSettings,
+            subpanes: [
+                SubpaneType.General,
+                SubpaneType.Image,
+                SubpaneType.SynopsisAndMore,
+                SubpaneType.Links,
+                SubpaneType.FeedsAndPlaylists,
+                SubpaneType.Podcast,
+                SubpaneType.Theme,
+                SubpaneType.Visibility
             ]
         },
         {
             icon: PaneIconType.Manifest,
-            pane: ActivePane.CatalogManifest
+            pane: PaneType.CatalogManifest
         },
         {
             disabled: EditorState.catalog.unrecognized_settings.length == 0,
             icon: PaneIconType.UnrecognizedSettings,
-            pane: ActivePane.UnrecognizedSettings
+            pane: PaneType.UnrecognizedSettings
         }
     ];
 
     out property <[PaneMenuItemData]> multitrack: [
         {
             icon: PaneIconType.SettingX,
-            pane: ActivePane.MultitrackSettings,
-            sections: [
-                ActiveSection.General,
-                ActiveSection.Cover,
-                ActiveSection.Downloads,
-                ActiveSection.SynopsisAndMore,
-                ActiveSection.Links,
-                ActiveSection.FeedsAndPlaylists,
-                ActiveSection.Podcast,
-                ActiveSection.Theme,
-                ActiveSection.Visibility
+            pane: PaneType.MultitrackSettings,
+            subpanes: [
+                SubpaneType.General,
+                SubpaneType.Cover,
+                SubpaneType.Downloads,
+                SubpaneType.SynopsisAndMore,
+                SubpaneType.Links,
+                SubpaneType.FeedsAndPlaylists,
+                SubpaneType.Podcast,
+                SubpaneType.Theme,
+                SubpaneType.Visibility
             ]
         },
         {
             icon: PaneIconType.SettingY,
-            pane: ActivePane.TrackSettings,
-            sections: [
-                ActiveSection.General,
-                ActiveSection.Cover,
-                ActiveSection.Downloads,
-                ActiveSection.Podcast,
-                ActiveSection.Theme,
-                ActiveSection.Visibility
+            pane: PaneType.TrackSettings,
+            subpanes: [
+                SubpaneType.General,
+                SubpaneType.Cover,
+                SubpaneType.Downloads,
+                SubpaneType.Podcast,
+                SubpaneType.Theme,
+                SubpaneType.Visibility
             ]
         },
         {
             icon: PaneIconType.SettingXY,
-            pane: ActivePane.UniversalSettings,
-            sections: [
-                ActiveSection.General,
-                ActiveSection.MultitrackAndTrack,
-                ActiveSection.Downloads,
-                ActiveSection.Podcast,
-                ActiveSection.Theme,
-                ActiveSection.Visibility
+            pane: PaneType.UniversalSettings,
+            subpanes: [
+                SubpaneType.General,
+                SubpaneType.MultitrackAndTrack,
+                SubpaneType.Downloads,
+                SubpaneType.Podcast,
+                SubpaneType.Theme,
+                SubpaneType.Visibility
             ]
         },
         {
             icon: PaneIconType.Manifest,
-            pane: ActivePane.MultitrackManifest
+            pane: PaneType.MultitrackManifest
         },
         {
             disabled: EditorState.multitrack.unrecognized_settings.length == 0,
             icon: PaneIconType.UnrecognizedSettings,
-            pane: ActivePane.UnrecognizedSettings
+            pane: PaneType.UnrecognizedSettings
         }
     ];
 
     out property <[PaneMenuItemData]> site: [
         {
             icon: PaneIconType.SettingX,
-            pane: ActivePane.SiteSettings,
-            sections: [
-                ActiveSection.General,
-                ActiveSection.Advanced,
-                ActiveSection.Links,
-                ActiveSection.AssetsAndMetadata
+            pane: PaneType.SiteSettings,
+            subpanes: [
+                SubpaneType.General,
+                SubpaneType.Advanced,
+                SubpaneType.Links,
+                SubpaneType.AssetsAndMetadata
             ]
         },
         {
             icon: PaneIconType.SettingY,
-            pane: ActivePane.ArtistSettings,
-            sections: [
-                ActiveSection.General,
-                ActiveSection.FeedsAndPlaylists,
-                ActiveSection.Podcast,
-                ActiveSection.Theme,
-                ActiveSection.Visibility
+            pane: PaneType.ArtistSettings,
+            subpanes: [
+                SubpaneType.General,
+                SubpaneType.FeedsAndPlaylists,
+                SubpaneType.Podcast,
+                SubpaneType.Theme,
+                SubpaneType.Visibility
             ]
         },
         {
             icon: PaneIconType.SettingY,
-            pane: ActivePane.CatalogSettings,
-            sections: [
-                ActiveSection.General,
-                ActiveSection.FeedsAndPlaylists,
-                ActiveSection.Podcast,
-                ActiveSection.Theme,
-                ActiveSection.Visibility
+            pane: PaneType.CatalogSettings,
+            subpanes: [
+                SubpaneType.General,
+                SubpaneType.FeedsAndPlaylists,
+                SubpaneType.Podcast,
+                SubpaneType.Theme,
+                SubpaneType.Visibility
             ]
         },
         {
             icon: PaneIconType.SettingY,
-            pane: ActivePane.MultitrackSettings,
-            sections: [
-                ActiveSection.General,
-                ActiveSection.Downloads,
-                ActiveSection.FeedsAndPlaylists,
-                ActiveSection.Podcast,
-                ActiveSection.Theme,
-                ActiveSection.Visibility
+            pane: PaneType.MultitrackSettings,
+            subpanes: [
+                SubpaneType.General,
+                SubpaneType.Downloads,
+                SubpaneType.FeedsAndPlaylists,
+                SubpaneType.Podcast,
+                SubpaneType.Theme,
+                SubpaneType.Visibility
             ]
         },
         {
             icon: PaneIconType.SettingY,
-            pane: ActivePane.TrackSettings,
-            sections: [
-                ActiveSection.General,
-                ActiveSection.Downloads,
-                ActiveSection.Podcast,
-                ActiveSection.Theme,
-                ActiveSection.Visibility
+            pane: PaneType.TrackSettings,
+            subpanes: [
+                SubpaneType.General,
+                SubpaneType.Downloads,
+                SubpaneType.Podcast,
+                SubpaneType.Theme,
+                SubpaneType.Visibility
             ]
         },
         {
             icon: PaneIconType.SettingY,
-            pane: ActivePane.UniversalSettings,
-            sections: [
-                ActiveSection.General,
-                ActiveSection.MultitrackAndTrack,
-                ActiveSection.Downloads,
-                ActiveSection.FeedsAndPlaylists,
-                ActiveSection.Podcast,
-                ActiveSection.Theme,
-                ActiveSection.Visibility
+            pane: PaneType.UniversalSettings,
+            subpanes: [
+                SubpaneType.General,
+                SubpaneType.MultitrackAndTrack,
+                SubpaneType.Downloads,
+                SubpaneType.FeedsAndPlaylists,
+                SubpaneType.Podcast,
+                SubpaneType.Theme,
+                SubpaneType.Visibility
             ]
         },
         {
             icon: PaneIconType.Manifest,
-            pane: ActivePane.SiteManifest
+            pane: PaneType.SiteManifest
         },
         {
             disabled: EditorState.site.unrecognized_settings.length == 0,
             icon: PaneIconType.UnrecognizedSettings,
-            pane: ActivePane.UnrecognizedSettings
+            pane: PaneType.UnrecognizedSettings
         }
     ];
 
     out property <[PaneMenuItemData]> site_group: [
         {
             icon: PaneIconType.SettingX,
-            pane: ActivePane.SiteGroup
+            pane: PaneType.SiteGroup
         },
         {
             icon: PaneIconType.SettingY,
-            pane: ActivePane.ArtistSettings,
-            sections: [
-                ActiveSection.General,
-                ActiveSection.FeedsAndPlaylists,
-                ActiveSection.Podcast,
-                ActiveSection.Theme,
-                ActiveSection.Visibility
+            pane: PaneType.ArtistSettings,
+            subpanes: [
+                SubpaneType.General,
+                SubpaneType.FeedsAndPlaylists,
+                SubpaneType.Podcast,
+                SubpaneType.Theme,
+                SubpaneType.Visibility
             ]
         },
         {
             icon: PaneIconType.SettingY,
-            pane: ActivePane.CatalogSettings,
-            sections: [
-                ActiveSection.General,
-                ActiveSection.FeedsAndPlaylists,
-                ActiveSection.Podcast,
-                ActiveSection.Theme,
-                ActiveSection.Visibility
+            pane: PaneType.CatalogSettings,
+            subpanes: [
+                SubpaneType.General,
+                SubpaneType.FeedsAndPlaylists,
+                SubpaneType.Podcast,
+                SubpaneType.Theme,
+                SubpaneType.Visibility
             ]
         },
         {
             icon: PaneIconType.SettingY,
-            pane: ActivePane.MultitrackSettings,
-            sections: [
-                ActiveSection.General,
-                ActiveSection.Downloads,
-                ActiveSection.FeedsAndPlaylists,
-                ActiveSection.Podcast,
-                ActiveSection.Theme,
-                ActiveSection.Visibility
+            pane: PaneType.MultitrackSettings,
+            subpanes: [
+                SubpaneType.General,
+                SubpaneType.Downloads,
+                SubpaneType.FeedsAndPlaylists,
+                SubpaneType.Podcast,
+                SubpaneType.Theme,
+                SubpaneType.Visibility
             ]
         },
         {
             icon: PaneIconType.SettingY,
-            pane: ActivePane.TrackSettings,
-            sections: [
-                ActiveSection.General,
-                ActiveSection.Downloads,
-                ActiveSection.Podcast,
-                ActiveSection.Theme,
-                ActiveSection.Visibility
+            pane: PaneType.TrackSettings,
+            subpanes: [
+                SubpaneType.General,
+                SubpaneType.Downloads,
+                SubpaneType.Podcast,
+                SubpaneType.Theme,
+                SubpaneType.Visibility
             ]
         },
         {
             icon: PaneIconType.SettingY,
-            pane: ActivePane.UniversalSettings,
-            sections: [
-                ActiveSection.General,
-                ActiveSection.MultitrackAndTrack,
-                ActiveSection.Downloads,
-                ActiveSection.FeedsAndPlaylists,
-                ActiveSection.Podcast,
-                ActiveSection.Theme,
-                ActiveSection.Visibility
+            pane: PaneType.UniversalSettings,
+            subpanes: [
+                SubpaneType.General,
+                SubpaneType.MultitrackAndTrack,
+                SubpaneType.Downloads,
+                SubpaneType.FeedsAndPlaylists,
+                SubpaneType.Podcast,
+                SubpaneType.Theme,
+                SubpaneType.Visibility
             ]
         },
         {
             icon: PaneIconType.Manifest,
-            pane: ActivePane.DefaultsManifest
+            pane: PaneType.DefaultsManifest
         },
         {
             disabled: EditorState.site_group.unrecognized_settings.length == 0,
             icon: PaneIconType.UnrecognizedSettings,
-            pane: ActivePane.UnrecognizedSettings
+            pane: PaneType.UnrecognizedSettings
         }
     ];
 
     out property <[PaneMenuItemData]> track: [
         {
             icon: PaneIconType.SettingX,
-            pane: ActivePane.TrackSettings,
-            sections: [
-                ActiveSection.General,
-                ActiveSection.Downloads,
-                ActiveSection.SynopsisAndMore,
-                ActiveSection.Links,
-                ActiveSection.Podcast,
-                ActiveSection.Theme,
-                ActiveSection.Visibility
+            pane: PaneType.TrackSettings,
+            subpanes: [
+                SubpaneType.General,
+                SubpaneType.Downloads,
+                SubpaneType.SynopsisAndMore,
+                SubpaneType.Links,
+                SubpaneType.Podcast,
+                SubpaneType.Theme,
+                SubpaneType.Visibility
             ]
         },
         {
             icon: PaneIconType.Manifest,
-            pane: ActivePane.TrackManifest
+            pane: PaneType.TrackManifest
         },
         {
             disabled: EditorState.track.unrecognized_settings.length == 0,
             icon: PaneIconType.UnrecognizedSettings,
-            pane: ActivePane.UnrecognizedSettings
+            pane: PaneType.UnrecognizedSettings
         }
     ];
 
     out property <[PaneMenuItemData]> track_group: [
         {
             icon: PaneIconType.SettingX,
-            pane: ActivePane.TrackGroup
+            pane: PaneType.TrackGroup
         },
         {
             icon: PaneIconType.SettingY,
-            pane: ActivePane.TrackSettings,
-            sections: [
-                ActiveSection.General,
-                ActiveSection.Downloads,
-                ActiveSection.Podcast,
-                ActiveSection.Theme,
-                ActiveSection.Visibility
+            pane: PaneType.TrackSettings,
+            subpanes: [
+                SubpaneType.General,
+                SubpaneType.Downloads,
+                SubpaneType.Podcast,
+                SubpaneType.Theme,
+                SubpaneType.Visibility
             ]
         },
         {
             icon: PaneIconType.Manifest,
-            pane: ActivePane.DefaultsManifest
+            pane: PaneType.DefaultsManifest
         },
         {
             disabled: EditorState.track_group.unrecognized_settings.length == 0,
             icon: PaneIconType.UnrecognizedSettings,
-            pane: ActivePane.UnrecognizedSettings
+            pane: PaneType.UnrecognizedSettings
         }
     ];
 }

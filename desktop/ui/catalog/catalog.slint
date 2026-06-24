@@ -3,7 +3,7 @@
 
 import { EditorState } from "editor/editor_state.slint";
 import { Manifest } from "manifest.slint";
-import { ActivePane, ObjectId } from "model.slint";
+import { ObjectId, PaneType } from "model.slint";
 import { UnrecognizedSettings } from "unrecognized_settings.slint";
 
 import { CatalogDocs } from "./catalog_docs.slint";
@@ -11,7 +11,7 @@ import { CatalogSettings } from "./catalog_settings.slint";
 
 export component Catalog inherits Rectangle {
     // Catalog manifest
-    if EditorState.active_pane == ActivePane.CatalogManifest : Manifest {
+    if EditorState.active_pane == PaneType.CatalogManifest : Manifest {
         content: EditorState.catalog.manifest;
         docs: CatalogDocs.manifest;
         label: @tr("Catalog manifest");
@@ -20,10 +20,10 @@ export component Catalog inherits Rectangle {
     }
 
     // Catalog settings
-    if EditorState.active_pane == ActivePane.CatalogSettings : CatalogSettings {}
+    if EditorState.active_pane == PaneType.CatalogSettings : CatalogSettings {}
 
     // Unrecognized settings
-    if EditorState.active_pane == ActivePane.UnrecognizedSettings : UnrecognizedSettings {
+    if EditorState.active_pane == PaneType.UnrecognizedSettings : UnrecognizedSettings {
         unrecognized_settings: EditorState.catalog.unrecognized_settings;
     }
 }

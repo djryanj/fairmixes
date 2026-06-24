@@ -42,7 +42,7 @@ import {
     UnlockInfo,
     Updated
 } from "form.slint";
-import { ActiveSection } from "model.slint";
+import { SubpaneType } from "model.slint";
 import { Pane, PaneInner } from "pane.slint";
 import { ThemeSettings } from "theme/theme_settings.slint";
 
@@ -50,7 +50,7 @@ import { TrackDocs } from "./track_docs.slint";
 
 export component TrackSettings inherits Pane {
     // Cover
-    if EditorState.active_section == ActiveSection.Cover : PaneInner {
+    if EditorState.active_subpane == SubpaneType.Cover : PaneInner {
         ImageField {
             docs: TrackDocs.cover;
             label: @tr("Cover");
@@ -65,7 +65,7 @@ export component TrackSettings inherits Pane {
     }
 
     // General
-    if EditorState.active_section == ActiveSection.General : PaneInner {
+    if EditorState.active_subpane == SubpaneType.General : PaneInner {
         Field {
             docs: TrackDocs.number;
             input_type: number;
@@ -150,7 +150,7 @@ export component TrackSettings inherits Pane {
     }
 
     // Downloads
-    if EditorState.active_section == ActiveSection.Downloads : PaneInner {
+    if EditorState.active_subpane == SubpaneType.Downloads : PaneInner {
         DownloadFormats {
             docs: TrackDocs.download_formats;
             option: EditorState.track.locals.download_formats;
@@ -198,7 +198,7 @@ export component TrackSettings inherits Pane {
     }
 
     // Links
-    if EditorState.active_section == ActiveSection.Links : PaneInner {
+    if EditorState.active_subpane == SubpaneType.Links : PaneInner {
         Links {
             docs: TrackDocs.links;
             option: EditorState.track.locals.links;
@@ -206,7 +206,7 @@ export component TrackSettings inherits Pane {
     }
 
     // Podcast
-    if EditorState.active_section == ActiveSection.Podcast : PaneInner {
+    if EditorState.active_subpane == SubpaneType.Podcast : PaneInner {
         ExplicitContent {
             docs: TrackDocs.podcast_explicit;
             option: EditorState.track.locals.podcast_explicit;
@@ -214,7 +214,7 @@ export component TrackSettings inherits Pane {
     }
 
     // Synopsis & More
-    if EditorState.active_section == ActiveSection.SynopsisAndMore : PaneInner {
+    if EditorState.active_subpane == SubpaneType.SynopsisAndMore : PaneInner {
         Synopsis {
             docs: TrackDocs.synopsis;
             option: EditorState.track.locals.synopsis;
@@ -232,7 +232,7 @@ export component TrackSettings inherits Pane {
     }
 
     // Theme
-    if EditorState.active_section == ActiveSection.Theme : PaneInner {
+    if EditorState.active_subpane == SubpaneType.Theme : PaneInner {
         ThemeSettings {
             docs: TrackDocs.theme;
             settings: EditorState.track.locals.theme;
@@ -240,7 +240,7 @@ export component TrackSettings inherits Pane {
     }
 
     // Visibility
-    if EditorState.active_section == ActiveSection.Visibility : PaneInner {
+    if EditorState.active_subpane == SubpaneType.Visibility : PaneInner {
         Offline {
             docs: TrackDocs.offline;
             option: EditorState.track.locals.offline;

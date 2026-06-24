@@ -10,19 +10,19 @@ import {
     SettingOutXYIcon,
     SettingOutYIcon
 } from "icons.slint";
-import { ActivePane, ActiveSection } from "model.slint";
+import { PaneType, SubpaneType } from "model.slint";
 import { PaneIconType, PaneMenuItemData } from "panes.slint";
 
-struct SectionItem {
+struct SubpaneItem {
     label: string,
-    section: ActiveSection
+    subpane: SubpaneType
 }
 
-component Section inherits VerticalLayout {
-    in property <ActivePane> pane;
-    in property <ActiveSection> section;
+component Subpane inherits VerticalLayout {
+    in property <PaneType> pane;
+    in property <SubpaneType> subpane;
 
-    property <bool> active: pane == EditorState.active_pane && section == EditorState.active_section;
+    property <bool> active: pane == EditorState.active_pane && subpane == EditorState.active_subpane;
     property <bool> interacting: focus_scope.has-focus || touch_area.has-hover;
 
     function open() {
@@ -30,37 +30,37 @@ component Section inherits VerticalLayout {
             EditorState.active_pane = pane;
         }
 
-        EditorState.active_section = section;
+        EditorState.active_subpane = subpane;
     }
 
-    function section_label(section: ActiveSection) -> string {
-        if section == ActiveSection.Advanced {
+    function subpane_label(subpane: SubpaneType) -> string {
+        if subpane == SubpaneType.Advanced {
             @tr("Advanced")
-        } else if section == ActiveSection.AssetsAndMetadata {
+        } else if subpane == SubpaneType.AssetsAndMetadata {
             @tr("Assets & Metadata")
-        } else if section == ActiveSection.Advanced {
+        } else if subpane == SubpaneType.Advanced {
             @tr("Advanced")
-        } else if section == ActiveSection.Cover {
+        } else if subpane == SubpaneType.Cover {
             @tr("Cover")
-        } else if section == ActiveSection.Downloads {
+        } else if subpane == SubpaneType.Downloads {
             @tr("Downloads")
-        } else if section == ActiveSection.FeedsAndPlaylists {
+        } else if subpane == SubpaneType.FeedsAndPlaylists {
             @tr("Feeds & Playlists")
-        } else if section == ActiveSection.General {
+        } else if subpane == SubpaneType.General {
             @tr("General")
-        } else if section == ActiveSection.Image {
+        } else if subpane == SubpaneType.Image {
             @tr("Image")
-        } else if section == ActiveSection.Links {
+        } else if subpane == SubpaneType.Links {
             @tr("Links")
-        } else if section == ActiveSection.MultitrackAndTrack {
+        } else if subpane == SubpaneType.MultitrackAndTrack {
             @tr("Multitrack & Track")
-        } else if section == ActiveSection.Podcast {
+        } else if subpane == SubpaneType.Podcast {
             @tr("Podcast")
-        } else if section == ActiveSection.SynopsisAndMore {
+        } else if subpane == SubpaneType.SynopsisAndMore {
             @tr("Synopsis & More")
-        } else if section == ActiveSection.Theme {
+        } else if subpane == SubpaneType.Theme {
             @tr("Theme")
-        } else if section == ActiveSection.Visibility {
+        } else if subpane == SubpaneType.Visibility {
             @tr("Visibility")
         } else {
             "Unimplemented"
@@ -82,7 +82,7 @@ component Section inherits VerticalLayout {
 
             Text {
                 font-weight: 500;
-                text: section_label(section);
+                text: subpane_label(subpane);
             }
         }
 
@@ -101,8 +101,8 @@ component Section inherits VerticalLayout {
 }
 
 component PaneMenuItem inherits VerticalLayout {
-    callback opened(ActivePane);
-    callback toggle(ActivePane);
+    callback opened(PaneType);
+    callback toggle(PaneType);
 
     in property <PaneMenuItemData> menu_item;
 
@@ -110,44 +110,44 @@ component PaneMenuItem inherits VerticalLayout {
     property <bool> interacting: focus_scope.has-focus || touch_area.has-hover;
 
     function open_or_toggle() {
-        if menu_item.sections.length == 0 {
+        if menu_item.subpanes.length == 0 {
             EditorState.active_pane = menu_item.pane;
-            EditorState.active_section = ActiveSection.None;
+            EditorState.active_subpane = SubpaneType.None;
         } else {
             toggle(menu_item.pane);
         }
     }
 
-    function pane_label(pane: ActivePane) -> string {
-        if pane == ActivePane.ArtistManifest {
+    function pane_label(pane: PaneType) -> string {
+        if pane == PaneType.ArtistManifest {
             @tr("Artist Manifest")
-        } else if pane == ActivePane.ArtistSettings {
+        } else if pane == PaneType.ArtistSettings {
             @tr("Artist Settings")
-        } else if pane == ActivePane.CatalogManifest {
+        } else if pane == PaneType.CatalogManifest {
             @tr("Catalog Manifest")
-        } else if pane == ActivePane.CatalogSettings {
+        } else if pane == PaneType.CatalogSettings {
             @tr("Catalog Settings")
-        } else if pane == ActivePane.DefaultsManifest {
+        } else if pane == PaneType.DefaultsManifest {
             @tr("Defaults Manifest")
-        } else if pane == ActivePane.MultitrackManifest {
+        } else if pane == PaneType.MultitrackManifest {
             @tr("Multitrack Manifest")
-        } else if pane == ActivePane.MultitrackSettings {
+        } else if pane == PaneType.MultitrackSettings {
             @tr("Multitrack Settings")
-        } else if pane == ActivePane.SiteGroup {
+        } else if pane == PaneType.SiteGroup {
             @tr("Site Group")
-        } else if pane == ActivePane.SiteManifest {
+        } else if pane == PaneType.SiteManifest {
             @tr("Site Manifest")
-        } else if pane == ActivePane.SiteSettings {
+        } else if pane == PaneType.SiteSettings {
             @tr("Site Settings")
-        } else if pane == ActivePane.TrackGroup {
+        } else if pane == PaneType.TrackGroup {
             @tr("Track Group")
-        } else if pane == ActivePane.TrackManifest {
+        } else if pane == PaneType.TrackManifest {
             @tr("Track Manifest")
-        } else if pane == ActivePane.TrackSettings {
+        } else if pane == PaneType.TrackSettings {
             @tr("Track Settings")
-        } else if pane == ActivePane.UniversalSettings {
+        } else if pane == PaneType.UniversalSettings {
             @tr("Universal Settings")
-        } else if pane == ActivePane.UnrecognizedSettings {
+        } else if pane == PaneType.UnrecognizedSettings {
             @tr("Unrecognized Settings")
         } else {
             "Unimplemented"
@@ -200,9 +200,9 @@ component PaneMenuItem inherits VerticalLayout {
     }
 
     if open : VerticalLayout {
-        for section in menu_item.sections : Section {
+        for subpane in menu_item.subpanes : Subpane {
             pane: menu_item.pane;
-            section: section;
+            subpane: subpane;
         }
     }
 }
@@ -210,23 +210,23 @@ component PaneMenuItem inherits VerticalLayout {
 export component PaneMenu inherits VerticalLayout {
     in property <[PaneMenuItemData]> menu_items;
 
-    property <ActivePane> open_pane: EditorState.active_pane;
+    property <PaneType> open_pane: EditorState.active_pane;
 
     alignment: start;
     min-width: 16rem;
     preferred-width: 16rem;
 
-    function open(pane: ActivePane) {
+    function open(pane: PaneType) {
         if open_pane == pane {
-            open_pane = ActivePane.None;
+            open_pane = PaneType.None;
         } else {
             open_pane = pane;
         }
     }
 
-    function toggle(pane: ActivePane) {
+    function toggle(pane: PaneType) {
         if open_pane == pane {
-            open_pane = ActivePane.None;
+            open_pane = PaneType.None;
         } else {
             open_pane = pane;
         }

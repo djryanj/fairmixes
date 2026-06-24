@@ -5,31 +5,31 @@ import { ScrollView } from "std-widgets.slint";
 
 import { Globals } from "globals.slint";
 import { EditorState } from "editor/editor_state.slint";
-import { ActiveView } from "model.slint";
+import { ViewType } from "model.slint";
 
 component Heading inherits VerticalLayout {
     padding-bottom: 3rem;
 
-    pure function derive_title(active_view: ActiveView) -> string {
-        if active_view == ActiveView.Artist {
+    pure function derive_title(active_view: ViewType) -> string {
+        if active_view == ViewType.Artist {
             @tr("Artist: {}", EditorState.artist.display_name)
-        } else if active_view == ActiveView.Catalog {
+        } else if active_view == ViewType.Catalog {
             @tr("Catalog: {}", EditorState.catalog.display_title)
-        } else if active_view == ActiveView.Dashboard {
+        } else if active_view == ViewType.Dashboard {
             @tr("Dashboard")
-        } else if active_view == ActiveView.InvalidDir {
+        } else if active_view == ViewType.InvalidDir {
             @tr("Invalid Directory")
-        } else if active_view == ActiveView.Multitrack {
+        } else if active_view == ViewType.Multitrack {
             @tr("Multitrack: {}", EditorState.multitrack.display_title)
-        } else if active_view == ActiveView.Site {
+        } else if active_view == ViewType.Site {
             @tr("Site: {}", EditorState.site.display_title)
-        } else if active_view == ActiveView.SiteGroup {
+        } else if active_view == ViewType.SiteGroup {
             @tr("Site Group: {}", EditorState.site_group.dir_name)
-        } else if active_view == ActiveView.Track {
+        } else if active_view == ViewType.Track {
             @tr("Track: {}", EditorState.track.display_title)
-        } else if active_view == ActiveView.TrackGroup {
+        } else if active_view == ViewType.TrackGroup {
             @tr("Track Group: {}", EditorState.track_group.dir_name)
-        } else if active_view == ActiveView.ValidDir {
+        } else if active_view == ViewType.ValidDir {
             @tr("Valid Directory")
         } else {
             "Unimplemented"
@@ -43,7 +43,7 @@ component Heading inherits VerticalLayout {
         wrap: word-wrap;
     }
 
-    if EditorState.active_view != ActiveView.Dashboard : Text {
+    if EditorState.active_view != ViewType.Dashboard : Text {
         font-size: 1rem;
         text: EditorState.active_source_path.is-empty ? "/" : EditorState.active_source_path;
         wrap: word-wrap;

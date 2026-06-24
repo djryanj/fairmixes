@@ -13,11 +13,11 @@ import { EditorColors } from "editor/editor_colors.slint";
 import { EditorState } from "editor/editor_state.slint";
 import { SizableIcon } from "icons.slint";
 import {
-    ActiveView,
     FlatNavigationItemData,
     NavigationData,
     NavigationMode,
-    TreeNavigationItemData
+    TreeNavigationItemData,
+    ViewType
 } from "model.slint";
 
 import { TreeNavigationItem } from "./tree_navigation_item.slint";
@@ -135,7 +135,7 @@ component FlatNavigation inherits VerticalLayout {
 
                 FlatNavigationItem {
                     active:
-                        EditorState.active_view != ActiveView.Dashboard &&
+                        EditorState.active_view != ViewType.Dashboard &&
                         EditorState.active_source_path.is_empty;
                     flat_item: navigation.site;
                 }
@@ -155,7 +155,7 @@ component FlatNavigation inherits VerticalLayout {
 
                 for flat_item in navigation.catalogs : FlatNavigationItem {
                     active:
-                        EditorState.active_view != ActiveView.Dashboard &&
+                        EditorState.active_view != ViewType.Dashboard &&
                         EditorState.active_source_path == flat_item.source_path;
                     flat_item: flat_item;
                 }
@@ -176,7 +176,7 @@ component FlatNavigation inherits VerticalLayout {
 
                 for flat_item in navigation.artists : FlatNavigationItem {
                     active:
-                        EditorState.active_view != ActiveView.Dashboard &&
+                        EditorState.active_view != ViewType.Dashboard &&
                         EditorState.active_source_path == flat_item.source_path;
                     flat_item: flat_item;
                 }
@@ -197,7 +197,7 @@ component FlatNavigation inherits VerticalLayout {
 
                 for flat_item in navigation.releases : FlatNavigationItem {
                     active:
-                        EditorState.active_view != ActiveView.Dashboard &&
+                        EditorState.active_view != ViewType.Dashboard &&
                         EditorState.active_source_path == flat_item.source_path;
                     flat_item: flat_item;
                 }
@@ -210,7 +210,7 @@ component FlatNavigation inherits VerticalLayout {
 
                 for flat_item in navigation.invalid_dirs : FlatNavigationItem {
                     active:
-                        EditorState.active_view != ActiveView.Dashboard &&
+                        EditorState.active_view != ViewType.Dashboard &&
                         EditorState.active_source_path == flat_item.source_path;
                     flat_item: flat_item;
                 }
@@ -239,7 +239,7 @@ component TreeNavigation inherits VerticalLayout {
             if EditorState.navigation.tree.length > 0 : VerticalLayout {
                 for tree_item in EditorState.navigation.tree : TreeNavigationItem {
                     active:
-                        EditorState.active_view != ActiveView.Dashboard &&
+                        EditorState.active_view != ViewType.Dashboard &&
                         EditorState.active_source_path == tree_item.source_path;
                     tree_item: tree_item;
                 }
@@ -265,7 +265,7 @@ export component Navigation inherits Rectangle {
 
             VirtualNavigationItem {
                 activated => EditorActions.view_dashboard();
-                active: EditorState.active_view == ActiveView.Dashboard;
+                active: EditorState.active_view == ViewType.Dashboard;
                 label: @tr("Dashboard");
             }
 

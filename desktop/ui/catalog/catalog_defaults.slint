@@ -13,7 +13,7 @@ import {
     Searchable
 } from "form.slint";
 import { Globals } from "globals.slint";
-import { ActiveSection, CatalogDefaultsData } from "model.slint";
+import { CatalogDefaultsData, SubpaneType } from "model.slint";
 import { Pane, PaneInner } from "pane.slint";
 import { PodcastSettings } from "podcast/podcast_settings.slint";
 import { ThemeSettings } from "theme/theme_settings.slint";
@@ -24,7 +24,7 @@ export component CatalogDefaults inherits Pane {
     in property <CatalogDefaultsData> catalog_defaults;
 
     // Feeds and playlists
-    if EditorState.active_section == ActiveSection.FeedsAndPlaylists : PaneInner {
+    if EditorState.active_subpane == SubpaneType.FeedsAndPlaylists : PaneInner {
         Feeds {
             docs: CatalogDocs.feeds;
             option: catalog_defaults.feeds;
@@ -37,7 +37,7 @@ export component CatalogDefaults inherits Pane {
     }
 
     // General
-    if EditorState.active_section == ActiveSection.General : PaneInner {
+    if EditorState.active_subpane == SubpaneType.General : PaneInner {
         CopyLink {
             docs: CatalogDocs.copy_link;
             option: catalog_defaults.copy_link;
@@ -55,7 +55,7 @@ export component CatalogDefaults inherits Pane {
     }
 
     // Podcast
-    if EditorState.active_section == ActiveSection.Podcast : PaneInner {
+    if EditorState.active_subpane == SubpaneType.Podcast : PaneInner {
         PodcastSettings {
             docs: CatalogDocs.podcast;
             settings: catalog_defaults.podcast;
@@ -63,7 +63,7 @@ export component CatalogDefaults inherits Pane {
     }
 
     // Theme
-    if EditorState.active_section == ActiveSection.Theme : PaneInner {
+    if EditorState.active_subpane == SubpaneType.Theme : PaneInner {
         ThemeSettings {
             docs: CatalogDocs.theme;
             settings: catalog_defaults.theme;
@@ -71,7 +71,7 @@ export component CatalogDefaults inherits Pane {
     }
 
     // Visibility
-    if EditorState.active_section == ActiveSection.Visibility : PaneInner {
+    if EditorState.active_subpane == SubpaneType.Visibility : PaneInner {
         LocalPage {
             docs: CatalogDocs.local_page;
             option: catalog_defaults.local_page;
