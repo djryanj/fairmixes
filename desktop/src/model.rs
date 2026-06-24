@@ -22,7 +22,6 @@ mod navigation_data;
 mod option_data;
 mod origin_data;
 mod podcast_settings_data;
-mod setting_vec_string_data;
 mod site_data;
 mod site_group_data;
 mod site_settings_data;
@@ -32,7 +31,6 @@ mod track_defaults_data;
 mod track_group_data;
 mod track_settings_data;
 mod unrecognized_setting_data;
-mod valid_vec_string_data;
 mod universal_settings_data;
 
 pub use id::{IdBuilder, IdBuilderWithContext};

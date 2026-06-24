@@ -52,7 +52,7 @@ use open_url::open_url;
 use preview::preview;
 use site_bookmark::SiteBookmark;
 use splash_image::splash_image;
-use to_editor::{ToEditor, ToEditorVecString};
+use to_editor::ToEditor;
 use watcher::WatcherBypass;
 use watcher::watch;
 use update::update;

@@ -45,21 +45,6 @@ pub trait ToEditor {
     fn to_editor(&self) -> SharedString;
 }
 
-// TODO: Soon-ish decide if we want to reactivate the SettingVecString
-// thing, otherwise remove this and everything else that is attached
-pub trait ToEditorVecString {
-    fn to_editor_vec_string(&self) -> Vec<SharedString>;
-}
-
-impl ToEditorVecString for Vec<String> {
-    fn to_editor_vec_string(&self) -> Vec<SharedString> {
-        self
-            .iter()
-            .map(|string| string.into())
-            .collect::<Vec<_>>()
-    }
-}
-
 impl ToEditor for CoverGenerator {
     fn to_editor(&self) -> SharedString {
         SharedString::from(self.key())
