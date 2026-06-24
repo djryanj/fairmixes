@@ -47,8 +47,10 @@ component DefaultChainLink inherits HorizontalLayout {
             @tr("System Default")
         } else if origin_type == OriginType.TagMeta {
             @tr("Source: Tags")
-        } else /* if origin_type == OriginType.TrackGroup */ {
+        } else if origin_type == OriginType.TrackGroup {
             @tr("Source: Track Group")
+        } else {
+            "Unimplemented"
         }
     }
 
@@ -111,7 +113,15 @@ component DefaultChainLink inherits HorizontalLayout {
 export component Default inherits HorizontalLayout {
     callback override;
 
+    // Transformation from the underlying raw value to the one that should be
+    // displayed. For instance in a select component the raw value might
+    // be "disabled" and get transformed to "Disable this feature".
+    pure callback display_transformation(value: string) -> string;
+
+    in property <string> active_value: setting.default_chain[setting.default_chain.length - 1].value;
     in property <OptionData> setting;
+
+    display_transformation(value) => { value }
 
     Rectangle {
         border-color: EditorColors.b3;
@@ -120,6 +130,7 @@ export component Default inherits HorizontalLayout {
 
         HorizontalLayout {
             padding: 0.4rem;
+            spacing: 0.4rem;
 
             HorizontalLayout {
                 horizontal-stretch: 1;
@@ -140,7 +151,8 @@ export component Default inherits HorizontalLayout {
                             Text {
                                 horizontal-alignment: left;
                                 opacity: 0.8;
-                                text: setting.default_chain[setting.default_chain.length - 1].value;
+                                overflow: elide;
+                                text: display_transformation(active_value);
                             }
 
                             Text {

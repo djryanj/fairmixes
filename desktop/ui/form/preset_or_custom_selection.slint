@@ -24,6 +24,16 @@ export component PresetOrCustomSelection inherits VerticalLayout {
     property <bool> edit_intent: false;
     property <bool> edit_mode: edit_intent || (active_valid.is-empty && option.default_chain.length == 0);
 
+    pure function display_transformation(value: string) -> string {
+        let preset_index = Globals.preset_or_custom_index(value, preset_values);
+
+        if preset_values[preset_index] == "" {
+            Globals.display_selected(Globals.get_states(value, custom_values), custom_labels)
+        } else {
+            preset_labels[preset_index]
+        }
+    }
+
     function save(index: int) {
         let preset_value = preset_values[index];
 
@@ -100,7 +110,7 @@ export component PresetOrCustomSelection inherits VerticalLayout {
             LineEdit {
                 enabled: false;
                 read-only: true;
-                text: active_valid;
+                text: display_transformation(active_valid);
             }
 
             Button {
@@ -116,6 +126,7 @@ export component PresetOrCustomSelection inherits VerticalLayout {
             spacing: 1rem;
 
             Default {
+                display_transformation(value) => display_transformation(value);
                 horizontal-stretch: 1;
                 setting: option;
 
@@ -138,7 +149,7 @@ export component PresetOrCustomSelection inherits VerticalLayout {
         spacing: 1rem;
 
         combo_box := ComboBox {
-            current-index: Globals.get_index(active_valid, preset_values);
+            current-index: Globals.preset_or_custom_index(active_valid, preset_values);
             model: preset_labels;
 
             opacity: edit_intent ? 1 : 0.5;
@@ -175,7 +186,7 @@ export component PresetOrCustomSelection inherits VerticalLayout {
 
                 clicked => {
                     edit_intent = false;
-                    combo_box.current-index = Globals.get_index(active_valid, preset_values);
+                    combo_box.current-index = Globals.preset_or_custom_index(active_valid, preset_values);
                 }
             }
 

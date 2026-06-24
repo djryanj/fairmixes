@@ -173,18 +173,17 @@ export component AttributesField inherits VerticalLayout {
             spacing: 1rem;
 
             for attribute in Globals.deserialize_attributes(active_valid) : HorizontalLayout {
-                alignment: start;
                 spacing: 0.5rem;
 
-                Text {
+                LineEdit {
+                    enabled: false;
+                    read-only: true;
                     text: attribute.key;
                 }
 
-                Text {
-                    text: "=>";
-                }
-
-                Text {
+                LineEdit {
+                    enabled: false;
+                    read-only: true;
                     text: attribute.value;
                 }
             }
@@ -276,11 +275,6 @@ export component AttributesField inherits VerticalLayout {
             spacing: 1rem;
 
             if edit_intent : Button {
-                clicked => extend();
-                text: @tr("Extend");
-            }
-
-            if edit_intent : Button {
                 clicked => save();
                 enabled: validation_error.is-empty;
                 text: @tr("Save");
@@ -294,6 +288,11 @@ export component AttributesField inherits VerticalLayout {
                     attributes = Globals.deserialize_attributes(active_valid);
                     validation_error = "";
                 }
+            }
+
+            if edit_intent : Button {
+                clicked => extend();
+                text: @tr("Extend");
             }
 
             if edit_intent && !active_valid.is-empty : Button {

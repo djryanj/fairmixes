@@ -24,6 +24,10 @@ export component Select inherits VerticalLayout {
     property <bool> edit_intent: false;
     property <bool> edit_mode: edit_intent || (active_valid.is-empty && option.default_chain.length == 0);
 
+    pure function display_transformation(value: string) -> string {
+        option_labels[Globals.get_index(value, option_values)]
+    }
+
     function save(index: int) {
         let value = option_values[index];
 
@@ -85,7 +89,7 @@ export component Select inherits VerticalLayout {
             LineEdit {
                 enabled: false;
                 read-only: true;
-                text: active_valid;
+                text: display_transformation(active_valid);
             }
 
             Button {
@@ -101,6 +105,7 @@ export component Select inherits VerticalLayout {
             spacing: 1rem;
 
             Default {
+                display_transformation(value) => display_transformation(value);
                 horizontal-stretch: 1;
                 setting: option;
 

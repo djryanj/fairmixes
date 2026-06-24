@@ -440,13 +440,13 @@ impl FromEditor for Vec<Link> {
 
                 let link = if label.is_empty() {
                     if target.starts_with('#') {
-                        Link::anchor( target)
+                        Link::anchor(target)
                     } else {
                         Link::url(target)
                     }
                 } else {
                     if target.starts_with('#') {
-                        Link::labelled_anchor(label, target)
+                        Link::labelled_anchor(target, label)
                     } else {
                         Link::labelled_url(label, target)
                     }

@@ -20,9 +20,11 @@ import {
 export global Globals  {
     pure callback apply_states(states: [bool], values: [string]) -> string;
 
+    pure callback display_selected(selected_states: [bool], values: [string]) -> string;
+
     pure callback get_index(value: string, values: [string]) -> int;
 
-    pure callback get_active_pane_index(value: ActivePane, values: [ActivePane]) -> int;
+    pure callback preset_or_custom_index(value: string, values: [string]) -> int;
 
     pure callback get_states(value: string, values: [string]) -> [bool];
 

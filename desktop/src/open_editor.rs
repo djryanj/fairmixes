@@ -490,14 +490,44 @@ fn activate_editor_window(
         0
     });
 
-    globals.on_get_active_pane_index(move |value, pane_values| {
-        for (index, iterated_value) in pane_values.iter().enumerate() {
-            if value == iterated_value {
-                return index as i32;
+    // Used for the PresetOrCustomSelection component. Given an array of
+    // selected/unselected states that directly maps to the given array of
+    // values, extracts those values that are selected.
+    globals.on_display_selected(move |selected_states, values| {
+        let mut selected_values = Vec::new();
+
+        for (selected, value) in selected_states.iter().zip(values.iter()) {
+            if selected {
+                selected_values.push(value);
             }
         }
 
-        0
+        selected_values.join(", ").into()
+    });
+
+    // Used for the PresetOrCustomSelection component. If the value is found
+    // in preset_values its index is returned. If there is a value that
+    // corresponds to no preset we return the index of the "custom/no preset"
+    // option, i.e. that whose value is "". If there is no value we just fall
+    // back to the first item in the presets.
+    globals.on_preset_or_custom_index(move |value, preset_values| {
+        if value.is_empty() {
+            0
+        } else {
+            for (index, preset_value) in preset_values.iter().enumerate() {
+                if preset_value == value {
+                    return index as i32;
+                }
+            }
+
+            for (index, preset_value) in preset_values.iter().enumerate() {
+                if preset_value == "" {
+                    return index as i32;
+                }
+            }
+
+            unreachable!()
+        }
     });
 
     globals.on_get_states(move |value, values| {

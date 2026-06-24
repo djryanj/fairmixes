@@ -105,10 +105,12 @@ export component MultilineField inherits VerticalLayout {
     }
 
     if !edit_mode : VerticalLayout {
-        if !active_valid.is-empty : HorizontalLayout {
+        if !active_valid.is-empty : VerticalLayout {
             spacing: 1rem;
 
             Text {
+                max-height: 10rem;
+                overflow: elide;
                 text: active_valid;
                 wrap: word-wrap;
             }
