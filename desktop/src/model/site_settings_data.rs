@@ -16,7 +16,7 @@ impl SiteSettingsData {
         id: &IdBuilder,
         site_settings: &SiteSettings
     ) -> SiteSettingsData {
-        let id = id.with_context(ContextId::Locals);
+        let id = id.with_context(ContextId::SiteSettings);
 
         let artist_attribution = OptionData::with_system_default(
             id.for_setting(SettingId::ArtistAttribution),

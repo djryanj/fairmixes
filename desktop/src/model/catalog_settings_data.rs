@@ -26,7 +26,7 @@ impl CatalogSettingsData {
         catalog_options: &CatalogSettings,
         id: &IdBuilder
     ) -> CatalogSettingsData {
-        let id = id.with_context(ContextId::Locals);
+        let id = id.with_context(ContextId::CatalogSettings);
 
         let copy_link = OptionData::with_default_chain_and_system_default(
             &catalog_default_chains.copy_link,

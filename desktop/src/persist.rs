@@ -467,7 +467,7 @@ pub fn persist_artist(
 
     let mut mutation = |artist_mut: &mut Artist| {
         match id.context_id {
-            ContextId::Locals => {
+            ContextId::ArtistSettings => {
                 let artist_settings = &mut artist_mut.manifest.settings;
 
                 match id.setting_id {
@@ -578,7 +578,7 @@ pub fn persist_catalog(
 
     let mut mutation = |catalog_mut: &mut Catalog| {
         match id.context_id {
-            ContextId::Locals => {
+            ContextId::CatalogSettings => {
                 let catalog_settings = &mut catalog_mut.manifest.settings;
 
                 match id.setting_id {
@@ -686,7 +686,7 @@ pub fn persist_multitrack(
 
     let mut mutation = |multitrack_mut: &mut Multitrack| {
         match id.context_id {
-            ContextId::Locals => {
+            ContextId::MultitrackSettings => {
                 let multitrack_settings = &mut multitrack_mut.manifest.settings.multitrack;
 
                 match id.setting_id {
@@ -995,34 +995,6 @@ pub fn persist_site(
                     _ => unimplemented!()
                 }
             }
-            ContextId::Locals => {
-                let site_settings = &mut site_mut.manifest.settings.site;
-
-                match id.setting_id {
-                    SettingId::ArtistAttribution => persist_value(index, &mut site_settings.artist_attribution, &value),
-                    SettingId::Assets => {
-                        persist_value_extended(
-                            &gui_context.cache,
-                            &gui_context.context,
-                            index,
-                            &mut site_settings.assets,
-                            &SourcePath::root_path(),
-                            &value
-                        )
-                    }
-                    SettingId::BaseUrl => persist_value(index, &mut site_settings.base_url, &value),
-                    // SettingId::CacheOptimization => persist_value(index, &mut site_settings.cache_optimization, &value),
-                    SettingId::CleanUrls => persist_value(index, &mut site_settings.clean_urls, &value),
-                    SettingId::DisableFaircampSignature => persist_value(index, &mut site_settings.disable_faircamp_signature, &value),
-                    SettingId::DisableFavicon => persist_value(index, &mut site_settings.disable_favicon, &value),
-                    SettingId::Language => persist_value(index, &mut site_settings.language, &value),
-                    SettingId::Links => persist_value(index, &mut site_settings.links, &value),
-                    SettingId::Metadata => persist_value(index, &mut site_settings.metadata, &value),
-                    SettingId::Title => persist_value(index, &mut site_settings.title, &value),
-                    SettingId::UrlSeed => persist_value(index, &mut site_settings.url_seed, &value),
-                    _ => unimplemented!()
-                }
-            }
             ContextId::MultitrackDefaults => {
                 let multitrack_defaults = &mut site_mut.manifest.settings.multitrack;
 
@@ -1074,6 +1046,34 @@ pub fn persist_site(
                     SettingId::ThemeRoundCorners => persist_value(index, &mut multitrack_defaults.theme.round_corners, &value),
                     SettingId::ThemeWaveforms => persist_value(index, &mut multitrack_defaults.theme.waveforms, &value),
                     SettingId::UnlockInfo => persist_value(index, &mut multitrack_defaults.unlock_info, &value),
+                    _ => unimplemented!()
+                }
+            }
+            ContextId::SiteSettings => {
+                let site_settings = &mut site_mut.manifest.settings.site;
+
+                match id.setting_id {
+                    SettingId::ArtistAttribution => persist_value(index, &mut site_settings.artist_attribution, &value),
+                    SettingId::Assets => {
+                        persist_value_extended(
+                            &gui_context.cache,
+                            &gui_context.context,
+                            index,
+                            &mut site_settings.assets,
+                            &SourcePath::root_path(),
+                            &value
+                        )
+                    }
+                    SettingId::BaseUrl => persist_value(index, &mut site_settings.base_url, &value),
+                    // SettingId::CacheOptimization => persist_value(index, &mut site_settings.cache_optimization, &value),
+                    SettingId::CleanUrls => persist_value(index, &mut site_settings.clean_urls, &value),
+                    SettingId::DisableFaircampSignature => persist_value(index, &mut site_settings.disable_faircamp_signature, &value),
+                    SettingId::DisableFavicon => persist_value(index, &mut site_settings.disable_favicon, &value),
+                    SettingId::Language => persist_value(index, &mut site_settings.language, &value),
+                    SettingId::Links => persist_value(index, &mut site_settings.links, &value),
+                    SettingId::Metadata => persist_value(index, &mut site_settings.metadata, &value),
+                    SettingId::Title => persist_value(index, &mut site_settings.title, &value),
+                    SettingId::UrlSeed => persist_value(index, &mut site_settings.url_seed, &value),
                     _ => unimplemented!()
                 }
             }
@@ -1181,6 +1181,7 @@ pub fn persist_site(
                     _ => unimplemented!()
                 }
             }
+            _ => unimplemented!()
         }
 
         site_mut.regenerate_manifest_in_memory()
@@ -1311,7 +1312,6 @@ pub fn persist_site_group(
                     _ => unimplemented!()
                 }
             }
-            ContextId::Locals => unimplemented!(),
             ContextId::MultitrackDefaults => {
                 let multitrack_defaults = &mut site_group_mut.manifest.settings.multitrack;
 
@@ -1469,6 +1469,7 @@ pub fn persist_site_group(
                     _ => unimplemented!()
                 }
             }
+            _ => unimplemented!()
         }
 
         site_group_mut.regenerate_manifest_in_memory()
@@ -1514,7 +1515,7 @@ pub fn persist_track(
 
     let mut mutation = |track_mut: &mut Track| {
         match id.context_id {
-            ContextId::Locals => {
+            ContextId::TrackSettings => {
                 let track_settings = &mut track_mut.manifest.settings;
 
                 match id.setting_id {
@@ -1636,7 +1637,6 @@ pub fn persist_track_group(
 
     let mut mutation = |track_group_mut: &mut TrackGroup| {
         match id.context_id {
-            ContextId::Locals => unimplemented!(),
             ContextId::TrackDefaults => {
                 let track_defaults = &mut track_group_mut.manifest.settings;
 

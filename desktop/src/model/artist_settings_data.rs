@@ -26,7 +26,7 @@ impl ArtistSettingsData {
         artist_options: &ArtistSettings,
         id: &IdBuilder
     ) -> ArtistSettingsData {
-        let id = id.with_context(ContextId::Locals);
+        let id = id.with_context(ContextId::ArtistSettings);
 
         let aliases = OptionData::with_system_default(
             id.for_setting(SettingId::Aliases),

@@ -33,7 +33,7 @@ impl TrackSettingsData {
         track_default_chains: &TrackDefaultChains,
         track_options: &TrackSettings
     ) -> TrackSettingsData {
-        let id = id.with_context(ContextId::Locals);
+        let id = id.with_context(ContextId::TrackSettings);
 
         let artists_tag_default = tag_meta
             .as_ref()

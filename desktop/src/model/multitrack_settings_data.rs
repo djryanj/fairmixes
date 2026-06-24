@@ -34,7 +34,7 @@ impl MultitrackSettingsData {
         multitrack_default_chains: &MultitrackDefaultChains,
         multitrack_settings: &MultitrackSettings
     ) -> MultitrackSettingsData {
-        let id = id.with_context(ContextId::Locals);
+        let id = id.with_context(ContextId::MultitrackSettings);
 
         let artists_tag_default = if derived_artists.is_empty() {
             None
