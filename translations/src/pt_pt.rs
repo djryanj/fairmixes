@@ -1,7 +1,8 @@
 // SPDX-FileCopyrightText: 2025 N4ta
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-use crate::{Reviewed, Translations, Unreviewed};
+use crate::Translations;
+use crate::Translation::*;
 
 pub const PT_PT: Translations = Translations {
     audio_format_alac: Reviewed("Comprimido e sem perda de dados, se tú usas exclusivamente produtos da Apple, escolhe este em vez de FLAC"),
@@ -24,7 +25,7 @@ pub const PT_PT: Translations = Translations {
     copy: Reviewed("Copiar"),
     copy_link: Reviewed("Copiar link"),
     cover_image: Reviewed("Imagem de Capa"),
-    default_unlock_info: Reviewed("Precisas de introduzir um código para desbloquear estes downloads. Pede aos operadores da página para como obter um."),
+    default_unlock_info: Unreviewed("Precisas de introduzir um código para desbloquear estes downloads. Pede aos operadores da página para como obter um."),
     download: Reviewed("Download"),
     download_code_seems_incorrect: Reviewed("O código de download parece estar incorreto, por favor verifica por erros."),
     downloads: Reviewed("Downloads"),

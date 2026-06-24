@@ -1,7 +1,8 @@
 // SPDX-FileCopyrightText: 2024-2025 Tommaso Croce
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-use crate::{Reviewed, Translations, Unreviewed};
+use crate::Translations;
+use crate::Translation::*;
 
 pub const IT: Translations = Translations {
     audio_format_alac: Reviewed("Lossless e compresso, se utilizzi esclusivamente prodotti Apple scegli questo invece di FLAC"),
@@ -24,7 +25,7 @@ pub const IT: Translations = Translations {
     confirm: Reviewed("Conferma"),
     r#continue: Reviewed("Continua"),
     cover_image: Reviewed("Immagine di copertina"),
-    default_unlock_info: Reviewed("Devi inserire un codice per sbloccare questi download. Chiedi ai gestori del sito come ottenerne uno."),
+    default_unlock_info: Unreviewed("Devi inserire un codice per sbloccare questi download. Chiedi ai gestori del sito come ottenerne uno."),
     download: Reviewed("Scarica"),
     download_code_seems_incorrect: Reviewed("Il codice di sblocco sembra essere errato, controlla eventuali errori di battitura."),
     downloads: Reviewed("Download"),

@@ -1,7 +1,8 @@
 // SPDX-FileCopyrightText: 2024-2025 Denys Nykula
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-use crate::{Reviewed, Translations, Unreviewed};
+use crate::Translations;
+use crate::Translation::*;
 
 pub const UK: Translations = Translations {
     audio_format_alac: Reviewed("Стиснення без втрат. Якщо користуєтесь лише пристроями Apple, оберіть це замість FLAC"),
@@ -24,7 +25,7 @@ pub const UK: Translations = Translations {
     confirm: Reviewed("Підтвердити"),
     r#continue: Reviewed("Далі"),
     cover_image: Reviewed("Зображення обкладинки"),
-    default_unlock_info: Reviewed("Щоб дістатися цих завантажень, вам потрібно ввести код. Запитайте в операторів сайту, як його отримати."),
+    default_unlock_info: Unreviewed("Щоб дістатися цих завантажень, вам потрібно ввести код. Запитайте в операторів сайту, як його отримати."),
     download: Reviewed("Завантажити"),
     download_code_seems_incorrect: Reviewed("Код розблокування виглядає хибним. Перевірте, чи нема одруку."),
     downloads: Reviewed("Завантаження"),

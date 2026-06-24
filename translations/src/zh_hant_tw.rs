@@ -3,7 +3,8 @@
 
 // Traditional Chinese, using Mandarin for pronunciation-based permalinks and Taiwan dialect when needed for character choice
 
-use super::{Translations, Unreviewed};
+use crate::Translations;
+use crate::Translation::*;
 
 pub const ZH_HANT_TW: Translations = Translations {
     audio_format_alac: Unreviewed("無損地壓縮的，如果你只用Apple的設備就不選擇FLAC而是這項"),

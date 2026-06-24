@@ -2,7 +2,8 @@
 // SPDX-FileCopyrightText: 2025 Morten Mosgaard
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-use crate::{Reviewed, Translations, Unreviewed};
+use crate::Translations;
+use crate::Translation::*;
 
 pub const DA: Translations = Translations {
     audio_format_alac: Reviewed("Lossless og komprimeret, hvis du udelukkende bruger Apple produkter vælg dette over FLAC"),
@@ -26,7 +27,7 @@ pub const DA: Translations = Translations {
     copy: Reviewed("Kopier"),
     copy_link: Reviewed("Kopier link"),
     cover_image: Reviewed("Cover billede"),
-    default_unlock_info: Reviewed("Du skal indtaste en kode for at låse op for disse downloads. Spørg webstedets operatører om, hvordan du får fat i en."),
+    default_unlock_info: Unreviewed("Du skal indtaste en kode for at låse op for disse downloads. Spørg webstedets operatører om, hvordan du får fat i en."),
     download: Reviewed("Download"),
     download_code_seems_incorrect: Reviewed("Downloadkoden ser ud til at være forkert. Kontroller venligst for stavefejl."),
     downloads: Reviewed("Downloads"),

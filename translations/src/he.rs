@@ -1,7 +1,8 @@
 // SPDX-FileCopyrightText: 2024 Simon Repp
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-use super::{Translations, Unreviewed};
+use crate::Translations;
+use crate::Translation::*;
 
 pub const HE: Translations = Translations {
     buy: Unreviewed("לִקְנוֹת"),

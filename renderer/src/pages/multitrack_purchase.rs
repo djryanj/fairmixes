@@ -29,7 +29,7 @@ use crate::widgets::compact_release_identifier;
 pub fn multitrack_purchase_html(
     build: &Build,
     multitrack: &ProcMultitrack,
-    payment_info: &str,
+    payment_info: Option<&str>,
     price: &Price,
     site: &ProcSite
 ) -> String {
@@ -127,6 +127,8 @@ pub fn multitrack_purchase_html(
         })
         .collect::<Vec<String>>()
         .join(", ");
+
+    let payment_info = payment_info.unwrap_or(&translations.default_payment_info);
 
     let t_available_formats = &translations.available_formats;
     let t_confirm = &translations.confirm;

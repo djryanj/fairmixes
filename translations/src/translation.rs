@@ -3,8 +3,6 @@
 
 use std::ops::Deref;
 
-use crate::{Reviewed, Unreviewed, Untranslated};
-
 /// These variants serve as markers for whether the translation has been
 /// checked by at least one native speaker or expert of a given language.
 #[derive(Clone, Debug)]
@@ -17,33 +15,33 @@ pub enum Translation {
 impl Translation {
     pub const fn as_untranslated(&self) -> Translation {
         match self {
-            Reviewed(string) => Untranslated(string),
-            Unreviewed(string) => Untranslated(string),
-            Untranslated(string) => Untranslated(string)
+            Translation::Reviewed(string) => Translation::Untranslated(string),
+            Translation::Unreviewed(string) => Translation::Untranslated(string),
+            Translation::Untranslated(string) => Translation::Untranslated(string)
         }
     }
 
     pub fn is_unreviewed(&self) -> bool {
         match self {
-            Reviewed(_) => false,
-            Unreviewed(_) => true,
-            Untranslated(_) => false
+            Translation::Reviewed(_) => false,
+            Translation::Unreviewed(_) => true,
+            Translation::Untranslated(_) => false
         }
     }
 
     pub fn is_untranslated(&self) -> bool {
         match self {
-            Reviewed(_) => false,
-            Unreviewed(_) => false,
-            Untranslated(_) => true
+            Translation::Reviewed(_) => false,
+            Translation::Unreviewed(_) => false,
+            Translation::Untranslated(_) => true
         }
     }
 
     pub fn status(&self) -> &'static str {
         match self {
-            Reviewed(_) => "reviewed",
-            Unreviewed(_) => "unreviewed",
-            Untranslated(_) => "untranslated"
+            Translation::Reviewed(_) => "reviewed",
+            Translation::Unreviewed(_) => "unreviewed",
+            Translation::Untranslated(_) => "untranslated"
         }
     }
 }
@@ -53,9 +51,9 @@ impl Deref for Translation {
 
     fn deref(&self) -> &&'static str {
         match self {
-            Reviewed(value) => value,
-            Unreviewed(value) => value,
-            Untranslated(value) => value
+            Translation::Reviewed(value) => value,
+            Translation::Unreviewed(value) => value,
+            Translation::Untranslated(value) => value
         }
     }
 }
@@ -63,9 +61,9 @@ impl Deref for Translation {
 impl std::fmt::Display for Translation {
     fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
         let text = match self {
-            Reviewed(value) => value,
-            Unreviewed(value) => value,
-            Untranslated(value) => value
+            Translation::Reviewed(value) => value,
+            Translation::Unreviewed(value) => value,
+            Translation::Untranslated(value) => value
         };
 
         write!(f, "{}", text)

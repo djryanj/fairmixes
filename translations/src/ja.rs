@@ -1,7 +1,8 @@
 // SPDX-FileCopyrightText: 2025 naskya
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-use super::{Reviewed, Translations, Unreviewed};
+use crate::Translations;
+use crate::Translation::*;
 
 pub const JA: Translations = Translations {
     audio_format_alac: Reviewed("可逆圧縮 – FLAC よりも Apple 製品の利用者に適した形式"),
@@ -24,7 +25,7 @@ pub const JA: Translations = Translations {
     confirm: Reviewed("確認"),
     r#continue: Reviewed("続ける"),
     cover_image: Reviewed("アートワーク"),
-    default_unlock_info: Reviewed("ダウンロードコードが必要です。コードの取得方法はサイト管理者にお尋ねください。"),
+    default_unlock_info: Unreviewed("ダウンロードコードが必要です。コードの取得方法はサイト管理者にお尋ねください。"),
     download: Reviewed("ダウンロード"),
     download_code_seems_incorrect: Reviewed("ダウンロードコードが間違っています。入力ミスが無いか確かめてください。"),
     downloads: Reviewed("ダウンロード"),

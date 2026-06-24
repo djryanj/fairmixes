@@ -3,7 +3,7 @@
 
 use crate::EN;
 use crate::Translation;
-use crate::Translation::{Reviewed, Unreviewed, Untranslated};
+use crate::Translation::*;
 
 /// A key-value mapping for every translatable string found in the interface.
 /// Used at build time to interpolate text in the right language.
@@ -34,6 +34,7 @@ pub struct Translations {
     pub r#continue: Translation,
     pub cover_image: Translation,
     pub darken: Translation,
+    pub default_payment_info: Translation,
     pub default_unlock_info: Translation,
     pub download: Translation,
     pub download_code_seems_incorrect: Translation,
@@ -127,7 +128,8 @@ impl Translations {
         r#continue: Reviewed("continue"),
         cover_image: Reviewed("cover_image"),
         darken: Reviewed("darken"),
-        default_unlock_info: Reviewed("default_unlock_info"),
+        default_payment_info: Reviewed("default_payment_info"),
+        default_unlock_info: Unreviewed("default_unlock_info"),
         download: Reviewed("download"),
         download_code_seems_incorrect: Reviewed("download_code_seems_incorrect"),
         downloads: Reviewed("downloads"),
@@ -212,6 +214,7 @@ impl Translations {
         copy_link: EN.copy_link.as_untranslated(),
         cover_image: EN.cover_image.as_untranslated(),
         darken: EN.darken.as_untranslated(),
+        default_payment_info: EN.default_payment_info.as_untranslated(),
         default_unlock_info: EN.default_unlock_info.as_untranslated(),
         download: EN.download.as_untranslated(),
         download_code_seems_incorrect: EN.download_code_seems_incorrect.as_untranslated(),
@@ -299,6 +302,7 @@ impl Translations {
             ("continue", &self.r#continue, false),
             ("cover_image", &self.cover_image, false),
             ("darken", &self.darken, false),
+            ("default_payment_info", &self.default_payment_info, false),
             ("default_unlock_info", &self.default_unlock_info, false),
             ("download", &self.download, false),
             ("download_code_seems_incorrect", &self.download_code_seems_incorrect, false),

@@ -4,7 +4,8 @@
 
 // Simplified Chinese, using Mandarin for pronunciation-based permalinks and PRC Official Putonghua dialect when needed for character choice
 
-use crate::{Reviewed, Translations, Unreviewed};
+use crate::Translations;
+use crate::Translation::*;
 
 pub const ZH_HANS_CN: Translations = Translations {
     audio_format_alac: Reviewed("无损压缩格式，如果你只使用苹果产品，请选择此格式而非 FLAC"),
@@ -27,7 +28,7 @@ pub const ZH_HANS_CN: Translations = Translations {
     copy: Reviewed("复制"),
     copy_link: Reviewed("复制链接"),
     cover_image: Reviewed("封面图片"),
-    default_unlock_info: Reviewed("您需要输入密码来解锁这些下载。请联系网站管理员了解如何获取密码。"),
+    default_unlock_info: Unreviewed("您需要输入密码来解锁这些下载。请联系网站管理员了解如何获取密码。"),
     download: Reviewed("下载"),
     download_code_seems_incorrect: Reviewed("下载的密码好像不正确，请检查是否有拼写错误。"),
     downloads: Reviewed("下载"),

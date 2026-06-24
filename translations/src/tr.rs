@@ -1,7 +1,8 @@
 // SPDX-FileCopyrightText: 2024-2025 atomkarinca
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-use crate::{Reviewed, Translations, Unreviewed};
+use crate::Translations;
+use crate::Translation::*;
 
 pub const TR: Translations = Translations {
     audio_format_alac: Reviewed("Kayıpsız ve sıkıştırılmış, eğer yalnızca Apple ürünleri kullanıyorsanız FLAC yerine bunu seçin"),
@@ -24,7 +25,7 @@ pub const TR: Translations = Translations {
     confirm: Reviewed("Onayla"),
     r#continue: Reviewed("Devam et"),
     cover_image: Reviewed("Albüm Kapağı"),
-    default_unlock_info: Reviewed("Bu indirmelere ulaşmak için kod girişi yapmanız gerekiyor. Site yöneticilerine danışarak buna ulaşabilirsiniz."),
+    default_unlock_info: Unreviewed("Bu indirmelere ulaşmak için kod girişi yapmanız gerekiyor. Site yöneticilerine danışarak buna ulaşabilirsiniz."),
     download: Reviewed("İndir"),
     download_code_seems_incorrect: Reviewed("İndirme kodu yanlış görünüyor, lütfen yazım hatası olup olmadığını kontrol edin."),
     downloads: Reviewed("İndirelenler"),

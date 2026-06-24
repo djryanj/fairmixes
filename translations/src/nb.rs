@@ -1,7 +1,8 @@
 // SPDX-FileCopyrightText: 2023 Harald Eilertsen
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-use super::{Reviewed, Translations, Unreviewed};
+use crate::Translations;
+use crate::Translation::*;
 
 pub const NB: Translations = Translations {
     audio_format_alac: Reviewed("Tapsfritt og komprimert, velg dette over FLAC dersom du kun bruker Apple produkter"),
@@ -24,7 +25,7 @@ pub const NB: Translations = Translations {
     confirm: Reviewed("Bekreft"),
     r#continue: Reviewed("Fortsett"),
     cover_image: Reviewed("Omslagsbilde"),
-    default_unlock_info: Reviewed("Du må skrive inn en kode for å få lastet ned disse filene. Spør sidens administratorer for hvordan du kan få en."),
+    default_unlock_info: Unreviewed("Du må skrive inn en kode for å få lastet ned disse filene. Spør sidens administratorer for hvordan du kan få en."),
     download_code_seems_incorrect: Reviewed("Koden for å låse opp er ikke riktig, sjekk om du har noen skrivefeil."),
     download: Reviewed("Last ned"),
     downloads: Reviewed("Nedlastinger"),

@@ -3,7 +3,8 @@
 // SPDX-FileCopyrightText: 2024 Miró Allard
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-use super::{Reviewed, Translations, Unreviewed};
+use crate::Translations;
+use crate::Translation::*;
 
 pub const SV: Translations = Translations {
     audio_format_alac: Reviewed("Förlustfri komprimering, om du uteslutande använder Apple-produkter, välj detta format till förmån för FLAC"),
@@ -26,7 +27,7 @@ pub const SV: Translations = Translations {
     confirm: Reviewed("Bekräfta"),
     r#continue: Reviewed("Fortsätt"),
     cover_image: Reviewed("Omslagsbild"),
-    default_unlock_info: Reviewed("Du behöver ange en kod för att ha tillgång till nedladdningar. Fråga sidutvecklarna om hur en sådan erhålles."),
+    default_unlock_info: Unreviewed("Du behöver ange en kod för att ha tillgång till nedladdningar. Fråga sidutvecklarna om hur en sådan erhålles."),
     download: Reviewed("Ladda ned"),
     download_code_seems_incorrect: Reviewed("Upplåsningskoden verkar vara felaktig, var vänlig kontrollera stavfel."),
     downloads: Reviewed("Nedladdningar"),

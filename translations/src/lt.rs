@@ -1,7 +1,8 @@
 // SPDX-FileCopyrightText: 2024-2026 Vac
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-use crate::{Reviewed, Translations, Unreviewed};
+use crate::Translations;
+use crate::Translation::*;
 
 pub const LT: Translations = Translations {
     audio_format_alac: Reviewed("Nenuostolingas ir suglaudintas. Jei naudojate tik „Apple“ produktus, rinkitės šį, o ne FLAC."),
@@ -25,7 +26,7 @@ pub const LT: Translations = Translations {
     copy_link: Reviewed("Kopijuoti nuorodą"),
     copied: Reviewed("Nukopijuota"),
     cover_image: Reviewed("Viršelio vaizdas"),
-    default_unlock_info: Reviewed("Reikia įvesti kodą, kad atrakintumėte šiuos atsisiuntimus. Klauskite svetainės operatorių, kaip jį gauti."),
+    default_unlock_info: Unreviewed("Reikia įvesti kodą, kad atrakintumėte šiuos atsisiuntimus. Klauskite svetainės operatorių, kaip jį gauti."),
     download: Reviewed("Atsisiųsti"),
     download_code_seems_incorrect: Reviewed("Atrodo, kad atsisiuntimo kodas neteisingas. Patikrinkite, ar nėra rašybos klaidų."),
     downloads: Reviewed("Atsisiuntimai"),

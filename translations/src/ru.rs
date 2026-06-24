@@ -1,7 +1,8 @@
 // SPDX-FileCopyrightText: 2024 wileyfoxyx
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-use super::{Reviewed, Translations, Unreviewed};
+use crate::Translations;
+use crate::Translation::*;
 
 pub const RU: Translations = Translations {
     audio_format_alac: Reviewed("Сжатый файл без потери качества. Если вы используете продукты Apple, выберите этот формат вместо FLAC"),
@@ -24,7 +25,7 @@ pub const RU: Translations = Translations {
     copy: Reviewed("Копировать"),
     copy_link: Reviewed("Копировать ссылку"),
     cover_image: Reviewed("Обложка"),
-    default_unlock_info: Reviewed("Введите код, чтобы разблокировать загрузки. Узнайте у операторов сайта, как его получить."),
+    default_unlock_info: Unreviewed("Введите код, чтобы разблокировать загрузки. Узнайте у операторов сайта, как его получить."),
     download: Reviewed("Загрузить"),
     download_code_seems_incorrect: Unreviewed("Похоже, что код открытия неверен. Пожалуйста, проверьте его корректность."),
     downloads: Reviewed("Загрузки"),

@@ -276,52 +276,50 @@ pub fn render_track(
                 ffs::write(download_page_dir.join("index.html"), &download_html)?;
             }
             DownloadAccessBundle::Paycurtain { payment_info, price } => {
-                if let Some(payment_info) = payment_info {
-                    let t_purchase_permalink = *build.locale.translations.purchase_permalink;
-                    let purchase_page_hash = hash_with_salt(&site.url_salt, |hasher| {
-                        track.permalink.hash(hasher);
-                        t_purchase_permalink.hash(hasher);
-                    });
+                let t_purchase_permalink = *build.locale.translations.purchase_permalink;
+                let purchase_page_hash = hash_with_salt(&site.url_salt, |hasher| {
+                    track.permalink.hash(hasher);
+                    t_purchase_permalink.hash(hasher);
+                });
 
-                    let purchase_page_dir = track_dir
-                        .join(t_purchase_permalink)
-                        .join(purchase_page_hash);
+                let purchase_page_dir = track_dir
+                    .join(t_purchase_permalink)
+                    .join(purchase_page_hash);
 
-                    ffs::create_dir_all(&purchase_page_dir)?;
+                ffs::create_dir_all(&purchase_page_dir)?;
 
-                    let purchase_html = track_purchase_html(
-                        build,
-                        payment_info,
-                        price,
-                        multitrack,
-                        site,
-                        track
-                    );
+                let purchase_html = track_purchase_html(
+                    build,
+                    payment_info.as_deref(),
+                    price,
+                    multitrack,
+                    site,
+                    track
+                );
 
-                    ffs::write(purchase_page_dir.join("index.html"), &purchase_html)?;
+                ffs::write(purchase_page_dir.join("index.html"), &purchase_html)?;
 
-                    let t_downloads_permalink = *build.locale.translations.downloads_permalink;
+                let t_downloads_permalink = *build.locale.translations.downloads_permalink;
 
-                    let download_page_hash = hash_with_salt(&site.url_salt, |hasher| {
-                        track.permalink.hash(hasher);
-                        t_downloads_permalink.hash(hasher);
-                    });
+                let download_page_hash = hash_with_salt(&site.url_salt, |hasher| {
+                    track.permalink.hash(hasher);
+                    t_downloads_permalink.hash(hasher);
+                });
 
-                    let download_page_dir = track_dir
-                        .join(t_downloads_permalink)
-                        .join(download_page_hash);
+                let download_page_dir = track_dir
+                    .join(t_downloads_permalink)
+                    .join(download_page_hash);
 
-                    ffs::create_dir_all(&download_page_dir)?;
+                ffs::create_dir_all(&download_page_dir)?;
 
-                    let download_html = track_download_html(
-                        build,
-                        multitrack,
-                        site,
-                        track
-                    );
+                let download_html = track_download_html(
+                    build,
+                    multitrack,
+                    site,
+                    track
+                );
 
-                    ffs::write(download_page_dir.join("index.html"), &download_html)?;
-                }
+                ffs::write(download_page_dir.join("index.html"), &download_html)?;
             }
         }
     }

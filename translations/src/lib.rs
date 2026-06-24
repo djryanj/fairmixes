@@ -52,9 +52,7 @@ pub use uk::UK;
 pub use zh_hans_cn::ZH_HANS_CN;
 pub use zh_hant_tw::ZH_HANT_TW;
 
-use translation::Translation;
-
-pub use translation::Translation::{Reviewed, Unreviewed, Untranslated};
+pub use translation::Translation;
 pub use translations::Translations;
 
 pub fn all_languages() -> Vec<LabelledTranslations> {

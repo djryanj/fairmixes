@@ -2,7 +2,8 @@
 // SPDX-FileCopyrightText: 2025 Elx Cat
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-use crate::{Reviewed, Translations, Unreviewed};
+use crate::Translations;
+use crate::Translation::*;
 
 pub const CA: Translations = Translations {
     audio_format_alac: Reviewed("Sense pèrdues i comprimit, si utilitzeu exclusivament productes d'Apple, trieu-lo per sobre de FLAC"),
@@ -25,7 +26,7 @@ pub const CA: Translations = Translations {
     copy: Reviewed("Copiar"),
     copy_link: Reviewed("Copiar enllaç"),
     cover_image: Reviewed("Imatge de portada"),
-    default_unlock_info: Reviewed("Heu d'introduir un codi per desbloquejar aquestes baixades. Pregunteu als operadors del lloc com obtenir-ne un."),
+    default_unlock_info: Unreviewed("Heu d'introduir un codi per desbloquejar aquestes baixades. Pregunteu als operadors del lloc com obtenir-ne un."),
     download: Reviewed("Descarregar"),
     download_code_seems_incorrect: Reviewed("El codi de descàrrega sembla incorrecte, si us plau, comproveu si hi ha errors tipogràfics."),
     downloads: Reviewed("Baixades"),

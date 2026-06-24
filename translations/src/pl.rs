@@ -3,7 +3,8 @@
 // SPDX-FileCopyrightText: 2024 Damian Szetela
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-use super::{Reviewed, Translations, Unreviewed};
+use crate::Translations;
+use crate::Translation::*;
 
 pub const PL: Translations = Translations {
     audio_format_alac: Reviewed("Bezstratne i skompresowane, jesli używasz tylko produtów Apple, to wybierz ten format zamiast FLAC"),
@@ -26,7 +27,7 @@ pub const PL: Translations = Translations {
     confirm: Reviewed("Potwierdź"),
     r#continue: Reviewed("Kontynuuj"),
     cover_image: Reviewed("Okładka"),
-    default_unlock_info: Reviewed("Musisz podać kod aby odblokować to pobieranie. Spytaj osobę administrującą stronę jak go otrzymać."),
+    default_unlock_info: Unreviewed("Musisz podać kod aby odblokować to pobieranie. Spytaj osobę administrującą stronę jak go otrzymać."),
     download: Reviewed("Pobierz"),
     download_code_seems_incorrect: Unreviewed("Kod do odblokowania nie jest prawidłowy, sprawdź literówki."),
     downloads: Reviewed("Pobrane"),

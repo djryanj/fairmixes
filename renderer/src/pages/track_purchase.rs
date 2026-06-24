@@ -34,7 +34,7 @@ use crate::widgets::compact_track_identifier;
 /// Renders content for pages found under /[track_permalink]/[purchase_permalink]/[hash]/index.html
 pub fn track_purchase_html(
     build: &Build,
-    payment_info: &str,
+    payment_info: Option<&str>,
     price: &Price,
     multitrack: Option<&ProcMultitrack>,
     site: &ProcSite,
@@ -141,6 +141,8 @@ pub fn track_purchase_html(
     } else {
         r_formats = String::new();
     };
+
+    let payment_info = payment_info.unwrap_or(&translations.default_payment_info);
 
     let t_available_formats = &translations.available_formats;
     let t_confirm = &translations.confirm;

@@ -1,7 +1,8 @@
 // SPDX-FileCopyrightText: 2025 Kari Smolander
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-use super::{Reviewed, Translations, Unreviewed};
+use crate::Translations;
+use crate::Translation::*;
 
 pub const FI: Translations = Translations {
     audio_format_alac: Reviewed("Häviötön ja pakattu. Jos käytät vain Applen tuotteita, valitse tämä FLAC:n sijaan"),
@@ -24,7 +25,7 @@ pub const FI: Translations = Translations {
     copy: Reviewed("Kopioi"),
     copy_link: Reviewed("Linkki kopiointiin"),
     cover_image: Reviewed("Kansikuva"),
-    default_unlock_info: Reviewed("Ladataksesi syötä koodi. Kysy ylläpitäjältä miten sellaisen saa."),
+    default_unlock_info: Unreviewed("Ladataksesi syötä koodi. Kysy ylläpitäjältä miten sellaisen saa."),
     download: Reviewed("Lataa"),
     download_code_seems_incorrect: Reviewed("Latauskoodi ei ole oikea. Tarkista kirjoitusvirheet."),
     downloads: Reviewed("Lataukset"),

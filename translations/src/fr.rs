@@ -6,7 +6,8 @@
 // SPDX-FileCopyrightText: 2023 Deborah Pickett
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-use super::{Reviewed, Translations, Unreviewed};
+use crate::Translations;
+use crate::Translation::*;
 
 pub const FR: Translations = Translations {
     audio_format_alac: Reviewed("Sans perte et compressé. Si vous nous n'utilisez que des produits Apple, utilisez ce format plutôt que FLAC"),
@@ -30,7 +31,7 @@ pub const FR: Translations = Translations {
     confirm: Reviewed("Confirmer"),
     r#continue: Reviewed("Continuer"),
     cover_image: Reviewed("Image de couverture"),
-    default_unlock_info: Reviewed("Vous devez entrer un code pour déverrouiller ces téléchargements. Demandez au gestionnaire du site comment en obtenir un."),
+    default_unlock_info: Unreviewed("Vous devez entrer un code pour déverrouiller ces téléchargements. Demandez au gestionnaire du site comment en obtenir un."),
     download: Reviewed("Télécharger"),
     download_code_seems_incorrect: Reviewed("Le code de téléchargement semble être incorrect, veuillez vérifier les fautes de frappe."),
     downloads: Reviewed("Téléchargements"),

@@ -1,7 +1,8 @@
 // SPDX-FileCopyrightText: 2024 DURAD
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-use super::{Reviewed, Translations, Unreviewed};
+use crate::Translations;
+use crate::Translation::*;
 
 pub const SR_CYRL: Translations = Translations {
     audio_format_alac: Reviewed("Без губитака и компресовано, одаберите уместо FLAC формата уколико користите искључиво Apple производе"),
@@ -23,7 +24,7 @@ pub const SR_CYRL: Translations = Translations {
     copy: Reviewed("Копирајте"),
     copy_link: Reviewed("Копирајте адресу"),
     cover_image: Reviewed("Слика омота"),
-    default_unlock_info: Reviewed("Морате да унесете код зарад откључавања могућности за преузимање. Консултујте власнике презентације да сазнате како."),
+    default_unlock_info: Unreviewed("Морате да унесете код зарад откључавања могућности за преузимање. Консултујте власнике презентације да сазнате како."),
     download: Reviewed("Преузимања"),
     download_code_seems_incorrect: Unreviewed("Код за откључавање није исправан, проверите уписани код"),
     downloads: Reviewed("Преузимања"),
