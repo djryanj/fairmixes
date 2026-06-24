@@ -594,24 +594,31 @@ impl ProcSiteAsset {
 }
 
 impl ProcSiteMetadata {
-    pub fn from(site_metadata: &SiteMetadata) -> ProcSiteMetadata {
+    pub fn from(
+        site_assets: &[SiteAsset],
+        site_metadata: &SiteMetadata
+    ) -> ProcSiteMetadata {
         let tokens = site_metadata.tokens
             .iter()
             .map(|token| {
                 match token {
-                    SiteMetadataToken::ResolvedSiteAsset { filename, hash } => {
-                        ProcSiteMetadataToken::SiteAsset {
-                            filename: filename.clone(),
-                            hash: hash.clone()
-                        }
-                    }
                     SiteMetadataToken::Markup(markup) => {
                         ProcSiteMetadataToken::Markup(markup.clone())
                     }
-                    SiteMetadataToken::UnresolvedSiteAsset(_) => {
-                        // No unresolved tokens should be left when this is called.
-                        // (responsibility of the caller)
-                        unimplemented!()
+                    SiteMetadataToken::FileReference(filename) => {
+                        let hash = if let Some(site_asset) = site_assets
+                            .iter()
+                            .find(|site_asset| site_asset.filename == *filename)
+                        {
+                            site_asset.hash.as_url_safe_base64()
+                        } else {
+                            String::new()
+                        };
+
+                        ProcSiteMetadataToken::SiteAsset {
+                            filename: filename.clone(),
+                            hash
+                        }
                     }
                 }
             })

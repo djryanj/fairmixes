@@ -1,10 +1,14 @@
 // SPDX-FileCopyrightText: 2025-2026 Simon Repp
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-use std::mem;
 use std::path::PathBuf;
 
-use crate::SourceHash;
+use crate::{
+    Error,
+    SiteCheck,
+    SourceHash,
+    SourcePath
+};
 
 #[derive(Clone, Debug)]
 pub struct SiteAsset {
@@ -24,18 +28,11 @@ pub struct SiteMetadata {
 
 #[derive(Clone, Debug)]
 pub enum SiteMetadataToken {
-    Markup(String),
-    ResolvedSiteAsset {
-        filename: String,
-        hash: String
-    },
-    /// At parse-time we store references to assets (like "{{custom.css}}") as
-    /// unresolved markers that only indicate the filename that needs to be
-    /// looked up later. When we validate all filename references, we replace
-    /// UnresolvedSiteAsset tokens with ResolvedSiteAsset tokens, which
-    /// contain the actually written filename in the build directory and a
-    /// hash based on their content (used for cache invalidation).
-    UnresolvedSiteAsset(String)
+    // At parse-time we store references to assets (like "{{custom.css}}") as
+    // reference tokens that indicate the filename that needs to be looked up
+    // later.
+    FileReference(String),
+    Markup(String)
 }
 
 impl SiteAsset {
@@ -58,11 +55,36 @@ impl SiteAsset {
 }
 
 impl SiteMetadata {
+    /// Checks if all referenced filenames in the site metadata can be
+    /// resolved, collects errors for all failures.
+    pub fn check_filename_references(
+        &self,
+        assets: &[SiteAsset],
+        site_check: &mut SiteCheck
+    ) {
+        for token in &self.tokens {
+            if let SiteMetadataToken::FileReference(filename) = token {
+                if !assets
+                    .iter()
+                    .any(|site_asset| site_asset.filename == *filename)
+                {
+                    let error = format!(r#"The file "{filename}" as referenced in site.metadata could not be found among the files declared in site.assets."#);
+                    let error = Error::with_source_path(
+                        SourcePath::root_path(),
+                        error
+                    );
+
+                    site_check.error(error);
+                }
+            }
+        }
+    }
+
     /// Parses an input like e.g. "<link href="{{custom.css}}" rel="stylesheet">"
     /// into a sequence of tokens like e.g. ...
     ///
     /// - SiteMetadataToken::Markup("<link href=""),
-    /// - SiteMetadataToken::UnresolvedSiteAsset("custom.css")
+    /// - SiteMetadataToken::FileReference("custom.css")
     /// - SiteMetadataToken::Markup("" rel="stylesheet">")
     ///
     /// ... wrapped in a SiteMetadata struct.
@@ -99,7 +121,7 @@ impl SiteMetadata {
                 return Err(String::from(r#"Empty filename between "{{" and "}}" braces"#));
             }
 
-            tokens.push(SiteMetadataToken::UnresolvedSiteAsset(filename.to_string()));
+            tokens.push(SiteMetadataToken::FileReference(filename.to_string()));
 
             if !trailing_markup.is_empty() {
                 tokens.push(SiteMetadataToken::Markup(trailing_markup.to_string()));
@@ -107,33 +129,6 @@ impl SiteMetadata {
         }
 
         Ok(SiteMetadata { tokens })
-    }
-
-    /// Returns Ok(()) if all referenced filenames in the site metadata can be
-    /// resolved, otherwise returns an Err(Vec<…>) containing all missing
-    /// filenames.
-    pub fn resolve_filename_references(&mut self, site_assets: &[SiteAsset]) -> Result<(), Vec<String>> {
-        let mut missing_files = Vec::new();
-
-        for token in self.tokens.iter_mut() {
-            if let SiteMetadataToken::UnresolvedSiteAsset(filename) = token {
-                if let Some(site_asset) = site_assets
-                    .iter()
-                    .find(|site_asset| site_asset.filename == *filename) {
-                    *token = SiteMetadataToken::ResolvedSiteAsset {
-                        filename: mem::take(filename),
-                        hash: site_asset.hash.as_url_safe_base64(),
-                    }
-                } else {
-                    missing_files.push(filename.to_string());
-                }
-            }
-        }
-
-        match missing_files.is_empty() {
-            true => Ok(()),
-            false => Err(missing_files)
-        }
     }
 
     /// This it the reverse of parsing, i.e. the metadata is brought back into
@@ -157,8 +152,7 @@ impl SiteMetadataToken {
             SiteMetadataToken::Markup(markup) => markup.clone(),
             // Note that "{{{{{filename}}}}}" can be conceptually divided into
             // "{{ {{ { filename } }} }}", which resolves to "{{example.xyz}}"
-            SiteMetadataToken::ResolvedSiteAsset { filename, .. } => format!("{{{{{filename}}}}}"),
-            SiteMetadataToken::UnresolvedSiteAsset(filename) => format!("{{{{{filename}}}}}")
+            SiteMetadataToken::FileReference(filename) => format!("{{{{{filename}}}}}")
         }
     }
 }

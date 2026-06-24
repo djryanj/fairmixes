@@ -456,7 +456,6 @@ impl Site {
         self.check_image_descriptions(&mut site_check);
         self.check_permalink_collisions_and_omissions(&mut site_check);
 
-
         // Directory errors
         for dir_error in &self.dir_errors {
             let error = Error::with_source_path(
@@ -472,6 +471,11 @@ impl Site {
             &mut site_check,
             &SourcePath::root_path().join_file("site.eno")
         );
+
+        // Unresolvable file references in site.metadata
+        if let Some(metadata) = &mut self.metadata() {
+            metadata.check_filename_references(self.assets(), &mut site_check);
+        }
 
         // Collect errors on entities throughout the entire site tree
         // (those that exist within these entities in isolation)

@@ -275,7 +275,7 @@ pub fn preprocess<R: Reporter>(
         .collect();
 
     let site_metadata = site.metadata()
-        .map(|site_metadata| ProcSiteMetadata::from(site_metadata));
+        .map(|site_metadata| ProcSiteMetadata::from(site.assets(), site_metadata));
 
     let mut proc_site = ProcSite {
         artist_attribution: site.artist_attribution(),
