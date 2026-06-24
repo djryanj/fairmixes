@@ -806,11 +806,6 @@ impl Cache {
 
         cover_generator.hash(&mut hasher);
 
-        // TODO: Integrate back into signature (dark/light lines/background?)
-        // release.theme.base.hash(&mut hasher);
-        // Later update: Maybe we want to decouple cover generator from theme
-        // entirely (also going towards more excentric, colorful, ... generators)
-
         for track in tracks {
             if let Some(audio_view) = &track.audio_view {
                 audio_view.hash.hash(&mut hasher);

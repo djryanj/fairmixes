@@ -317,8 +317,7 @@ impl Deref for ImageDescription {
 impl InvalidOptionError {
     // TODO: PoC passing and using language/translations here (sometime, not first priority)
     pub fn render(&self, key: &str, scope: &DerivedScope) -> String {
-        // TODO: Further flesh out message generation, just very rough
-        // prototyping so far
+        // TODO: Further flesh out message generation, just roughly prototyped so far
         match self {
             InvalidOptionError::BadValue { allowed_values } => {
                 let allowed_values = allowed_values.join(", ");

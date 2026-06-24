@@ -432,9 +432,6 @@ fn handle(args: ArgMatches) -> ExitCode {
                     let cache_dir = context.cache_dir.display();
                     let site_dir = context.site_dir.display();
 
-                    // TODO: io errors in preprocessing might come from different
-                    // areas (cache, site, build dir), it would be great if we
-                    // concretely pinpointed to the exact source
                     let message = formatdoc!("
                         Preprocessing the site failed due to an io error ({error}).
                         This means that a file or folder operation inside the site,  cache or build directory failed.
@@ -512,7 +509,6 @@ fn handle(args: ArgMatches) -> ExitCode {
         }
         PostBuildAction::Preview { ip, port } => {
             if proc_site.clean_urls || theming_widget {
-                // TODO: Handle error instead of unwrapping
                 // Here we serve the preview through an actual http server. In
                 // the case of clean urls, so that /foo/ gets resolved
                 // to /foo/index.html. In the case of the theming widget,

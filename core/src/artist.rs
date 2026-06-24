@@ -398,10 +398,6 @@ impl Artist {
             }
         }
 
-        // TODO: Here we used to "imperatively" warn about a missing image
-        // description, now we need to do it afterwards. Check if we already
-        // do, otherwise implement.
-
         for dir_path in &fair_dir.dirs {
             let idle_subdir = IdleSubdir::read(
                 context,
