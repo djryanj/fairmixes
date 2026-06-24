@@ -55,7 +55,7 @@ impl From<&Origin> for OriginData {
             source_path: source_path_string,
             r#type
         }
-     }
+    }
 }
 
 impl From<&Scope> for OriginScope {
@@ -71,5 +71,5 @@ impl From<&Scope> for OriginScope {
             Scope::Track => OriginScope::Track,
             Scope::Universal => OriginScope::Universal
         }
-     }
+    }
 }

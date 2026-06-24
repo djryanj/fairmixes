@@ -58,10 +58,15 @@ export component EditorWindow inherits Window {
                 title: @tr("Preprocess");
             }
             MenuItem {
-                activated => EditorActions.build();
+                activated => EditorActions.build(false);
                 enabled: EditorState.active_mode == ActiveMode.Edit;
                 shortcut: @keys(Control+B);
                 title: @tr("Build");
+            }
+            MenuItem {
+                activated => EditorActions.build(true);
+                enabled: EditorState.active_mode == ActiveMode.Edit;
+                title: @tr("Build with Theming Widget");
             }
             MenuItem {
                 activated => EditorActions.preview();
@@ -143,7 +148,7 @@ export component EditorWindow inherits Window {
 
     FocusScope {
         KeyBinding {
-            activated => EditorActions.build();
+            activated => EditorActions.build(false);
             keys: @keys(Control+B);
         }
         KeyBinding {

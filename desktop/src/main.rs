@@ -40,7 +40,7 @@ mod watcher;
 use editor_config::EditorConfig;
 use from_editor::FromEditor;
 use from_editor_extended::FromEditorExtended;
-use gui_context::GuiContext;
+use gui_context::{GuiContext, LastBuild};
 use gui_reporter::{GuiReporterReceiver, GuiReporterSender};
 use gui_reporter::gui_reporter;
 use launcher_config::LauncherConfig;

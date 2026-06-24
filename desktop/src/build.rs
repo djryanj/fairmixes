@@ -4,15 +4,15 @@
 use std::sync::Arc;
 use std::thread;
 
-use chrono::{DateTime, Utc};
+use chrono::Utc;
 use indoc::{formatdoc, indoc};
 use slint::ComponentHandle;
 
 use faircamp_core::PreprocessingError;
-use faircamp_renderer::Stats;
 
 use crate::{
     ActiveMode,
+    DashboardData,
     EditorActions,
     EditorState,
     EditorWindow,
@@ -30,7 +30,7 @@ pub fn bind_build(
 
     let gui_context = Arc::clone(gui_context);
 
-    editor_actions.on_build(move || {
+    editor_actions.on_build(move |theming_widget| {
         let editor_window = editor_window_weak.unwrap();
         let editor_state = editor_window.global::<EditorState>();
 
@@ -114,7 +114,6 @@ pub fn bind_build(
             };
 
             let debug_translations = false;
-            let theming_widget = false;
 
             // Rendering itself can fail when the filenames of user assets collide
             // with assets used by faircamp.
@@ -125,7 +124,15 @@ pub fn bind_build(
                 &proc_site,
                 theming_widget
             ) {
-                Ok(stats) => print_stats(invocation_time, stats),
+                Ok(stats) => {
+                    let server_required = proc_site.clean_urls || theming_widget;
+
+                    gui_context.register_last_build(
+                        invocation_time,
+                        server_required,
+                        stats
+                    );
+                }
                 Err(err) => {
                     let message = formatdoc!("
                         Rendering failed due to an error:
@@ -140,14 +147,22 @@ pub fn bind_build(
                 }
             }
 
-            let editor_window_weak_clone = editor_window_weak.clone();
-            let enable_edit_mode_and_set_previewable = move || {
-                let editor_window = editor_window_weak_clone.unwrap();
-                let editor_state = editor_window.global::<EditorState>();
+            let enable_edit_mode_and_set_previewable = {
+                let editor_window_weak = editor_window_weak.clone();
+                let gui_context = Arc::clone(&gui_context);
+                let site = Arc::clone(&site);
 
-                editor_state.set_active_mode(ActiveMode::Edit);
-                editor_state.set_previewable(true);
-                editor_window.invoke_notify_built();
+                move || {
+                    let editor_window = editor_window_weak.unwrap();
+                    let editor_state = editor_window.global::<EditorState>();
+
+                    let dashboard_data = DashboardData::from(&gui_context, &site);
+
+                    editor_state.set_dashboard(dashboard_data);
+                    editor_state.set_active_mode(ActiveMode::Edit);
+                    editor_state.set_previewable(true);
+                    editor_window.invoke_notify_built();
+                }
             };
 
             if let Err(err) = gui_context.cache.lock().unwrap().optimize(
@@ -181,22 +196,4 @@ pub fn bind_build(
             }
         });
     });
-}
-
-pub fn print_stats(
-    invocation_time: DateTime<Utc>,
-    stats: Stats,
-) {
-    let elapsed_time_delta = Utc::now().signed_duration_since(invocation_time);
-
-    let elapsed_time_string = if elapsed_time_delta.num_seconds() == 0 {
-        format!("{} milliseconds", elapsed_time_delta.num_milliseconds())
-    } else if elapsed_time_delta.num_minutes() == 0 {
-        format!("{} seconds", elapsed_time_delta.num_seconds())
-    } else {
-        format!("{} minutes", elapsed_time_delta.num_minutes())
-    };
-
-    println!("{}", &stats.to_string());
-    println!("Build finished in {}", elapsed_time_string);
 }

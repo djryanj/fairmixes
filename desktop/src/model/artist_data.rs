@@ -46,5 +46,5 @@ impl From<&Artist> for ArtistData {
             source_path,
             unrecognized_settings: ModelRc::from(Rc::new(VecModel::from(unrecognized_settings)))
         }
-     }
+    }
 }

@@ -6,6 +6,7 @@ use std::sync::{Arc, Mutex};
 use std::sync::mpsc::{Receiver, Sender};
 use std::sync::mpsc::channel;
 
+use chrono::{DateTime, Utc};
 use indoc::formatdoc;
 use slint::Weak;
 
@@ -26,6 +27,7 @@ use faircamp_core::{
     UpdateError
 };
 use faircamp_core::server;
+use faircamp_renderer::Stats;
 
 use crate::{
     EditorConfig,
@@ -40,10 +42,18 @@ pub struct GuiContext {
     pub context: Context,
     pub editor_config: Arc<Mutex<EditorConfig>>,
     pub editor_window_weak: Weak<EditorWindow>,
+    pub last_build: Mutex<Option<LastBuild>>,
     pub processing: Processing<GuiReporterSender>,
     preview_server_url: Mutex<Option<String>>,
     site: Mutex<Arc<Site>>,
     pub watcher_bypass_sender: Sender<WatcherBypass>
+}
+
+pub struct LastBuild {
+    pub duration: f32,
+    pub invocation_time: DateTime<Utc>,
+    pub server_required: bool,
+    pub stats: Stats
 }
 
 impl GuiContext {
@@ -92,6 +102,7 @@ impl GuiContext {
             context,
             editor_config,
             editor_window_weak,
+            last_build: Mutex::new(None),
             preview_server_url: Mutex::new(None),
             processing,
             site,
@@ -109,6 +120,26 @@ impl GuiContext {
     /// version.
     pub fn replace_site(&self, site_new: Site) {
         *self.site.lock().unwrap() = Arc::new(site_new);
+    }
+
+    pub fn register_last_build(
+        &self,
+        invocation_time: DateTime<Utc>,
+        server_required: bool,
+        stats: Stats
+    ) {
+        let duration = Utc::now()
+            .signed_duration_since(invocation_time)
+            .as_seconds_f32();
+
+        let last_build = LastBuild {
+            duration,
+            invocation_time,
+            server_required,
+            stats
+        };
+
+        self.last_build.lock().unwrap().replace(last_build);
     }
 
     /// Briefly acquires exclusive access to the site mutex to return a

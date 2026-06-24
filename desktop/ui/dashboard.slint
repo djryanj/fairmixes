@@ -4,11 +4,57 @@
 import { EditorState } from "editor/editor_state.slint";
 import { Pane, PaneInner, Section } from "pane.slint";
 
-// TODO: Stats (?)
-
 export component Dashboard inherits Rectangle {
+    function formatDuration(duration: float) -> string {
+        if duration < 1 {
+            @tr("{} milliseconds", duration * 1000)
+        } else if duration < 60 {
+            @tr("{} seconds", duration)
+        } else {
+            @tr("{} minutes", duration / 60)
+        }
+    }
+
     Pane {
         PaneInner {
+            if EditorState.dashboard.last_build.data_available : VerticalLayout {
+                spacing: 1rem;
+
+                Section {
+                    title: @tr("Last Build");
+                }
+
+                HorizontalLayout {
+                    alignment: start;
+                    spacing: 1rem;
+
+                    Text {
+                        font-weight: 600;
+                        text: @tr("Started");
+                    }
+
+                    Text {
+                        text: EditorState.dashboard.last_build.invocation_time;
+                    }
+                }
+
+                HorizontalLayout {
+                    alignment: start;
+                    spacing: 1rem;
+
+                    Text {
+                        font-weight: 600;
+                        text: @tr("Duration");
+                    }
+
+                    Text {
+                        text: formatDuration(EditorState.dashboard.last_build.duration);
+                    }
+                }
+
+                // TODO: Stats
+            }
+
             if EditorState.dashboard.criticals.length > 0 : VerticalLayout {
                 spacing: 1rem;
 

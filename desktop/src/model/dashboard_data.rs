@@ -10,10 +10,13 @@ use slint::{
 
 use faircamp_core::Site;
 
-use crate::DashboardData;
+use crate::{DashboardData, GuiContext, LastBuildData};
 
 impl DashboardData {
-     pub fn from(site: &Site) -> DashboardData {
+     pub fn from(
+        gui_context: &GuiContext,
+        site: &Site
+    ) -> DashboardData {
         let check = site.check();
 
         let criticals = check.criticals
@@ -38,11 +41,18 @@ impl DashboardData {
             .map(|warning| warning.into())
             .collect::<Vec<_>>();
 
+        let last_build = if let Some(last_build) = &*gui_context.last_build.lock().unwrap() {
+            LastBuildData::from(last_build)
+        } else {
+            LastBuildData::none()
+        };
+
         DashboardData {
             criticals: ModelRc::from(Rc::new(VecModel::from(criticals))),
             errors: ModelRc::from(Rc::new(VecModel::from(errors))),
+            last_build,
             recommendations: ModelRc::from(Rc::new(VecModel::from(recommendations))),
             warnings: ModelRc::from(Rc::new(VecModel::from(warnings)))
         }
-     }
+    }
 }

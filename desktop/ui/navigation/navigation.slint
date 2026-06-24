@@ -31,7 +31,7 @@ component BuildPanel inherits VerticalLayout {
         spacing: 0.5rem;
 
         Button {
-            clicked => EditorActions.build();
+            clicked => EditorActions.build(false);
             horizontal-stretch: 0.8;
             text: @tr("Build");
         }

@@ -7,24 +7,24 @@ use crate::GuiContext;
 use crate::popup;
 
 pub fn preview(gui_context: &GuiContext) {
-    let site = gui_context.site_ref();
+    let server_required = gui_context.last_build.lock().unwrap()
+        .as_ref()
+        .unwrap()
+        .server_required;
 
-    // TODO: Unmock/follow up
-    let theming_widget = false;
-
-    if site.clean_urls() || theming_widget {
-    	let preview_url = match gui_context.preview_server_url() {
-    		Some(url) => url,
-    		None => {
-    			match gui_context.start_preview_server() {
-    				Ok(url) => url,
-    				Err(error) => {
-            			popup::spawn_from_side_thread(&error);
-            			return;
-    				}
-    			}
-    		}
-    	};
+    if server_required {
+        let preview_url = match gui_context.preview_server_url() {
+            Some(url) => url,
+            None => {
+                match gui_context.start_preview_server() {
+                    Ok(url) => url,
+                    Err(error) => {
+                        popup::spawn_from_side_thread(&error);
+                        return;
+                    }
+                }
+            }
+        };
 
         if webbrowser::open(&preview_url).is_err() {
             let message = formatdoc!("
@@ -36,9 +36,8 @@ pub fn preview(gui_context: &GuiContext) {
             return;
         }
     } else {
-        // We don't need an actively running server to preview a build
-        // without clean urls, we can just open everything directly in
-        // a browser.
+        // Our last build did not have clean urls or the theming widget
+        // enabled, so we can just open it directly in the browser
         let local_file_url = gui_context.context.build_dir.join("index.html");
         let url = local_file_url.to_string_lossy();
 

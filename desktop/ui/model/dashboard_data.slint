@@ -1,9 +1,16 @@
 // SPDX-FileCopyrightText: 2026 Simon Repp
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+export struct LastBuildData {
+	data_available: bool,
+	duration: float,
+	invocation_time: string
+}
+
 export struct DashboardData {
 	criticals: [string],
 	errors: [string],
+	last_build: LastBuildData,
 	recommendations: [string],
 	warnings: [string]
 }

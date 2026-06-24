@@ -4,7 +4,7 @@
 import { ActivePane, ActiveSection, NavigationMode } from "model.slint";
 
 export global EditorActions {
-    callback build;
+    callback build(theming_widget: bool);
     callback cancel_build;
     callback close;
     callback create_artist;

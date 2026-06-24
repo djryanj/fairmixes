@@ -14,6 +14,7 @@ mod id;
 mod invalid_dir_data;
 mod invalid_option_data;
 mod labels_and_values_data;
+mod last_build_data;
 mod multitrack_data;
 mod multitrack_defaults_data;
 mod multitrack_settings_data;
