@@ -43,6 +43,23 @@ export component EditorWindow inherits Window {
             title: @tr("Site");
 
             MenuItem {
+                activated => EditorActions.open_site_dir();
+                title: @tr("Site Directory");
+            }
+
+            MenuItem {
+                activated => EditorActions.open_build_dir();
+                title: @tr("Build Directory");
+            }
+
+            MenuItem {
+                activated => EditorActions.open_cache_dir();
+                title: @tr("Cache Directory");
+            }
+
+            MenuSeparator {}
+
+            MenuItem {
                 activated => EditorActions.close();
                 shortcut: @keys(Control+Q);
                 title: @tr("Close");
@@ -57,24 +74,29 @@ export component EditorWindow inherits Window {
                 shortcut: @keys(Control+Shift+B);
                 title: @tr("Preprocess");
             }
+
             MenuItem {
                 activated => EditorActions.build(false);
                 enabled: EditorState.mode == EditorMode.Edit;
                 shortcut: @keys(Control+B);
                 title: @tr("Build");
             }
+
             MenuItem {
                 activated => EditorActions.build(true);
                 enabled: EditorState.mode == EditorMode.Edit;
                 title: @tr("Build with Theming Widget");
             }
+
             MenuItem {
                 activated => EditorActions.preview();
                 enabled: EditorState.mode == EditorMode.Edit && EditorState.previewable;
                 shortcut: @keys(Control+P);
                 title: @tr("Preview");
             }
+
             MenuSeparator {}
+
             MenuItem {
                 activated => EditorActions.set_auto_preview(!EditorState.auto_preview);
                 checked: EditorState.auto_preview;
@@ -90,7 +112,9 @@ export component EditorWindow inherits Window {
                 shortcut: @keys(Control+L);
                 title: @tr("Log");
             }
+
             MenuSeparator {}
+
             MenuItem {
                 checked: EditorState.navigation_mode == NavigationMode.Flat;
                 enabled: EditorState.mode == EditorMode.Edit;
@@ -102,6 +126,7 @@ export component EditorWindow inherits Window {
                     }
                 }
             }
+
             MenuItem {
                 checked: EditorState.navigation_mode == NavigationMode.Tree;
                 enabled: EditorState.mode == EditorMode.Edit;
@@ -121,24 +146,31 @@ export component EditorWindow inherits Window {
                 activated => Globals.open_url("https://faircamp.org/docs");
                 title: @tr("Documentation");
             }
+
             MenuItem {
                 activated => Globals.open_url("https://simonrepp.com/video/faircamp");
                 title: @tr("Video guides");
             }
+
             MenuItem {
                 activated => Globals.open_url("https://faircamp.org");
                 title: @tr("Website");
             }
+
             MenuSeparator {}
+
             MenuItem {
                 activated => Globals.open_url("https://ko-fi.com/simonrepp");
                 title: @tr("Donate on ko-fi");
             }
+
             MenuItem {
                 activated => Globals.open_url("https://liberapay.com/simonrepp");
                 title: @tr("Donate on Liberapay");
             }
+
             MenuSeparator {}
+
             MenuItem {
                 activated => EditorActions.show_about();
                 title: @tr("About");
@@ -151,14 +183,17 @@ export component EditorWindow inherits Window {
             activated => EditorActions.build(false);
             keys: @keys(Control+B);
         }
+
         KeyBinding {
             activated => EditorActions.close();
             keys: @keys(Control+Q);
         }
+
         KeyBinding {
             activated => EditorActions.preprocess();
             keys: @keys(Control+Shift+B);
         }
+
         KeyBinding {
             activated => {
                 if EditorState.previewable {
@@ -167,6 +202,7 @@ export component EditorWindow inherits Window {
             }
             keys: @keys(Control+P);
         }
+
         KeyBinding {
             activated => toggle_log();
             keys: @keys(Control+L);

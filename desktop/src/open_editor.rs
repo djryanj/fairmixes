@@ -151,7 +151,7 @@ pub fn open_editor(
 
         let site = Arc::new(site);
 
-        let event_loop_closure = move || {
+        let activate_editor_closure = move || {
             activate_editor_window(
                 cache,
                 context,
@@ -163,7 +163,7 @@ pub fn open_editor(
             );
         };
 
-        slint::invoke_from_event_loop(event_loop_closure).unwrap();
+        slint::invoke_from_event_loop(activate_editor_closure).unwrap();
     });
 }
 
@@ -211,6 +211,39 @@ fn activate_editor_window(
     let navigation_data = navigation_data(&gui_context.context, &site);
 
     editor_state.set_navigation(navigation_data);
+
+    {
+        let gui_context = Arc::clone(&gui_context);
+
+        editor_actions.on_open_build_dir(move || {
+            if let Err(err) = opener::open(&gui_context.context.build_dir) {
+                let message = format!("Could not open file browser: {err}");
+                popup::spawn_from_slint_thread(&message);
+            }
+        });
+    }
+
+    {
+        let gui_context = Arc::clone(&gui_context);
+
+        editor_actions.on_open_cache_dir(move || {
+            if let Err(err) = opener::open(&gui_context.context.cache_dir) {
+                let message = format!("Could not open file browser: {err}");
+                popup::spawn_from_slint_thread(&message);
+            }
+        });
+    }
+
+    {
+        let gui_context = Arc::clone(&gui_context);
+
+        editor_actions.on_open_site_dir(move || {
+            if let Err(err) = opener::open(&gui_context.context.site_dir) {
+                let message = format!("Could not open file browser: {err}");
+                popup::spawn_from_slint_thread(&message);
+            }
+        });
+    }
 
     let editor_window_weak = editor_window.as_weak();
     editor_actions.on_filter_navigation(move |query| {
