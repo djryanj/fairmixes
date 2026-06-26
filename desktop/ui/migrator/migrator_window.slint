@@ -5,7 +5,6 @@ import { Button } from "std-widgets.slint";
 
 export component MigratorWindow inherits Window {
     callback automatically_migrate;
-    callback close;
     callback open_anyway;
     callback open_migrated_site;
 
@@ -50,7 +49,7 @@ export component MigratorWindow inherits Window {
             }
 
             Button {
-                clicked => close();
+                clicked => root.close();
                 text: @tr("Cancel and close");
             }
         }
@@ -79,7 +78,7 @@ export component MigratorWindow inherits Window {
             }
 
             Button {
-                clicked => close();
+                clicked => root.close();
                 text: @tr("Close");
             }
         }

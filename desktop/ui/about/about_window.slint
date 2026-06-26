@@ -8,7 +8,6 @@ import { Link } from "link.slint";
 import { Globals } from "globals.slint";
 
 export component AboutWindow inherits Window {
-    callback close;
     pure callback splash_image() -> image;
 
     in property <string> version;
@@ -19,13 +18,13 @@ export component AboutWindow inherits Window {
 
     FocusScope {
         KeyBinding {
-            activated => close();
+            activated => root.close();
             keys: @keys(Escape);
         }
     }
 
     TouchArea {
-        clicked => close();
+        clicked => root.close();
     }
 
     Rectangle {

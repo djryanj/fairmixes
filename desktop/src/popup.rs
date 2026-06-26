@@ -20,14 +20,7 @@ pub fn spawn_from_slint_thread(text: impl Into<SharedString>) {
 
     let popup_window = PopupWindow::new().unwrap();
 
-    popup_window.show().unwrap();
-
     popup_window.set_text(text);
 
-    let popup_window_weak = popup_window.as_weak();
-
-    popup_window.on_close(move || {
-        let popup_window = popup_window_weak.unwrap();
-        popup_window.window().hide().unwrap();
-    });
+    popup_window.show().unwrap();
 }

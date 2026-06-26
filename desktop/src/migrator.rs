@@ -81,8 +81,6 @@ pub fn open_migrator(
         CloseRequestResponse::HideWindow
     });
 
-    migrator_window.on_close(|| slint::quit_event_loop().unwrap());
-
     {
         let migrator_window_weak = migrator_window.as_weak();
 

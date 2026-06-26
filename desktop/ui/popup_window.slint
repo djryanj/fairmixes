@@ -4,8 +4,6 @@
 import { Button } from "std-widgets.slint";
 
 export component PopupWindow inherits Window {
-    callback close;
-
     in property <string> text;
 
     VerticalLayout {
@@ -17,9 +15,8 @@ export component PopupWindow inherits Window {
         }
 
         Button {
+            clicked => root.close();
             text: @tr("Close");
-
-            clicked => close();
         }
     }
 }
