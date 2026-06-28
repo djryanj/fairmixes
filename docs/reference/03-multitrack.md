@@ -676,21 +676,23 @@ presentation: podcast
 ```
 
 This allows you to choose between the default `album` and alternative
-`podcast` presentation for your multitrack release.
+`podcast` presentation for a multitrack page.
 
 Album presentation features your tracks as a compact track list, generally
-ordered by their track number, somewhat like it is done on most music stores
-or streaming sites out there.
-
-Podcast presentation features your tracks in a widely spaced list, generally
-ordered by release date, with synopsis texts being displayed with each track,
-somewhat like it is done on most podcast sites.
-
-In case you need to reset this option to its system default you can use the
-`album` setting value:
+ordered by their track number, similar to other music or streaming sites.
 
 ```eno
 presentation: album
+```
+
+Podcast presentation **is not yet fully implemented but will gradually be
+expanded** to feature your tracks in a spacious timeline, generally ordered
+by release date (going from newest to oldest), with synopsis texts being
+displayed with each track, similar to other podcast sites. **For now only the
+ordering is implemented**, with layout changes coming sometime soon.
+
+```eno
+presentation: podcast
 ```
 
 ## multitrack.price @defaultable @setting
