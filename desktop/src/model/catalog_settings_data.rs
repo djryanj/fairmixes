@@ -20,6 +20,8 @@ use crate::{
     ThemeSettingsData
 };
 
+use super::default_more_label;
+
 impl CatalogSettingsData {
     pub fn from(
         catalog_default_chains: &CatalogDefaultChains,
@@ -85,7 +87,7 @@ impl CatalogSettingsData {
             &catalog_default_chains.more_label,
             id.for_setting(SettingId::MoreLabel),
             &catalog_options.more_label,
-            None
+            Some(default_more_label())
         );
 
         let offline = OptionData::without_any_defaults(

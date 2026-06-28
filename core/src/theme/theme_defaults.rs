@@ -49,22 +49,6 @@ pub struct ThemeDefaults {
 }
 
 impl ThemeDefaultChains {
-    pub fn merge(
-        &self,
-        defaults: &ThemeDefaults,
-        origin: &Origin
-    ) -> ThemeDefaultChains {
-        ThemeDefaultChains {
-            cover_generator: self.cover_generator.merge(&defaults.cover_generator, origin),
-            dark: self.dark.merge(&defaults.dark, origin),
-            font: self.font.merge(&defaults.font, origin),
-            mode: self.mode.merge(&defaults.mode, origin),
-            light: self.light.merge(&defaults.light, origin),
-            round_corners: self.round_corners.merge(&defaults.round_corners, origin),
-            waveforms: self.waveforms.merge(&defaults.waveforms, origin)
-        }
-    }
-
     pub fn new() -> ThemeDefaultChains {
         ThemeDefaultChains {
             cover_generator: DefaultChain::new(),

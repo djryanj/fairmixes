@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Simon Repp
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { DocsData, ThemeDocsData } from "model.slint";
+import { DocsData, TagDocsData, ThemeDocsData } from "model.slint";
 
 export global TrackDocs {
     out property <DocsData> artists: {
@@ -169,9 +169,35 @@ export global TrackDocs {
         url: "https://faircamp.org/docs/2.0.0/reference/track/index.html#track.synopsis"
     };
 
-    out property <DocsData> tags: {
-        label: "track.tags",
-        url: "https://faircamp.org/docs/2.0.0/reference/track/index.html#track.tags"
+    out property <TagDocsData> tags: {
+        album: {
+            label: "track.tags.album",
+            url: "https://faircamp.org/docs/2.0.0/reference/track/index.html#track.tags.album"
+        },
+        album_artist: {
+            label: "track.tags.album_artist",
+            url: "https://faircamp.org/docs/2.0.0/reference/track/index.html#track.tags.album_artist"
+        },
+        artist: {
+            label: "track.tags.artist",
+            url: "https://faircamp.org/docs/2.0.0/reference/track/index.html#track.tags.artist"
+        },
+        image: {
+            label: "track.tags.image",
+            url: "https://faircamp.org/docs/2.0.0/reference/track/index.html#track.tags.image"
+        },
+        mode: {
+            label: "track.tags.mode",
+            url: "https://faircamp.org/docs/2.0.0/reference/track/index.html#track.tags.mode"
+        },
+        title: {
+            label: "track.tags.title",
+            url: "https://faircamp.org/docs/2.0.0/reference/track/index.html#track.tags.title"
+        },
+        track: {
+            label: "track.tags.track",
+            url: "https://faircamp.org/docs/2.0.0/reference/track/index.html#track.tags.track"
+        }
     };
 
     out property <ThemeDocsData> theme: {

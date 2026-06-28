@@ -26,12 +26,13 @@ use crate::{
     PodcastCategory,
     Presentation,
     Price,
+    Retag,
     Scope,
     SiteMetadata,
     SiteUrl,
     StreamingQuality,
     Synopsis,
-    TagAgenda,
+    TagMode,
     ThemeFont,
     ThemeMode,
     TrackNumbering,
@@ -736,6 +737,33 @@ impl FromManifest for Price {
     }
 }
 
+impl FromManifest for Retag {
+    fn from_manifest(
+        element: &Element
+    ) -> Result<Retag, InvalidOptionError> {
+        if let Some(value) = element.field_value() {
+            match Retag::try_from(value) {
+                Ok(tag_action) => return Ok(tag_action),
+                _ => {
+                    return Err(InvalidOptionError::BadValue {
+                        allowed_values: &Retag::ALL_KEYS
+                    });
+                }
+            }
+        }
+
+        fn examples(key: &str, scope: &DerivedScope) -> String {
+            formatdoc!("
+                {scope}{key} needs to be provided as a field with the value 'auto', 'copy' or 'omit', e.g.:
+
+                {scope}{key}: override
+            ")
+        }
+
+        Err(InvalidOptionError::NoFieldWithValue { examples })
+    }
+}
+
 impl FromManifest for SiteMetadata {
     fn from_manifest(
         element: &Element
@@ -911,47 +939,27 @@ impl FromManifest for Synopsis {
     }
 }
 
-impl FromManifest for TagAgenda {
+impl FromManifest for TagMode {
     fn from_manifest(
         element: &Element
-    ) -> Result<TagAgenda, InvalidOptionError> {
+    ) -> Result<TagMode, InvalidOptionError> {
         if let Some(value) = element.field_value() {
-            match value {
-                "copy" => return Ok(TagAgenda::Copy),
-                "normalize" => return Ok(TagAgenda::normalize()),
-                "remove" => return Ok(TagAgenda::Remove),
+            match TagMode::try_from(value) {
+                Ok(tag_action) => return Ok(tag_action),
                 _ => {
                     return Err(InvalidOptionError::BadValue {
-                        allowed_values: &["copy", "normalize", "remove"]
+                        allowed_values: &TagMode::ALL_KEYS
                     });
                 }
             }
-        } else if let Some(attributes) = element.attributes() {
-            let mut tag_agenda = TagAgenda::Remove;
-
-            for attribute in attributes {
-                if let Some(value) = attribute.value() {
-                    if let Err(err) = tag_agenda.set(attribute.key(), value) {
-                        fn message(data: &CustomMessageData, _key: &str, _scope: &DerivedScope) -> String {
-                            // TODO: Improve/follow up
-                            let err = data.string();
-                            err.to_string()
-                        }
-
-                        let data = CustomMessageData::String(err.to_string());
-
-                        return Err(InvalidOptionError::CustomMessage { data, message });
-                    }
-                }
-            }
-
-            return Ok(tag_agenda);
         }
 
-        // TODO: Implement
-        // let message = "tags needs to be provided either as a field with a value (allowed are 'copy', 'normalize' and 'remove') - e.g.: 'tags: copy' - or as a field with attributes, e.g.:\n\ntags:\ntitle = copy\nartist = rewrite\nalbum_artist = remove";
-        fn examples(_key: &str, _scope: &DerivedScope) -> String {
-            format!("")
+        fn examples(key: &str, scope: &DerivedScope) -> String {
+            formatdoc!("
+                {scope}{key} needs to be provided as a field with the value 'copy', 'remove' or 'rewrite', e.g.:
+
+                {scope}{key}: rewrite
+            ")
         }
 
         Err(InvalidOptionError::NoFieldWithValue { examples })

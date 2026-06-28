@@ -20,6 +20,8 @@ use crate::{
     ThemeSettingsData
 };
 
+use super::default_more_label;
+
 impl ArtistSettingsData {
     pub fn from(
         artist_default_chains: &ArtistDefaultChains,
@@ -103,7 +105,7 @@ impl ArtistSettingsData {
             &artist_default_chains.more_label,
             id.for_setting(SettingId::MoreLabel),
             &artist_options.more_label,
-            None
+            Some(default_more_label())
         );
 
         let name = OptionData::without_any_defaults(

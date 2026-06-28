@@ -246,7 +246,15 @@ pub use sort::{Asc, Comparison, Desc, SortDirection};
 pub use source_path::SourcePath;
 pub use streaming_quality::StreamingQuality;
 pub use tag_meta::TagMeta;
-pub use tags::{TagAgenda, TagMapping};
+pub use tags::{
+    Retag,
+    TagAgenda,
+    TagDefaultChains,
+    TagDefaults,
+    TagMapping,
+    TagMode,
+    TagSettings
+};
 pub use theme::{
     OkaPercent,
     OkcPercent,

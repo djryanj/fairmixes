@@ -646,70 +646,237 @@ Nobody thought it possible, until somebody did it. The track that started it all
 A short (256 characters max), plaintext introduction text for your track,
 this is prominently featured atop your track page.
 
-## track.tags @defaultable @setting
+## track.tags.album @defaultable @setting
 
-By default faircamp strips all metadata off the audio files that you supply
-when it transcodes them for streaming and downloading, only adding back those
-tags that it needs and manages itself, i.e. the title, track number, artist
-(s), release artist(s) and release title. The `tags` option lets you control
-this behavior:
-
-Set it to `copy` and faircamp will transfer all tags 1:1 from the
-source file onto the transcoded files, as you provided them.
+*Only applied in retag mode, see [ref:tags.mode].*
 
 ```eno
-tags: copy
+tags.album: auto
 ```
 
-Set it to `remove` and faircamp will produce entirely untagged files for
+Controls retag behavior for the album tag (default: `auto`).
+
+For stand-alone tracks the `auto` setting picks the first available item in this list:
+
+1. Album tag from the source audio file metadata
+2. Track title from the manifest
+3. Track title from the source audio file metadata
+4. Track title derived from the source audio filename
+
+For tracks in a multitrack release the `auto` setting picks the first available item in this list:
+
+1. Multitrack title from the manifest
+2. Multitrack title derived from the source audio file metadata of all tracks
+3. Multitrack title derived from the multitrack directory name
+
+To copy the tag 1:1 from the source audio file, if present:
+
+```eno
+tags.album: copy
+```
+
+To never write the tag:
+
+```eno
+tags.album: omit
+```
+
+## track.tags.album_artist @defaultable @setting
+
+*Only applied in retag mode, see [ref:tags.mode].*
+
+```eno
+tags.album_artist: auto
+```
+
+Controls retag behavior for the album artist tag (default: `auto`).
+
+For stand-alone tracks the `auto` setting always omits the album artist tag.
+
+For tracks in a multitrack release the `auto` setting omits the album artist
+tag if the artist(s) of all tracks are exactly the artist(s) of the
+multitrack release itself, or if there are no multitrack artists set at all.
+Otherwise the multitrack artists are used as specified in the manifests or as
+derived from audio metadata in the tracks.
+
+To copy the tag 1:1 from the source audio file, if present:
+
+```eno
+tags.album_artist: copy
+```
+
+To never write the tag:
+
+```eno
+tags.album_artist: omit
+```
+
+## track.tags.artist @defaultable @setting
+
+*Only applied in retag mode, see [ref:tags.mode].*
+
+```eno
+tags.artist: auto
+```
+
+Controls retag behavior for the artist tag (default: `auto`).
+
+With the `auto` setting, all artists for the track that were specified
+either in a manifest or in the original audio file metadata are used for
+the artist tag.
+
+To copy the tag 1:1 from the source file (if present):
+
+```eno
+tags.artist: copy
+```
+
+To never write the tag:
+
+```eno
+tags.artist: omit
+```
+
+## track.tags.image @defaultable @setting
+
+*Only applied in retag mode, see [ref:tags.mode].*
+
+**Note that embedded images are only supported by some audio container formats**
+
+```eno
+tags.image: omit
+```
+
+Controls retag behavior for embedded images (default: `omit`).
+
+The default setting `omit` never embeds any images in output audio files. Some
+reasons for this being the default are:
+
+- Embedded cover images can significantly increase the filesize of audio
+  files
+- They can constitute redundant data when they are also included as external
+  files with downloads or feed metadata
+- Embedded cover images are often not used/seen at all (e.g. when streaming
+  audio)
+- Support for embedded images varies across different audio container formats,
+  leading to unpredictable outcomes that may not match user expectations
+
+To copy the embedded image 1:1 from the source file (if present):
+
+```eno
+tags.image: copy
+```
+
+To enable `auto` behavior:
+
+```eno
+tags.image: auto
+```
+
+The `auto` setting will preferentially embed an image that has been supplied
+as stand-alone cover for the track (or the parent multitrack release). If
+neither is available, it will copy the embedded image from the original audio
+file, if present.
+
+## track.tags.mode @defaultable @setting
+
+By default, Faircamp retags your audio files: All metadata is stripped off the
+audio files that you supply when it transcodes them for streaming and
+downloading, and only a limited subset of tags managed by Faircamp – title,
+track number, artist(s), album artist(s) and album title – is added back in
+(when present).
+
+The `tags.mode` option lets you control this behavior.
+
+Set it to `copy` and faircamp will transfer all tags 1:1 from the source file
+onto the transcoded files, as you provided them. Note that only those tags
+that each target audio file format supports can be transferred, so "all tags"
+in practice might not always mean literally all of them.
+
+```eno
+tags.mode: copy
+```
+
+Set it to `untag` and faircamp will produce entirely untagged files for
 streaming and download.
 
 ```eno
-tags: remove
+tags.mode: untag
 ```
 
 In order to assert fine-grained control over tags, you can also specify
-precise behavior per tag. The available tags at this point are `album`,
-`album_artist`, `artist`, `image`, `title` and `track` (= track number). The
-available actions for each tag are `copy` (copy 1:1 from the source audio
-files) and `rewrite` (set it from whichever information you implicitly or
-explicitly gave faircamp that would override the original tag, or fall back
-to the original tag value if there is no override). There is also `remove`,
-but as any tag you don't explicitly provide in this form is implicitly set
-to be removed, this is redundant. Note that support for writing embedded
-cover images differs wildly between target formats, at this point pretty much
-only the `flac` and `mp3` formats can be expected to reliably contain them,
-no matter what you specify for `image`.
+precise behavior per tag in combination with the (default) `retag` mode. For
+this see each specific retag setting:
 
-A random example of this:
+- [ref:tags.album]
+- [ref:tags.album_artist]
+- [ref:tags.artist]
+- [ref:tags.image]
+- [ref:tags.title]
+- [ref:tags.track]
+
+The default retag behavior in Faircamp corresponds to the following settings:
 
 ```eno
-tags:
-album = rewrite
-album_artist = remove
-artist = rewrite
-image = copy
-title = copy
-track = copy
+tags.album: auto
+tags.album_artist: auto
+tags.artist: auto
+tags.image: omit
+tags.title: auto
+tags.track: auto
 ```
 
-The default behavior can be explicitly (re-)applied with the `normalize` option.
+## track.tags.title @defaultable @setting
+
+*Only applied in retag mode, see [ref:tags.mode].*
 
 ```eno
-tags: normalize
+tags.title: auto
 ```
 
-When written out explicitly using the fine-grained notation, the default behavior
-(that is, `tags: normalize`) corresponds to the following settings:
+Controls retag behavior for the title tag (default: `auto`).
+
+The default `auto` setting writes the title tag from the title that has been
+specified through a manifest, through audio file metadata, or derived from
+the original audio filename, in that order.
+
+To copy the tag 1:1 from the source file (if present):
 
 ```eno
-tags:
-album = rewrite
-album_artist = rewrite
-artist = rewrite
-image = remove
-title = rewrite
-track = rewrite
+tags.title: copy
+```
+
+To never write the tag:
+
+```eno
+tags.title: omit
+```
+
+## track.tags.track @defaultable @setting
+
+*Only applied in retag mode, see [ref:tags.mode].*
+
+```eno
+tags.track: auto
+```
+
+Controls retag behavior for the track number tag (default: `auto`).
+
+The default `auto` setting writes the track number tag from the track number
+that has been specified through a manifest, through audio file metadata, or
+obtained by applying a detection heuristic to the filenames of all tracks, in
+that order.
+
+To copy the tag 1:1 from the source file (if present):
+
+```eno
+tags.track: copy
+```
+
+To never write the tag:
+
+```eno
+tags.track: omit
 ```
 
 ## track.theme.cover_generator @defaultable @setting

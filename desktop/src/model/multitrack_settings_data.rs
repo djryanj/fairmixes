@@ -26,6 +26,8 @@ use crate::{
     ThemeSettingsData
 };
 
+use super::{default_extras_label, default_more_label};
+
 impl MultitrackSettingsData {
     pub fn with_default_chains(
         derived_artists: Vec<String>,
@@ -116,7 +118,7 @@ impl MultitrackSettingsData {
             &multitrack_default_chains.extras_label,
             id.for_setting(SettingId::ExtrasLabel),
             &multitrack_settings.extras_label,
-            None
+            Some(default_extras_label())
         );
 
         let feeds = OptionData::with_default_chain_and_system_default(
@@ -159,7 +161,7 @@ impl MultitrackSettingsData {
             &multitrack_default_chains.more_label,
             id.for_setting(SettingId::MoreLabel),
             &multitrack_settings.more_label,
-            None
+            Some(default_more_label())
         );
 
         let permalink = OptionData::without_any_defaults(

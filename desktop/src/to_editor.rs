@@ -25,12 +25,13 @@ use faircamp_core::{
     PodcastCategory,
     Presentation,
     Price,
+    Retag,
     SiteAsset,
     SiteMetadata,
     SiteUrl,
     StreamingQuality,
     Synopsis,
-    TagAgenda,
+    TagMode,
     ThemeFont,
     ThemeMode,
     ThemePaint,
@@ -107,8 +108,8 @@ impl ToEditor for ExternalUrl {
 
 impl ToEditor for ExtraDownloads {
     fn to_editor(&self) -> SharedString {
-        let string: &str = self.into();
-        SharedString::from(string)
+        let str_slice: &str = self.into();
+        SharedString::from(str_slice)
     }
 }
 
@@ -192,6 +193,13 @@ impl ToEditor for Price {
     }
 }
 
+impl ToEditor for Retag {
+    fn to_editor(&self) -> SharedString {
+        let str_slice: &str = self.into();
+        SharedString::from(str_slice)
+    }
+}
+
 impl ToEditor for SiteMetadata {
     fn to_editor(&self) -> SharedString {
         SharedString::from(&self.source_text())
@@ -222,10 +230,10 @@ impl ToEditor for Synopsis {
     }
 }
 
-impl ToEditor for TagAgenda {
+impl ToEditor for TagMode {
     fn to_editor(&self) -> SharedString {
-        // TODO: Figure out implementation
-        SharedString::from("")
+        let str_slice: &str = self.into();
+        SharedString::from(str_slice)
     }
 }
 

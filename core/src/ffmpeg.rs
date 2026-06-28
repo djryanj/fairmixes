@@ -105,7 +105,14 @@ pub fn process(
             apply_tag_copy_flags(&mut command, source_format_family, target_format_family);
             apply_tag_write_flags(&mut command, target_format_family);
         }
-        TagMapping::Custom { album, album_artist, artist, image, title, track } => {
+        TagMapping::Retag {
+            album,
+            album_artist,
+            artist,
+            image,
+            title,
+            track
+        } => {
             let target_format_family = target_format.family(source_format_family);
 
             if let Some(ImageEmbed::Write(_))  = image {
@@ -197,7 +204,7 @@ pub fn process(
 
             apply_tag_write_flags(&mut command, target_format_family);
         }
-        TagMapping::Remove => {
+        TagMapping::Untag => {
             command.arg("-map_metadata").arg("-1");
             command.arg("-vn");
         }

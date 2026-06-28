@@ -20,6 +20,8 @@ use crate::{
     ThemeSettingsData
 };
 
+use super::default_more_label;
+
 impl ArtistDefaultsData {
     pub fn with_default_chains(
         artist_default_chains: &ArtistDefaultChains,
@@ -60,7 +62,7 @@ impl ArtistDefaultsData {
             &artist_default_chains.more_label,
             id.for_setting(SettingId::MoreLabel),
             &artist_defaults.more_label,
-            None
+            Some(default_more_label())
         );
 
         let platform_integration = OptionData::with_default_chain_and_system_default(
@@ -135,7 +137,7 @@ impl ArtistDefaultsData {
         let more_label = OptionData::with_system_default(
             id.for_setting(SettingId::MoreLabel),
             &artist_defaults.more_label,
-            None
+            Some(default_more_label())
         );
 
         let platform_integration = OptionData::with_system_default(

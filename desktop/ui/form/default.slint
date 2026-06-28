@@ -144,21 +144,15 @@ export component Default inherits HorizontalLayout {
                             spacing: 0.4rem;
 
                             SettingInYIcon {
-                                opacity: 0.5;
+                                color: EditorColors.m0;
                                 size: 0.8;
                             }
 
                             Text {
+                                color: EditorColors.f3;
                                 horizontal-alignment: left;
-                                opacity: 0.8;
                                 overflow: elide;
                                 text: display_transformation(active_value);
-                            }
-
-                            Text {
-                                horizontal-alignment: left;
-                                opacity: 0.5;
-                                text: @tr("(Default, double-click to override)");
                             }
                         }
                     }

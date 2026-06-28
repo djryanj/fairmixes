@@ -30,17 +30,6 @@ pub struct PodcastDefaults {
 }
 
 impl PodcastDefaultChains {
-    pub fn merge(
-        &self,
-        defaults: &PodcastDefaults,
-        origin: &Origin
-    ) -> PodcastDefaultChains {
-        PodcastDefaultChains {
-            categories: self.categories.merge(&defaults.categories, origin),
-            explicit: self.explicit.merge(&defaults.explicit, origin)
-        }
-    }
-
     pub fn new() -> PodcastDefaultChains {
         PodcastDefaultChains {
             categories: DefaultChain::new(),

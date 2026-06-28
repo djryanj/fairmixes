@@ -26,6 +26,8 @@ use crate::{
     ThemeSettingsData
 };
 
+use super::{default_extras_label, default_more_label};
+
 impl MultitrackDefaultsData {
     pub fn with_default_chains(
         id: &IdBuilder,
@@ -94,7 +96,7 @@ impl MultitrackDefaultsData {
             &multitrack_default_chains.extras_label,
             id.for_setting(SettingId::ExtrasLabel),
             &multitrack_defaults.extras_label,
-            None
+            Some(default_extras_label())
         );
 
         let feeds = OptionData::with_default_chain_and_system_default(
@@ -122,7 +124,7 @@ impl MultitrackDefaultsData {
             &multitrack_default_chains.more_label,
             id.for_setting(SettingId::MoreLabel),
             &multitrack_defaults.more_label,
-            None
+            Some(default_more_label())
         );
 
         let order = OptionData::with_default_chain_and_system_default(
@@ -269,7 +271,7 @@ impl MultitrackDefaultsData {
         let extras_label = OptionData::with_system_default(
             id.for_setting(SettingId::ExtrasLabel),
             &multitrack_defaults.extras_label,
-            None
+            Some(default_extras_label())
         );
 
         let feeds = OptionData::with_system_default(
@@ -293,7 +295,7 @@ impl MultitrackDefaultsData {
         let more_label = OptionData::with_system_default(
             id.for_setting(SettingId::MoreLabel),
             &multitrack_defaults.more_label,
-            None
+            Some(default_more_label())
         );
 
         let order = OptionData::with_system_default(

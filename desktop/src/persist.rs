@@ -786,6 +786,13 @@ pub fn persist_multitrack(
                     SettingId::Streamable => persist_value(index, &mut track_defaults.streamable, &value),
                     SettingId::SpeedControls => persist_value(index, &mut track_defaults.speed_controls, &value),
                     SettingId::StreamingQuality => persist_value(index, &mut track_defaults.streaming_quality, &value),
+                    SettingId::TagsAlbum => persist_value(index, &mut track_defaults.tags.album, &value),
+                    SettingId::TagsAlbumArtist => persist_value(index, &mut track_defaults.tags.album_artist, &value),
+                    SettingId::TagsArtist => persist_value(index, &mut track_defaults.tags.artist, &value),
+                    SettingId::TagsImage => persist_value(index, &mut track_defaults.tags.image, &value),
+                    SettingId::TagsMode => persist_value(index, &mut track_defaults.tags.mode, &value),
+                    SettingId::TagsTitle => persist_value(index, &mut track_defaults.tags.title, &value),
+                    SettingId::TagsTrack => persist_value(index, &mut track_defaults.tags.track, &value),
                     SettingId::ThemeCoverGenerator => persist_value(index, &mut track_defaults.theme.cover_generator, &value),
                     SettingId::ThemeDark => {
                         persist_value_extended(
@@ -1100,6 +1107,13 @@ pub fn persist_site(
                     SettingId::Streamable => persist_value(index, &mut track_defaults.streamable, &value),
                     SettingId::SpeedControls => persist_value(index, &mut track_defaults.speed_controls, &value),
                     SettingId::StreamingQuality => persist_value(index, &mut track_defaults.streaming_quality, &value),
+                    SettingId::TagsAlbum => persist_value(index, &mut track_defaults.tags.album, &value),
+                    SettingId::TagsAlbumArtist => persist_value(index, &mut track_defaults.tags.album_artist, &value),
+                    SettingId::TagsArtist => persist_value(index, &mut track_defaults.tags.artist, &value),
+                    SettingId::TagsImage => persist_value(index, &mut track_defaults.tags.image, &value),
+                    SettingId::TagsMode => persist_value(index, &mut track_defaults.tags.mode, &value),
+                    SettingId::TagsTitle => persist_value(index, &mut track_defaults.tags.title, &value),
+                    SettingId::TagsTrack => persist_value(index, &mut track_defaults.tags.track, &value),
                     SettingId::ThemeCoverGenerator => persist_value(index, &mut track_defaults.theme.cover_generator, &value),
                     SettingId::ThemeDark => {
                         persist_value_extended(
@@ -1388,6 +1402,13 @@ pub fn persist_site_group(
                     SettingId::Streamable => persist_value(index, &mut track_defaults.streamable, &value),
                     SettingId::SpeedControls => persist_value(index, &mut track_defaults.speed_controls, &value),
                     SettingId::StreamingQuality => persist_value(index, &mut track_defaults.streaming_quality, &value),
+                    SettingId::TagsAlbum => persist_value(index, &mut track_defaults.tags.album, &value),
+                    SettingId::TagsAlbumArtist => persist_value(index, &mut track_defaults.tags.album_artist, &value),
+                    SettingId::TagsArtist => persist_value(index, &mut track_defaults.tags.artist, &value),
+                    SettingId::TagsImage => persist_value(index, &mut track_defaults.tags.image, &value),
+                    SettingId::TagsMode => persist_value(index, &mut track_defaults.tags.mode, &value),
+                    SettingId::TagsTitle => persist_value(index, &mut track_defaults.tags.title, &value),
+                    SettingId::TagsTrack => persist_value(index, &mut track_defaults.tags.track, &value),
                     SettingId::ThemeCoverGenerator => persist_value(index, &mut track_defaults.theme.cover_generator, &value),
                     SettingId::ThemeDark => {
                         persist_value_extended(
@@ -1559,6 +1580,13 @@ pub fn persist_track(
                     SettingId::SpeedControls => persist_value(index, &mut track_settings.speed_controls, &value),
                     SettingId::StreamingQuality => persist_value(index, &mut track_settings.streaming_quality, &value),
                     SettingId::Synopsis => persist_value(index, &mut track_settings.synopsis, &value),
+                    SettingId::TagsAlbum => persist_value(index, &mut track_settings.tags.album, &value),
+                    SettingId::TagsAlbumArtist => persist_value(index, &mut track_settings.tags.album_artist, &value),
+                    SettingId::TagsArtist => persist_value(index, &mut track_settings.tags.artist, &value),
+                    SettingId::TagsImage => persist_value(index, &mut track_settings.tags.image, &value),
+                    SettingId::TagsMode => persist_value(index, &mut track_settings.tags.mode, &value),
+                    SettingId::TagsTitle => persist_value(index, &mut track_settings.tags.title, &value),
+                    SettingId::TagsTrack => persist_value(index, &mut track_settings.tags.track, &value),
                     SettingId::ThemeCoverGenerator => persist_value(index, &mut track_settings.theme.cover_generator, &value),
                     SettingId::ThemeDark => {
                         persist_value_extended(
@@ -1659,6 +1687,13 @@ pub fn persist_track_group(
                     SettingId::Searchable => persist_value(index, &mut track_defaults.searchable, &value),
                     SettingId::SpeedControls => persist_value(index, &mut track_defaults.speed_controls, &value),
                     SettingId::StreamingQuality => persist_value(index, &mut track_defaults.streaming_quality, &value),
+                    SettingId::TagsAlbum => persist_value(index, &mut track_defaults.tags.album, &value),
+                    SettingId::TagsAlbumArtist => persist_value(index, &mut track_defaults.tags.album_artist, &value),
+                    SettingId::TagsArtist => persist_value(index, &mut track_defaults.tags.artist, &value),
+                    SettingId::TagsImage => persist_value(index, &mut track_defaults.tags.image, &value),
+                    SettingId::TagsMode => persist_value(index, &mut track_defaults.tags.mode, &value),
+                    SettingId::TagsTitle => persist_value(index, &mut track_defaults.tags.title, &value),
+                    SettingId::TagsTrack => persist_value(index, &mut track_defaults.tags.track, &value),
                     SettingId::ThemeCoverGenerator => persist_value(index, &mut track_defaults.theme.cover_generator, &value),
                     SettingId::ThemeDark => {
                         persist_value_extended(

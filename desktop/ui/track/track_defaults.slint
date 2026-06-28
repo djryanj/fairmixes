@@ -23,11 +23,11 @@ import {
     SpeedControls,
     Streamable,
     StreamingQuality,
-    Tags,
     UnlockInfo
 } from "form.slint";
 import { SubpaneType, TrackDefaultsData } from "model.slint";
 import { Pane, PaneInner } from "pane.slint";
+import { TagSettings } from "tags/tag_settings.slint";
 import { ThemeSettings } from "theme/theme_settings.slint";
 
 import { TrackDocs } from "./track_docs.slint";
@@ -120,11 +120,6 @@ export component TrackDefaults inherits Pane {
             option: track_defaults.speed_controls;
         }
 
-        Tags {
-            docs: TrackDocs.tags;
-            option: track_defaults.tags;
-        }
-
         Numbering {
             docs: TrackDocs.numbering;
             option: track_defaults.numbering;
@@ -141,6 +136,14 @@ export component TrackDefaults inherits Pane {
         ExplicitContent {
             docs: TrackDocs.podcast_explicit;
             option: track_defaults.podcast_explicit;
+        }
+    }
+
+    // Tags
+    if EditorState.active_subpane == SubpaneType.Tags : PaneInner {
+        TagSettings {
+            docs: TrackDocs.tags;
+            settings: track_defaults.tags;
         }
     }
 

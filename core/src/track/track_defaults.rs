@@ -30,7 +30,8 @@ use crate::{
     SiteCheck,
     SourcePath,
     StreamingQuality,
-    TagAgenda,
+    TagDefaultChains,
+    TagDefaults,
     ThemeDefaultChains,
     ThemeDefaults,
     TrackNumbering,
@@ -61,7 +62,7 @@ pub struct TrackDefaultChains {
     pub streamable: DefaultChain<YesBool>,
     pub speed_controls: DefaultChain<EnabledBool>,
     pub streaming_quality: DefaultChain<StreamingQuality>,
-    pub tags: DefaultChain<TagAgenda>,
+    pub tags: TagDefaultChains,
     pub theme: ThemeDefaultChains,
     pub unlock_info: DefaultChain<MultilineString>
 }
@@ -88,7 +89,7 @@ pub struct TrackDefaults {
     pub streamable: Setting<ScopedSetting, YesBool>,
     pub speed_controls: Setting<ScopedSetting, EnabledBool>,
     pub streaming_quality: Setting<ScopedSetting, StreamingQuality>,
-    pub tags: Setting<ScopedSetting, TagAgenda>,
+    pub tags: TagDefaults,
     pub theme: ThemeDefaults,
     pub unlock_info: Setting<ScopedSetting, MultilineString>
 }
@@ -117,7 +118,7 @@ impl TrackDefaultChains {
             streamable: DefaultChain::new(),
             speed_controls: DefaultChain::new(),
             streaming_quality: DefaultChain::new(),
-            tags: DefaultChain::new(),
+            tags: TagDefaultChains::new(),
             theme: ThemeDefaultChains::new(),
             unlock_info: DefaultChain::new()
         }
@@ -148,7 +149,7 @@ impl TrackDefaultChains {
         self.streamable.push(&defaults.streamable, origin);
         self.speed_controls.push(&defaults.speed_controls, origin);
         self.streaming_quality.push(&defaults.streaming_quality, origin);
-        self.tags.push(&defaults.tags, origin);
+        self.tags.push_defaults(&defaults.tags, origin);
         self.theme.push_defaults(&defaults.theme, origin);
         self.unlock_info.push(&defaults.unlock_info, origin);
     }
@@ -230,7 +231,7 @@ impl TrackDefaults {
             streamable: Setting::new("streamable", scope),
             speed_controls: Setting::new("speed_controls", scope),
             streaming_quality: Setting::new("streaming_quality", scope),
-            tags: Setting::new("tags", scope),
+            tags: TagDefaults::new(scope),
             theme: ThemeDefaults::new(scope),
             unlock_info: Setting::new("unlock_info", scope),
         }
@@ -265,8 +266,8 @@ impl TrackDefaults {
             "streamable" => self.streamable.from_manifest(element),
             "speed_controls" => self.speed_controls.from_manifest(element),
             "streaming_quality" => self.streaming_quality.from_manifest(element),
-            "tags" => self.tags.from_manifest(element),
             "unlock_info" => self.unlock_info.from_manifest(element),
+            _ if key.starts_with("tags.") => self.tags.from_manifest(element, key)?,
             _ if key.starts_with("theme.") => {
                 self.theme.from_manifest_extended(
                     cache,

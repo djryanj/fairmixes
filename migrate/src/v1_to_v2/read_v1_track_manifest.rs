@@ -148,7 +148,7 @@ impl Migration {
                                 "speed_controls" => {
                                     if let Some(value) = element.value() {
                                         if value == "enabled" || value == "disabled" {
-                                            let setting = format!("track.speed_controls: {value}");
+                                            let setting = format!("speed_controls: {value}");
                                             v2_track_manifest.other.push(setting);
                                         }
                                     }
@@ -156,7 +156,7 @@ impl Migration {
                                 "streaming_quality" => {
                                     if let Some(value) = element.value() {
                                         if value == "frugal" || value == "standard" {
-                                            let setting = format!("track.streaming_quality: {value}");
+                                            let setting = format!("streaming_quality: {value}");
                                             v2_track_manifest.other.push(setting);
                                         }
                                     }
@@ -165,8 +165,94 @@ impl Migration {
                                     v2_track_manifest.other.push(element.snippet_with_options(&enolib::TextPrinter, false));
                                 }
                                 "tags" => {
-                                    // TODO: Implement all around
-                                    todo!()
+                                    if let Some(value) = element.value() {
+                                        if value == "copy" || value == "remove" {
+                                            let setting = format!("tags: {value}");
+                                            v2_track_manifest.other.push(setting);
+                                        } else if value == "normalize" {
+                                            // This is probably not needed in 99% of real life usecases,
+                                            // but if someone overrode tags settings in their setup,
+                                            // this is the only correct way to handle it
+                                            v2_track_manifest.other.push(String::from("tags: retag"));
+                                            v2_track_manifest.other.push(String::from("tags.album: auto"));
+                                            v2_track_manifest.other.push(String::from("tags.album_artist: auto"));
+                                            v2_track_manifest.other.push(String::from("tags.artist: auto"));
+                                            v2_track_manifest.other.push(String::from("tags.image: omit"));
+                                            v2_track_manifest.other.push(String::from("tags.title: auto"));
+                                            v2_track_manifest.other.push(String::from("tags.track: auto"));
+                                        }
+                                    } else if let Some(attributes) = element.attributes() {
+                                        let mut album = "auto";
+                                        let mut album_artist = "auto";
+                                        let mut artist = "auto";
+                                        let mut image = "omit";
+                                        let mut title = "auto";
+                                        let mut track = "auto";
+
+                                        for attribute in attributes {
+                                            if let Some(value) = attribute.value() {
+                                                match attribute.key() {
+                                                    "album" => {
+                                                        album = match value {
+                                                            "copy" => "copy",
+                                                            "remove" => "omit",
+                                                            "rewrite" => "auto",
+                                                            _ => continue
+                                                        };
+                                                    }
+                                                    "album_artist" => {
+                                                        album_artist = match value {
+                                                            "copy" => "copy",
+                                                            "remove" => "omit",
+                                                            "rewrite" => "auto",
+                                                            _ => continue
+                                                        };
+                                                    }
+                                                    "artist" => {
+                                                        artist = match value {
+                                                            "copy" => "copy",
+                                                            "remove" => "omit",
+                                                            "rewrite" => "auto",
+                                                            _ => continue
+                                                        };
+                                                    }
+                                                    "image" => {
+                                                        image = match value {
+                                                            "copy" => "copy",
+                                                            "remove" => "omit",
+                                                            "rewrite" => "auto",
+                                                            _ => continue
+                                                        };
+                                                    }
+                                                    "title" => {
+                                                        title = match value {
+                                                            "copy" => "copy",
+                                                            "remove" => "omit",
+                                                            "rewrite" => "auto",
+                                                            _ => continue
+                                                        };
+                                                    }
+                                                    "track" => {
+                                                        track = match value {
+                                                            "copy" => "copy",
+                                                            "remove" => "omit",
+                                                            "rewrite" => "auto",
+                                                            _ => continue
+                                                        };
+                                                    }
+                                                    _ => ()
+                                                }
+                                            }
+                                        }
+
+                                        v2_track_manifest.other.push(String::from("tags: retag"));
+                                        v2_track_manifest.other.push(format!("tags.album: {album}"));
+                                        v2_track_manifest.other.push(format!("tags.album_artist: {album_artist}"));
+                                        v2_track_manifest.other.push(format!("tags.artist: {artist}"));
+                                        v2_track_manifest.other.push(format!("tags.image: {image}"));
+                                        v2_track_manifest.other.push(format!("tags.title: {title}"));
+                                        v2_track_manifest.other.push(format!("tags.track: {track}"));
+                                    }
                                 }
                                 "theme" => {
                                     let mut theme_paint = Vec::new();
@@ -213,18 +299,16 @@ impl Migration {
                                                             v2_track_manifest.other.push(setting);
                                                         }
                                                     }
-                                                    // TODO: Technically we deprecated this one as well:
-                                                    // Deprecated ~April 2025, eventually remove in the future
-                                                    // "The functionality for using 'system_font' to specify arbitrary
-                                                    //  system fonts has been superseded by more flexible and generic
-                                                    //  functionality provided through the 'site_assets'
-                                                    //  and 'site_metadata' options. For the time being 'system_font'
-                                                    //  will still work the way you're using it, but it won't forever -
-                                                    //  make sure to update at some point."
+                                                    // Technically we deprecated the system_font option¹, but we still kept
+                                                    // it in the documentation for some reason. We're keeping it for now.
                                                     //
-                                                    // Maybe a good occasion to fully move to site.assets/metadata-based integration.
-                                                    // Then again: For some reason we still kept this in the documentation,
-                                                    // despite being deprecated? https://faircamp.org/docs/latest/catalog-catalog-eno.html#theme (see "Font")
+                                                    // ¹ "Deprecated ~April 2025, eventually remove in the future
+                                                    // The functionality for using 'system_font' to specify arbitrary
+                                                    // system fonts has been superseded by more flexible and generic
+                                                    // functionality provided through the 'site_assets'
+                                                    // and 'site_metadata' options. For the time being 'system_font'
+                                                    // will still work the way you're using it, but it won't forever -
+                                                    // make sure to update at some point."
                                                     "system_font" => {
                                                         if value == "mono" {
                                                             let setting = String::from("theme.font: system-mono");

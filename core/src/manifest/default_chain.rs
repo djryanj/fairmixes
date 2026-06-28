@@ -41,28 +41,6 @@ impl<T> DefaultChain<T> {
 }
 
 impl<T: Clone> DefaultChain<T> {
-    pub fn merge<S: Scoping>(
-        &self,
-        setting: &Setting<S, T>,
-        origin: &Origin
-    ) -> DefaultChain<T> {
-        let mut chain = self.chain.clone();
-
-        if let Some(value) = setting.last_value_cloned() {
-            let default_chain_link = DefaultChainLink {
-                origin: origin.clone(),
-                origin_scope: setting.scope,
-                value: value
-            };
-
-            chain.push(default_chain_link);
-        }
-
-        DefaultChain {
-            chain
-        }
-    }
-
     pub fn push<S: Scoping>(
         &mut self,
         default: &Setting<S, T>,

@@ -36,7 +36,6 @@ import {
     Streamable,
     StreamingQuality,
     Synopsis,
-    Tags,
     Title,
     Unlisted,
     UnlockInfo,
@@ -44,6 +43,7 @@ import {
 } from "form.slint";
 import { SubpaneType } from "model.slint";
 import { Pane, PaneInner } from "pane.slint";
+import { TagSettings } from "tags/tag_settings.slint";
 import { ThemeSettings } from "theme/theme_settings.slint";
 
 import { TrackDocs } from "./track_docs.slint";
@@ -138,11 +138,6 @@ export component TrackSettings inherits Pane {
             option: EditorState.track.locals.speed_controls;
         }
 
-        Tags {
-            docs: TrackDocs.tags;
-            option: EditorState.track.locals.tags;
-        }
-
         Numbering {
             docs: TrackDocs.numbering;
             option: EditorState.track.locals.numbering;
@@ -228,6 +223,14 @@ export component TrackSettings inherits Pane {
         More {
             docs: TrackDocs.more;
             option: EditorState.track.locals.more;
+        }
+    }
+
+    // Tags
+    if EditorState.active_subpane == SubpaneType.Tags : PaneInner {
+        TagSettings {
+            docs: TrackDocs.tags;
+            settings: EditorState.track.locals.tags;
         }
     }
 

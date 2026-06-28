@@ -39,6 +39,7 @@ use crate::{
     Price,
     Processing,
     Reporter,
+    Retag,
     Scope,
     Site,
     SiteCheck,
@@ -46,6 +47,7 @@ use crate::{
     SourcePath,
     StreamingQuality,
     TagAgenda,
+    TagMode,
     Theme,
     ThemeFont,
     ThemeMode,
@@ -779,17 +781,66 @@ impl Track {
             .map(|multiline_string| &multiline_string.content)
     }
 
-    // TODO: Pass MultitrackDefaults to tracks as well (and include both
-    // tags and track_number in it, and use that as a fallback here)
     /// Describes if/how audio file tags (metadata) should be written to the
     /// processed audio assets (e.g. copying original tags, removing all tags,
     /// or some other specified behavior).
     pub fn tags(&self) -> TagAgenda {
-        self.manifest.settings.tags
+        let mode = self.manifest.settings.tags.mode
             .value()
-            .or(self.default_chains.tags.closest())
+            .or(self.default_chains.tags.mode.closest())
             .cloned()
-            .unwrap_or(TagAgenda::normalize())
+            .unwrap_or(TagMode::default());
+
+        match mode {
+            TagMode::Copy => TagAgenda::Copy,
+            TagMode::Retag => {
+                let album = self.manifest.settings.tags.album
+                    .value()
+                    .or(self.default_chains.tags.album.closest())
+                    .cloned()
+                    .unwrap_or(Retag::Auto);
+
+                let album_artist = self.manifest.settings.tags.album_artist
+                    .value()
+                    .or(self.default_chains.tags.album_artist.closest())
+                    .cloned()
+                    .unwrap_or(Retag::Auto);
+
+                let artist = self.manifest.settings.tags.artist
+                    .value()
+                    .or(self.default_chains.tags.artist.closest())
+                    .cloned()
+                    .unwrap_or(Retag::Auto);
+
+                let image = self.manifest.settings.tags.image
+                    .value()
+                    .or(self.default_chains.tags.image.closest())
+                    .cloned()
+                    .unwrap_or(Retag::Omit);
+
+                let title = self.manifest.settings.tags.title
+                    .value()
+                    .or(self.default_chains.tags.title.closest())
+                    .cloned()
+                    .unwrap_or(Retag::Auto);
+
+                let track = self.manifest.settings.tags.track
+                    .value()
+                    .or(self.default_chains.tags.track.closest())
+                    .cloned()
+                    .unwrap_or(Retag::Auto);
+
+                TagAgenda::Retag {
+                    album,
+                    album_artist,
+                    artist,
+                    image,
+                    title,
+                    track
+                }
+            }
+            TagMode::Untag => TagAgenda::Untag
+        }
     }
 
     pub fn theme(&self) -> Theme {

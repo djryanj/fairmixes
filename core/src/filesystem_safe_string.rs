@@ -10,6 +10,10 @@ use sanitize_filename::sanitize;
 pub struct FilesystemSafeString(String);
 
 impl FilesystemSafeString {
+    pub fn new_unchecked(string: String) -> FilesystemSafeString {
+        FilesystemSafeString(string)
+    }
+
     pub fn validate(string: &str) -> Result<(), String> {
         let sanitized = sanitize(string);
 

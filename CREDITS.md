@@ -89,6 +89,7 @@ Jannis<br>
 [Lorenzo's Music](https://www.lorenzosmusic.com)<br>
 [Luca Mancini](https://www.lucamancini.com/)<br>
 luce<br>
+[M. Mucci](https://mmucci.com/)<br>
 [Mac Chaffee](https://www.macchaffee.com)<br>
 [MacLemon](https://maclemon.at/)<br>
 [Mahlon E. Smith](https://martini.nu/)<br>

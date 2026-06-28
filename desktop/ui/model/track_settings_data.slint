@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { OptionData } from "./option_data.slint";
+import { TagSettingsData } from "./tag_settings_data.slint";
 import { ThemeSettingsData } from "./theme_settings_data.slint";
 
 export struct TrackSettingsData {
@@ -37,7 +38,7 @@ export struct TrackSettingsData {
     streamable: OptionData,
     streaming_quality: OptionData,
     synopsis: OptionData,
-    tags: OptionData,
+    tags: TagSettingsData,
     theme: ThemeSettingsData,
     title: OptionData,
     unlisted: OptionData,

@@ -9,7 +9,6 @@ use faircamp_core::{
     PlatformIntegration,
     Price,
     StreamingQuality,
-    TagAgenda,
     TagMeta,
     TrackDefaultChains,
     TrackNumbering,
@@ -22,16 +21,19 @@ use crate::{
     IdBuilder,
     OptionData,
     SettingId,
+    TagSettingsData,
     ThemeSettingsData,
     TrackSettingsData
 };
+
+use super::{default_extras_label, default_more_label};
 
 impl TrackSettingsData {
     pub fn from_options(
         id: &IdBuilder,
         tag_meta: Option<&TagMeta>,
         track_default_chains: &TrackDefaultChains,
-        track_options: &TrackSettings
+        track_settings: &TrackSettings
     ) -> TrackSettingsData {
         let id = id.with_context(ContextId::TrackSettings);
 
@@ -50,112 +52,108 @@ impl TrackSettingsData {
         let artists = OptionData::with_default_chain_and_tag_default(
             &track_default_chains.artists,
             id.for_setting(SettingId::Artists),
-            &track_options.artists,
+            &track_settings.artists,
             artists_tag_default.as_ref()
         );
 
         let copy_link = OptionData::with_default_chain_and_system_default(
             &track_default_chains.copy_link,
             id.for_setting(SettingId::CopyLink),
-            &track_options.copy_link,
+            &track_settings.copy_link,
             Some(EnabledBool::Enabled)
         );
 
         let cover = OptionData::without_any_defaults(
             id.for_setting(SettingId::Cover),
-            &track_options.cover
+            &track_settings.cover
         );
 
         let cover_description = OptionData::without_any_defaults(
             id.for_setting(SettingId::CoverDescription),
-            &track_options.cover_description
+            &track_settings.cover_description
         );
 
         let download_access = OptionData::with_default_chain_and_system_default(
             &track_default_chains.download_access,
             id.for_setting(SettingId::DownloadAccess),
-            &track_options.download_access,
+            &track_settings.download_access,
             Some(DownloadAccess::Free)
         );
 
         let download_codes = OptionData::with_default_chain_and_system_default(
             &track_default_chains.download_codes,
             id.for_setting(SettingId::DownloadCodes),
-            &track_options.download_codes,
+            &track_settings.download_codes,
             None
         );
 
         let download_formats = OptionData::with_default_chain_and_system_default(
             &track_default_chains.download_formats,
             id.for_setting(SettingId::DownloadFormats),
-            &track_options.download_formats,
+            &track_settings.download_formats,
             Some(DownloadFormats::None)
         );
 
         let download_links = OptionData::with_default_chain_and_system_default(
             &track_default_chains.download_links,
             id.for_setting(SettingId::DownloadLinks),
-            &track_options.download_links,
+            &track_settings.download_links,
             None
         );
 
         let embedding = OptionData::with_default_chain_and_system_default(
             &track_default_chains.embedding,
             id.for_setting(SettingId::Embedding),
-            &track_options.embedding,
+            &track_settings.embedding,
             Some(EnabledBool::Disabled)
         );
 
         let external_page = OptionData::without_any_defaults(
             id.for_setting(SettingId::ExternalPage),
-            &track_options.external_page
+            &track_settings.external_page
         );
 
         let extra_downloads = OptionData::with_default_chain_and_system_default(
             &track_default_chains.extra_downloads,
             id.for_setting(SettingId::ExtraDownloads),
-            &track_options.extra_downloads,
+            &track_settings.extra_downloads,
             Some(ExtraDownloads::default())
         );
 
         let extras_label = OptionData::with_default_chain_and_system_default(
             &track_default_chains.extras_label,
             id.for_setting(SettingId::ExtrasLabel),
-            &track_options.extras_label,
-            None
+            &track_settings.extras_label,
+            Some(default_extras_label())
         );
 
         let homepage = OptionData::without_any_defaults(
             id.for_setting(SettingId::Homepage),
-            &track_options.homepage
+            &track_settings.homepage
         );
 
         let links = OptionData::without_any_defaults(
             id.for_setting(SettingId::Links),
-            &track_options.links
+            &track_settings.links
         );
 
         let local_page = OptionData::with_default_chain_and_system_default(
             &track_default_chains.local_page,
             id.for_setting(SettingId::LocalPage),
-            &track_options.local_page,
+            &track_settings.local_page,
             Some(YesBool::Yes)
         );
 
         let more = OptionData::without_any_defaults(
             id.for_setting(SettingId::More),
-            &track_options.more
+            &track_settings.more
         );
 
         let more_label = OptionData::with_default_chain_and_system_default(
             &track_default_chains.more_label,
             id.for_setting(SettingId::MoreLabel),
-            &track_options.more_label,
-            // TODO: Would be great to have "More" here as the system default,
-            // but for this we need to access translations, which might be a
-            // whole lot of work. Also applies elsewhere and for extras_label
-            // as well.
-            None
+            &track_settings.more_label,
+            Some(default_more_label())
         );
 
         let number_tag_default = tag_meta
@@ -165,108 +163,107 @@ impl TrackSettingsData {
         let number = OptionData::with_tag_default(
             number_tag_default,
             id.for_setting(SettingId::Number),
-            &track_options.number
+            &track_settings.number
         );
 
         let numbering = OptionData::with_default_chain_and_system_default(
             &track_default_chains.numbering,
             id.for_setting(SettingId::Numbering),
-            &track_options.numbering,
+            &track_settings.numbering,
             Some(TrackNumbering::default())
         );
 
         let offline = OptionData::without_any_defaults(
             id.for_setting(SettingId::Offline),
-            &track_options.offline
+            &track_settings.offline
         );
 
         let payment_info = OptionData::with_default_chain_and_system_default(
             &track_default_chains.payment_info,
             id.for_setting(SettingId::PaymentInfo),
-            &track_options.payment_info,
+            &track_settings.payment_info,
             None
         );
 
         let permalink = OptionData::without_any_defaults(
             id.for_setting(SettingId::Permalink),
-            &track_options.permalink
+            &track_settings.permalink
         );
 
         let platform_integration = OptionData::with_default_chain_and_system_default(
             &track_default_chains.platform_integration,
             id.for_setting(SettingId::PlatformIntegration),
-            &track_options.platform_integration,
+            &track_settings.platform_integration,
             Some(PlatformIntegration::default())
         );
 
         let podcast_explicit = OptionData::with_default_chain_and_system_default(
             &track_default_chains.podcast_explicit,
             id.for_setting(SettingId::PodcastExplicit),
-            &track_options.podcast_explicit,
+            &track_settings.podcast_explicit,
             Some(YesBool::No)
         );
 
         let price = OptionData::with_default_chain_and_system_default(
             &track_default_chains.price,
             id.for_setting(SettingId::Price),
-            &track_options.price,
+            &track_settings.price,
             Some(Price::default())
         );
 
         let published = OptionData::without_any_defaults(
             id.for_setting(SettingId::Published),
-            &track_options.published
+            &track_settings.published
         );
 
         let released = OptionData::without_any_defaults(
             id.for_setting(SettingId::Released),
-            &track_options.released
+            &track_settings.released
         );
 
         let searchable = OptionData::with_default_chain_and_system_default(
             &track_default_chains.searchable,
             id.for_setting(SettingId::Searchable),
-            &track_options.searchable,
+            &track_settings.searchable,
             Some(YesBool::Yes)
         );
 
         let speed_controls = OptionData::with_default_chain_and_system_default(
             &track_default_chains.speed_controls,
             id.for_setting(SettingId::SpeedControls),
-            &track_options.speed_controls,
+            &track_settings.speed_controls,
             Some(EnabledBool::Disabled)
         );
 
         let streamable = OptionData::with_default_chain_and_system_default(
             &track_default_chains.streamable,
             id.for_setting(SettingId::Streamable),
-            &track_options.streamable,
+            &track_settings.streamable,
             Some(YesBool::Yes)
         );
 
         let streaming_quality = OptionData::with_default_chain_and_system_default(
             &track_default_chains.streaming_quality,
             id.for_setting(SettingId::StreamingQuality),
-            &track_options.streaming_quality,
+            &track_settings.streaming_quality,
             Some(StreamingQuality::default())
         );
 
         let synopsis = OptionData::without_any_defaults(
             id.for_setting(SettingId::Synopsis),
-            &track_options.synopsis
+            &track_settings.synopsis
         );
 
-        let tags = OptionData::with_default_chain_and_system_default(
+        let tags = TagSettingsData::from_options(
+            &id,
             &track_default_chains.tags,
-            id.for_setting(SettingId::Tags),
-            &track_options.tags,
-            Some(TagAgenda::default())
+            &track_settings.tags
         );
 
         let theme = ThemeSettingsData::from_options(
             &id,
             &track_default_chains.theme,
-            &track_options.theme
+            &track_settings.theme
         );
 
         let title_tag_default = tag_meta
@@ -276,24 +273,24 @@ impl TrackSettingsData {
         let title = OptionData::with_tag_default(
             title_tag_default,
             id.for_setting(SettingId::Title),
-            &track_options.title
+            &track_settings.title
         );
 
         let unlisted = OptionData::without_any_defaults(
             id.for_setting(SettingId::Unlisted),
-            &track_options.unlisted
+            &track_settings.unlisted
         );
 
         let unlock_info = OptionData::with_default_chain_and_system_default(
             &track_default_chains.unlock_info,
             id.for_setting(SettingId::UnlockInfo),
-            &track_options.unlock_info,
+            &track_settings.unlock_info,
             None
         );
 
         let updated = OptionData::without_any_defaults(
             id.for_setting(SettingId::Updated),
-            &track_options.updated
+            &track_settings.updated
         );
 
         TrackSettingsData {

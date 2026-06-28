@@ -425,8 +425,94 @@ impl Migration {
                                     v2_multitrack_manifest.other.push(element.snippet_with_options(&enolib::TextPrinter, false));
                                 }
                                 "tags" => {
-                                    // TODO: Implement all around
-                                    todo!()
+                                    if let Some(value) = element.value() {
+                                        if value == "copy" || value == "remove" {
+                                            let setting = format!("track.tags: {value}");
+                                            v2_multitrack_manifest.other.push(setting);
+                                        } else if value == "normalize" {
+                                            // This is probably not needed in 99% of real life usecases,
+                                            // but if someone overrode tags settings in their setup,
+                                            // this is the only correct way to handle it
+                                            v2_multitrack_manifest.other.push(String::from("track.tags: retag"));
+                                            v2_multitrack_manifest.other.push(String::from("track.tags.album: auto"));
+                                            v2_multitrack_manifest.other.push(String::from("track.tags.album_artist: auto"));
+                                            v2_multitrack_manifest.other.push(String::from("track.tags.artist: auto"));
+                                            v2_multitrack_manifest.other.push(String::from("track.tags.image: omit"));
+                                            v2_multitrack_manifest.other.push(String::from("track.tags.title: auto"));
+                                            v2_multitrack_manifest.other.push(String::from("track.tags.track: auto"));
+                                        }
+                                    } else if let Some(attributes) = element.attributes() {
+                                        let mut album = "auto";
+                                        let mut album_artist = "auto";
+                                        let mut artist = "auto";
+                                        let mut image = "omit";
+                                        let mut title = "auto";
+                                        let mut track = "auto";
+
+                                        for attribute in attributes {
+                                            if let Some(value) = attribute.value() {
+                                                match attribute.key() {
+                                                    "album" => {
+                                                        album = match value {
+                                                            "copy" => "copy",
+                                                            "remove" => "omit",
+                                                            "rewrite" => "auto",
+                                                            _ => continue
+                                                        };
+                                                    }
+                                                    "album_artist" => {
+                                                        album_artist = match value {
+                                                            "copy" => "copy",
+                                                            "remove" => "omit",
+                                                            "rewrite" => "auto",
+                                                            _ => continue
+                                                        };
+                                                    }
+                                                    "artist" => {
+                                                        artist = match value {
+                                                            "copy" => "copy",
+                                                            "remove" => "omit",
+                                                            "rewrite" => "auto",
+                                                            _ => continue
+                                                        };
+                                                    }
+                                                    "image" => {
+                                                        image = match value {
+                                                            "copy" => "copy",
+                                                            "remove" => "omit",
+                                                            "rewrite" => "auto",
+                                                            _ => continue
+                                                        };
+                                                    }
+                                                    "title" => {
+                                                        title = match value {
+                                                            "copy" => "copy",
+                                                            "remove" => "omit",
+                                                            "rewrite" => "auto",
+                                                            _ => continue
+                                                        };
+                                                    }
+                                                    "track" => {
+                                                        track = match value {
+                                                            "copy" => "copy",
+                                                            "remove" => "omit",
+                                                            "rewrite" => "auto",
+                                                            _ => continue
+                                                        };
+                                                    }
+                                                    _ => ()
+                                                }
+                                            }
+                                        }
+
+                                        v2_multitrack_manifest.other.push(String::from("track.tags: retag"));
+                                        v2_multitrack_manifest.other.push(format!("track.tags.album: {album}"));
+                                        v2_multitrack_manifest.other.push(format!("track.tags.album_artist: {album_artist}"));
+                                        v2_multitrack_manifest.other.push(format!("track.tags.artist: {artist}"));
+                                        v2_multitrack_manifest.other.push(format!("track.tags.image: {image}"));
+                                        v2_multitrack_manifest.other.push(format!("track.tags.title: {title}"));
+                                        v2_multitrack_manifest.other.push(format!("track.tags.track: {track}"));
+                                    }
                                 }
                                 "theme" => {
                                     let mut theme_mode = "dark";
@@ -483,18 +569,16 @@ impl Migration {
                                                         }
                                                         }
                                                     }
-                                                    // TODO: Technically we deprecated this one as well:
-                                                    // Deprecated ~April 2025, eventually remove in the future
-                                                    // "The functionality for using 'system_font' to specify arbitrary
-                                                    //  system fonts has been superseded by more flexible and generic
-                                                    //  functionality provided through the 'site_assets'
-                                                    //  and 'site_metadata' options. For the time being 'system_font'
-                                                    //  will still work the way you're using it, but it won't forever -
-                                                    //  make sure to update at some point."
+                                                    // Technically we deprecated the system_font option¹, but we still kept
+                                                    // it in the documentation for some reason. We're keeping it for now.
                                                     //
-                                                    // Maybe a good occasion to fully move to site.assets/metadata-based integration.
-                                                    // Then again: For some reason we still kept this in the documentation,
-                                                    // despite being deprecated? https://faircamp.org/docs/latest/catalog-catalog-eno.html#theme (see "Font")
+                                                    // ¹ "Deprecated ~April 2025, eventually remove in the future
+                                                    // The functionality for using 'system_font' to specify arbitrary
+                                                    // system fonts has been superseded by more flexible and generic
+                                                    // functionality provided through the 'site_assets'
+                                                    // and 'site_metadata' options. For the time being 'system_font'
+                                                    // will still work the way you're using it, but it won't forever -
+                                                    // make sure to update at some point."
                                                     "system_font" => {
                                                         if value == "mono" {
                                                             let setting = String::from("*.theme.font: system-mono");

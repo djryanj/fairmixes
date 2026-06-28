@@ -1,0 +1,81 @@
+// SPDX-FileCopyrightText: 2026 Simon Repp
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+import { Select } from "form.slint";
+import { DocsData, TagDocsData, TagSettingsData } from "model.slint";
+
+component Retag inherits Select {
+    explainer: @tr("Only applied in retag mode, see tags.mode.");
+
+    option_labels: [
+        @tr("Auto – write or omit this tag based on available data and context"),
+        @tr("Copy – copy this tag 1:1 from the source file, without modification"),
+        @tr("Omit – never write this tag")
+    ];
+
+    option_values: [
+        "auto",
+        "copy",
+        "omit"
+    ];
+}
+
+export component TagSettings inherits VerticalLayout {
+    in property <TagDocsData> docs;
+    in property <TagSettingsData> settings;
+
+    spacing: 3rem;
+
+    Select {
+        docs: docs.mode;
+        label: @tr("Mode");
+        option: settings.mode;
+
+        option_labels: [
+            @tr("Copy – copy all tags 1:1 from the source files, without modification"),
+            @tr("Retag – strip all tags, write new tags based on per-tag settings"),
+            @tr("Untag – output files without any tags")
+        ];
+
+        option_values: [
+            "copy",
+            "retag",
+            "untag"
+        ];
+    }
+
+    Retag {
+        docs: docs.album;
+        label: @tr("Album");
+        option: settings.album;
+    }
+
+    Retag {
+        docs: docs.album_artist;
+        label: @tr("Album Artist");
+        option: settings.album_artist;
+    }
+    Retag {
+        docs: docs.artist;
+        label: @tr("Artist");
+        option: settings.artist;
+    }
+
+    Retag {
+        docs: docs.image;
+        label: @tr("Image");
+        option: settings.image;
+    }
+
+    Retag {
+        docs: docs.title;
+        label: @tr("Title");
+        option: settings.title;
+    }
+
+    Retag {
+        docs: docs.track;
+        label: @tr("Track");
+        option: settings.track;
+    }
+}

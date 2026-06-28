@@ -25,10 +25,12 @@ use faircamp_core::{
     PodcastCategory,
     Presentation,
     Price,
+    Retag,
     SiteMetadata,
     SiteUrl,
     StreamingQuality,
     Synopsis,
+    TagMode,
     ThemeFont,
     ThemeMode,
     TrackNumbering,
@@ -270,6 +272,16 @@ impl FromEditor for Price {
     }
 }
 
+impl FromEditor for Retag {
+    fn from_editor(string: &str) -> Option<Retag> {
+        if string.is_empty() {
+            None
+        } else {
+            Some(Retag::try_from(string).unwrap())
+        }
+    }
+}
+
 impl FromEditor for SiteMetadata {
     fn from_editor(string: &str) -> Option<SiteMetadata> {
         let trimmed = string.trim();
@@ -324,6 +336,16 @@ impl FromEditor for Synopsis {
             None
         } else {
             Some(Synopsis::try_from(trimmed).unwrap())
+        }
+    }
+}
+
+impl FromEditor for TagMode {
+    fn from_editor(string: &str) -> Option<TagMode> {
+        if string.is_empty() {
+            None
+        } else {
+            Some(TagMode::try_from(string).unwrap())
         }
     }
 }

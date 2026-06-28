@@ -25,12 +25,13 @@ use crate::{
     PodcastCategory,
     Presentation,
     Price,
+    Retag,
     SiteAsset,
     SiteMetadata,
     SiteUrl,
     StreamingQuality,
     Synopsis,
-    TagAgenda,
+    TagMode,
     ThemeFont,
     ThemeMode,
     ThemePaint,
@@ -171,8 +172,8 @@ impl ToManifest for ExtraDownloads {
         key: &str,
         scope_prefix: &str
     ) -> String {
-        let string: &str = self.into();
-        format!("{scope_prefix}{key}: {string}")
+        let str_slice: &str = self.into();
+        format!("{scope_prefix}{key}: {str_slice}")
     }
 }
 
@@ -321,6 +322,17 @@ impl ToManifest for Price {
     }
 }
 
+impl ToManifest for Retag {
+    fn to_manifest(
+        &self,
+        key: &str,
+        scope_prefix: &str
+    ) -> String {
+        let str_slice: &str = self.into();
+        format!("{scope_prefix}{key}: {str_slice}")
+    }
+}
+
 impl ToManifest for SiteMetadata {
     fn to_manifest(
         &self,
@@ -391,34 +403,15 @@ impl ToManifest for Synopsis {
     }
 }
 
-impl ToManifest for TagAgenda {
+
+impl ToManifest for TagMode {
     fn to_manifest(
         &self,
         key: &str,
         scope_prefix: &str
     ) -> String {
-        match self {
-            TagAgenda::Copy => format!("{scope_prefix}{key}: copy"),
-            TagAgenda::Custom { album, album_artist, artist, image, title, track } => {
-                let album_action: &str = album.into();
-                let album_artist_action: &str = album_artist.into();
-                let artist_action: &str = artist.into();
-                let image_action: &str = image.into();
-                let title_action: &str = title.into();
-                let track_action: &str = track.into();
-
-                format!("\
-                    {scope_prefix}{key}:\n\
-                    album = {album_action}\n\
-                    album_artist = {album_artist_action}\n\
-                    artist = {artist_action}\n\
-                    image = {image_action}\n\
-                    title = {title_action}\n\
-                    track = {track_action}\
-                ")
-            }
-            TagAgenda::Remove => format!("{scope_prefix}{key}: remove")
-        }
+        let str_slice: &str = self.into();
+        format!("{scope_prefix}{key}: {str_slice}")
     }
 }
 

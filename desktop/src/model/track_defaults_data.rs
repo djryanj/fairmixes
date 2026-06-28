@@ -9,7 +9,6 @@ use faircamp_core::{
     PlatformIntegration,
     Price,
     StreamingQuality,
-    TagAgenda,
     TrackDefaultChains,
     TrackDefaults,
     TrackNumbering,
@@ -21,9 +20,12 @@ use crate::{
     IdBuilder,
     OptionData,
     SettingId,
+    TagSettingsData,
     ThemeSettingsData,
     TrackDefaultsData
 };
+
+use super::{default_extras_label, default_more_label};
 
 impl TrackDefaultsData {
     pub fn with_default_chains(
@@ -93,7 +95,7 @@ impl TrackDefaultsData {
             &track_default_chains.extras_label,
             id.for_setting(SettingId::ExtrasLabel),
             &track_defaults.extras_label,
-            None
+            Some(default_extras_label())
         );
 
         let local_page = OptionData::with_default_chain_and_system_default(
@@ -107,7 +109,7 @@ impl TrackDefaultsData {
             &track_default_chains.more_label,
             id.for_setting(SettingId::MoreLabel),
             &track_defaults.more_label,
-            None
+            Some(default_more_label())
         );
 
         let numbering = OptionData::with_default_chain_and_system_default(
@@ -173,11 +175,10 @@ impl TrackDefaultsData {
             Some(StreamingQuality::default())
         );
 
-        let tags = OptionData::with_default_chain_and_system_default(
+        let tags = TagSettingsData::from_defaults(
+            &id,
             &track_default_chains.tags,
-            id.for_setting(SettingId::Tags),
-            &track_defaults.tags,
-            Some(TagAgenda::default())
+            &track_defaults.tags
         );
 
         let theme = ThemeSettingsData::from_defaults(
@@ -277,7 +278,7 @@ impl TrackDefaultsData {
         let extras_label = OptionData::with_system_default(
             id.for_setting(SettingId::ExtrasLabel),
             &track_defaults.extras_label,
-            None
+            Some(default_extras_label())
         );
 
         let local_page = OptionData::with_system_default(
@@ -289,7 +290,7 @@ impl TrackDefaultsData {
         let more_label = OptionData::with_system_default(
             id.for_setting(SettingId::MoreLabel),
             &track_defaults.more_label,
-            None
+            Some(default_more_label())
         );
 
         let numbering = OptionData::with_system_default(
@@ -346,10 +347,9 @@ impl TrackDefaultsData {
             Some(StreamingQuality::default())
         );
 
-        let tags = OptionData::with_system_default(
-            id.for_setting(SettingId::Tags),
-            &track_defaults.tags,
-            Some(TagAgenda::default())
+        let tags = TagSettingsData::without_default_chains(
+            &id,
+            &track_defaults.tags
         );
 
         let theme = ThemeSettingsData::without_default_chains(
