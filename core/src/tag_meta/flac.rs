@@ -25,12 +25,16 @@ pub fn extract(path: &Path) -> TagMeta {
             let artists = extract_multiple("artist", &tag);
             let title = extract_single("title", &tag);
 
-            let number = match tag.get_vorbis("tracknumber") {
-                Some(fields) => fields.fold(None, |result, field| {
-                    parse_track_number_ignoring_total_tracks(field)
-                        .or(result)
-                }),
-                None => None
+            let number = if let Some(fields) = tag.get_vorbis("track_number") {
+                fields.fold(None, |result, field| {
+                    parse_track_number_ignoring_total_tracks(field).or(result)
+                })
+            } else if let Some(fields) = tag.get_vorbis("tracknumber") {
+                fields.fold(None, |result, field| {
+                    parse_track_number_ignoring_total_tracks(field).or(result)
+                })
+            } else {
+                None
             };
 
             TagMeta::Valid {

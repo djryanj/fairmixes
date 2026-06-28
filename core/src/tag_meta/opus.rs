@@ -22,9 +22,12 @@ pub fn extract(path: &Path) -> TagMeta {
             let artists = extract_multiple("artist", &user_comments);
             let title = extract_single("title", &user_comments);
 
-            let number = match user_comments.get("tracknumber") {
-                Some(number) => parse_track_number_ignoring_total_tracks(number),
-                None => None
+            let number = if let Some(number) = user_comments.get("tracknumber") {
+                parse_track_number_ignoring_total_tracks(number)
+            } else if let Some(number) = user_comments.get("track_number") {
+                parse_track_number_ignoring_total_tracks(number)
+            } else {
+                None
             };
 
             TagMeta::Valid {
