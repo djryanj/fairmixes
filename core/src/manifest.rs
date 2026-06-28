@@ -364,6 +364,27 @@ impl<S> Manifest<S> {
         }
     }
 
+    fn emit_altered_unrecognized_settings(
+        &self,
+        content: &str,
+        emitter: &mut Emitter,
+        index: usize
+    ) {
+        for (iter_index, unrecognized_setting) in self.unrecognized_settings.iter().enumerate() {
+            let line = if iter_index == index {
+                content.to_string()
+            } else {
+                unrecognized_setting.content.clone()
+            };
+
+            // TODO: line_range is dynamic here but we don't factor that in
+            // yet. Evaluate implications and how we can improve it.
+            let line_range = unrecognized_setting.line_range.clone();
+
+            emitter.register(line, Some(line_range));
+        }
+    }
+
     // TODO: There is a somewhat obvious design issue (not critical but
     // something we should look into and improve) around how we always
     // initialize a manifest for artist/catalog/..., even if there is no
@@ -443,6 +464,24 @@ impl<S> Manifest<S> {
 }
 
 impl<S: Emit> Manifest<S> {
+    pub fn generate_with_altered_unrecognized_setting(
+        &self,
+        content: &str,
+        index: usize
+    ) -> String {
+        let mut emitter = Emitter::new();
+
+        self.settings.emit(&mut emitter);
+        self.emit_comments(&mut emitter);
+        self.emit_altered_unrecognized_settings(
+            &content,
+            &mut emitter,
+            index
+        );
+
+        emitter.emit()
+    }
+
     pub fn regenerate(&mut self) {
         let mut emitter = Emitter::new();
 

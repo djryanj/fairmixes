@@ -3,11 +3,23 @@
 
 import { Button, TextEdit } from "std-widgets.slint";
 
-import { UnrecognizedSettingData } from "model.slint";
+import { Globals } from "globals.slint";
+import { ObjectId, UnrecognizedSettingData } from "model.slint";
 import { Pane, PaneInner } from "pane.slint";
 
 export component UnrecognizedSetting inherits VerticalLayout {
+    in property <ObjectId> object_id;
+    in property <string> source_path;
     in property <UnrecognizedSettingData> unrecognized_setting;
+
+    function save() {
+        Globals.persist_unrecognized_setting(
+            text_edit.text,
+            unrecognized_setting.index,
+            object_id,
+            source_path
+        );
+    }
 
     spacing: 0.5rem;
 
@@ -21,21 +33,36 @@ export component UnrecognizedSetting inherits VerticalLayout {
         wrap: word-wrap;
     }
 
-    TextEdit {
-        min-height: 3rem;
+    text_edit := TextEdit {
+        min-height: 8rem;
         text: unrecognized_setting.content;
+
+        key-pressed(event) => {
+            if event.modifiers.control && event.text == Key.Return {
+                save();
+
+                accept
+            } else {
+                reject
+            }
+        }
     }
 
     Button {
+        clicked => save();
         text: @tr("Update");
     }
 }
 
 export component UnrecognizedSettings inherits Pane {
+    in property <ObjectId> object_id;
+    in property <string> source_path;
     in property <[UnrecognizedSettingData]> unrecognized_settings;
 
     PaneInner {
         for unrecognized_setting in unrecognized_settings : UnrecognizedSetting {
+            object_id: object_id;
+            source_path: source_path;
             unrecognized_setting: unrecognized_setting;
         }
     }

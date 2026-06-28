@@ -36,6 +36,8 @@ export component Multitrack inherits Rectangle {
 
     // Unrecognized settings
     if EditorState.active_pane == PaneType.UnrecognizedSettings : UnrecognizedSettings {
+        object_id: ObjectId.Multitrack;
+        source_path: EditorState.multitrack.source_path;
         unrecognized_settings: EditorState.multitrack.unrecognized_settings;
     }
 }

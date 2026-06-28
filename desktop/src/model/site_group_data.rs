@@ -57,7 +57,10 @@ impl From<&SiteGroup> for SiteGroupData {
 
         let unrecognized_settings = site_group.manifest.unrecognized_settings
             .iter()
-            .map(|unrecognized_setting| UnrecognizedSettingData::from(unrecognized_setting))
+            .enumerate()
+            .map(|(index, unrecognized_setting)| {
+                UnrecognizedSettingData::new(index, unrecognized_setting)
+            })
             .collect::<Vec<_>>();
 
         let universal_defaults = UniversalDefaultsData::without_any_defaults(

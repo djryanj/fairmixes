@@ -83,11 +83,6 @@ fn not_found_error(manifest_type: &str, source_path: &str) {
     popup::spawn_from_slint_thread(&message);
 }
 
-// TODO: At some point find out why we need the 'static lifetime here
-// (maybe it's important after all, this is only what the compiler suggested
-// and worked ...) Maybe we can even prevent having to specify this over and
-// over by specifying the bound in one spot (with the trait definiton?), and
-// maybe specifying it tied to some dynamic lifetime rather than static.
 pub fn bind_persist_manifest(
     editor_window: &EditorWindow,
     gui_context: &Arc<GuiContext>
@@ -98,7 +93,7 @@ pub fn bind_persist_manifest(
 
     editor_window.global::<Globals>().on_persist_manifest(move |
         content,
-        object_type,
+        object_id,
         source_path_shared
     | {
         let editor_window = editor_window_weak.unwrap();
@@ -107,7 +102,7 @@ pub fn bind_persist_manifest(
         let editor_state = editor_window.global::<EditorState>();
         let source_path = SourcePath::new(source_path_shared.to_string());
 
-        match object_type {
+        match object_id {
             ObjectId::Artist => {
                 let mut mutation = |artist_mut: &mut Artist| {
                     artist_mut.update_manifest_in_memory(
@@ -453,6 +448,300 @@ pub fn bind_persist_set(
                 )
             }
         }
+    });
+}
+
+pub fn bind_persist_unrecognized_setting(
+    editor_window: &EditorWindow,
+    gui_context: &Arc<GuiContext>
+) {
+    let gui_context = Arc::clone(&gui_context);
+
+    let editor_window_weak = editor_window.as_weak();
+
+    editor_window.global::<Globals>().on_persist_unrecognized_setting(move |
+        content,
+        index,
+        object_id,
+        source_path_shared
+    | {
+        let editor_window = editor_window_weak.unwrap();
+
+        let context = &gui_context.context;
+        let editor_state = editor_window.global::<EditorState>();
+        let index = index as usize;
+        let source_path = SourcePath::new(source_path_shared.to_string());
+
+        match object_id {
+            ObjectId::Artist => {
+                let mut mutation = |artist_mut: &mut Artist| {
+                    artist_mut.update_unrecognized_setting(
+                        &gui_context.cache,
+                        &content,
+                        context,
+                        index
+                    );
+
+                    Ok(())
+                };
+
+                match gui_context.update_artist(&mut mutation, &source_path) {
+                    Ok(artist) => {
+                        let site = gui_context.site_ref();
+
+                        let artist_data = ArtistData::from(&*artist);
+                        let navigation_data = navigation_data(context, &site);
+
+                        editor_state.set_artist(artist_data);
+                        editor_state.set_navigation(navigation_data);
+
+                        if let Err(error) = artist.write_manifest_to_disk(context) {
+                            filesystem_error(error, "artist");
+                            return false;
+                        }
+                    }
+                    Err(err) => {
+                        match err {
+                            UpdateError::FilesystemError(error) => filesystem_error(error, "artist"),
+                            UpdateError::InvalidManifest => invalid_manifest_error("artist"),
+                            UpdateError::NotFound => not_found_error("artist", &source_path_shared)
+                        }
+
+                        return false;
+                    }
+                }
+            }
+            ObjectId::Catalog => {
+                let mut mutation = |catalog_mut: &mut Catalog| {
+                    catalog_mut.update_unrecognized_setting(
+                        &gui_context.cache,
+                        &content,
+                        context,
+                        index
+                    );
+
+                    Ok(())
+                };
+
+                match gui_context.update_catalog(&mut mutation, &source_path) {
+                    Ok(catalog) => {
+                        let site = gui_context.site_ref();
+
+                        let catalog_data = CatalogData::from(&*catalog);
+                        let navigation_data = navigation_data(context, &site);
+
+                        editor_state.set_catalog(catalog_data);
+                        editor_state.set_navigation(navigation_data);
+
+                        if let Err(error) = catalog.write_manifest_to_disk(context) {
+                            filesystem_error(error, "catalog");
+                            return false;
+                        }
+                    }
+                    Err(err) => {
+                        match err {
+                            UpdateError::FilesystemError(error) => filesystem_error(error, "catalog"),
+                            UpdateError::InvalidManifest => invalid_manifest_error("catalog"),
+                            UpdateError::NotFound => not_found_error("catalog", &source_path_shared)
+                        }
+
+                        return false;
+                    }
+                }
+            }
+            ObjectId::Multitrack => {
+                let mut mutation = |multitrack_mut: &mut Multitrack| {
+                    multitrack_mut.update_unrecognized_setting(
+                        &gui_context.cache,
+                        &content,
+                        context,
+                        index
+                    );
+
+                    Ok(())
+                };
+
+                match gui_context.update_multitrack(&mut mutation, &source_path) {
+                    Ok(multitrack) => {
+                        let site = gui_context.site_ref();
+
+                        let multitrack_data = MultitrackData::from(&*multitrack, &site);
+                        let navigation_data = navigation_data(context, &site);
+
+                        editor_state.set_multitrack(multitrack_data);
+                        editor_state.set_navigation(navigation_data);
+
+                        if let Err(error) = multitrack.write_manifest_to_disk(context) {
+                            filesystem_error(error, "multitrack");
+                            return false;
+                        }
+                    }
+                    Err(err) => {
+                        match err {
+                            UpdateError::FilesystemError(error) => filesystem_error(error, "multitrack"),
+                            UpdateError::InvalidManifest => invalid_manifest_error("multitrack"),
+                            UpdateError::NotFound => not_found_error("multitrack", &source_path_shared)
+                        }
+
+                        return false;
+                    }
+                }
+            }
+            ObjectId::Site => {
+                let mut mutation = |site_mut: &mut Site| {
+                    site_mut.update_unrecognized_setting(
+                        &gui_context.cache,
+                        &content,
+                        context,
+                        index
+                    );
+
+                    Ok(())
+                };
+
+                match gui_context.update_site(&mut mutation) {
+                    Ok(site) => {
+                        let navigation_data = navigation_data(context, &site);
+                        let site_data = SiteData::from(&gui_context.context, &*site);
+
+                        editor_state.set_site(site_data);
+                        editor_state.set_navigation(navigation_data);
+
+                        if let Err(error) = site.write_manifest_to_disk(context) {
+                            filesystem_error(error, "site");
+                            return false;
+                        }
+                    }
+                    Err(err) => {
+                        match err {
+                            UpdateError::FilesystemError(error) => filesystem_error(error, "site"),
+                            UpdateError::InvalidManifest => invalid_manifest_error("site"),
+                            UpdateError::NotFound => unreachable!()
+                        }
+
+                        return false;
+                    }
+                }
+            }
+            ObjectId::SiteGroup => {
+                let mut mutation = |site_group_mut: &mut SiteGroup| {
+                    site_group_mut.update_unrecognized_setting(
+                        &gui_context.cache,
+                        &content,
+                        context,
+                        index
+                    );
+
+                    Ok(())
+                };
+
+                match gui_context.update_site_group(&mut mutation, &source_path) {
+                    Ok(site_group) => {
+                        let site = gui_context.site_ref();
+
+                        let navigation_data = navigation_data(context, &site);
+                        let site_group_data = SiteGroupData::from(&*site_group);
+
+                        editor_state.set_site_group(site_group_data);
+                        editor_state.set_navigation(navigation_data);
+
+                        if let Err(error) = site_group.write_manifest_to_disk(context) {
+                            filesystem_error(error, "defaults");
+                            return false;
+                        }
+                    }
+                    Err(err) => {
+                        match err {
+                            UpdateError::FilesystemError(error) => filesystem_error(error, "defaults"),
+                            UpdateError::InvalidManifest => invalid_manifest_error("defaults"),
+                            UpdateError::NotFound => not_found_error("defaults", &source_path_shared)
+                        }
+
+                        return false;
+                    }
+                }
+            }
+            ObjectId::Track => {
+                let mut mutation = |track_mut: &mut Track| {
+                    track_mut.update_unrecognized_setting(
+                        &gui_context.cache,
+                        &content,
+                        context,
+                        index
+                    );
+
+                    Ok(())
+                };
+
+                match gui_context.update_track(&mut mutation, &source_path) {
+                    Ok(track) => {
+                        let site = gui_context.site_ref();
+
+                        let navigation_data = navigation_data(context, &site);
+                        let track_data = TrackData::from(&*track);
+
+                        editor_state.set_track(track_data);
+                        editor_state.set_navigation(navigation_data);
+
+                        if let Err(error) = track.write_manifest_to_disk(context) {
+                            filesystem_error(error, "track");
+                            return false;
+                        }
+                    }
+                    Err(err) => {
+                        match err {
+                            UpdateError::FilesystemError(error) => filesystem_error(error, "track"),
+                            UpdateError::InvalidManifest => invalid_manifest_error("track"),
+                            UpdateError::NotFound => not_found_error("track", &source_path_shared)
+                        }
+
+                        return false;
+                    }
+                }
+            }
+            ObjectId::TrackGroup => {
+                let mut mutation = |track_group_mut: &mut TrackGroup| {
+                    track_group_mut.update_unrecognized_setting(
+                        &gui_context.cache,
+                        &content,
+                        context,
+                        index
+                    );
+
+                    Ok(())
+                };
+
+                match gui_context.update_track_group(&mut mutation, &source_path) {
+                    Ok(track_group) => {
+                        let site = gui_context.site_ref();
+
+                        let navigation_data = navigation_data(context, &site);
+                        let track_group_data = TrackGroupData::from(&*track_group);
+
+                        editor_state.set_track_group(track_group_data);
+                        editor_state.set_navigation(navigation_data);
+
+                        if let Err(error) = track_group.write_manifest_to_disk(context) {
+                            filesystem_error(error, "defaults");
+                            return false;
+                        }
+                    }
+                    Err(err) => {
+                        match err {
+                            UpdateError::FilesystemError(error) => filesystem_error(error, "defaults"),
+                            UpdateError::InvalidManifest => invalid_manifest_error("defaults"),
+                            UpdateError::NotFound => not_found_error("defaults", &source_path_shared)
+                        }
+
+                        return false;
+                    }
+                }
+            }
+        }
+
+        editor_window.invoke_notify_saved();
+
+        true
     });
 }
 

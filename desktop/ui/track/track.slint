@@ -24,6 +24,8 @@ export component Track inherits Rectangle {
 
     // Unrecognized settings
     if EditorState.active_pane == PaneType.UnrecognizedSettings : UnrecognizedSettings {
+        object_id: ObjectId.Track;
+        source_path: EditorState.track.source_path;
         unrecognized_settings: EditorState.track.unrecognized_settings;
     }
 }

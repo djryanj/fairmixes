@@ -35,7 +35,10 @@ impl From<&TrackGroup> for TrackGroupData {
 
         let unrecognized_settings = track_group.manifest.unrecognized_settings
             .iter()
-            .map(|unrecognized_setting| UnrecognizedSettingData::from(unrecognized_setting))
+            .enumerate()
+            .map(|(index, unrecognized_setting)| {
+                UnrecognizedSettingData::new(index, unrecognized_setting)
+            })
             .collect::<Vec<_>>();
 
         TrackGroupData {

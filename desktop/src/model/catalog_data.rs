@@ -35,7 +35,10 @@ impl From<&Catalog> for CatalogData {
 
         let unrecognized_settings = catalog.manifest.unrecognized_settings
             .iter()
-            .map(|unrecognized_setting| UnrecognizedSettingData::from(unrecognized_setting))
+            .enumerate()
+            .map(|(index, unrecognized_setting)| {
+                UnrecognizedSettingData::new(index, unrecognized_setting)
+            })
             .collect::<Vec<_>>();
 
         CatalogData {

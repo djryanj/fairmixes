@@ -8,8 +8,10 @@ path = [
     "chevron_right.svg",
     "create.svg",
     "danger.svg",
+    "dashboard.svg",
     "default.svg",
     "directory.svg",
+    "edit.svg",
     "external.svg",
     "homepage.svg",
     "index.svg",
@@ -17,9 +19,17 @@ path = [
     "offline.svg",
     "refresh.svg",
     "remove.svg",
+    "setting_in_x.svg",
+    "setting_in_y.svg",
+    "setting_out_x.svg",
+    "setting_out_xy.svg",
+    "setting_out_y.svg",
+    "site.svg",
     "success.svg",
     "track.svg",
     "unlisted.svg"
 ]
 SPDX-FileCopyrightText = "2026 Simon Repp"
 SPDX-License-Identifier = "AGPL-3.0-or-later"
+
+

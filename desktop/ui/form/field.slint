@@ -239,10 +239,9 @@ export component Field inherits VerticalLayout {
         }
 
         if edit_intent : Button {
+            clicked => save(line_edit.text);
             enabled: validation_error.is-empty;
             text: @tr("Save");
-
-            clicked => save(line_edit.text);
         }
 
         if edit_intent : Button {

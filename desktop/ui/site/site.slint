@@ -54,6 +54,7 @@ export component Site inherits Rectangle {
 
     // Unrecognized settings
     if EditorState.active_pane == PaneType.UnrecognizedSettings : UnrecognizedSettings {
+        object_id: ObjectId.Site;
         unrecognized_settings: EditorState.site.unrecognized_settings;
     }
 }

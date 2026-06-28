@@ -24,6 +24,8 @@ export component Catalog inherits Rectangle {
 
     // Unrecognized settings
     if EditorState.active_pane == PaneType.UnrecognizedSettings : UnrecognizedSettings {
+        object_id: ObjectId.Catalog;
+        source_path: EditorState.catalog.source_path;
         unrecognized_settings: EditorState.catalog.unrecognized_settings;
     }
 }

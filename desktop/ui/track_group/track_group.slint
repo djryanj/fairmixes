@@ -34,6 +34,8 @@ export component TrackGroup inherits Rectangle {
 
     // Unrecognized settings
     if EditorState.active_pane == PaneType.UnrecognizedSettings : UnrecognizedSettings {
+        object_id: ObjectId.TrackGroup;
+        source_path: EditorState.track_group.source_path;
         unrecognized_settings: EditorState.track_group.unrecognized_settings;
     }
 }

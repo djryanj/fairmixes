@@ -280,6 +280,11 @@ fn activate_editor_window(
         &gui_context
     );
 
+    persist::bind_persist_unrecognized_setting(
+        &editor_window,
+        &gui_context
+    );
+
     let gui_context_clone = Arc::clone(&gui_context);
     globals.on_image(move |path, source_path| {
         let path = gui_context_clone.context.site_dir

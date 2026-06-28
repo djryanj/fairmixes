@@ -55,6 +55,13 @@ export global Globals  {
         values: [string]
     );
 
+    callback persist_unrecognized_setting(
+        content: string,
+        index: int,
+        object_id: ObjectId,
+        source_path: string
+    ) -> bool;
+
     pure callback preview_palette(
         dark: bool,
         theme_paint: EditorThemePaint

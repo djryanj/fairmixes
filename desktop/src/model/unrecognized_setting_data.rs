@@ -5,15 +5,19 @@ use faircamp_core::UnrecognizedSetting;
 
 use crate::UnrecognizedSettingData;
 
-impl From<&UnrecognizedSetting> for UnrecognizedSettingData {
-    fn from(unrecognized_setting: &UnrecognizedSetting) -> UnrecognizedSettingData {
+impl UnrecognizedSettingData {
+    pub fn new(
+        index: usize,
+        unrecognized_setting: &UnrecognizedSetting
+    ) -> UnrecognizedSettingData {
         let content = (&unrecognized_setting.content).into();
 
         let error = unrecognized_setting.render_error().into();
 
         UnrecognizedSettingData {
             content,
-            error
+            error,
+            index: index as i32
         }
     }
 }

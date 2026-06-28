@@ -24,6 +24,8 @@ export component Artist inherits Rectangle {
 
     // Unrecognized settings
     if EditorState.active_pane == PaneType.UnrecognizedSettings : UnrecognizedSettings {
+        object_id: ObjectId.Artist;
+        source_path: EditorState.artist.source_path;
         unrecognized_settings: EditorState.artist.unrecognized_settings;
     }
 }

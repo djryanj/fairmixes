@@ -1528,13 +1528,37 @@ impl Multitrack {
         &mut self,
         cache: &Mutex<Cache>,
         content: String,
-        context: &Context,
+        context: &Context
     ) {
         self.manifest = Manifest::new(MultitrackManifest::new());
 
         self.apply_manifest(
             cache,
             content.clone(),
+            context
+        );
+    }
+
+    /// Generates a version of the manifest that replaces the given
+    /// unrecognized setting with new content, then reloads the manifest from
+    /// it - this notably does not write the manifest file to disk.
+    pub fn update_unrecognized_setting(
+        &mut self,
+        cache: &Mutex<Cache>,
+        content: &str,
+        context: &Context,
+        index: usize
+    ) {
+        let altered_manifest = self.manifest.generate_with_altered_unrecognized_setting(
+            content,
+            index
+        );
+
+        self.manifest = Manifest::new(MultitrackManifest::new());
+
+        self.apply_manifest(
+            cache,
+            altered_manifest,
             context
         );
     }
