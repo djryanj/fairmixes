@@ -6,6 +6,7 @@ import { Globals } from "globals.slint";
 import { Checkbox } from "./checkbox.slint";
 import { AttributesField, AttributesFieldValidation } from "./attributes_field.slint";
 import { Field, FieldValidation } from "./field.slint";
+import { ImageField } from "./image_field.slint";
 import { MultilineField, MultilineFieldValidation } from "./multiline_field.slint";
 import { PresetOrCustomSelection } from "./preset_or_custom_selection.slint";
 import { Select } from "./select.slint";
@@ -47,6 +48,14 @@ export component CopyLink inherits Select {
         "enabled",
         "disabled"
     ];
+}
+
+export component Cover inherits ImageField {
+    label: @tr("Cover");
+}
+
+export component CoverDescription inherits MultilineField {
+    label: @tr("Cover Description");
 }
 
 export component DownloadCodes inherits SplitLinesField {

@@ -5,6 +5,8 @@ import { EditorState } from "editor/editor_state.slint";
 import {
     Artists,
     CopyLink,
+    Cover,
+    CoverDescription,
     DateField,
     DownloadAccess,
     DownloadCodes,
@@ -17,12 +19,10 @@ import {
     ExtrasLabel,
     Field,
     Homepage,
-    ImageField,
     Links,
     LocalPage,
     More,
     MoreLabel,
-    MultilineField,
     Numbering,
     PaymentInfo,
     Offline,
@@ -51,15 +51,13 @@ import { TrackDocs } from "./track_docs.slint";
 export component TrackSettings inherits Pane {
     // Cover
     if EditorState.active_subpane == SubpaneType.Cover : PaneInner {
-        ImageField {
+        Cover {
             docs: TrackDocs.cover;
-            label: @tr("Cover");
             option: EditorState.track.locals.cover;
         }
 
-        MultilineField {
+        CoverDescription {
             docs: TrackDocs.cover_description;
-            label: @tr("Cover Description");
             option: EditorState.track.locals.cover_description;
         }
     }

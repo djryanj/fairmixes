@@ -5,6 +5,8 @@ import { EditorState } from "editor/editor_state.slint";
 import {
     Artists,
     CopyLink,
+    Cover,
+    CoverDescription,
     DateField,
     DownloadAccess,
     DownloadCodes,
@@ -17,13 +19,11 @@ import {
     Feeds,
     Field,
     Homepage,
-    ImageField,
     Links,
     LocalPage,
     M3UPlaylist,
     More,
     MoreLabel,
-    MultilineField,
     Offline,
     Order,
     PaymentInfo,
@@ -50,15 +50,13 @@ import { MultitrackDocs } from "./multitrack_docs.slint";
 export component MultitrackSettings inherits Pane {
     // Cover
     if EditorState.active_subpane == SubpaneType.Cover : PaneInner {
-        ImageField {
+        Cover {
             docs: MultitrackDocs.cover;
-            label: @tr("Cover");
             option: EditorState.multitrack.locals.cover;
         }
 
-        MultilineField {
+        CoverDescription {
             docs: MultitrackDocs.cover_description;
-            label: @tr("Cover Description");
             option: EditorState.multitrack.locals.cover_description;
         }
     }
