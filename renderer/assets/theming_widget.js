@@ -224,83 +224,83 @@ function updateCssVariables() {
     const dynamicRange = OPTIONS_MAP.dynamicRange.value[theme];
 
     const {
-        bg1LRange,
-        bg2LRange,
-        bg3LRange,
-        bgAccLRange,
-        bgMgLRange,
-        fg1FocusVar,
-        fg1L,
-        fg2L,
-        fg3FocusVar,
-        fg3L,
-        fgAccL,
-        fgMgL,
-        mgAccLRange,
-        mgL,
+        bAccLRange,
+        bMLRange,
+        b1LRange,
+        b2LRange,
+        b3LRange,
+        fAccL,
+        fML,
+        f1FocusVar,
+        f1L,
+        f2L,
+        f3FocusVar,
+        f3L,
+        mAccLRange,
+        mL,
         veilARange
     } = themeParams;
 
-    const bg1L = pickFromRange(dynamicRange, bg1LRange);
-    const bg2L = pickFromRange(dynamicRange, bg2LRange);
-    const bg3L = pickFromRange(dynamicRange, bg3LRange);
-    const bgAccL = pickFromRange(accentBrightening, bgAccLRange);
-    const bgMgL = pickFromRange(dynamicRange, bgMgLRange);
-    const mgAccL = pickFromRange(accentBrightening, mgAccLRange);
+    const bAccL = pickFromRange(accentBrightening, bAccLRange);
+    const bML = pickFromRange(dynamicRange, bMLRange);
+    const b1L = pickFromRange(dynamicRange, b1LRange);
+    const b2L = pickFromRange(dynamicRange, b2LRange);
+    const b3L = pickFromRange(dynamicRange, b3LRange);
+    const mAccL = pickFromRange(accentBrightening, mAccLRange);
     const veilA = pickFromRange(dynamicRange, veilARange);
 
-    document.querySelector('.level[data-name="bg_1"]').style.setProperty('left', `${bg1L}%`);
-    document.querySelector('.level[data-name="bg_2"]').style.setProperty('left', `${bg2L}%`);
-    document.querySelector('.level[data-name="bg_3"]').style.setProperty('left', `${bg3L}%`);
-    document.querySelector('.level[data-name="bg_mg"]').style.setProperty('left', `${bgMgL}%`);
-    document.querySelector('.level[data-name="fg_1"]').style.setProperty('left', `${fg1L}%`);
-    document.querySelector('.level[data-name="fg_2"]').style.setProperty('left', `${fg2L}%`);
-    document.querySelector('.level[data-name="fg_3"]').style.setProperty('left', `${fg3L}%`);
-    document.querySelector('.level[data-name="fg_mg"]').style.setProperty('left', `${fgMgL}%`);
-    document.querySelector('.level[data-name="mg"]').style.setProperty('left', `${mgL}%`);
+    document.querySelector('.level[data-name="b1"]').style.setProperty('left', `${b1L}%`);
+    document.querySelector('.level[data-name="b2"]').style.setProperty('left', `${b2L}%`);
+    document.querySelector('.level[data-name="b3"]').style.setProperty('left', `${b3L}%`);
+    document.querySelector('.level[data-name="b_m"]').style.setProperty('left', `${bML}%`);
+    document.querySelector('.level[data-name="f1"]').style.setProperty('left', `${f1L}%`);
+    document.querySelector('.level[data-name="f2"]').style.setProperty('left', `${f2L}%`);
+    document.querySelector('.level[data-name="f3"]').style.setProperty('left', `${f3L}%`);
+    document.querySelector('.level[data-name="f_m"]').style.setProperty('left', `${fML}%`);
+    document.querySelector('.level[data-name="m"]').style.setProperty('left', `${mL}%`);
 
-    document.querySelector('.tone .monochrome[data-name="bg_1"]').style.setProperty('background', `oklch(${bg1L}% 0% 0)`);
-    document.querySelector('.tone .monochrome[data-name="bg_2"]').style.setProperty('background', `oklch(${bg2L}% 0% 0)`);
-    document.querySelector('.tone .monochrome[data-name="bg_3"]').style.setProperty('background', `oklch(${bg3L}% 0% 0)`);
-    document.querySelector('.tone .monochrome[data-name="bg_acc"]').style.setProperty('background', `oklch(${bgAccL}% 0% 0)`);
-    document.querySelector('.tone .monochrome[data-name="bg_mg"]').style.setProperty('background', `oklch(${bgMgL}% 0% 0)`);
-    document.querySelector('.tone .monochrome[data-name="fg_1"]').style.setProperty('background', `oklch(${fg1L}% 0% 0)`);
-    document.querySelector('.tone .monochrome[data-name="fg_2"]').style.setProperty('background', `oklch(${fg2L}% 0% 0)`);
-    document.querySelector('.tone .monochrome[data-name="fg_3"]').style.setProperty('background', `oklch(${fg3L}% 0% 0)`);
-    document.querySelector('.tone .monochrome[data-name="fg_mg"]').style.setProperty('background', `oklch(${fgMgL}% 0% 0)`);
-    document.querySelector('.tone .monochrome[data-name="mg"]').style.setProperty('background', `oklch(${mgL}% 0% 0)`);
-    document.querySelector('.tone .monochrome[data-name="mg_acc"]').style.setProperty('background', `oklch(${mgAccL}% 0% 0)`);
+    document.querySelector('.tone .monochrome[data-name="b1"]').style.setProperty('background', `oklch(${b1L}% 0% 0)`);
+    document.querySelector('.tone .monochrome[data-name="b2"]').style.setProperty('background', `oklch(${b2L}% 0% 0)`);
+    document.querySelector('.tone .monochrome[data-name="b3"]').style.setProperty('background', `oklch(${b3L}% 0% 0)`);
+    document.querySelector('.tone .monochrome[data-name="b_acc"]').style.setProperty('background', `oklch(${bAccL}% 0% 0)`);
+    document.querySelector('.tone .monochrome[data-name="b_m"]').style.setProperty('background', `oklch(${bML}% 0% 0)`);
+    document.querySelector('.tone .monochrome[data-name="f1"]').style.setProperty('background', `oklch(${f1L}% 0% 0)`);
+    document.querySelector('.tone .monochrome[data-name="f2"]').style.setProperty('background', `oklch(${f2L}% 0% 0)`);
+    document.querySelector('.tone .monochrome[data-name="f3"]').style.setProperty('background', `oklch(${f3L}% 0% 0)`);
+    document.querySelector('.tone .monochrome[data-name="f_m"]').style.setProperty('background', `oklch(${fML}% 0% 0)`);
+    document.querySelector('.tone .monochrome[data-name="m"]').style.setProperty('background', `oklch(${mL}% 0% 0)`);
+    document.querySelector('.tone .monochrome[data-name="m_acc"]').style.setProperty('background', `oklch(${mAccL}% 0% 0)`);
 
     const set = (key, value) => document.body.style.setProperty(key, value);
 
-    set('--bg-overlay', oklch(bg1L, baseChroma * chromaAttenuator(bg1L), baseHue, 100 - backgroundAlpha));
-    set('--bg-1', oklch(bg1L, baseChroma * chromaAttenuator(bg1L), baseHue));
-    set('--bg-1-90', oklch(bg1L, baseChroma * chromaAttenuator(bg1L), baseHue, 90));
-    set('--bg-1-80', oklch(bg1L, baseChroma * chromaAttenuator(bg1L), baseHue, 80));
-    set('--bg-2', oklch(bg2L, baseChroma * chromaAttenuator(bg2L), baseHue));
-    set('--bg-2-80', oklch(bg2L, baseChroma * chromaAttenuator(bg2L), baseHue, 80));
-    set('--bg-3', oklch(bg3L, baseChroma * chromaAttenuator(bg3L), baseHue));
-    set('--bg-acc', oklch(bgAccL, accentChroma !== null ? accentChroma : baseChroma * chromaAttenuator(bgAccL), accentHue ?? baseHue));
-    set('--bg-acc-80', oklch(bgAccL, accentChroma !== null ? accentChroma : baseChroma * chromaAttenuator(bgAccL), accentHue ?? baseHue, 80));
-    set('--bg-mg', oklch(bgMgL, baseChroma * chromaAttenuator(bgMgL), baseHue));
-    set('--fg-1', oklch(fg1L, baseChroma * chromaAttenuator(fg1L), baseHue));
-    set('--fg-1-focus', `var(${fg1FocusVar})`);
-    set('--fg-1-veil', oklch(fg1L, 0, 0, veilA));
-    set('--fg-2', oklch(fg2L, baseChroma * chromaAttenuator(fg2L), baseHue));
-    set('--fg-3', oklch(fg3L, baseChroma * chromaAttenuator(fg3L), baseHue));
-    set('--fg-3-focus', `var(${fg3FocusVar})`);
-    set('--fg-acc', oklch(fgAccL, 0, 0));
-    set('--fg-mg', oklch(fgMgL, baseChroma * chromaAttenuator(fgMgL), baseHue));
-    set('--mg', oklch(mgL, baseChroma * chromaAttenuator(mgL), baseHue));
-    set('--mg-acc', oklch(mgAccL, accentChroma !== null ? accentChroma : baseChroma * chromaAttenuator(mgAccL), accentHue ?? baseHue));
-    set('--mg-acc-80', oklch(mgAccL, accentChroma !== null ? accentChroma : baseChroma * chromaAttenuator(mgAccL), accentHue ?? baseHue, 80));
+    set('--b-overlay', oklch(b1L, baseChroma * chromaAttenuator(b1L), baseHue, 100 - backgroundAlpha));
+    set('--b-acc', oklch(bAccL, accentChroma !== null ? accentChroma : baseChroma * chromaAttenuator(bAccL), accentHue ?? baseHue));
+    set('--b-acc-80', oklch(bAccL, accentChroma !== null ? accentChroma : baseChroma * chromaAttenuator(bAccL), accentHue ?? baseHue, 80));
+    set('--b-m', oklch(bML, baseChroma * chromaAttenuator(bML), baseHue));
+    set('--b1', oklch(b1L, baseChroma * chromaAttenuator(b1L), baseHue));
+    set('--b1-90', oklch(b1L, baseChroma * chromaAttenuator(b1L), baseHue, 90));
+    set('--b1-80', oklch(b1L, baseChroma * chromaAttenuator(b1L), baseHue, 80));
+    set('--b2', oklch(b2L, baseChroma * chromaAttenuator(b2L), baseHue));
+    set('--b2-80', oklch(b2L, baseChroma * chromaAttenuator(b2L), baseHue, 80));
+    set('--b3', oklch(b3L, baseChroma * chromaAttenuator(b3L), baseHue));
+    set('--f-acc', oklch(fAccL, 0, 0));
+    set('--f-m', oklch(fML, baseChroma * chromaAttenuator(fML), baseHue));
+    set('--f1', oklch(f1L, baseChroma * chromaAttenuator(f1L), baseHue));
+    set('--f1-focus', `var(${f1FocusVar})`);
+    set('--f1-veil', oklch(f1L, 0, 0, veilA));
+    set('--f2', oklch(f2L, baseChroma * chromaAttenuator(f2L), baseHue));
+    set('--f3', oklch(f3L, baseChroma * chromaAttenuator(f3L), baseHue));
+    set('--f3-focus', `var(${f3FocusVar})`);
+    set('--m', oklch(mL, baseChroma * chromaAttenuator(mL), baseHue));
+    set('--m-acc', oklch(mAccL, accentChroma !== null ? accentChroma : baseChroma * chromaAttenuator(mAccL), accentHue ?? baseHue));
+    set('--m-acc-80', oklch(mAccL, accentChroma !== null ? accentChroma : baseChroma * chromaAttenuator(mAccL), accentHue ?? baseHue, 80));
 
-    set('--fg-1-theming-widget', oklch(fg1L, 0, 0));
-    set('--fg-2-theming-widget', oklch(fg2L, 0, 0));
-    set('--bg-1-theming-widget', oklch(bg1L, 0, 0));
-    set('--bg-1-80-theming-widget', oklch(bg1L, 0, 0, 90));
-    set('--bg-2-80-theming-widget', oklch(bg2L, 0, 0, 90));
-    set('--mg-theming-widget', oklch(mgL, 0, 0, 90));
+    set('--f1-theming-widget', oklch(f1L, 0, 0));
+    set('--f2-theming-widget', oklch(f2L, 0, 0));
+    set('--b1-theming-widget', oklch(b1L, 0, 0));
+    set('--b1-80-theming-widget', oklch(b1L, 0, 0, 90));
+    set('--b2-80-theming-widget', oklch(b2L, 0, 0, 90));
+    set('--m-theming-widget', oklch(mL, 0, 0, 90));
 }
 
 function updateSettings() {

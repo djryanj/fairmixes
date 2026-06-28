@@ -25,21 +25,21 @@ pub struct Oklch {
 
 #[derive(Debug)]
 pub struct ThemeOklch {
-    pub bg_1: Oklch,
-    pub bg_2: Oklch,
-    pub bg_3: Oklch,
-    pub bg_acc: Oklch,
-    pub bg_mg: Oklch,
-    pub fg_1: Oklch,
-    pub fg_1_focus_var: &'static str,
-    pub fg_1_veil: Oklch,
-    pub fg_2: Oklch,
-    pub fg_3: Oklch,
-    pub fg_3_focus_var: &'static str,
-    pub fg_acc: Oklch,
-    pub fg_mg: Oklch,
-    pub mg: Oklch,
-    pub mg_acc: Oklch
+    pub b_acc: Oklch,
+    pub b_m: Oklch,
+    pub b1: Oklch,
+    pub b2: Oklch,
+    pub b3: Oklch,
+    pub f_acc: Oklch,
+    pub f_m: Oklch,
+    pub f1: Oklch,
+    pub f1_focus_var: &'static str,
+    pub f1_veil: Oklch,
+    pub f2: Oklch,
+    pub f3: Oklch,
+    pub f3_focus_var: &'static str,
+    pub m: Oklch,
+    pub m_acc: Oklch
 }
 
 impl Display for OkaPercent {

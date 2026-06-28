@@ -81,36 +81,36 @@ impl ProcTheme {
         let middleground_lightness = ThemeVarsHsl::MIDDLEGROUND_LIGHTNESS;
         let middleground_accent_lightness = ThemeVarsHsl::BACKGROUND_ACCENT_LIGHTNESS;
 
-        let bg_overlay = match paint.background_image.is_some() {
+        let b_overlay = match paint.background_image.is_some() {
             true => {
                 let background_overlay_alpha = 100 - paint.background_alpha;
-                format!("--bg-overlay: hsl(0 0% {background_1_lightness}% / {background_overlay_alpha}%);")
+                format!("--b-overlay: hsl(0 0% {background_1_lightness}% / {background_overlay_alpha}%);")
             }
             false => String::new()
         };
 
         formatdoc!(r#"
-            {bg_overlay}
-            --bg-1: hsl(0 0% {background_1_lightness}%);
-            --bg-1-90: hsl(0 0% {background_1_lightness}% / 90%);
-            --bg-1-80: hsl(0 0% {background_1_lightness}% / 80%);
-            --bg-2: hsl(0 0% {background_2_lightness}%);
-            --bg-2-80: hsl(0 0% {background_2_lightness}% / 80%);
-            --bg-3: hsl(0 0% {background_3_lightness}%);
-            --bg-acc: hsl(0 0% {background_accent_lightness}%);
-            --bg-acc-80: hsl(0 0% {background_accent_lightness}% / 80%);
-            --bg-mg: hsl(0 0% {background_middleground_lightness}%);
-            --fg-1: hsl(0 0% {foreground_1_lightness}%);
-            --fg-1-focus: var({foreground_1_focus_variable});
-            --fg-1-veil: hsl(0 0% {foreground_1_lightness}% / var(--veil-a));
-            --fg-2: hsl(0 0% {foreground_2_lightness}%);
-            --fg-3: hsl(0 0% {foreground_3_lightness}%);
-            --fg-3-focus: var({foreground_3_focus_variable});
-            --fg-acc: hsl(0 0% {foreground_accent_lightness}%);
-            --fg-mg: hsl(0 0% {foreground_middleground_lightness}%);
-            --mg: hsl(0 0% {middleground_lightness}%);
-            --mg-acc: hsl(0 0% {middleground_accent_lightness}%);
-            --mg-acc-80: hsl(0 0% {middleground_accent_lightness}% / 80%);
+            {b_overlay}
+            --b-acc: hsl(0 0% {background_accent_lightness}%);
+            --b-acc-80: hsl(0 0% {background_accent_lightness}% / 80%);
+            --b-m: hsl(0 0% {background_middleground_lightness}%);
+            --b1: hsl(0 0% {background_1_lightness}%);
+            --b1-90: hsl(0 0% {background_1_lightness}% / 90%);
+            --b1-80: hsl(0 0% {background_1_lightness}% / 80%);
+            --b2: hsl(0 0% {background_2_lightness}%);
+            --b2-80: hsl(0 0% {background_2_lightness}% / 80%);
+            --b3: hsl(0 0% {background_3_lightness}%);
+            --f-acc: hsl(0 0% {foreground_accent_lightness}%);
+            --f-m: hsl(0 0% {foreground_middleground_lightness}%);
+            --f1: hsl(0 0% {foreground_1_lightness}%);
+            --f1-focus: var({foreground_1_focus_variable});
+            --f1-veil: hsl(0 0% {foreground_1_lightness}% / var(--veil-a));
+            --f2: hsl(0 0% {foreground_2_lightness}%);
+            --f3: hsl(0 0% {foreground_3_lightness}%);
+            --f3-focus: var({foreground_3_focus_variable});
+            --m: hsl(0 0% {middleground_lightness}%);
+            --m-acc: hsl(0 0% {middleground_accent_lightness}%);
+            --m-acc-80: hsl(0 0% {middleground_accent_lightness}% / 80%);
         "#)
     }
 
@@ -135,57 +135,57 @@ impl ProcTheme {
             dynamic_range
         );
 
-        let bg_overlay = if paint.background_image.is_some() {
-            let bg_overlay_a = OkaPercent(100.0 - paint.background_alpha as f32);
-            let bg_overlay = theme_oklch.bg_1.alpha(bg_overlay_a).css();
-            format!("--{prefix}bg-overlay: {bg_overlay}")
+        let b_overlay = if paint.background_image.is_some() {
+            let b_overlay_a = OkaPercent(100.0 - paint.background_alpha as f32);
+            let b_overlay = theme_oklch.b1.alpha(b_overlay_a).css();
+            format!("--{prefix}b-overlay: {b_overlay};")
         } else {
             String::new()
         };
 
-        let bg_1 = theme_oklch.bg_1.css();
-        let bg_1_80 = theme_oklch.bg_1.alpha(OkaPercent(80.0)).css();
-        let bg_1_90 = theme_oklch.bg_1.alpha(OkaPercent(90.0)).css();
-        let bg_2 = theme_oklch.bg_2.css();
-        let bg_2_80 = theme_oklch.bg_2.alpha(OkaPercent(80.0)).css();
-        let bg_3 = theme_oklch.bg_3.css();
-        let bg_acc = theme_oklch.bg_acc.css();
-        let bg_acc_80 = theme_oklch.bg_acc.alpha(OkaPercent(80.0)).css();
-        let bg_mg = theme_oklch.bg_mg.css();
-        let fg_1 = theme_oklch.fg_1.css();
-        let fg_1_focus = format!("var({})", theme_oklch.fg_1_focus_var);
-        let fg_1_veil = theme_oklch.fg_1_veil.css();
-        let fg_2 = theme_oklch.fg_2.css();
-        let fg_3 = theme_oklch.fg_3.css();
-        let fg_3_focus = format!("var({})", theme_oklch.fg_3_focus_var);
-        let fg_acc = theme_oklch.fg_acc.chroma(OkcPercent(0.0)).hue(OkhDegrees(0.0)).css();
-        let fg_mg = theme_oklch.fg_mg.css();
-        let mg = theme_oklch.mg.css();
-        let mg_acc = theme_oklch.mg_acc.css();
-        let mg_acc_80 = theme_oklch.mg_acc.alpha(OkaPercent(80.0)).css();
+        let b_acc = theme_oklch.b_acc.css();
+        let b_acc_80 = theme_oklch.b_acc.alpha(OkaPercent(80.0)).css();
+        let b_m = theme_oklch.b_m.css();
+        let b1 = theme_oklch.b1.css();
+        let b1_80 = theme_oklch.b1.alpha(OkaPercent(80.0)).css();
+        let b1_90 = theme_oklch.b1.alpha(OkaPercent(90.0)).css();
+        let b2 = theme_oklch.b2.css();
+        let b2_80 = theme_oklch.b2.alpha(OkaPercent(80.0)).css();
+        let b3 = theme_oklch.b3.css();
+        let f_acc = theme_oklch.f_acc.chroma(OkcPercent(0.0)).hue(OkhDegrees(0.0)).css();
+        let f_m = theme_oklch.f_m.css();
+        let f1 = theme_oklch.f1.css();
+        let f1_focus = format!("var({})", theme_oklch.f1_focus_var);
+        let f1_veil = theme_oklch.f1_veil.css();
+        let f2 = theme_oklch.f2.css();
+        let f3 = theme_oklch.f3.css();
+        let f3_focus = format!("var({})", theme_oklch.f3_focus_var);
+        let m = theme_oklch.m.css();
+        let m_acc = theme_oklch.m_acc.css();
+        let m_acc_80 = theme_oklch.m_acc.alpha(OkaPercent(80.0)).css();
 
         formatdoc!(r#"
-            {bg_overlay}
-            --{prefix}bg-1: {bg_1};
-            --{prefix}bg-1-90: {bg_1_90};
-            --{prefix}bg-1-80: {bg_1_80};
-            --{prefix}bg-2: {bg_2};
-            --{prefix}bg-2-80: {bg_2_80};
-            --{prefix}bg-3: {bg_3};
-            --{prefix}bg-acc: {bg_acc};
-            --{prefix}bg-acc-80: {bg_acc_80};
-            --{prefix}bg-mg: {bg_mg};
-            --{prefix}fg-1: {fg_1};
-            --{prefix}fg-1-focus: {fg_1_focus};
-            --{prefix}fg-1-veil: {fg_1_veil};
-            --{prefix}fg-2: {fg_2};
-            --{prefix}fg-3: {fg_3};
-            --{prefix}fg-3-focus: {fg_3_focus};
-            --{prefix}fg-acc: {fg_acc};
-            --{prefix}fg-mg: {fg_mg};
-            --{prefix}mg: {mg};
-            --{prefix}mg-acc: {mg_acc};
-            --{prefix}mg-acc-80: {mg_acc_80};
+            {b_overlay}
+            --{prefix}b-acc: {b_acc};
+            --{prefix}b-acc-80: {b_acc_80};
+            --{prefix}b-m: {b_m};
+            --{prefix}b1: {b1};
+            --{prefix}b1-90: {b1_90};
+            --{prefix}b1-80: {b1_80};
+            --{prefix}b2: {b2};
+            --{prefix}b2-80: {b2_80};
+            --{prefix}b3: {b3};
+            --{prefix}f-acc: {f_acc};
+            --{prefix}f-m: {f_m};
+            --{prefix}f1: {f1};
+            --{prefix}f1-focus: {f1_focus};
+            --{prefix}f1-veil: {f1_veil};
+            --{prefix}f2: {f2};
+            --{prefix}f3: {f3};
+            --{prefix}f3-focus: {f3_focus};
+            --{prefix}m: {m};
+            --{prefix}m-acc: {m_acc};
+            --{prefix}m-acc-80: {m_acc_80};
         "#)
     }
 

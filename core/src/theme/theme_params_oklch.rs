@@ -18,29 +18,29 @@ use crate::{
 };
 
 /// Glossary:
-/// - bg = background
-/// - fg = foreground
-/// - mg = middleground
+/// - b = back/background
+/// - f = front/foreground
+/// - m = middle/middleground
 /// - a = alpha
 /// - c = chroma
 /// - l = lightness
 /// - h = hue
 /// - acc = accent
 pub struct ThemeParamsOklch {
-    pub bg_1_l_range: Range<f32>,
-    pub bg_2_l_range: Range<f32>,
-    pub bg_3_l_range: Range<f32>,
-    pub bg_acc_l_range: Range<f32>,
-    pub bg_mg_l_range: Range<f32>,
-    pub fg_1_focus_var: &'static str,
-    pub fg_1_l: f32,
-    pub fg_2_l: f32,
-    pub fg_3_focus_var: &'static str,
-    pub fg_3_l: f32,
-    pub fg_acc_l: f32,
-    pub fg_mg_l: f32,
-    pub mg_acc_l_range: Range<f32>,
-    pub mg_l: f32,
+    pub b_acc_l_range: Range<f32>,
+    pub b_m_l_range: Range<f32>,
+    pub b1_l_range: Range<f32>,
+    pub b2_l_range: Range<f32>,
+    pub b3_l_range: Range<f32>,
+    pub f_acc_l: f32,
+    pub f_m_l: f32,
+    pub f1_focus_var: &'static str,
+    pub f1_l: f32,
+    pub f2_l: f32,
+    pub f3_focus_var: &'static str,
+    pub f3_l: f32,
+    pub m_acc_l_range: Range<f32>,
+    pub m_l: f32,
     pub veil_a_range: Range<f32>
 }
 
@@ -91,93 +91,93 @@ impl ThemeParamsOklch {
     ) -> ThemeOklch {
         let pick_from_range = ThemeParamsOklch::pick_from_range;
 
-        let bg_1_l = OklPercent(pick_from_range(dynamic_range, &self.bg_1_l_range));
-        let bg_2_l = OklPercent(pick_from_range(dynamic_range, &self.bg_2_l_range));
-        let bg_3_l = OklPercent(pick_from_range(dynamic_range, &self.bg_3_l_range));
-        let bg_acc_l = OklPercent(pick_from_range(accent_brightening, &self.bg_acc_l_range));
-        let bg_mg_l = OklPercent(pick_from_range(dynamic_range, &self.bg_mg_l_range));
-        let fg_1_l = OklPercent(self.fg_1_l);
-        let fg_1_veil_l = OklPercent(self.fg_1_l);
-        let fg_2_l = OklPercent(self.fg_2_l);
-        let fg_3_l = OklPercent(self.fg_3_l);
-        let fg_acc_l = OklPercent(self.fg_acc_l);
-        let fg_mg_l = OklPercent(self.fg_mg_l);
-        let mg_acc_l = OklPercent(pick_from_range(accent_brightening, &self.mg_acc_l_range));
-        let mg_l = OklPercent(self.mg_l);
+        let b_acc_l = OklPercent(pick_from_range(accent_brightening, &self.b_acc_l_range));
+        let b_m_l = OklPercent(pick_from_range(dynamic_range, &self.b_m_l_range));
+        let b1_l = OklPercent(pick_from_range(dynamic_range, &self.b1_l_range));
+        let b2_l = OklPercent(pick_from_range(dynamic_range, &self.b2_l_range));
+        let b3_l = OklPercent(pick_from_range(dynamic_range, &self.b3_l_range));
+        let f_acc_l = OklPercent(self.f_acc_l);
+        let f_m_l = OklPercent(self.f_m_l);
+        let f1_l = OklPercent(self.f1_l);
+        let f1_veil_l = OklPercent(self.f1_l);
+        let f2_l = OklPercent(self.f2_l);
+        let f3_l = OklPercent(self.f3_l);
+        let m_acc_l = OklPercent(pick_from_range(accent_brightening, &self.m_acc_l_range));
+        let m_l = OklPercent(self.m_l);
 
         let chroma_attenuator = ThemeParamsOklch::chroma_attenuator;
 
-        let bg_1_c = OkcPercent(base_chroma as f32 * chroma_attenuator(bg_1_l));
-        let bg_2_c = OkcPercent(base_chroma as f32 * chroma_attenuator(bg_2_l));
-        let bg_3_c = OkcPercent(base_chroma as f32 * chroma_attenuator(bg_3_l));
         // TODO: accent_chroma used to bypass the chroma_attenuator attenuation (when
         //       it was not assigned from the fallback source of base_chroma) – check if the
         //       new behavior (which ALWAYS applies the attenuator) is problematic or somehow
         //       too different.
-        let bg_acc_c = OkcPercent(accent_chroma.unwrap_or(base_chroma) as f32 * chroma_attenuator(bg_acc_l));
-        let bg_mg_c = OkcPercent(base_chroma as f32 * chroma_attenuator(bg_mg_l));
-        let fg_1_c = OkcPercent(base_chroma as f32 * chroma_attenuator(fg_1_l));
-        let fg_1_veil_c = OkcPercent(0.0);
-        let fg_2_c = OkcPercent(base_chroma as f32 * chroma_attenuator(fg_2_l));
-        let fg_3_c = OkcPercent(base_chroma as f32 * chroma_attenuator(fg_3_l));
-        let fg_acc_c = OkcPercent(0.0);
-        let fg_mg_c = OkcPercent(base_chroma as f32 * chroma_attenuator(fg_mg_l));
-        let mg_c = OkcPercent(base_chroma as f32 * chroma_attenuator(mg_l));
+        let b_acc_c = OkcPercent(accent_chroma.unwrap_or(base_chroma) as f32 * chroma_attenuator(b_acc_l));
+        let b_m_c = OkcPercent(base_chroma as f32 * chroma_attenuator(b_m_l));
+        let b1_c = OkcPercent(base_chroma as f32 * chroma_attenuator(b1_l));
+        let b2_c = OkcPercent(base_chroma as f32 * chroma_attenuator(b2_l));
+        let b3_c = OkcPercent(base_chroma as f32 * chroma_attenuator(b3_l));
+        let f_acc_c = OkcPercent(0.0);
+        let f_m_c = OkcPercent(base_chroma as f32 * chroma_attenuator(f_m_l));
+        let f1_c = OkcPercent(base_chroma as f32 * chroma_attenuator(f1_l));
+        let f1_veil_c = OkcPercent(0.0);
+        let f2_c = OkcPercent(base_chroma as f32 * chroma_attenuator(f2_l));
+        let f3_c = OkcPercent(base_chroma as f32 * chroma_attenuator(f3_l));
+        let m_c = OkcPercent(base_chroma as f32 * chroma_attenuator(m_l));
         // TODO: accent_chroma used to bypass the chroma_attenuator attenuation (when
         //       it was not assigned from the fallback source of base_chroma) – check if the
         //       new behavior (which ALWAYS applies the attenuator) is problematic or somehow
         //       too different.
-        let mg_acc_c = OkcPercent(accent_chroma.unwrap_or(base_chroma) as f32 * chroma_attenuator(mg_acc_l));
+        let m_acc_c = OkcPercent(accent_chroma.unwrap_or(base_chroma) as f32 * chroma_attenuator(m_acc_l));
 
-        let bg_1_h = OkhDegrees(base_hue as f32);
-        let bg_2_h = OkhDegrees(base_hue as f32);
-        let bg_3_h = OkhDegrees(base_hue as f32);
-        let bg_acc_h = OkhDegrees(accent_hue.unwrap_or(base_hue) as f32);
-        let bg_mg_h = OkhDegrees(base_hue as f32);
-        let fg_1_h = OkhDegrees(base_hue as f32);
-        let fg_1_veil_h = OkhDegrees(0.0);
-        let fg_2_h = OkhDegrees(base_hue as f32);
-        let fg_3_h = OkhDegrees(base_hue as f32);
-        let fg_acc_h = OkhDegrees(0.0);
-        let fg_mg_h = OkhDegrees(base_hue as f32);
-        let mg_h = OkhDegrees(base_hue as f32);
-        let mg_acc_h = OkhDegrees(accent_hue.unwrap_or(base_hue) as f32);
+        let b_acc_h = OkhDegrees(accent_hue.unwrap_or(base_hue) as f32);
+        let b_m_h = OkhDegrees(base_hue as f32);
+        let b1_h = OkhDegrees(base_hue as f32);
+        let b2_h = OkhDegrees(base_hue as f32);
+        let b3_h = OkhDegrees(base_hue as f32);
+        let f_acc_h = OkhDegrees(0.0);
+        let f_m_h = OkhDegrees(base_hue as f32);
+        let f1_h = OkhDegrees(base_hue as f32);
+        let f1_veil_h = OkhDegrees(0.0);
+        let f2_h = OkhDegrees(base_hue as f32);
+        let f3_h = OkhDegrees(base_hue as f32);
+        let m_h = OkhDegrees(base_hue as f32);
+        let m_acc_h = OkhDegrees(accent_hue.unwrap_or(base_hue) as f32);
 
-        let fg_1_veil_a = OkaPercent(pick_from_range(dynamic_range, &self.veil_a_range));
+        let f1_veil_a = OkaPercent(pick_from_range(dynamic_range, &self.veil_a_range));
 
-        let bg_1 = Oklch::lch(bg_1_l, bg_1_c, bg_1_h);
-        let bg_2 = Oklch::lch(bg_2_l, bg_2_c, bg_2_h);
-        let bg_3 = Oklch::lch(bg_3_l, bg_3_c, bg_3_h);
-        let bg_acc = Oklch::lch(bg_acc_l, bg_acc_c, bg_acc_h);
-        let bg_mg = Oklch::lch(bg_mg_l, bg_mg_c, bg_mg_h);
-        let fg_1 = Oklch::lch(fg_1_l, fg_1_c, fg_1_h);
-        let fg_1_veil = Oklch::lcha(fg_1_veil_l, fg_1_veil_c, fg_1_veil_h, fg_1_veil_a);
-        let fg_2 = Oklch::lch(fg_2_l, fg_2_c, fg_2_h);
-        let fg_3 = Oklch::lch(fg_3_l, fg_3_c, fg_3_h);
-        let fg_acc = Oklch::lch(fg_acc_l, fg_acc_c, fg_acc_h);
-        let fg_mg = Oklch::lch(fg_mg_l, fg_mg_c, fg_mg_h);
-        let mg = Oklch::lch(mg_l, mg_c, mg_h);
-        let mg_acc = Oklch::lch(mg_acc_l, mg_acc_c, mg_acc_h);
+        let b_acc = Oklch::lch(b_acc_l, b_acc_c, b_acc_h);
+        let b_m = Oklch::lch(b_m_l, b_m_c, b_m_h);
+        let b1 = Oklch::lch(b1_l, b1_c, b1_h);
+        let b2 = Oklch::lch(b2_l, b2_c, b2_h);
+        let b3 = Oklch::lch(b3_l, b3_c, b3_h);
+        let f_acc = Oklch::lch(f_acc_l, f_acc_c, f_acc_h);
+        let f_m = Oklch::lch(f_m_l, f_m_c, f_m_h);
+        let f1 = Oklch::lch(f1_l, f1_c, f1_h);
+        let f1_veil = Oklch::lcha(f1_veil_l, f1_veil_c, f1_veil_h, f1_veil_a);
+        let f2 = Oklch::lch(f2_l, f2_c, f2_h);
+        let f3 = Oklch::lch(f3_l, f3_c, f3_h);
+        let m = Oklch::lch(m_l, m_c, m_h);
+        let m_acc = Oklch::lch(m_acc_l, m_acc_c, m_acc_h);
 
-        let fg_1_focus_var = self.fg_1_focus_var;
-        let fg_3_focus_var = self.fg_3_focus_var;
+        let f1_focus_var = self.f1_focus_var;
+        let f3_focus_var = self.f3_focus_var;
 
         ThemeOklch {
-            bg_1,
-            bg_2,
-            bg_3,
-            bg_acc,
-            bg_mg,
-            fg_1,
-            fg_1_focus_var,
-            fg_1_veil,
-            fg_2,
-            fg_3,
-            fg_3_focus_var,
-            fg_acc,
-            fg_mg,
-            mg,
-            mg_acc
+            b_acc,
+            b_m,
+            b1,
+            b2,
+            b3,
+            f_acc,
+            f_m,
+            f1,
+            f1_focus_var,
+            f1_veil,
+            f2,
+            f3,
+            f3_focus_var,
+            m,
+            m_acc
         }
     }
 
@@ -189,45 +189,45 @@ impl ThemeParamsOklch {
     }
 
     pub fn print_js(&self, constant_name: &str) -> String {
-        let bg_1_l_end = &self.bg_1_l_range.end;
-        let bg_1_l_start = &self.bg_1_l_range.start;
-        let bg_2_l_end = &self.bg_2_l_range.end;
-        let bg_2_l_start = &self.bg_2_l_range.start;
-        let bg_3_l_end = &self.bg_3_l_range.end;
-        let bg_3_l_start = &self.bg_3_l_range.start;
-        let bg_acc_l_end = &self.bg_acc_l_range.end;
-        let bg_acc_l_start = &self.bg_acc_l_range.start;
-        let bg_mg_l_end = &self.bg_mg_l_range.end;
-        let bg_mg_l_start = &self.bg_mg_l_range.start;
-        let fg_1_focus_var = &self.fg_1_focus_var;
-        let fg_1_l = &self.fg_1_l;
-        let fg_2_l = &self.fg_2_l;
-        let fg_3_focus_var = &self.fg_3_focus_var;
-        let fg_3_l = &self.fg_3_l;
-        let fg_acc_l = &self.fg_acc_l;
-        let fg_mg_l = &self.fg_mg_l;
-        let mg_acc_l_end = &self.mg_acc_l_range.end;
-        let mg_acc_l_start = &self.mg_acc_l_range.start;
-        let mg_l = &self.mg_l;
+        let b_acc_l_end = &self.b_acc_l_range.end;
+        let b_acc_l_start = &self.b_acc_l_range.start;
+        let b_m_l_end = &self.b_m_l_range.end;
+        let b_m_l_start = &self.b_m_l_range.start;
+        let b1_l_end = &self.b1_l_range.end;
+        let b1_l_start = &self.b1_l_range.start;
+        let b2_l_end = &self.b2_l_range.end;
+        let b2_l_start = &self.b2_l_range.start;
+        let b3_l_end = &self.b3_l_range.end;
+        let b3_l_start = &self.b3_l_range.start;
+        let f_acc_l = &self.f_acc_l;
+        let f_m_l = &self.f_m_l;
+        let f1_focus_var = &self.f1_focus_var;
+        let f1_l = &self.f1_l;
+        let f2_l = &self.f2_l;
+        let f3_focus_var = &self.f3_focus_var;
+        let f3_l = &self.f3_l;
+        let m_acc_l_end = &self.m_acc_l_range.end;
+        let m_acc_l_start = &self.m_acc_l_range.start;
+        let m_l = &self.m_l;
         let veil_a_range_end = &self.veil_a_range.end;
         let veil_a_range_start = &self.veil_a_range.start;
 
         formatdoc!(r#"
             const {constant_name} = {{
-                bg1LRange: [{bg_1_l_start}, {bg_1_l_end}],
-                bg2LRange: [{bg_2_l_start}, {bg_2_l_end}],
-                bg3LRange: [{bg_3_l_start}, {bg_3_l_end}],
-                bgAccLRange: [{bg_acc_l_start}, {bg_acc_l_end}],
-                bgMgLRange: [{bg_mg_l_start}, {bg_mg_l_end}],
-                fg1FocusVar: '{fg_1_focus_var}',
-                fg1L: {fg_1_l},
-                fg2L: {fg_2_l},
-                fg3FocusVar: '{fg_3_focus_var}',
-                fg3L: {fg_3_l},
-                fgAccL: {fg_acc_l},
-                fgMgL: {fg_mg_l},
-                mgAccLRange: [{mg_acc_l_start}, {mg_acc_l_end}],
-                mgL: {mg_l},
+                bAccLRange: [{b_acc_l_start}, {b_acc_l_end}],
+                bMgLRange: [{b_m_l_start}, {b_m_l_end}],
+                b1LRange: [{b1_l_start}, {b1_l_end}],
+                b2LRange: [{b2_l_start}, {b2_l_end}],
+                b3LRange: [{b3_l_start}, {b3_l_end}],
+                f1FocusVar: '{f1_focus_var}',
+                fAccL: {f_acc_l},
+                fMgL: {f_m_l},
+                f1L: {f1_l},
+                f2L: {f2_l},
+                f3FocusVar: '{f3_focus_var}',
+                f3L: {f3_l},
+                mAccLRange: [{m_acc_l_start}, {m_acc_l_end}],
+                mL: {m_l},
                 veilARange: [{veil_a_range_start}, {veil_a_range_end}]
             }};
         "#)

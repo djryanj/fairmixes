@@ -459,30 +459,30 @@ fn activate_editor_window(
             dynamic_range
         );
 
-        let bg_1 = slint_color(&theme_oklch.bg_1);
-        let bg_2 = slint_color(&theme_oklch.bg_2);
-        let bg_3 = slint_color(&theme_oklch.bg_3);
-        let bg_acc = slint_color(&theme_oklch.bg_acc);
-        let bg_mg = slint_color(&theme_oklch.bg_mg);
-        let fg_1 = slint_color(&theme_oklch.fg_1);
-        let fg_2 = slint_color(&theme_oklch.fg_2);
-        let fg_3 = slint_color(&theme_oklch.fg_3);
-        let fg_mg = slint_color(&theme_oklch.fg_mg);
-        let mg = slint_color(&theme_oklch.mg);
-        let mg_acc = slint_color(&theme_oklch.mg_acc);
+        let b_acc = slint_color(&theme_oklch.b_acc);
+        let b_m = slint_color(&theme_oklch.b_m);
+        let b1 = slint_color(&theme_oklch.b1);
+        let b2 = slint_color(&theme_oklch.b2);
+        let b3 = slint_color(&theme_oklch.b3);
+        let f_m = slint_color(&theme_oklch.f_m);
+        let f1 = slint_color(&theme_oklch.f1);
+        let f2 = slint_color(&theme_oklch.f2);
+        let f3 = slint_color(&theme_oklch.f3);
+        let m = slint_color(&theme_oklch.m);
+        let m_acc = slint_color(&theme_oklch.m_acc);
 
         EditorThemePalette {
-            bg_1,
-            bg_2,
-            bg_3,
-            bg_acc,
-            bg_mg,
-            fg_1,
-            fg_2,
-            fg_3,
-            fg_mg,
-            mg,
-            mg_acc
+            b_acc,
+            b_m,
+            b1,
+            b2,
+            b3,
+            f_m,
+            f1,
+            f2,
+            f3,
+            m,
+            m_acc
         }
     });
 

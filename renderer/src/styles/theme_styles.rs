@@ -116,8 +116,8 @@ pub fn generate_theme_css(
         // See e.g. https://stackoverflow.com/questions/26372127/background-fixed-no-repeat-not-working-on-mobile
         let background_override = formatdoc!("
             body::before {{
-                --bg-url: {url};
-                background: linear-gradient(var(--bg-overlay), var(--bg-overlay)), var(--bg-url) center / cover;
+                --b-url: {url};
+                background: linear-gradient(var(--b-overlay), var(--b-overlay)), var(--b-url) center / cover;
                 content: '';
                 display: {display};
                 height: 100vh;
@@ -219,11 +219,11 @@ fn generate_vars(theme: &ProcTheme) -> String {
             const ON: &str = "initial";
             const OFF: &str = " ";
 
-            let bg_overlay = if
+            let b_overlay = if
                 dark_paint.background_image.is_some() ||
                 light_paint.background_image.is_some()
             {
-                format!("--bg-overlay: var(--dark, var(--dark-bg-overlay)) var(--light, var(--light-bg-overlay));")
+                format!("--b-overlay: var(--dark, var(--dark-b-overlay)) var(--light, var(--light-b-overlay));")
             } else {
                 String::new()
             };
@@ -259,27 +259,27 @@ fn generate_vars(theme: &ProcTheme) -> String {
                     body {{
                         {dark_vars_oklch}
                         {light_vars_oklch}
-                        {bg_overlay}
-                        --bg-1: var(--dark, var(--dark-bg-1)) var(--light, var(--light-bg-1));
-                        --bg-1-90: var(--dark, var(--dark-bg-1-90)) var(--light, var(--light-bg-1-90));
-                        --bg-1-80: var(--dark, var(--dark-bg-1-80)) var(--light, var(--light-bg-1-80));
-                        --bg-2: var(--dark, var(--dark-bg-2)) var(--light, var(--light-bg-2));
-                        --bg-2-80: var(--dark, var(--dark-bg-2-80)) var(--light, var(--light-bg-2-80));
-                        --bg-3: var(--dark, var(--dark-bg-3)) var(--light, var(--light-bg-3));
-                        --bg-acc: var(--dark, var(--dark-bg-acc)) var(--light, var(--light-bg-acc));
-                        --bg-acc-80: var(--dark, var(--dark-bg-acc-80)) var(--light, var(--light-bg-acc-80));
-                        --bg-mg: var(--dark, var(--dark-bg-mg)) var(--light, var(--light-bg-mg));
-                        --fg-1: var(--dark, var(--dark-fg-1)) var(--light, var(--light-fg-1));
-                        --fg-1-focus: var(--dark, var(--dark-fg-1-focus)) var(--light, var(--light-fg-1-focus));
-                        --fg-1-veil: var(--dark, var(--dark-fg-1-veil)) var(--light, var(--light-fg-1-veil));
-                        --fg-2: var(--dark, var(--dark-fg-2)) var(--light, var(--light-fg-2));
-                        --fg-3: var(--dark, var(--dark-fg-3)) var(--light, var(--light-fg-3));
-                        --fg-3-focus: var(--dark, var(--dark-fg-3-focus)) var(--light, var(--light-fg-3-focus));
-                        --fg-acc: var(--dark, var(--dark-fg-acc)) var(--light, var(--light-fg-acc));
-                        --fg-mg: var(--dark, var(--dark-fg-mg)) var(--light, var(--light-fg-mg));
-                        --mg: var(--dark, var(--dark-mg)) var(--light, var(--light-mg));
-                        --mg-acc: var(--dark, var(--dark-mg-acc)) var(--light, var(--light-mg-acc));
-                        --mg-acc-80: var(--dark, var(--dark-mg-acc-80)) var(--light, var(--light-mg-acc-80));
+                        {b_overlay}
+                        --b-acc: var(--dark, var(--dark-b-acc)) var(--light, var(--light-b-acc));
+                        --b-acc-80: var(--dark, var(--dark-b-acc-80)) var(--light, var(--light-b-acc-80));
+                        --b-m: var(--dark, var(--dark-b-m)) var(--light, var(--light-b-m));
+                        --b1: var(--dark, var(--dark-b1)) var(--light, var(--light-b1));
+                        --b1-90: var(--dark, var(--dark-b1-90)) var(--light, var(--light-b1-90));
+                        --b1-80: var(--dark, var(--dark-b1-80)) var(--light, var(--light-b1-80));
+                        --b2: var(--dark, var(--dark-b2)) var(--light, var(--light-b2));
+                        --b2-80: var(--dark, var(--dark-b2-80)) var(--light, var(--light-b2-80));
+                        --b3: var(--dark, var(--dark-b3)) var(--light, var(--light-b3));
+                        --f-acc: var(--dark, var(--dark-f-acc)) var(--light, var(--light-f-acc));
+                        --f-m: var(--dark, var(--dark-f-m)) var(--light, var(--light-f-m));
+                        --f1: var(--dark, var(--dark-f1)) var(--light, var(--light-f1));
+                        --f1-focus: var(--dark, var(--dark-f1-focus)) var(--light, var(--light-f1-focus));
+                        --f1-veil: var(--dark, var(--dark-f1-veil)) var(--light, var(--light-f1-veil));
+                        --f2: var(--dark, var(--dark-f2)) var(--light, var(--light-f2));
+                        --f3: var(--dark, var(--dark-f3)) var(--light, var(--light-f3));
+                        --f3-focus: var(--dark, var(--dark-f3-focus)) var(--light, var(--light-f3-focus));
+                        --m: var(--dark, var(--dark-m)) var(--light, var(--light-m));
+                        --m-acc: var(--dark, var(--dark-m-acc)) var(--light, var(--light-m-acc));
+                        --m-acc-80: var(--dark, var(--dark-m-acc-80)) var(--light, var(--light-m-acc-80));
                     }}
                 }}
             "#)
