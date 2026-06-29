@@ -162,7 +162,6 @@ export component Field inherits VerticalLayout {
 
         line_edit := LineEdit {
             input_type: input_type;
-            opacity: edit_intent ? 1 : 0.5;
             text: active_valid;
 
             accepted(text) => {

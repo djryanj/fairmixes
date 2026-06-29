@@ -21,8 +21,7 @@ export component Select inherits VerticalLayout {
 
     property <string> active_valid: option.valid.length > 0 ? option.valid[option.valid.length - 1] : "";
     property <int> active_valid_index: option.valid.length > 0 ? option.valid.length - 1 : 0;
-    property <bool> edit_intent: false;
-    property <bool> edit_mode: edit_intent || (active_valid.is-empty && option.default_chain.length == 0);
+    property <bool> edit_mode: false;
 
     pure function display_transformation(value: string) -> string {
         option_labels[Globals.get_index(value, option_values)]
@@ -39,7 +38,7 @@ export component Select inherits VerticalLayout {
 
         if success {
             debounced_save_hint.trigger();
-            edit_intent = false;
+            edit_mode = false;
         }
     }
 
@@ -96,7 +95,7 @@ export component Select inherits VerticalLayout {
                 text: @tr("Edit");
 
                 clicked => {
-                    edit_intent = true;
+                    edit_mode = true;
                 }
             }
         }
@@ -110,7 +109,7 @@ export component Select inherits VerticalLayout {
                 setting: option;
 
                 override => {
-                    edit_intent = true;
+                    edit_mode = true;
                 }
             }
 
@@ -118,7 +117,25 @@ export component Select inherits VerticalLayout {
                 text: @tr("Override");
 
                 clicked => {
-                    edit_intent = true;
+                    edit_mode = true;
+                }
+            }
+        }
+
+        if active_valid.is-empty && option.default_chain.length == 0 : HorizontalLayout {
+            spacing: 1rem;
+
+            LineEdit {
+                enabled: false;
+                read-only: true;
+                text: @tr("Not set");
+            }
+
+            Button {
+                text: @tr("Set");
+
+                clicked => {
+                    edit_mode = true;
                 }
             }
         }
@@ -130,30 +147,24 @@ export component Select inherits VerticalLayout {
         combo_box := ComboBox {
             current-index: Globals.get_index(active_valid, option_values);
             model: option_labels;
-
-            opacity: edit_intent ? 1 : 0.5;
-
-            selected => {
-                edit_intent = true;
-            }
         }
 
-        if edit_intent : Button {
+        Button {
             text: @tr("Save");
 
             clicked => save(combo_box.current-index);
         }
 
-        if edit_intent : Button {
+        Button {
             text: @tr("Cancel");
 
             clicked => {
-                edit_intent = false;
+                edit_mode = false;
                 combo_box.current-index = Globals.get_index(active_valid, option_values);
             }
         }
 
-        if edit_intent && !active_valid.is-empty : Button {
+        if !active_valid.is-empty : Button {
             text: @tr("Delete setting");
 
             clicked => {
@@ -165,7 +176,7 @@ export component Select inherits VerticalLayout {
 
                 if success {
                     debounced_save_hint.trigger();
-                    edit_intent = false;
+                    edit_mode = false;
                 }
             }
         }
@@ -173,10 +184,7 @@ export component Select inherits VerticalLayout {
         Timer {
             interval: 1ms;
             triggered => {
-                if edit_intent {
-                    combo_box.focus();
-                }
-
+                combo_box.focus();
                 self.stop();
             }
         }

@@ -151,7 +151,6 @@ export component MultilineField inherits VerticalLayout {
 
         text_edit := TextEdit {
             min-height: large ? 12rem : 7rem;
-            opacity: edit_intent ? 1 : 0.5;
             text: active_valid;
 
             edited(text) => {

@@ -142,7 +142,6 @@ export component DateField inherits VerticalLayout {
         spacing: 1rem;
 
         line_edit := LineEdit {
-            opacity: edit_intent ? 1 : 0.5;
             text: active_valid;
 
             accepted(text) => {
