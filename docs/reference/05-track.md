@@ -321,6 +321,15 @@ site's address).
 embedding: enabled
 ```
 
+## track.external_page @setting
+
+```eno
+external_page: https://example.com
+```
+
+With this option set, the track is always linked to an external page wherever
+it appears on the faircamp site (instead of to its own local page).
+
 ## track.extra_downloads @defaultable @setting
 
 Any additional files in a track directory besides the audio file, cover image

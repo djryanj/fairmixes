@@ -360,6 +360,15 @@ needs to point to your site's address).
 embedding: enabled
 ```
 
+## multitrack.external_page @setting
+
+```eno
+external_page: https://example.com
+```
+
+With this option set, the multitrack is always linked to an external page
+wherever it appears on the faircamp site (instead of to its own local page).
+
 ## multitrack.extra_downloads @defaultable @setting
 
 Any additional files in a multitrack directory besides the audio files, cover

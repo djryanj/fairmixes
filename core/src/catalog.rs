@@ -140,6 +140,12 @@ impl Catalog {
             .unwrap_or(true)
     }
 
+    pub fn external_page(&self) -> Option<&String> {
+        self.manifest.settings.external_page
+            .value()
+            .map(|external_url| external_url.as_string())
+    }
+
     pub fn local_error_count(&self) -> usize {
         let mut count = 0;
         count += self.dir_errors.len();

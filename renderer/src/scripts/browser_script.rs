@@ -70,14 +70,20 @@ fn artist_js_object(artist: &ProcArtist) -> String {
 fn catalog_js_object(catalog: &ProcCatalog) -> String {
     let mut catalog_props = Vec::new();
 
+    if let Some(url) = &catalog.external_page {
+        catalog_props.push(format!("externalPage:'{url}'"));
+    }
+
     if let Some(catalog_image) = &catalog.image {
         let catalog_permalink = &catalog.permalink;
         let target_filename = artist_image_320_target_filename(catalog_image);
         catalog_props.push(format!("imagePath:'{catalog_permalink}/{target_filename}'"));
     }
 
-    let catalog_page_prefix = catalog_page_prefix(catalog);
-    catalog_props.push(format!("pagePrefix:'{catalog_page_prefix}'"));
+    if catalog.external_page.is_none() {
+        let catalog_page_prefix = catalog_page_prefix(catalog);
+        catalog_props.push(format!("pagePrefix:'{catalog_page_prefix}'"));
+    }
 
     let catalog_title_escaped = js_escape_inside_single_quoted_string(&catalog.title);
     catalog_props.push(format!("title:'{catalog_title_escaped}'"));
@@ -162,6 +168,10 @@ fn multitrack_js_object(
         multitrack_props.push(format!("artists:[{artists_joined}]"));
     }
 
+    if let Some(url) = &multitrack.external_page {
+        multitrack_props.push(format!("externalPage:'{url}'"));
+    }
+
     if let Some(cover_image) = &multitrack.cover {
         let multitrack_permalink = &multitrack.permalink;
         let target_filename = cover_image_160_target_filename(cover_image);
@@ -170,8 +180,10 @@ fn multitrack_js_object(
 
     multitrack_props.push(format!("multitrack:true"));
 
-    let multitrack_page_prefix = multitrack_page_prefix(multitrack);
-    multitrack_props.push(format!("pagePrefix:'{multitrack_page_prefix}'"));
+    if multitrack.external_page.is_none() {
+        let multitrack_page_prefix = multitrack_page_prefix(multitrack);
+        multitrack_props.push(format!("pagePrefix:'{multitrack_page_prefix}'"));
+    }
 
     let multitrack_title_escaped = js_escape_inside_single_quoted_string(&multitrack.title);
     multitrack_props.push(format!("title:'{multitrack_title_escaped}'"));
@@ -204,6 +216,10 @@ fn track_js_object(
         track_props.push(format!("artists:[{artists_joined}]"));
     }
 
+    if let Some(url) = &track.external_page {
+        track_props.push(format!("externalPage:'{url}'"));
+    }
+
     if let Some(cover_image) = &track.cover {
         let track_permalink = &track.permalink;
         let target_filename = cover_image_160_target_filename(cover_image);
@@ -218,8 +234,10 @@ fn track_js_object(
         }
     }
 
-    let track_page_prefix = track_page_prefix(track);
-    track_props.push(format!("pagePrefix:'{track_page_prefix}'"));
+    if track.external_page.is_none() {
+        let track_page_prefix = track_page_prefix(track);
+        track_props.push(format!("pagePrefix:'{track_page_prefix}'"));
+    }
 
     let track_title_escaped = js_escape_inside_single_quoted_string(&track.title);
     track_props.push(format!("title:'{track_title_escaped}'"));

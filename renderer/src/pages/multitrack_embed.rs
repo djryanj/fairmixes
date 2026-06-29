@@ -23,6 +23,7 @@ use crate::{
     Truncation
 };
 use crate::paths::{
+    index_html_suffix,
     index_suffix,
     page_index_url
 };
@@ -82,21 +83,38 @@ pub fn multitrack_embed_html(
                         .join("\n");
 
                     let track_duration_seconds = track_audio.duration;
-                    let track_title_escaped = html_escape_outside_attribute(&track.title);
-                    let track_title_attribute_escaped = html_escape_inside_attribute(&track.title);
 
                     let track_number_formatted = track.number
                         .as_ref()
                         .map(|number| number.formatted.as_str())
                         .unwrap_or("");
 
-                    let track_url = format!("{root_prefix}{track_permalink}{index_suffix}");
+                    let track_artists_url;
+                    let track_url;
+
+                    if let Some(url) = &track.external_page {
+                        track_artists_url = Some(url.clone());
+                        track_url = Some(url.clone());
+                    } else if track.local_page {
+                        let local_url = if track.homepage {
+                            let index_html_suffix = index_html_suffix(site);
+                            format!("{root_prefix}{index_html_suffix}")
+                        } else {
+                            format!("{root_prefix}{track_permalink}{index_suffix}")
+                        };
+
+                        track_artists_url = Some(format!("{local_url}#more"));
+                        track_url = Some(local_url);
+                    } else {
+                        track_artists_url = None;
+                        track_url = None;
+                    };
 
                     let track_artists = match varying_track_artists {
                         true => {
                             let artists_truncation = Truncation::Truncate {
                                 max_chars: 80,
-                                others_link: track_url.clone()
+                                others_link: track_artists_url
                             };
 
                             let artists_truncated = list_track_artists(
@@ -115,12 +133,21 @@ pub fn multitrack_embed_html(
 
                     let data_speed_controls = if track.speed_controls { "data-speed-controls" } else { "" };
 
+                    let title_escaped = html_escape_outside_attribute(&track.title);
+                    let title_attribute_escaped = html_escape_inside_attribute(&track.title);
+
+                    let title = if let Some(url) = track_url {
+                        format!(r#"<a class="title" href="{url}" target="_parent" title="{title_attribute_escaped}">{title_escaped}</a>"#)
+                    } else {
+                        format!(r#"<span class="title" title="{title_attribute_escaped}">{title_escaped}</span>"#)
+                    };
+
                     Some(formatdoc!(r#"
                         <div class="track" data-duration="{track_duration_seconds}" {data_speed_controls}>
                             <div class="track_header">
                                 <span class="number">{track_number_formatted}</span>
                                 <span>
-                                    <a class="title" href="{track_url}" target="_parent" title="{track_title_attribute_escaped}">{track_title_escaped}</a>{track_artists}
+                                    {title}{track_artists}
                                 </span>
                             </div>
                             <audio controls preload="none">

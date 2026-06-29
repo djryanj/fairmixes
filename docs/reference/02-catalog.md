@@ -78,6 +78,15 @@ For catalogs this setting is almost identical to [ref:unlisted], except that
 unlisted catalog pages feature an `Unlisted` badge, conveying to visitors
 that your intent is for them to not openly share the page with everyone.
 
+## catalog.external_page @setting
+
+```eno
+external_page: https://example.com
+```
+
+With this option set, the catalog is linked to an external page wherever it
+appears on the faircamp site (instead of to its own local page).
+
 ## catalog.feeds @defaultable @setting
 
 **Heads up**: You need to set [ref:site.base_url] so that faircamp can generate feeds.

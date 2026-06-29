@@ -14,6 +14,7 @@ use crate::{
     Emitter,
     EnabledBool,
     ErrorCollector,
+    ExternalUrl,
     Flag,
     Feeds,
     ImageDescription,
@@ -38,6 +39,7 @@ use crate::{
 pub struct CatalogSettings {
     pub copy_link: Setting<MaybeScopedSetting, EnabledBool>,
     pub discoverable: Setting<MaybeScopedSetting, YesBool>,
+    pub external_page: Setting<MaybeScopedSetting, ExternalUrl>,
     pub feeds: Setting<MaybeScopedSetting, Feeds>,
     pub homepage: Setting<MaybeScopedSetting, Flag>,
     pub image: Setting<MaybeScopedSetting, ImageReference>,
@@ -63,6 +65,7 @@ impl CatalogSettings {
     pub const ALLOWED_KEYS: &[&str] = &[
         "copy_link",
         "discoverable",
+        "external_page",
         "feeds",
         "homepage",
         "image",
@@ -90,6 +93,7 @@ impl CatalogSettings {
         CatalogSettings {
             copy_link: Setting::new("copy_link", scope),
             discoverable: Setting::new("discoverable", scope),
+            external_page: Setting::new("external_page", scope),
             feeds: Setting::new("feeds", scope),
             homepage: Setting::new("homepage", scope),
             image: Setting::new("image", scope),
@@ -124,6 +128,7 @@ impl CatalogSettings {
         match key {
             "copy_link" => self.copy_link.from_manifest(element, explicit_scope),
             "discoverable" => self.discoverable.from_manifest(element, explicit_scope),
+            "external_page" => self.external_page.from_manifest(element, explicit_scope),
             "feeds" => self.feeds.from_manifest(element, explicit_scope),
             "homepage" => self.homepage.from_manifest(element, explicit_scope),
             "image" => {
@@ -175,6 +180,7 @@ impl Emit for CatalogSettings {
     fn emit(&self, emitter: &mut Emitter) {
         self.copy_link.emit(emitter);
         self.discoverable.emit(emitter);
+        self.external_page.emit(emitter);
         self.feeds.emit(emitter);
         self.homepage.emit(emitter);
         self.image.emit(emitter);
@@ -205,6 +211,7 @@ impl ErrorCollector for CatalogSettings {
     ) {
         self.copy_link.check(site_check, source_path);
         self.discoverable.check(site_check, source_path);
+        self.external_page.check(site_check, source_path);
         self.feeds.check(site_check, source_path);
         self.homepage.check(site_check, source_path);
         self.image.check(site_check, source_path);
@@ -229,6 +236,7 @@ impl ErrorCollector for CatalogSettings {
     fn count_errors(&self, count: &mut usize) {
         self.copy_link.count_errors(count);
         self.discoverable.count_errors(count);
+        self.external_page.count_errors(count);
         self.feeds.count_errors(count);
         self.homepage.count_errors(count);
         self.image.count_errors(count);

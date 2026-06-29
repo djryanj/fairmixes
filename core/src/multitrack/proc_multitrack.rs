@@ -39,6 +39,7 @@ pub struct ProcMultitrack {
     pub discoverable: bool,
     pub download_access: DownloadAccessBundle,
     pub embedding: bool,
+    pub external_page: Option<String>,
     pub extra_downloads: ExtraDownloads,
     /// Additional files that are included in the download archive,
     /// such as additional images, liner notes, etc.

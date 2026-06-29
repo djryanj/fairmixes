@@ -259,6 +259,7 @@ pub fn preprocess_track<R: Reporter>(
         discoverable: track.discoverable(),
         download_access,
         embedding: track.embedding(),
+        external_page: track.external_page().cloned(),
         extra_downloads: track.extra_downloads(),
         extras_label: track.extras_label().cloned(),
         extras,

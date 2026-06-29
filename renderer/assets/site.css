@@ -652,7 +652,10 @@ path.loading_right {
 }
 pre { margin: 0; }
 .release { width: 14rem; }
-.release > a { font-size: 1.1rem; }
+.release > a,
+.release > span {
+    font-size: 1.1rem;
+}
 .release > :first-child {
     aspect-ratio: 1;
     display: block;

@@ -40,6 +40,7 @@ pub struct ProcTrack {
     pub discoverable: bool,
     pub download_access: DownloadAccessBundle,
     pub embedding: bool,
+    pub external_page: Option<String>,
     pub extra_downloads: ExtraDownloads,
     pub extras: Vec<ProcExtra>,
     pub extras_label: Option<String>,

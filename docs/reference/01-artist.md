@@ -103,8 +103,7 @@ external_page: https://example.com
 Artists that have their own website outside of the faircamp page they are
 featured on, can be linked to their own pages through this option. In that
 case the artist's name, wherever it appears, is always linked to that
-external page (and no dedicated page is rendered for the artist on the
-faircamp site).
+external page instead of the local one.
 
 ## artist.false_aliases @setting
 

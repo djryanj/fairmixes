@@ -29,6 +29,7 @@ use crate::cover_opengraph_image;
 use crate::format_duration;
 use crate::paths::{
     cover_image_160_target_filename,
+    index_html_suffix,
     index_suffix,
     page_index_adaptive_url,
     page_index_url,
@@ -202,7 +203,7 @@ pub fn multitrack_podcast_html(
 
         let artists_truncation = Truncation::Truncate {
             max_chars: 80,
-            others_link: String::from("#more")
+            others_link: Some(String::from("#more"))
         };
 
         let artist_list_truncated = list_multitrack_artists(
@@ -632,17 +633,31 @@ fn render_track(
         waveform_and_or_audio = String::new();
     }
 
-    let track_number_formatted = track.number
-        .as_ref()
-        .map(|number| number.formatted.as_str())
-        .unwrap_or("");
+    let track_artists_url;
+    let track_url;
 
-    let track_title_escaped = html_escape_outside_attribute(&track.title);
+    if let Some(url) = &track.external_page {
+        track_artists_url = Some(url.clone());
+        track_url = Some(url.clone());
+    } else if track.local_page {
+        let local_url = if track.homepage {
+            let index_html_suffix = index_html_suffix(site);
+            format!("{root_prefix}{index_html_suffix}")
+        } else {
+            format!("{root_prefix}{track_permalink}{index_suffix}")
+        };
+
+        track_artists_url = Some(format!("{local_url}#more"));
+        track_url = Some(local_url);
+    } else {
+        track_artists_url = None;
+        track_url = None;
+    };
 
     let track_artists = if show_track_artists {
         let artists_truncation = Truncation::Truncate {
             max_chars: 80,
-            others_link: format!("{root_prefix}{track_permalink}{index_suffix}")
+            others_link: track_artists_url
         };
 
         let artists_truncated = list_track_artists(
@@ -669,7 +684,20 @@ fn render_track(
         String::new()
     };
 
+    let track_number_formatted = track.number
+        .as_ref()
+        .map(|number| number.formatted.as_str())
+        .unwrap_or("");
+
     let data_speed_controls = if track.speed_controls { "data-speed-controls" } else { "" };
+
+    let title_escaped = html_escape_outside_attribute(&track.title);
+
+    let title = if let Some(url) = track_url {
+        format!(r#"<a class="title" href="{url}">{title_escaped}</a>"#)
+    } else {
+        format!(r#"<span class="title">{title_escaped}</span>"#)
+    };
 
     formatdoc!(r#"
         <div class="track {streamable_class}" {data_duration} {data_speed_controls}>
@@ -677,7 +705,7 @@ fn render_track(
             <div>
                 <div>
                     <span class="number">{track_number_formatted}</span>
-                    <a class="title" href="{root_prefix}{track_permalink}{index_suffix}">{track_title_escaped}</a>
+                    {title}
                 </div>
                 {track_artists}
                 {waveform_and_or_audio}

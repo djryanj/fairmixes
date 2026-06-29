@@ -5,6 +5,7 @@ import { EditorState } from "editor/editor_state.slint";
 import {
     CopyLink,
     Discoverable,
+    ExternalPage,
     Feeds,
     Field,
     Homepage,
@@ -55,6 +56,11 @@ export component CatalogSettings inherits Pane {
         Permalink {
             docs: CatalogDocs.permalink;
             option: EditorState.catalog.locals.permalink;
+        }
+
+        ExternalPage {
+            docs: CatalogDocs.external_page;
+            option: EditorState.catalog.locals.external_page;
         }
 
         Published {

@@ -25,104 +25,104 @@ use super::default_more_label;
 impl ArtistSettingsData {
     pub fn from(
         artist_default_chains: &ArtistDefaultChains,
-        artist_options: &ArtistSettings,
+        artist_settings: &ArtistSettings,
         id: &IdBuilder
     ) -> ArtistSettingsData {
         let id = id.with_context(ContextId::ArtistSettings);
 
         let aliases = OptionData::with_system_default(
             id.for_setting(SettingId::Aliases),
-            &artist_options.aliases,
+            &artist_settings.aliases,
             None
         );
 
         let copy_link = OptionData::with_default_chain_and_system_default(
             &artist_default_chains.copy_link,
             id.for_setting(SettingId::CopyLink),
-            &artist_options.copy_link,
+            &artist_settings.copy_link,
             Some(EnabledBool::Enabled)
         );
 
         let discoverable = OptionData::with_default_chain_and_system_default(
             &artist_default_chains.discoverable,
             id.for_setting(SettingId::Discoverable),
-            &artist_options.discoverable,
+            &artist_settings.discoverable,
             Some(YesBool::Yes)
         );
 
         let external_page = OptionData::with_system_default(
             id.for_setting(SettingId::ExternalPage),
-            &artist_options.external_page,
+            &artist_settings.external_page,
             None
         );
 
         let false_aliases = OptionData::with_system_default(
             id.for_setting(SettingId::FalseAliases),
-            &artist_options.false_aliases,
+            &artist_settings.false_aliases,
             None
         );
 
         let feeds = OptionData::with_default_chain_and_system_default(
             &artist_default_chains.feeds,
             id.for_setting(SettingId::Feeds),
-            &artist_options.feeds,
+            &artist_settings.feeds,
             Some(Feeds::default())
         );
 
         let homepage = OptionData::without_any_defaults(
             id.for_setting(SettingId::Homepage),
-            &artist_options.homepage
+            &artist_settings.homepage
         );
 
         let image = OptionData::without_any_defaults(
             id.for_setting(SettingId::Image),
-            &artist_options.image
+            &artist_settings.image
         );
 
         let image_description = OptionData::without_any_defaults(
             id.for_setting(SettingId::ImageDescription),
-            &artist_options.image_description
+            &artist_settings.image_description
         );
 
         let links = OptionData::without_any_defaults(
             id.for_setting(SettingId::Links),
-            &artist_options.links
+            &artist_settings.links
         );
 
         let local_page = OptionData::with_default_chain_and_system_default(
             &artist_default_chains.local_page,
             id.for_setting(SettingId::LocalPage),
-            &artist_options.local_page,
+            &artist_settings.local_page,
             Some(YesBool::Yes)
         );
 
         let m3u = OptionData::with_default_chain_and_system_default(
             &artist_default_chains.m3u,
             id.for_setting(SettingId::M3u),
-            &artist_options.m3u,
+            &artist_settings.m3u,
             Some(EnabledBool::Disabled)
         );
 
         let more = OptionData::without_any_defaults(
             id.for_setting(SettingId::More),
-            &artist_options.more
+            &artist_settings.more
         );
 
         let more_label = OptionData::with_default_chain_and_system_default(
             &artist_default_chains.more_label,
             id.for_setting(SettingId::MoreLabel),
-            &artist_options.more_label,
+            &artist_settings.more_label,
             Some(default_more_label())
         );
 
         let name = OptionData::without_any_defaults(
             id.for_setting(SettingId::Name),
-            &artist_options.name
+            &artist_settings.name
         );
 
         let offline = OptionData::without_any_defaults(
             id.for_setting(SettingId::Offline),
-            &artist_options.offline
+            &artist_settings.offline
         );
 
         // TODO: On the one hand permalinks do have a default
@@ -130,46 +130,46 @@ impl ArtistSettingsData {
         // users to provide them (for link stability). Follow up ...
         let permalink = OptionData::without_any_defaults(
             id.for_setting(SettingId::Permalink),
-            &artist_options.permalink
+            &artist_settings.permalink
         );
 
         let platform_integration = OptionData::with_default_chain_and_system_default(
             &artist_default_chains.platform_integration,
             id.for_setting(SettingId::PlatformIntegration),
-            &artist_options.platform_integration,
+            &artist_settings.platform_integration,
             Some(PlatformIntegration::default())
         );
 
         let published = OptionData::without_any_defaults(
             id.for_setting(SettingId::Published),
-            &artist_options.published
+            &artist_settings.published
         );
 
         let synopsis = OptionData::without_any_defaults(
             id.for_setting(SettingId::Synopsis),
-            &artist_options.synopsis
+            &artist_settings.synopsis
         );
 
         let podcast = PodcastSettingsData::from_options(
             &id,
             &artist_default_chains.podcast,
-            &artist_options.podcast
+            &artist_settings.podcast
         );
 
         let theme = ThemeSettingsData::from_options(
             &id,
             &artist_default_chains.theme,
-            &artist_options.theme
+            &artist_settings.theme
         );
 
         let unlisted = OptionData::without_any_defaults(
             id.for_setting(SettingId::Unlisted),
-            &artist_options.unlisted
+            &artist_settings.unlisted
         );
 
         let updated = OptionData::without_any_defaults(
             id.for_setting(SettingId::Updated),
-            &artist_options.updated
+            &artist_settings.updated
         );
 
         ArtistSettingsData {

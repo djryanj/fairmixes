@@ -20,6 +20,7 @@ use crate::{
 pub struct ProcCatalog {
     pub copy_link: bool,
     pub discoverable: bool,
+    pub external_page: Option<String>,
     pub feed_image: Option<ProcFeedImage>,
     pub feeds: ProcFeeds,
     pub homepage: bool,

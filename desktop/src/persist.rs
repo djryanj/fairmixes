@@ -673,6 +673,10 @@ pub fn bind_persist_unrecognized_setting(
                     Ok(())
                 };
 
+                // TODO: If the track needs to be upgraded from dirless to dir-contained
+                // during the update, the active_source_path will need to also be updated
+                // to reflect that
+
                 match gui_context.update_track(&mut mutation, &source_path) {
                     Ok(track) => {
                         let site = gui_context.site_ref();
@@ -873,6 +877,7 @@ pub fn persist_catalog(
                 match id.setting_id {
                     SettingId::CopyLink => persist_value(index, &mut catalog_settings.copy_link, &value),
                     SettingId::Discoverable => persist_value(index, &mut catalog_settings.discoverable, &value),
+                    SettingId::ExternalPage => persist_value(index, &mut catalog_settings.external_page, &value),
                     SettingId::Feeds => persist_value(index, &mut catalog_settings.feeds, &value),
                     SettingId::Homepage => persist_value(index, &mut catalog_settings.homepage, &value),
                     SettingId::Image => {
@@ -1066,6 +1071,7 @@ pub fn persist_multitrack(
                     SettingId::Embedding => persist_value(index, &mut track_defaults.embedding, &value),
                     SettingId::ExtraDownloads => persist_value(index, &mut track_defaults.extra_downloads, &value),
                     SettingId::ExtrasLabel => persist_value(index, &mut track_defaults.extras_label, &value),
+                    SettingId::LocalPage => persist_value(index, &mut track_defaults.local_page, &value),
                     SettingId::MoreLabel => persist_value(index, &mut track_defaults.more_label, &value),
                     SettingId::Numbering => persist_value(index, &mut track_defaults.numbering, &value),
                     SettingId::PaymentInfo => persist_value(index, &mut track_defaults.payment_info, &value),
@@ -1387,6 +1393,7 @@ pub fn persist_site(
                     SettingId::Embedding => persist_value(index, &mut track_defaults.embedding, &value),
                     SettingId::ExtraDownloads => persist_value(index, &mut track_defaults.extra_downloads, &value),
                     SettingId::ExtrasLabel => persist_value(index, &mut track_defaults.extras_label, &value),
+                    SettingId::LocalPage => persist_value(index, &mut track_defaults.local_page, &value),
                     SettingId::MoreLabel => persist_value(index, &mut track_defaults.more_label, &value),
                     SettingId::Numbering => persist_value(index, &mut track_defaults.numbering, &value),
                     SettingId::PaymentInfo => persist_value(index, &mut track_defaults.payment_info, &value),
@@ -1682,6 +1689,7 @@ pub fn persist_site_group(
                     SettingId::Embedding => persist_value(index, &mut track_defaults.embedding, &value),
                     SettingId::ExtraDownloads => persist_value(index, &mut track_defaults.extra_downloads, &value),
                     SettingId::ExtrasLabel => persist_value(index, &mut track_defaults.extras_label, &value),
+                    SettingId::LocalPage => persist_value(index, &mut track_defaults.local_page, &value),
                     SettingId::MoreLabel => persist_value(index, &mut track_defaults.more_label, &value),
                     SettingId::Numbering => persist_value(index, &mut track_defaults.numbering, &value),
                     SettingId::PaymentInfo => persist_value(index, &mut track_defaults.payment_info, &value),
@@ -1853,6 +1861,7 @@ pub fn persist_track(
                     SettingId::ExtrasLabel => persist_value(index, &mut track_settings.extras_label, &value),
                     SettingId::Homepage => persist_value(index, &mut track_settings.homepage, &value),
                     SettingId::Links => persist_value(index, &mut track_settings.links, &value),
+                    SettingId::LocalPage => persist_value(index, &mut track_settings.local_page, &value),
                     SettingId::More => persist_value(index, &mut track_settings.more, &value),
                     SettingId::MoreLabel => persist_value(index, &mut track_settings.more_label, &value),
                     SettingId::Number => persist_value(index, &mut track_settings.number, &value),
@@ -1968,6 +1977,7 @@ pub fn persist_track_group(
                     SettingId::Embedding => persist_value(index, &mut track_defaults.embedding, &value),
                     SettingId::ExtraDownloads => persist_value(index, &mut track_defaults.extra_downloads, &value),
                     SettingId::ExtrasLabel => persist_value(index, &mut track_defaults.extras_label, &value),
+                    SettingId::LocalPage => persist_value(index, &mut track_defaults.local_page, &value),
                     SettingId::MoreLabel => persist_value(index, &mut track_defaults.more_label, &value),
                     SettingId::Numbering => persist_value(index, &mut track_defaults.numbering, &value),
                     SettingId::PaymentInfo => persist_value(index, &mut track_defaults.payment_info, &value),

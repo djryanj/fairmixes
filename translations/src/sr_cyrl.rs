@@ -68,7 +68,8 @@ pub const SR_CYRL: Translations = Translations {
     up_to_xxx: Reviewed("До {xxx}"),
     visual_impairment: Reviewed("Оштећење вида"),
     volume: Reviewed("Јачина зука"),
-    xxx_and_others: Reviewed(r#"{xxx} и <a href="{others_link}">остали</a>"#),
+    xxx_and_others: Reviewed(r#"{xxx} и остали"#),
+    xxx_and_others_link: Reviewed(r#"{xxx} и <a href="{others_link}">остали</a>"#),
     xxx_minutes: Reviewed("{xxx} минута"),
     xxx_or_more: Reviewed("{xxx} или више"),
     ..Translations::UNTRANSLATED

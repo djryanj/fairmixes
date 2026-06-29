@@ -512,10 +512,6 @@ impl Multitrack {
             .any(|multitrack_subdir| recursive_check(multitrack_subdir))
     }
 
-    /// This is only set when the external_page option is specified in the
-    /// multitrack manifest. Its presence indicates that we don't generate
-    /// an internal multitrack page, but instead link to the multitrack on
-    /// an external page.
     pub fn external_page(&self) -> Option<&String> {
         self.manifest.settings.multitrack.external_page
             .value()

@@ -111,7 +111,7 @@ function appendCatalog(catalog) {
     }
 
     const aText = document.createElement('a');
-    aText.href = rootPrefix + catalog.pagePrefix + indexSuffix;
+    aText.href = catalog.externalPage ?? (rootPrefix + catalog.pagePrefix + indexSuffix);
 
     const aImage = aText.cloneNode(true);
     aImage.tabIndex = -1;
@@ -133,35 +133,35 @@ function appendCatalog(catalog) {
     browseResults.appendChild(row);
 }
 
-function appendMultitrack(release) {
-    const multitrackPagePath = rootPrefix + release.pagePrefix + indexSuffix;
+function appendMultitrack(multitrack) {
+    const url = multitrack.externalPage ?? (rootPrefix + multitrack.pagePrefix + indexSuffix);
 
     let imgMultitrack;
-    if (release.coverPath) {
+    if (multitrack.coverPath) {
         imgMultitrack = document.createElement('img');
-        imgMultitrack.src = rootPrefix + release.coverPath;
+        imgMultitrack.src = rootPrefix + multitrack.coverPath;
     } else {
         imgMultitrack = document.createElement('span');
         imgMultitrack.classList.add('placeholder');
     }
 
     const aText = document.createElement('a');
-    aText.href = multitrackPagePath;
+    aText.href = url;
 
     const aImage = aText.cloneNode(true);
     aImage.tabIndex = -1;
     aImage.appendChild(imgMultitrack);
 
     aText.dataset.discoverable = 'true';
-    aText.textContent = release.title;
+    aText.textContent = multitrack.title;
 
     const details = document.createElement('div');
     details.appendChild(aText);
 
-    if (release.artists) {
+    if (multitrack.artists) {
         const artists = document.createElement('div');
         artists.classList.add('artists');
-        artists.innerHTML = truncateArtistList(release.artists, multitrackPagePath);
+        artists.innerHTML = truncateArtistList(multitrack.artists, url);
         details.appendChild(artists);
     }
 
@@ -174,13 +174,13 @@ function appendMultitrack(release) {
 
     browseResults.appendChild(row);
 
-    for (const track of release.tracks) {
+    for (const track of multitrack.tracks) {
         appendTrack(track, imgMultitrack);
     }
 }
 
 function appendTrack(track, imgMultitrack) {
-    const trackPagePath = rootPrefix + track.pagePrefix + indexSuffix;
+    const url = track.externalPage ?? (rootPrefix + track.pagePrefix + indexSuffix);
 
     let imgTrack;
     if (track.coverPath) {
@@ -194,7 +194,7 @@ function appendTrack(track, imgMultitrack) {
     }
 
     const aTitle = document.createElement('a');
-    aTitle.href = trackPagePath;
+    aTitle.href = url;
 
     const aImage = aTitle.cloneNode(true);
     aImage.tabIndex = -1;
@@ -218,7 +218,7 @@ function appendTrack(track, imgMultitrack) {
     if (track.artists) {
         const artists = document.createElement('div');
         artists.classList.add('artists');
-        artists.innerHTML = truncateArtistList(track.artists, trackPagePath);
+        artists.innerHTML = truncateArtistList(track.artists, url);
         details.appendChild(artists);
     }
 
@@ -235,12 +235,12 @@ function appendTrack(track, imgMultitrack) {
     browseResults.appendChild(row);
 }
 
-for (const artist of ARTISTS) {
-    appendArtist(artist);
-}
-
 for (const catalog of CATALOGS) {
     appendCatalog(catalog);
+}
+
+for (const artist of ARTISTS) {
+    appendArtist(artist);
 }
 
 for (const release of RELEASES) {

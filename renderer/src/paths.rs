@@ -34,9 +34,11 @@ pub struct ArtistPrefix<'a>(pub &'a str);
 #[derive(Clone, Copy)]
 pub struct CatalogPrefix<'a>(pub &'a str);
 
+/// Either "" or "index.html", depending on the clean urls setting
 #[derive(Clone, Copy)]
 pub struct IndexHtmlSuffix(pub &'static str);
 
+/// Either "/" or "/index.html", depending on the clean urls setting
 #[derive(Clone, Copy)]
 pub struct IndexSuffix(pub &'static str);
 

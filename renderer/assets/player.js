@@ -1160,7 +1160,7 @@ for (const container of document.querySelectorAll('.track')) {
         playbackGradient.id = `gradient_playback_${trackIndex}`;
         const playbackGradientStop1 = document.createElementNS(SVG_XMLNS, 'stop');
         playbackGradientStop1.setAttribute('offset', '0');
-        playbackGradientStop1.setAttribute('stop-color', 'var(--fg-1)');
+        playbackGradientStop1.setAttribute('stop-color', 'var(--f1)');
         const playbackGradientStop2 = document.createElementNS(SVG_XMLNS, 'stop');
         playbackGradientStop2.setAttribute('offset', '0.000001');
         playbackGradientStop2.setAttribute('stop-color', 'hsla(0, 0%, 0%, 0)');
@@ -1171,7 +1171,7 @@ for (const container of document.querySelectorAll('.track')) {
         seekGradient.id = `gradient_seek_${trackIndex}`;
         const seekGradientStop1 = document.createElementNS(SVG_XMLNS, 'stop');
         seekGradientStop1.setAttribute('offset', '0');
-        seekGradientStop1.setAttribute('stop-color', 'var(--fg-3)');
+        seekGradientStop1.setAttribute('stop-color', 'var(--f3)');
         const seekGradientStop2 = document.createElementNS(SVG_XMLNS, 'stop');
         seekGradientStop2.setAttribute('offset', '0.000001');
         seekGradientStop2.setAttribute('stop-color', 'hsla(0, 0%, 0%, 0)');

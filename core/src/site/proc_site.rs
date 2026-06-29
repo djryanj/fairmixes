@@ -313,6 +313,7 @@ impl ProcSite {
         let catalog = ProcCatalog {
             copy_link: false,
             discoverable: false,
+            external_page: None,
             feed_image: None,
             feeds: Feeds::default().into(),
             homepage: true,

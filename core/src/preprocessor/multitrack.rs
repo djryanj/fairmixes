@@ -636,6 +636,7 @@ pub fn preprocess_multitrack<R: Reporter>(
         discoverable: multitrack.discoverable(),
         download_access,
         embedding: multitrack.embedding(),
+        external_page: multitrack.external_page().cloned(),
         extra_downloads: multitrack.extra_downloads().clone(),
         extras,
         extras_label: multitrack.extras_label().cloned(),
