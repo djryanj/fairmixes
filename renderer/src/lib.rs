@@ -242,6 +242,25 @@ fn get_public_artist<'a>(
     }
 }
 
+pub fn redirect_html(url: &str) -> String {
+    formatdoc!(r#"
+        <!doctype html>
+        <html lang="en">
+            <head>
+                <title>Redirect</title>
+                <meta charset="utf-8">
+                <meta http-equiv="refresh" content="0; url={url}">
+                <script type="text/javascript">
+                    window.location.href = "{url}";
+                </script>
+            </head>
+            <body>
+                Redirecting to <a href="{url}">{url}</a>
+            </body>
+        </html>
+    "#)
+}
+
 // Main entry point to generate the static site
 pub fn render(
     build_dir: &Path,

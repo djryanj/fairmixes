@@ -30,6 +30,7 @@ use crate::pages::{
     track_purchase_html,
     track_unlock_html
 };
+use crate::redirect_html;
 
 pub fn render_track(
     build: &mut Build,
@@ -128,39 +129,49 @@ pub fn render_track(
     }
 
     // Render track page
+    if track.local_page {
+        let render_local_page = |
+            index_dir: &Path,
+            root_prefix: RootPrefix,
+            track_prefix: TrackPrefix
+        | {
+            let track_html = track_html(
+                build,
+                multitrack,
+                root_prefix,
+                site,
+                track,
+                track_prefix
+            );
 
-    let render = |
-        index_dir: &Path,
-        root_prefix: RootPrefix,
-        track_prefix: TrackPrefix
-    | {
-        let track_html = track_html(
-            build,
-            multitrack,
-            root_prefix,
-            site,
-            track,
-            track_prefix
-        );
+            ffs::write(index_dir.join("index.html"), track_html)
+        };
 
-        ffs::write(index_dir.join("index.html"), track_html)
-    };
+        if track.homepage {
+            // Render page as homepage
 
-    if track.homepage {
-        let track_permalink = &track.permalink;
-        let track_prefix = format!("{track_permalink}/");
+            let track_permalink = &track.permalink;
+            let track_prefix = format!("{track_permalink}/");
 
-        render(
-            &build.dir,
-            RootPrefix(""),
-            TrackPrefix(&track_prefix)
-        )?;
-    } else {
-        render(
-            &track_dir,
-            RootPrefix("../"),
-            TrackPrefix("")
-        )?;
+            render_local_page(
+                &build.dir,
+                RootPrefix(""),
+                TrackPrefix(&track_prefix)
+            )?;
+
+            // Redirect permalink to homepage
+
+            let html = redirect_html("../");
+            ffs::write(track_dir.join("index.html"), html)?;
+        } else {
+            // Render page under permalink
+
+            render_local_page(
+                &track_dir,
+                RootPrefix("../"),
+                TrackPrefix("")
+            )?;
+        }
     }
 
     // Render track embed pages

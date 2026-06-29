@@ -45,6 +45,7 @@ use crate::paths::{
     file_url,
     page_index_url
 };
+use crate::redirect_html;
 use crate::write_background_image;
 
 pub fn render_catalog(
@@ -111,7 +112,7 @@ pub fn render_catalog(
 
     // Write catalog page
     if catalog.local_page {
-        let render = |
+        let render_local_page = |
             catalog_prefix: CatalogPrefix,
             index_dir: &Path,
             root_prefix: RootPrefix
@@ -128,16 +129,25 @@ pub fn render_catalog(
         };
 
         if catalog.homepage {
+            // Render page as homepage
+
             let catalog_permalink = &catalog.permalink;
             let catalog_prefix = format!("{catalog_permalink}/");
 
-            render(
+            render_local_page(
                 CatalogPrefix(&catalog_prefix),
                 build.dir,
                 RootPrefix("")
             )?;
+
+            // Redirect permalink to homepage
+
+            let html = redirect_html("../");
+            ffs::write(catalog_dir.join("index.html"), html)?;
         } else {
-            render(
+            // Render page under permalink
+
+            render_local_page(
                 CatalogPrefix(""),
                 &catalog_dir,
                 RootPrefix("../")

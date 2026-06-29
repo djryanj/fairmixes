@@ -45,6 +45,7 @@ use crate::paths::{
     file_url,
     page_index_url
 };
+use crate::redirect_html;
 use crate::write_background_image;
 
 pub fn render_artist(
@@ -109,12 +110,9 @@ pub fn render_artist(
         }
     }
 
-    // TODO: Should this condition be `artist.local_page && !artist.external_page` ?
-    // (If so potentially implement this by merging local_page and external_page into
-    // a single `page: Page::Index|Internal|External(url)` property?)
     // Write artist page
     if artist.local_page {
-        let render = |
+        let render_local_page = |
             artist_prefix: ArtistPrefix,
             index_dir: &Path,
             root_prefix: RootPrefix
@@ -131,21 +129,34 @@ pub fn render_artist(
         };
 
         if artist.homepage {
+            // Render page as homepage
+
             let artist_permalink = &artist.permalink;
             let artist_prefix = format!("{artist_permalink}/");
 
-            render(
+            render_local_page(
                 ArtistPrefix(&artist_prefix),
                 build.dir,
                 RootPrefix("")
             )?;
+
+            // Redirect permalink to homepage
+
+            let html = redirect_html("../");
+            ffs::write(artist_dir.join("index.html"), html)?;
         } else {
-            render(
+            // Render page under permalink
+
+            render_local_page(
                 ArtistPrefix(""),
                 &artist_dir,
                 RootPrefix("../")
             )?;
         }
+    } else if let Some(url) = &artist.external_page {
+        // Redirect to external page under permalink
+        let html = redirect_html(url);
+        ffs::write(artist_dir.join("index.html"), html)?;
     }
 
     Ok(())

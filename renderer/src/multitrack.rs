@@ -51,6 +51,7 @@ use crate::pages::{
     multitrack_unlock_html,
     subscribe_html
 };
+use crate::redirect_html;
 use crate::write_background_image;
 
 pub fn render_multitrack(
@@ -98,51 +99,62 @@ pub fn render_multitrack(
     }
 
     // Render multitrack page
+    if multitrack.local_page {
+        let render_local_page = |
+            index_dir: &Path,
+            multitrack_prefix: MultitrackPrefix,
+            root_prefix: RootPrefix
+        | {
+            let multitrack_html = match multitrack.presentation {
+                Presentation::Album => {
+                    multitrack_album_html(
+                        build,
+                        multitrack,
+                        multitrack_prefix,
+                        root_prefix,
+                        site
+                    )
+                }
+                Presentation::Podcast => {
+                    multitrack_podcast_html(
+                        build,
+                        multitrack,
+                        multitrack_prefix,
+                        root_prefix,
+                        site
+                    )
+                }
+            };
 
-    let render = |
-        index_dir: &Path,
-        multitrack_prefix: MultitrackPrefix,
-        root_prefix: RootPrefix
-    | {
-        let multitrack_html = match multitrack.presentation {
-            Presentation::Album => {
-                multitrack_album_html(
-                    build,
-                    multitrack,
-                    multitrack_prefix,
-                    root_prefix,
-                    site
-                )
-            }
-            Presentation::Podcast => {
-                multitrack_podcast_html(
-                    build,
-                    multitrack,
-                    multitrack_prefix,
-                    root_prefix,
-                    site
-                )
-            }
+            ffs::write(index_dir.join("index.html"), multitrack_html)
         };
 
-        ffs::write(index_dir.join("index.html"), multitrack_html)
-    };
+        // Write multitrack page
+        if multitrack.homepage {
+            // Render page as homepage
 
-    if multitrack.homepage {
-        let multitrack_permalink = &multitrack.permalink;
-        let multitrack_prefix = format!("{multitrack_permalink}/");
+            let multitrack_permalink = &multitrack.permalink;
+            let multitrack_prefix = format!("{multitrack_permalink}/");
 
-        render(
-            &build.dir,
-            MultitrackPrefix(&multitrack_prefix),
-            RootPrefix("")
-        )?;
-    } else {
-        render(
-            &multitrack_dir,
-            MultitrackPrefix(""),
-            RootPrefix("../")
-        )?;
+            render_local_page(
+                &build.dir,
+                MultitrackPrefix(&multitrack_prefix),
+                RootPrefix("")
+            )?;
+
+            // Redirect permalink to homepage
+
+            let html = redirect_html("../");
+            ffs::write(multitrack_dir.join("index.html"), html)?;
+        } else {
+            // Render page under permalink
+
+            render_local_page(
+                &multitrack_dir,
+                MultitrackPrefix(""),
+                RootPrefix("../")
+            )?;
+        }
     }
 
     if let Some(base_url) = &site.base_url {
