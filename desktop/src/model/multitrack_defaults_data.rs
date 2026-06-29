@@ -50,6 +50,13 @@ impl MultitrackDefaultsData {
             Some(EnabledBool::Enabled)
         );
 
+        let discoverable = OptionData::with_default_chain_and_system_default(
+            &multitrack_default_chains.discoverable,
+            id.for_setting(SettingId::Discoverable),
+            &multitrack_defaults.discoverable,
+            Some(YesBool::Yes)
+        );
+
         let download_access = OptionData::with_default_chain_and_system_default(
             &multitrack_default_chains.download_access,
             id.for_setting(SettingId::DownloadAccess),
@@ -168,13 +175,6 @@ impl MultitrackDefaultsData {
             Some(Price::default())
         );
 
-        let searchable = OptionData::with_default_chain_and_system_default(
-            &multitrack_default_chains.searchable,
-            id.for_setting(SettingId::Searchable),
-            &multitrack_defaults.searchable,
-            Some(YesBool::Yes)
-        );
-
         let theme = ThemeSettingsData::from_defaults(
             &id,
             &multitrack_default_chains.theme,
@@ -191,6 +191,7 @@ impl MultitrackDefaultsData {
         MultitrackDefaultsData {
             artists,
             copy_link,
+            discoverable,
             download_access,
             download_codes,
             download_formats,
@@ -208,7 +209,6 @@ impl MultitrackDefaultsData {
             podcast,
             presentation,
             price,
-            searchable,
             theme,
             unlock_info
         }
@@ -230,6 +230,12 @@ impl MultitrackDefaultsData {
             id.for_setting(SettingId::CopyLink),
             &multitrack_defaults.copy_link,
             Some(EnabledBool::Enabled)
+        );
+
+        let discoverable = OptionData::with_system_default(
+            id.for_setting(SettingId::Discoverable),
+            &multitrack_defaults.discoverable,
+            Some(YesBool::Yes)
         );
 
         let download_access = OptionData::with_system_default(
@@ -333,12 +339,6 @@ impl MultitrackDefaultsData {
             &multitrack_defaults.podcast
         );
 
-        let searchable = OptionData::with_system_default(
-            id.for_setting(SettingId::Searchable),
-            &multitrack_defaults.searchable,
-            Some(YesBool::Yes)
-        );
-
         let theme = ThemeSettingsData::without_default_chains(
             &id,
             &multitrack_defaults.theme
@@ -353,6 +353,7 @@ impl MultitrackDefaultsData {
         MultitrackDefaultsData {
             artists,
             copy_link,
+            discoverable,
             download_access,
             download_codes,
             download_formats,
@@ -370,7 +371,6 @@ impl MultitrackDefaultsData {
             podcast,
             presentation,
             price,
-            searchable,
             theme,
             unlock_info
         }

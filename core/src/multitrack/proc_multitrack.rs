@@ -36,6 +36,7 @@ pub struct ProcMultitrack {
     pub asset_basename: String,
     pub copy_link: bool,
     pub cover: Option<ProcCover>,
+    pub discoverable: bool,
     pub download_access: DownloadAccessBundle,
     pub embedding: bool,
     pub extra_downloads: ExtraDownloads,
@@ -59,7 +60,6 @@ pub struct ProcMultitrack {
     pub presentation: Presentation,
     pub published: Option<DateTime<Utc>>,
     pub released: Option<NaiveDate>,
-    pub searchable: bool,
     pub source_path: String,
     pub synopsis: Option<String>,
     pub theme: ProcTheme,
@@ -127,17 +127,23 @@ impl ProcMultitrack {
         public_tracks
     }
 
-    pub fn searchable_tracks_in_track_order(&self) -> Vec<ProcTrack> {
-        let mut searchable_traks = self.tracks
+    /// Whether the multitrack is non-unlisted, discoverable and has a local page
+    /// that can be linked to
+    pub fn discoverable(&self) -> bool {
+        !self.unlisted && self.discoverable && self.local_page
+    }
+
+    pub fn discoverable_tracks_in_track_order(&self) -> Vec<ProcTrack> {
+        let mut discoverable_tracks = self.tracks
             .iter()
-            .filter(|track| !track.unlisted && track.searchable)
+            .filter(|track| !track.unlisted && track.discoverable)
             .map(|track| track.clone())
             .collect::<Vec<ProcTrack>>();
 
         let (comparison, direction) = ProcTrack::track_order_comparison_and_direction(self.order);
-        searchable_traks.sort_by(|a, b| comparison(a, b, direction));
+        discoverable_tracks.sort_by(|a, b| comparison(a, b, direction));
 
-        searchable_traks
+        discoverable_tracks
     }
 
     /// Returns true if there is at least one track on this release on

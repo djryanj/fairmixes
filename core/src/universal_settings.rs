@@ -37,6 +37,7 @@ use crate::{
 pub struct UniversalSettings {
     pub artists: Setting<ScopedSetting, Vec<String>>,
     pub copy_link: Setting<ScopedSetting, EnabledBool>,
+    pub discoverable: Setting<ScopedSetting, YesBool>,
     pub download_access: Setting<ScopedSetting, DownloadAccess>,
     pub download_codes: Setting<ScopedSetting, DownloadCodes>,
     pub download_formats: Setting<ScopedSetting, DownloadFormats>,
@@ -52,7 +53,6 @@ pub struct UniversalSettings {
     pub platform_integration: Setting<ScopedSetting, PlatformIntegration>,
     pub podcast: PodcastDefaults,
     pub price: Setting<ScopedSetting, Price>,
-    pub searchable: Setting<ScopedSetting, YesBool>,
     pub theme: ThemeDefaults,
     pub unlock_info: Setting<ScopedSetting, MultilineString>
 }
@@ -61,6 +61,7 @@ impl UniversalSettings {
     pub const ALLOWED_KEYS: &[&str] = &[
         "artists",
         "copy_link",
+        "discoverable",
         "download_access",
         "download_codes",
         "download_formats",
@@ -76,7 +77,6 @@ impl UniversalSettings {
         "platform_integration",
         "podcast",
         "price",
-        "searchable",
         "theme",
         "unlock_info"
     ];
@@ -84,6 +84,7 @@ impl UniversalSettings {
     pub fn emit(&self, emitter: &mut Emitter) {
         self.artists.emit(emitter);
         self.copy_link.emit(emitter);
+        self.discoverable.emit(emitter);
         self.download_access.emit(emitter);
         self.download_codes.emit(emitter);
         self.download_formats.emit(emitter);
@@ -99,7 +100,6 @@ impl UniversalSettings {
         self.platform_integration.emit(emitter);
         self.podcast.emit(emitter);
         self.price.emit(emitter);
-        self.searchable.emit(emitter);
         self.theme.emit(emitter);
         self.unlock_info.emit(emitter);
     }
@@ -110,6 +110,7 @@ impl UniversalSettings {
         UniversalSettings {
             artists: Setting::new("artists", scope),
             copy_link: Setting::new("copy_link", scope),
+            discoverable: Setting::new("discoverable", scope),
             download_access: Setting::new("download_access", scope),
             download_codes: Setting::new("download_codes", scope),
             download_formats: Setting::new("download_formats", scope),
@@ -125,7 +126,6 @@ impl UniversalSettings {
             platform_integration: Setting::new("platform_integration", scope),
             podcast: PodcastDefaults::new(scope),
             price: Setting::new("price", scope),
-            searchable: Setting::new("searchable", scope),
             theme: ThemeDefaults::new(scope),
             unlock_info: Setting::new("unlock_info", scope)
         }
@@ -142,6 +142,7 @@ impl UniversalSettings {
         match key {
             "artists" => self.artists.from_manifest(element),
             "copy_link" => self.copy_link.from_manifest(element),
+            "discoverable" => self.discoverable.from_manifest(element),
             "download_access" => self.download_access.from_manifest(element),
             "download_codes" => self.download_codes.from_manifest(element),
             "download_formats" => self.download_formats.from_manifest(element),
@@ -156,7 +157,6 @@ impl UniversalSettings {
             "payment_info" => self.payment_info.from_manifest(element),
             "platform_integration" => self.platform_integration.from_manifest(element),
             "price" => self.price.from_manifest(element),
-            "searchable" => self.searchable.from_manifest(element),
             "unlock_info" => self.unlock_info.from_manifest(element),
             _ if key.starts_with("podcast.") => self.podcast.from_manifest(element, key)?,
             _ if key.starts_with("theme.") => {
@@ -187,6 +187,7 @@ impl ErrorCollector for UniversalSettings {
     ) {
         self.artists.check(site_check, source_path);
         self.copy_link.check(site_check, source_path);
+        self.discoverable.check(site_check, source_path);
         self.download_access.check(site_check, source_path);
         self.download_codes.check(site_check, source_path);
         self.download_formats.check(site_check, source_path);
@@ -202,7 +203,6 @@ impl ErrorCollector for UniversalSettings {
         self.platform_integration.check(site_check, source_path);
         self.podcast.check(site_check, source_path);
         self.price.check(site_check, source_path);
-        self.searchable.check(site_check, source_path);
         self.theme.check(site_check, source_path);
         self.unlock_info.check(site_check, source_path);
     }
@@ -210,6 +210,7 @@ impl ErrorCollector for UniversalSettings {
     fn count_errors(&self, count: &mut usize) {
         self.artists.count_errors(count);
         self.copy_link.count_errors(count);
+        self.discoverable.count_errors(count);
         self.download_access.count_errors(count);
         self.download_codes.count_errors(count);
         self.download_formats.count_errors(count);
@@ -225,7 +226,6 @@ impl ErrorCollector for UniversalSettings {
         self.platform_integration.count_errors(count);
         self.podcast.count_errors(count);
         self.price.count_errors(count);
-        self.searchable.count_errors(count);
         self.theme.count_errors(count);
         self.unlock_info.count_errors(count);
     }

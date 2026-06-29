@@ -44,6 +44,7 @@ use crate::{
 pub struct TrackDefaultChains {
     pub artists: DefaultChain<Vec<String>>,
     pub copy_link: DefaultChain<EnabledBool>,
+    pub discoverable: DefaultChain<YesBool>,
     pub download_access: DefaultChain<DownloadAccess>,
     pub download_codes: DefaultChain<DownloadCodes>,
     pub download_formats: DefaultChain<DownloadFormats>,
@@ -58,7 +59,6 @@ pub struct TrackDefaultChains {
     pub platform_integration: DefaultChain<PlatformIntegration>,
     pub podcast_explicit: DefaultChain<YesBool>,
     pub price: DefaultChain<Price>,
-    pub searchable: DefaultChain<YesBool>,
     pub streamable: DefaultChain<YesBool>,
     pub speed_controls: DefaultChain<EnabledBool>,
     pub streaming_quality: DefaultChain<StreamingQuality>,
@@ -71,6 +71,7 @@ pub struct TrackDefaultChains {
 pub struct TrackDefaults {
     pub artists: Setting<ScopedSetting, Vec<String>>,
     pub copy_link: Setting<ScopedSetting, EnabledBool>,
+    pub discoverable: Setting<ScopedSetting, YesBool>,
     pub download_access: Setting<ScopedSetting, DownloadAccess>,
     pub download_codes: Setting<ScopedSetting, DownloadCodes>,
     pub download_formats: Setting<ScopedSetting, DownloadFormats>,
@@ -85,7 +86,6 @@ pub struct TrackDefaults {
     pub platform_integration: Setting<ScopedSetting, PlatformIntegration>,
     pub podcast_explicit: Setting<ScopedSetting, YesBool>,
     pub price: Setting<ScopedSetting, Price>,
-    pub searchable: Setting<ScopedSetting, YesBool>,
     pub streamable: Setting<ScopedSetting, YesBool>,
     pub speed_controls: Setting<ScopedSetting, EnabledBool>,
     pub streaming_quality: Setting<ScopedSetting, StreamingQuality>,
@@ -100,6 +100,7 @@ impl TrackDefaultChains {
         TrackDefaultChains {
             artists: DefaultChain::new(),
             copy_link: DefaultChain::new(),
+            discoverable: DefaultChain::new(),
             download_access: DefaultChain::new(),
             download_codes: DefaultChain::new(),
             download_formats: DefaultChain::new(),
@@ -114,7 +115,6 @@ impl TrackDefaultChains {
             platform_integration: DefaultChain::new(),
             podcast_explicit: DefaultChain::new(),
             price: DefaultChain::new(),
-            searchable: DefaultChain::new(),
             streamable: DefaultChain::new(),
             speed_controls: DefaultChain::new(),
             streaming_quality: DefaultChain::new(),
@@ -131,6 +131,7 @@ impl TrackDefaultChains {
     ) {
         self.artists.push(&defaults.artists, origin);
         self.copy_link.push(&defaults.copy_link, origin);
+        self.discoverable.push(&defaults.discoverable, origin);
         self.download_access.push(&defaults.download_access, origin);
         self.download_codes.push(&defaults.download_codes, origin);
         self.download_formats.push(&defaults.download_formats, origin);
@@ -145,7 +146,6 @@ impl TrackDefaultChains {
         self.platform_integration.push(&defaults.platform_integration, origin);
         self.podcast_explicit.push(&defaults.podcast_explicit, origin);
         self.price.push(&defaults.price, origin);
-        self.searchable.push(&defaults.searchable, origin);
         self.streamable.push(&defaults.streamable, origin);
         self.speed_controls.push(&defaults.speed_controls, origin);
         self.streaming_quality.push(&defaults.streaming_quality, origin);
@@ -161,6 +161,7 @@ impl TrackDefaultChains {
     ) {
         self.artists.push(&defaults.artists, origin);
         self.copy_link.push(&defaults.copy_link, origin);
+        self.discoverable.push(&defaults.discoverable, origin);
         self.download_access.push(&defaults.download_access, origin);
         self.download_codes.push(&defaults.download_codes, origin);
         self.download_formats.push(&defaults.download_formats, origin);
@@ -174,7 +175,6 @@ impl TrackDefaultChains {
         self.platform_integration.push(&defaults.platform_integration, origin);
         self.podcast_explicit.push(&defaults.podcast.explicit, origin);
         self.price.push(&defaults.price, origin);
-        self.searchable.push(&defaults.searchable, origin);
         self.theme.push_defaults(&defaults.theme, origin);
         self.unlock_info.push(&defaults.unlock_info, origin);
     }
@@ -184,6 +184,7 @@ impl TrackDefaults {
     pub const ALLOWED_KEYS: &[&str] = &[
         "artists",
         "copy_link",
+        "discoverable",
         "download_access",
         "download_codes",
         "download_formats",
@@ -198,7 +199,6 @@ impl TrackDefaults {
         "platform_integration",
         "podcast.explicit",
         "price",
-        "searchable",
         "streamable",
         "speed_controls",
         "streaming_quality",
@@ -213,6 +213,7 @@ impl TrackDefaults {
         TrackDefaults {
             artists: Setting::new("artists", scope),
             copy_link: Setting::new("copy_link", scope),
+            discoverable: Setting::new("discoverable", scope),
             download_access: Setting::new("download_access", scope),
             download_codes: Setting::new("download_codes", scope),
             download_formats: Setting::new("download_formats", scope),
@@ -227,7 +228,6 @@ impl TrackDefaults {
             platform_integration: Setting::new("platform_integration", scope),
             podcast_explicit: Setting::new("podcast.explicit", scope),
             price: Setting::new("price", scope),
-            searchable: Setting::new("searchable", scope),
             streamable: Setting::new("streamable", scope),
             speed_controls: Setting::new("speed_controls", scope),
             streaming_quality: Setting::new("streaming_quality", scope),
@@ -248,6 +248,7 @@ impl TrackDefaults {
         match key {
             "artists" => self.artists.from_manifest(element),
             "copy_link" => self.copy_link.from_manifest(element),
+            "discoverable" => self.discoverable.from_manifest(element),
             "download_access" => self.download_access.from_manifest(element),
             "download_codes" => self.download_codes.from_manifest(element),
             "download_formats" => self.download_formats.from_manifest(element),
@@ -262,7 +263,6 @@ impl TrackDefaults {
             "platform_integration" => self.platform_integration.from_manifest(element),
             "podcast.explicit" => self.podcast_explicit.from_manifest(element),
             "price" => self.price.from_manifest(element),
-            "searchable" => self.searchable.from_manifest(element),
             "streamable" => self.streamable.from_manifest(element),
             "speed_controls" => self.speed_controls.from_manifest(element),
             "streaming_quality" => self.streaming_quality.from_manifest(element),
@@ -292,6 +292,7 @@ impl Emit for TrackDefaults {
     fn emit(&self, emitter: &mut Emitter) {
         self.artists.emit(emitter);
         self.copy_link.emit(emitter);
+        self.discoverable.emit(emitter);
         self.download_access.emit(emitter);
         self.download_codes.emit(emitter);
         self.download_formats.emit(emitter);
@@ -306,7 +307,6 @@ impl Emit for TrackDefaults {
         self.platform_integration.emit(emitter);
         self.podcast_explicit.emit(emitter);
         self.price.emit(emitter);
-        self.searchable.emit(emitter);
         self.streamable.emit(emitter);
         self.speed_controls.emit(emitter);
         self.streaming_quality.emit(emitter);
@@ -324,6 +324,7 @@ impl ErrorCollector for TrackDefaults {
     ) {
         self.artists.check(site_check, source_path);
         self.copy_link.check(site_check, source_path);
+        self.discoverable.check(site_check, source_path);
         self.download_access.check(site_check, source_path);
         self.download_codes.check(site_check, source_path);
         self.download_formats.check(site_check, source_path);
@@ -338,7 +339,6 @@ impl ErrorCollector for TrackDefaults {
         self.platform_integration.check(site_check, source_path);
         self.podcast_explicit.check(site_check, source_path);
         self.price.check(site_check, source_path);
-        self.searchable.check(site_check, source_path);
         self.streamable.check(site_check, source_path);
         self.speed_controls.check(site_check, source_path);
         self.streaming_quality.check(site_check, source_path);
@@ -350,6 +350,7 @@ impl ErrorCollector for TrackDefaults {
     fn count_errors(&self, count: &mut usize) {
         self.artists.count_errors(count);
         self.copy_link.count_errors(count);
+        self.discoverable.count_errors(count);
         self.download_access.count_errors(count);
         self.download_codes.count_errors(count);
         self.download_formats.count_errors(count);
@@ -364,7 +365,6 @@ impl ErrorCollector for TrackDefaults {
         self.platform_integration.count_errors(count);
         self.podcast_explicit.count_errors(count);
         self.price.count_errors(count);
-        self.searchable.count_errors(count);
         self.streamable.count_errors(count);
         self.speed_controls.count_errors(count);
         self.streaming_quality.count_errors(count);

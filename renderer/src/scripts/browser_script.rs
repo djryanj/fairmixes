@@ -5,6 +5,7 @@ use indoc::formatdoc;
 
 use faircamp_core::{
     ProcArtist,
+    ProcCatalog,
     ProcMultitrack,
     ProcRelease,
     ProcSite,
@@ -18,7 +19,9 @@ use faircamp_util::{
 
 use crate::Build;
 use crate::paths::{
-    artist_image_target_filename,
+    artist_image_320_target_filename,
+    artist_page_prefix,
+    catalog_page_prefix,
     cover_image_160_target_filename,
     multitrack_page_prefix,
     track_page_prefix
@@ -28,8 +31,6 @@ use super::scope_js;
 
 const BROWSER_JS: &str = include_str!(env!("FAIRCAMP_BROWSER_JS"));
 const BROWSER_JS_FILENAME: &str = "browser.js";
-
-// TODO: Catalogs are not included in search yet
 
 fn artist_js_object(artist: &ProcArtist) -> String {
     let mut artist_props = Vec::new();
@@ -49,30 +50,59 @@ fn artist_js_object(artist: &ProcArtist) -> String {
     }
 
     if let Some(artist_image) = &artist.image {
-        let src = artist_image_target_filename(&artist_image.fixed_max_320, &artist_image.content_hash);
-        artist_props.push(format!("image:'{src}'"));
+        let artist_permalink = &artist.permalink;
+        let target_filename = artist_image_320_target_filename(artist_image);
+        artist_props.push(format!("imagePath:'{artist_permalink}/{target_filename}'"));
     }
 
     let artist_name_escaped = js_escape_inside_single_quoted_string(&artist.name);
     artist_props.push(format!("name:'{artist_name_escaped}'"));
 
-    // Client-side we construct the final artist image url by concatenating
-    // the url + image props, therefore if there is an artist image we need the
-    // page url too. If there is no external page, we need it as well.
-    if artist.image.is_some() || artist.external_page.is_none() {
-        let artist_permalink = &artist.permalink;
-        artist_props.push(format!("url:'{artist_permalink}/'"));
+    if artist.external_page.is_none() {
+        let artist_page_prefix = artist_page_prefix(artist);
+        artist_props.push(format!("pagePrefix:'{artist_page_prefix}'"));
     }
 
     let artist_props_joined = artist_props.join(",");
     format!("{{{artist_props_joined}}}")
 }
 
+fn catalog_js_object(catalog: &ProcCatalog) -> String {
+    let mut catalog_props = Vec::new();
+
+    if let Some(catalog_image) = &catalog.image {
+        let catalog_permalink = &catalog.permalink;
+        let target_filename = artist_image_320_target_filename(catalog_image);
+        catalog_props.push(format!("imagePath:'{catalog_permalink}/{target_filename}'"));
+    }
+
+    let catalog_page_prefix = catalog_page_prefix(catalog);
+    catalog_props.push(format!("pagePrefix:'{catalog_page_prefix}'"));
+
+    let catalog_title_escaped = js_escape_inside_single_quoted_string(&catalog.title);
+    catalog_props.push(format!("title:'{catalog_title_escaped}'"));
+
+    let catalog_props_joined = catalog_props.join(",");
+    format!("{{{catalog_props_joined}}}")
+}
+
 pub fn generate_browser_js(
     build: &mut Build,
     site: &ProcSite,
 ) -> Result<(), ffs::Error> {
-    let r_releases = site.searchable_releases_in_release_order()
+    let artists = site.discoverable_artists_in_alphabetical_order()
+        .iter()
+        .map(|artist| artist_js_object(artist))
+        .collect::<Vec<_>>()
+        .join(",");
+
+    let catalogs = site.discoverable_catalogs_in_alphabetical_order()
+        .iter()
+        .map(|catalog| catalog_js_object(catalog))
+        .collect::<Vec<_>>()
+        .join(",");
+
+    let releases = site.discoverable_releases_in_release_order()
         .iter()
         .map(|release| {
             match release {
@@ -82,17 +112,6 @@ pub fn generate_browser_js(
         })
         .collect::<Vec<String>>()
         .join(",");
-
-    let artists = {
-        let mut artists = Vec::new();
-
-        for artist in site.searchable_artists_in_alphabetical_order() {
-            let artist_js = artist_js_object(artist);
-            artists.push(artist_js);
-        }
-
-        artists.join(",")
-    };
 
     let translations = &build.locale.translations;
 
@@ -109,7 +128,8 @@ pub fn generate_browser_js(
             xxxAndOthers: (xxx,othersLink) => '{t_xxx_and_others}'.replace('{{xxx}}',xxx).replace('{{others_link}}',othersLink)
         }};
         const ARTISTS = [{artists}];
-        const RELEASES = [{r_releases}];
+        const CATALOGS = [{catalogs}];
+        const RELEASES = [{releases}];
     "#);
 
     js.push_str(BROWSER_JS);
@@ -156,7 +176,7 @@ fn multitrack_js_object(
     let multitrack_title_escaped = js_escape_inside_single_quoted_string(&multitrack.title);
     multitrack_props.push(format!("title:'{multitrack_title_escaped}'"));
 
-    let tracks = multitrack.searchable_tracks_in_track_order()
+    let tracks = multitrack.discoverable_tracks_in_track_order()
         .iter()
         .map(|track| track_js_object(site, track))
         .collect::<Vec<String>>()

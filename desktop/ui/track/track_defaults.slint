@@ -5,6 +5,7 @@ import { EditorState } from "editor/editor_state.slint";
 import {
     Artists,
     CopyLink,
+    Discoverable,
     DownloadAccess,
     DownloadCodes,
     DownloadFormats,
@@ -19,7 +20,6 @@ import {
     PaymentInfo,
     PlatformIntegration,
     Price,
-    Searchable,
     SpeedControls,
     Streamable,
     StreamingQuality,
@@ -157,14 +157,14 @@ export component TrackDefaults inherits Pane {
 
     // Visibility
     if EditorState.active_subpane == SubpaneType.Visibility : PaneInner {
+        Discoverable {
+            docs: TrackDocs.discoverable;
+            option: track_defaults.discoverable;
+        }
+
         LocalPage {
             docs: TrackDocs.local_page;
             option: track_defaults.local_page;
-        }
-
-        Searchable {
-            docs: TrackDocs.searchable;
-            option: track_defaults.searchable;
         }
     }
 }

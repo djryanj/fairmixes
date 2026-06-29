@@ -226,13 +226,57 @@ impl Layout {
             None => String::from("")
         };
 
-        // Add browser script
-        // TODO: Probably needs to be become conditional soon
+        // Conditionally add browser
 
-        let browser_js_hash = build.asset_hashes.browser_js.as_ref().unwrap();
-        let browser_script = format!(r#"<script defer src="{root_prefix}browser.js?{browser_js_hash}"></script>"#);
+        let browser;
+        let browse_button_footer;
+        let browse_button_header;
 
-        scripts.push(browser_script);
+        if site.browser_required() {
+            let close_icon = faircamp_icons::failure(&translations.close);
+            let t_search = &translations.search;
+
+            browser = formatdoc!(r#"
+                <div id="browser" data-root-prefix="{root_prefix}">
+                    <div>
+                        <input autocomplete="off" placeholder="{t_search}" type="search">
+                        <div role="status"></div>
+                        <div id="results"></div>
+                    </div>
+                    <button>
+                        {close_icon}
+                    </button>
+                </div>
+            "#);
+
+            let browse_icon = faircamp_icons::BROWSE;
+            let t_browse = &translations.browse;
+
+            browse_button_footer = formatdoc!(r#"
+                <button class="browse">
+                    {t_browse}
+                    {browse_icon}
+                </button>
+            "#);
+
+            browse_button_header = formatdoc!(r#"
+                <button class="browse">
+                    {t_browse}
+                    {browse_icon}
+                </button>
+            "#);
+
+            // Add browser script
+
+            let browser_js_hash = build.asset_hashes.browser_js.as_ref().unwrap();
+            let browser_script = format!(r#"<script defer src="{root_prefix}browser.js?{browser_js_hash}"></script>"#);
+
+            scripts.push(browser_script);
+        } else {
+            browser = String::new();
+            browse_button_footer = String::new();
+            browse_button_header = String::new();
+        }
 
         // Add theme stylesheet
 
@@ -289,8 +333,6 @@ impl Layout {
             scripts.push(unlock_script);
         }
 
-        let browse_icon = faircamp_icons::BROWSE;
-
         let site_title = html_escape_outside_attribute(&site.title);
 
         if self.no_indexing {
@@ -317,11 +359,7 @@ impl Layout {
         //       have anything to add to the title anyway? (that's in <title> already)
         let title_escaped_inside_attribute = html_escape_inside_attribute(title);
 
-        let close_icon = faircamp_icons::failure(&translations.close);
-
-        let t_browse = &translations.browse;
         let t_javascript_is_disabled_text = &translations.javascript_is_disabled_text;
-        let t_search = &translations.search;
         let t_skip_to_main_content = &translations.skip_to_main_content;
 
         // User-supplied site metadata is appended last in order to guarantee
@@ -412,10 +450,7 @@ impl Layout {
                                 </a>
                                 {breadcrumb}
                             </div>
-                            <button class="browse">
-                                {t_browse}
-                                {browse_icon}
-                            </button>
+                            {browse_button_header}
                         </header>
                         <main id="content">
                             {body}
@@ -423,23 +458,14 @@ impl Layout {
                         <footer>
                             <span>
                                 <a href="{root_prefix}">{site_title}</a>
-                                <button class="browse">{browse_icon} {t_browse}</button>
+                                {browse_button_footer}
                                 {theme_toggle}
                             </span>
                             {faircamp_signature}
                             {links}
                         </footer>
                     </div>
-                    <div id="browser" data-root-prefix="{root_prefix}">
-                        <div>
-                            <input autocomplete="off" placeholder="{t_search}" type="search">
-                            <div role="status"></div>
-                            <div id="results"></div>
-                        </div>
-                        <button>
-                            {close_icon}
-                        </button>
-                    </div>
+                    {browser}
                     {r_theming_widget}
                     <aside class="js_notice">{t_javascript_is_disabled_text}</aside>
                     {templates}

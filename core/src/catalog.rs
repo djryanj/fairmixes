@@ -132,6 +132,14 @@ impl Catalog {
         self.source_path.final_dir_unchecked()
     }
 
+    pub fn discoverable(&self) -> bool {
+        self.manifest.settings.discoverable
+            .value()
+            .or(self.default_chains.discoverable.closest())
+            .map(|yes_bool| yes_bool.into())
+            .unwrap_or(true)
+    }
+
     pub fn local_error_count(&self) -> usize {
         let mut count = 0;
         count += self.dir_errors.len();
@@ -358,14 +366,6 @@ impl Catalog {
         }
 
         Ok(Arc::new(catalog))
-    }
-
-    pub fn searchable(&self) -> bool {
-        self.manifest.settings.searchable
-            .value()
-            .or(self.default_chains.searchable.closest())
-            .map(|yes_bool| yes_bool.into())
-            .unwrap_or(true)
     }
 
     pub fn theme(&self) -> Theme {

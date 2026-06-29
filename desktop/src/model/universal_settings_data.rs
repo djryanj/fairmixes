@@ -30,6 +30,11 @@ impl UniversalDefaultsData {
             &universal_settings.copy_link
         );
 
+        let discoverable = OptionData::without_any_defaults(
+            id.for_setting(SettingId::Discoverable),
+            &universal_settings.discoverable
+        );
+
         let download_access = OptionData::without_any_defaults(
             id.for_setting(SettingId::DownloadAccess),
             &universal_settings.download_access
@@ -105,11 +110,6 @@ impl UniversalDefaultsData {
             &universal_settings.price
         );
 
-        let searchable = OptionData::without_any_defaults(
-            id.for_setting(SettingId::Searchable),
-            &universal_settings.searchable
-        );
-
         let theme = ThemeSettingsData::without_any_defaults(
             &id,
             &universal_settings.theme
@@ -123,6 +123,7 @@ impl UniversalDefaultsData {
         UniversalDefaultsData {
             artists,
             copy_link,
+            discoverable,
             download_access,
             download_codes,
             download_formats,
@@ -138,7 +139,6 @@ impl UniversalDefaultsData {
             platform_integration,
             podcast,
             price,
-            searchable,
             theme,
             unlock_info
         }

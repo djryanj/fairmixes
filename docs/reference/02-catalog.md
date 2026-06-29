@@ -65,6 +65,19 @@ single releases or groups of releases in their manifests.
 copy_link: disabled
 ```
 
+## catalog.discoverable @defaultable @setting
+
+```eno
+discoverable: no
+```
+
+Whether this catalog page should be directly discoverable in the browse/search
+navigation (default `yes`).
+
+For catalogs this setting is almost identical to [ref:unlisted], except that
+unlisted catalog pages feature an `Unlisted` badge, conveying to visitors
+that your intent is for them to not openly share the page with everyone.
+
 ## catalog.feeds @defaultable @setting
 
 **Heads up**: You need to set [ref:site.base_url] so that faircamp can generate feeds.
@@ -362,15 +375,6 @@ site. This will be primarily used in your Atom/RSS feeds as metadata for feed
 consumers.
 
 Also see the related [ref:updated] setting – Date/time when this catalog was last updated on the faircamp site.
-
-## catalog.searchable @defaultable @setting
-
-```eno
-searchable: no
-```
-
-Controls whether this catalog page shows up in the search navigation
-(by default it does, unless it is unlisted).
 
 ## catalog.synopsis @setting
 

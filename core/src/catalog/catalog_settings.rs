@@ -37,6 +37,7 @@ use crate::{
 #[derive(Clone, Debug)]
 pub struct CatalogSettings {
     pub copy_link: Setting<MaybeScopedSetting, EnabledBool>,
+    pub discoverable: Setting<MaybeScopedSetting, YesBool>,
     pub feeds: Setting<MaybeScopedSetting, Feeds>,
     pub homepage: Setting<MaybeScopedSetting, Flag>,
     pub image: Setting<MaybeScopedSetting, ImageReference>,
@@ -51,7 +52,6 @@ pub struct CatalogSettings {
     pub platform_integration: Setting<MaybeScopedSetting, PlatformIntegration>,
     pub podcast: PodcastSettings,
     pub published: Setting<MaybeScopedSetting, DateTime<Utc>>,
-    pub searchable: Setting<MaybeScopedSetting, YesBool>,
     pub synopsis: Setting<MaybeScopedSetting, Synopsis>,
     pub theme: ThemeSettings,
     pub title: Setting<MaybeScopedSetting, String>,
@@ -62,6 +62,7 @@ pub struct CatalogSettings {
 impl CatalogSettings {
     pub const ALLOWED_KEYS: &[&str] = &[
         "copy_link",
+        "discoverable",
         "feeds",
         "homepage",
         "image",
@@ -76,7 +77,6 @@ impl CatalogSettings {
         "platform_integration",
         "podcast",
         "published",
-        "searchable",
         "synopsis",
         "theme",
         "title",
@@ -89,6 +89,7 @@ impl CatalogSettings {
 
         CatalogSettings {
             copy_link: Setting::new("copy_link", scope),
+            discoverable: Setting::new("discoverable", scope),
             feeds: Setting::new("feeds", scope),
             homepage: Setting::new("homepage", scope),
             image: Setting::new("image", scope),
@@ -103,7 +104,6 @@ impl CatalogSettings {
             platform_integration: Setting::new("platform_integration", scope),
             podcast: PodcastSettings::new(scope),
             published: Setting::new("published", scope),
-            searchable: Setting::new("searchable", scope),
             synopsis: Setting::new("synopsis", scope),
             theme: ThemeSettings::new(scope),
             title: Setting::new("title", scope),
@@ -123,6 +123,7 @@ impl CatalogSettings {
     ) -> Result<(), UnrecognizedSettingError> {
         match key {
             "copy_link" => self.copy_link.from_manifest(element, explicit_scope),
+            "discoverable" => self.discoverable.from_manifest(element, explicit_scope),
             "feeds" => self.feeds.from_manifest(element, explicit_scope),
             "homepage" => self.homepage.from_manifest(element, explicit_scope),
             "image" => {
@@ -144,7 +145,6 @@ impl CatalogSettings {
             "permalink" => self.permalink.from_manifest(element, explicit_scope),
             "platform_integration" => self.platform_integration.from_manifest(element, explicit_scope),
             "published" => self.published.from_manifest(element, explicit_scope),
-            "searchable" => self.searchable.from_manifest(element, explicit_scope),
             "synopsis" => self.synopsis.from_manifest(element, explicit_scope),
             "title" => self.title.from_manifest(element, explicit_scope),
             "unlisted" => self.unlisted.from_manifest(element, explicit_scope),
@@ -174,6 +174,7 @@ impl CatalogSettings {
 impl Emit for CatalogSettings {
     fn emit(&self, emitter: &mut Emitter) {
         self.copy_link.emit(emitter);
+        self.discoverable.emit(emitter);
         self.feeds.emit(emitter);
         self.homepage.emit(emitter);
         self.image.emit(emitter);
@@ -188,7 +189,6 @@ impl Emit for CatalogSettings {
         self.platform_integration.emit(emitter);
         self.podcast.emit(emitter);
         self.published.emit(emitter);
-        self.searchable.emit(emitter);
         self.synopsis.emit(emitter);
         self.theme.emit(emitter);
         self.title.emit(emitter);
@@ -204,6 +204,7 @@ impl ErrorCollector for CatalogSettings {
         source_path: &SourcePath
     ) {
         self.copy_link.check(site_check, source_path);
+        self.discoverable.check(site_check, source_path);
         self.feeds.check(site_check, source_path);
         self.homepage.check(site_check, source_path);
         self.image.check(site_check, source_path);
@@ -218,7 +219,6 @@ impl ErrorCollector for CatalogSettings {
         self.platform_integration.check(site_check, source_path);
         self.podcast.check(site_check, source_path);
         self.published.check(site_check, source_path);
-        self.searchable.check(site_check, source_path);
         self.synopsis.check(site_check, source_path);
         self.theme.check(site_check, source_path);
         self.title.check(site_check, source_path);
@@ -228,6 +228,7 @@ impl ErrorCollector for CatalogSettings {
 
     fn count_errors(&self, count: &mut usize) {
         self.copy_link.count_errors(count);
+        self.discoverable.count_errors(count);
         self.feeds.count_errors(count);
         self.homepage.count_errors(count);
         self.image.count_errors(count);
@@ -242,7 +243,6 @@ impl ErrorCollector for CatalogSettings {
         self.platform_integration.count_errors(count);
         self.podcast.count_errors(count);
         self.published.count_errors(count);
-        self.searchable.count_errors(count);
         self.synopsis.count_errors(count);
         self.theme.count_errors(count);
         self.title.count_errors(count);

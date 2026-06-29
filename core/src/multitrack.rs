@@ -425,6 +425,15 @@ impl Multitrack {
         self.source_path.final_dir_unchecked()
     }
 
+    pub fn discoverable(&self) -> bool {
+        self.manifest.settings.multitrack.discoverable
+            .value()
+            .or(self.manifest.settings.universal.discoverable.value())
+            .or(self.default_chains.multitrack.discoverable.closest())
+            .map(|yes_bool| yes_bool.into())
+            .unwrap_or(true)
+    }
+
     pub fn download_access(&self) -> DownloadAccess {
         self.manifest.settings.multitrack.download_access
             .value()
@@ -1241,15 +1250,6 @@ impl Multitrack {
             round_corners,
             waveforms
         }
-    }
-
-    pub fn searchable(&self) -> bool {
-        self.manifest.settings.multitrack.searchable
-            .value()
-            .or(self.manifest.settings.universal.searchable.value())
-            .or(self.default_chains.multitrack.searchable.closest())
-            .map(|yes_bool| yes_bool.into())
-            .unwrap_or(true)
     }
 
     pub fn theme_cover_generator(&self) -> CoverGenerator {

@@ -4,12 +4,12 @@
 import { EditorState } from "editor/editor_state.slint";
 import {
     CopyLink,
+    Discoverable,
     Feeds,
     LocalPage,
     M3UPlaylist,
     MoreLabel,
-    PlatformIntegration,
-    Searchable
+    PlatformIntegration
 } from "form.slint";
 import { Globals } from "globals.slint";
 import { ArtistDefaultsData, SubpaneType } from "model.slint";
@@ -71,14 +71,14 @@ export component ArtistDefaults inherits Pane {
 
     // Visibility
     if EditorState.active_subpane == SubpaneType.Visibility : PaneInner {
+        Discoverable {
+            docs: ArtistDocs.discoverable;
+            option: artist_defaults.discoverable;
+        }
+
         LocalPage {
             docs: ArtistDocs.local_page;
             option: artist_defaults.local_page;
-        }
-
-        Searchable {
-            docs: ArtistDocs.searchable;
-            option: artist_defaults.searchable;
         }
     }
 }

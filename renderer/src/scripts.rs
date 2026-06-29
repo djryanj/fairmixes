@@ -24,12 +24,15 @@ pub fn generate(
     build: &mut Build,
     site: &ProcSite
 ) -> Result<(), ffs::Error> {
-    generate_browser_js(build, site)?;
     generate_clipboard_js(build)?;
     generate_player_js(build)?;
 
     if site.adaptive_theme_requested() {
         generate_adaptive_theme_js(build)?;
+    }
+
+    if site.browser_required() {
+        generate_browser_js(build, site)?;
     }
 
     if site.embeds_requested() {

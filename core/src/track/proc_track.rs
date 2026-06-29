@@ -37,6 +37,7 @@ pub struct ProcTrack {
     pub audio: Option<ProcAudio>,
     pub copy_link: bool,
     pub cover: Option<ProcCover>,
+    pub discoverable: bool,
     pub download_access: DownloadAccessBundle,
     pub embedding: bool,
     pub extra_downloads: ExtraDownloads,
@@ -53,7 +54,6 @@ pub struct ProcTrack {
     pub podcast_explicit: bool,
     pub published: Option<DateTime<Utc>>,
     pub released: Option<NaiveDate>,
-    pub searchable: bool,
     pub source_path: String,
     pub speed_controls: bool,
     pub synopsis: Option<String>,
@@ -245,6 +245,12 @@ impl ProcTrack {
             (None, Some(_)) => Ordering::Greater,
             (None, None) => ProcTrack::cmp_title(a, b, direction)
         }
+    }
+
+    /// Whether the track is non-unlisted, discoverable and has a local page
+    /// that can be linked to
+    pub fn discoverable(&self) -> bool {
+        !self.unlisted && self.discoverable && self.local_page
     }
 
     pub fn download_assets_available(&self) -> bool {

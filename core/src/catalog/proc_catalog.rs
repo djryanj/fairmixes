@@ -19,6 +19,7 @@ use crate::{
 #[derive(Debug, Deserialize, Serialize)]
 pub struct ProcCatalog {
     pub copy_link: bool,
+    pub discoverable: bool,
     pub feed_image: Option<ProcFeedImage>,
     pub feeds: ProcFeeds,
     pub homepage: bool,
@@ -32,10 +33,18 @@ pub struct ProcCatalog {
     pub platform_integration: PlatformIntegration,
     pub podcast: ProcPodcastMeta,
     pub published: Option<DateTime<Utc>>,
-    pub searchable: bool,
     pub source_path: String,
     pub synopsis: Option<String>,
     pub theme: ProcTheme,
     pub title: String,
+    pub unlisted: bool,
     pub updated: Option<DateTime<Utc>>
+}
+
+impl ProcCatalog {
+    /// Whether the catalog is non-unlisted, discoverable and has a local page
+    /// that can be linked to
+    pub fn discoverable(&self) -> bool {
+        !self.unlisted && self.discoverable && self.local_page
+    }
 }

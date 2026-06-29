@@ -4,6 +4,7 @@
 import { EditorState } from "editor/editor_state.slint";
 import {
     CopyLink,
+    Discoverable,
     ExternalPage,
     Feeds,
     Field,
@@ -20,7 +21,6 @@ import {
     Permalink,
     PlatformIntegration,
     Published,
-    Searchable,
     SplitLinesField,
     Synopsis,
     Unlisted,
@@ -172,14 +172,14 @@ export component ArtistSettings inherits Pane {
             option: EditorState.artist.locals.homepage;
         }
 
+        Discoverable {
+            docs: ArtistDocs.discoverable;
+            option: EditorState.artist.locals.discoverable;
+        }
+
         LocalPage {
             docs: ArtistDocs.local_page;
             option: EditorState.artist.locals.local_page;
-        }
-
-        Searchable {
-            docs: ArtistDocs.searchable;
-            option: EditorState.artist.locals.searchable;
         }
     }
 }

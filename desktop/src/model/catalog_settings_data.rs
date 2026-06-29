@@ -37,6 +37,13 @@ impl CatalogSettingsData {
             Some(EnabledBool::Enabled)
         );
 
+        let discoverable = OptionData::with_default_chain_and_system_default(
+            &catalog_default_chains.discoverable,
+            id.for_setting(SettingId::Discoverable),
+            &catalog_options.discoverable,
+            Some(YesBool::Yes)
+        );
+
         let feeds = OptionData::with_default_chain_and_system_default(
             &catalog_default_chains.feeds,
             id.for_setting(SettingId::Feeds),
@@ -112,13 +119,6 @@ impl CatalogSettingsData {
             &catalog_options.published
         );
 
-        let searchable = OptionData::with_default_chain_and_system_default(
-            &catalog_default_chains.searchable,
-            id.for_setting(SettingId::Searchable),
-            &catalog_options.searchable,
-            Some(YesBool::Yes)
-        );
-
         let synopsis = OptionData::without_any_defaults(
             id.for_setting(SettingId::Synopsis),
             &catalog_options.synopsis
@@ -153,6 +153,7 @@ impl CatalogSettingsData {
 
         CatalogSettingsData {
             copy_link,
+            discoverable,
             feeds,
             image,
             image_description,
@@ -167,7 +168,6 @@ impl CatalogSettingsData {
             platform_integration,
             podcast,
             published,
-            searchable,
             synopsis,
             theme,
             title,

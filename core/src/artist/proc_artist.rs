@@ -24,6 +24,7 @@ use crate::{
 pub struct ProcArtist {
     pub aliases: Vec<String>,
     pub copy_link: bool,
+    pub discoverable: bool,
     pub external_page: Option<String>,
     pub feed_image: Option<ProcFeedImage>,
     pub feeds: ProcFeeds,
@@ -39,7 +40,6 @@ pub struct ProcArtist {
     pub platform_integration: PlatformIntegration,
     pub podcast: ProcPodcastMeta,
     pub published: Option<DateTime<Utc>>,
-    pub searchable: bool,
     pub source_path: String,
     pub synopsis: Option<String>,
     pub theme: ProcTheme,
@@ -66,6 +66,17 @@ pub struct ProcArtistImageAsset {
     pub height: u32,
     pub size: u64,
     pub width: u32
+}
+
+impl ProcArtist {
+    // TODO: We might want to precompute and store this combined condition
+    // (non-unlisted + discoverable + local page, etc.) already at preprocess
+    // time, as in the renderer context it's fine to merge these properties?
+    /// Whether the artist is non-unlisted, discoverable and has a local or
+    /// external page that can be linked to
+    pub fn discoverable(&self) -> bool {
+        !self.unlisted && self.discoverable && (self.local_page || self.external_page.is_some())
+    }
 }
 
 impl ProcArtistImage {

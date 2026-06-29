@@ -5,6 +5,7 @@ import { EditorState } from "editor/editor_state.slint";
 import {
     Artists,
     CopyLink,
+    Discoverable,
     DownloadAccess,
     DownloadCodes,
     DownloadFormats,
@@ -21,7 +22,6 @@ import {
     PlatformIntegration,
     Presentation,
     Price,
-    Searchable,
     UnlockInfo
 } from "form.slint";
 import { Globals } from "globals.slint";
@@ -152,14 +152,14 @@ export component MultitrackDefaults inherits Pane {
 
     // Visibility
     if EditorState.active_subpane == SubpaneType.Visibility : PaneInner {
+        Discoverable {
+            docs: MultitrackDocs.discoverable;
+            option: multitrack_defaults.discoverable;
+        }
+
         LocalPage {
             docs: MultitrackDocs.local_page;
             option: multitrack_defaults.local_page;
-        }
-
-        Searchable {
-            docs: MultitrackDocs.searchable;
-            option: multitrack_defaults.searchable;
         }
     }
 }

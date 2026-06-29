@@ -49,6 +49,13 @@ impl TrackDefaultsData {
             Some(EnabledBool::Enabled)
         );
 
+        let discoverable = OptionData::with_default_chain_and_system_default(
+            &track_default_chains.discoverable,
+            id.for_setting(SettingId::Discoverable),
+            &track_defaults.discoverable,
+            Some(YesBool::Yes)
+        );
+
         let download_access = OptionData::with_default_chain_and_system_default(
             &track_default_chains.download_access,
             id.for_setting(SettingId::DownloadAccess),
@@ -147,13 +154,6 @@ impl TrackDefaultsData {
             Some(Price::default())
         );
 
-        let searchable = OptionData::with_default_chain_and_system_default(
-            &track_default_chains.searchable,
-            id.for_setting(SettingId::Searchable),
-            &track_defaults.searchable,
-            Some(YesBool::Yes)
-        );
-
         let speed_controls = OptionData::with_default_chain_and_system_default(
             &track_default_chains.speed_controls,
             id.for_setting(SettingId::SpeedControls),
@@ -197,6 +197,7 @@ impl TrackDefaultsData {
         TrackDefaultsData {
             artists,
             copy_link,
+            discoverable,
             download_access,
             download_codes,
             download_formats,
@@ -211,7 +212,6 @@ impl TrackDefaultsData {
             platform_integration,
             podcast_explicit,
             price,
-            searchable,
             speed_controls,
             streamable,
             streaming_quality,
@@ -237,6 +237,12 @@ impl TrackDefaultsData {
             id.for_setting(SettingId::CopyLink),
             &track_defaults.copy_link,
             Some(EnabledBool::Enabled)
+        );
+
+        let discoverable = OptionData::with_system_default(
+            id.for_setting(SettingId::Discoverable),
+            &track_defaults.discoverable,
+            Some(YesBool::Yes)
         );
 
         let download_access = OptionData::with_system_default(
@@ -323,12 +329,6 @@ impl TrackDefaultsData {
             Some(Price::default())
         );
 
-        let searchable = OptionData::with_system_default(
-            id.for_setting(SettingId::Searchable),
-            &track_defaults.searchable,
-            Some(YesBool::Yes)
-        );
-
         let speed_controls = OptionData::with_system_default(
             id.for_setting(SettingId::SpeedControls),
             &track_defaults.speed_controls,
@@ -366,6 +366,7 @@ impl TrackDefaultsData {
         TrackDefaultsData {
             artists,
             copy_link,
+            discoverable,
             download_access,
             download_codes,
             download_formats,
@@ -380,7 +381,6 @@ impl TrackDefaultsData {
             platform_integration,
             podcast_explicit,
             price,
-            searchable,
             speed_controls,
             streamable,
             streaming_quality,

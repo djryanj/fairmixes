@@ -39,6 +39,7 @@ use crate::{
 pub struct ArtistSettings {
     pub aliases: Setting<MaybeScopedSetting, Vec<String>>,
     pub copy_link: Setting<MaybeScopedSetting, EnabledBool>,
+    pub discoverable: Setting<MaybeScopedSetting, YesBool>,
     pub external_page: Setting<MaybeScopedSetting, ExternalUrl>,
     pub false_aliases: Setting<MaybeScopedSetting, Vec<String>>,
     pub feeds: Setting<MaybeScopedSetting, Feeds>,
@@ -56,7 +57,6 @@ pub struct ArtistSettings {
     pub platform_integration: Setting<MaybeScopedSetting, PlatformIntegration>,
     pub podcast: PodcastSettings,
     pub published: Setting<MaybeScopedSetting, DateTime<Utc>>,
-    pub searchable: Setting<MaybeScopedSetting, YesBool>,
     pub synopsis: Setting<MaybeScopedSetting, Synopsis>,
     pub theme: ThemeSettings,
     pub unlisted: Setting<MaybeScopedSetting, Flag>,
@@ -67,6 +67,7 @@ impl ArtistSettings {
     pub const ALLOWED_KEYS: &[&str] = &[
         "aliases",
         "copy_link",
+        "discoverable",
         "external_page",
         "false_aliases",
         "feeds",
@@ -84,7 +85,6 @@ impl ArtistSettings {
         "platform_integration",
         "podcast",
         "published",
-        "searchable",
         "synopsis",
         "theme",
         "unlisted",
@@ -97,6 +97,7 @@ impl ArtistSettings {
         ArtistSettings {
             aliases: Setting::new("aliases", scope),
             copy_link: Setting::new("copy_link", scope),
+            discoverable: Setting::new("discoverable", scope),
             external_page: Setting::new("external_page", scope),
             false_aliases: Setting::new("false_aliases", scope),
             feeds: Setting::new("feeds", scope),
@@ -114,7 +115,6 @@ impl ArtistSettings {
             platform_integration: Setting::new("platform_integration", scope),
             podcast: PodcastSettings::new(scope),
             published: Setting::new("published", scope),
-            searchable: Setting::new("searchable", scope),
             synopsis: Setting::new("synopsis", scope),
             theme: ThemeSettings::new(scope),
             unlisted: Setting::new("unlisted", scope),
@@ -134,6 +134,7 @@ impl ArtistSettings {
         match key {
             "aliases" => self.aliases.from_manifest(element, explicit_scope),
             "copy_link" => self.copy_link.from_manifest(element, explicit_scope),
+            "discoverable" => self.discoverable.from_manifest(element, explicit_scope),
             "external_page" => self.external_page.from_manifest(element, explicit_scope),
             "false_aliases" => self.false_aliases.from_manifest(element, explicit_scope),
             "feeds" => self.feeds.from_manifest(element, explicit_scope),
@@ -158,7 +159,6 @@ impl ArtistSettings {
             "permalink" => self.permalink.from_manifest(element, explicit_scope),
             "platform_integration" => self.platform_integration.from_manifest(element, explicit_scope),
             "published" => self.published.from_manifest(element, explicit_scope),
-            "searchable" => self.searchable.from_manifest(element, explicit_scope),
             "synopsis" => self.synopsis.from_manifest(element, explicit_scope),
             "unlisted" => self.unlisted.from_manifest(element, explicit_scope),
             "updated" => self.updated.from_manifest(element, explicit_scope),
@@ -188,6 +188,7 @@ impl Emit for ArtistSettings {
     fn emit(&self, emitter: &mut Emitter) {
         self.aliases.emit(emitter);
         self.copy_link.emit(emitter);
+        self.discoverable.emit(emitter);
         self.external_page.emit(emitter);
         self.false_aliases.emit(emitter);
         self.feeds.emit(emitter);
@@ -205,7 +206,6 @@ impl Emit for ArtistSettings {
         self.platform_integration.emit(emitter);
         self.podcast.emit(emitter);
         self.published.emit(emitter);
-        self.searchable.emit(emitter);
         self.synopsis.emit(emitter);
         self.theme.emit(emitter);
         self.unlisted.emit(emitter);
@@ -221,6 +221,7 @@ impl ErrorCollector for ArtistSettings {
     ) {
         self.aliases.check(site_check, source_path);
         self.copy_link.check(site_check, source_path);
+        self.discoverable.check(site_check, source_path);
         self.external_page.check(site_check, source_path);
         self.false_aliases.check(site_check, source_path);
         self.feeds.check(site_check, source_path);
@@ -238,7 +239,6 @@ impl ErrorCollector for ArtistSettings {
         self.platform_integration.check(site_check, source_path);
         self.podcast.check(site_check, source_path);
         self.published.check(site_check, source_path);
-        self.searchable.check(site_check, source_path);
         self.synopsis.check(site_check, source_path);
         self.theme.check(site_check, source_path);
         self.unlisted.check(site_check, source_path);
@@ -248,6 +248,7 @@ impl ErrorCollector for ArtistSettings {
     fn count_errors(&self, count: &mut usize) {
         self.aliases.count_errors(count);
         self.copy_link.count_errors(count);
+        self.discoverable.count_errors(count);
         self.external_page.count_errors(count);
         self.false_aliases.count_errors(count);
         self.feeds.count_errors(count);
@@ -265,7 +266,6 @@ impl ErrorCollector for ArtistSettings {
         self.platform_integration.count_errors(count);
         self.podcast.count_errors(count);
         self.published.count_errors(count);
-        self.searchable.count_errors(count);
         self.synopsis.count_errors(count);
         self.theme.count_errors(count);
         self.unlisted.count_errors(count);

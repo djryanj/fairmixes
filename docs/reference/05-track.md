@@ -115,6 +115,22 @@ An inline example:
 cover_description: A photograph of a cat, tiptoeing over modular synthesizer panels
 ```
 
+## track.discoverable @defaultable @setting
+
+```eno
+discoverable: no
+```
+
+Whether this track should be directly discoverable in the browse/search
+navigation (default `yes`).
+
+This can be understood as a softer version of [ref:unlisted]: An unlisted
+track will not be listed anywhere – not on the page of an artist that
+(co-)authored it, not even in the track list of a multitrack it is contained
+in. Non-discoverable tracks will still be publicly listed on the pages of
+their artists and appear in a multitrack track list. They are just not
+directly discoverable by themselves.
+
 ## track.download_access @defaultable @setting
 
 By default your visitors can only *stream* your tracks.
@@ -577,15 +593,6 @@ The date must be supplied strictly in the format `YYYY-MM-DD`.
 Also see these related settings:
 - [ref:published] – Date/time when this track was first published on the faircamp site.
 - [ref:updated] – Date/time when this track was last updated on the faircamp site.
-
-## track.searchable @defaultable @setting
-
-```eno
-searchable: no
-```
-
-Controls whether this track page shows up in the search navigation
-(by default it does, unless it is unlisted).
 
 ## track.speed_controls @defaultable @setting
 

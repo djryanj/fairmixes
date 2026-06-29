@@ -51,6 +51,7 @@ pub struct TrackSettings {
     pub copy_link: Setting<MaybeScopedSetting, EnabledBool>,
     pub cover: Setting<MaybeScopedSetting, ImageReference>,
     pub cover_description: Setting<MaybeScopedSetting, ImageDescription>,
+    pub discoverable: Setting<MaybeScopedSetting, YesBool>,
     pub download_access: Setting<MaybeScopedSetting, DownloadAccess>,
     pub download_codes: Setting<MaybeScopedSetting, DownloadCodes>,
     pub download_formats: Setting<MaybeScopedSetting, DownloadFormats>,
@@ -74,7 +75,6 @@ pub struct TrackSettings {
     pub price: Setting<MaybeScopedSetting, Price>,
     pub published: Setting<MaybeScopedSetting, DateTime<Utc>>,
     pub released: Setting<MaybeScopedSetting, NaiveDate>,
-    pub searchable: Setting<MaybeScopedSetting, YesBool>,
     pub speed_controls: Setting<MaybeScopedSetting, EnabledBool>,
     pub streamable: Setting<MaybeScopedSetting, YesBool>,
     pub streaming_quality: Setting<MaybeScopedSetting, StreamingQuality>,
@@ -93,6 +93,7 @@ impl TrackSettings {
         "copy_link",
         "cover",
         "cover_description",
+        "discoverable",
         "download_access",
         "download_codes",
         "download_formats",
@@ -116,7 +117,6 @@ impl TrackSettings {
         "price",
         "published",
         "released",
-        "searchable",
         "speed_controls",
         "streamable",
         "streaming_quality",
@@ -137,6 +137,7 @@ impl TrackSettings {
             copy_link: Setting::new("copy_link", scope),
             cover: Setting::new("cover", scope),
             cover_description: Setting::new("cover_description", scope),
+            discoverable: Setting::new("discoverable", scope),
             download_access: Setting::new("download_access", scope),
             download_codes: Setting::new("download_codes", scope),
             download_formats: Setting::new("download_formats", scope),
@@ -160,7 +161,6 @@ impl TrackSettings {
             price: Setting::new("price", scope),
             published: Setting::new("published", scope),
             released: Setting::new("released", scope),
-            searchable: Setting::new("searchable", scope),
             speed_controls: Setting::new("speed_controls", scope),
             streamable: Setting::new("streamable", scope),
             streaming_quality: Setting::new("streaming_quality", scope),
@@ -196,6 +196,7 @@ impl TrackSettings {
                 )
             }
             "cover_description" => self.cover_description.from_manifest(element, explicit_scope),
+            "discoverable" => self.discoverable.from_manifest(element, explicit_scope),
             "download_access" => self.download_access.from_manifest(element, explicit_scope),
             "download_codes" => self.download_codes.from_manifest(element, explicit_scope),
             "download_formats" => self.download_formats.from_manifest(element, explicit_scope),
@@ -219,7 +220,6 @@ impl TrackSettings {
             "price" => self.price.from_manifest(element, explicit_scope),
             "published" => self.published.from_manifest(element, explicit_scope),
             "released" => self.released.from_manifest(element, explicit_scope),
-            "searchable" => self.searchable.from_manifest(element, explicit_scope),
             "speed_controls" => self.speed_controls.from_manifest(element, explicit_scope),
             "streamable" => self.streamable.from_manifest(element, explicit_scope),
             "streaming_quality" => self.streaming_quality.from_manifest(element, explicit_scope),
@@ -256,6 +256,7 @@ impl Emit for TrackSettings {
         self.copy_link.emit(emitter);
         self.cover.emit(emitter);
         self.cover_description.emit(emitter);
+        self.discoverable.emit(emitter);
         self.download_access.emit(emitter);
         self.download_codes.emit(emitter);
         self.download_formats.emit(emitter);
@@ -279,7 +280,6 @@ impl Emit for TrackSettings {
         self.price.emit(emitter);
         self.published.emit(emitter);
         self.released.emit(emitter);
-        self.searchable.emit(emitter);
         self.speed_controls.emit(emitter);
         self.streamable.emit(emitter);
         self.streaming_quality.emit(emitter);
@@ -303,6 +303,7 @@ impl ErrorCollector for TrackSettings {
         self.copy_link.check(site_check, source_path);
         self.cover.check(site_check, source_path);
         self.cover_description.check(site_check, source_path);
+        self.discoverable.check(site_check, source_path);
         self.download_access.check(site_check, source_path);
         self.download_codes.check(site_check, source_path);
         self.download_formats.check(site_check, source_path);
@@ -326,7 +327,6 @@ impl ErrorCollector for TrackSettings {
         self.price.check(site_check, source_path);
         self.published.check(site_check, source_path);
         self.released.check(site_check, source_path);
-        self.searchable.check(site_check, source_path);
         self.speed_controls.check(site_check, source_path);
         self.streamable.check(site_check, source_path);
         self.streaming_quality.check(site_check, source_path);
@@ -344,6 +344,7 @@ impl ErrorCollector for TrackSettings {
         self.copy_link.count_errors(count);
         self.cover.count_errors(count);
         self.cover_description.count_errors(count);
+        self.discoverable.count_errors(count);
         self.download_access.count_errors(count);
         self.download_codes.count_errors(count);
         self.download_formats.count_errors(count);
@@ -367,7 +368,6 @@ impl ErrorCollector for TrackSettings {
         self.price.count_errors(count);
         self.published.count_errors(count);
         self.released.count_errors(count);
-        self.searchable.count_errors(count);
         self.speed_controls.count_errors(count);
         self.streamable.count_errors(count);
         self.streaming_quality.count_errors(count);

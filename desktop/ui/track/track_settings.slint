@@ -8,6 +8,7 @@ import {
     Cover,
     CoverDescription,
     DateField,
+    Discoverable,
     DownloadAccess,
     DownloadCodes,
     DownloadFormats,
@@ -31,7 +32,6 @@ import {
     Price,
     Published,
     Released,
-    Searchable,
     SpeedControls,
     Streamable,
     StreamingQuality,
@@ -257,14 +257,14 @@ export component TrackSettings inherits Pane {
             option: EditorState.track.locals.homepage;
         }
 
+        Discoverable {
+            docs: TrackDocs.discoverable;
+            option: EditorState.track.locals.discoverable;
+        }
+
         LocalPage {
             docs: TrackDocs.local_page;
             option: EditorState.track.locals.local_page;
-        }
-
-        Searchable {
-            docs: TrackDocs.searchable;
-            option: EditorState.track.locals.searchable;
         }
     }
 }

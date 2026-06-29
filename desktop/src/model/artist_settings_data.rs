@@ -43,6 +43,13 @@ impl ArtistSettingsData {
             Some(EnabledBool::Enabled)
         );
 
+        let discoverable = OptionData::with_default_chain_and_system_default(
+            &artist_default_chains.discoverable,
+            id.for_setting(SettingId::Discoverable),
+            &artist_options.discoverable,
+            Some(YesBool::Yes)
+        );
+
         let external_page = OptionData::with_system_default(
             id.for_setting(SettingId::ExternalPage),
             &artist_options.external_page,
@@ -138,13 +145,6 @@ impl ArtistSettingsData {
             &artist_options.published
         );
 
-        let searchable = OptionData::with_default_chain_and_system_default(
-            &artist_default_chains.searchable,
-            id.for_setting(SettingId::Searchable),
-            &artist_options.searchable,
-            Some(YesBool::Yes)
-        );
-
         let synopsis = OptionData::without_any_defaults(
             id.for_setting(SettingId::Synopsis),
             &artist_options.synopsis
@@ -175,6 +175,7 @@ impl ArtistSettingsData {
         ArtistSettingsData {
             aliases,
             copy_link,
+            discoverable,
             external_page,
             false_aliases,
             feeds,
@@ -192,7 +193,6 @@ impl ArtistSettingsData {
             platform_integration,
             podcast,
             published,
-            searchable,
             synopsis,
             theme,
             unlisted,

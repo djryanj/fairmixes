@@ -762,6 +762,7 @@ pub fn persist_artist(
                 match id.setting_id {
                     SettingId::Aliases => persist_value(index, &mut artist_settings.aliases, &value),
                     SettingId::CopyLink => persist_value(index, &mut artist_settings.copy_link, &value),
+                    SettingId::Discoverable => persist_value(index, &mut artist_settings.discoverable, &value),
                     SettingId::ExternalPage => persist_value(index, &mut artist_settings.external_page, &value),
                     SettingId::FalseAliases => persist_value(index, &mut artist_settings.false_aliases, &value),
                     SettingId::Feeds => persist_value(index, &mut artist_settings.feeds, &value),
@@ -789,7 +790,6 @@ pub fn persist_artist(
                     SettingId::PodcastCategories => persist_value(index, &mut artist_settings.podcast.categories, &value),
                     SettingId::PodcastExplicit => persist_value(index, &mut artist_settings.podcast.explicit, &value),
                     SettingId::Published => persist_value(index, &mut artist_settings.published, &value),
-                    SettingId::Searchable => persist_value(index, &mut artist_settings.searchable, &value),
                     SettingId::Synopsis => persist_value(index, &mut artist_settings.synopsis, &value),
                     SettingId::ThemeCoverGenerator => persist_value(index, &mut artist_settings.theme.cover_generator, &value),
                     SettingId::ThemeDark => {
@@ -872,6 +872,7 @@ pub fn persist_catalog(
 
                 match id.setting_id {
                     SettingId::CopyLink => persist_value(index, &mut catalog_settings.copy_link, &value),
+                    SettingId::Discoverable => persist_value(index, &mut catalog_settings.discoverable, &value),
                     SettingId::Feeds => persist_value(index, &mut catalog_settings.feeds, &value),
                     SettingId::Homepage => persist_value(index, &mut catalog_settings.homepage, &value),
                     SettingId::Image => {
@@ -896,7 +897,6 @@ pub fn persist_catalog(
                     SettingId::PodcastCategories => persist_value(index, &mut catalog_settings.podcast.categories, &value),
                     SettingId::PodcastExplicit => persist_value(index, &mut catalog_settings.podcast.explicit, &value),
                     SettingId::Published => persist_value(index, &mut catalog_settings.published, &value),
-                    SettingId::Searchable => persist_value(index, &mut catalog_settings.searchable, &value),
                     SettingId::Synopsis => persist_value(index, &mut catalog_settings.synopsis, &value),
                     SettingId::Title => persist_value(index, &mut catalog_settings.title, &value),
                     SettingId::ThemeCoverGenerator => persist_value(index, &mut catalog_settings.theme.cover_generator, &value),
@@ -992,6 +992,7 @@ pub fn persist_multitrack(
                         )
                     }
                     SettingId::CoverDescription => persist_value(index, &mut multitrack_settings.cover_description, &value),
+                    SettingId::Discoverable => persist_value(index, &mut multitrack_settings.discoverable, &value),
                     SettingId::DownloadAccess => persist_value(index, &mut multitrack_settings.download_access, &value),
                     SettingId::DownloadCodes => persist_value(index, &mut multitrack_settings.download_codes, &value),
                     SettingId::DownloadFormats => persist_value(index, &mut multitrack_settings.download_formats, &value),
@@ -1018,7 +1019,6 @@ pub fn persist_multitrack(
                     SettingId::Price => persist_value(index, &mut multitrack_settings.price, &value),
                     SettingId::Published => persist_value(index, &mut multitrack_settings.published, &value),
                     SettingId::Released => persist_value(index, &mut multitrack_settings.released, &value),
-                    SettingId::Searchable => persist_value(index, &mut multitrack_settings.searchable, &value),
                     SettingId::Synopsis => persist_value(index, &mut multitrack_settings.synopsis, &value),
                     SettingId::ThemeCoverGenerator => persist_value(index, &mut multitrack_settings.theme.cover_generator, &value),
                     SettingId::ThemeDark => {
@@ -1058,6 +1058,7 @@ pub fn persist_multitrack(
                 match id.setting_id {
                     SettingId::Artists => persist_value(index, &mut track_defaults.artists, &value),
                     SettingId::CopyLink => persist_value(index, &mut track_defaults.copy_link, &value),
+                    SettingId::Discoverable => persist_value(index, &mut track_defaults.discoverable, &value),
                     SettingId::DownloadAccess => persist_value(index, &mut track_defaults.download_access, &value),
                     SettingId::DownloadCodes => persist_value(index, &mut track_defaults.download_codes, &value),
                     SettingId::DownloadFormats => persist_value(index, &mut track_defaults.download_formats, &value),
@@ -1071,7 +1072,6 @@ pub fn persist_multitrack(
                     SettingId::PlatformIntegration => persist_value(index, &mut track_defaults.platform_integration, &value),
                     SettingId::PodcastExplicit => persist_value(index, &mut track_defaults.podcast_explicit, &value),
                     SettingId::Price => persist_value(index, &mut track_defaults.price, &value),
-                    SettingId::Searchable => persist_value(index, &mut track_defaults.searchable, &value),
                     SettingId::Streamable => persist_value(index, &mut track_defaults.streamable, &value),
                     SettingId::SpeedControls => persist_value(index, &mut track_defaults.speed_controls, &value),
                     SettingId::StreamingQuality => persist_value(index, &mut track_defaults.streaming_quality, &value),
@@ -1117,6 +1117,7 @@ pub fn persist_multitrack(
                 match id.setting_id {
                     SettingId::Artists => persist_value(index, &mut universal_settings.artists, &value),
                     SettingId::CopyLink => persist_value(index, &mut universal_settings.copy_link, &value),
+                    SettingId::Discoverable => persist_value(index, &mut universal_settings.discoverable, &value),
                     SettingId::DownloadAccess => persist_value(index, &mut universal_settings.download_access, &value),
                     SettingId::DownloadCodes => persist_value(index, &mut universal_settings.download_codes, &value),
                     SettingId::DownloadFormats => persist_value(index, &mut universal_settings.download_formats, &value),
@@ -1133,7 +1134,6 @@ pub fn persist_multitrack(
                     SettingId::PodcastCategories => persist_value(index, &mut universal_settings.podcast.categories, &value),
                     SettingId::PodcastExplicit => persist_value(index, &mut universal_settings.podcast.explicit, &value),
                     SettingId::Price => persist_value(index, &mut universal_settings.price, &value),
-                    SettingId::Searchable => persist_value(index, &mut universal_settings.searchable, &value),
                     SettingId::ThemeCoverGenerator => persist_value(index, &mut universal_settings.theme.cover_generator, &value),
                     SettingId::ThemeDark => {
                         persist_value_extended(
@@ -1214,6 +1214,7 @@ pub fn persist_site(
 
                 match id.setting_id {
                     SettingId::CopyLink => persist_value(index, &mut artist_defaults.copy_link, &value),
+                    SettingId::Discoverable => persist_value(index, &mut artist_defaults.discoverable, &value),
                     SettingId::Feeds => persist_value(index, &mut artist_defaults.feeds, &value),
                     SettingId::LocalPage => persist_value(index, &mut artist_defaults.local_page, &value),
                     SettingId::M3u => persist_value(index, &mut artist_defaults.m3u, &value),
@@ -1221,7 +1222,6 @@ pub fn persist_site(
                     SettingId::PlatformIntegration => persist_value(index, &mut artist_defaults.platform_integration, &value),
                     SettingId::PodcastCategories => persist_value(index, &mut artist_defaults.podcast.categories, &value),
                     SettingId::PodcastExplicit => persist_value(index, &mut artist_defaults.podcast.explicit, &value),
-                    SettingId::Searchable => persist_value(index, &mut artist_defaults.searchable, &value),
                     SettingId::ThemeCoverGenerator => persist_value(index, &mut artist_defaults.theme.cover_generator, &value),
                     SettingId::ThemeDark => {
                         persist_value_extended(
@@ -1255,6 +1255,7 @@ pub fn persist_site(
 
                 match id.setting_id {
                     SettingId::CopyLink => persist_value(index, &mut catalog_defaults.copy_link, &value),
+                    SettingId::Discoverable => persist_value(index, &mut catalog_defaults.discoverable, &value),
                     SettingId::Feeds => persist_value(index, &mut catalog_defaults.feeds, &value),
                     SettingId::LocalPage => persist_value(index, &mut catalog_defaults.local_page, &value),
                     SettingId::M3u => persist_value(index, &mut catalog_defaults.m3u, &value),
@@ -1262,7 +1263,6 @@ pub fn persist_site(
                     SettingId::PlatformIntegration => persist_value(index, &mut catalog_defaults.platform_integration, &value),
                     SettingId::PodcastCategories => persist_value(index, &mut catalog_defaults.podcast.categories, &value),
                     SettingId::PodcastExplicit => persist_value(index, &mut catalog_defaults.podcast.explicit, &value),
-                    SettingId::Searchable => persist_value(index, &mut catalog_defaults.searchable, &value),
                     SettingId::ThemeCoverGenerator => persist_value(index, &mut catalog_defaults.theme.cover_generator, &value),
                     SettingId::ThemeDark => {
                         persist_value_extended(
@@ -1297,6 +1297,7 @@ pub fn persist_site(
                 match id.setting_id {
                     SettingId::Artists => persist_value(index, &mut multitrack_defaults.artists, &value),
                     SettingId::CopyLink => persist_value(index, &mut multitrack_defaults.copy_link, &value),
+                    SettingId::Discoverable => persist_value(index, &mut multitrack_defaults.discoverable, &value),
                     SettingId::DownloadAccess => persist_value(index, &mut multitrack_defaults.download_access, &value),
                     SettingId::DownloadCodes => persist_value(index, &mut multitrack_defaults.download_codes, &value),
                     SettingId::DownloadFormats => persist_value(index, &mut multitrack_defaults.download_formats, &value),
@@ -1315,7 +1316,6 @@ pub fn persist_site(
                     SettingId::PodcastExplicit => persist_value(index, &mut multitrack_defaults.podcast.explicit, &value),
                     SettingId::Presentation => persist_value(index, &mut multitrack_defaults.presentation, &value),
                     SettingId::Price => persist_value(index, &mut multitrack_defaults.price, &value),
-                    SettingId::Searchable => persist_value(index, &mut multitrack_defaults.searchable, &value),
                     SettingId::ThemeCoverGenerator => persist_value(index, &mut multitrack_defaults.theme.cover_generator, &value),
                     SettingId::ThemeDark => {
                         persist_value_extended(
@@ -1379,6 +1379,7 @@ pub fn persist_site(
                 match id.setting_id {
                     SettingId::Artists => persist_value(index, &mut track_defaults.artists, &value),
                     SettingId::CopyLink => persist_value(index, &mut track_defaults.copy_link, &value),
+                    SettingId::Discoverable => persist_value(index, &mut track_defaults.discoverable, &value),
                     SettingId::DownloadAccess => persist_value(index, &mut track_defaults.download_access, &value),
                     SettingId::DownloadCodes => persist_value(index, &mut track_defaults.download_codes, &value),
                     SettingId::DownloadFormats => persist_value(index, &mut track_defaults.download_formats, &value),
@@ -1392,7 +1393,6 @@ pub fn persist_site(
                     SettingId::PlatformIntegration => persist_value(index, &mut track_defaults.platform_integration, &value),
                     SettingId::PodcastExplicit => persist_value(index, &mut track_defaults.podcast_explicit, &value),
                     SettingId::Price => persist_value(index, &mut track_defaults.price, &value),
-                    SettingId::Searchable => persist_value(index, &mut track_defaults.searchable, &value),
                     SettingId::Streamable => persist_value(index, &mut track_defaults.streamable, &value),
                     SettingId::SpeedControls => persist_value(index, &mut track_defaults.speed_controls, &value),
                     SettingId::StreamingQuality => persist_value(index, &mut track_defaults.streaming_quality, &value),
@@ -1438,6 +1438,7 @@ pub fn persist_site(
                 match id.setting_id {
                     SettingId::Artists => persist_value(index, &mut universal_defaults.artists, &value),
                     SettingId::CopyLink => persist_value(index, &mut universal_defaults.copy_link, &value),
+                    SettingId::Discoverable => persist_value(index, &mut universal_defaults.discoverable, &value),
                     SettingId::DownloadAccess => persist_value(index, &mut universal_defaults.download_access, &value),
                     SettingId::DownloadCodes => persist_value(index, &mut universal_defaults.download_codes, &value),
                     SettingId::DownloadFormats => persist_value(index, &mut universal_defaults.download_formats, &value),
@@ -1454,7 +1455,6 @@ pub fn persist_site(
                     SettingId::PodcastCategories => persist_value(index, &mut universal_defaults.podcast.categories, &value),
                     SettingId::PodcastExplicit => persist_value(index, &mut universal_defaults.podcast.explicit, &value),
                     SettingId::Price => persist_value(index, &mut universal_defaults.price, &value),
-                    SettingId::Searchable => persist_value(index, &mut universal_defaults.searchable, &value),
                     SettingId::ThemeCoverGenerator => persist_value(index, &mut universal_defaults.theme.cover_generator, &value),
                     SettingId::ThemeDark => {
                         persist_value_extended(
@@ -1538,6 +1538,7 @@ pub fn persist_site_group(
 
                 match id.setting_id {
                     SettingId::CopyLink => persist_value(index, &mut artist_defaults.copy_link, &value),
+                    SettingId::Discoverable => persist_value(index, &mut artist_defaults.discoverable, &value),
                     SettingId::Feeds => persist_value(index, &mut artist_defaults.feeds, &value),
                     SettingId::LocalPage => persist_value(index, &mut artist_defaults.local_page, &value),
                     SettingId::M3u => persist_value(index, &mut artist_defaults.m3u, &value),
@@ -1545,7 +1546,6 @@ pub fn persist_site_group(
                     SettingId::PlatformIntegration => persist_value(index, &mut artist_defaults.platform_integration, &value),
                     SettingId::PodcastCategories => persist_value(index, &mut artist_defaults.podcast.categories, &value),
                     SettingId::PodcastExplicit => persist_value(index, &mut artist_defaults.podcast.explicit, &value),
-                    SettingId::Searchable => persist_value(index, &mut artist_defaults.searchable, &value),
                     SettingId::ThemeCoverGenerator => persist_value(index, &mut artist_defaults.theme.cover_generator, &value),
                     SettingId::ThemeDark => {
                         persist_value_extended(
@@ -1579,6 +1579,7 @@ pub fn persist_site_group(
 
                 match id.setting_id {
                     SettingId::CopyLink => persist_value(index, &mut catalog_defaults.copy_link, &value),
+                    SettingId::Discoverable => persist_value(index, &mut catalog_defaults.discoverable, &value),
                     SettingId::Feeds => persist_value(index, &mut catalog_defaults.feeds, &value),
                     SettingId::LocalPage => persist_value(index, &mut catalog_defaults.local_page, &value),
                     SettingId::M3u => persist_value(index, &mut catalog_defaults.m3u, &value),
@@ -1586,7 +1587,6 @@ pub fn persist_site_group(
                     SettingId::PlatformIntegration => persist_value(index, &mut catalog_defaults.platform_integration, &value),
                     SettingId::PodcastCategories => persist_value(index, &mut catalog_defaults.podcast.categories, &value),
                     SettingId::PodcastExplicit => persist_value(index, &mut catalog_defaults.podcast.explicit, &value),
-                    SettingId::Searchable => persist_value(index, &mut catalog_defaults.searchable, &value),
                     SettingId::ThemeCoverGenerator => persist_value(index, &mut catalog_defaults.theme.cover_generator, &value),
                     SettingId::ThemeDark => {
                         persist_value_extended(
@@ -1621,6 +1621,7 @@ pub fn persist_site_group(
                 match id.setting_id {
                     SettingId::Artists => persist_value(index, &mut multitrack_defaults.artists, &value),
                     SettingId::CopyLink => persist_value(index, &mut multitrack_defaults.copy_link, &value),
+                    SettingId::Discoverable => persist_value(index, &mut multitrack_defaults.discoverable, &value),
                     SettingId::DownloadAccess => persist_value(index, &mut multitrack_defaults.download_access, &value),
                     SettingId::DownloadCodes => persist_value(index, &mut multitrack_defaults.download_codes, &value),
                     SettingId::DownloadFormats => persist_value(index, &mut multitrack_defaults.download_formats, &value),
@@ -1638,7 +1639,6 @@ pub fn persist_site_group(
                     SettingId::PodcastExplicit => persist_value(index, &mut multitrack_defaults.podcast.explicit, &value),
                     SettingId::Presentation => persist_value(index, &mut multitrack_defaults.presentation, &value),
                     SettingId::Price => persist_value(index, &mut multitrack_defaults.price, &value),
-                    SettingId::Searchable => persist_value(index, &mut multitrack_defaults.searchable, &value),
                     SettingId::ThemeCoverGenerator => persist_value(index, &mut multitrack_defaults.theme.cover_generator, &value),
                     SettingId::ThemeDark => {
                         persist_value_extended(
@@ -1674,6 +1674,7 @@ pub fn persist_site_group(
                 match id.setting_id {
                     SettingId::Artists => persist_value(index, &mut track_defaults.artists, &value),
                     SettingId::CopyLink => persist_value(index, &mut track_defaults.copy_link, &value),
+                    SettingId::Discoverable => persist_value(index, &mut track_defaults.discoverable, &value),
                     SettingId::DownloadAccess => persist_value(index, &mut track_defaults.download_access, &value),
                     SettingId::DownloadCodes => persist_value(index, &mut track_defaults.download_codes, &value),
                     SettingId::DownloadFormats => persist_value(index, &mut track_defaults.download_formats, &value),
@@ -1687,7 +1688,6 @@ pub fn persist_site_group(
                     SettingId::PlatformIntegration => persist_value(index, &mut track_defaults.platform_integration, &value),
                     SettingId::PodcastExplicit => persist_value(index, &mut track_defaults.podcast_explicit, &value),
                     SettingId::Price => persist_value(index, &mut track_defaults.price, &value),
-                    SettingId::Searchable => persist_value(index, &mut track_defaults.searchable, &value),
                     SettingId::Streamable => persist_value(index, &mut track_defaults.streamable, &value),
                     SettingId::SpeedControls => persist_value(index, &mut track_defaults.speed_controls, &value),
                     SettingId::StreamingQuality => persist_value(index, &mut track_defaults.streaming_quality, &value),
@@ -1733,6 +1733,7 @@ pub fn persist_site_group(
                 match id.setting_id {
                     SettingId::Artists => persist_value(index, &mut universal_defaults.artists, &value),
                     SettingId::CopyLink => persist_value(index, &mut universal_defaults.copy_link, &value),
+                    SettingId::Discoverable => persist_value(index, &mut universal_defaults.discoverable, &value),
                     SettingId::DownloadAccess => persist_value(index, &mut universal_defaults.download_access, &value),
                     SettingId::DownloadCodes => persist_value(index, &mut universal_defaults.download_codes, &value),
                     SettingId::DownloadFormats => persist_value(index, &mut universal_defaults.download_formats, &value),
@@ -1749,7 +1750,6 @@ pub fn persist_site_group(
                     SettingId::PodcastCategories => persist_value(index, &mut universal_defaults.podcast.categories, &value),
                     SettingId::PodcastExplicit => persist_value(index, &mut universal_defaults.podcast.explicit, &value),
                     SettingId::Price => persist_value(index, &mut universal_defaults.price, &value),
-                    SettingId::Searchable => persist_value(index, &mut universal_defaults.searchable, &value),
                     SettingId::ThemeCoverGenerator => persist_value(index, &mut universal_defaults.theme.cover_generator, &value),
                     SettingId::ThemeDark => {
                         persist_value_extended(
@@ -1842,6 +1842,7 @@ pub fn persist_track(
                         )
                     }
                     SettingId::CoverDescription => persist_value(index, &mut track_settings.cover_description, &value),
+                    SettingId::Discoverable => persist_value(index, &mut track_settings.discoverable, &value),
                     SettingId::DownloadAccess => persist_value(index, &mut track_settings.download_access, &value),
                     SettingId::DownloadCodes => persist_value(index, &mut track_settings.download_codes, &value),
                     SettingId::DownloadFormats => persist_value(index, &mut track_settings.download_formats, &value),
@@ -1864,7 +1865,6 @@ pub fn persist_track(
                     SettingId::Price => persist_value(index, &mut track_settings.price, &value),
                     SettingId::Published => persist_value(index, &mut track_settings.published, &value),
                     SettingId::Released => persist_value(index, &mut track_settings.released, &value),
-                    SettingId::Searchable => persist_value(index, &mut track_settings.searchable, &value),
                     SettingId::Streamable => persist_value(index, &mut track_settings.streamable, &value),
                     SettingId::SpeedControls => persist_value(index, &mut track_settings.speed_controls, &value),
                     SettingId::StreamingQuality => persist_value(index, &mut track_settings.streaming_quality, &value),
@@ -1960,6 +1960,7 @@ pub fn persist_track_group(
                 match id.setting_id {
                     SettingId::Artists => persist_value(index, &mut track_defaults.artists, &value),
                     SettingId::CopyLink => persist_value(index, &mut track_defaults.copy_link, &value),
+                    SettingId::Discoverable => persist_value(index, &mut track_defaults.discoverable, &value),
                     SettingId::DownloadAccess => persist_value(index, &mut track_defaults.download_access, &value),
                     SettingId::DownloadCodes => persist_value(index, &mut track_defaults.download_codes, &value),
                     SettingId::DownloadFormats => persist_value(index, &mut track_defaults.download_formats, &value),
@@ -1973,7 +1974,6 @@ pub fn persist_track_group(
                     SettingId::PlatformIntegration => persist_value(index, &mut track_defaults.platform_integration, &value),
                     SettingId::PodcastExplicit => persist_value(index, &mut track_defaults.podcast_explicit, &value),
                     SettingId::Price => persist_value(index, &mut track_defaults.price, &value),
-                    SettingId::Searchable => persist_value(index, &mut track_defaults.searchable, &value),
                     SettingId::SpeedControls => persist_value(index, &mut track_defaults.speed_controls, &value),
                     SettingId::StreamingQuality => persist_value(index, &mut track_defaults.streaming_quality, &value),
                     SettingId::TagsAlbum => persist_value(index, &mut track_defaults.tags.album, &value),

@@ -75,6 +75,25 @@ copy_link: disabled
 To disable the "Copy link" button (by default it's enabled) you can use the
 `copy_link` option, with either `enabled` or `disabled` as value.
 
+## artist.discoverable @defaultable @setting
+
+```eno
+discoverable: no
+```
+
+Whether this artist should be directly discoverable on its own through the
+browse/search navigation (default `yes`).
+
+This can be understood as a softer version of [ref:unlisted]: The page of an
+unlisted artist will not be linked to anywhere, not even from a release or
+track they appear on. Non-discoverable artist pages will still be linked from
+releases and tracks they appear on. They are just not directly discoverable
+by themselves.
+
+Note that for an artist with neither a [ref:local_page] nor
+[ref:external_page] there is nothing to discover, hence it automatically
+won't show up in the browse/search navigation.
+
 ## artist.external_page @setting
 
 ```eno
@@ -459,18 +478,6 @@ site. This will be primarily used in your Atom/RSS feeds as metadata for feed
 consumers.
 
 Also see the related [ref:updated] setting – Date/time when this artist was last updated on the faircamp site.
-
-## artist.searchable @defaultable @setting
-
-```eno
-searchable: no
-```
-
-Controls whether this artist shows up in the search navigation (by default it
-does, unless it is unlisted). Note that you don't need to set this when the
-circumstances indirectly imply its use, for instance: An artist with neither
-a [ref:local_page] nor [ref:external_page] can not be linked to, hence it
-automatically won't show up in the search.
 
 ## artist.synopsis @setting
 

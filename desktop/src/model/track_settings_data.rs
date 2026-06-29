@@ -73,6 +73,13 @@ impl TrackSettingsData {
             &track_settings.cover_description
         );
 
+        let discoverable = OptionData::with_default_chain_and_system_default(
+            &track_default_chains.discoverable,
+            id.for_setting(SettingId::Discoverable),
+            &track_settings.discoverable,
+            Some(YesBool::Yes)
+        );
+
         let download_access = OptionData::with_default_chain_and_system_default(
             &track_default_chains.download_access,
             id.for_setting(SettingId::DownloadAccess),
@@ -221,13 +228,6 @@ impl TrackSettingsData {
             &track_settings.released
         );
 
-        let searchable = OptionData::with_default_chain_and_system_default(
-            &track_default_chains.searchable,
-            id.for_setting(SettingId::Searchable),
-            &track_settings.searchable,
-            Some(YesBool::Yes)
-        );
-
         let speed_controls = OptionData::with_default_chain_and_system_default(
             &track_default_chains.speed_controls,
             id.for_setting(SettingId::SpeedControls),
@@ -298,6 +298,7 @@ impl TrackSettingsData {
             copy_link,
             cover,
             cover_description,
+            discoverable,
             download_access,
             download_codes,
             download_formats,
@@ -321,7 +322,6 @@ impl TrackSettingsData {
             price,
             published,
             released,
-            searchable,
             speed_controls,
             streamable,
             streaming_quality,

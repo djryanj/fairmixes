@@ -73,6 +73,14 @@ Universally declares the following settings:
 - [ref:multitrack.copy_link]
 - [ref:track.copy_link]
 
+## universal.discoverable @setting @universal
+
+Universally declares the following settings:
+- [ref:artist.discoverable]
+- [ref:catalog.discoverable]
+- [ref:multitrack.discoverable]
+- [ref:track.discoverable]
+
 ## universal.download_access @setting @universal
 
 Universally declares the following settings:
@@ -179,14 +187,6 @@ Universally declares the following settings:
 Universally declares the following settings:
 - [ref:multitrack.price]
 - [ref:track.price]
-
-## universal.searchable @setting @universal
-
-Universally declares the following settings:
-- [ref:artist.searchable]
-- [ref:catalog.searchable]
-- [ref:multitrack.searchable]
-- [ref:track.searchable]
 
 ## universal.theme.cover_generator @setting @universal
 

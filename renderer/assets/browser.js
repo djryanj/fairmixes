@@ -65,6 +65,74 @@ function truncateArtistList(artistNames, othersLink)  {
     return artistObjects.map(renderArtist).join(", ");
 }
 
+function appendArtist(artist) {
+    let imageArtist;
+    if (artist.imagePath) {
+        imageArtist = document.createElement('img');
+        imageArtist.classList.add('crop');
+        imageArtist.src = rootPrefix + artist.imagePath;
+    } else {
+        imageArtist = document.createElement('span');
+        imageArtist.classList.add('placeholder');
+    }
+
+    const aText = document.createElement('a');
+    aText.href = artist.externalPage ?? (rootPrefix + artist.pagePrefix + indexSuffix);
+
+    const aImage = aText.cloneNode(true);
+    aImage.tabIndex = -1;
+    aImage.appendChild(imageArtist);
+
+    aText.dataset.discoverable = 'true';
+    aText.textContent = artist.name;
+
+    const details = document.createElement('div');
+    details.appendChild(aText);
+
+    const row = document.createElement('div');
+
+    row.dataset.browse = '';
+
+    row.appendChild(aImage);
+    row.appendChild(details);
+
+    browseResults.appendChild(row);
+}
+
+function appendCatalog(catalog) {
+    let imgCatalog;
+    if (catalog.imagePath) {
+        imgCatalog = document.createElement('img');
+        imgCatalog.classList.add('crop');
+        imgCatalog.src = rootPrefix + catalog.imagePath;
+    } else {
+        imgCatalog = document.createElement('span');
+        imgCatalog.classList.add('placeholder');
+    }
+
+    const aText = document.createElement('a');
+    aText.href = rootPrefix + catalog.pagePrefix + indexSuffix;
+
+    const aImage = aText.cloneNode(true);
+    aImage.tabIndex = -1;
+    aImage.appendChild(imgCatalog);
+
+    aText.dataset.discoverable = 'true';
+    aText.textContent = catalog.title;
+
+    const details = document.createElement('div');
+    details.appendChild(aText);
+
+    const row = document.createElement('div');
+
+    row.dataset.browse = '';
+
+    row.appendChild(aImage);
+    row.appendChild(details);
+
+    browseResults.appendChild(row);
+}
+
 function appendMultitrack(release) {
     const multitrackPagePath = rootPrefix + release.pagePrefix + indexSuffix;
 
@@ -84,7 +152,7 @@ function appendMultitrack(release) {
     aImage.tabIndex = -1;
     aImage.appendChild(imgMultitrack);
 
-    aText.dataset.searchable = 'true';
+    aText.dataset.discoverable = 'true';
     aText.textContent = release.title;
 
     const details = document.createElement('div');
@@ -99,7 +167,7 @@ function appendMultitrack(release) {
 
     const row = document.createElement('div');
 
-    row.dataset.release = '';
+    row.dataset.browse = '';
 
     row.appendChild(aImage);
     row.appendChild(details);
@@ -132,7 +200,7 @@ function appendTrack(track, imgMultitrack) {
     aImage.tabIndex = -1;
     aImage.appendChild(imgTrack);
 
-    aTitle.dataset.searchable = 'true';
+    aTitle.dataset.discoverable = 'true';
     aTitle.textContent = track.title;
 
     const details = document.createElement('div');
@@ -161,10 +229,18 @@ function appendTrack(track, imgMultitrack) {
     if (imgMultitrack) {
         row.style.setProperty('display', 'none');
     } else {
-        row.dataset.release = '';
+        row.dataset.browse = '';
     }
 
     browseResults.appendChild(row);
+}
+
+for (const artist of ARTISTS) {
+    appendArtist(artist);
+}
+
+for (const catalog of CATALOGS) {
+    appendCatalog(catalog);
 }
 
 for (const release of RELEASES) {
@@ -173,38 +249,6 @@ for (const release of RELEASES) {
     } else {
         appendTrack(release);
     }
-}
-
-for (const artist of ARTISTS) {
-    const aText = document.createElement('a');
-
-    const url = artist.externalPage ?? `${rootPrefix}${artist.url}${indexSuffix}`;
-    aText.href = url;
-
-    let imageArtist;
-    if (artist.image) {
-        imageArtist = document.createElement('img');
-        imageArtist.classList.add('crop');
-        imageArtist.src = rootPrefix + artist.url + artist.image;
-    } else {
-        imageArtist = document.createElement('span');
-        imageArtist.classList.add('placeholder');
-    }
-
-    const aImage = aText.cloneNode(true);
-    aImage.tabIndex = -1;
-    aImage.appendChild(imageArtist);
-
-    aText.dataset.searchable = 'true';
-    aText.textContent = artist.name;
-
-    const details = document.createElement('div');
-    details.appendChild(aText);
-
-    const row = document.createElement('div');
-    row.appendChild(aImage);
-    row.appendChild(details);
-    browseResults.appendChild(row);
 }
 
 function hideBrowser() {
@@ -217,10 +261,12 @@ function hideBrowser() {
     searchField.value = '';
     statusField.removeAttribute('aria-label');
     statusField.textContent = '';
-    for (const result of browseResults.children) {
-        const display = result.dataset.track === undefined;
-        result.style.setProperty('display', display ? null : 'none');
+
+    for (const element of browseResults.children) {
+        const display = element.dataset.browse !== undefined;
+        element.style.setProperty('display', display ? null : 'none');
     }
+
     browseButton.focus();
 }
 
@@ -268,7 +314,7 @@ searchField.addEventListener('input', () => {
         let shown = 0;
 
         for (const element of browseResults.children) {
-            const title = element.querySelector('[data-searchable]').textContent;
+            const title = element.querySelector('[data-discoverable]').textContent;
             const display = regexp.test(title);
             element.style.setProperty('display', display ? null : 'none');
             if (display) { shown += 1; }
@@ -283,7 +329,7 @@ searchField.addEventListener('input', () => {
         }
     } else {
         for (const element of browseResults.children) {
-            const display = element.dataset.release !== undefined;
+            const display = element.dataset.browse !== undefined;
             element.style.setProperty('display', display ? null : 'none');
         }
 

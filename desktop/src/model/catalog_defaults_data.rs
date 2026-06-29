@@ -37,6 +37,13 @@ impl CatalogDefaultsData {
             Some(EnabledBool::Enabled)
         );
 
+        let discoverable = OptionData::with_default_chain_and_system_default(
+            &catalog_default_chains.discoverable,
+            id.for_setting(SettingId::Discoverable),
+            &catalog_defaults.discoverable,
+            Some(YesBool::Yes)
+        );
+
         let feeds = OptionData::with_default_chain_and_system_default(
             &catalog_default_chains.feeds,
             id.for_setting(SettingId::Feeds),
@@ -79,13 +86,6 @@ impl CatalogDefaultsData {
 
         );
 
-        let searchable = OptionData::with_default_chain_and_system_default(
-            &catalog_default_chains.searchable,
-            id.for_setting(SettingId::Searchable),
-            &catalog_defaults.searchable,
-            Some(YesBool::Yes)
-        );
-
         let theme = ThemeSettingsData::from_defaults(
             &id,
             &catalog_default_chains.theme,
@@ -95,13 +95,13 @@ impl CatalogDefaultsData {
 
         CatalogDefaultsData {
             copy_link,
+            discoverable,
             feeds,
             local_page,
             m3u,
             more_label,
             platform_integration,
             podcast,
-            searchable,
             theme
         }
     }
@@ -116,6 +116,12 @@ impl CatalogDefaultsData {
             id.for_setting(SettingId::CopyLink),
             &catalog_defaults.copy_link,
             Some(EnabledBool::Enabled)
+        );
+
+        let discoverable = OptionData::with_system_default(
+            id.for_setting(SettingId::Discoverable),
+            &catalog_defaults.discoverable,
+            Some(YesBool::Yes)
         );
 
         let feeds = OptionData::with_system_default(
@@ -153,12 +159,6 @@ impl CatalogDefaultsData {
             &catalog_defaults.podcast
         );
 
-        let searchable = OptionData::with_system_default(
-            id.for_setting(SettingId::Searchable),
-            &catalog_defaults.searchable,
-            Some(YesBool::Yes)
-        );
-
         let theme = ThemeSettingsData::without_default_chains(
             &id,
             &catalog_defaults.theme
@@ -166,13 +166,13 @@ impl CatalogDefaultsData {
 
         CatalogDefaultsData {
             copy_link,
+            discoverable,
             feeds,
             local_page,
             m3u,
             more_label,
             platform_integration,
             podcast,
-            searchable,
             theme
         }
     }

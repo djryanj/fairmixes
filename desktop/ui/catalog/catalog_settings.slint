@@ -4,6 +4,7 @@
 import { EditorState } from "editor/editor_state.slint";
 import {
     CopyLink,
+    Discoverable,
     Feeds,
     Field,
     Homepage,
@@ -18,7 +19,6 @@ import {
     Permalink,
     PlatformIntegration,
     Published,
-    Searchable,
     Synopsis,
     Unlisted,
     Updated
@@ -152,14 +152,14 @@ export component CatalogSettings inherits Pane {
             option: EditorState.catalog.locals.homepage;
         }
 
+        Discoverable {
+            docs: CatalogDocs.discoverable;
+            option: EditorState.catalog.locals.discoverable;
+        }
+
         LocalPage {
             docs: CatalogDocs.local_page;
             option: EditorState.catalog.locals.local_page;
-        }
-
-        Searchable {
-            docs: CatalogDocs.searchable;
-            option: EditorState.catalog.locals.searchable;
         }
     }
 }

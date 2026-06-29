@@ -45,6 +45,13 @@ impl ProcRelease {
         direction.orient(ordering)
     }
 
+    pub fn discoverable(&self) -> bool {
+        match self {
+            ProcRelease::Multitrack(multitrack) => multitrack.discoverable(),
+            ProcRelease::Track(track) => track.discoverable()
+        }
+    }
+
     pub fn homepage(&self) -> bool {
         match self {
             ProcRelease::Multitrack(multitrack) => multitrack.homepage,
@@ -63,13 +70,6 @@ impl ProcRelease {
         match self {
             ProcRelease::Multitrack(multitrack) => multitrack.released,
             ProcRelease::Track(track) => track.released
-        }
-    }
-
-    pub fn searchable(&self) -> bool {
-        match self {
-            ProcRelease::Multitrack(multitrack) => multitrack.searchable,
-            ProcRelease::Track(track) => track.searchable
         }
     }
 

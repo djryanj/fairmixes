@@ -335,6 +335,14 @@ impl Track {
         self.source_path.final_dir_unchecked()
     }
 
+    pub fn discoverable(&self) -> bool {
+        self.manifest.settings.discoverable
+            .value()
+            .or(self.default_chains.discoverable.closest())
+            .map(|yes_bool| yes_bool.into())
+            .unwrap_or(true)
+    }
+
     pub fn download_access(&self) -> DownloadAccess {
         self.manifest.settings.download_access
             .value()
@@ -742,14 +750,6 @@ impl Track {
 
     pub fn released(&self) -> Option<NaiveDate> {
         self.manifest.settings.released.value().copied()
-    }
-
-    pub fn searchable(&self) -> bool {
-        self.manifest.settings.searchable
-            .value()
-            .or(self.default_chains.searchable.closest())
-            .map(|yes_bool| yes_bool.into())
-            .unwrap_or(true)
     }
 
     pub fn speed_controls(&self) -> bool {

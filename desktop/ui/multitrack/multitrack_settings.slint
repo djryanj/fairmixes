@@ -8,6 +8,7 @@ import {
     Cover,
     CoverDescription,
     DateField,
+    Discoverable,
     DownloadAccess,
     DownloadCodes,
     DownloadFormats,
@@ -33,7 +34,6 @@ import {
     Price,
     Published,
     Released,
-    Searchable,
     Synopsis,
     Title,
     Unlisted,
@@ -244,14 +244,14 @@ export component MultitrackSettings inherits Pane {
             option: EditorState.multitrack.locals.homepage;
         }
 
+        Discoverable {
+            docs: MultitrackDocs.discoverable;
+            option: EditorState.multitrack.locals.discoverable;
+        }
+
         LocalPage {
             docs: MultitrackDocs.local_page;
             option: EditorState.multitrack.locals.local_page;
-        }
-
-        Searchable {
-            docs: MultitrackDocs.searchable;
-            option: EditorState.multitrack.locals.searchable;
         }
     }
 }

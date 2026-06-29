@@ -92,6 +92,7 @@ pub fn preprocess_artist<R: Reporter>(
     let proc_artist = ProcArtist {
         aliases: artist.aliases(),
         copy_link: artist.copy_link(),
+        discoverable: artist.discoverable(),
         external_page: artist.external_page().cloned(),
         feed_image,
         feeds: artist.feeds().into(),
@@ -107,7 +108,6 @@ pub fn preprocess_artist<R: Reporter>(
         platform_integration: artist.platform_integration(),
         podcast,
         published: artist.published(),
-        searchable: artist.searchable(),
         source_path: artist.source_path.normalized().to_string(),
         synopsis: artist.synopsis().cloned(),
         theme,

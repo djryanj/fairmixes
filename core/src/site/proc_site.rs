@@ -105,6 +105,71 @@ impl ProcSite {
         self.base_url.as_ref().unwrap()
     }
 
+    /// Whether there is anything that is discoverable and we hence need to render
+    /// the browser
+    pub fn browser_required(&self) -> bool {
+        self.artists.iter().any(|artist| artist.discoverable()) ||
+        self.catalogs.iter().any(|catalog| catalog.discoverable()) ||
+        self.releases
+            .iter()
+            .any(|release| {
+                match release {
+                    ProcRelease::Multitrack(multitrack) => multitrack.discoverable(),
+                    ProcRelease::Track(track) => track.discoverable()
+                }
+            })
+    }
+
+    /// All artists on the site that are non-unlisted, discoverable, and have
+    /// either a local or external page (which constitutes the reason for
+    /// them to even show up in the browse/search navigation).
+    pub fn discoverable_artists_in_alphabetical_order(&self) -> Vec<&ProcArtist> {
+        let mut discoverable_artists = self.artists
+            .iter()
+            .filter(|artist| artist.discoverable())
+            .collect::<Vec<_>>();
+
+        discoverable_artists.sort_by(|a, b| {
+            // TODO: Use proper icu/unicode-based collation, (or for instance
+            // the `caseless` crate).
+            a.name.to_lowercase().cmp(&b.name.to_lowercase())
+        });
+
+        discoverable_artists
+    }
+
+    /// All catalogs on the site that are non-unlisted, discoverable, and have
+    /// a local page (which constitutes the reason for them to even show up
+    /// in the browse/search navigation).
+    pub fn discoverable_catalogs_in_alphabetical_order(&self) -> Vec<&ProcCatalog> {
+        let mut discoverable_catalogs = self.catalogs
+            .iter()
+            .filter(|catalog| catalog.discoverable())
+            .collect::<Vec<_>>();
+
+        discoverable_catalogs.sort_by(|a, b| {
+            // TODO: Use proper icu/unicode-based collation, (or for instance
+            // the `caseless` crate).
+            a.title.to_lowercase().cmp(&b.title.to_lowercase())
+        });
+
+        discoverable_catalogs
+    }
+
+    /// All releases on the site that are non-unlisted and discoverable and have
+    /// a local page (which constitutes the reason for them to even show up
+    /// in the browse/search navigation)
+    pub fn discoverable_releases_in_release_order(&self) -> Vec<&ProcRelease> {
+        let mut discoverable_releases = self.releases
+            .iter()
+            .filter(|release| release.discoverable())
+            .collect::<Vec<_>>();
+
+        discoverable_releases.sort_by(|a, b| ProcRelease::cmp_released_then_title(a, b, Asc));
+
+        discoverable_releases
+    }
+
     /// Whether at least one embed was requested to be generated somewhere.
     /// This lets us know to generate some css/js used in embeds only, and/or
     /// to print a warning in case the base_url is missing and we hence
@@ -247,6 +312,7 @@ impl ProcSite {
         // would need to make assumptions based on frequency of use etc.)
         let catalog = ProcCatalog {
             copy_link: false,
+            discoverable: false,
             feed_image: None,
             feeds: Feeds::default().into(),
             homepage: true,
@@ -266,12 +332,12 @@ impl ProcSite {
             platform_integration: PlatformIntegration::default(),
             podcast: ProcPodcastMeta::default(),
             published: None,
-            searchable: false,
             source_path: String::from(""),
             synopsis: None,
             theme,
             // TODO: Best effort title determination from available site content?
             title: String::from("Faircamp"),
+            unlisted: false,
             updated: None
         };
 
@@ -518,46 +584,6 @@ impl ProcSite {
         }
 
         tracks
-    }
-
-    /// All artists on the site that are non-unlisted, searchable, and have
-    /// either a local or external page (which constitutes the reason for
-    /// them to even show up in the search).
-    pub fn searchable_artists_in_alphabetical_order(&self) -> Vec<&ProcArtist> {
-        let mut searchable_artists = self.artists
-            .iter()
-            .filter(|artist| {
-                !artist.unlisted &&
-                artist.searchable &&
-                (artist.local_page || artist.external_page.is_some())
-            })
-            .collect::<Vec<_>>();
-
-        searchable_artists.sort_by(|a, b| {
-            // TODO: Use proper icu/unicode-based collation, (or for instance
-            // the `caseless` crate).
-            a.name.to_lowercase().cmp(&b.name.to_lowercase())
-        });
-
-        searchable_artists
-    }
-
-    /// All releases on the site that are non-unlisted and searchable and have
-    /// a local page (which constitutes the reason for them to even show up
-    /// in the search)
-    pub fn searchable_releases_in_release_order(&self) -> Vec<&ProcRelease> {
-        let mut searchable_releases = self.releases
-            .iter()
-            .filter(|release|
-                !release.unlisted() &&
-                release.searchable() &&
-                release.local_page()
-            )
-            .collect::<Vec<_>>();
-
-        searchable_releases.sort_by(|a, b| ProcRelease::cmp_released_then_title(a, b, Asc));
-
-        searchable_releases
     }
 
     /// Whether at least one multitrack or track uses unlock codes for

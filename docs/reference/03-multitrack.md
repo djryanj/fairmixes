@@ -152,6 +152,21 @@ An inline example:
 cover_description: A photograph of a cat, tiptoeing over modular synthesizer panels
 ```
 
+## multitrack.discoverable @defaultable @setting
+
+```eno
+discoverable: no
+```
+
+Whether this multitrack should be directly discoverable in the browse/search
+navigation (default `yes`).
+
+This can be understood as a softer version of [ref:unlisted]: An unlisted
+multitrack will not be listed anywhere, not even on the page of an artist
+that (co-)authored it. Non-discoverable multitracks will still be publicly
+listed on the pages of their artists. They are just not directly discoverable
+by themselves.
+
 ## multitrack.download_access @defaultable @setting
 
 By default your visitors can only *stream* your releases.
@@ -744,16 +759,6 @@ The date must be supplied strictly in the format `YYYY-MM-DD`.
 Also see these related settings:
 - [ref:published] – Date/time when this multitrack release was first published on the faircamp site.
 - [ref:updated] – Date/time when this multitrack release was last updated on the faircamp site.
-
-
-## multitrack.searchable @defaultable @setting
-
-```eno
-searchable: no
-```
-
-Controls whether this multitrack page shows up in the search navigation
-(by default it does, unless it is unlisted).
 
 ## multitrack.synopsis @setting
 

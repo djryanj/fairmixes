@@ -4,8 +4,11 @@
 use std::fmt::{Display, Formatter};
 
 use faircamp_core::{
+    ProcArtist,
+    ProcArtistImage,
     ProcArtistImageAsset,
     ProcBackgroundAsset,
+    ProcCatalog,
     ProcCover,
     ProcCoverAsset,
     ProcFeedImage,
@@ -56,6 +59,13 @@ pub struct RootPrefix<'a>(pub &'a str);
 #[derive(Clone, Copy)]
 pub struct TrackPrefix<'a>(pub &'a str);
 
+/// Returns the target file name of the artist/cover image, without any
+/// prefixing (i.e. in the context of the artist/catalog directory)
+pub fn artist_image_320_target_filename(artist_image: &ProcArtistImage) -> String {
+    let artist_asset = &artist_image.fixed_max_320;
+    artist_image_target_filename(artist_asset, &artist_image.content_hash)
+}
+
 /// The filename of this asset as we are writing it to the artist
 /// directory at build time, e.g. something like "fixed_480x240.jpg"
 /// or "fluid_640x240.jpg".
@@ -68,23 +78,41 @@ pub fn artist_image_target_filename(asset: &ProcArtistImageAsset, content_hash: 
     format!("artist_{content_hash}_{format}_{width}x{height}.{extension}")
 }
 
+pub fn artist_page_prefix(artist: &ProcArtist) -> String {
+    if artist.homepage {
+        String::new()
+    } else {
+        format!("{}/", artist.permalink)
+    }
+}
+
 pub fn background_image_target_filename(asset: &ProcBackgroundAsset) -> String {
     let content_hash = &asset.content_hash;
     let extension = asset.path.extension().unwrap().display();
 
     format!("background_{content_hash}.{extension}")
 }
-pub fn cover_image_target_filename(asset: &ProcCoverAsset, content_hash: &str) -> String {
-    let extension = asset.path.extension().unwrap().display();
-    let edge_size = asset.edge_size;
 
-    format!("release_{content_hash}_{edge_size}.{extension}")
+pub fn catalog_page_prefix(catalog: &ProcCatalog) -> String {
+    if catalog.homepage {
+        String::new()
+    } else {
+        format!("{}/", catalog.permalink)
+    }
 }
+
 /// Returns the target file name of the cover, without any prefixing (i.e. in
 /// the context of the release/track directory)
 pub fn cover_image_160_target_filename(cover_image: &ProcCover) -> String {
     let cover_asset = &cover_image.max_160;
     cover_image_target_filename(cover_asset, &cover_image.content_hash)
+}
+
+pub fn cover_image_target_filename(asset: &ProcCoverAsset, content_hash: &str) -> String {
+    let extension = asset.path.extension().unwrap().display();
+    let edge_size = asset.edge_size;
+
+    format!("release_{content_hash}_{edge_size}.{extension}")
 }
 
 pub fn feed_image_target_filename(asset: &ProcFeedImage) -> String {

@@ -67,6 +67,14 @@ impl MultitrackSettingsData {
             id.for_setting(SettingId::CoverDescription),
             &multitrack_settings.cover_description
         );
+
+        let discoverable = OptionData::with_default_chain_and_system_default(
+            &multitrack_default_chains.discoverable,
+            id.for_setting(SettingId::Discoverable),
+            &multitrack_settings.discoverable,
+            Some(YesBool::Yes)
+        );
+
         let download_access = OptionData::with_default_chain_and_system_default(
             &multitrack_default_chains.download_access,
             id.for_setting(SettingId::DownloadAccess),
@@ -225,13 +233,6 @@ impl MultitrackSettingsData {
             &multitrack_settings.released
         );
 
-        let searchable = OptionData::with_default_chain_and_system_default(
-            &multitrack_default_chains.searchable,
-            id.for_setting(SettingId::Searchable),
-            &multitrack_settings.searchable,
-            Some(YesBool::Yes)
-        );
-
         let synopsis = OptionData::without_any_defaults(
             id.for_setting(SettingId::Synopsis),
             &multitrack_settings.synopsis
@@ -271,6 +272,7 @@ impl MultitrackSettingsData {
             copy_link,
             cover,
             cover_description,
+            discoverable,
             download_access,
             download_codes,
             download_formats,
@@ -296,7 +298,6 @@ impl MultitrackSettingsData {
             price,
             published,
             released,
-            searchable,
             synopsis,
             theme,
             title,
