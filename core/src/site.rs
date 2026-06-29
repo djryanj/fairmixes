@@ -453,6 +453,7 @@ impl Site {
         let mut site_check = SiteCheck::new();
 
         self.check_artist_name_collisions(&mut site_check);
+        self.check_homepage_collisions(&mut site_check);
         self.check_image_descriptions(&mut site_check);
         self.check_permalink_collisions_and_omissions(&mut site_check);
 
@@ -606,6 +607,99 @@ impl Site {
                     site_check.critical(error);
                 }
             }
+        }
+    }
+
+    /// Checks all entities on the site, collecting errors when more than one
+    /// is set as the homepage.
+    fn check_homepage_collisions(
+        &self,
+        site_check: &mut SiteCheck
+    ) {
+        enum HomepageClaim {
+            Artist(Arc<Artist>),
+            Catalog(Arc<Catalog>),
+            Multitrack(Arc<Multitrack>),
+            Track(Arc<Track>)
+        }
+
+        let mut claims = Vec::new();
+
+        for artist in &self.artists_arc() {
+            if artist.homepage() {
+                let claim = HomepageClaim::Artist(Arc::clone(artist));
+                claims.push(claim);
+            }
+        }
+
+        for catalog in &self.catalogs_arc() {
+            if catalog.homepage() {
+                let claim = HomepageClaim::Catalog(Arc::clone(catalog));
+                claims.push(claim);
+            }
+        }
+
+        for release in &self.releases_arc() {
+            match release {
+                ReleaseArc::Multitrack(multitrack) => {
+                    if multitrack.homepage() {
+                        let claim = HomepageClaim::Multitrack(Arc::clone(multitrack));
+                        claims.push(claim);
+                    }
+
+                    for track in multitrack.tracks_unsorted_arc() {
+                        if track.homepage() {
+                            let claim = HomepageClaim::Track(Arc::clone(&track));
+                            claims.push(claim);
+                        }
+                    }
+                }
+                ReleaseArc::Track(track) => {
+                    if track.homepage() {
+                        let claim = HomepageClaim::Track(Arc::clone(track));
+                        claims.push(claim);
+                    }
+                }
+            }
+        }
+
+        if claims.len() > 1 {
+            let claims = claims
+                .iter()
+                .map(|claim| {
+                    match claim {
+                        HomepageClaim::Artist(artist) => {
+                            let dir_display = artist.source_path.filesystem_relative();
+                            let name = artist.name();
+
+                            format!("- The artist {name} in directory {dir_display}")
+                        }
+                        HomepageClaim::Catalog(catalog) => {
+                            let dir_display = catalog.source_path.filesystem_relative();
+                            let title = catalog.title();
+
+                            format!("- The catalog {title} in directory {dir_display}")
+                        }
+                        HomepageClaim::Multitrack(multitrack) => {
+                            let dir_display = multitrack.source_path.filesystem_relative();
+                            let title = multitrack.title();
+
+                            format!("- The multitrack {title} in directory {dir_display}")
+                        }
+                        HomepageClaim::Track(track) => {
+                            let dir_display = track.source_path.filesystem_relative();
+                            let title = track.title();
+
+                            format!("- The track {title} in directory {dir_display}")
+                        }
+                    }
+                })
+                .collect::<Vec<_>>()
+                .join("\n");
+
+            let error = format!("Multiple things are set to be the homepage (but there is only one):\n{claims}");
+
+            site_check.critical(error);
         }
     }
 
