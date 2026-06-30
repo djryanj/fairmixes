@@ -2,17 +2,19 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { EditorColors } from "editor/editor_colors.slint";
+import { SizableIcon } from "icons.slint";
 
 export component BookmarkButton inherits Rectangle {
     callback activated;
 
+    in property <image> icon;
     in property <string> text;
 
     property <bool> highlighted: focus_scope.has-focus || touch_area.has-hover;
 
     accessible-action-default => activated();
     accessible-role: button;
-    background: highlighted ? EditorColors.b2 : transparent;
+    background: highlighted ? EditorColors.b1 : transparent;
     border-radius: 5px;
 
     focus_scope := FocusScope {
@@ -24,17 +26,24 @@ export component BookmarkButton inherits Rectangle {
 
     touch_area := TouchArea {
         clicked => activated();
-        mouse-cursor: pointer;
     }
 
     HorizontalLayout {
+        alignment: start;
         padding-bottom: 0.4rem;
         padding-left: 0.6rem;
         padding-right: 0.6rem;
         padding-top: 0.4rem;
-        spacing: 1rem;
+        spacing: 0.4rem;
+
+        SizableIcon {
+            accessible-role: none;
+            color: highlighted ? EditorColors.f0 : EditorColors.f3;
+            source: icon;
+        }
 
         Text {
+            color: highlighted ? EditorColors.f0 : EditorColors.f3;
             text: text;
         }
     }

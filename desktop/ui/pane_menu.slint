@@ -97,7 +97,6 @@ component Subpane inherits VerticalLayout {
 
         touch_area := TouchArea {
             clicked => open();
-            mouse-cursor: pointer;
         }
     }
 }
@@ -197,7 +196,6 @@ component PaneMenuItem inherits VerticalLayout {
         touch_area := TouchArea {
             clicked => open_or_toggle();
             enabled: !menu_item.disabled;
-            mouse-cursor: pointer;
         }
     }
 

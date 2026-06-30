@@ -6,8 +6,6 @@ use std::path::{Path, PathBuf};
 
 use serde_derive::{Deserialize, Serialize};
 
-use crate::BookmarkData;
-
 #[derive(Clone, Debug, Deserialize, Serialize)]
 #[serde(from = "&Path", into = "PathBuf")]
 pub struct SiteBookmark {
@@ -73,25 +71,5 @@ impl From<&Path> for SiteBookmark {
 impl Into<PathBuf> for SiteBookmark {
     fn into(self) -> PathBuf {
         self.site_dir
-    }
-}
-
-impl From<&SiteBookmark> for BookmarkData {
-    fn from(site_bookmark: &SiteBookmark) -> BookmarkData {
-        let path = site_bookmark.site_dir
-            .display()
-            .to_string()
-            .into();
-
-        let title = site_bookmark.title
-            .as_deref()
-            .or_else(|| site_bookmark.url.as_deref())
-            .unwrap_or("")
-            .into();
-
-        BookmarkData {
-            path,
-            title
-        }
     }
 }

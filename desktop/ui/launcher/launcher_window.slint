@@ -46,43 +46,51 @@ export component LauncherWindow inherits Window {
 
         Rectangle {
             background: EditorColors.b1;
+            height: 1px;
+        }
 
-            ScrollView {
-                horizontal-scrollbar-policy: always-off;
+        ScrollView {
+            horizontal-scrollbar-policy: always-off;
 
-                VerticalLayout {
-                    alignment: start;
-                    padding: 2rem;
+            VerticalLayout {
+                alignment: start;
+                padding: 1.6rem;
 
-                    for bookmark[i] in bookmarks : Bookmark {
-                        bookmark: bookmark;
-                    }
+                for bookmark[i] in bookmarks : Bookmark {
+                    bookmark: bookmark;
+                }
 
-                    BookmarkButton {
-                        activated => LauncherActions.locate_site();
-                        text: @tr("Open existing site");
-                    }
+                BookmarkButton {
+                    activated => LauncherActions.locate_site();
+                    icon: @image-url("icons/directory.svg");
+                    text: @tr("Open existing site");
+                }
 
-                    BookmarkButton {
-                        activated => LauncherActions.create_site();
-                        text: @tr("Create new site");
-                    }
+                BookmarkButton {
+                    activated => LauncherActions.create_site();
+                    icon: @image-url("icons/create.svg");
+                    text: @tr("Create new site");
                 }
             }
         }
 
+        Rectangle {
+            background: EditorColors.b1;
+            height: 1px;
+        }
+
         HorizontalLayout {
             alignment: space-between;
-            padding-bottom: 1.4rem;
-            padding-left: 2.6rem;
-            padding-right: 2.6rem;
-            padding-top: 1.4rem;
+            padding-bottom: 0.8rem;
+            padding-left: 1.6rem;
+            padding-right: 1.6rem;
+            padding-top: 0.8rem;
 
             VerticalLayout {
                 alignment: center;
 
                 HorizontalLayout {
-                    spacing: 8px;
+                    spacing: 1rem;
 
                     Link {
                         // TODO: Introduce a slint module that provides all these static urls in one
@@ -132,7 +140,12 @@ export component LauncherWindow inherits Window {
         x: parent.width - self.width - 1.5rem;
         y: 1.5rem;
 
-        focus_scope := FocusScope { }
+        focus_scope := FocusScope {
+            KeyBinding {
+                activated => LauncherActions.close();
+                keys: @keys(Return);
+            }
+        }
 
         Image {
             colorize: #fff;
@@ -144,9 +157,8 @@ export component LauncherWindow inherits Window {
         }
 
         touch_area := TouchArea {
-            mouse-cursor: pointer;
-
             clicked => LauncherActions.close();
+            mouse-cursor: pointer;
         }
     }
 }
