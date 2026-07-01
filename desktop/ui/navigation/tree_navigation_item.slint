@@ -190,15 +190,17 @@ export component TreeNavigationItem inherits HorizontalLayout {
 
         touch_area := TouchArea {
             pointer-event(event) => {
-                if event.button == PointerEventButton.left {
-                    view();
-                } else if event.button == PointerEventButton.right {
-                    let point = {
-                        x: touch_area.mouse-x,
-                        y: touch_area.mouse-y
-                    };
+                if event.kind == PointerEventKind.down {
+                    if event.button == PointerEventButton.left {
+                        view();
+                    } else if event.button == PointerEventButton.right {
+                        let point = {
+                            x: touch_area.mouse-x,
+                            y: touch_area.mouse-y
+                        };
 
-                    context_menu_area.show(point);
+                        context_menu_area.show(point);
+                    }
                 }
             }
         }
