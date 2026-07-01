@@ -61,8 +61,12 @@ pub fn update(gui_context: &Arc<GuiContext>) {
                 editor_state.set_dashboard(dashboard_data);
             }
             ViewType::InvalidDir => {
-                // TODO: Implement
-                todo!()
+                // TODO: Implement something actually useful here (reload the
+                // invalid dir if it has changed or load whatever is now in
+                // its place)
+                let dashboard_data = DashboardData::from(&gui_context, &*site);
+                editor_state.set_dashboard(dashboard_data);
+                editor_state.set_active_view(ViewType::Dashboard);
             }
             ViewType::Multitrack => {
                 if let Some(GetAny::Multitrack(multitrack)) = site.get_any(&source_path) {
@@ -93,8 +97,12 @@ pub fn update(gui_context: &Arc<GuiContext>) {
                 }
             }
             ViewType::ValidDir => {
-                // TODO: Implement
-                todo!()
+                // TODO: Implement something actually useful here (reload the
+                // invalid dir if it has changed or load whatever is now in
+                // its place)
+                let dashboard_data = DashboardData::from(&gui_context, &*site);
+                editor_state.set_dashboard(dashboard_data);
+                editor_state.set_active_view(ViewType::Dashboard);
             }
         }
 
