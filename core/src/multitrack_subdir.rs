@@ -138,7 +138,7 @@ impl MultitrackSubdir {
             return Ok(MultitrackSubdir::Invalid(Arc::new(invalid_dir)));
         }
 
-        if fair_dir.audio_files.len() == 1 || fair_dir.track_manifest.is_some() {
+        if fair_dir.track_manifest.is_some() {
             let track = Track::read_track_dir(
                 cache,
                 context,
@@ -147,9 +147,29 @@ impl MultitrackSubdir {
                 processing
             )?;
 
-            Ok(MultitrackSubdir::Track(track))
-        } else {
-            let track_group = TrackGroup::read_dir(
+            return Ok(MultitrackSubdir::Track(track));
+        }
+
+        if !fair_dir.audio_files.is_empty() {
+            if fair_dir.audio_files.len() > 1 {
+                let source_path = fair_dir.source_path(context);
+                let error = format!("Multiple audio files can only be put directly into a multitrack directory, but this multitrack-subdirectory contains multiple. Either wrap each in its own track directory, or move them upwards into the multitrack directory. The directory will be ignored until this is resolved.");
+
+                let invalid_dir = InvalidDir::new(error, source_path);
+
+                return Ok(MultitrackSubdir::Invalid(Arc::new(invalid_dir)));
+            }
+
+            if fair_dir.defaults_manifest.is_some() {
+                let source_path = fair_dir.source_path(context);
+                let error = format!("A directory containing audio files may not contain a defaults.eno manifest. The directory will be ignored until this is resolved.");
+
+                let invalid_dir = InvalidDir::new(error, source_path);
+
+                return Ok(MultitrackSubdir::Invalid(Arc::new(invalid_dir)));
+            }
+
+            let track = Track::read_track_dir(
                 cache,
                 context,
                 track_defaults,
@@ -157,8 +177,18 @@ impl MultitrackSubdir {
                 processing
             )?;
 
-            Ok(MultitrackSubdir::Group(track_group))
+            return Ok(MultitrackSubdir::Track(track));
         }
+
+        let track_group = TrackGroup::read_dir(
+            cache,
+            context,
+            track_defaults,
+            fair_dir,
+            processing
+        )?;
+
+        Ok(MultitrackSubdir::Group(track_group))
     }
 
     pub fn source_path(&self) -> &SourcePath {
