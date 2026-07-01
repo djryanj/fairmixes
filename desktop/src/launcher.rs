@@ -168,17 +168,21 @@ pub fn run() {
         let launcher_window_weak = launcher_window.as_weak();
 
         launcher_actions.on_open_editor(move |path| {
-            let launcher_window = launcher_window_weak.unwrap();
-            launcher_window.hide().unwrap();
-
             let site_dir = PathBuf::from(path.as_str());
 
-            launcher_config.bump_bookmark(&site_dir);
+            if site_dir.exists() {
+                let launcher_window = launcher_window_weak.unwrap();
+                launcher_window.hide().unwrap();
 
-            open_editor_or_migrator(
-                &launcher_config,
-                site_dir
-            );
+                launcher_config.bump_bookmark(&site_dir);
+
+                open_editor_or_migrator(
+                    &launcher_config,
+                    site_dir
+                );
+            } else {
+                popup::spawn_from_slint_thread("The site directory could not be opened. Maybe you moved it or forgot to connect a drive?");
+            }
         });
     }
 
