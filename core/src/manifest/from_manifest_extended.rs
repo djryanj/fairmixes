@@ -40,42 +40,7 @@ impl FromManifestExtended for ImageReference {
         if let Some(value) = element.field_value() {
             let absolute_path = dir.join(value);
 
-            if absolute_path.exists() {
-                let user_path = value.to_string();
-
-                // TODO: Implement a check for supported image format
-                // extension(relevant const currently in fair_dir.rs
-                // but we might want to generalize this somewhere
-                // else)
-                match true {
-                    true => {
-                        let source_path = absolute_path
-                            .strip_prefix(&context.site_dir)
-                            .unwrap();
-
-                        let obtained_image = cache
-                            .lock()
-                            .unwrap()
-                            .get_or_create_image_view(context, source_path);
-
-                        let image_reference = ImageReference::new(
-                            obtained_image,
-                            user_path
-                        );
-
-                        return Ok(image_reference);
-                    }
-                    false => {
-                        // fn message(data: &CustomMessageData, _key: &str, _scope: &DerivedScope) -> String {
-                        //     data.string().to_string()
-                        // }
-
-                        // let data = CustomMessageData::String(err.to_string());
-
-                        // return Err(InvalidOptionError::CustomMessage { data, message });
-                    }
-                }
-            } else {
+            if !absolute_path.exists() {
                 fn message(data: &CustomMessageData, _key: &str, _scope: &DerivedScope) -> String {
                     let absolute_path = data.string();
                     format!("The referenced file {absolute_path} was not found.")
@@ -84,6 +49,52 @@ impl FromManifestExtended for ImageReference {
                 let data = CustomMessageData::String(absolute_path.display().to_string());
 
                 return Err(InvalidOptionError::CustomMessage { data, message });
+            }
+
+            if !absolute_path.starts_with(&context.site_dir) {
+                fn message(data: &CustomMessageData, _key: &str, _scope: &DerivedScope) -> String {
+                    let absolute_path = data.string();
+                    format!("The referenced file {absolute_path} lies outside the site directory, but only files within the site directory may be referenced.")
+                }
+
+                let data = CustomMessageData::String(absolute_path.display().to_string());
+
+                return Err(InvalidOptionError::CustomMessage { data, message });
+            }
+
+            let user_path = value.to_string();
+
+            // TODO: Implement a check for supported image format
+            // extension(relevant const currently in fair_dir.rs
+            // but we might want to generalize this somewhere
+            // else)
+            match true {
+                true => {
+                    let source_path = absolute_path
+                        .strip_prefix(&context.site_dir)
+                        .unwrap();
+
+                    let obtained_image = cache
+                        .lock()
+                        .unwrap()
+                        .get_or_create_image_view(context, source_path);
+
+                    let image_reference = ImageReference::new(
+                        obtained_image,
+                        user_path
+                    );
+
+                    return Ok(image_reference);
+                }
+                false => {
+                    // fn message(data: &CustomMessageData, _key: &str, _scope: &DerivedScope) -> String {
+                    //     data.string().to_string()
+                    // }
+
+                    // let data = CustomMessageData::String(err.to_string());
+
+                    // return Err(InvalidOptionError::CustomMessage { data, message });
+                }
             }
         }
 
@@ -183,29 +194,12 @@ impl FromManifestExtended for ThemePaint {
                             }
                         }
                     }
+                    // TODO: Check if the path lies within the site directory, reject if it doesn't
                     "background_image" => {
                         if let Some(value) = attribute.value() {
                             let absolute_path = dir.join(&value);
 
-                            if absolute_path.exists() {
-                                let user_path = value.to_string();
-
-                                let source_path = absolute_path
-                                    .strip_prefix(&context.site_dir)
-                                    .unwrap();
-
-                                let obtained_image = cache
-                                    .lock()
-                                    .unwrap()
-                                    .get_or_create_image_view(context, source_path);
-
-                                let image_reference = ImageReference::new(
-                                    obtained_image,
-                                    user_path
-                                );
-
-                                theme_paint.background_image = Some(image_reference);
-                            } else {
+                            if !absolute_path.exists() {
                                 fn message(data: &CustomMessageData, _key: &str, _scope: &DerivedScope) -> String {
                                     let absolute_path = data.string();
                                     format!("The referenced file {absolute_path} was not found.")
@@ -215,6 +209,35 @@ impl FromManifestExtended for ThemePaint {
 
                                 return Err(InvalidOptionError::CustomMessage { data, message });
                             }
+
+                            if !absolute_path.starts_with(&context.site_dir) {
+                                fn message(data: &CustomMessageData, _key: &str, _scope: &DerivedScope) -> String {
+                                    let absolute_path = data.string();
+                                    format!("The referenced file {absolute_path} lies outside the site directory, but only files within the site directory may be referenced.")
+                                }
+
+                                let data = CustomMessageData::String(absolute_path.display().to_string());
+
+                                return Err(InvalidOptionError::CustomMessage { data, message });
+                            }
+
+                            let user_path = value.to_string();
+
+                            let source_path = absolute_path
+                                .strip_prefix(&context.site_dir)
+                                .unwrap();
+
+                            let obtained_image = cache
+                                .lock()
+                                .unwrap()
+                                .get_or_create_image_view(context, source_path);
+
+                            let image_reference = ImageReference::new(
+                                obtained_image,
+                                user_path
+                            );
+
+                            theme_paint.background_image = Some(image_reference);
                         }
                     }
                     "base_chroma" => {

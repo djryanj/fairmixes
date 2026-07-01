@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Simon Repp
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+use std::fs;
 use std::path::{Path, PathBuf};
 use std::rc::Rc;
 use std::sync::{Arc, Mutex};
@@ -28,6 +29,7 @@ use faircamp_core::{
     Site,
     ThemeBase
 };
+use faircamp_util::deduplicate_filename;
 
 use crate::{
     AttributeData,
@@ -311,104 +313,163 @@ fn activate_editor_window(
         }
     });
 
-    let gui_context_clone = Arc::clone(&gui_context);
-    let editor_window_weak = editor_window.as_weak();
-    globals.on_select_image(move |id| {
-        let start_dir  = gui_context_clone.context.site_dir
-            .join(&id.source_path);
+    {
+        let editor_window_weak = editor_window.as_weak();
+        let gui_context = Arc::clone(&gui_context);
 
-        let file_option = FileDialog::new()
-            .add_filter("Supported image (.gif|.jpg|.jpeg|.png|.webp)", &["gif", "jpg", "jpeg", "png", "webp"])
-            .set_directory(start_dir)
-            .pick_file();
+        globals.on_select_image(move |id| {
+            let site_dir = &gui_context.context.site_dir;
 
-        if let Some(file) = file_option {
-            let editor_window = editor_window_weak.unwrap();
-            let editor_state = editor_window.global::<EditorState>();
-            let value = SharedString::from(file.display().to_string());
+            let object_dir = site_dir.join(&id.source_path);
 
-            match id.object_id {
-                ObjectId::Artist => {
-                    persist::persist_artist(
-                        editor_state,
-                        &gui_context_clone,
-                        id,
-                        0,
-                        value
-                    )
+            let file_option = FileDialog::new()
+                .add_filter("Supported image (.gif|.jpg|.jpeg|.png|.webp)", &["gif", "jpg", "jpeg", "png", "webp"])
+                .set_directory(&object_dir)
+                .pick_file();
+
+            if let Some(absolute_path) = file_option {
+                let value = if absolute_path.starts_with(site_dir) {
+                    // If the image is within the site directory, we can just pass the absolute path
+                    // (gets transformed in the FromEditorExtended implementation)
+                    SharedString::from(absolute_path.display().to_string())
+                } else {
+                    // If the image lies outside the site directory, we copy it
+                    // directly into the object dir before further processing
+
+                    let mut target_image_filename = absolute_path
+                        .file_name()
+                        .unwrap()
+                        .to_string_lossy()
+                        .to_string();
+
+                    let mut target_image_path = object_dir.join(&target_image_filename);
+
+                    while target_image_path.exists() {
+                        target_image_filename = deduplicate_filename(&target_image_filename);
+                        target_image_path.set_file_name(&target_image_filename);
+                    }
+
+                    gui_context.bypass_watcher(target_image_path.clone());
+
+                    // TODO: Address failure case
+                    fs::copy(absolute_path, &target_image_path).unwrap();
+
+                    target_image_path.display().to_string().into()
+                };
+
+                let editor_window = editor_window_weak.unwrap();
+                let editor_state = editor_window.global::<EditorState>();
+
+                match id.object_id {
+                    ObjectId::Artist => {
+                        persist::persist_artist(
+                            editor_state,
+                            &gui_context,
+                            id,
+                            0,
+                            value
+                        )
+                    }
+                    ObjectId::Catalog => {
+                        persist::persist_catalog(
+                            editor_state,
+                            &gui_context,
+                            id,
+                            0,
+                            value
+                        )
+                    }
+                    ObjectId::Multitrack => {
+                        persist::persist_multitrack(
+                            editor_state,
+                            &gui_context,
+                            id,
+                            0,
+                            value
+                        )
+                    }
+                    ObjectId::Track => {
+                        persist::persist_track(
+                            editor_state,
+                            &gui_context,
+                            id,
+                            0,
+                            value
+                        )
+                    }
+                    _ => unimplemented!()
                 }
-                ObjectId::Catalog => {
-                    persist::persist_catalog(
-                        editor_state,
-                        &gui_context_clone,
-                        id,
-                        0,
-                        value
-                    )
-                }
-                ObjectId::Multitrack => {
-                    persist::persist_multitrack(
-                        editor_state,
-                        &gui_context_clone,
-                        id,
-                        0,
-                        value
-                    )
-                }
-                ObjectId::Track => {
-                    persist::persist_track(
-                        editor_state,
-                        &gui_context_clone,
-                        id,
-                        0,
-                        value
-                    )
-                }
-                _ => unimplemented!()
+            } else {
+                false
             }
-        } else {
-            false
-        }
-    });
+        });
+    }
 
     {
         let gui_context = Arc::clone(&gui_context);
 
         globals.on_select_background_image(move |source_path| {
-            let start_dir  = gui_context.context.site_dir
-                .join(&source_path);
+            let site_dir = &gui_context.context.site_dir;
+
+            let object_dir = site_dir.join(&source_path);
 
             let file_option = FileDialog::new()
                 .add_filter("Supported image (.gif|.jpg|.jpeg|.png|.webp)", &["gif", "jpg", "jpeg", "png", "webp"])
-                .set_directory(start_dir)
+                .set_directory(&object_dir)
                 .pick_file();
 
             if let Some(absolute_path) = file_option {
-                // TODO: If the image is outside of the site directory we need to
-                // copy the file! (here and also for selecting regular images)
-                // Technically we could (should maybe?) also catch this in our
-                // FromManifest implementations for images - check if the path
-                // lies within the site directory
+                if absolute_path.starts_with(site_dir) {
+                    // Here the selected image lies somewhere within the site
+                    // directory, so we just compute the relative path to it
+                    // and insert that
 
-                let absolute_dir = gui_context.context.site_dir.join(&source_path);
+                    // We walk upwards from the (manifest) dir to find the first common
+                    // directory with the image path, and then we build the final user
+                    // path (which we write to the manifest) by concatenating the path
+                    // upwards we took (e.g. "../../") with the rest of the path that
+                    // leads to the image from there.
+                    object_dir
+                        .ancestors()
+                        .enumerate()
+                        .find_map(|(distance, ancestor)| {
+                            if let Ok(remainder) = absolute_path.strip_prefix(ancestor) {
+                                let user_path = Path::new(&"../".repeat(distance)).join(remainder);
+                                Some(user_path.display().to_string().into())
+                            } else {
+                                None
+                            }
+                        })
+                        .unwrap()
+                } else {
+                    // Here the selected image lies outside of the site
+                    // directory, so we copy it directly into the directory
+                    // of the current object
 
-                // We walk upwards from the (manifest) dir to find the first common
-                // directory with the image path, and then we build the final user
-                // path (which we write to the manifest) by concatenating the path
-                // upwards we took (e.g. "../../") with the rest of the path that
-                // leads to the image from there.
-                absolute_dir
-                    .ancestors()
-                    .enumerate()
-                    .find_map(|(distance, ancestor)| {
-                        if let Ok(remainder) = absolute_path.strip_prefix(ancestor) {
-                            let user_path = Path::new(&"../".repeat(distance)).join(remainder);
-                            Some(user_path.display().to_string().into())
-                        } else {
-                            None
-                        }
-                    })
-                    .unwrap()
+                    // TODO: This pattern – deduplicate in the context of
+                    // copying files into a given directory – occurs in a
+                    // number of places and is super verbose copy-pasta. Can
+                    // we encapsulate it nicely?
+                    let mut target_image_filename = absolute_path
+                        .file_name()
+                        .unwrap()
+                        .to_string_lossy()
+                        .to_string();
+
+                    let mut target_image_path = object_dir.join(&target_image_filename);
+
+                    while target_image_path.exists() {
+                        target_image_filename = deduplicate_filename(&target_image_filename);
+                        target_image_path.set_file_name(&target_image_filename);
+                    }
+
+                    gui_context.bypass_watcher(target_image_path.clone());
+
+                    // TODO: Address failure case
+                    fs::copy(absolute_path, target_image_path).unwrap();
+
+                    target_image_filename.into()
+                }
             } else {
                 SharedString::new()
             }
