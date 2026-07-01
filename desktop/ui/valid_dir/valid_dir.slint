@@ -2,11 +2,16 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { EditorState } from "editor/editor_state.slint";
+import { Pane, PaneInner } from "pane.slint";
 
-export component ValidDir inherits VerticalLayout {
-    Text {
-        font-size: 20px;
-        font-weight: 500;
-        text: EditorState.valid_dir.dir_name;
+export component ValidDir inherits Rectangle {
+    Pane {
+        PaneInner {
+            Text {
+                font-size: 20px;
+                font-weight: 500;
+                text: EditorState.valid_dir.dir_name;
+            }
+        }
     }
 }

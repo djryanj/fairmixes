@@ -2,18 +2,22 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { EditorState } from "editor/editor_state.slint";
+import { Pane, PaneInner } from "pane.slint";
 
-export component InvalidDir inherits VerticalLayout {
-    spacing: 2rem;
+export component InvalidDir inherits Rectangle {
+    Pane {
+        PaneInner {
+            Text {
+                font-size: 20px;
+                font-weight: 500;
+                text: EditorState.invalid_dir.dir_name;
+            }
 
-    Text {
-        font-size: 20px;
-        font-weight: 500;
-        text: EditorState.invalid_dir.dir_name;
-    }
+            Text {
+                text: EditorState.invalid_dir.error;
+                wrap: word-wrap;
+            }
 
-    Text {
-        text: EditorState.invalid_dir.error;
-        wrap: word-wrap;
+        }
     }
 }
