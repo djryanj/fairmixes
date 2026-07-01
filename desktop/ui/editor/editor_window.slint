@@ -9,8 +9,15 @@ import { Globals } from "globals.slint";
 import { InvalidDir } from "invalid_dir/invalid_dir.slint";
 import { Launching } from "launching.slint";
 import { Log } from "log/log.slint";
+import {
+    EditorMode,
+    NavigationMode,
+    NavigationPromptMode,
+    ViewType
+} from "model.slint";
 import { Multitrack } from "multitrack/multitrack.slint";
 import { Navigation } from "navigation/navigation.slint";
+import { NavigationPrompt } from "navigation/navigation_prompt.slint";
 import { Notifications } from "notifications.slint";
 import { PaneMenu } from "pane_menu.slint";
 import { Panes } from "panes.slint";
@@ -19,7 +26,6 @@ import { SiteGroup } from "site_group/site_group.slint";
 import { Track } from "track/track.slint";
 import { TrackGroup } from "track_group/track_group.slint";
 import { ValidDir } from "valid_dir/valid_dir.slint";
-import { EditorMode, NavigationMode, ViewType } from "model.slint";
 
 import { EditorActions } from "./editor_actions.slint";
 import { EditorState } from "./editor_state.slint";
@@ -238,6 +244,8 @@ export component EditorWindow inherits Window {
         if EditorState.mode == EditorMode.Launch : Launching {}
         if EditorState.show_log : Log {}
     }
+
+    if EditorState.navigation_prompt.mode != NavigationPromptMode.Disabled : NavigationPrompt {}
 
     notifications := Notifications {}
 }

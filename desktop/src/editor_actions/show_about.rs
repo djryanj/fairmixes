@@ -14,9 +14,7 @@ pub fn bind_show_about(editor_actions: &EditorActions) {
         let about_window = AboutWindow::new().unwrap();
 
         about_window.set_version(VERSION_ADAPTIVE_PATCH.into());
-
         about_window.global::<Globals>().on_open_url(open_url);
-
         about_window.on_splash_image(|| splash_image());
 
         about_window.show().unwrap();

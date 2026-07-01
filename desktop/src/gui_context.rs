@@ -68,14 +68,8 @@ impl GuiContext {
             .unwrap();
     }
 
-    /// Returns a mutable [Site] clone of the site tree root, allowing to
-    /// build an updated version of the site tree (without keeping a lock on
-    /// it in the meanwhile) that can later be commited by replacing the
-    /// `Arc<Site>` contained within [GuiContext].
-    pub fn get_site_mut(&self) -> Site {
-        (**(self.site.lock().unwrap())).clone()
-    }
-
+    /// Get the object at the given source_path (artist, catalog, etc.,
+    /// whatever it may be)
     pub fn get_any(&self, source_path: &SourcePath) -> Option<GetAny> {
         let site = self.site_ref();
 
@@ -84,6 +78,14 @@ impl GuiContext {
         } else {
             site.get_any(source_path)
         }
+    }
+
+    /// Returns a mutable [Site] clone of the site tree root, allowing to
+    /// build an updated version of the site tree (without keeping a lock on
+    /// it in the meanwhile) that can later be commited by replacing the
+    /// `Arc<Site>` contained within [GuiContext].
+    pub fn get_site_mut(&self) -> Site {
+        (**(self.site.lock().unwrap())).clone()
     }
 
     pub fn new(

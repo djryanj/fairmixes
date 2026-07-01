@@ -4,17 +4,13 @@
 use std::sync::Arc;
 
 use indoc::formatdoc;
-use slint::{
-    ComponentHandle,
-    SharedString
-};
+use slint::{ComponentHandle, SharedString};
 
 use faircamp_core::{GetAny, SourcePath};
 
 use crate::{
     ArtistData,
     CatalogData,
-    DashboardData,
     EditorActions,
     EditorState,
     EditorWindow,
@@ -120,25 +116,5 @@ pub fn bind_view(
         editor_state.set_active_source_path(source_path_shared);
         editor_state.set_active_pane(pane);
         editor_state.set_active_subpane(subpane);
-    });
-}
-
-pub fn bind_view_dashboard(
-    editor_window: &EditorWindow,
-    gui_context: &Arc<GuiContext>
-) {
-    let gui_context = Arc::clone(&gui_context);
-    let editor_actions = editor_window.global::<EditorActions>();
-    let editor_window_weak = editor_window.as_weak();
-
-    editor_actions.on_view_dashboard(move || {
-        let site = gui_context.site_ref();
-        let dashboard_data = DashboardData::from(&gui_context, &*site);
-
-        let editor_window = editor_window_weak.unwrap();
-        let editor_state = editor_window.global::<EditorState>();
-
-        editor_state.set_dashboard(dashboard_data);
-        editor_state.set_active_view(ViewType::Dashboard);
     });
 }

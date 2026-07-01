@@ -22,16 +22,6 @@ use faircamp_core::{GetAny, SourcePath};
 use crate::GuiContext;
 use crate::update;
 
-/// When we update something through the graphical interface we persist the
-/// changes (e.g. to a manifest) to disk, and immediately afterwards we pick
-/// up our own changes through an event in the watcher. To avoid re-reading
-/// our own changes we register a bypass for each changed file in such
-/// occasions. However, if (for whichever reason) our bypass does not get
-/// used in the period specified by the BYPASS_VALIDITY_WINDOW, we invalidate
-/// the bypass (because after that the changes we pick up might be coming
-/// from the user again).
-const BYPASS_VALIDITY_WINDOW: Duration = Duration::from_millis(50);
-
 /// Changes registered by the watcher are batched together and delegated for
 /// updating only when there has been no additional change registered the
 /// duration of DEBOUNCE_DELAY.
@@ -41,19 +31,66 @@ const DEBOUNCE_DELAY: Duration = Duration::from_millis(250);
 /// POLLING_INTERVAL at a time.
 const POLLING_INTERVAL: Duration = Duration::from_millis(120);
 
+/// When we update something through the graphical interface we persist the
+/// changes (e.g. to a manifest) to disk, and immediately afterwards we pick
+/// up our own changes through an event in the watcher. To avoid reloading
+/// our own changes we register bypasses for changed directories and files on
+/// such occasions.
 #[derive(Debug)]
 pub struct WatcherBypass {
     created: Instant,
-    path: PathBuf
+    path: PathBuf,
+    used: Option<Instant>
 }
 
 impl WatcherBypass {
+    /// Filesystem events are generally not too predictable. For instance,
+    /// when multiple files are copied, each copy operation might trigger one
+    /// or multiple events of different types, even on the same system, in
+    /// the same instant and for similar files. For this reason we do not
+    /// discard bypasses after their first use – we never know which, or how
+    /// many, other events we might still need to discard. Instead we
+    /// register the first use and reduce the remaining validity window to a
+    /// short period after the first use.
+    const REUSE_VALIDITY_WINDOW: Duration = Duration::from_millis(10);
+
+    /// The validity window ensures we only use a bypass for some time after
+    /// we created it. After this we assume the events we pick up stem from
+    /// external on-disk changes by the user again.
+    const VALIDITY_WINDOW: Duration = Duration::from_millis(50);
+
+    pub fn apply(&mut self, path: &Path) -> bool {
+        // starts_with() matches both if the path is identical to and if the
+        // path is contained within the bypass path. We match liberally like
+        // this because, for instance, a directory deletion will also trigger
+        // delete events for the files inside, so we associate the directory
+        // bypass with the files inside as well
+        if path.starts_with(&self.path) {
+            self.used = Some(Instant::now());
+            true
+        } else {
+            false
+        }
+    }
+
+    /// A bypass expires when ...
+    /// - the validity window after its creation has passed
+    /// - the reuse validity window after its first use has passed
+    pub fn expired(&self) -> bool {
+        if let Some(used) = &self.used {
+            used.elapsed() > WatcherBypass::REUSE_VALIDITY_WINDOW
+        } else {
+            self.created.elapsed() > WatcherBypass::VALIDITY_WINDOW
+        }
+    }
+
     pub fn new(path: PathBuf) -> WatcherBypass {
         let created = Instant::now();
 
         WatcherBypass {
             created,
-            path
+            path,
+            used: None
         }
     }
 }
@@ -205,9 +242,14 @@ pub fn watch(
             *last_change = Instant::now();
         };
 
-        let mut bypasses = Vec::new();
+        // TODO: Differentiate bypasses by type (create/delete/modify) to
+        // be able to apply them as precisely as possible
+        let mut bypasses: Vec<WatcherBypass> = Vec::new();
 
         loop {
+            // Prune expired bypasses
+            bypasses.retain(|bypass| !bypass.expired());
+
             if let Ok(received) = receiver.recv_timeout(POLLING_INTERVAL) {
                 match received {
                     Ok(event) => {
@@ -249,17 +291,12 @@ pub fn watch(
                                     continue;
                                 }
 
-                                // Discard paths that have been queued for a one-time bypass (e.g. we just programmatically
-                                // created an artist, then we send a bypass for the new directory because we already manually
-                                // added it to the site tree - it would be a noop to process it).
-                                if let Some(bypass_index) = bypasses
-                                    .iter()
-                                    .position(|bypass| bypass.path == *path)
-                                {
-                                    let bypass = bypasses.swap_remove(bypass_index);
-                                    if bypass.created.elapsed() < BYPASS_VALIDITY_WINDOW {
-                                        continue;
-                                    }
+                                // Discard path that has been queued for a bypass (e.g. we
+                                // just programmatically created an artist, then we register a bypass
+                                // for the new directory because we already manually added it to
+                                // the site tree - it would be a noop to process it).
+                                if bypasses.iter_mut().any(|bypass| bypass.apply(path)) {
+                                    continue;
                                 }
 
                                 // If it's a file (e.g. a manifest, audio file, image file) we update the containing folder.

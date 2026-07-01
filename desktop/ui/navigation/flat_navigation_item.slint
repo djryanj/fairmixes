@@ -3,6 +3,7 @@
 
 import { EditorActions } from "editor/editor_actions.slint";
 import { EditorColors } from "editor/editor_colors.slint";
+import { EditorState } from "editor/editor_state.slint";
 import { Globals } from "globals.slint";
 import {
     DirIcon,
@@ -15,6 +16,8 @@ import {
 import {
     Folding,
     FlatNavigationItemData,
+    NavigationItemType,
+    NavigationPromptMode,
     PaneType,
     SubpaneType
 } from "model.slint";
@@ -23,20 +26,20 @@ import { Group } from "./group.slint";
 
 export component FlatNavigationItem inherits HorizontalLayout {
     in property <bool> active;
-    in property <FlatNavigationItemData> flat_item;
+    in property <FlatNavigationItemData> item;
 
     function toggle_folded() {
-        EditorActions.flat_navigation_toggle_folded(flat_item.source_path);
+        EditorActions.flat_navigation_toggle_folded(item.source_path);
     }
 
     function view() {
-        let pane = Globals.defaultPaneForNavigationItemType(flat_item.type);
-        let section = Globals.defaults_section_for_navigation_item_type(flat_item.type);
+        let pane = Globals.defaultPaneForNavigationItemType(item.type);
+        let section = Globals.defaults_section_for_navigation_item_type(item.type);
 
-        EditorActions.view(pane, section, flat_item.source_path);
+        EditorActions.view(pane, section, item.source_path);
     }
 
-    if !flat_item.filtered : Rectangle {
+    if !item.filtered : Rectangle {
         border-radius: 3px;
 
         property <bool> highlighted: focus_scope.has-focus || touch_area.has-hover;
@@ -53,11 +56,125 @@ export component FlatNavigationItem inherits HorizontalLayout {
         accessible-action-default => view();
         accessible-role: button;
 
+        context_menu_area := ContextMenuArea {
+            function is_multitrack_level(type: NavigationItemType) -> bool {
+                type == NavigationItemType.Multitrack ||
+                type == NavigationItemType.TrackGroup
+            }
+
+            function is_site(type: NavigationItemType) -> bool {
+                type == NavigationItemType.Site
+            }
+
+            function is_site_level(type: NavigationItemType) -> bool {
+                type == NavigationItemType.Site ||
+                type == NavigationItemType.SiteGroup
+            }
+
+            Menu {
+                // Site level actions
+
+                if is_site_level(item.type) : MenuItem {
+                    activated => EditorActions.create_release_from_directory(item.source_path);
+                    title: @tr("Create release from directory");
+                }
+
+                if is_site_level(item.type) : MenuItem {
+                    activated => {
+                        EditorState.navigation_prompt.mode = NavigationPromptMode.CreateReleaseFromAudioFiles;
+                        EditorState.navigation_prompt.source_path = item.source_path;
+                    }
+                    title: @tr("Create release from audio file(s)");
+                }
+
+                if is_site_level(item.type) : MenuSeparator {}
+
+                if is_site_level(item.type) : MenuItem {
+                    activated => {
+                        EditorState.navigation_prompt.mode = NavigationPromptMode.CreateArtist;
+                        EditorState.navigation_prompt.source_path = item.source_path;
+                    }
+                    title: @tr("Create artist");
+                }
+
+                if is_site_level(item.type) : MenuItem {
+                    activated => {
+                        EditorState.navigation_prompt.mode = NavigationPromptMode.CreateCatalog;
+                        EditorState.navigation_prompt.source_path = item.source_path;
+                    }
+                    title: @tr("Create catalog");
+                }
+
+                if is_site_level(item.type) : MenuItem {
+                    activated => {
+                        EditorState.navigation_prompt.mode = NavigationPromptMode.CreateMultitrack;
+                        EditorState.navigation_prompt.source_path = item.source_path;
+                    }
+                    title: @tr("Create multitrack release");
+                }
+
+                if is_site_level(item.type) : MenuItem {
+                    activated => {
+                        EditorState.navigation_prompt.mode = NavigationPromptMode.CreateTrack;
+                        EditorState.navigation_prompt.source_path = item.source_path;
+                    }
+                    title: @tr("Create track release");
+                }
+
+                if is_site_level(item.type) : MenuSeparator {}
+
+                // Multitrack level actions
+
+                if is_multitrack_level(item.type) : MenuItem {
+                    activated => EditorActions.add_tracks_from_audio_files(item.source_path, item.type);
+                    title: @tr("Add track(s) from audio file(s)");
+                }
+
+                if is_multitrack_level(item.type) : MenuSeparator {}
+
+                if is_multitrack_level(item.type) : MenuItem {
+                    activated => {
+                        EditorState.navigation_prompt.mode = NavigationPromptMode.AddTrack;
+                        EditorState.navigation_prompt.source_path = item.source_path;
+                    }
+                    title: @tr("Add track");
+                }
+
+                if is_multitrack_level(item.type) : MenuSeparator {}
+
+                // Open in file browser (always available)
+
+                MenuSeparator {}
+
+                MenuItem {
+                    activated => Globals.open_in_file_browser(item.source_path);
+                    title: @tr("Open in file browser");
+                }
+
+                // Delete (available for everything but the site)
+
+                if !is_site(item.type) : MenuSeparator {}
+
+                if !is_site(item.type) : Menu {
+                    title: @tr("Delete {}", item.label);
+
+                    MenuItem {
+                        activated => EditorActions.delete(item.source_path);
+                        title: @tr("Confirm irreversible deletion");
+                    }
+                }
+            }
+        }
+
         focus_scope := FocusScope {
             // TODO: Left arrow should ideally only fold
             KeyBinding {
                 activated => toggle_folded();
                 keys: @keys(LeftArrow);
+            }
+            KeyBinding {
+                activated => context_menu_area.show({ x: 1rem, y: 1rem });
+                keys: @keys(Menu);
             }
             KeyBinding {
                 activated => view();
@@ -75,14 +192,24 @@ export component FlatNavigationItem inherits HorizontalLayout {
         }
 
         touch_area := TouchArea {
-            clicked => view();
-            mouse-cursor: pointer;
+            pointer-event(event) => {
+                if event.button == PointerEventButton.left {
+                    view();
+                } else if event.button == PointerEventButton.right {
+                    let point = {
+                        x: touch_area.mouse-x,
+                        y: touch_area.mouse-y
+                    };
+
+                    context_menu_area.show(point);
+                }
+            }
         }
 
         HorizontalLayout {
             alignment: space-between;
             padding-bottom: 0.2rem;
-            padding-left: flat_item.depth * 1rem + 0.2rem;
+            padding-left: item.depth * 1rem + 0.2rem;
             padding-right: 0.2rem;
             padding-top: 0.2rem;
 
@@ -91,16 +218,16 @@ export component FlatNavigationItem inherits HorizontalLayout {
 
                 Rectangle {
                     DirIcon {
-                        type: flat_item.type;
+                        type: item.type;
                     }
 
-                    if flat_item.folding != Folding.Unfoldable : TouchArea {
+                    if item.folding != Folding.Unfoldable : TouchArea {
                         clicked => toggle_folded();
                     }
 
-                    // if flat_item.folding != Folding.Unfoldable : TouchArea {
-                    //     clicked => EditorActions.toggle_folded(flat_item.source_path);
-                    //     folded: flat_item.folding == Folding.Folded;
+                    // if item.folding != Folding.Unfoldable : TouchArea {
+                    //     clicked => EditorActions.toggle_folded(item.source_path);
+                    //     folded: item.folding == Folding.Folded;
                     // }
                 }
 
@@ -110,29 +237,29 @@ export component FlatNavigationItem inherits HorizontalLayout {
                     HorizontalLayout {
                         spacing: 0.3rem;
 
-                        if !flat_item.number.is-empty : Text {
+                        if !item.number.is-empty : Text {
                             color: EditorColors.f2;
-                            text: flat_item.number;
+                            text: item.number;
                         }
 
                         Text {
                             font-weight: active ? 600 : 400;
-                            text: flat_item.label;
+                            text: item.label;
                             wrap: word-wrap;
                         }
                     }
                 }
 
-                if flat_item.errors > 0 : ErrorIcon { }
-                if flat_item.homepage : HomepageIcon { }
-                if flat_item.offline : OfflineIcon { }
-                if flat_item.unlisted : UnlistedIcon { }
+                if item.errors > 0 : ErrorIcon { }
+                if item.homepage : HomepageIcon { }
+                if item.offline : OfflineIcon { }
+                if item.unlisted : UnlistedIcon { }
             }
 
-            if flat_item.groups.length > 0 : HorizontalLayout {
+            if item.groups.length > 0 : HorizontalLayout {
                 spacing: 0.25rem;
 
-                for group in flat_item.groups : Group {
+                for group in item.groups : Group {
                     group: group;
                 }
             }

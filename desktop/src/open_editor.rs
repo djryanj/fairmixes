@@ -47,22 +47,32 @@ use crate::{
     ObjectId,
     ViewType
 };
-use crate::about;
-use crate::build;
-use crate::create_artist;
-use crate::create_catalog;
+use crate::editor_actions::{
+    bind_add_tracks_from_audio_files,
+    bind_build,
+    bind_create_artist,
+    bind_create_catalog,
+    bind_create_multitrack,
+    bind_create_release_from_audio_files,
+    bind_create_release_from_directory,
+    bind_create_track,
+    bind_delete,
+    bind_flat_navigation_toggle_folded,
+    bind_preprocess,
+    bind_show_about,
+    bind_tree_navigation_toggle_folded,
+    bind_view,
+    bind_view_dashboard
+};
 use crate::editor_serde;
-use crate::fold;
 use crate::gui_reporter;
 use crate::mappings;
 use crate::navigation_data;
 use crate::open_url;
 use crate::persist;
 use crate::popup;
-use crate::preprocess;
 use crate::preview;
 use crate::validation;
-use crate::view;
 use crate::watch;
 
 pub fn open_editor(
@@ -736,35 +746,46 @@ fn activate_editor_window(
     // Bind on_toggle_folded handler that is called when the user
     // folds/unfolds things in the navigation sidebar
 
-    fold::bind_flat_navigation_toggle_folded(&editor_window);
-    fold::bind_tree_navigation_toggle_folded(&editor_window);
+    bind_flat_navigation_toggle_folded(&editor_window);
+    bind_tree_navigation_toggle_folded(&editor_window);
 
     // Bind on_view handler that is called when we navigate (e.g.) through the
     // site tree
 
-    view::bind_view(&editor_window, &gui_context);
-    view::bind_view_dashboard(&editor_window, &gui_context);
+    bind_view(&editor_window, &gui_context);
+    bind_view_dashboard(&editor_window, &gui_context);
 
     // Set up various handlers
 
-    about::bind_show_about(&editor_actions);
-
     mappings::bind(&editor_window);
 
-    build::bind_build(&editor_window, &gui_context);
-    preprocess::bind_preprocess(&editor_window, &gui_context);
-
-    create_artist::bind_create_artist(
+    bind_add_tracks_from_audio_files(
         &editor_actions,
         &editor_window,
         &gui_context
     );
 
-    create_catalog::bind_create_catalog(
+    bind_build(&editor_window, &gui_context);
+    bind_create_artist(&editor_actions, &gui_context);
+    bind_create_catalog(&editor_actions, &gui_context);
+    bind_create_multitrack(&editor_actions, &gui_context);
+
+    bind_create_release_from_audio_files(
         &editor_actions,
         &editor_window,
         &gui_context
     );
+
+    bind_create_release_from_directory(
+        &editor_actions,
+        &editor_window,
+        &gui_context
+    );
+
+    bind_create_track(&editor_actions, &gui_context);
+    bind_delete(&editor_actions, &gui_context);
+    bind_preprocess(&editor_window, &gui_context);
+    bind_show_about(&editor_actions);
 
     editor_actions.on_cancel_build({
         let gui_context = Arc::clone(&gui_context);

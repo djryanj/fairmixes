@@ -11,6 +11,8 @@ import {
     MultitrackData,
     NavigationData,
     NavigationMode,
+    NavigationPromptData,
+    NavigationPromptMode,
     PaneType,
     SiteData,
     SiteGroupData,
@@ -30,6 +32,10 @@ export global EditorState {
     in property <SubpaneType> active_subpane: SubpaneType.Default;
     in property <string> active_source_path;
     in property <ViewType> active_view: ViewType.Site;
+
+    in property <NavigationPromptData> navigation_prompt: {
+        mode: NavigationPromptMode.Disabled
+    };
 
     in property <[string]> computations;
     in property <[LogLineData]> log;

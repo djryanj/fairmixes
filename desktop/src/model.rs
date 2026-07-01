@@ -12,6 +12,7 @@ mod catalog_defaults_data;
 mod catalog_settings_data;
 mod dashboard_data;
 mod default_chain_link_data;
+mod folding;
 mod group_data;
 mod id;
 mod invalid_dir_data;

@@ -137,69 +137,46 @@ component FlatNavigation inherits VerticalLayout {
                     active:
                         EditorState.active_view != ViewType.Dashboard &&
                         EditorState.active_source_path.is_empty;
-                    flat_item: navigation.site;
+                    item: navigation.site;
                 }
             }
 
             if navigation.catalogs.length > 0 : VerticalLayout {
                 Header {
                     label: @tr("Catalogs");
-
-                    HeaderAction {
-                        activated => EditorActions.create_catalog();
-                        icon: @image-url("icons/create.svg");
-                        icon_only: true;
-                        label: @tr("Create catalog");
-                    }
                 }
 
-                for flat_item in navigation.catalogs : FlatNavigationItem {
+                for item in navigation.catalogs : FlatNavigationItem {
                     active:
                         EditorState.active_view != ViewType.Dashboard &&
-                        EditorState.active_source_path == flat_item.source_path;
-                    flat_item: flat_item;
+                        EditorState.active_source_path == item.source_path;
+                    item: item;
                 }
             }
 
             if navigation.artists.length > 0 : VerticalLayout {
                 Header {
                     label: @tr("Artists");
-
-                    HeaderAction {
-                        activated => EditorActions.create_artist();
-                        icon: @image-url("icons/create.svg");
-                        icon_only: true;
-                        label: @tr("Create artist");
-
-                    }
                 }
 
-                for flat_item in navigation.artists : FlatNavigationItem {
+                for item in navigation.artists : FlatNavigationItem {
                     active:
                         EditorState.active_view != ViewType.Dashboard &&
-                        EditorState.active_source_path == flat_item.source_path;
-                    flat_item: flat_item;
+                        EditorState.active_source_path == item.source_path;
+                    item: item;
                 }
             }
 
             if navigation.releases.length > 0 : VerticalLayout {
                 Header {
                     label: @tr("Releases");
-
-                    HeaderAction {
-                        activated => EditorActions.create_release();
-                        icon: @image-url("icons/create.svg");
-                        icon_only: true;
-                        label: @tr("Add release");
-
-                    }
                 }
 
-                for flat_item in navigation.releases : FlatNavigationItem {
+                for item in navigation.releases : FlatNavigationItem {
                     active:
                         EditorState.active_view != ViewType.Dashboard &&
-                        EditorState.active_source_path == flat_item.source_path;
-                    flat_item: flat_item;
+                        EditorState.active_source_path == item.source_path;
+                    item: item;
                 }
             }
 
@@ -208,11 +185,11 @@ component FlatNavigation inherits VerticalLayout {
                     label: @tr("Invalid directories");
                 }
 
-                for flat_item in navigation.invalid_dirs : FlatNavigationItem {
+                for item in navigation.invalid_dirs : FlatNavigationItem {
                     active:
                         EditorState.active_view != ViewType.Dashboard &&
-                        EditorState.active_source_path == flat_item.source_path;
-                    flat_item: flat_item;
+                        EditorState.active_source_path == item.source_path;
+                    item: item;
                 }
             }
         }
@@ -237,11 +214,11 @@ component TreeNavigation inherits VerticalLayout {
             }
 
             if EditorState.navigation.tree.length > 0 : VerticalLayout {
-                for tree_item in EditorState.navigation.tree : TreeNavigationItem {
+                for item in EditorState.navigation.tree : TreeNavigationItem {
                     active:
                         EditorState.active_view != ViewType.Dashboard &&
-                        EditorState.active_source_path == tree_item.source_path;
-                    tree_item: tree_item;
+                        EditorState.active_source_path == item.source_path;
+                    item: item;
                 }
             }
 

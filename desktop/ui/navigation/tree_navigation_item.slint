@@ -3,6 +3,7 @@
 
 import { EditorActions } from "editor/editor_actions.slint";
 import { EditorColors } from "editor/editor_colors.slint";
+import { EditorState } from "editor/editor_state.slint";
 import { Globals } from "globals.slint";
 import {
     DirIcon,
@@ -13,6 +14,8 @@ import {
 } from "icons.slint";
 import {
     Folding,
+    NavigationItemType,
+    NavigationPromptMode,
     PaneType,
     SubpaneType,
     TreeNavigationItemData
@@ -20,20 +23,20 @@ import {
 
 export component TreeNavigationItem inherits HorizontalLayout {
     in property <bool> active;
-    in property <TreeNavigationItemData> tree_item;
+    in property <TreeNavigationItemData> item;
 
     function toggle_folded() {
-        EditorActions.tree_navigation_toggle_folded(tree_item.source_path);
+        EditorActions.tree_navigation_toggle_folded(item.source_path);
     }
 
     function view() {
-        let pane = Globals.defaultPaneForNavigationItemType(tree_item.type);
-        let section = Globals.defaults_section_for_navigation_item_type(tree_item.type);
+        let pane = Globals.defaultPaneForNavigationItemType(item.type);
+        let section = Globals.defaults_section_for_navigation_item_type(item.type);
 
-        EditorActions.view(pane, section, tree_item.source_path);
+        EditorActions.view(pane, section, item.source_path);
     }
 
-    if !tree_item.filtered : Rectangle {
+    if !item.filtered : Rectangle {
         border-radius: 3px;
 
         property <bool> highlighted: focus_scope.has-focus || touch_area.has-hover;
@@ -50,11 +53,125 @@ export component TreeNavigationItem inherits HorizontalLayout {
         accessible-action-default => view();
         accessible-role: button;
 
+        context_menu_area := ContextMenuArea {
+            function is_multitrack_level(type: NavigationItemType) -> bool {
+                type == NavigationItemType.Multitrack ||
+                type == NavigationItemType.TrackGroup
+            }
+
+            function is_site(type: NavigationItemType) -> bool {
+                type == NavigationItemType.Site
+            }
+
+            function is_site_level(type: NavigationItemType) -> bool {
+                type == NavigationItemType.Site ||
+                type == NavigationItemType.SiteGroup
+            }
+
+            Menu {
+                // Site level actions
+
+                if is_site_level(item.type) : MenuItem {
+                    activated => EditorActions.create_release_from_directory(item.source_path);
+                    title: @tr("Create release from directory");
+                }
+
+                if is_site_level(item.type) : MenuItem {
+                    activated => {
+                        EditorState.navigation_prompt.mode = NavigationPromptMode.CreateReleaseFromAudioFiles;
+                        EditorState.navigation_prompt.source_path = item.source_path;
+                    }
+                    title: @tr("Create release from audio file(s)");
+                }
+
+                if is_site_level(item.type) : MenuSeparator {}
+
+                if is_site_level(item.type) : MenuItem {
+                    activated => {
+                        EditorState.navigation_prompt.mode = NavigationPromptMode.CreateArtist;
+                        EditorState.navigation_prompt.source_path = item.source_path;
+                    }
+                    title: @tr("Create artist");
+                }
+
+                if is_site_level(item.type) : MenuItem {
+                    activated => {
+                        EditorState.navigation_prompt.mode = NavigationPromptMode.CreateCatalog;
+                        EditorState.navigation_prompt.source_path = item.source_path;
+                    }
+                    title: @tr("Create catalog");
+                }
+
+                if is_site_level(item.type) : MenuItem {
+                    activated => {
+                        EditorState.navigation_prompt.mode = NavigationPromptMode.CreateMultitrack;
+                        EditorState.navigation_prompt.source_path = item.source_path;
+                    }
+                    title: @tr("Create multitrack release");
+                }
+
+                if is_site_level(item.type) : MenuItem {
+                    activated => {
+                        EditorState.navigation_prompt.mode = NavigationPromptMode.CreateTrack;
+                        EditorState.navigation_prompt.source_path = item.source_path;
+                    }
+                    title: @tr("Create track release");
+                }
+
+                if is_site_level(item.type) : MenuSeparator {}
+
+                // Multitrack level actions
+
+                if is_multitrack_level(item.type) : MenuItem {
+                    activated => EditorActions.add_tracks_from_audio_files(item.source_path, item.type);
+                    title: @tr("Add track(s) from audio file(s)");
+                }
+
+                if is_multitrack_level(item.type) : MenuSeparator {}
+
+                if is_multitrack_level(item.type) : MenuItem {
+                    activated => {
+                        EditorState.navigation_prompt.mode = NavigationPromptMode.AddTrack;
+                        EditorState.navigation_prompt.source_path = item.source_path;
+                    }
+                    title: @tr("Add track");
+                }
+
+                if is_multitrack_level(item.type) : MenuSeparator {}
+
+                // Open in file browser (always available)
+
+                MenuSeparator {}
+
+                MenuItem {
+                    activated => Globals.open_in_file_browser(item.source_path);
+                    title: @tr("Open in file browser");
+                }
+
+                // Delete (available for everything but the site)
+
+                if !is_site(item.type) : MenuSeparator {}
+
+                if !is_site(item.type) : Menu {
+                    title: @tr("Delete {}", item.label);
+
+                    MenuItem {
+                        activated => EditorActions.delete(item.source_path);
+                        title: @tr("Confirm irreversible deletion");
+                    }
+                }
+            }
+        }
+
         focus_scope := FocusScope {
             // TODO: Left arrow should ideally only fold
             KeyBinding {
                 activated => toggle_folded();
                 keys: @keys(LeftArrow);
+            }
+            KeyBinding {
+                activated => context_menu_area.show({ x: 1rem, y: 1rem });
+                keys: @keys(Menu);
             }
             KeyBinding {
                 activated => view();
@@ -72,14 +189,24 @@ export component TreeNavigationItem inherits HorizontalLayout {
         }
 
         touch_area := TouchArea {
-            clicked => view();
-            mouse-cursor: pointer;
+            pointer-event(event) => {
+                if event.button == PointerEventButton.left {
+                    view();
+                } else if event.button == PointerEventButton.right {
+                    let point = {
+                        x: touch_area.mouse-x,
+                        y: touch_area.mouse-y
+                    };
+
+                    context_menu_area.show(point);
+                }
+            }
         }
 
         HorizontalLayout {
             alignment: space-between;
             padding-bottom: 0.2rem;
-            padding-left: tree_item.depth * 1rem + 0.2rem;
+            padding-left: item.depth * 1rem + 0.2rem;
             padding-right: 0.2rem;
             padding-top: 0.2rem;
 
@@ -88,10 +215,10 @@ export component TreeNavigationItem inherits HorizontalLayout {
 
                 Rectangle {
                     DirIcon {
-                        type: tree_item.type;
+                        type: item.type;
                     }
 
-                    if tree_item.folding != Folding.Unfoldable : TouchArea {
+                    if item.folding != Folding.Unfoldable : TouchArea {
                         clicked => toggle_folded();
                     }
                 }
@@ -102,23 +229,23 @@ export component TreeNavigationItem inherits HorizontalLayout {
                     HorizontalLayout {
                         spacing: 0.3rem;
 
-                        if !tree_item.number.is-empty : Text {
+                        if !item.number.is-empty : Text {
                             color: EditorColors.f2;
-                            text: tree_item.number;
+                            text: item.number;
                         }
 
                         Text {
                             font-weight: active ? 600 : 400;
-                            text: tree_item.label;
+                            text: item.label;
                             wrap: word-wrap;
                         }
                     }
                 }
 
-                if tree_item.errors > 0 : ErrorIcon { }
-                if tree_item.homepage : HomepageIcon { }
-                if tree_item.offline : OfflineIcon { }
-                if tree_item.unlisted : UnlistedIcon { }
+                if item.errors > 0 : ErrorIcon { }
+                if item.homepage : HomepageIcon { }
+                if item.offline : OfflineIcon { }
+                if item.unlisted : UnlistedIcon { }
             }
         }
     }

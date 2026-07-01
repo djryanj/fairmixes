@@ -6,13 +6,9 @@
 // platforms.
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
-mod about;
-mod build;
-mod create_artist;
-mod create_catalog;
+mod editor_actions;
 mod editor_config;
 mod editor_serde;
-mod fold;
 mod from_editor;
 mod from_editor_extended;
 mod gui_context;
@@ -27,14 +23,12 @@ mod open_editor;
 mod open_url;
 mod persist;
 mod popup;
-mod preprocess;
 mod preview;
 mod site_bookmark;
 mod splash_image;
 mod to_editor;
 mod update;
 mod validation;
-mod view;
 mod watcher;
 
 use editor_config::EditorConfig;

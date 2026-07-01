@@ -26,9 +26,7 @@ use crate::navigation_data;
 /// on the filesystem, where we don't know what has changed as granularly, or
 /// respectively, where it would be very costly to implement granular
 /// updates)
-pub fn update(
-    gui_context: &Arc<GuiContext>
-) {
+pub fn update(gui_context: &Arc<GuiContext>) {
     let gui_context = Arc::clone(&gui_context);
 
     let editor_window_weak = gui_context.editor_window_weak.clone();

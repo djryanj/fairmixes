@@ -7,6 +7,21 @@ export enum EditorMode {
     Launch
 }
 
+export enum NavigationPromptMode {
+    AddTrack,
+    CreateArtist,
+    CreateCatalog,
+    CreateMultitrack,
+    CreateReleaseFromAudioFiles,
+    CreateTrack,
+    Disabled
+}
+
+export struct NavigationPromptData {
+    mode: NavigationPromptMode,
+    source_path: string
+}
+
 export enum PaneType {
     ArtistManifest,
     ArtistSettings,

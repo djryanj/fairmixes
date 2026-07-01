@@ -69,12 +69,16 @@ pub struct CatalogWithGroups<'a> {
     pub groups: Vec<&'a SiteGroup>
 }
 
-#[derive(Clone, Debug)]
-pub struct Site {
-    pub artists: Vec<Arc<Artist>>,
-    pub dir_errors: Vec<String>,
-    pub dirs: Vec<SiteSubdir>,
-    pub manifest: Manifest<SiteManifest>
+pub enum GetAny {
+    Artist(Arc<Artist>),
+    Catalog(Arc<Catalog>),
+    InvalidDir(Arc<InvalidDir>),
+    Multitrack(Arc<Multitrack>),
+    Site(Arc<Site>),
+    SiteGroup(Arc<SiteGroup>),
+    Track(Arc<Track>),
+    TrackGroup(Arc<TrackGroup>),
+    ValidDir(Arc<ValidDir>)
 }
 
 pub enum ReleaseArc {
@@ -92,16 +96,12 @@ pub struct ReleaseWithGroups<'a> {
     pub release: ReleaseRef<'a>,
 }
 
-pub enum GetAny {
-    Artist(Arc<Artist>),
-    Catalog(Arc<Catalog>),
-    InvalidDir(Arc<InvalidDir>),
-    Multitrack(Arc<Multitrack>),
-    Site(Arc<Site>),
-    SiteGroup(Arc<SiteGroup>),
-    Track(Arc<Track>),
-    TrackGroup(Arc<TrackGroup>),
-    ValidDir(Arc<ValidDir>)
+#[derive(Clone, Debug)]
+pub struct Site {
+    pub artists: Vec<Arc<Artist>>,
+    pub dir_errors: Vec<String>,
+    pub dirs: Vec<SiteSubdir>,
+    pub manifest: Manifest<SiteManifest>
 }
 
 pub struct SiteCheck {

@@ -1,0 +1,128 @@
+// SPDX-FileCopyrightText: 2026 Simon Repp
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+import { Button, LineEdit } from "std-widgets.slint";
+
+import { EditorActions } from "editor/editor_actions.slint";
+import { EditorColors } from "editor/editor_colors.slint";
+import { EditorState } from "editor/editor_state.slint";
+import { NavigationPromptMode } from "model.slint";
+
+export component NavigationPrompt inherits VerticalLayout {
+    alignment: start;
+    cross-axis-alignment: center;
+    padding: 1.6rem;
+
+    property <NavigationPromptMode> mode: EditorState.navigation_prompt.mode;
+    property <string> source_path: EditorState.navigation_prompt.source_path;
+
+    function button_label() -> string {
+        if mode == NavigationPromptMode.AddTrack {
+            "Add track"
+        } else if mode == NavigationPromptMode.CreateArtist {
+            "Create artist"
+        } else if mode == NavigationPromptMode.CreateCatalog {
+            "Create catalog"
+        } else if mode == NavigationPromptMode.CreateMultitrack {
+            "Create multitrack"
+        } else if mode == NavigationPromptMode.CreateReleaseFromAudioFiles {
+            "Continue to select files"
+        } else if mode == NavigationPromptMode.CreateTrack {
+            "Create track"
+        } else {
+            "Unimplemented"
+        }
+    }
+
+    function input_placeholder() -> string {
+        if mode == NavigationPromptMode.AddTrack {
+            "Track Title"
+        } else if mode == NavigationPromptMode.CreateArtist {
+            "Artist Name"
+        } else if mode == NavigationPromptMode.CreateCatalog {
+            "Catalog Title"
+        } else if mode == NavigationPromptMode.CreateMultitrack {
+            "Multitrack Title"
+        } else if mode == NavigationPromptMode.CreateReleaseFromAudioFiles {
+            "Release Title"
+        } else if mode == NavigationPromptMode.CreateTrack {
+            "Track Title"
+        } else {
+            "Unimplemented"
+        }
+    }
+
+    function submit(text: string) {
+        if mode == NavigationPromptMode.AddTrack {
+            EditorActions.create_track(source_path, text);
+        } else if mode == NavigationPromptMode.CreateArtist {
+            EditorActions.create_artist(text, source_path);
+        } else if mode == NavigationPromptMode.CreateCatalog {
+            EditorActions.create_catalog(source_path, text);
+        } else if mode == NavigationPromptMode.CreateMultitrack {
+            EditorActions.create_multitrack(source_path, text);
+        } else if mode == NavigationPromptMode.CreateReleaseFromAudioFiles {
+            EditorActions.create_release_from_audio_files(source_path, text);
+        } else if mode == NavigationPromptMode.CreateTrack {
+            EditorActions.create_track(source_path, text);
+        }
+
+        EditorState.navigation_prompt.mode = NavigationPromptMode.Disabled;
+    }
+
+    Rectangle {
+        background: EditorColors.b0;
+        border-color: EditorColors.b1;
+        border-radius: 0.3rem;
+        border-width: 1px;
+
+        HorizontalLayout {
+            padding: 1rem;
+            spacing: 1rem;
+
+            line_edit := LineEdit {
+                placeholder-text: input_placeholder();
+                preferred-width: 12rem;
+
+                key-pressed(event) => {
+                    if event.text == Key.Escape {
+                        EditorState.navigation_prompt.mode = NavigationPromptMode.Disabled;
+
+                        accept
+                    } else if event.text == Key.Return {
+                        if !line_edit.text.is-empty {
+                            submit(line_edit.text);
+                        }
+
+                        accept
+                    } else {
+                        reject
+                    }
+                }
+            }
+
+            Button {
+                clicked => submit(line_edit.text);
+                enabled: !line_edit.text.is-empty;
+                text: button_label();
+            }
+
+            Button {
+                text: @tr("Cancel");
+
+                clicked => {
+                    EditorState.navigation_prompt.mode = NavigationPromptMode.Disabled;
+                }
+            }
+        }
+
+    }
+
+    Timer {
+        interval: 1ms;
+        triggered => {
+            line_edit.focus();
+            self.stop();
+        }
+    }
+}

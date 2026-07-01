@@ -123,7 +123,7 @@ impl SourcePath {
     }
 
     // Calling this on a root node returns the same source dir again
-    pub fn parent_site_path_unchecked(&self) -> SourcePath {
+    pub fn parent_source_path_unchecked(&self) -> SourcePath {
         if self.normalized.is_empty() {
             SourcePath::root_path()
         } else {

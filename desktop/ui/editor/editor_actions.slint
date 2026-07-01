@@ -1,15 +1,25 @@
 // SPDX-FileCopyrightText: 2026 Simon Repp
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { NavigationMode, PaneType, SubpaneType } from "model.slint";
+import {
+    NavigationItemType,
+    NavigationMode,
+    PaneType,
+    SubpaneType
+} from "model.slint";
 
 export global EditorActions {
+    callback add_tracks_from_audio_files(source_path: string, source_type: NavigationItemType);
     callback build(theming_widget: bool);
     callback cancel_build;
     callback close;
-    callback create_artist;
-    callback create_catalog;
-    callback create_release;
+    callback create_artist(name: string, source_path: string);
+    callback create_catalog(source_path: string, title: string);
+    callback create_release_from_audio_files(source_path: string, title: string);
+    callback create_release_from_directory(source_path: string);
+    callback create_multitrack(source_path: string, title: string);
+    callback create_track(source_path: string, title: string);
+    callback delete(source_path: string);
     callback filter_navigation(string);
     callback flat_navigation_toggle_folded(source_path: string);
     callback open_build_dir;
