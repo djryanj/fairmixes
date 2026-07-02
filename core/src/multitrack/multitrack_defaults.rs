@@ -39,7 +39,7 @@ use crate::{
     TrackOrder,
     UniversalSettings,
     UnrecognizedSettingError,
-    YesBool
+    Visibility,
 };
 
 #[derive(Clone, Debug)]
@@ -52,7 +52,6 @@ pub struct MultitrackAndTrackDefaultChains {
 pub struct MultitrackDefaultChains {
     pub artists: DefaultChain<Vec<String>>,
     pub copy_link: DefaultChain<EnabledBool>,
-    pub discoverable: DefaultChain<YesBool>,
     pub download_access: DefaultChain<DownloadAccess>,
     pub download_codes: DefaultChain<DownloadCodes>,
     pub download_formats: DefaultChain<DownloadFormats>,
@@ -61,7 +60,6 @@ pub struct MultitrackDefaultChains {
     pub extra_downloads: DefaultChain<ExtraDownloads>,
     pub extras_label: DefaultChain<FilesystemSafeString>,
     pub feeds: DefaultChain<Feeds>,
-    pub local_page: DefaultChain<YesBool>,
     pub m3u: DefaultChain<EnabledBool>,
     pub more_label: DefaultChain<String>,
     pub order: DefaultChain<TrackOrder>,
@@ -71,14 +69,14 @@ pub struct MultitrackDefaultChains {
     pub presentation: DefaultChain<Presentation>,
     pub price: DefaultChain<Price>,
     pub theme: ThemeDefaultChains,
-    pub unlock_info: DefaultChain<MultilineString>
+    pub unlock_info: DefaultChain<MultilineString>,
+    pub visibility: DefaultChain<Visibility>
 }
 
 #[derive(Clone, Debug)]
 pub struct MultitrackDefaults {
     pub artists: Setting<ScopedSetting, Vec<String>>,
     pub copy_link: Setting<ScopedSetting, EnabledBool>,
-    pub discoverable: Setting<ScopedSetting, YesBool>,
     pub download_access: Setting<ScopedSetting, DownloadAccess>,
     pub download_codes: Setting<ScopedSetting, DownloadCodes>,
     pub download_formats: Setting<ScopedSetting, DownloadFormats>,
@@ -87,7 +85,6 @@ pub struct MultitrackDefaults {
     pub extra_downloads: Setting<ScopedSetting, ExtraDownloads>,
     pub extras_label: Setting<ScopedSetting, FilesystemSafeString>,
     pub feeds: Setting<ScopedSetting, Feeds>,
-    pub local_page: Setting<ScopedSetting, YesBool>,
     pub m3u: Setting<ScopedSetting, EnabledBool>,
     pub more_label: Setting<ScopedSetting, String>,
     pub order: Setting<ScopedSetting, TrackOrder>,
@@ -97,7 +94,8 @@ pub struct MultitrackDefaults {
     pub presentation: Setting<ScopedSetting, Presentation>,
     pub price: Setting<ScopedSetting, Price>,
     pub theme: ThemeDefaults,
-    pub unlock_info: Setting<ScopedSetting, MultilineString>
+    pub unlock_info: Setting<ScopedSetting, MultilineString>,
+    pub visibility: Setting<ScopedSetting, Visibility>
 }
 
 impl MultitrackAndTrackDefaultChains {
@@ -114,7 +112,6 @@ impl MultitrackDefaultChains {
         MultitrackDefaultChains {
             artists: DefaultChain::new(),
             copy_link: DefaultChain::new(),
-            discoverable: DefaultChain::new(),
             download_access: DefaultChain::new(),
             download_codes: DefaultChain::new(),
             download_formats: DefaultChain::new(),
@@ -123,7 +120,6 @@ impl MultitrackDefaultChains {
             extra_downloads: DefaultChain::new(),
             extras_label: DefaultChain::new(),
             feeds: DefaultChain::new(),
-            local_page: DefaultChain::new(),
             m3u: DefaultChain::new(),
             more_label: DefaultChain::new(),
             order: DefaultChain::new(),
@@ -133,7 +129,8 @@ impl MultitrackDefaultChains {
             presentation: DefaultChain::new(),
             price: DefaultChain::new(),
             theme: ThemeDefaultChains::new(),
-            unlock_info: DefaultChain::new()
+            unlock_info: DefaultChain::new(),
+            visibility: DefaultChain::new()
         }
     }
 
@@ -144,7 +141,6 @@ impl MultitrackDefaultChains {
     ) {
         self.artists.push(&defaults.artists, origin);
         self.copy_link.push(&defaults.copy_link, origin);
-        self.discoverable.push(&defaults.discoverable, origin);
         self.download_access.push(&defaults.download_access, origin);
         self.download_codes.push(&defaults.download_codes, origin);
         self.download_formats.push(&defaults.download_formats, origin);
@@ -153,7 +149,6 @@ impl MultitrackDefaultChains {
         self.extra_downloads.push(&defaults.extra_downloads, origin);
         self.extras_label.push(&defaults.extras_label, origin);
         self.feeds.push(&defaults.feeds, origin);
-        self.local_page.push(&defaults.local_page, origin);
         self.m3u.push(&defaults.m3u, origin);
         self.more_label.push(&defaults.more_label, origin);
         self.order.push(&defaults.order, origin);
@@ -164,6 +159,7 @@ impl MultitrackDefaultChains {
         self.price.push(&defaults.price, origin);
         self.theme.push_defaults(&defaults.theme, origin);
         self.unlock_info.push(&defaults.unlock_info, origin);
+        self.visibility.push(&defaults.visibility, origin);
     }
 
     pub fn push_universal_defaults(
@@ -173,7 +169,6 @@ impl MultitrackDefaultChains {
     ) {
         self.artists.push(&defaults.artists, origin);
         self.copy_link.push(&defaults.copy_link, origin);
-        self.discoverable.push(&defaults.discoverable, origin);
         self.download_access.push(&defaults.download_access, origin);
         self.download_codes.push(&defaults.download_codes, origin);
         self.download_formats.push(&defaults.download_formats, origin);
@@ -182,7 +177,6 @@ impl MultitrackDefaultChains {
         self.extra_downloads.push(&defaults.extra_downloads, origin);
         self.extras_label.push(&defaults.extras_label, origin);
         self.feeds.push(&defaults.feeds, origin);
-        self.local_page.push(&defaults.local_page, origin);
         self.m3u.push(&defaults.m3u, origin);
         self.more_label.push(&defaults.more_label, origin);
         self.payment_info.push(&defaults.payment_info, origin);
@@ -191,6 +185,7 @@ impl MultitrackDefaultChains {
         self.price.push(&defaults.price, origin);
         self.theme.push_defaults(&defaults.theme, origin);
         self.unlock_info.push(&defaults.unlock_info, origin);
+        self.visibility.push(&defaults.visibility, origin);
     }
 }
 
@@ -198,7 +193,6 @@ impl MultitrackDefaults {
     pub const ALLOWED_KEYS: &[&str] = &[
         "artists",
         "copy_link",
-        "discoverable",
         "download_access",
         "download_codes",
         "download_formats",
@@ -207,7 +201,6 @@ impl MultitrackDefaults {
         "extra_downloads",
         "extras_label",
         "feeds",
-        "local_page",
         "m3u",
         "more_label",
         "order",
@@ -217,13 +210,13 @@ impl MultitrackDefaults {
         "presentation",
         "price",
         "theme",
-        "unlock_info"
+        "unlock_info",
+        "visibility"
     ];
 
     pub fn emit(&self, emitter: &mut Emitter) {
         self.artists.emit(emitter);
         self.copy_link.emit(emitter);
-        self.discoverable.emit(emitter);
         self.download_access.emit(emitter);
         self.download_codes.emit(emitter);
         self.download_formats.emit(emitter);
@@ -232,7 +225,6 @@ impl MultitrackDefaults {
         self.extra_downloads.emit(emitter);
         self.extras_label.emit(emitter);
         self.feeds.emit(emitter);
-        self.local_page.emit(emitter);
         self.m3u.emit(emitter);
         self.more_label.emit(emitter);
         self.order.emit(emitter);
@@ -243,6 +235,7 @@ impl MultitrackDefaults {
         self.price.emit(emitter);
         self.theme.emit(emitter);
         self.unlock_info.emit(emitter);
+        self.visibility.emit(emitter);
     }
 
     pub fn new() -> MultitrackDefaults {
@@ -251,7 +244,6 @@ impl MultitrackDefaults {
         MultitrackDefaults {
             artists: Setting::new("artists", scope),
             copy_link: Setting::new("copy_link", scope),
-            discoverable: Setting::new("discoverable", scope),
             download_access: Setting::new("download_access", scope),
             download_codes: Setting::new("download_codes", scope),
             download_formats: Setting::new("download_formats", scope),
@@ -260,7 +252,6 @@ impl MultitrackDefaults {
             extra_downloads: Setting::new("extra_downloads", scope),
             extras_label: Setting::new("extras_label", scope),
             feeds: Setting::new("feeds", scope),
-            local_page: Setting::new("local_page", scope),
             m3u: Setting::new("m3u", scope),
             more_label: Setting::new("more_label", scope),
             order: Setting::new("order", scope),
@@ -271,6 +262,7 @@ impl MultitrackDefaults {
             price: Setting::new("price", scope),
             theme: ThemeDefaults::new(scope),
             unlock_info: Setting::new("unlock_info", scope),
+            visibility: Setting::new("visibility", scope),
         }
     }
 
@@ -285,7 +277,6 @@ impl MultitrackDefaults {
         match key {
             "artists" => self.artists.from_manifest(element),
             "copy_link" => self.copy_link.from_manifest(element),
-            "discoverable" => self.discoverable.from_manifest(element),
             "download_access" => self.download_access.from_manifest(element),
             "download_codes" => self.download_codes.from_manifest(element),
             "download_formats" => self.download_formats.from_manifest(element),
@@ -294,7 +285,6 @@ impl MultitrackDefaults {
             "extra_downloads" => self.extra_downloads.from_manifest(element),
             "extras_label" => self.extras_label.from_manifest(element),
             "feeds" => self.feeds.from_manifest(element),
-            "local_page" => self.local_page.from_manifest(element),
             "m3u" => self.m3u.from_manifest(element),
             "more_label" => self.more_label.from_manifest(element),
             "order" => self.order.from_manifest(element),
@@ -303,6 +293,7 @@ impl MultitrackDefaults {
             "presentation" => self.presentation.from_manifest(element),
             "price" => self.price.from_manifest(element),
             "unlock_info" => self.unlock_info.from_manifest(element),
+            "visibility" => self.visibility.from_manifest(element),
             _ if key.starts_with("podcast.") => self.podcast.from_manifest(element, key)?,
             _ if key.starts_with("theme.") => {
                 self.theme.from_manifest_extended(
@@ -332,7 +323,6 @@ impl ErrorCollector for MultitrackDefaults {
     ) {
         self.artists.check(site_check, source_path);
         self.copy_link.check(site_check, source_path);
-        self.discoverable.check(site_check, source_path);
         self.download_access.check(site_check, source_path);
         self.download_codes.check(site_check, source_path);
         self.download_formats.check(site_check, source_path);
@@ -341,7 +331,6 @@ impl ErrorCollector for MultitrackDefaults {
         self.extra_downloads.check(site_check, source_path);
         self.extras_label.check(site_check, source_path);
         self.feeds.check(site_check, source_path);
-        self.local_page.check(site_check, source_path);
         self.m3u.check(site_check, source_path);
         self.more_label.check(site_check, source_path);
         self.order.check(site_check, source_path);
@@ -352,12 +341,12 @@ impl ErrorCollector for MultitrackDefaults {
         self.price.check(site_check, source_path);
         self.theme.check(site_check, source_path);
         self.unlock_info.check(site_check, source_path);
+        self.visibility.check(site_check, source_path);
     }
 
     fn count_errors(&self, count: &mut usize) {
         self.artists.count_errors(count);
         self.copy_link.count_errors(count);
-        self.discoverable.count_errors(count);
         self.download_access.count_errors(count);
         self.download_codes.count_errors(count);
         self.download_formats.count_errors(count);
@@ -366,7 +355,6 @@ impl ErrorCollector for MultitrackDefaults {
         self.extra_downloads.count_errors(count);
         self.extras_label.count_errors(count);
         self.feeds.count_errors(count);
-        self.local_page.count_errors(count);
         self.m3u.count_errors(count);
         self.more_label.count_errors(count);
         self.order.count_errors(count);
@@ -377,5 +365,6 @@ impl ErrorCollector for MultitrackDefaults {
         self.price.count_errors(count);
         self.theme.count_errors(count);
         self.unlock_info.count_errors(count);
+        self.visibility.count_errors(count);
     }
 }

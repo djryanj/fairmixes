@@ -5,7 +5,6 @@ import { EditorState } from "editor/editor_state.slint";
 import {
     Artists,
     CopyLink,
-    Discoverable,
     DownloadAccess,
     DownloadCodes,
     DownloadFormats,
@@ -14,13 +13,13 @@ import {
     ExtraDownloads,
     ExtrasLabel,
     Feeds,
-    LocalPage,
     MoreLabel,
     M3UPlaylist,
     PaymentInfo,
     PlatformIntegration,
     Price,
-    UnlockInfo
+    UnlockInfo,
+    Visibility
 } from "form.slint";
 import { SubpaneType, UniversalDefaultsData } from "model.slint";
 import { Pane, PaneInner } from "pane.slint";
@@ -142,14 +141,9 @@ export component UniversalDefaults inherits Pane {
 
     // Visibility
     if EditorState.active_subpane == SubpaneType.Visibility : PaneInner {
-        Discoverable {
-            docs: UniversalDocs.discoverable;
-            option: universal_defaults.discoverable;
-        }
-
-        LocalPage {
-            docs: UniversalDocs.local_page;
-            option: universal_defaults.local_page;
+        Visibility {
+            docs: UniversalDocs.visibility;
+            option: universal_defaults.visibility;
         }
     }
 }

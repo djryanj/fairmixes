@@ -12,6 +12,7 @@ use faircamp_core::{
     TrackDefaultChains,
     TrackDefaults,
     TrackNumbering,
+    Visibility,
     YesBool
 };
 
@@ -47,13 +48,6 @@ impl TrackDefaultsData {
             id.for_setting(SettingId::CopyLink),
             &track_defaults.copy_link,
             Some(EnabledBool::Enabled)
-        );
-
-        let discoverable = OptionData::with_default_chain_and_system_default(
-            &track_default_chains.discoverable,
-            id.for_setting(SettingId::Discoverable),
-            &track_defaults.discoverable,
-            Some(YesBool::Yes)
         );
 
         let download_access = OptionData::with_default_chain_and_system_default(
@@ -103,13 +97,6 @@ impl TrackDefaultsData {
             id.for_setting(SettingId::ExtrasLabel),
             &track_defaults.extras_label,
             Some(default_extras_label())
-        );
-
-        let local_page = OptionData::with_default_chain_and_system_default(
-            &track_default_chains.local_page,
-            id.for_setting(SettingId::LocalPage),
-            &track_defaults.local_page,
-            Some(YesBool::Yes)
         );
 
         let more_label = OptionData::with_default_chain_and_system_default(
@@ -194,10 +181,16 @@ impl TrackDefaultsData {
             None
         );
 
+        let visibility = OptionData::with_default_chain_and_system_default(
+            &track_default_chains.visibility,
+            id.for_setting(SettingId::Visibility),
+            &track_defaults.visibility,
+            Some(Visibility::default())
+        );
+
         TrackDefaultsData {
             artists,
             copy_link,
-            discoverable,
             download_access,
             download_codes,
             download_formats,
@@ -205,7 +198,6 @@ impl TrackDefaultsData {
             embedding,
             extra_downloads,
             extras_label,
-            local_page,
             more_label,
             numbering,
             payment_info,
@@ -217,7 +209,8 @@ impl TrackDefaultsData {
             streaming_quality,
             tags,
             theme,
-            unlock_info
+            unlock_info,
+            visibility
         }
     }
 
@@ -237,12 +230,6 @@ impl TrackDefaultsData {
             id.for_setting(SettingId::CopyLink),
             &track_defaults.copy_link,
             Some(EnabledBool::Enabled)
-        );
-
-        let discoverable = OptionData::with_system_default(
-            id.for_setting(SettingId::Discoverable),
-            &track_defaults.discoverable,
-            Some(YesBool::Yes)
         );
 
         let download_access = OptionData::with_system_default(
@@ -285,12 +272,6 @@ impl TrackDefaultsData {
             id.for_setting(SettingId::ExtrasLabel),
             &track_defaults.extras_label,
             Some(default_extras_label())
-        );
-
-        let local_page = OptionData::with_system_default(
-            id.for_setting(SettingId::LocalPage),
-            &track_defaults.local_page,
-            Some(YesBool::Yes)
         );
 
         let more_label = OptionData::with_system_default(
@@ -363,10 +344,15 @@ impl TrackDefaultsData {
             None
         );
 
+        let visibility = OptionData::with_system_default(
+            id.for_setting(SettingId::Visibility),
+            &track_defaults.visibility,
+            Some(Visibility::default())
+        );
+
         TrackDefaultsData {
             artists,
             copy_link,
-            discoverable,
             download_access,
             download_codes,
             download_formats,
@@ -374,7 +360,6 @@ impl TrackDefaultsData {
             embedding,
             extra_downloads,
             extras_label,
-            local_page,
             more_label,
             numbering,
             payment_info,
@@ -386,7 +371,8 @@ impl TrackDefaultsData {
             streaming_quality,
             tags,
             theme,
-            unlock_info
+            unlock_info,
+            visibility
         }
     }
 }

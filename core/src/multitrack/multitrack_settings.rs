@@ -40,7 +40,7 @@ use crate::{
     ThemeSettings,
     TrackOrder,
     UnrecognizedSettingError,
-    YesBool
+    Visibility
 };
 
 #[derive(Clone, Debug)]
@@ -50,7 +50,6 @@ pub struct MultitrackSettings {
     pub copy_link: Setting<MaybeScopedSetting, EnabledBool>,
     pub cover: Setting<MaybeScopedSetting, ImageReference>,
     pub cover_description: Setting<MaybeScopedSetting, ImageDescription>,
-    pub discoverable: Setting<MaybeScopedSetting, YesBool>,
     pub download_access: Setting<MaybeScopedSetting, DownloadAccess>,
     pub download_codes: Setting<MaybeScopedSetting, DownloadCodes>,
     pub download_formats: Setting<MaybeScopedSetting, DownloadFormats>,
@@ -62,11 +61,9 @@ pub struct MultitrackSettings {
     pub feeds: Setting<MaybeScopedSetting, Feeds>,
     pub homepage: Setting<MaybeScopedSetting, Flag>,
     pub links: Setting<MaybeScopedSetting, Vec<Link>>,
-    pub local_page: Setting<MaybeScopedSetting, YesBool>,
     pub m3u: Setting<MaybeScopedSetting, EnabledBool>,
     pub more: Setting<MaybeScopedSetting, MultilineString>,
     pub more_label: Setting<MaybeScopedSetting, String>,
-    pub offline: Setting<MaybeScopedSetting, Flag>,
     pub order: Setting<MaybeScopedSetting, TrackOrder>,
     pub payment_info: Setting<MaybeScopedSetting, MultilineString>,
     pub permalink: Setting<MaybeScopedSetting, Permalink>,
@@ -79,9 +76,9 @@ pub struct MultitrackSettings {
     pub synopsis: Setting<MaybeScopedSetting, Synopsis>,
     pub theme: ThemeSettings,
     pub title: Setting<MaybeScopedSetting, String>,
-    pub unlisted: Setting<MaybeScopedSetting, Flag>,
     pub unlock_info: Setting<MaybeScopedSetting, MultilineString>,
-    pub updated: Setting<MaybeScopedSetting, DateTime<Utc>>
+    pub updated: Setting<MaybeScopedSetting, DateTime<Utc>>,
+    pub visibility: Setting<MaybeScopedSetting, Visibility>
 }
 
 impl MultitrackSettings {
@@ -90,7 +87,6 @@ impl MultitrackSettings {
         "copy_link",
         "cover",
         "cover_description",
-        "discoverable",
         "download_access",
         "download_codes",
         "download_formats",
@@ -102,11 +98,9 @@ impl MultitrackSettings {
         "feeds",
         "homepage",
         "links",
-        "local_page",
         "m3u",
         "more",
         "more_label",
-        "offline",
         "order",
         "payment_info",
         "permalink",
@@ -119,9 +113,9 @@ impl MultitrackSettings {
         "synopsis",
         "theme",
         "title",
-        "unlisted",
         "unlock_info",
-        "updated"
+        "updated",
+        "visibility"
     ];
 
     pub fn emit(&self, emitter: &mut Emitter) {
@@ -129,7 +123,6 @@ impl MultitrackSettings {
         self.copy_link.emit(emitter);
         self.cover.emit(emitter);
         self.cover_description.emit(emitter);
-        self.discoverable.emit(emitter);
         self.download_access.emit(emitter);
         self.download_codes.emit(emitter);
         self.download_formats.emit(emitter);
@@ -141,11 +134,9 @@ impl MultitrackSettings {
         self.feeds.emit(emitter);
         self.homepage.emit(emitter);
         self.links.emit(emitter);
-        self.local_page.emit(emitter);
         self.m3u.emit(emitter);
         self.more.emit(emitter);
         self.more_label.emit(emitter);
-        self.offline.emit(emitter);
         self.order.emit(emitter);
         self.payment_info.emit(emitter);
         self.permalink.emit(emitter);
@@ -158,9 +149,9 @@ impl MultitrackSettings {
         self.synopsis.emit(emitter);
         self.theme.emit(emitter);
         self.title.emit(emitter);
-        self.unlisted.emit(emitter);
         self.unlock_info.emit(emitter);
         self.updated.emit(emitter);
+        self.visibility.emit(emitter);
     }
 
     pub fn new() -> MultitrackSettings {
@@ -171,7 +162,6 @@ impl MultitrackSettings {
             copy_link: Setting::new("copy_link", scope),
             cover: Setting::new("cover", scope),
             cover_description: Setting::new("cover_description", scope),
-            discoverable: Setting::new("discoverable", scope),
             download_access: Setting::new("download_access", scope),
             download_codes: Setting::new("download_codes", scope),
             download_formats: Setting::new("download_formats", scope),
@@ -183,11 +173,9 @@ impl MultitrackSettings {
             feeds: Setting::new("feeds", scope),
             homepage: Setting::new("homepage", scope),
             links: Setting::new("links", scope),
-            local_page: Setting::new("local_page", scope),
             m3u: Setting::new("m3u", scope),
             more: Setting::new("more", scope),
             more_label: Setting::new("more_label", scope),
-            offline: Setting::new("offline", scope),
             order: Setting::new("order", scope),
             payment_info: Setting::new("payment_info", scope),
             permalink: Setting::new("permalink", scope),
@@ -200,9 +188,9 @@ impl MultitrackSettings {
             synopsis: Setting::new("synopsis", scope),
             theme: ThemeSettings::new(scope),
             title: Setting::new("title", scope),
-            unlisted: Setting::new("unlisted", scope),
             unlock_info: Setting::new("unlock_info", scope),
-            updated: Setting::new("updated", scope)
+            updated: Setting::new("updated", scope),
+            visibility: Setting::new("visibility", scope)
         }
     }
 
@@ -228,7 +216,6 @@ impl MultitrackSettings {
                 )
             }
             "cover_description" => self.cover_description.from_manifest(element, explicit_scope),
-            "discoverable" => self.discoverable.from_manifest(element, explicit_scope),
             "download_access" => self.download_access.from_manifest(element, explicit_scope),
             "download_codes" => self.download_codes.from_manifest(element, explicit_scope),
             "download_formats" => self.download_formats.from_manifest(element, explicit_scope),
@@ -240,11 +227,9 @@ impl MultitrackSettings {
             "feeds" => self.feeds.from_manifest(element, explicit_scope),
             "homepage" => self.homepage.from_manifest(element, explicit_scope),
             "links" => self.links.from_manifest(element, explicit_scope),
-            "local_page" => self.local_page.from_manifest(element, explicit_scope),
             "m3u" => self.m3u.from_manifest(element, explicit_scope),
             "more" => self.more.from_manifest(element, explicit_scope),
             "more_label" => self.more_label.from_manifest(element, explicit_scope),
-            "offline" => self.offline.from_manifest(element, explicit_scope),
             "order" => self.order.from_manifest(element, explicit_scope),
             "payment_info" => self.payment_info.from_manifest(element, explicit_scope),
             "permalink" => self.permalink.from_manifest(element, explicit_scope),
@@ -255,9 +240,9 @@ impl MultitrackSettings {
             "released" => self.released.from_manifest(element, explicit_scope),
             "synopsis" => self.synopsis.from_manifest(element, explicit_scope),
             "title" => self.title.from_manifest(element, explicit_scope),
-            "unlisted" => self.unlisted.from_manifest(element, explicit_scope),
             "unlock_info" => self.unlock_info.from_manifest(element, explicit_scope),
             "updated" => self.updated.from_manifest(element, explicit_scope),
+            "visibility" => self.visibility.from_manifest(element, explicit_scope),
             _ if key.starts_with("podcast.") => self.podcast.from_manifest(element, explicit_scope, key)?,
             _ if key.starts_with("theme.") => {
                 self.theme.from_manifest_extended(
@@ -290,7 +275,6 @@ impl ErrorCollector for MultitrackSettings {
         self.copy_link.check(site_check, source_path);
         self.cover.check(site_check, source_path);
         self.cover_description.check(site_check, source_path);
-        self.discoverable.check(site_check, source_path);
         self.download_access.check(site_check, source_path);
         self.download_codes.check(site_check, source_path);
         self.download_formats.check(site_check, source_path);
@@ -302,11 +286,9 @@ impl ErrorCollector for MultitrackSettings {
         self.feeds.check(site_check, source_path);
         self.homepage.check(site_check, source_path);
         self.links.check(site_check, source_path);
-        self.local_page.check(site_check, source_path);
         self.m3u.check(site_check, source_path);
         self.more.check(site_check, source_path);
         self.more_label.check(site_check, source_path);
-        self.offline.check(site_check, source_path);
         self.order.check(site_check, source_path);
         self.payment_info.check(site_check, source_path);
         self.permalink.check(site_check, source_path);
@@ -319,9 +301,9 @@ impl ErrorCollector for MultitrackSettings {
         self.synopsis.check(site_check, source_path);
         self.theme.check(site_check, source_path);
         self.title.check(site_check, source_path);
-        self.unlisted.check(site_check, source_path);
         self.unlock_info.check(site_check, source_path);
         self.updated.check(site_check, source_path);
+        self.visibility.check(site_check, source_path);
     }
 
     fn count_errors(&self, count: &mut usize) {
@@ -329,7 +311,6 @@ impl ErrorCollector for MultitrackSettings {
         self.copy_link.count_errors(count);
         self.cover.count_errors(count);
         self.cover_description.count_errors(count);
-        self.discoverable.count_errors(count);
         self.download_access.count_errors(count);
         self.download_codes.count_errors(count);
         self.download_formats.count_errors(count);
@@ -341,11 +322,9 @@ impl ErrorCollector for MultitrackSettings {
         self.feeds.count_errors(count);
         self.homepage.count_errors(count);
         self.links.count_errors(count);
-        self.local_page.count_errors(count);
         self.m3u.count_errors(count);
         self.more.count_errors(count);
         self.more_label.count_errors(count);
-        self.offline.count_errors(count);
         self.order.count_errors(count);
         self.payment_info.count_errors(count);
         self.permalink.count_errors(count);
@@ -358,8 +337,8 @@ impl ErrorCollector for MultitrackSettings {
         self.synopsis.count_errors(count);
         self.theme.count_errors(count);
         self.title.count_errors(count);
-        self.unlisted.count_errors(count);
         self.unlock_info.count_errors(count);
         self.updated.count_errors(count);
+        self.visibility.count_errors(count);
     }
 }

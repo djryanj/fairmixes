@@ -14,7 +14,7 @@ fine-grained control, such as:
 
 - Rendering a dedicated page for an artist
 - Linking the artist's name to an external page wherever it appears
-- Making the artist discoverable through your site search
+- Making the artist discoverable through your site's browse/search navigation
 
 To expliclity define an artist, create a directory for it in your site
 directory and put a (plaintext) manifest file with the name `artist.eno`
@@ -75,35 +75,16 @@ copy_link: disabled
 To disable the "Copy link" button (by default it's enabled) you can use the
 `copy_link` option, with either `enabled` or `disabled` as value.
 
-## artist.discoverable @defaultable @setting
-
-```eno
-discoverable: no
-```
-
-Whether this artist should be directly discoverable on its own through the
-browse/search navigation (default `yes`).
-
-This can be understood as a softer version of [ref:unlisted]: The page of an
-unlisted artist will not be linked to anywhere, not even from a release or
-track they appear on. Non-discoverable artist pages will still be linked from
-releases and tracks they appear on. They are just not directly discoverable
-by themselves.
-
-Note that for an artist with neither a [ref:local_page] nor
-[ref:external_page] there is nothing to discover, hence it automatically
-won't show up in the browse/search navigation.
-
 ## artist.external_page @setting
 
 ```eno
 external_page: https://example.com
 ```
 
-Artists that have their own website outside of the faircamp page they are
-featured on, can be linked to their own pages through this option. In that
-case the artist's name, wherever it appears, is always linked to that
-external page instead of the local one.
+Artists that have their own website outside of the faircamp page can be linked
+to their own page with this setting. In that case the artist, wherever it
+appears, is always linked to that external page, and no local page is
+generated at all, or rather: It becomes a redirect to the external page.
 
 ## artist.false_aliases @setting
 
@@ -388,16 +369,6 @@ aliases:
 Note that the name is automatically derived from the artist directory name if
 you don't use this option, but it's generally still recommended to use this
 option.
-
-## artist.offline @setting
-
-```eno
-offline
-```
-
-Sets this artist as offline. No page will be rendered for it, it won't be
-discoverable through the navigation, and no files for this artist will be
-written to the build directory at all.
 
 ## artist.permalink @setting
 
@@ -743,19 +714,6 @@ With `relative` you can restore the default waveform behavior:
 theme.waveforms: relative
 ```
 
-## artist.unlisted @setting
-
-By including an `unlisted` flag in the artist manifest you can configure the
-artist to be generally present in the built site with its own page, while not
-being publicly linked to the page anywhere. In other words, visitors will
-only be able to find an unlisted artist page if they know the permalink. This
-is potentially interesting to share an artist page with friends or
-collaborators only.
-
-```eno
-unlisted
-```
-
 ## artist.updated @setting
 
 ```eno
@@ -768,3 +726,24 @@ consumers.
 
 Also see the related [ref:published] setting – Date/time when this artist was
 first published on the faircamp site.
+
+## artist.visibility @defaultable @setting
+
+```eno
+visibility: featured
+```
+
+Controls the visibility level of this artist (default: `featured`).
+
+Available options:
+- `featured` (default) – The artist is openly accessible, listed and linked to
+  everywhere and included in the browse/search navigation
+- `public` – The artist is openly accessible, listed and linked to everywhere,
+  but excluded from the browse/search navigation
+- `unlisted` – The artist is not linked to anywhere, visitors need to know and
+  directly enter the URL to get to its page. If the artist appears on
+  multitracks or tracks, it is still publicly listed, but just by name, not
+  as a link.
+- `offline` – The artist is entirely omitted when generating the site and does
+  not appear anywhere on it
+

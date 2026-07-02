@@ -98,7 +98,6 @@ pub struct Translations {
     pub visual_impairment: Translation,
     pub volume: Translation,
     pub xxx_and_others: Translation,
-    pub xxx_and_others_link: Translation,
     pub xxx_hours: Translation,
     pub xxx_minutes: Translation,
     pub xxx_or_more: Translation,
@@ -186,7 +185,6 @@ impl Translations {
         visual_impairment: Reviewed("visual_impairment"),
         volume: Reviewed("volume"),
         xxx_and_others: Reviewed("xxx_and_others"),
-        xxx_and_others_link: Reviewed("xxx_and_others_link"),
         xxx_hours: Reviewed("xxx_hours"),
         xxx_minutes: Reviewed("xxx_minutes"),
         xxx_or_more: Reviewed("xxx_or_more"),
@@ -273,7 +271,6 @@ impl Translations {
         visual_impairment: EN.visual_impairment.as_untranslated(),
         volume: EN.volume.as_untranslated(),
         xxx_and_others: EN.xxx_and_others.as_untranslated(),
-        xxx_and_others_link: EN.xxx_and_others_link.as_untranslated(),
         xxx_hours: EN.xxx_hours.as_untranslated(),
         xxx_minutes: EN.xxx_minutes.as_untranslated(),
         xxx_or_more: EN.xxx_or_more.as_untranslated(),
@@ -362,7 +359,6 @@ impl Translations {
             ("visual_impairment", &self.visual_impairment, false),
             ("volume", &self.volume, false),
             ("xxx_and_others", &self.xxx_and_others, false),
-            ("xxx_and_others_link", &self.xxx_and_others_link, false),
             ("xxx_hours", &self.xxx_hours, false),
             ("xxx_minutes", &self.xxx_minutes, false),
             ("xxx_or_more", &self.xxx_or_more, false),
@@ -442,12 +438,8 @@ impl Translations {
         self.up_to_xxx.replace("{xxx}", xxx)
     }
 
-    pub fn xxx_and_others(&self, xxx: &str) -> String {
-        self.xxx_and_others.replace("{xxx}", xxx)
-    }
-
-    pub fn xxx_and_others_link(&self, xxx: &str, others_link: &str) -> String {
-        self.xxx_and_others_link
+    pub fn xxx_and_others(&self, xxx: &str, others_link: &str) -> String {
+        self.xxx_and_others
             .replace("{xxx}", xxx)
             .replace("{others_link}", others_link)
     }

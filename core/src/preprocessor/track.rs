@@ -256,7 +256,6 @@ pub fn preprocess_track<R: Reporter>(
         audio,
         copy_link: track.copy_link(),
         cover: track_cover,
-        discoverable: track.discoverable(),
         download_access,
         embedding: track.embedding(),
         external_page: track.external_page().cloned(),
@@ -265,7 +264,6 @@ pub fn preprocess_track<R: Reporter>(
         extras,
         homepage: track.homepage(),
         links: track.links().to_vec(),
-        local_page: track.local_page(),
         more,
         more_label: track.more_label().cloned(),
         number,
@@ -279,8 +277,8 @@ pub fn preprocess_track<R: Reporter>(
         synopsis: track.synopsis().cloned(),
         theme: track_theme,
         title: track.title(),
-        unlisted: track.unlisted(),
-        updated: track.updated()
+        updated: track.updated(),
+        visibility: track.visibility()
     };
 
     Ok(proc_track)

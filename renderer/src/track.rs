@@ -129,7 +129,11 @@ pub fn render_track(
     }
 
     // Render track page
-    if track.local_page {
+    if let Some(url) = &track.external_page {
+        // Redirect permalink to external page
+        let html = redirect_html(url);
+        ffs::write(track_dir.join("index.html"), html)?;
+    } else {
         let render_local_page = |
             index_dir: &Path,
             root_prefix: RootPrefix,

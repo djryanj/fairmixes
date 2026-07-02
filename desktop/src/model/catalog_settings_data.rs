@@ -7,7 +7,7 @@ use faircamp_core::{
     EnabledBool,
     Feeds,
     PlatformIntegration,
-    YesBool
+    Visibility
 };
 
 use crate::{
@@ -35,13 +35,6 @@ impl CatalogSettingsData {
             id.for_setting(SettingId::CopyLink),
             &catalog_settings.copy_link,
             Some(EnabledBool::Enabled)
-        );
-
-        let discoverable = OptionData::with_default_chain_and_system_default(
-            &catalog_default_chains.discoverable,
-            id.for_setting(SettingId::Discoverable),
-            &catalog_settings.discoverable,
-            Some(YesBool::Yes)
         );
 
         let external_page = OptionData::without_any_defaults(
@@ -76,13 +69,6 @@ impl CatalogSettingsData {
             &catalog_settings.links
         );
 
-        let local_page = OptionData::with_default_chain_and_system_default(
-            &catalog_default_chains.local_page,
-            id.for_setting(SettingId::LocalPage),
-            &catalog_settings.local_page,
-            Some(YesBool::Yes)
-        );
-
         let m3u = OptionData::with_default_chain_and_system_default(
             &catalog_default_chains.m3u,
             id.for_setting(SettingId::M3u),
@@ -100,11 +86,6 @@ impl CatalogSettingsData {
             id.for_setting(SettingId::MoreLabel),
             &catalog_settings.more_label,
             Some(default_more_label())
-        );
-
-        let offline = OptionData::without_any_defaults(
-            id.for_setting(SettingId::Offline),
-            &catalog_settings.offline
         );
 
         let permalink = OptionData::without_any_defaults(
@@ -146,30 +127,29 @@ impl CatalogSettingsData {
             &catalog_settings.theme
         );
 
-        let unlisted = OptionData::without_any_defaults(
-            id.for_setting(SettingId::Unlisted),
-            &catalog_settings.unlisted
-        );
-
         let updated = OptionData::without_any_defaults(
             id.for_setting(SettingId::Updated),
             &catalog_settings.updated
         );
 
+        let visibility = OptionData::with_default_chain_and_system_default(
+            &catalog_default_chains.visibility,
+            id.for_setting(SettingId::Visibility),
+            &catalog_settings.visibility,
+            Some(Visibility::default())
+        );
+
         CatalogSettingsData {
             copy_link,
-            discoverable,
             external_page,
             feeds,
             image,
             image_description,
             homepage,
             links,
-            local_page,
             m3u,
             more,
             more_label,
-            offline,
             permalink,
             platform_integration,
             podcast,
@@ -177,8 +157,8 @@ impl CatalogSettingsData {
             synopsis,
             theme,
             title,
-            unlisted,
-            updated
+            updated,
+            visibility
         }
     }
 }

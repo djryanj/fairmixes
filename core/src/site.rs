@@ -1013,10 +1013,10 @@ impl Site {
                         .any(|site_subdir| recursive_check(site_subdir))
                 }
                 SiteSubdir::Multitrack(multitrack) => {
-                    !multitrack.offline() && multitrack.embeds_requested()
+                    multitrack.online() && multitrack.embeds_requested()
                 }
                 SiteSubdir::Track(track) => {
-                    !track.offline() && track.embedding()
+                    track.online() && track.embedding()
                 }
             }
         }
@@ -1039,10 +1039,10 @@ impl Site {
         fn recursive_check(site_subdir: &SiteSubdir) -> bool {
             match site_subdir {
                 SiteSubdir::Artist(artist) => {
-                    !artist.offline() && artist.feeds().any_requested()
+                    artist.online() && artist.feeds().any_requested()
                 }
                 SiteSubdir::Catalog(catalog) => {
-                    !catalog.offline() && catalog.feeds().any_requested()
+                    catalog.online() && catalog.feeds().any_requested()
                 }
                 SiteSubdir::Group(site_group) => {
                     site_group.dirs
@@ -1051,7 +1051,7 @@ impl Site {
                 }
                 SiteSubdir::Invalid(_) => false,
                 SiteSubdir::Multitrack(multitrack) => {
-                    !multitrack.offline() && multitrack.feeds().any_requested()
+                    multitrack.online() && multitrack.feeds().any_requested()
                 }
                 SiteSubdir::Track(_) => false
             }
@@ -1094,10 +1094,10 @@ impl Site {
         fn recursive_check(site_subdir: &SiteSubdir) -> bool {
             match site_subdir {
                 SiteSubdir::Artist(artist) => {
-                    !artist.offline() && artist.m3u()
+                    artist.online() && artist.m3u()
                 }
                 SiteSubdir::Catalog(catalog) => {
-                    !catalog.offline() && catalog.m3u()
+                    catalog.online() && catalog.m3u()
                 }
                 SiteSubdir::Group(site_group) => {
                     site_group.dirs
@@ -1106,7 +1106,7 @@ impl Site {
                 }
                 SiteSubdir::Invalid(_) => false,
                 SiteSubdir::Multitrack(multitrack) => {
-                    !multitrack.offline() && multitrack.m3u()
+                    multitrack.online() && multitrack.m3u()
                 }
                 SiteSubdir::Track(_) => false
             }
@@ -1162,10 +1162,10 @@ impl Site {
         fn recursive_check(site_subdir: &SiteSubdir) -> bool {
             match site_subdir {
                 SiteSubdir::Artist(artist) => {
-                    !artist.offline() && artist.platform_integration().enabled()
+                    artist.online() && artist.platform_integration().enabled()
                 }
                 SiteSubdir::Catalog(catalog) => {
-                    !catalog.offline() && catalog.platform_integration().enabled()
+                    catalog.online() && catalog.platform_integration().enabled()
                 }
                 SiteSubdir::Group(site_group) => {
                     site_group.dirs
@@ -1174,10 +1174,10 @@ impl Site {
                 }
                 SiteSubdir::Invalid(_) => false,
                 SiteSubdir::Multitrack(multitrack) => {
-                    !multitrack.offline() && multitrack.platform_integration_requested()
+                    multitrack.online() && multitrack.platform_integration_requested()
                 }
                 SiteSubdir::Track(track) => {
-                    !track.offline() && track.platform_integration().enabled()
+                    track.online() && track.platform_integration().enabled()
                 }
             }
         }
@@ -1275,7 +1275,7 @@ impl Site {
         ) {
             match site_subdir {
                 SiteSubdir::Artist(artist) => {
-                    if !artist.offline() {
+                    if artist.online() {
                         artists.push(artist);
                     }
                 }
@@ -1312,7 +1312,7 @@ impl Site {
                 SiteSubdir::Multitrack(_) |
                 SiteSubdir::Track(_) => (),
                 SiteSubdir::Catalog(catalog) => {
-                    if !catalog.offline() {
+                    if catalog.online() {
                         catalogs.push(catalog);
                     }
                 }
@@ -1349,13 +1349,13 @@ impl Site {
                     }
                 }
                 SiteSubdir::Multitrack(multitrack) => {
-                    if !multitrack.offline() {
+                    if multitrack.online() {
                         let release = ReleaseRef::Multitrack(&multitrack);
                         releases.push(release);
                     }
                 }
                 SiteSubdir::Track(track) => {
-                    if !track.offline() {
+                    if track.online() {
                         let release = ReleaseRef::Track(&track);
                         releases.push(release);
                     }

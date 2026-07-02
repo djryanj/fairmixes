@@ -8,7 +8,6 @@ import {
     Cover,
     CoverDescription,
     DateField,
-    Discoverable,
     DownloadAccess,
     DownloadCodes,
     DownloadFormats,
@@ -21,12 +20,10 @@ import {
     Field,
     Homepage,
     Links,
-    LocalPage,
     More,
     MoreLabel,
     Numbering,
     PaymentInfo,
-    Offline,
     Permalink,
     PlatformIntegration,
     Price,
@@ -37,9 +34,9 @@ import {
     StreamingQuality,
     Synopsis,
     Title,
-    Unlisted,
     UnlockInfo,
-    Updated
+    Updated,
+    Visibility
 } from "form.slint";
 import { SubpaneType } from "model.slint";
 import { Pane, PaneInner } from "pane.slint";
@@ -88,6 +85,7 @@ export component TrackSettings inherits Pane {
 
         ExternalPage {
             docs: TrackDocs.external_page;
+            explainer: @tr("Provide a URL to always link the track to an external page");
             option: EditorState.track.locals.external_page;
         }
 
@@ -242,29 +240,14 @@ export component TrackSettings inherits Pane {
 
     // Visibility
     if EditorState.active_subpane == SubpaneType.Visibility : PaneInner {
-        Offline {
-            docs: TrackDocs.offline;
-            option: EditorState.track.locals.offline;
-        }
-
-        Unlisted {
-            docs: TrackDocs.unlisted;
-            option: EditorState.track.locals.unlisted;
-        }
-
         Homepage {
             docs: TrackDocs.homepage;
             option: EditorState.track.locals.homepage;
         }
 
-        Discoverable {
-            docs: TrackDocs.discoverable;
-            option: EditorState.track.locals.discoverable;
-        }
-
-        LocalPage {
-            docs: TrackDocs.local_page;
-            option: EditorState.track.locals.local_page;
+        Visibility {
+            docs: TrackDocs.visibility;
+            option: EditorState.track.locals.visibility;
         }
     }
 }

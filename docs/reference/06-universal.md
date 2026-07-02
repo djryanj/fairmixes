@@ -73,14 +73,6 @@ Universally declares the following settings:
 - [ref:multitrack.copy_link]
 - [ref:track.copy_link]
 
-## universal.discoverable @setting @universal
-
-Universally declares the following settings:
-- [ref:artist.discoverable]
-- [ref:catalog.discoverable]
-- [ref:multitrack.discoverable]
-- [ref:track.discoverable]
-
 ## universal.download_access @setting @universal
 
 Universally declares the following settings:
@@ -247,3 +239,11 @@ Universally declares the following settings:
 Universally declares the following settings:
 - [ref:multitrack.unlock_info]
 - [ref:track.unlock_info]
+
+## universal.visibility @setting @universal
+
+Universally declares the following settings:
+- [ref:artist.visibility]
+- [ref:catalog.visibility]
+- [ref:multitrack.visibility]
+- [ref:track.visibility]

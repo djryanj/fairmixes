@@ -111,7 +111,11 @@ pub fn render_artist(
     }
 
     // Write artist page
-    if artist.local_page {
+    if let Some(url) = &artist.external_page {
+        // Redirect permalink to external page
+        let html = redirect_html(url);
+        ffs::write(artist_dir.join("index.html"), html)?;
+    } else {
         let render_local_page = |
             artist_prefix: ArtistPrefix,
             index_dir: &Path,
@@ -153,10 +157,6 @@ pub fn render_artist(
                 RootPrefix("../")
             )?;
         }
-    } else if let Some(url) = &artist.external_page {
-        // Redirect to external page under permalink
-        let html = redirect_html(url);
-        ffs::write(artist_dir.join("index.html"), html)?;
     }
 
     Ok(())

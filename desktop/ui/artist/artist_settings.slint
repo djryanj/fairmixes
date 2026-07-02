@@ -4,7 +4,6 @@
 import { EditorState } from "editor/editor_state.slint";
 import {
     CopyLink,
-    Discoverable,
     ExternalPage,
     Feeds,
     Field,
@@ -12,19 +11,17 @@ import {
     Homepage,
     ImageField,
     Links,
-    LocalPage,
     M3UPlaylist,
     More,
     MoreLabel,
     MultilineField,
-    Offline,
     Permalink,
     PlatformIntegration,
     Published,
     SplitLinesField,
     Synopsis,
-    Unlisted,
-    Updated
+    Updated,
+    Visibility
 } from "form.slint";
 import { SubpaneType } from "model.slint";
 import { Pane, PaneInner } from "pane.slint";
@@ -74,6 +71,7 @@ export component ArtistSettings inherits Pane {
 
         ExternalPage {
             docs: ArtistDocs.external_page;
+            explainer: @tr("Provide a URL to always link the artist to an external page");
             option: EditorState.artist.locals.external_page;
         }
 
@@ -157,29 +155,14 @@ export component ArtistSettings inherits Pane {
 
     // Visibility
     if EditorState.active_subpane == SubpaneType.Visibility : PaneInner {
-        Offline {
-            docs: ArtistDocs.offline;
-            option: EditorState.artist.locals.offline;
-        }
-
-        Unlisted {
-            docs: ArtistDocs.unlisted;
-            option: EditorState.artist.locals.unlisted;
-        }
-
         Homepage {
             docs: ArtistDocs.homepage;
             option: EditorState.artist.locals.homepage;
         }
 
-        Discoverable {
-            docs: ArtistDocs.discoverable;
-            option: EditorState.artist.locals.discoverable;
-        }
-
-        LocalPage {
-            docs: ArtistDocs.local_page;
-            option: EditorState.artist.locals.local_page;
+        Visibility {
+            docs: ArtistDocs.visibility;
+            option: EditorState.artist.locals.visibility;
         }
     }
 }

@@ -20,7 +20,8 @@ use crate::{
     SiteAsset,
     SiteMetadata,
     SiteMetadataToken,
-    SiteUrl
+    SiteUrl,
+    Visibility
 };
 
 /// The preprocessed site (transformed from the original [Site]).
@@ -105,69 +106,19 @@ impl ProcSite {
         self.base_url.as_ref().unwrap()
     }
 
-    /// Whether there is anything that is discoverable and we hence need to render
+    /// Whether there is anything that is featured and we hence need to render
     /// the browser
     pub fn browser_required(&self) -> bool {
-        self.artists.iter().any(|artist| artist.discoverable()) ||
-        self.catalogs.iter().any(|catalog| catalog.discoverable()) ||
+        self.artists.iter().any(|artist| artist.featured()) ||
+        self.catalogs.iter().any(|catalog| catalog.featured()) ||
         self.releases
             .iter()
             .any(|release| {
                 match release {
-                    ProcRelease::Multitrack(multitrack) => multitrack.discoverable(),
-                    ProcRelease::Track(track) => track.discoverable()
+                    ProcRelease::Multitrack(multitrack) => multitrack.featured(),
+                    ProcRelease::Track(track) => track.featured()
                 }
             })
-    }
-
-    /// All artists on the site that are non-unlisted, discoverable, and have
-    /// either a local or external page (which constitutes the reason for
-    /// them to even show up in the browse/search navigation).
-    pub fn discoverable_artists_in_alphabetical_order(&self) -> Vec<&ProcArtist> {
-        let mut discoverable_artists = self.artists
-            .iter()
-            .filter(|artist| artist.discoverable())
-            .collect::<Vec<_>>();
-
-        discoverable_artists.sort_by(|a, b| {
-            // TODO: Use proper icu/unicode-based collation, (or for instance
-            // the `caseless` crate).
-            a.name.to_lowercase().cmp(&b.name.to_lowercase())
-        });
-
-        discoverable_artists
-    }
-
-    /// All catalogs on the site that are non-unlisted, discoverable, and have
-    /// a local page (which constitutes the reason for them to even show up
-    /// in the browse/search navigation).
-    pub fn discoverable_catalogs_in_alphabetical_order(&self) -> Vec<&ProcCatalog> {
-        let mut discoverable_catalogs = self.catalogs
-            .iter()
-            .filter(|catalog| catalog.discoverable())
-            .collect::<Vec<_>>();
-
-        discoverable_catalogs.sort_by(|a, b| {
-            // TODO: Use proper icu/unicode-based collation, (or for instance
-            // the `caseless` crate).
-            a.title.to_lowercase().cmp(&b.title.to_lowercase())
-        });
-
-        discoverable_catalogs
-    }
-
-    /// All releases on the site that are non-unlisted and discoverable and have
-    /// a local page (which constitutes the reason for them to even show up
-    /// in the browse/search navigation)
-    pub fn discoverable_releases_in_release_order(&self) -> Vec<&ProcRelease> {
-        let mut discoverable_releases = self.releases
-            .iter()
-            .filter(|release| release.discoverable())
-            .collect::<Vec<_>>();
-
-        discoverable_releases.sort_by(|a, b| ProcRelease::cmp_released_then_title(a, b, Asc));
-
-        discoverable_releases
     }
 
     /// Whether at least one embed was requested to be generated somewhere.
@@ -312,14 +263,12 @@ impl ProcSite {
         // would need to make assumptions based on frequency of use etc.)
         let catalog = ProcCatalog {
             copy_link: false,
-            discoverable: false,
             external_page: None,
             feed_image: None,
             feeds: Feeds::default().into(),
             homepage: true,
             image: None,
             links: Vec::new(),
-            local_page: true,
             m3u: false,
             more: None,
             more_label: None,
@@ -338,11 +287,52 @@ impl ProcSite {
             theme,
             // TODO: Best effort title determination from available site content?
             title: String::from("Faircamp"),
-            unlisted: false,
-            updated: None
+            updated: None,
+            visibility: Visibility::Featured
         };
 
         self.catalogs.push(catalog);
+    }
+
+    pub fn featured_artists_in_alphabetical_order(&self) -> Vec<&ProcArtist> {
+        let mut featured_artists = self.artists
+            .iter()
+            .filter(|artist| artist.featured())
+            .collect::<Vec<_>>();
+
+        featured_artists.sort_by(|a, b| {
+            // TODO: Use proper icu/unicode-based collation, (or for instance
+            // the `caseless` crate).
+            a.name.to_lowercase().cmp(&b.name.to_lowercase())
+        });
+
+        featured_artists
+    }
+
+    pub fn featured_catalogs_in_alphabetical_order(&self) -> Vec<&ProcCatalog> {
+        let mut featured_catalogs = self.catalogs
+            .iter()
+            .filter(|catalog| catalog.featured())
+            .collect::<Vec<_>>();
+
+        featured_catalogs.sort_by(|a, b| {
+            // TODO: Use proper icu/unicode-based collation, (or for instance
+            // the `caseless` crate).
+            a.title.to_lowercase().cmp(&b.title.to_lowercase())
+        });
+
+        featured_catalogs
+    }
+
+    pub fn featured_releases_in_release_order(&self) -> Vec<&ProcRelease> {
+        let mut featured_releases = self.releases
+            .iter()
+            .filter(|release| release.featured())
+            .collect::<Vec<_>>();
+
+        featured_releases.sort_by(|a, b| ProcRelease::cmp_released_then_title(a, b, Asc));
+
+        featured_releases
     }
 
     pub fn feeds_requested(&self) -> bool {
@@ -402,7 +392,7 @@ impl ProcSite {
         for release in &self.releases {
             match release {
                 ProcRelease::Multitrack(multitrack) => {
-                    if !multitrack.unlisted &&
+                    if multitrack.public() &&
                         (
                             multitrack.artists
                                 .iter()
@@ -430,7 +420,7 @@ impl ProcSite {
                     }
                 }
                 ProcRelease::Track(track) => {
-                    if !track.unlisted &&
+                    if track.public() &&
                         track.artists
                             .iter()
                             .any(|track_artist| {
@@ -459,12 +449,12 @@ impl ProcSite {
         for release in &self.releases {
             match release {
                 ProcRelease::Multitrack(multitrack) => {
-                    if !multitrack.unlisted {
+                    if multitrack.public() {
                         public_releases.push(release);
                     }
                 }
                 ProcRelease::Track(track) => {
-                    if !track.unlisted {
+                    if track.public() {
                         public_releases.push(release);
                     }
                 }
@@ -494,9 +484,9 @@ impl ProcSite {
         for release in &self.releases {
             match release {
                 ProcRelease::Multitrack(multitrack) => {
-                    if !multitrack.unlisted {
+                    if multitrack.public() {
                         for track in &multitrack.tracks {
-                            if !track.unlisted {
+                            if track.public() {
                                 let track_with_multitrack_context = ProcTrackWithMultitrackContext {
                                     multitrack: Some(multitrack),
                                     track
@@ -508,7 +498,7 @@ impl ProcSite {
                     }
                 }
                 ProcRelease::Track(track) => {
-                    if !track.unlisted {
+                    if track.public() {
                         let track_with_multitrack_context = ProcTrackWithMultitrackContext {
                             multitrack: None,
                             track
@@ -543,13 +533,13 @@ impl ProcSite {
         for release in &self.releases {
             match release {
                 ProcRelease::Multitrack(multitrack) => {
-                    if !multitrack.unlisted {
+                    if multitrack.public() {
                         let is_multitrack_artist = multitrack.artists
                             .iter()
                             .any(|multitrack_artist| *multitrack_artist == artist);
 
                         for track in &multitrack.tracks {
-                            if !track.unlisted &&
+                            if track.public() &&
                                 (
                                     is_multitrack_artist ||
                                     track.artists
@@ -568,7 +558,7 @@ impl ProcSite {
                     }
                 }
                 ProcRelease::Track(track) => {
-                    if !track.unlisted &&
+                    if track.public() &&
                         track.artists
                             .iter()
                             .any(|track_artist| *track_artist == artist)

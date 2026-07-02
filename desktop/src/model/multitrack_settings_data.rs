@@ -13,7 +13,7 @@ use faircamp_core::{
     Presentation,
     Price,
     TrackOrder,
-    YesBool
+    Visibility
 };
 
 use crate::{
@@ -66,13 +66,6 @@ impl MultitrackSettingsData {
         let cover_description = OptionData::without_any_defaults(
             id.for_setting(SettingId::CoverDescription),
             &multitrack_settings.cover_description
-        );
-
-        let discoverable = OptionData::with_default_chain_and_system_default(
-            &multitrack_default_chains.discoverable,
-            id.for_setting(SettingId::Discoverable),
-            &multitrack_settings.discoverable,
-            Some(YesBool::Yes)
         );
 
         let download_access = OptionData::with_default_chain_and_system_default(
@@ -146,13 +139,6 @@ impl MultitrackSettingsData {
             &multitrack_settings.links
         );
 
-        let local_page = OptionData::with_default_chain_and_system_default(
-            &multitrack_default_chains.local_page,
-            id.for_setting(SettingId::LocalPage),
-            &multitrack_settings.local_page,
-            Some(YesBool::Yes)
-        );
-
         let m3u = OptionData::with_default_chain_and_system_default(
             &multitrack_default_chains.m3u,
             id.for_setting(SettingId::M3u),
@@ -175,11 +161,6 @@ impl MultitrackSettingsData {
         let permalink = OptionData::without_any_defaults(
             id.for_setting(SettingId::Permalink),
             &multitrack_settings.permalink
-        );
-
-        let offline = OptionData::without_any_defaults(
-            id.for_setting(SettingId::Offline),
-            &multitrack_settings.offline
         );
 
         let order = OptionData::with_default_chain_and_system_default(
@@ -250,11 +231,6 @@ impl MultitrackSettingsData {
             &multitrack_settings.title
         );
 
-        let unlisted = OptionData::without_any_defaults(
-            id.for_setting(SettingId::Unlisted),
-            &multitrack_settings.unlisted
-        );
-
         let unlock_info = OptionData::with_default_chain_and_system_default(
             &multitrack_default_chains.unlock_info,
             id.for_setting(SettingId::UnlockInfo),
@@ -267,12 +243,18 @@ impl MultitrackSettingsData {
             &multitrack_settings.updated
         );
 
+        let visibility = OptionData::with_default_chain_and_system_default(
+            &multitrack_default_chains.visibility,
+            id.for_setting(SettingId::Visibility),
+            &multitrack_settings.visibility,
+            Some(Visibility::default())
+        );
+
         MultitrackSettingsData {
             artists,
             copy_link,
             cover,
             cover_description,
-            discoverable,
             download_access,
             download_codes,
             download_formats,
@@ -284,11 +266,9 @@ impl MultitrackSettingsData {
             feeds,
             homepage,
             links,
-            local_page,
             m3u,
             more,
             more_label,
-            offline,
             order,
             payment_info,
             permalink,
@@ -301,9 +281,9 @@ impl MultitrackSettingsData {
             synopsis,
             theme,
             title,
-            unlisted,
             unlock_info,
-            updated
+            updated,
+            visibility
         }
     }
 }

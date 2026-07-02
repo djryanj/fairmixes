@@ -111,7 +111,11 @@ pub fn render_catalog(
     }
 
     // Write catalog page
-    if catalog.local_page {
+    if let Some(url) = &catalog.external_page {
+        // Redirect permalink to external page
+        let html = redirect_html(url);
+        ffs::write(catalog_dir.join("index.html"), html)?;
+    } else {
         let render_local_page = |
             catalog_prefix: CatalogPrefix,
             index_dir: &Path,

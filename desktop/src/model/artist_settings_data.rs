@@ -7,7 +7,7 @@ use faircamp_core::{
     EnabledBool,
     Feeds,
     PlatformIntegration,
-    YesBool
+    Visibility
 };
 
 use crate::{
@@ -41,13 +41,6 @@ impl ArtistSettingsData {
             id.for_setting(SettingId::CopyLink),
             &artist_settings.copy_link,
             Some(EnabledBool::Enabled)
-        );
-
-        let discoverable = OptionData::with_default_chain_and_system_default(
-            &artist_default_chains.discoverable,
-            id.for_setting(SettingId::Discoverable),
-            &artist_settings.discoverable,
-            Some(YesBool::Yes)
         );
 
         let external_page = OptionData::with_system_default(
@@ -89,13 +82,6 @@ impl ArtistSettingsData {
             &artist_settings.links
         );
 
-        let local_page = OptionData::with_default_chain_and_system_default(
-            &artist_default_chains.local_page,
-            id.for_setting(SettingId::LocalPage),
-            &artist_settings.local_page,
-            Some(YesBool::Yes)
-        );
-
         let m3u = OptionData::with_default_chain_and_system_default(
             &artist_default_chains.m3u,
             id.for_setting(SettingId::M3u),
@@ -118,11 +104,6 @@ impl ArtistSettingsData {
         let name = OptionData::without_any_defaults(
             id.for_setting(SettingId::Name),
             &artist_settings.name
-        );
-
-        let offline = OptionData::without_any_defaults(
-            id.for_setting(SettingId::Offline),
-            &artist_settings.offline
         );
 
         // TODO: On the one hand permalinks do have a default
@@ -162,20 +143,21 @@ impl ArtistSettingsData {
             &artist_settings.theme
         );
 
-        let unlisted = OptionData::without_any_defaults(
-            id.for_setting(SettingId::Unlisted),
-            &artist_settings.unlisted
-        );
-
         let updated = OptionData::without_any_defaults(
             id.for_setting(SettingId::Updated),
             &artist_settings.updated
         );
 
+        let visibility = OptionData::with_default_chain_and_system_default(
+            &artist_default_chains.visibility,
+            id.for_setting(SettingId::Visibility),
+            &artist_settings.visibility,
+            Some(Visibility::default())
+        );
+
         ArtistSettingsData {
             aliases,
             copy_link,
-            discoverable,
             external_page,
             false_aliases,
             feeds,
@@ -183,20 +165,18 @@ impl ArtistSettingsData {
             image,
             image_description,
             links,
-            local_page,
             m3u,
             more,
             more_label,
             name,
-            offline,
             permalink,
             platform_integration,
             podcast,
             published,
             synopsis,
             theme,
-            unlisted,
-            updated
+            updated,
+            visibility
         }
     }
 }

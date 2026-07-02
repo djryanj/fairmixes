@@ -54,7 +54,8 @@ use crate::{
     TrackGroup,
     TrackOrder,
     UnrecognizedSettingError,
-    UpdateError
+    UpdateError,
+    Visibility
 };
 
 mod multitrack_defaults;
@@ -425,15 +426,6 @@ impl Multitrack {
         self.source_path.final_dir_unchecked()
     }
 
-    pub fn discoverable(&self) -> bool {
-        self.manifest.settings.multitrack.discoverable
-            .value()
-            .or(self.manifest.settings.universal.discoverable.value())
-            .or(self.default_chains.multitrack.discoverable.closest())
-            .map(|yes_bool| yes_bool.into())
-            .unwrap_or(true)
-    }
-
     pub fn download_access(&self) -> DownloadAccess {
         self.manifest.settings.multitrack.download_access
             .value()
@@ -488,7 +480,7 @@ impl Multitrack {
     /// included in the determination.
     pub fn embeds_requested(&self) -> bool {
         for track in &self.dirless_tracks {
-            if !track.offline() && track.embedding() {
+            if track.online() && track.embedding() {
                 return true;
             }
         }
@@ -502,7 +494,7 @@ impl Multitrack {
                         .any(|multitrack_subdir| recursive_check(multitrack_subdir))
                 }
                 MultitrackSubdir::Track(track) => {
-                    !track.offline() && track.embedding()
+                    track.online() && track.embedding()
                 }
             }
         }
@@ -666,15 +658,6 @@ impl Multitrack {
             .unwrap_or(&[])
     }
 
-    pub fn local_page(&self) -> bool {
-        self.manifest.settings.multitrack.local_page
-            .value()
-            .or(self.manifest.settings.universal.local_page.value())
-            .or(self.default_chains.multitrack.local_page.closest())
-            .map(|yes_bool| yes_bool.into())
-            .unwrap_or(true)
-    }
-
     pub fn local_error_count(&self) -> usize {
         let mut count = 0;
         count += self.dir_errors.len();
@@ -733,7 +716,11 @@ impl Multitrack {
     }
 
     pub fn offline(&self) -> bool {
-        self.manifest.settings.multitrack.offline.is_set()
+        self.visibility().offline()
+    }
+
+    pub fn online(&self) -> bool {
+        self.visibility().online()
     }
 
     pub fn order(&self) -> TrackOrder {
@@ -822,7 +809,7 @@ impl Multitrack {
     /// tracks are not included in the determination.
     pub fn platform_integration_requested(&self) -> bool {
         for track in &self.dirless_tracks {
-            if !track.offline() && track.platform_integration().enabled() {
+            if track.online() && track.platform_integration().enabled() {
                 return true;
             }
         }
@@ -836,7 +823,7 @@ impl Multitrack {
                         .any(|multitrack_subdir| recursive_check(multitrack_subdir))
                 }
                 MultitrackSubdir::Track(track) => {
-                    !track.offline() && track.platform_integration().enabled()
+                    track.online() && track.platform_integration().enabled()
                 }
             }
         }
@@ -906,7 +893,7 @@ impl Multitrack {
     }
 
     pub fn public(&self) -> bool {
-        !self.offline() && !self.unlisted()
+        self.visibility().public()
     }
 
     /// Returns all non-offline and non-unlisted tracks on the multitrack,
@@ -994,7 +981,7 @@ impl Multitrack {
                 }
                 MultitrackSubdir::Invalid(_) => (),
                 MultitrackSubdir::Track(track) => {
-                    if !track.offline() {
+                    if track.online() {
                         tracks.push(track);
                     }
                 }
@@ -1004,7 +991,7 @@ impl Multitrack {
         let mut tracks: Vec<&Track> = Vec::new();
 
         for track in &self.dirless_tracks {
-            if !track.offline() {
+            if track.online() {
                 tracks.push(track);
             }
         }
@@ -1456,7 +1443,7 @@ impl Multitrack {
     }
 
     pub fn unlisted(&self) -> bool {
-        self.manifest.settings.multitrack.unlisted.is_set()
+        self.visibility().unlisted()
     }
 
     pub fn unlock_info(&self) -> Option<&String> {
@@ -1561,6 +1548,14 @@ impl Multitrack {
 
     pub fn updated(&self) -> Option<DateTime<Utc>> {
         self.manifest.settings.multitrack.updated.value().copied()
+    }
+
+    pub fn visibility(&self) -> Visibility {
+        self.manifest.settings.multitrack.visibility
+            .value()
+            .or(self.default_chains.multitrack.visibility.closest())
+            .copied()
+            .unwrap_or_default()
     }
 
     /// Writes the manifest to disk using the latest loaded (or re-generated)

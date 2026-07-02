@@ -34,6 +34,7 @@ use crate::{
     ThemePaint,
     UpdateError,
     UnrecognizedSettingError,
+    Visibility,
     Waveforms
 };
 
@@ -132,14 +133,6 @@ impl Catalog {
         self.source_path.final_dir_unchecked()
     }
 
-    pub fn discoverable(&self) -> bool {
-        self.manifest.settings.discoverable
-            .value()
-            .or(self.default_chains.discoverable.closest())
-            .map(|yes_bool| yes_bool.into())
-            .unwrap_or(true)
-    }
-
     pub fn external_page(&self) -> Option<&String> {
         self.manifest.settings.external_page
             .value()
@@ -189,14 +182,6 @@ impl Catalog {
             .unwrap_or(&[])
     }
 
-    pub fn local_page(&self) -> bool {
-        self.manifest.settings.local_page
-            .value()
-            .or(self.default_chains.local_page.closest())
-            .map(|yes_bool| yes_bool.into())
-            .unwrap_or(true)
-    }
-
     /// Whether an m3u playlist should be generated and provided for the
     /// catalog
     pub fn m3u(&self) -> bool {
@@ -243,7 +228,11 @@ impl Catalog {
     }
 
     pub fn offline(&self) -> bool {
-        self.manifest.settings.offline.is_set() || false
+        self.visibility().offline()
+    }
+
+    pub fn online(&self) -> bool {
+        self.visibility().online()
     }
 
     /// Returns either the manually specified permalink from the manifest, or
@@ -374,6 +363,18 @@ impl Catalog {
         Ok(Arc::new(catalog))
     }
 
+    /// Regenerates the in-memory content (= stored eno markup) of the
+    /// manifest, but notably does not write the manifest file to disk.
+    pub fn regenerate_manifest_in_memory(&mut self) -> Result<(), UpdateError> {
+        if self.manifest.syntax_error.is_some() {
+            return Err(UpdateError::InvalidManifest);
+        }
+
+        self.manifest.regenerate();
+
+        Ok(())
+    }
+
     pub fn theme(&self) -> Theme {
         let cover_generator = self.manifest.settings.theme.cover_generator
             .value()
@@ -441,7 +442,7 @@ impl Catalog {
     }
 
     pub fn unlisted(&self) -> bool {
-        self.manifest.settings.unlisted.is_set() || false
+        self.visibility().unlisted()
     }
 
     pub fn update_descendant_from_filesystem<R: Reporter>(
@@ -486,18 +487,6 @@ impl Catalog {
         Ok(())
     }
 
-    /// Regenerates the in-memory content (= stored eno markup) of the
-    /// manifest, but notably does not write the manifest file to disk.
-    pub fn regenerate_manifest_in_memory(&mut self) -> Result<(), UpdateError> {
-        if self.manifest.syntax_error.is_some() {
-            return Err(UpdateError::InvalidManifest);
-        }
-
-        self.manifest.regenerate();
-
-        Ok(())
-    }
-
     /// Resets and reloads the manifest from the passed content string in
     /// memory only - this notably does not write the manifest file to disk.
     pub fn update_manifest_in_memory(
@@ -537,6 +526,14 @@ impl Catalog {
             altered_manifest,
             context
         );
+    }
+
+    pub fn visibility(&self) -> Visibility {
+        self.manifest.settings.visibility
+            .value()
+            .or(self.default_chains.visibility.closest())
+            .copied()
+            .unwrap_or_default()
     }
 
     /// Writes the manifest to disk using the latest loaded (or re-generated)

@@ -45,10 +45,10 @@ impl ProcRelease {
         direction.orient(ordering)
     }
 
-    pub fn discoverable(&self) -> bool {
+    pub fn featured(&self) -> bool {
         match self {
-            ProcRelease::Multitrack(multitrack) => multitrack.discoverable(),
-            ProcRelease::Track(track) => track.discoverable()
+            ProcRelease::Multitrack(multitrack) => multitrack.featured(),
+            ProcRelease::Track(track) => track.featured()
         }
     }
 
@@ -56,13 +56,6 @@ impl ProcRelease {
         match self {
             ProcRelease::Multitrack(multitrack) => multitrack.homepage,
             ProcRelease::Track(track) => track.homepage
-        }
-    }
-
-    pub fn local_page(&self) -> bool {
-        match self {
-            ProcRelease::Multitrack(multitrack) => multitrack.local_page,
-            ProcRelease::Track(track) => track.local_page
         }
     }
 
@@ -87,10 +80,4 @@ impl ProcRelease {
         }
     }
 
-    pub fn unlisted(&self) -> bool {
-        match self {
-            ProcRelease::Multitrack(multitrack) => multitrack.unlisted,
-            ProcRelease::Track(track) => track.unlisted
-        }
-    }
 }

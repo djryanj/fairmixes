@@ -633,7 +633,6 @@ pub fn preprocess_multitrack<R: Reporter>(
         asset_basename,
         copy_link: multitrack.copy_link(),
         cover: multitrack_cover,
-        discoverable: multitrack.discoverable(),
         download_access,
         embedding: multitrack.embedding(),
         external_page: multitrack.external_page().cloned(),
@@ -644,11 +643,9 @@ pub fn preprocess_multitrack<R: Reporter>(
         feeds: multitrack.feeds().into(),
         homepage: multitrack.homepage(),
         links: multitrack.links().to_vec(),
-        local_page: multitrack.local_page(),
         m3u: multitrack.m3u(),
         more,
         more_label: multitrack.more_label().cloned(),
-        offline: multitrack.offline(),
         order,
         permalink: multitrack.permalink().value,
         platform_integration: multitrack.platform_integration(),
@@ -661,8 +658,8 @@ pub fn preprocess_multitrack<R: Reporter>(
         theme: multitrack_theme,
         title,
         tracks,
-        unlisted: multitrack.unlisted(),
-        updated: multitrack.updated()
+        updated: multitrack.updated(),
+        visibility: multitrack.visibility()
     };
 
     Ok(proc_multitrack)

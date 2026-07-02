@@ -67,6 +67,7 @@ mod track_order;
 mod util;
 mod universal_settings;
 mod url_seed;
+mod visibility;
 
 pub mod server;
 
@@ -292,3 +293,4 @@ pub use track_numbering::{TrackNumber, TrackNumbering};
 pub use track_order::TrackOrder;
 pub use universal_settings::UniversalSettings;
 pub use url_seed::UrlSeed;
+pub use visibility::Visibility;

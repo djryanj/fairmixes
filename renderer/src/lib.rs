@@ -157,7 +157,7 @@ impl<'a> ArtistLookup<'a> {
 
     pub fn local_page(&self) -> bool {
         match self {
-            ArtistLookup::Found(artist) => artist.local_page,
+            ArtistLookup::Found(artist) => artist.external_page.is_none(),
             ArtistLookup::NotFound(_) => false
         }
     }
@@ -180,9 +180,16 @@ impl<'a> ArtistLookup<'a> {
         }
     }
 
+    pub fn public(&self) -> bool {
+        match self {
+            ArtistLookup::Found(artist) => artist.public(),
+            ArtistLookup::NotFound(_) => false
+        }
+    }
+
     pub fn unlisted(&self) -> bool {
         match self {
-            ArtistLookup::Found(artist) => artist.unlisted,
+            ArtistLookup::Found(artist) => artist.unlisted(),
             ArtistLookup::NotFound(_) => false
         }
     }
@@ -233,7 +240,7 @@ fn get_public_artist<'a>(
         .iter()
         .find(|artist| {
             (artist.name == name || artist.aliases.iter().any(|alias| alias == name)) &&
-            !artist.unlisted
+            artist.public()
         })
     {
         ArtistLookup::found(artist)

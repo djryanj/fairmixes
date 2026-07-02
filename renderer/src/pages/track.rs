@@ -319,7 +319,7 @@ pub fn track_html(
 
         let artists_truncation = Truncation::Truncate {
             max_chars: 80,
-            others_link: Some(String::from("#more"))
+            others_link: String::from("#more")
         };
 
         let artist_list_truncated = list_track_artists(
@@ -467,7 +467,7 @@ pub fn track_html(
         false => "data-disable-relative-waveforms"
     };
 
-    let track_title_with_unlisted_badge = if track.unlisted {
+    let track_title_with_unlisted_badge = if track.unlisted() {
         format!("{track_title_escaped} {}", unlisted_badge(build))
     } else {
         track_title_escaped.clone()
@@ -568,7 +568,7 @@ pub fn track_html(
         layout.add_breadcrumb(format!(r#"<a href="{root_prefix}{multitrack_permalink}{index_suffix}">{multitrack_title_escaped}</a>"#));
     }
 
-    if track.unlisted {
+    if track.unlisted() {
         layout.no_indexing();
     }
 

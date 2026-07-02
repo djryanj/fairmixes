@@ -36,6 +36,7 @@ use faircamp_core::{
     TrackNumbering,
     TrackOrder,
     UrlSeed,
+    Visibility,
     Waveforms,
     YesBool
 };
@@ -524,6 +525,16 @@ impl FromEditor for Vec<String> {
             None
         } else {
             Some(strings)
+        }
+    }
+}
+
+impl FromEditor for Visibility {
+    fn from_editor(string: &str) -> Option<Visibility> {
+        if string.is_empty() {
+            None
+        } else {
+            Some(Visibility::try_from(string).unwrap())
         }
     }
 }

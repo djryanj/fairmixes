@@ -90,14 +90,12 @@ pub fn preprocess_catalog<R: Reporter>(
 
     let proc_catalog = ProcCatalog {
         copy_link: catalog.copy_link(),
-        discoverable: catalog.discoverable(),
         external_page: catalog.external_page().cloned(),
         feed_image,
         feeds: catalog.feeds().into(),
         homepage: catalog.homepage(),
         image,
         links: catalog.links().to_vec(),
-        local_page: catalog.local_page(),
         m3u: catalog.m3u(),
         more,
         more_label: catalog.more_label().cloned(),
@@ -109,8 +107,8 @@ pub fn preprocess_catalog<R: Reporter>(
         synopsis: catalog.synopsis().cloned(),
         theme: catalog_theme,
         title: catalog.title().to_string(),
-        unlisted: catalog.unlisted(),
-        updated: catalog.updated()
+        updated: catalog.updated(),
+        visibility: catalog.visibility()
     };
 
     Ok(proc_catalog)

@@ -99,7 +99,11 @@ pub fn render_multitrack(
     }
 
     // Render multitrack page
-    if multitrack.local_page {
+    if let Some(url) = &multitrack.external_page {
+        // Redirect permalink to external page
+        let html = redirect_html(url);
+        ffs::write(multitrack_dir.join("index.html"), html)?;
+    } else {
         let render_local_page = |
             index_dir: &Path,
             multitrack_prefix: MultitrackPrefix,

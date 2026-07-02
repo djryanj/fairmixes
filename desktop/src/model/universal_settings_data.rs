@@ -30,11 +30,6 @@ impl UniversalDefaultsData {
             &universal_settings.copy_link
         );
 
-        let discoverable = OptionData::without_any_defaults(
-            id.for_setting(SettingId::Discoverable),
-            &universal_settings.discoverable
-        );
-
         let download_access = OptionData::without_any_defaults(
             id.for_setting(SettingId::DownloadAccess),
             &universal_settings.download_access
@@ -73,11 +68,6 @@ impl UniversalDefaultsData {
         let feeds = OptionData::without_any_defaults(
             id.for_setting(SettingId::Feeds),
             &universal_settings.feeds
-        );
-
-        let local_page = OptionData::without_any_defaults(
-            id.for_setting(SettingId::LocalPage),
-            &universal_settings.local_page
         );
 
         let m3u = OptionData::without_any_defaults(
@@ -120,10 +110,14 @@ impl UniversalDefaultsData {
             &universal_settings.unlock_info
         );
 
+        let visibility = OptionData::without_any_defaults(
+            id.for_setting(SettingId::Visibility),
+            &universal_settings.visibility
+        );
+
         UniversalDefaultsData {
             artists,
             copy_link,
-            discoverable,
             download_access,
             download_codes,
             download_formats,
@@ -132,7 +126,6 @@ impl UniversalDefaultsData {
             extra_downloads,
             extras_label,
             feeds,
-            local_page,
             m3u,
             more_label,
             payment_info,
@@ -140,7 +133,8 @@ impl UniversalDefaultsData {
             podcast,
             price,
             theme,
-            unlock_info
+            unlock_info,
+            visibility
         }
     }
 }

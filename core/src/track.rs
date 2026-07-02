@@ -55,6 +55,7 @@ use crate::{
     TrackNumbering,
     UnrecognizedSettingError,
     UpdateError,
+    Visibility,
     Waveforms
 };
 
@@ -335,14 +336,6 @@ impl Track {
         self.source_path.final_dir_unchecked()
     }
 
-    pub fn discoverable(&self) -> bool {
-        self.manifest.settings.discoverable
-            .value()
-            .or(self.default_chains.discoverable.closest())
-            .map(|yes_bool| yes_bool.into())
-            .unwrap_or(true)
-    }
-
     pub fn download_access(&self) -> DownloadAccess {
         self.manifest.settings.download_access
             .value()
@@ -441,14 +434,6 @@ impl Track {
             .unwrap_or(&[])
     }
 
-    pub fn local_page(&self) -> bool {
-        self.manifest.settings.local_page
-            .value()
-            .or(self.default_chains.local_page.closest())
-            .map(|yes_bool| yes_bool.into())
-            .unwrap_or(true)
-    }
-
     pub fn local_error_count(&self) -> usize {
         let mut count = 0;
         count += self.dir_errors.len();
@@ -529,7 +514,11 @@ impl Track {
     }
 
     pub fn offline(&self) -> bool {
-        self.manifest.settings.offline.is_set()
+        self.visibility().offline()
+    }
+
+    pub fn online(&self) -> bool {
+        self.visibility().online()
     }
 
     pub fn payment_info(&self) -> Option<&String> {
@@ -581,7 +570,7 @@ impl Track {
     }
 
     pub fn public(&self) -> bool {
-        !self.offline() && !self.unlisted()
+        self.visibility().public()
     }
 
     pub fn published(&self) -> Option<DateTime<Utc>> {
@@ -968,7 +957,7 @@ impl Track {
     }
 
     pub fn unlisted(&self) -> bool {
-        self.manifest.settings.unlisted.is_set()
+        self.visibility().unlisted()
     }
 
     pub fn unlock_info(&self) -> Option<&String> {
@@ -1069,6 +1058,14 @@ impl Track {
 
     pub fn updated(&self) -> Option<DateTime<Utc>> {
         self.manifest.settings.updated.value().copied()
+    }
+
+    pub fn visibility(&self) -> Visibility {
+        self.manifest.settings.visibility
+            .value()
+            .or(self.default_chains.visibility.closest())
+            .copied()
+            .unwrap_or_default()
     }
 
     /// Writes the manifest to disk using the latest loaded (or re-generated)

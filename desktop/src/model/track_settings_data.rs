@@ -13,6 +13,7 @@ use faircamp_core::{
     TrackDefaultChains,
     TrackNumbering,
     TrackSettings,
+    Visibility,
     YesBool
 };
 
@@ -71,13 +72,6 @@ impl TrackSettingsData {
         let cover_description = OptionData::without_any_defaults(
             id.for_setting(SettingId::CoverDescription),
             &track_settings.cover_description
-        );
-
-        let discoverable = OptionData::with_default_chain_and_system_default(
-            &track_default_chains.discoverable,
-            id.for_setting(SettingId::Discoverable),
-            &track_settings.discoverable,
-            Some(YesBool::Yes)
         );
 
         let download_access = OptionData::with_default_chain_and_system_default(
@@ -144,13 +138,6 @@ impl TrackSettingsData {
             &track_settings.links
         );
 
-        let local_page = OptionData::with_default_chain_and_system_default(
-            &track_default_chains.local_page,
-            id.for_setting(SettingId::LocalPage),
-            &track_settings.local_page,
-            Some(YesBool::Yes)
-        );
-
         let more = OptionData::without_any_defaults(
             id.for_setting(SettingId::More),
             &track_settings.more
@@ -178,11 +165,6 @@ impl TrackSettingsData {
             id.for_setting(SettingId::Numbering),
             &track_settings.numbering,
             Some(TrackNumbering::default())
-        );
-
-        let offline = OptionData::without_any_defaults(
-            id.for_setting(SettingId::Offline),
-            &track_settings.offline
         );
 
         let payment_info = OptionData::with_default_chain_and_system_default(
@@ -276,11 +258,6 @@ impl TrackSettingsData {
             &track_settings.title
         );
 
-        let unlisted = OptionData::without_any_defaults(
-            id.for_setting(SettingId::Unlisted),
-            &track_settings.unlisted
-        );
-
         let unlock_info = OptionData::with_default_chain_and_system_default(
             &track_default_chains.unlock_info,
             id.for_setting(SettingId::UnlockInfo),
@@ -293,12 +270,18 @@ impl TrackSettingsData {
             &track_settings.updated
         );
 
+        let visibility = OptionData::with_default_chain_and_system_default(
+            &track_default_chains.visibility,
+            id.for_setting(SettingId::Visibility),
+            &track_settings.visibility,
+            Some(Visibility::default())
+        );
+
         TrackSettingsData {
             artists,
             copy_link,
             cover,
             cover_description,
-            discoverable,
             download_access,
             download_codes,
             download_formats,
@@ -309,12 +292,10 @@ impl TrackSettingsData {
             extras_label,
             homepage,
             links,
-            local_page,
             more,
             more_label,
             number,
             numbering,
-            offline,
             payment_info,
             permalink,
             platform_integration,
@@ -329,9 +310,9 @@ impl TrackSettingsData {
             tags,
             theme,
             title,
-            unlisted,
             unlock_info,
-            updated
+            updated,
+            visibility
         }
     }
 }

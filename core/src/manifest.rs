@@ -75,8 +75,8 @@ pub trait ErrorCollector {
 
 /// This is a marker/unit type we use for flags in the manifests, that is,
 /// settings that have no differentiated value asides their absence/presence.
-/// For instance the option "offline" in a manifest provides information
-/// solely through being present/absent.
+/// For instance the setting "clean_urls" provides information solely through
+/// being present/absent.
 #[derive(Clone, Debug)]
 pub struct Flag;
 

@@ -38,6 +38,7 @@ use faircamp_core::{
     TrackNumbering,
     TrackOrder,
     UrlSeed,
+    Visibility,
     Waveforms,
     YesBool
 };
@@ -371,6 +372,13 @@ impl ToEditor for Vec<SiteAsset> {
 impl ToEditor for Vec<String> {
     fn to_editor(&self) -> SharedString {
         self.join("\n").into()
+    }
+}
+
+impl ToEditor for Visibility {
+    fn to_editor(&self) -> SharedString {
+        let str_slice: &str = self.into();
+        SharedString::from(str_slice)
     }
 }
 

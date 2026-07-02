@@ -38,6 +38,7 @@ use crate::{
     TrackNumbering,
     TrackOrder,
     UrlSeed,
+    Visibility,
     Waveforms,
     YesBool
 };
@@ -1346,6 +1347,40 @@ impl FromManifest for Vec<String> {
         }
 
         Err(InvalidOptionError::NoFieldWithItems { examples })
+    }
+}
+
+impl FromManifest for Visibility {
+    fn from_manifest(
+        element: &Element
+    ) -> Result<Visibility, InvalidOptionError> {
+        if let Some(value) = element.field_value() {
+            return Visibility::try_from(value)
+                .map_err(|allowed_keys| {
+                    InvalidOptionError::BadValue {
+                        allowed_values: allowed_keys
+                    }
+                });
+        }
+
+        fn examples(key: &str, scope: &DerivedScope) -> String {
+            let example_option = Visibility::ALL_KEYS[0];
+            let options = Visibility::ALL_KEYS
+                .iter()
+                .map(|key| format!("'{key}'"))
+                .collect::<Vec<_>>()
+                .join(", ");
+
+            formatdoc!("
+                {scope}{key} needs to be provided as a field with a value, e.g.:
+
+                {scope}{key}: {example_option}
+
+                The available options are {options}
+            ")
+        }
+
+        Err(InvalidOptionError::NoFieldWithValue { examples })
     }
 }
 

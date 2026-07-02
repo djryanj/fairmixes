@@ -757,7 +757,8 @@ impl Migration {
                                     }
                                 }
                                 "unlisted" => {
-                                    v2_multitrack_manifest.other.push(element.snippet_with_options(&enolib::TextPrinter, false));
+                                    let setting = format!("visibility: unlisted");
+                                    v2_multitrack_manifest.other.push(setting);
                                 }
                                 "unlock_info" => {
                                     if let Some(value) = element.value() {

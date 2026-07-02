@@ -7,7 +7,7 @@ use faircamp_core::{
     EnabledBool,
     Feeds,
     PlatformIntegration,
-    YesBool
+    Visibility
 };
 
 use crate::{
@@ -37,25 +37,11 @@ impl CatalogDefaultsData {
             Some(EnabledBool::Enabled)
         );
 
-        let discoverable = OptionData::with_default_chain_and_system_default(
-            &catalog_default_chains.discoverable,
-            id.for_setting(SettingId::Discoverable),
-            &catalog_defaults.discoverable,
-            Some(YesBool::Yes)
-        );
-
         let feeds = OptionData::with_default_chain_and_system_default(
             &catalog_default_chains.feeds,
             id.for_setting(SettingId::Feeds),
             &catalog_defaults.feeds,
             Some(Feeds::default())
-        );
-
-        let local_page = OptionData::with_default_chain_and_system_default(
-            &catalog_default_chains.local_page,
-            id.for_setting(SettingId::LocalPage),
-            &catalog_defaults.local_page,
-            Some(YesBool::Yes)
         );
 
         let m3u = OptionData::with_default_chain_and_system_default(
@@ -93,16 +79,22 @@ impl CatalogDefaultsData {
 
         );
 
+        let visibility = OptionData::with_default_chain_and_system_default(
+            &catalog_default_chains.visibility,
+            id.for_setting(SettingId::Visibility),
+            &catalog_defaults.visibility,
+            Some(Visibility::default())
+        );
+
         CatalogDefaultsData {
             copy_link,
-            discoverable,
             feeds,
-            local_page,
             m3u,
             more_label,
             platform_integration,
             podcast,
-            theme
+            theme,
+            visibility
         }
     }
 
@@ -118,22 +110,10 @@ impl CatalogDefaultsData {
             Some(EnabledBool::Enabled)
         );
 
-        let discoverable = OptionData::with_system_default(
-            id.for_setting(SettingId::Discoverable),
-            &catalog_defaults.discoverable,
-            Some(YesBool::Yes)
-        );
-
         let feeds = OptionData::with_system_default(
             id.for_setting(SettingId::Feeds),
             &catalog_defaults.feeds,
             Some(Feeds::default())
-        );
-
-        let local_page = OptionData::with_system_default(
-            id.for_setting(SettingId::LocalPage),
-            &catalog_defaults.local_page,
-            Some(YesBool::Yes)
         );
 
         let m3u = OptionData::with_system_default(
@@ -164,16 +144,21 @@ impl CatalogDefaultsData {
             &catalog_defaults.theme
         );
 
+        let visibility = OptionData::with_system_default(
+            id.for_setting(SettingId::Visibility),
+            &catalog_defaults.visibility,
+            Some(Visibility::default())
+        );
+
         CatalogDefaultsData {
             copy_link,
-            discoverable,
             feeds,
-            local_page,
             m3u,
             more_label,
             platform_integration,
             podcast,
-            theme
+            theme,
+            visibility
         }
     }
 }

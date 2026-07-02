@@ -204,7 +204,7 @@ pub fn multitrack_album_html(
 
         let artists_truncation = Truncation::Truncate {
             max_chars: 80,
-            others_link: Some(String::from("#more"))
+            others_link: String::from("#more")
         };
 
         let artist_list_truncated = list_multitrack_artists(
@@ -372,7 +372,7 @@ pub fn multitrack_album_html(
         false => "data-disable-relative-waveforms "
     };
 
-    let multitrack_title_with_unlisted_badge = if multitrack.unlisted {
+    let multitrack_title_with_unlisted_badge = if multitrack.unlisted() {
         format!("{multitrack_title_escaped} {}", unlisted_badge(build))
     } else {
         multitrack_title_escaped.clone()
@@ -459,7 +459,7 @@ pub fn multitrack_album_html(
         <div aria-label="" class="docked_player_status" role="status"></div>
     "##);
 
-    if multitrack.unlisted {
+    if multitrack.unlisted() {
         layout.no_indexing();
     }
 
@@ -638,9 +638,9 @@ fn render_track(
     let track_url;
 
     if let Some(url) = &track.external_page {
-        track_artists_url = Some(url.clone());
-        track_url = Some(url.clone());
-    } else if track.local_page {
+        track_artists_url = url.clone();
+        track_url = url.clone();
+    } else {
         let local_url = if track.homepage {
             let index_html_suffix = index_html_suffix(site);
             format!("{root_prefix}{index_html_suffix}")
@@ -648,11 +648,8 @@ fn render_track(
             format!("{root_prefix}{track_permalink}{index_suffix}")
         };
 
-        track_artists_url = Some(format!("{local_url}#more"));
-        track_url = Some(local_url);
-    } else {
-        track_artists_url = None;
-        track_url = None;
+        track_artists_url = format!("{local_url}#more");
+        track_url = local_url;
     };
 
     let track_artists = if show_track_artists {
@@ -694,19 +691,13 @@ fn render_track(
 
     let title_escaped = html_escape_outside_attribute(&track.title);
 
-    let title = if let Some(url) = track_url {
-        format!(r#"<a class="title" href="{url}">{title_escaped}</a>"#)
-    } else {
-        format!(r#"<span class="title">{title_escaped}</span>"#)
-    };
-
     formatdoc!(r#"
         <div class="track {streamable_class}" {data_duration} {data_speed_controls}>
             {cover_or_playback_button}
             <div>
                 <div>
                     <span class="number">{track_number_formatted}</span>
-                    {title}
+                    <a class="title" href="{track_url}">{title_escaped}</a>
                 </div>
                 {track_artists}
                 {waveform_and_or_audio}

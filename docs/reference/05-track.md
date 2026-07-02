@@ -115,22 +115,6 @@ An inline example:
 cover_description: A photograph of a cat, tiptoeing over modular synthesizer panels
 ```
 
-## track.discoverable @defaultable @setting
-
-```eno
-discoverable: no
-```
-
-Whether this track should be directly discoverable in the browse/search
-navigation (default `yes`).
-
-This can be understood as a softer version of [ref:unlisted]: An unlisted
-track will not be listed anywhere – not on the page of an artist that
-(co-)authored it, not even in the track list of a multitrack it is contained
-in. Non-discoverable tracks will still be publicly listed on the pages of
-their artists and appear in a multitrack track list. They are just not
-directly discoverable by themselves.
-
 ## track.download_access @defaultable @setting
 
 By default your visitors can only *stream* your tracks.
@@ -327,8 +311,9 @@ embedding: enabled
 external_page: https://example.com
 ```
 
-With this option set, the track is always linked to an external page wherever
-it appears on the faircamp site (instead of to its own local page).
+With this option set, the track is linked to an external page wherever it
+appears on the faircamp site. The track page itself is not generated in that
+case, or rather: It becomes a redirect to the external page.
 
 ## track.extra_downloads @defaultable @setting
 
@@ -470,16 +455,6 @@ manifest as:
 ```eno
 track.numbering: hexadecimal-padded
 ```
-
-## track.offline @setting
-
-```eno
-offline
-```
-
-Sets this track as offline. No page will be rendered for it, it won't be
-discoverable through the navigation, and no files for this track will be
-written to the build directory at all.
 
 ## track.payment_info @defaultable @setting
 
@@ -1199,3 +1174,23 @@ consumers.
 Also see these related settings:
 - [ref:published] – Date/time when this track was first published on the faircamp site.
 - [ref:released] – Date when this track was first released anywhere.
+
+## track.visibility @defaultable @setting
+
+```eno
+visibility: featured
+```
+
+Controls the visibility level of this track (default: `featured`).
+
+Available options:
+- `featured` (default) – The track is openly accessible, listed everywhere and
+  included in the browse/search navigation
+- `public` – The track is openly accessible, listed everywhere, but excluded
+  from the browse/search navigation
+- `unlisted` – The track is not publicly listed anywhere, visitors need to
+  know and directly enter the URL to get to its page. If the track appears on
+  a multitrack release it is additionally removed from the track list and
+  also not included in download archives for that release.
+- `offline` – The track is entirely omitted when generating the site and does
+  not appear anywhere on it

@@ -5,7 +5,6 @@ import { EditorState } from "editor/editor_state.slint";
 import {
     Artists,
     CopyLink,
-    Discoverable,
     DownloadAccess,
     DownloadCodes,
     DownloadFormats,
@@ -14,7 +13,6 @@ import {
     ExplicitContent,
     ExtraDownloads,
     ExtrasLabel,
-    LocalPage,
     MoreLabel,
     Numbering,
     PaymentInfo,
@@ -23,7 +21,8 @@ import {
     SpeedControls,
     Streamable,
     StreamingQuality,
-    UnlockInfo
+    UnlockInfo,
+    Visibility
 } from "form.slint";
 import { SubpaneType, TrackDefaultsData } from "model.slint";
 import { Pane, PaneInner } from "pane.slint";
@@ -157,14 +156,9 @@ export component TrackDefaults inherits Pane {
 
     // Visibility
     if EditorState.active_subpane == SubpaneType.Visibility : PaneInner {
-        Discoverable {
-            docs: TrackDocs.discoverable;
-            option: track_defaults.discoverable;
-        }
-
-        LocalPage {
-            docs: TrackDocs.local_page;
-            option: track_defaults.local_page;
+        Visibility {
+            docs: TrackDocs.visibility;
+            option: track_defaults.visibility;
         }
     }
 }

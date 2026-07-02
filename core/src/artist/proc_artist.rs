@@ -16,7 +16,8 @@ use crate::{
     ProcFeedImage,
     ProcFeeds,
     ProcPodcastMeta,
-    ProcTheme
+    ProcTheme,
+    Visibility
 };
 
 /// A preprocessed artist (transformed from the original [Artist]).
@@ -24,14 +25,12 @@ use crate::{
 pub struct ProcArtist {
     pub aliases: Vec<String>,
     pub copy_link: bool,
-    pub discoverable: bool,
     pub external_page: Option<String>,
     pub feed_image: Option<ProcFeedImage>,
     pub feeds: ProcFeeds,
     pub homepage: bool,
     pub image: Option<ProcArtistImage>,
     pub links: Vec<Link>,
-    pub local_page: bool,
     pub m3u: bool,
     pub more: Option<HtmlAndStripped>,
     pub more_label: Option<String>,
@@ -43,8 +42,8 @@ pub struct ProcArtist {
     pub source_path: String,
     pub synopsis: Option<String>,
     pub theme: ProcTheme,
-    pub unlisted: bool,
-    pub updated: Option<DateTime<Utc>>
+    pub updated: Option<DateTime<Utc>>,
+    pub visibility: Visibility
 }
 
 #[derive(Clone, Debug, Deserialize, Serialize)]
@@ -69,13 +68,16 @@ pub struct ProcArtistImageAsset {
 }
 
 impl ProcArtist {
-    // TODO: We might want to precompute and store this combined condition
-    // (non-unlisted + discoverable + local page, etc.) already at preprocess
-    // time, as in the renderer context it's fine to merge these properties?
-    /// Whether the artist is non-unlisted, discoverable and has a local or
-    /// external page that can be linked to
-    pub fn discoverable(&self) -> bool {
-        !self.unlisted && self.discoverable && (self.local_page || self.external_page.is_some())
+    pub fn featured(&self) -> bool {
+        self.visibility.featured()
+    }
+
+    pub fn public(&self) -> bool {
+        self.visibility.public()
+    }
+
+    pub fn unlisted(&self) -> bool {
+        self.visibility.unlisted()
     }
 }
 

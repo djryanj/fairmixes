@@ -68,8 +68,7 @@ pub const SR_LATN: Translations = Translations {
     up_to_xxx: Reviewed("Do {xxx}"),
     visual_impairment: Reviewed("Oštećenje vida"),
     volume: Reviewed("Jačina zuka"),
-    xxx_and_others: Reviewed(r#"{xxx} i ostali"#),
-    xxx_and_others_link: Reviewed(r#"{xxx} i <a href="{others_link}">ostali</a>"#),
+    xxx_and_others: Reviewed(r#"{xxx} i <a href="{others_link}">ostali</a>"#),
     xxx_minutes: Reviewed("{xxx} minuta"),
     xxx_or_more: Reviewed("{xxx} ili više"),
     ..Translations::UNTRANSLATED

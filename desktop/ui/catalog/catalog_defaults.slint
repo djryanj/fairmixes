@@ -4,13 +4,12 @@
 import { EditorState } from "editor/editor_state.slint";
 import {
     CopyLink,
-    Discoverable,
     Feeds,
     Field,
-    LocalPage,
     M3UPlaylist,
     MoreLabel,
-    PlatformIntegration
+    PlatformIntegration,
+    Visibility
 } from "form.slint";
 import { Globals } from "globals.slint";
 import { CatalogDefaultsData, SubpaneType } from "model.slint";
@@ -72,14 +71,9 @@ export component CatalogDefaults inherits Pane {
 
     // Visibility
     if EditorState.active_subpane == SubpaneType.Visibility : PaneInner {
-        Discoverable {
-            docs: CatalogDocs.discoverable;
-            option: catalog_defaults.discoverable;
-        }
-
-        LocalPage {
-            docs: CatalogDocs.local_page;
-            option: catalog_defaults.local_page;
+        Visibility {
+            docs: CatalogDocs.visibility;
+            option: catalog_defaults.visibility;
         }
     }
 }

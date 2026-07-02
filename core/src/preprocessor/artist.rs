@@ -92,14 +92,12 @@ pub fn preprocess_artist<R: Reporter>(
     let proc_artist = ProcArtist {
         aliases: artist.aliases(),
         copy_link: artist.copy_link(),
-        discoverable: artist.discoverable(),
         external_page: artist.external_page().cloned(),
         feed_image,
         feeds: artist.feeds().into(),
         homepage: artist.homepage(),
         image,
         links: artist.links().to_vec(),
-        local_page: artist.local_page(),
         m3u: artist.m3u(),
         more,
         more_label: artist.more_label().cloned(),
@@ -111,8 +109,8 @@ pub fn preprocess_artist<R: Reporter>(
         source_path: artist.source_path.normalized().to_string(),
         synopsis: artist.synopsis().cloned(),
         theme,
-        unlisted: artist.unlisted(),
-        updated: artist.updated()
+        updated: artist.updated(),
+        visibility: artist.visibility()
     };
 
     Ok(proc_artist)

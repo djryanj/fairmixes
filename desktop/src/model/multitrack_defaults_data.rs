@@ -13,7 +13,7 @@ use faircamp_core::{
     Presentation,
     Price,
     TrackOrder,
-    YesBool
+    Visibility
 };
 
 use crate::{
@@ -48,13 +48,6 @@ impl MultitrackDefaultsData {
             id.for_setting(SettingId::CopyLink),
             &multitrack_defaults.copy_link,
             Some(EnabledBool::Enabled)
-        );
-
-        let discoverable = OptionData::with_default_chain_and_system_default(
-            &multitrack_default_chains.discoverable,
-            id.for_setting(SettingId::Discoverable),
-            &multitrack_defaults.discoverable,
-            Some(YesBool::Yes)
         );
 
         let download_access = OptionData::with_default_chain_and_system_default(
@@ -111,13 +104,6 @@ impl MultitrackDefaultsData {
             id.for_setting(SettingId::Feeds),
             &multitrack_defaults.feeds,
             Some(Feeds::default())
-        );
-
-        let local_page = OptionData::with_default_chain_and_system_default(
-            &multitrack_default_chains.local_page,
-            id.for_setting(SettingId::LocalPage),
-            &multitrack_defaults.local_page,
-            Some(YesBool::Yes)
         );
 
         let m3u = OptionData::with_default_chain_and_system_default(
@@ -188,10 +174,16 @@ impl MultitrackDefaultsData {
             None
         );
 
+        let visibility = OptionData::with_default_chain_and_system_default(
+            &multitrack_default_chains.visibility,
+            id.for_setting(SettingId::Visibility),
+            &multitrack_defaults.visibility,
+            Some(Visibility::default())
+        );
+
         MultitrackDefaultsData {
             artists,
             copy_link,
-            discoverable,
             download_access,
             download_codes,
             download_formats,
@@ -200,7 +192,6 @@ impl MultitrackDefaultsData {
             extra_downloads,
             extras_label,
             feeds,
-            local_page,
             m3u,
             more_label,
             order,
@@ -210,7 +201,8 @@ impl MultitrackDefaultsData {
             presentation,
             price,
             theme,
-            unlock_info
+            unlock_info,
+            visibility
         }
     }
 
@@ -230,12 +222,6 @@ impl MultitrackDefaultsData {
             id.for_setting(SettingId::CopyLink),
             &multitrack_defaults.copy_link,
             Some(EnabledBool::Enabled)
-        );
-
-        let discoverable = OptionData::with_system_default(
-            id.for_setting(SettingId::Discoverable),
-            &multitrack_defaults.discoverable,
-            Some(YesBool::Yes)
         );
 
         let download_access = OptionData::with_system_default(
@@ -284,12 +270,6 @@ impl MultitrackDefaultsData {
             id.for_setting(SettingId::Feeds),
             &multitrack_defaults.feeds,
             Some(Feeds::default())
-        );
-
-        let local_page = OptionData::with_system_default(
-            id.for_setting(SettingId::LocalPage),
-            &multitrack_defaults.local_page,
-            Some(YesBool::Yes)
         );
 
         let m3u = OptionData::with_system_default(
@@ -350,10 +330,15 @@ impl MultitrackDefaultsData {
             None
         );
 
+        let visibility = OptionData::with_system_default(
+            id.for_setting(SettingId::Visibility),
+            &multitrack_defaults.visibility,
+            Some(Visibility::default())
+        );
+
         MultitrackDefaultsData {
             artists,
             copy_link,
-            discoverable,
             download_access,
             download_codes,
             download_formats,
@@ -362,7 +347,6 @@ impl MultitrackDefaultsData {
             extra_downloads,
             extras_label,
             feeds,
-            local_page,
             m3u,
             more_label,
             order,
@@ -372,7 +356,8 @@ impl MultitrackDefaultsData {
             presentation,
             price,
             theme,
-            unlock_info
+            unlock_info,
+            visibility
         }
     }
 }

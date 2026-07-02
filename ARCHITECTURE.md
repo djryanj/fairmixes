@@ -176,17 +176,54 @@ considered, although this might be more tricky to do than it sounds (both in
 terms of implementation and designing/exposing it in a way that is
 intuitively understandable from a user perspective).
 
-## Visibility considerations around unlisted releases
+## Visibility considerations around unlisted entities
 
-<!-- TODO: Update for 2.0 -->
+A visitor that views an unlisted entity is made aware of it through
+an "Unlisted" badge next to the title or name, hinting at the fact that it is
+unwanted for the thing to be publicly shared.
 
-- Unlisted releases are not listed anywhere, that means neither on the
-  home/index/releases page, nor on any artist's page
-- Artists that have only unlisted releases themselves become implicitly
-  unlisted, that is, their name still appears below their releases, but
-  is never linked to their page (it has to be noted though that guessing
-  the permalink of an artist is usually not too complex, so the page might
-  still be discovered if a visitor has the intent and energy to look for it)
-- A visitor that views an unlisted thing (release or artist) is made aware
-  of it through an "Unlisted" badge next to the title or name, hinting at
-  the fact that it is unwanted for the thing to be publicly shared
+### Unlisted artists ...
+
+- are never linked to in an attribution for a multitrack or track
+- still appear in attributions for a multitrack or track (by name only) – this
+  is an inherent property of the multitrack/track
+- are not featured in browse/search
+
+### Unlisted catalogs ...
+
+- are not featured in browse/search
+- generally exist in isolation, there's nowhere else for them to appear
+
+### Unlisted multitracks ...
+
+- are not listed on artist and catalog pages
+- are not featured in browse/search
+- do not appear in feeds and playlists
+
+### Unlisted tracks ...
+
+- are not displayed on artist and catalog pages
+- are not displayed in the track listing when part of a multitrack
+- are not included in download archives for a multitrack
+- are not featured in browse/search
+- do not appear in feeds and playlists
+
+## What speaks against a setting for auto-creating artists/artist pages?
+
+This is not necessarily a "we never ever want that" conclusion, but a memo
+that such a feature would come with a bunch of inherently tough design
+issues (and the list below does not claim to be exhaustive!).
+
+- If there are three unlisted releases by the same artist, do we auto-create
+  the artist? Do we create it as unlisted?
+- Permalink conflicts: If the artist is auto-created we can't adjust its
+  permalink, so we'd need to manually create that artist again.
+- Duplicates: If an artist has different aliases, artist auto-creation begins
+  creating various pages/instances of the same artist, potentially without us
+  realizing for a long while?
+- Another problem with auto-creation of anything is that it's hard to reason
+  about various properties that need to be "derived" in the initialization.
+  For instance, which theme do we use for an artist that is auto-created when
+  it exists on a release? The one the site specifies as universal or artist
+  default? The one the release uses? The one that is set as artist default in
+  the site group the release sits in?

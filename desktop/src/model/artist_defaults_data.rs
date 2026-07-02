@@ -7,7 +7,7 @@ use faircamp_core::{
     EnabledBool,
     Feeds,
     PlatformIntegration,
-    YesBool
+    Visibility
 };
 
 use crate::{
@@ -37,25 +37,11 @@ impl ArtistDefaultsData {
             Some(EnabledBool::Enabled)
         );
 
-        let discoverable = OptionData::with_default_chain_and_system_default(
-            &artist_default_chains.discoverable,
-            id.for_setting(SettingId::Discoverable),
-            &artist_defaults.discoverable,
-            Some(YesBool::Yes)
-        );
-
         let feeds = OptionData::with_default_chain_and_system_default(
             &artist_default_chains.feeds,
             id.for_setting(SettingId::Feeds),
             &artist_defaults.feeds,
             Some(Feeds::default())
-        );
-
-        let local_page = OptionData::with_default_chain_and_system_default(
-            &artist_default_chains.local_page,
-            id.for_setting(SettingId::LocalPage),
-            &artist_defaults.local_page,
-            Some(YesBool::Yes)
         );
 
         let m3u = OptionData::with_default_chain_and_system_default(
@@ -91,16 +77,22 @@ impl ArtistDefaultsData {
             &artist_defaults.theme
         );
 
+        let visibility = OptionData::with_default_chain_and_system_default(
+            &artist_default_chains.visibility,
+            id.for_setting(SettingId::Visibility),
+            &artist_defaults.visibility,
+            Some(Visibility::default())
+        );
+
         ArtistDefaultsData {
             copy_link,
-            discoverable,
             feeds,
-            local_page,
             m3u,
             more_label,
             platform_integration,
             podcast,
-            theme
+            theme,
+            visibility
         }
     }
 
@@ -116,22 +108,10 @@ impl ArtistDefaultsData {
             Some(EnabledBool::Enabled)
         );
 
-        let discoverable = OptionData::with_system_default(
-            id.for_setting(SettingId::Discoverable),
-            &artist_defaults.discoverable,
-            Some(YesBool::Yes)
-        );
-
         let feeds = OptionData::with_system_default(
             id.for_setting(SettingId::Feeds),
             &artist_defaults.feeds,
             Some(Feeds::default())
-        );
-
-        let local_page = OptionData::with_system_default(
-            id.for_setting(SettingId::LocalPage),
-            &artist_defaults.local_page,
-            Some(YesBool::Yes)
         );
 
         let m3u = OptionData::with_system_default(
@@ -162,16 +142,21 @@ impl ArtistDefaultsData {
             &artist_defaults.theme
         );
 
+        let visibility = OptionData::with_system_default(
+            id.for_setting(SettingId::Visibility),
+            &artist_defaults.visibility,
+            Some(Visibility::default())
+        );
+
         ArtistDefaultsData {
             copy_link,
-            discoverable,
             feeds,
-            local_page,
             m3u,
             more_label,
             platform_integration,
             podcast,
-            theme
+            theme,
+            visibility
         }
     }
 }

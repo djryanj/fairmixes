@@ -96,19 +96,19 @@ pub fn generate_browser_js(
     build: &mut Build,
     site: &ProcSite,
 ) -> Result<(), ffs::Error> {
-    let artists = site.discoverable_artists_in_alphabetical_order()
+    let artists = site.featured_artists_in_alphabetical_order()
         .iter()
         .map(|artist| artist_js_object(artist))
         .collect::<Vec<_>>()
         .join(",");
 
-    let catalogs = site.discoverable_catalogs_in_alphabetical_order()
+    let catalogs = site.featured_catalogs_in_alphabetical_order()
         .iter()
         .map(|catalog| catalog_js_object(catalog))
         .collect::<Vec<_>>()
         .join(",");
 
-    let releases = site.discoverable_releases_in_release_order()
+    let releases = site.featured_releases_in_release_order()
         .iter()
         .map(|release| {
             match release {
@@ -188,7 +188,7 @@ fn multitrack_js_object(
     let multitrack_title_escaped = js_escape_inside_single_quoted_string(&multitrack.title);
     multitrack_props.push(format!("title:'{multitrack_title_escaped}'"));
 
-    let tracks = multitrack.discoverable_tracks_in_track_order()
+    let tracks = multitrack.featured_tracks_in_track_order()
         .iter()
         .map(|track| track_js_object(site, track))
         .collect::<Vec<String>>()

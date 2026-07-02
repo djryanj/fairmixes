@@ -4,25 +4,22 @@
 import { EditorState } from "editor/editor_state.slint";
 import {
     CopyLink,
-    Discoverable,
     ExternalPage,
     Feeds,
     Field,
     Homepage,
     ImageField,
     Links,
-    LocalPage,
     M3UPlaylist,
     More,
     MoreLabel,
     MultilineField,
-    Offline,
     Permalink,
     PlatformIntegration,
     Published,
     Synopsis,
-    Unlisted,
-    Updated
+    Updated,
+    Visibility
 } from "form.slint";
 import { SubpaneType } from "model.slint";
 import { Pane, PaneInner } from "pane.slint";
@@ -60,6 +57,7 @@ export component CatalogSettings inherits Pane {
 
         ExternalPage {
             docs: CatalogDocs.external_page;
+            explainer: @tr("Provide a URL to always link the catalog to an external page");
             option: EditorState.catalog.locals.external_page;
         }
 
@@ -143,29 +141,14 @@ export component CatalogSettings inherits Pane {
 
     // Visibility
     if EditorState.active_subpane == SubpaneType.Visibility : PaneInner {
-        Offline {
-            docs: CatalogDocs.offline;
-            option: EditorState.catalog.locals.offline;
-        }
-
-        Unlisted {
-            docs: CatalogDocs.unlisted;
-            option: EditorState.catalog.locals.unlisted;
-        }
-
         Homepage {
             docs: CatalogDocs.homepage;
             option: EditorState.catalog.locals.homepage;
         }
 
-        Discoverable {
-            docs: CatalogDocs.discoverable;
-            option: EditorState.catalog.locals.discoverable;
-        }
-
-        LocalPage {
-            docs: CatalogDocs.local_page;
-            option: EditorState.catalog.locals.local_page;
+        Visibility {
+            docs: CatalogDocs.visibility;
+            option: EditorState.catalog.locals.visibility;
         }
     }
 }

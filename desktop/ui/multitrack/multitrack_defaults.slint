@@ -5,7 +5,6 @@ import { EditorState } from "editor/editor_state.slint";
 import {
     Artists,
     CopyLink,
-    Discoverable,
     DownloadAccess,
     DownloadCodes,
     DownloadFormats,
@@ -14,7 +13,6 @@ import {
     ExtraDownloads,
     ExtrasLabel,
     Feeds,
-    LocalPage,
     MoreLabel,
     M3UPlaylist,
     Order,
@@ -22,7 +20,8 @@ import {
     PlatformIntegration,
     Presentation,
     Price,
-    UnlockInfo
+    UnlockInfo,
+    Visibility
 } from "form.slint";
 import { Globals } from "globals.slint";
 import { MultitrackDefaultsData, SubpaneType } from "model.slint";
@@ -152,14 +151,9 @@ export component MultitrackDefaults inherits Pane {
 
     // Visibility
     if EditorState.active_subpane == SubpaneType.Visibility : PaneInner {
-        Discoverable {
-            docs: MultitrackDocs.discoverable;
-            option: multitrack_defaults.discoverable;
-        }
-
-        LocalPage {
-            docs: MultitrackDocs.local_page;
-            option: multitrack_defaults.local_page;
+        Visibility {
+            docs: MultitrackDocs.visibility;
+            option: multitrack_defaults.visibility;
         }
     }
 }

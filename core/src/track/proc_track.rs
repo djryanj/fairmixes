@@ -26,7 +26,8 @@ use crate::{
     ProcMultitrack,
     ProcTheme,
     SortDirection,
-    TrackOrder
+    TrackOrder,
+    Visibility
 };
 
 /// A preprocessed track (transformed from the original [Track]).
@@ -37,7 +38,6 @@ pub struct ProcTrack {
     pub audio: Option<ProcAudio>,
     pub copy_link: bool,
     pub cover: Option<ProcCover>,
-    pub discoverable: bool,
     pub download_access: DownloadAccessBundle,
     pub embedding: bool,
     pub external_page: Option<String>,
@@ -46,7 +46,6 @@ pub struct ProcTrack {
     pub extras_label: Option<String>,
     pub homepage: bool,
     pub links: Vec<Link>,
-    pub local_page: bool,
     pub more: Option<HtmlAndStripped>,
     pub more_label: Option<String>,
     pub number: Option<ProcTrackNumber>,
@@ -60,8 +59,8 @@ pub struct ProcTrack {
     pub synopsis: Option<String>,
     pub theme: ProcTheme,
     pub title: String,
-    pub unlisted: bool,
-    pub updated: Option<DateTime<Utc>>
+    pub updated: Option<DateTime<Utc>>,
+    pub visibility: Visibility
 }
 
 #[derive(Clone, Debug, Deserialize, Serialize)]
@@ -248,12 +247,6 @@ impl ProcTrack {
         }
     }
 
-    /// Whether the track is non-unlisted, discoverable and has a local page
-    /// that can be linked to
-    pub fn discoverable(&self) -> bool {
-        !self.unlisted && self.discoverable && self.local_page
-    }
-
     pub fn download_assets_available(&self) -> bool {
         self.audio
             .as_ref()
@@ -261,6 +254,14 @@ impl ProcTrack {
                 audio.assets.iter().any(|asset| asset.download)
             ) ||
         (self.extra_downloads.separate() && !self.extras.is_empty())
+    }
+
+    pub fn featured(&self) -> bool {
+        self.visibility.featured()
+    }
+
+    pub fn public(&self) -> bool {
+        self.visibility.public()
     }
 
     /// Whether there is audio and whether it may be streamed
@@ -291,6 +292,10 @@ impl ProcTrack {
             ProcTrackOrder::UpdatedAsc => (ProcTrack::cmp_updated_or_published_then_title, Asc),
             ProcTrackOrder::UpdatedDesc => (ProcTrack::cmp_updated_or_published_then_title, Desc)
         }
+    }
+
+    pub fn unlisted(&self) -> bool {
+        self.visibility.unlisted()
     }
 }
 

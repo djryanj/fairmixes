@@ -163,7 +163,7 @@ pub fn artist_html(
         None => String::new()
     };
 
-    let name_unlisted = if artist.unlisted {
+    let name_unlisted = if artist.unlisted() {
         format!("{artist_name_escaped} {}", unlisted_badge(build))
     } else {
         artist_name_escaped.clone()
@@ -209,7 +209,7 @@ pub fn artist_html(
         {r_more}
     "##);
 
-    if artist.unlisted {
+    if artist.unlisted() {
         layout.no_indexing();
     }
 

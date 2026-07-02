@@ -83,7 +83,7 @@ function appendArtist(artist) {
     aImage.tabIndex = -1;
     aImage.appendChild(imageArtist);
 
-    aText.dataset.discoverable = 'true';
+    aText.dataset.featured = 'true';
     aText.textContent = artist.name;
 
     const details = document.createElement('div');
@@ -117,7 +117,7 @@ function appendCatalog(catalog) {
     aImage.tabIndex = -1;
     aImage.appendChild(imgCatalog);
 
-    aText.dataset.discoverable = 'true';
+    aText.dataset.featured = 'true';
     aText.textContent = catalog.title;
 
     const details = document.createElement('div');
@@ -152,7 +152,7 @@ function appendMultitrack(multitrack) {
     aImage.tabIndex = -1;
     aImage.appendChild(imgMultitrack);
 
-    aText.dataset.discoverable = 'true';
+    aText.dataset.featured = 'true';
     aText.textContent = multitrack.title;
 
     const details = document.createElement('div');
@@ -200,7 +200,7 @@ function appendTrack(track, imgMultitrack) {
     aImage.tabIndex = -1;
     aImage.appendChild(imgTrack);
 
-    aTitle.dataset.discoverable = 'true';
+    aTitle.dataset.featured = 'true';
     aTitle.textContent = track.title;
 
     const details = document.createElement('div');
@@ -314,7 +314,7 @@ searchField.addEventListener('input', () => {
         let shown = 0;
 
         for (const element of browseResults.children) {
-            const title = element.querySelector('[data-discoverable]').textContent;
+            const title = element.querySelector('[data-featured]').textContent;
             const display = regexp.test(title);
             element.style.setProperty('display', display ? null : 'none');
             if (display) { shown += 1; }

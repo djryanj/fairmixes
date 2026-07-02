@@ -38,6 +38,7 @@ use crate::{
     TrackNumbering,
     TrackOrder,
     UrlSeed,
+    Visibility,
     Waveforms,
     YesBool
 };
@@ -610,6 +611,17 @@ impl ToManifest for Vec<String> {
         }
 
         out
+    }
+}
+
+impl ToManifest for Visibility {
+    fn to_manifest(
+        &self,
+        key: &str,
+        scope_prefix: &str
+    ) -> String {
+        let str_slice: &str = self.into();
+        format!("{scope_prefix}{key}: {str_slice}")
     }
 }
 

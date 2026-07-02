@@ -43,7 +43,6 @@ pub fn bind(editor_window: &EditorWindow) {
             SettingId::CoverDescription => SubpaneType::Cover,
             SettingId::DisableFaircampSignature => SubpaneType::Advanced,
             SettingId::DisableFavicon => SubpaneType::AssetsAndMetadata,
-            SettingId::Discoverable => SubpaneType::Visibility,
             SettingId::DownloadAccess => SubpaneType::Downloads,
             SettingId::DownloadCodes => SubpaneType::Downloads,
             SettingId::DownloadFormats => SubpaneType::Downloads,
@@ -59,7 +58,6 @@ pub fn bind(editor_window: &EditorWindow) {
             SettingId::ImageDescription => SubpaneType::Image,
             SettingId::Language => SubpaneType::General,
             SettingId::Links => SubpaneType::Links,
-            SettingId::LocalPage => SubpaneType::Visibility,
             SettingId::M3u => SubpaneType::FeedsAndPlaylists,
             SettingId::Metadata => SubpaneType::AssetsAndMetadata,
             SettingId::More => SubpaneType::SynopsisAndMore,
@@ -67,7 +65,6 @@ pub fn bind(editor_window: &EditorWindow) {
             SettingId::Name => SubpaneType::General,
             SettingId::Number => SubpaneType::General,
             SettingId::Numbering => SubpaneType::General,
-            SettingId::Offline => SubpaneType::Visibility,
             SettingId::Order => SubpaneType::General,
             SettingId::PaymentInfo => SubpaneType::Downloads,
             SettingId::Permalink => SubpaneType::General,
@@ -98,10 +95,10 @@ pub fn bind(editor_window: &EditorWindow) {
             SettingId::ThemeRoundCorners => SubpaneType::Theme,
             SettingId::ThemeWaveforms => SubpaneType::Theme,
             SettingId::Title => SubpaneType::General,
-            SettingId::Unlisted => SubpaneType::Visibility,
             SettingId::UnlockInfo => SubpaneType::Downloads,
             SettingId::Updated => SubpaneType::General,
-            SettingId::UrlSeed => SubpaneType::Advanced
+            SettingId::UrlSeed => SubpaneType::Advanced,
+            SettingId::Visibility => SubpaneType::Visibility
         }
     });
 }

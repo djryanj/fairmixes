@@ -8,7 +8,6 @@ import {
     Cover,
     CoverDescription,
     DateField,
-    Discoverable,
     DownloadAccess,
     DownloadCodes,
     DownloadFormats,
@@ -21,11 +20,9 @@ import {
     Field,
     Homepage,
     Links,
-    LocalPage,
     M3UPlaylist,
     More,
     MoreLabel,
-    Offline,
     Order,
     PaymentInfo,
     Permalink,
@@ -36,9 +33,9 @@ import {
     Released,
     Synopsis,
     Title,
-    Unlisted,
     UnlockInfo,
-    Updated
+    Updated,
+    Visibility
 } from "form.slint";
 import { SubpaneType } from "model.slint";
 import { Pane, PaneInner } from "pane.slint";
@@ -93,6 +90,7 @@ export component MultitrackSettings inherits Pane {
 
         ExternalPage {
             docs: MultitrackDocs.external_page;
+            explainer: @tr("Provide a URL to always link the release to an external page");
             option: EditorState.multitrack.locals.external_page;
         }
 
@@ -229,29 +227,14 @@ export component MultitrackSettings inherits Pane {
 
     // Visibility
     if EditorState.active_subpane == SubpaneType.Visibility : PaneInner {
-        Offline {
-            docs: MultitrackDocs.offline;
-            option: EditorState.multitrack.locals.offline;
-        }
-
-        Unlisted {
-            docs: MultitrackDocs.unlisted;
-            option: EditorState.multitrack.locals.unlisted;
-        }
-
         Homepage {
             docs: MultitrackDocs.homepage;
             option: EditorState.multitrack.locals.homepage;
         }
 
-        Discoverable {
-            docs: MultitrackDocs.discoverable;
-            option: EditorState.multitrack.locals.discoverable;
-        }
-
-        LocalPage {
-            docs: MultitrackDocs.local_page;
-            option: EditorState.multitrack.locals.local_page;
+        Visibility {
+            docs: MultitrackDocs.visibility;
+            option: EditorState.multitrack.locals.visibility;
         }
     }
 }

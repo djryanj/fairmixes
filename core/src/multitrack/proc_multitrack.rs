@@ -19,7 +19,8 @@ use crate::{
     ProcPodcastMeta,
     ProcTheme,
     ProcTrack,
-    ProcTrackOrder
+    ProcTrackOrder,
+    Visibility
 };
 
 /// A preprocessed multitrack release (transformed from the original [Multitrack]).
@@ -36,7 +37,6 @@ pub struct ProcMultitrack {
     pub asset_basename: String,
     pub copy_link: bool,
     pub cover: Option<ProcCover>,
-    pub discoverable: bool,
     pub download_access: DownloadAccessBundle,
     pub embedding: bool,
     pub external_page: Option<String>,
@@ -49,11 +49,9 @@ pub struct ProcMultitrack {
     pub feeds: ProcFeeds,
     pub homepage: bool,
     pub links: Vec<Link>,
-    pub local_page: bool,
     pub m3u: bool,
     pub more: Option<HtmlAndStripped>,
     pub more_label: Option<String>,
-    pub offline: bool,
     pub order: ProcTrackOrder,
     pub permalink: String,
     pub platform_integration: PlatformIntegration,
@@ -66,8 +64,8 @@ pub struct ProcMultitrack {
     pub theme: ProcTheme,
     pub title: String,
     pub tracks: Vec<ProcTrack>,
-    pub unlisted: bool,
-    pub updated: Option<DateTime<Utc>>
+    pub updated: Option<DateTime<Utc>>,
+    pub visibility: Visibility
 }
 
 impl ProcMultitrack {
@@ -77,7 +75,7 @@ impl ProcMultitrack {
     pub fn any_streamable_audio(&self) -> bool {
         self.tracks
             .iter()
-            .any(|track| !track.unlisted && track.streamable())
+            .any(|track| track.public() && track.streamable())
     }
 
     /// Whether there is at least a single track that is not unlisted and has
@@ -85,12 +83,29 @@ impl ProcMultitrack {
     pub fn any_speed_controls(&self) -> bool {
         self.tracks
             .iter()
-            .any(|track| !track.unlisted && track.speed_controls)
+            .any(|track| track.public() && track.speed_controls)
     }
 
     pub fn download_assets_available(&self) -> bool {
         !self.archives.is_empty() ||
         (self.extra_downloads.enabled() && !self.extras.is_empty())
+    }
+
+    pub fn featured(&self) -> bool {
+        matches!(self.visibility, Visibility::Featured)
+    }
+
+    pub fn featured_tracks_in_track_order(&self) -> Vec<ProcTrack> {
+        let mut featured_tracks = self.tracks
+            .iter()
+            .filter(|track| track.featured())
+            .map(|track| track.clone())
+            .collect::<Vec<ProcTrack>>();
+
+        let (comparison, direction) = ProcTrack::track_order_comparison_and_direction(self.order);
+        featured_tracks.sort_by(|a, b| comparison(a, b, direction));
+
+        featured_tracks
     }
 
     pub fn longest_track_duration(&self) -> f32 {
@@ -105,10 +120,14 @@ impl ProcMultitrack {
         longest_track_duration
     }
 
+    pub fn public(&self) -> bool {
+        self.visibility.public()
+    }
+
     pub fn public_tracks_unsorted(&self) -> Vec<ProcTrack> {
         self.tracks
             .iter()
-            .filter(|track| !track.unlisted)
+            .filter(|track| track.public())
             .map(|track| track.clone())
             .collect::<Vec<ProcTrack>>()
     }
@@ -126,25 +145,6 @@ impl ProcMultitrack {
         public_tracks.sort_by(|a, b| comparison(a, b, direction));
 
         public_tracks
-    }
-
-    /// Whether the multitrack is non-unlisted, discoverable and has a local page
-    /// that can be linked to
-    pub fn discoverable(&self) -> bool {
-        !self.unlisted && self.discoverable && self.local_page
-    }
-
-    pub fn discoverable_tracks_in_track_order(&self) -> Vec<ProcTrack> {
-        let mut discoverable_tracks = self.tracks
-            .iter()
-            .filter(|track| !track.unlisted && track.discoverable)
-            .map(|track| track.clone())
-            .collect::<Vec<ProcTrack>>();
-
-        let (comparison, direction) = ProcTrack::track_order_comparison_and_direction(self.order);
-        discoverable_tracks.sort_by(|a, b| comparison(a, b, direction));
-
-        discoverable_tracks
     }
 
     /// Returns true if there is at least one track on this release on
@@ -185,5 +185,9 @@ impl ProcMultitrack {
         }
 
         false
+    }
+
+    pub fn unlisted(&self) -> bool {
+        self.visibility.unlisted()
     }
 }

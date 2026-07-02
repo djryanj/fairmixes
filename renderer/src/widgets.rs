@@ -59,7 +59,7 @@ pub enum Truncation {
     Pass,
     Truncate {
         max_chars: usize,
-        others_link: Option<String>
+        others_link: String
     }
 }
 
@@ -136,7 +136,7 @@ pub fn compact_release_identifier(
 
     let artists_truncation = Truncation::Truncate {
         max_chars: 40,
-        others_link: Some(format!("{multitrack_prefix}{index_html_suffix}#more"))
+        others_link: format!("{multitrack_prefix}{index_html_suffix}#more")
     };
     let artists = list_multitrack_artists(
         build,
@@ -184,7 +184,7 @@ pub fn compact_track_identifier(
 
     let artists_truncation = Truncation::Truncate {
         max_chars: 40,
-        others_link: Some(format!("{track_prefix}{index_html_suffix}#more"))
+        others_link: format!("{track_prefix}{index_html_suffix}#more")
     };
 
     let artists = list_track_artists(
@@ -236,7 +236,7 @@ pub fn copy_button(content_key: &str, content_value: &str, label: &str) -> Strin
 
 pub fn cover_tile_image(
     cover: &Option<ProcCover>,
-    href: Option<&str>,
+    href: &str,
     prefix: Prefix
 ) -> String {
     match cover {
@@ -260,25 +260,21 @@ pub fn cover_tile_image(
 
             // TODO: Re-evaluate if the 'sizes' attribute still reflects
             // circumstances of the current layout
-            let img = formatdoc!(r#"
-                <img
-                    {alt}
-                    loading="lazy"
-                    sizes="
-                        (min-width: 60rem) 20rem,
-                        (min-width: 30rem) calc((100vw - 4rem) * 0.333),
-                        (min-width: 15rem) calc((100vw - 3rem) * 0.5),
-                        calc(100vw - 2rem)
-                    "
-                    src="{src}"
-                    srcset="{srcset}">
-            "#);
-
-            if let Some(href) = href {
-                format!(r#"<a {aria_hidden} href="{href}">{img}</a>"#)
-            } else {
-                format!(r#"<span {aria_hidden}>{img}</span>"#)
-            }
+            format!(r#"
+                <a {aria_hidden} href="{href}">
+                    <img
+                        {alt}
+                        loading="lazy"
+                        sizes="
+                            (min-width: 60rem) 20rem,
+                            (min-width: 30rem) calc((100vw - 4rem) * 0.333),
+                            (min-width: 15rem) calc((100vw - 3rem) * 0.5),
+                            calc(100vw - 2rem)
+                        "
+                        src="{src}"
+                        srcset="{srcset}">
+                </a>
+            "#)
         }
         None => {
             // TODO: Implement cover-less tracks/releases (= css only cover "frame" or such)
@@ -427,64 +423,35 @@ pub fn list_multitrack_artists(
         }
     });
 
-    let mut truncatable_items: Vec<TruncatableMarkup> = Vec::new();
+    let truncatable_items = artists_sorted
+        .iter()
+        .map(|artist| {
+            let name_length = artist.name().chars().count();
+            let name_escaped = html_escape_outside_attribute(artist.name());
 
-    for artist in &artists_sorted {
-        let name_length = artist.name().chars().count();
-        let name_escaped = html_escape_outside_attribute(artist.name());
+            let name_markup = if artist.public() {
+                if let Some(link) = &artist.external_page() {
+                    // Linked to external page
+                    format!(r#"<a href="{link}" target="_blank">{name_escaped}</a>"#)
+                } else if artist.homepage() {
+                    // Linked to homepage
+                    format!(r#"<a href="{root_prefix}.{index_suffix}">{name_escaped}</a>"#)
+                } else {
+                    // Linked to permalink
+                    let permalink = artist.permalink().unwrap();
+                    format!(r#"<a href="{root_prefix}{permalink}{index_suffix}">{name_escaped}</a>"#)
+                }
+            } else {
+                // Plain, unlinked representation
+                name_escaped
+            };
 
-        if !artist.unlisted() {
-            if let Some(link) = &artist.external_page() {
-                let external_artist_link = format!(r#"<a href="{link}" target="_blank">{name_escaped}</a>"#);
-
-                let truncatable_markup = TruncatableMarkup {
-                    name_length,
-                    name_markup: external_artist_link
-                };
-
-                truncatable_items.push(truncatable_markup);
-
-                continue;
+            TruncatableMarkup {
+                name_length,
+                name_markup
             }
-
-            if artist.homepage() {
-                let index_link = format!(r#"<a href="{root_prefix}.{index_suffix}">{name_escaped}</a>"#);
-
-                let truncatable_markup = TruncatableMarkup {
-                    name_length,
-                    name_markup: index_link
-                };
-
-                truncatable_items.push(truncatable_markup);
-
-                continue;
-            }
-
-            if artist.local_page() {
-                let permalink = artist.permalink().unwrap();
-
-                let artist_link = format!(r#"<a href="{root_prefix}{permalink}{index_suffix}">{name_escaped}</a>"#);
-
-                let truncatable_markup = TruncatableMarkup {
-                    name_length,
-                    name_markup: artist_link
-                };
-
-                truncatable_items.push(truncatable_markup);
-
-                continue;
-            }
-        }
-
-        // Fall back to plain representation
-
-        let truncatable_markup = TruncatableMarkup {
-            name_length,
-            name_markup: name_escaped
-        };
-
-        truncatable_items.push(truncatable_markup);
-    }
+        })
+        .collect::<Vec<_>>();
 
     truncate_artist_list(
         build,
@@ -523,64 +490,35 @@ pub fn list_track_artists(
         }
     });
 
-    let mut truncatable_items: Vec<TruncatableMarkup> = Vec::new();
+    let truncatable_items = track_artists_sorted
+        .iter()
+        .map(|artist| {
+            let name_length = artist.name().chars().count();
+            let name_escaped = html_escape_outside_attribute(artist.name());
 
-    for artist in &track_artists_sorted {
-        let name_length = artist.name().chars().count();
-        let name_escaped = html_escape_outside_attribute(artist.name());
+            let name_markup = if artist.public() {
+                if let Some(link) = &artist.external_page() {
+                    // Linked to external page
+                    format!(r#"<a href="{link}" target="_blank">{name_escaped}</a>"#)
+                } else if artist.homepage() {
+                    // Linked to homepage
+                    format!(r#"<a href="{root_prefix}.{index_suffix}">{name_escaped}</a>"#)
+                } else {
+                    // Linked to permalink
+                    let permalink = artist.permalink().unwrap();
+                    format!(r#"<a href="{root_prefix}{permalink}{index_suffix}">{name_escaped}</a>"#)
+                }
+            } else {
+                // Plain, unlinked representation
+                name_escaped
+            };
 
-        if !artist.unlisted() {
-            if let Some(link) = &artist.external_page() {
-                let external_artist_link = format!(r#"<a href="{link}" target="_blank">{name_escaped}</a>"#);
-
-                let truncatable_markup = TruncatableMarkup {
-                    name_length,
-                    name_markup: external_artist_link
-                };
-
-                truncatable_items.push(truncatable_markup);
-
-                continue;
+            TruncatableMarkup {
+                name_length,
+                name_markup
             }
-
-            if artist.homepage() {
-                let index_link = format!(r#"<a href="{root_prefix}.{index_suffix}">{name_escaped}</a>"#);
-
-                let truncatable_markup = TruncatableMarkup {
-                    name_length,
-                    name_markup: index_link
-                };
-
-                truncatable_items.push(truncatable_markup);
-
-                continue;
-            }
-
-            if artist.local_page() {
-                let permalink = artist.permalink().unwrap();
-
-                let artist_link = format!(r#"<a href="{root_prefix}{permalink}{index_suffix}">{name_escaped}</a>"#);
-
-                let truncatable_markup = TruncatableMarkup {
-                    name_length,
-                    name_markup: artist_link
-                };
-
-                truncatable_items.push(truncatable_markup);
-
-                continue;
-            }
-        }
-
-        // Fall back to plain representation
-
-        let truncatable_markup = TruncatableMarkup {
-            name_length,
-            name_markup: name_escaped
-        };
-
-        truncatable_items.push(truncatable_markup);
-    }
+        })
+        .collect::<Vec<_>>();
 
     truncate_artist_list(
         build,
@@ -733,9 +671,9 @@ pub fn releases(
                     let multitrack_url;
 
                     if let Some(url) = &multitrack.external_page {
-                        multitrack_artists_url = Some(url.clone());
-                        multitrack_url = Some(url.clone());
-                    } else if multitrack.local_page {
+                        multitrack_artists_url = url.clone();
+                        multitrack_url = url.clone();
+                    } else {
                         let local_url = if multitrack.homepage {
                             let index_html_suffix = index_html_suffix(site);
                             format!("{root_prefix}{index_html_suffix}")
@@ -743,11 +681,8 @@ pub fn releases(
                             format!("{root_prefix}{multitrack_permalink}{index_suffix}")
                         };
 
-                        multitrack_artists_url = Some(format!("{local_url}#more"));
-                        multitrack_url = Some(local_url);
-                    } else {
-                        multitrack_artists_url = None;
-                        multitrack_url = None;
+                        multitrack_artists_url = format!("{local_url}#more");
+                        multitrack_url = local_url;
                     };
 
                     let artists = if site.artist_attribution {
@@ -774,22 +709,16 @@ pub fn releases(
 
                     let cover = cover_tile_image(
                         &multitrack.cover,
-                        multitrack_url.as_deref(),
+                        &multitrack_url,
                         Prefix(&multitrack_prefix)
                     );
 
                     let title_escaped = html_escape_outside_attribute(&multitrack.title);
 
-                    let title = if let Some(url) = multitrack_url {
-                        format!(r#"<a href="{url}">{title_escaped}</a>"#)
-                    } else {
-                        format!(r#"<span>{title_escaped}</span>"#)
-                    };
-
                     formatdoc!(r#"
                         <div class="release">
                             {cover}
-                            {title}
+                            <a href="{multitrack_url}">{title_escaped}</a>
                             {artists}
                         </div>
                     "#)
@@ -801,9 +730,9 @@ pub fn releases(
                     let track_url;
 
                     if let Some(url) = &track.external_page {
-                        track_artists_url = Some(url.clone());
-                        track_url = Some(url.clone());
-                    } else if track.local_page {
+                        track_artists_url = url.clone();
+                        track_url = url.clone();
+                    } else {
                         let local_url = if track.homepage {
                             let index_html_suffix = index_html_suffix(site);
                             format!("{root_prefix}{index_html_suffix}")
@@ -811,11 +740,8 @@ pub fn releases(
                             format!("{root_prefix}{track_permalink}{index_suffix}")
                         };
 
-                        track_artists_url = Some(format!("{local_url}#more"));
-                        track_url = Some(local_url);
-                    } else {
-                        track_artists_url = None;
-                        track_url = None;
+                        track_artists_url = format!("{local_url}#more");
+                        track_url = local_url;
                     };
 
                     let artists = if site.artist_attribution {
@@ -842,22 +768,16 @@ pub fn releases(
 
                     let cover = cover_tile_image(
                         &track.cover,
-                        track_url.as_deref(),
+                        &track_url,
                         Prefix(&track_prefix)
                     );
 
                     let title_escaped = html_escape_outside_attribute(&track.title);
 
-                    let title = if let Some(url) = track_url {
-                        format!(r#"<a href="{url}">{title_escaped}</a>"#)
-                    } else {
-                        format!(r#"<span>{title_escaped}</span>"#)
-                    };
-
                     formatdoc!(r#"
                         <div class="release">
                             {cover}
-                            {title}
+                            <a href="{track_url}">{title_escaped}</a>
                             {artists}
                         </div>
                     "#)
@@ -1023,11 +943,7 @@ pub fn truncate_artist_list(
                 .map(|item| item.name_markup).collect::<Vec<String>>()
                 .join(", ");
 
-            let html = if let Some(url) = &others_link {
-                build.locale.translations.xxx_and_others_link(&r_items, url)
-            } else {
-                build.locale.translations.xxx_and_others(&r_items)
-            };
+            let html = build.locale.translations.xxx_and_others(&r_items, &others_link);
 
             return TruncatedList {
                 html,

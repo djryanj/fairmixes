@@ -65,19 +65,6 @@ single releases or groups of releases in their manifests.
 copy_link: disabled
 ```
 
-## catalog.discoverable @defaultable @setting
-
-```eno
-discoverable: no
-```
-
-Whether this catalog page should be directly discoverable in the browse/search
-navigation (default `yes`).
-
-For catalogs this setting is almost identical to [ref:unlisted], except that
-unlisted catalog pages feature an `Unlisted` badge, conveying to visitors
-that your intent is for them to not openly share the page with everyone.
-
 ## catalog.external_page @setting
 
 ```eno
@@ -85,7 +72,9 @@ external_page: https://example.com
 ```
 
 With this option set, the catalog is linked to an external page wherever it
-appears on the faircamp site (instead of to its own local page).
+appears on the faircamp site (which technically is only in the browse/search
+navigation right now). The catalog page itself is not generated in that case,
+or rather: It becomes a redirect to the external page.
 
 ## catalog.feeds @defaultable @setting
 
@@ -293,17 +282,6 @@ specifically refers to the type of content you are providing there, the
 `more_label` field allows you to do that. Some typical examples of custom
 labels one might use in the context of the catalog homepage: "About",
  "Biography", "Artist Statement", "Read on", "Artist roster" etc.
-
-
-## catalog.offline @setting
-
-```eno
-offline
-```
-
-Sets this catalog as offline. No page will be rendered for it, it won't be
-discoverable through the navigation, and no files for this catalog will be
-written to the build directory at all.
 
 ## catalog.permalink @setting
 
@@ -645,18 +623,6 @@ The title for the catalog.
 title: My music
 ```
 
-## catalog.unlisted @setting
-
-By including an `unlisted` flag in the catalog manifest you can configure the
-catalog to be generally present in the built site, but not publicly
-referenced anywhere. In other words, visitors will only be able to open an
-unlisted catalog page if they know the permalink. This is potentially
-interesting to catalog various releases for friends or collaborators only.
-
-```eno
-unlisted
-```
-
 ## catalog.updated @setting
 
 ```eno
@@ -669,3 +635,23 @@ consumers.
 
 Also see the related [ref:published] setting – Date/time when this catalog was
 first published on the faircamp site.
+
+## catalog.visibility @defaultable @setting
+
+```eno
+visibility: featured
+```
+
+Controls the visibility level of this catalog (default: `featured`).
+
+Available options:
+- `featured` (default) – The catalog is openly accessible and included in the
+  browse/search navigation
+- `public` – The catalog is openly accessible, but excluded from the
+  browse/search navigation
+- `unlisted` – The catalog is not linked to anywhere, visitors need to know and
+  directly enter the URL to get to its page.
+- `offline` – The catalog is entirely omitted when generating the site and does
+  not appear anywhere on it
+
+

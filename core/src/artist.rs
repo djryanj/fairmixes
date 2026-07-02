@@ -34,6 +34,7 @@ use crate::{
     ThemePaint,
     UnrecognizedSettingError,
     UpdateError,
+    Visibility,
     Waveforms
 };
 
@@ -153,14 +154,6 @@ impl Artist {
         self.source_path.final_dir_unchecked()
     }
 
-    pub fn discoverable(&self) -> bool {
-        self.manifest.settings.discoverable
-            .value()
-            .or(self.default_chains.discoverable.closest())
-            .map(|yes_bool| yes_bool.into())
-            .unwrap_or(true)
-    }
-
     pub fn local_error_count(&self) -> usize {
         let mut count = 0;
         count += self.dir_errors.len();
@@ -233,14 +226,6 @@ impl Artist {
             .unwrap_or(&[])
     }
 
-    pub fn local_page(&self) -> bool {
-        self.manifest.settings.local_page
-            .value()
-            .or(self.default_chains.local_page.closest())
-            .map(|yes_bool| yes_bool.into())
-            .unwrap_or(true)
-    }
-
     /// Whether an m3u playlist should be generated and provided for the
     /// artist
     pub fn m3u(&self) -> bool {
@@ -249,6 +234,12 @@ impl Artist {
             .or(self.default_chains.m3u.closest())
             .map(|enabled_bool| enabled_bool.into())
             .unwrap_or(false)
+    }
+
+    pub fn manifest_path(&self, context: &Context) -> PathBuf {
+        context.site_dir
+            .join(self.source_path.filesystem_relative())
+            .join("artist.eno")
     }
 
     pub fn more(&self) -> Option<&String> {
@@ -288,7 +279,11 @@ impl Artist {
     }
 
     pub fn offline(&self) -> bool {
-        self.manifest.settings.offline.is_set() || false
+        self.visibility().offline()
+    }
+
+    pub fn online(&self) -> bool {
+        self.visibility().online()
     }
 
     /// Returns either the manually specified permalink from the manifest, or
@@ -419,6 +414,18 @@ impl Artist {
         Ok(Arc::new(artist))
     }
 
+    /// Regenerates the in-memory content (= stored eno markup) of the
+    /// manifest, but notably does not write the manifest file to disk.
+    pub fn regenerate_manifest_in_memory(&mut self) -> Result<(), UpdateError> {
+        if self.manifest.syntax_error.is_some() {
+            return Err(UpdateError::InvalidManifest);
+        }
+
+        self.manifest.regenerate();
+
+        Ok(())
+    }
+
     pub fn synopsis(&self) -> Option<&String> {
         self.manifest.settings.synopsis.value()
             .map(|multiline_string| &multiline_string.content)
@@ -479,7 +486,7 @@ impl Artist {
     }
 
     pub fn unlisted(&self) -> bool {
-        self.manifest.settings.unlisted.is_set() || false
+        self.visibility().unlisted()
     }
 
     pub fn update_descendant_from_filesystem<R: Reporter>(
@@ -520,24 +527,6 @@ impl Artist {
                 )?;
             }
         }
-
-        Ok(())
-    }
-
-    pub fn manifest_path(&self, context: &Context) -> PathBuf {
-        context.site_dir
-            .join(self.source_path.filesystem_relative())
-            .join("artist.eno")
-    }
-
-    /// Regenerates the in-memory content (= stored eno markup) of the
-    /// manifest, but notably does not write the manifest file to disk.
-    pub fn regenerate_manifest_in_memory(&mut self) -> Result<(), UpdateError> {
-        if self.manifest.syntax_error.is_some() {
-            return Err(UpdateError::InvalidManifest);
-        }
-
-        self.manifest.regenerate();
 
         Ok(())
     }
@@ -585,6 +574,14 @@ impl Artist {
 
     pub fn updated(&self) -> Option<DateTime<Utc>> {
         self.manifest.settings.updated.value().copied()
+    }
+
+    pub fn visibility(&self) -> Visibility {
+        self.manifest.settings.visibility
+            .value()
+            .or(self.default_chains.visibility.closest())
+            .copied()
+            .unwrap_or_default()
     }
 
     /// Writes the manifest to disk using the latest loaded (or re-generated)

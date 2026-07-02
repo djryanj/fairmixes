@@ -152,21 +152,6 @@ An inline example:
 cover_description: A photograph of a cat, tiptoeing over modular synthesizer panels
 ```
 
-## multitrack.discoverable @defaultable @setting
-
-```eno
-discoverable: no
-```
-
-Whether this multitrack should be directly discoverable in the browse/search
-navigation (default `yes`).
-
-This can be understood as a softer version of [ref:unlisted]: An unlisted
-multitrack will not be listed anywhere, not even on the page of an artist
-that (co-)authored it. Non-discoverable multitracks will still be publicly
-listed on the pages of their artists. They are just not directly discoverable
-by themselves.
-
 ## multitrack.download_access @defaultable @setting
 
 By default your visitors can only *stream* your releases.
@@ -366,8 +351,9 @@ embedding: enabled
 external_page: https://example.com
 ```
 
-With this option set, the multitrack is always linked to an external page
-wherever it appears on the faircamp site (instead of to its own local page).
+With this option set, the multitrack is linked to an external page wherever it
+appears on the faircamp site. The multitrack page itself is not generated in
+that case, or rather: It becomes a redirect to the external page.
 
 ## multitrack.extra_downloads @defaultable @setting
 
@@ -543,16 +529,6 @@ specifically refers to the type of content you are providing there, the
 `more_label` field allows you to do that. Some typical examples of custom
 labels one might use in the context of a release: "Details", "Liner Notes",
 "Staff", "Lyrics", "About" etc.
-
-## multitrack.offline @setting
-
-```eno
-offline
-```
-
-Sets this multitrack release as offline. No page will be rendered for it, it
-won't be discoverable through the navigation, and no files for this
-multitrack release will be written to the build directory at all.
 
 ## multitrack.order @defaultable @setting
 
@@ -1055,18 +1031,6 @@ option.
 title: Ape Affairs (Bonus Track Edition)
 ```
 
-## multitrack.unlisted @setting
-
-By including an `unlisted` flag in the release manifest you can configure a
-release to be generally present in the built site, but not publicly
-referenced anywhere. In other words, visitors will only be able to open an
-unlisted release page if they know the permalink. This is potentially
-interesting to do a pre-release or such for friends or collaborators.
-
-```eno
-unlisted
-```
-
 ## multitrack.unlock_info @defaultable @setting
 
 In combination with the `code` setting of the [ref:download_access]
@@ -1096,3 +1060,26 @@ consumers.
 Also see these related settings:
 - [ref:published] – Date/time when this multitrack release was first published on the faircamp site.
 - [ref:released] – Date when this multitrack release was first released anywhere.
+
+## multitrack.visibility @defaultable @setting
+
+```eno
+visibility: featured
+```
+
+Controls the visibility level of this multitrack (default: `featured`).
+
+Available options:
+- `featured` (default) – The multitrack is openly accessible, listed everywhere and
+  included in the browse/search navigation
+- `public` – The multitrack is openly accessible, listed everywhere, but excluded
+  from the browse/search navigation
+- `unlisted` – The multitrack is not publicly listed anywhere, visitors need
+  to know and directly enter the URL to get to its page. Tracks within a
+  multitrack release automatically inherit this: If the multitrack is unlisted,
+  its tracks are only accessible through the multitrack page or by directly entering
+  their page address (which requires knowing it). You can also explicitly unlist a
+  track that is inside a multitrack, but that removes it from the track list and
+  download archives, which is a different form of unlisting.
+- `offline` – The multitrack is entirely omitted when generating the site and does
+  not appear anywhere on it

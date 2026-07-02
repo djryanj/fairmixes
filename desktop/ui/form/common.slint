@@ -178,20 +178,6 @@ export component Links inherits AttributesField {
     value_label: @tr("Url or anchor (e.g. 'https://example.com' or '#example')");
 }
 
-export component LocalPage inherits Select {
-    label: @tr("Local Page");
-
-    option_labels: [
-        @tr("Render a local page within the site"),
-        @tr("Disable page generation")
-    ];
-
-    option_values: [
-        "yes",
-        "no"
-    ];
-}
-
 export component M3UPlaylist inherits Select {
     label: @tr("M3U Playlist");
 
@@ -239,11 +225,6 @@ export component Numbering inherits Select {
         "roman",
         "roman-dotted"
     ];
-}
-
-export component Offline inherits Checkbox {
-    explainer: @tr("Entirely skip this entity when generating the site");
-    label: @tr("Offline");
 }
 
 export component Order inherits Select {
@@ -340,20 +321,6 @@ export component Released inherits Field {
     validation: FieldValidation.Date;
 }
 
-export component Discoverable inherits Select {
-    label: @tr("Discoverable");
-
-    option_labels: [
-        @tr("Include in the global browse/search navigation"),
-        @tr("Exclude from the global browse/search navigation")
-    ];
-
-    option_values: [
-        "yes",
-        "no"
-    ];
-}
-
 export component Streamable inherits Select {
     label: @tr("Streamable");
 
@@ -407,11 +374,6 @@ export component Title inherits Field {
     label: @tr("Title");
 }
 
-export component Unlisted inherits Checkbox {
-    explainer: @tr("Do no publicly link to this entity – viewing requires knowing the URL");
-    label: @tr("Unlisted");
-}
-
 export component UnlockInfo inherits MultilineField {
     label: @tr("Unlock Info");
 }
@@ -419,4 +381,22 @@ export component UnlockInfo inherits MultilineField {
 export component Updated inherits Field {
     label: @tr("Last Updated (here specifically)");
     validation: FieldValidation.DateTime;
+}
+
+export component Visibility inherits Select {
+    label: @tr("Visibility");
+
+    option_labels: [
+        @tr("Featured – openly accessible, included in browse/search"),
+        @tr("Public – openly accessible, excluded from browse/search"),
+        @tr("Unlisted – not listed anywhere, access requires knowing the URL"),
+        @tr("Offline – not included in the generated site")
+    ];
+
+    option_values: [
+        "featured",
+        "public",
+        "unlisted",
+        "offline"
+    ];
 }
