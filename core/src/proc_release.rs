@@ -59,6 +59,13 @@ impl ProcRelease {
         }
     }
 
+    pub fn public(&self) -> bool {
+        match self {
+            ProcRelease::Multitrack(multitrack) => multitrack.public(),
+            ProcRelease::Track(track) => track.public()
+        }
+    }
+
     pub fn released(&self) -> Option<NaiveDate> {
         match self {
             ProcRelease::Multitrack(multitrack) => multitrack.released,

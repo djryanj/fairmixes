@@ -147,52 +147,89 @@ impl ProcSite {
     pub fn ensure_homepage(&mut self) {
         // 1. If the homepage has already been explicitly set by the user, we
         // return immediately
+
         if self.artists.iter().any(|artist| artist.homepage) ||
             self.catalogs.iter().any(|catalog| catalog.homepage) ||
-            self.releases.iter().any(|release| release.homepage())
+            self.releases.iter().any(|release| {
+                match release {
+                    ProcRelease::Multitrack(multitrack) => {
+                        multitrack.homepage ||
+                        multitrack.tracks.iter().any(|track| track.homepage)
+                    }
+                    ProcRelease::Track(track) => {
+                        track.homepage
+                    }
+                }
+            })
         {
             return;
         }
 
-        // 2. If there is exactly one catalog, the catalog page becomes the
-        // homepage
-        if self.catalogs.len() == 1 {
-            self.catalogs[0].homepage = true;
-            return;
-        }
+        // 2. If there is exactly one public catalog, the catalog page becomes
+        // the homepage
 
-        // 3. If there is no catalog and exactly one release, the release page
-        // becomes the homepage
-        if self.catalogs.is_empty() && self.releases.len() == 1 {
-            match &mut self.releases[0] {
-                ProcRelease::Multitrack(multitrack) => {
-                    multitrack.homepage = true;
-                }
-                ProcRelease::Track(track) => {
-                    track.homepage = true;
-                }
+        let no_public_catalogs = {
+            let mut public_catalogs = self.public_catalogs_mutable();
+
+            if public_catalogs.len() == 1 {
+                public_catalogs[0].homepage = true;
+                return;
             }
 
-            return;
-        }
+            public_catalogs.is_empty()
+        };
 
-        // 4. If there is no catalog, only a single artist and multiple releases by only
-        // that artist, the artist page becomes the homepage
-        if self.catalogs.is_empty() && self.artists.len() == 1 {
-            let artist = &mut self.artists[0];
 
-            if self.releases.iter().all(|release| {
-                match release {
+        // 3. If there is no public catalog and exactly one public release, the release page
+        // becomes the homepage
+
+        if no_public_catalogs {
+            let mut public_releases = self.public_releases_mutable();
+
+            if public_releases.len() == 1 {
+                match &mut public_releases[0] {
                     ProcRelease::Multitrack(multitrack) => {
-                        multitrack.artists.contains(&artist.name)
+                        multitrack.homepage = true;
                     }
                     ProcRelease::Track(track) => {
-                        track.artists.contains(&artist.name)
+                        track.homepage = true;
                     }
                 }
-            }) {
-                artist.homepage = true;
+
                 return;
+            }
+        }
+
+        // 4. If there is no public catalog, only a single public artist and
+        // multiple public releases by only that artist, the artist page
+        // becomes the homepage
+
+        if no_public_catalogs {
+            let public_artists = self.public_artists();
+
+            if public_artists.len() == 1 {
+                let artist = &public_artists[0];
+
+                if self.releases.iter().all(|release| {
+                    match release {
+                        ProcRelease::Multitrack(multitrack) => {
+                            multitrack.public() &&
+                            multitrack.artists.contains(&artist.name)
+                        }
+                        ProcRelease::Track(track) => {
+                            track.public() &&
+                            track.artists.contains(&artist.name)
+                        }
+                    }
+                }) {
+                    let artist = self.artists
+                        .iter_mut()
+                        .find(|artist| artist.public())
+                        .unwrap();
+
+                    artist.homepage = true;
+                    return;
+                }
             }
         }
 
@@ -379,6 +416,24 @@ impl ProcSite {
             })
     }
 
+    fn public_artists<'a>(
+        &'a self
+    ) -> Vec<&'a ProcArtist> {
+        self.artists
+            .iter()
+            .filter(|artist| artist.public())
+            .collect::<Vec<_>>()
+    }
+
+    fn public_catalogs_mutable<'a>(
+        &'a mut self
+    ) -> Vec<&'a mut ProcCatalog> {
+        self.catalogs
+            .iter_mut()
+            .filter(|catalog| catalog.public())
+            .collect::<Vec<_>>()
+    }
+
     /// All non-unlisted releases that are associated with the artist through
     /// a name or alias. With multitrack releases the artist can be a
     /// multitrack artist or an artist on one of the tracks inside the
@@ -464,6 +519,15 @@ impl ProcSite {
         public_releases.sort_by(|a, b| ProcRelease::cmp_released_then_title(a, b, Asc));
 
         public_releases
+    }
+
+    fn public_releases_mutable<'a>(
+        &'a mut self
+    ) -> Vec<&'a mut ProcRelease> {
+        self.releases
+            .iter_mut()
+            .filter(|release| release.public())
+            .collect::<Vec<_>>()
     }
 
     pub fn public_tracks_in_feed_order<'a>(

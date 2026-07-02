@@ -45,4 +45,8 @@ impl ProcCatalog {
     pub fn featured(&self) -> bool {
         self.visibility.featured()
     }
+
+    pub fn public(&self) -> bool {
+        self.visibility.public()
+    }
 }
