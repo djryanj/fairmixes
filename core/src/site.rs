@@ -495,7 +495,7 @@ impl Site {
             }
 
             if self.platform_integration_requested() {
-                not_generated.push("Platform integration tag metadata");
+                not_generated.push("Platform integration tag metadata (link previews and/or content embeds)");
             }
 
             if self.feeds_requested() {

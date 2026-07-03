@@ -8,6 +8,7 @@ use rfd::FileDialog;
 use sanitize_filename::sanitize;
 use slint::ComponentHandle;
 
+use faircamp_core::SUPPORTED_AUDIO_EXTENSIONS;
 use faircamp_util::deduplicate_filename;
 
 use crate::{
@@ -17,6 +18,7 @@ use crate::{
     EditorWindow
 };
 use crate::navigation_data;
+use crate::supported_audio_files_filter_label;
 
 pub fn bind_create_release_from_audio_files(
     editor_actions: &EditorActions,
@@ -30,10 +32,7 @@ pub fn bind_create_release_from_audio_files(
         let context = &gui_context.context;
 
         let files_option = FileDialog::new()
-            .add_filter(
-                "Supported audio (.aif|.aifc|.aiff|.alac|.flac|.mp3|.ogg|.opus|.wav)",
-                &["aif", "aifc", "aiff", "alac", "flac", "mp3", "ogg", "opus", "wav"]
-            )
+            .add_filter(supported_audio_files_filter_label(), SUPPORTED_AUDIO_EXTENSIONS)
             .pick_files();
 
         if let Some(absolute_paths) = files_option && !absolute_paths.is_empty() {

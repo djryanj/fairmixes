@@ -20,6 +20,7 @@ use slint::{
     Weak
 };
 
+use faircamp_core::SUPPORTED_IMAGE_EXTENSIONS;
 use faircamp_core::{
     Cache,
     Context,
@@ -74,6 +75,7 @@ use crate::open_url;
 use crate::persist;
 use crate::popup;
 use crate::preview;
+use crate::supported_image_files_filter_label;
 use crate::validation;
 use crate::watch;
 
@@ -323,7 +325,7 @@ fn activate_editor_window(
             let object_dir = site_dir.join(&id.source_path);
 
             let file_option = FileDialog::new()
-                .add_filter("Supported image (.gif|.jpg|.jpeg|.png|.webp)", &["gif", "jpg", "jpeg", "png", "webp"])
+                .add_filter(supported_image_files_filter_label(), SUPPORTED_IMAGE_EXTENSIONS)
                 .set_directory(&object_dir)
                 .pick_file();
 
@@ -414,7 +416,7 @@ fn activate_editor_window(
             let object_dir = site_dir.join(&source_path);
 
             let file_option = FileDialog::new()
-                .add_filter("Supported image (.gif|.jpg|.jpeg|.png|.webp)", &["gif", "jpg", "jpeg", "png", "webp"])
+                .add_filter(supported_image_files_filter_label(), SUPPORTED_IMAGE_EXTENSIONS)
                 .set_directory(&object_dir)
                 .pick_file();
 

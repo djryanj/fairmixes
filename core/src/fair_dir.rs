@@ -13,7 +13,7 @@ use crate::{
     SourcePath
 };
 
-const SUPPORTED_AUDIO_EXTENSIONS: &[&str] = &[
+pub const SUPPORTED_AUDIO_EXTENSIONS: &[&str] = &[
     "aif",
     "aifc",
     "aiff",
@@ -25,9 +25,8 @@ const SUPPORTED_AUDIO_EXTENSIONS: &[&str] = &[
     "wav"
 ];
 
-const SUPPORTED_IMAGE_EXTENSIONS: &[&str] = &[
+pub const SUPPORTED_IMAGE_EXTENSIONS: &[&str] = &[
     "gif",
-    "heif",
     "jpeg",
     "jpg",
     "png",

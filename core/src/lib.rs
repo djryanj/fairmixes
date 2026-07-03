@@ -157,6 +157,7 @@ pub use downloads::{DownloadAccess, DownloadAccessBundle};
 pub use error::Error;
 pub use external_url::ExternalUrl;
 pub use extra_downloads::ExtraDownloads;
+pub use fair_dir::{SUPPORTED_AUDIO_EXTENSIONS, SUPPORTED_IMAGE_EXTENSIONS};
 pub use feeds::{
     Feed,
     Feeds,

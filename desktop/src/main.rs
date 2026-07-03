@@ -28,6 +28,7 @@ mod site_bookmark;
 mod splash_image;
 mod to_editor;
 mod update;
+mod util;
 mod validation;
 mod watcher;
 
@@ -50,6 +51,10 @@ use to_editor::ToEditor;
 use watcher::WatcherBypass;
 use watcher::watch;
 use update::update;
+use util::{
+    supported_audio_files_filter_label,
+    supported_image_files_filter_label
+};
 
 use std::process::ExitCode;
 
