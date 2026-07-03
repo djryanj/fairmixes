@@ -7,11 +7,11 @@
 
 Settings that exist and work exactly the same way on different entities of a
 faircamp site can be assigned to all of them in a single, concise
-declaration, and these are called universal settings.
+declaration. These are called universal settings.
 
-For instance: Artists, catalogs, multitrack releases and tracks all share the
-same theme settings, therefore these settings can be assigned to all of them
-at once (as a default, usually at the site level) with such a declaration:
+For instance: Artists, catalogs, multitracks and tracks all share the same
+theme settings, therefore these settings can be assigned to all of them at
+once (as a default, usually at the site level) with such a declaration:
 
 ```eno
 *.theme.mode: dark
@@ -26,11 +26,11 @@ multitrack.theme.mode: dark
 track.theme.mode: dark
 ```
 
-## Universal scope varies per option
+## Universal scope varies per setting
 
 Some universal settings apply only to some entities, for instance only to
-multitrack releases and tracks, and some can take effect as a local and
-default setting at the same time. For instance, within a multitrack manifest:
+multitracks and tracks. Some can take effect as a local and default setting
+at the same time. For instance, within a multitrack manifest:
 
 ```eno
 *.download_formats:
@@ -52,11 +52,11 @@ track.download_formats:
 
 ... and it means:
 
-1. Set the download formats flac & opus for this multitrack release as a local setting
-2. Set the download formats flac & opus as a default setting for all tracks in this multitrack release
+1. Set the download formats flac & opus for this multitrack release (a local setting)
+2. Set the download formats flac & opus for all tracks in this multitrack release (a default setting)
 
-Consequently, the download formats can still be changed for specific tracks in
-the multitrack release by setting the [ref:track.download_formats] setting in
+The download formats can then still be changed for specific tracks in the
+multitrack release by setting the [ref:track.download_formats] setting in
 their respective manifests, each overriding the universal default setting.
 
 ## universal.artists @setting @universal
@@ -121,14 +121,6 @@ Universally declares the following settings:
 - [ref:artist.feeds]
 - [ref:catalog.feeds]
 - [ref:multitrack.feeds]
-
-## universal.local_page @setting @universal
-
-Universally declares the following settings:
-- [ref:artist.local_page]
-- [ref:catalog.local_page]
-- [ref:multitrack.local_page]
-- [ref:track.local_page]
 
 ## universal.m3u @setting @universal
 
@@ -247,3 +239,11 @@ Universally declares the following settings:
 - [ref:catalog.visibility]
 - [ref:multitrack.visibility]
 - [ref:track.visibility]
+
+Note that the declaration `*.visibility: unlisted` should be handled with care
+in the context of multitrack releases: Unlisting a multitrack
+(`multitrack.visibility: unlisted`) automatically makes the tracks inside it
+inherit the unlisted status already, excluding them from browse/search and
+any other public listings. Using `*.visibility: unlisted`, all tracks in a
+multitrack release are also unlisted from the multitrack itself, resulting in
+an empty multitrack, which is usually not what you want.

@@ -13,22 +13,22 @@ page, track page or even in an embedded track or multitrack player.
 Let's assume you just released your new album on your faircamp site at
 `https://example.com/new-album/` and want to point your followers to a slick
 guitar riff that starts 20 seconds into the third track. The following link
-will take people to the release page, automatically opening the player with
+will take people to the multitrack page, automatically opening the player with
 track number 3 at timecode 0:20:
 
 `https://example.com/new-album/#track=3&time=20s`
 
 Now let's assume you want to point some friends to an easteregg you placed way
-back towards the end (timecode 7:32) of the the outro track (number 11) of
-the same album. To link to this in the context of the track itself only, you
-take the track page (`https://example.com/new-album/11/`) and add a time
-parameter like this:
+back towards the end (timecode 7:32) of the the outro track of the same
+album. To link to this in the context of the track itself only, you take the
+track page (`https://example.com/example-track/`) and add a time parameter
+like this:
 
-`https://example.com/new-album/11/#time=7m32s`
+`https://example.com/example-track/#time=7m32s`
 
 The two previous examples were about taking people to a specific track and
 timecode from an *external* page or platform, but the same also works directly
-from within a release or track page. Assuming you are an interview podcast
+from within a multitrack or track page. Assuming you are an interview podcast
 producer, just released a new episode at `https://example.com/new-episode/`
 and want to link to various sections of an interview, this is what you could
 put into your `more` field for the episode:
@@ -53,7 +53,7 @@ embed code to achieve this:
 ```html
 <iframe
     loading="lazy"
-    src="https://example.com/episode/#time=1h26m3s"
+    src="https://example.com/new-episode/#time=1h26m3s"
     style="border: none; min-width: 480px;"
     title="Audio player widget for 'Talking to Alice about Foo'">
 </iframe>

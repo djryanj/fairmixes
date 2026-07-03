@@ -6,16 +6,23 @@
 
 # Multitrack settings
 
-In your release manifests you can specify options that apply to
-a specific release only. Simply create a (plain text) file called
-`release.eno` inside a release directory (a directory that contains
-audio files) and put any of the options documented on this page in it.
+A *multitrack* is Faircamp's generic abstraction for anything that can contain
+multiple tracks: An album, a podcast, a playlist, etc.
 
-Release artists and titles, track numbers, etc. are usually automatically
-derived from audio file metadata, but the release manifest allows a plethora
-of other options, such as customizing the design/theme per release,
-displaying a short synopsis and a long-form about text, making a release
-unlisted, etc.
+A multitrack is an entity with its own page, and all tracks inside it are
+their own entities with their own page too, and both notably have different
+settings.
+
+To implicitly create a multitrack, create a directory that contains multiple
+audio files – it will automatically be considered a multitrack. Additionally
+or alternatively create a (plain text) file called `multitrack.eno` inside
+this directory to make the multitrack explicit – if a directory contains only
+a single audio file it is implicitly considered a track otherwise.
+
+Note that if you want to release a single, stand-alone track you don't need to
+wrap it into a multitrack, you can just use a [track](../track/index.html) of its own.
+
+An example `multitrack.eno` file:
 
 ```eno
 title: Ape Affairs (Bonus Track Edition)
@@ -56,27 +63,8 @@ base_chroma = 34
 base_hue = 180
 ```
 
-If you provide a cover image, add `cover_description` to include an image description
-for it. This image description functions as alt text, improving the accessibility
-of your site for people with limited vision, screen readers, etc.
-
-The [ref:more] field allows the use of [Markdown](https://commonmark.org/help/).
-
-For an explanation what a [ref:permalink] is please see the "Concepts Explained" page,
-unter "Topics".
-
-Tracks are sorted by the track numbers found in the audio file metadata,
-otherwise they are alphabetically sorted. Tracks with track numbers in
-metadata are sorted before those without them, if you happen to have such
-mixed material.
-
-Note that if there are multiple images in the release directory and you
-don't explicitly choose which of them is the cover in your manifest, faircamp
-will use a simple heuristic to choose which of them it picks as the
-cover: "cover.jpg" before "front.jpg" before "album.jpg", and after that it
-will pick randomly. Note that it can also be ".png" or another format, only
-the filename before the extension is considered, and case is disregarded as
-well, so it can also be "Cover.jpg", for instance.
+The remainder of this page alphabetically lists all available settings for
+multitracks.
 
 ## multitrack.artists @defaultable @setting
 
@@ -122,6 +110,14 @@ filename).
 
 Note that multitrack cover images are always displayed in square aspect ratio. If
 you supply a non-square image it will be square-cropped for display.
+
+Note that if there are multiple images in the multitrack directory and you
+don't explicitly choose which of them is the cover in your manifest, faircamp
+will use a simple heuristic to choose which of them it picks as the
+cover: "cover.jpg" before "front.jpg" before "album.jpg", and after that it
+will pick randomly. Note that it can also be ".png" or another format, only
+the filename before the extension is considered. Case is disregarded as well,
+so it can also be "Cover.jpg", for instance.
 
 ## multitrack.cover_description @setting
 
@@ -469,17 +465,6 @@ the header/landing area of your multitrack page. Links can be full urls (e.g.
 For each link you can supply either just the bare link (e.g. `- https://example.com`, or
 (more commonly) add a label for the link, which can be put before or after the
 link itself (`- Example Label https://example.com` or `- https://example.com Example Label`).
-
-## multitrack.local_page @defaultable @setting
-
-```eno
-local_page: no
-```
-
-For the time being still experimental: Controls whether a dedicated page
-should be rendered for the multitrack release. This allows, for instance, to
-expose embeds or feeds for the release without featuring the release on the
-site itself.
 
 ## multitrack.m3u @defaultable @setting
 

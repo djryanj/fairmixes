@@ -62,10 +62,10 @@ Knowing this and following the example above, you can now prepare your own
 site directory, keeping one thing in mind:
 
 The more releases you put in your site directory, the longer it takes faircamp
-to generate your site, so for the learning experience it is actually
-recommended to start with a smaller site (and later expand from that, you can
-always add more content). Around 2-3 albums (if you produce music) or 2-3
-longer episodes (if you produce a podcast) would be a good starting point.
+to generate your site, so for your first test it is actually recommended to
+start with a smaller site (and later expand from that, you can always add
+more content). Around 2-3 albums (if you produce music) or 2-3 longer
+episodes (if you produce a podcast) can be a good starting point.
 
 ## Building your site
 

@@ -6,23 +6,31 @@
 
 # Track settings
 
-Track manifests are an optional way to specify metadata and settings at the
-track level. A `track.eno` manifest **must** be placed inside a track
-directory. To set up a track directory simply take the audio file of the
-respective track and put it into its own directory (the naming of that
-directory is entirely up to you, it does not affect anything). That is then
-your track directory, where you also put the `track.eno` manifest in. For
-example:
+In Faircamp, each audio file is automatically a "track". Asides this implicit
+mapping you can also explicitly create tracks, even without an audio file.
+
+Tracks can exist on their own, as stand-alone releases. In this case they need
+to be wrapped into their own track directory. They can also exist as a track
+in a [multitrack](../multitrack/index.html), in which case they can be either an audio file that is
+directly placed in the multitrack directory, or placed in their own track
+directory, potentially with their own track manifest.
+
+A `track.eno` manifest must always be placed inside a track directory. To set
+up a track directory simply take the audio file of the respective track and
+put it into its own directory (the naming of that directory is entirely up to
+you, it does not affect anything). That is then your track directory, where
+you also put the `track.eno` manifest in. For example, in the context of a
+track in a multitrack:
 
 ```folder_example
-Example EP/
+Example EP/ -- Multitrack directory
     cover.jpg
     multitrack.eno
-    01 First Track/
+    01 First Track/ -- Track directory
         cover.jpg
         track.eno
         01 First Track.mp3
-    02 Second Track.mp3
+    02 Second Track.mp3 -- Track without own directory
     03 Third Track.mp3
 ```
 
@@ -31,14 +39,8 @@ used as cover for that track - this is picked up automatically! Additionally,
 extra files in a track directory will be treated as *track extras*, by default
 separately downloadable from the track's download page.
 
-If you provide a cover image, use `description` within the [ref:cover]
-option to include an image description for it. This image
-description functions as alt text, improving the accessibility of your site
-for people with limited vision, screen readers, etc.
-
-For all the things that can be customized in a `track.eno` manifest, see the
-options documented below (and the "at a glance" overview at the top of the
-page).
+The remainder of this page alphabetically lists all available settings for
+tracks.
 
 ## track.artists @defaultable @setting
 
@@ -386,16 +388,6 @@ the header/landing area of your track page. Links can be full urls (e.g.
 For each link you can supply either just the bare link (e.g. `- https://example.com`, or
 (more commonly) add a label for the link, which can be put before or after the
 link itself (`- Example Label https://example.com` or `- https://example.com Example Label`).
-
-## track.local_page @defaultable @setting
-
-```eno
-local_page: no
-```
-
-For the time being still experimental: Controls whether a dedicated page
-should be rendered for the track. This allows, for instance, to not render
-separate track pages for tracks on a multitrack release.
 
 ## track.more @setting
 

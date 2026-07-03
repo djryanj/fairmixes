@@ -91,7 +91,7 @@ faircamp simply takes the title from the audio files, so there's normally no
 need to set it manually. The `permalink` ensures that the release is made
 available under the url `https://example.com/much-doublebass-album/`, so as
 you can see it simply gets added to the base url of the page (an in-depth
-explanation of permalinks can be found on the [Concepts Explained](concepts-explained) page).
+explanation of permalinks can be found on the [Concepts Explained](../topics/concepts-explained/index.html) page).
 The cover image would have been automatically picked by faircamp, but to describe
 the image for those who cannot see it, they included the description here, as
 should always be done. Again a short `synopsis` text is provided (this is shown on the

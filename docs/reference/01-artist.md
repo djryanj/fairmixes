@@ -5,9 +5,13 @@
 
 # Artist settings
 
-Artists are automatically determined by faircamp by reading your audio file
-metadata, as such their names will show up alongside your tracks and releases
+Artists are automatically determined by Faircamp by reading your audio file
+metadata, and their names will show up alongside your tracks and releases
 automatically.
+
+Besides this automatic attribution of artists, Faircamp allows you to
+explicitly define artists as their own entities on your site, and this is
+almost exclusively what this reference page is about.
 
 Explicitly defining an artist gives you additional possibilities with
 fine-grained control, such as:
@@ -22,7 +26,7 @@ inside it. The artist name will be automatically derived from the directory
 name, but it's generally recommended to use the [ref:name] option to specify
 it inside the manifest.
 
-Here is an example `artist.eno` file, below it the fields are explained one-by-one.
+An example `artist.eno` file:
 
 ```eno
 name: Alice
@@ -47,6 +51,9 @@ Alice is a classic recording artist from the 70ies.
 Over the years she has appeared in various collaborations, most notably with Bob.
 -- more
 ```
+
+The remainder of this page alphabetically lists all available settings for
+artists.
 
 ## artist.aliases @setting
 
@@ -277,18 +284,6 @@ the header/landing area of your artist page. Links can be full urls (e.g.
 For each link you can supply either just the bare link (e.g. `- https://example.com`, or
 (more commonly) add a label for the link, which can be put before or after the
 link itself (`- Example Label https://example.com` or `- https://example.com Example Label`).
-
-## artist.local_page @defaultable @setting
-
-```eno
-local_page: no
-```
-
-For the time being still experimental: Controls whether a dedicated page
-should be rendered for the artist. This allows you to explicitly define
-an artist, for instance to specify [ref:aliases] or [ref:false_aliases],
-while not wanting the artist to be linked either to an external or local
-page.
 
 ## artist.m3u @defaultable @setting
 

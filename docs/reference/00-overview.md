@@ -5,5 +5,5 @@
 
 # Overview
 
-This section describes the different manifest types and all settings that you
-can use within the manifests.
+The reference documents, in full detail, the building blocks of a faircamp
+site, including all rules and settings that apply to them.

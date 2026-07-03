@@ -5,20 +5,18 @@
 
 # Catalog settings
 
-Conceptually speaking, a catalog presents any number of multitrack and/or
-track releases across any number of artists on your site. Most often a
-catalog is (especially for labels and audio producers with many projects)
-used as an overarching collection and homepage of a faircamp site, presenting
-the entirety of what's available.
+A catalog presents any number of releases from any number of artists on your
+site. In general a catalog is used as an overarching collection and homepage
+of a faircamp site, presenting the entirety of what's available, especially
+for labels and audio producers with many projects.
 
-Practically speaking however, you can not **yet** select the contents of a
-catalog (this is on the roadmap for the near future), therefore for the
-moment, using a catalog in the way described above, is the only option there
-is.
+Faircamp does not (yet) allow you to pick the contents of a catalog – this is
+on the roadmap for the near future. For the moment, a catalog always presents
+all (public) releases of your site.
 
-A catalog lives in its own directory (it can not be located at the root of the
-site directory), but other than that you only need to create a `catalog.eno`
-plaintext file inside a catalog directory to declare it.
+A catalog lives in its own directory and **can not be located at the root of
+the site directory**. Create a `catalog.eno` plaintext file inside a
+directory and it becomes a catalog.
 
 An example `catalog.eno` file:
 
@@ -53,6 +51,9 @@ accent_hue = 23
 base_chroma = 34
 base_hue = 180
 ```
+
+The remainder of this page alphabetically lists all available settings for
+catalogs.
 
 ## catalog.copy_link @defaultable @setting
 
@@ -222,16 +223,6 @@ the header/landing area of your catalog page. Links can be full urls (e.g.
 For each link you can supply either just the bare link (e.g. `- https://example.com`, or
 (more commonly) add a label for the link, which can be put before or after the
 link itself (`- Example Label https://example.com` or `- https://example.com Example Label`).
-
-## catalog.local_page @defaultable @setting
-
-```eno
-local_page: no
-```
-
-For the time being still experimental: Controls whether a dedicated page
-should be rendered for the catalog. This allows, for instance, to expose
-feeds for the catalog without featuring the catalog on the site itself.
 
 ## catalog.m3u @defaultable @setting
 

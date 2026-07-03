@@ -5,8 +5,8 @@
 
 # Command-line arguments
 
-Consult `faircamp --help` for the most authoritative and up-to-date
-information on available arguments.
+Consult `faircamp --help` for the most up-to-date information on available
+arguments.
 
 Here's a glimpse at some particularly interesting ones:
 
@@ -14,11 +14,12 @@ Here's a glimpse at some particularly interesting ones:
 - `--cache-dir <CACHE_DIR>` Override cache directory (default is .faircamp_cache/ inside the site directory). **Pay close attention where you point this to - this directory is wiped during the build process (!)**
 - `--debug` Print debug information for the site (no build is performed)
 - `--docs` Opens the faircamp docs in your browser, does not do anything else
-- `--exclude <PATTERN>` Excludes all file paths that contain the specified pattern from being processed. Can be supplied multiple times. Matching is done by simple case-sensitive string comparison - no glob/regex
+- `--export-tree <JSON_FILE>` Experimental: Build, precompute and export the "data tree" of the faircamp site to the specified JSON file
 - `--ignore-errors` By default, a build is interrupted when there are errors (e.g. invalid manifest options). With this option the build continues anyway when there are errors. Note that some critical errors can not be ignored (permalink conflicts, notably).
-- `--include <PATTERN>` Pass this so only file paths that contain the specified pattern will get processed. Can be supplied multiple times. Matching is done by simple case-sensitive string comparison - no glob/regex
-- `--no-clean-urls` Generate full links, e.g. "/my-album/index.html" instead of "/my-album/". Creates a build that is fully browsable from your local disk without a webserver
-- `--preview` Locally previews the build in the browser after the build is finished (usually spins up an http server, except for builds with `--no-clean-urls` which can be directly browsed)
+- `--migrate` Migrate the site directory from the Faircamp 1.x to the Faircamp 2.x format
+- `--no-clean-urls` Override the `site.clean_urls` setting inside the site manifest to generate the page with full internal links, e.g. "/my-album/index.html" instead of "/my-album/". Can be used e.g. to create archivable builds in a backup script.
+- `--preview` Locally previews the build in the browser after the build is finished (spins up an http server if the site uses clean urls)
 - `--preview-ip` Can be set in conjunction with --preview to manually configure the ip used by the preview server (otherwise faircamp chooses 127.0.0.1 on its own)
 - `--preview-port` Can be set in conjunction with --preview to manually configure the port used by the preview server (otherwise faircamp chooses an available port on its own)
-- `--theming-widget` Injects a small widget into the page which allows you to interactively explore different theme color configurations (see the reference page for `Theme`)
+- `--render-tree <JSON_FILE>` Experimental: Render a faircamp site based on the provided "data tree" in the specified JSON file (this bypasses the site directory as input entirely) 
+- `--theming-widget` Injects a small widget into the page which allows you to interactively explore different theme color configurations

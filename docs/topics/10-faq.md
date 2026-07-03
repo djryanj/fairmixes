@@ -8,9 +8,9 @@
 ## Why does faircamp transcode audio files into more formats than I requested?
 
 You might have observed that faircamp generally transcodes audio files into
-multiple formats, and in fact, more than one requests. For instance if
-you have a release for which you requested release downloads in MP3 format
-only, this is what you might be seeing in faircamp's output:
+multiple formats, and in fact, more than one requests. For instance if you
+have a release for which you requested downloads in MP3 format only, this is
+what you might be seeing in faircamp's output:
 
 ```
 [TRANSCODING] "Release/Track.mp3" to Opus 96

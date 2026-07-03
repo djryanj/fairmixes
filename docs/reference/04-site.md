@@ -5,15 +5,17 @@
 
 # Site settings
 
-Global settings for your site go into in the site manifest. It is a plaintext
-file called `site.eno` at the root of your site directory. The site manifest
-can contain the options documented on this page, as well as any number of
-defaults for the artists, catalogs, multitrack releases and tracks on your
-site (which are documented on their respective pages).
+The site is the single, global entity that allows specifying settings for the
+whole of your faircamp site, including setting defaults for everything in
+it.
 
-Global options for the site itself include the title, URL, language, etc.
+These settings go into in the site manifest. It is a plaintext file called
+`site.eno` at the root of your site directory. The site manifest can contain
+the settings documented on this page, as well as any number of defaults for
+the artists, catalogs, multitracks and tracks on your site (which are
+documented on their respective pages).
 
-An example `site.eno` file to give an overview:
+An example `site.eno` file:
 
 ```eno
 base_url: https://music.example.com/
@@ -36,6 +38,9 @@ accent_hue = 23
 base_chroma = 34
 base_hue = 180
 ```
+
+The remainder of this page alphabetically lists all available settings for the
+site.
 
 ## site.artist_attribution @setting
 

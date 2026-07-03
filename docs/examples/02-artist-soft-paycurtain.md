@@ -139,8 +139,8 @@ name: Miley Vaniley
 
 > This artist has no external website to link to, but we don't want
 > a dedicated artist page for them on this site, so we deactivate
-> local page generation for them
-local_page: no
+> page generation for them
+visibility: offline
 
 > One track features Miley Vaniley, and through an alias
 > we correctly associate it with them.
