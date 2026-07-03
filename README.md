@@ -75,6 +75,7 @@ Documentation is licensed under the [CC0-1.0](https://creativecommons.org/public
 Builds generated with faircamp re-distribute the [Barlow](https://tribby.com/fonts/barlow/) font,
 licensed under the [OFL-1.1](https://scripts.sil.org/cms/scripts/page.php?site_id=nrsi&id=OFL).
 
-The faircamp docs re-distribute the [Fira Mono](https://github.com/mozilla/Fira) and
+The faircamp docs re-distribute the [Fira Mono](https://github.com/mozilla/Fira),
+[Stack Sans Headline](https://github.com/DylanYoungKoto/Stack-Sans) and
 [Titillium Web](http://nta.accademiadiurbino.it/titillium/) fonts, licensed under the
 [OFL-1.1](https://scripts.sil.org/cms/scripts/page.php?site_id=nrsi&id=OFL).

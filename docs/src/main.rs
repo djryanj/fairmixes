@@ -121,6 +121,11 @@ pub fn main() {
     ).unwrap();
 
     fs::copy(
+        "docs/assets/stack-sans-headline-v1-latin-regular.woff2",
+        docs_out_dir.join("stack-sans-headline-v1-latin-regular.woff2")
+    ).unwrap();
+
+    fs::copy(
         "docs/assets/titillium-web-v15-latin_latin-ext-regular.woff2",
         docs_out_dir.join("titillium-web-v15-latin_latin-ext-regular.woff2")
     ).unwrap();

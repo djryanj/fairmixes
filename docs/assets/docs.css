@@ -6,6 +6,13 @@
     src: url('fira-mono-v14-latin_latin-ext-regular.woff2') format('woff2');
 }
 @font-face {
+  font-display: swap;
+  font-family: 'Stack Sans Headline';
+  font-style: normal;
+  font-weight: 400;
+  src: url('stack-sans-headline-v1-latin-regular.woff2') format('woff2');
+}
+@font-face {
     font-display: swap;
     font-family: 'Titillium Web';
     font-style: normal;
@@ -101,9 +108,13 @@ body {
     color: var(--text);
     display: flex;
     flex-direction: column;
-    font-family: 'Titillium Web', sans-serif;
     height: 100%;
     margin: 0;
+}
+body,
+button,
+input {
+    font-family: 'Titillium Web', sans-serif;
 }
 button.open_search span:nth-child(2) {
     align-items: center;
@@ -128,7 +139,10 @@ body:not(.js_enabled) button.open_search { display: none; }
     right: 1.3rem;
     top: 1rem;
 }
-code, pre { font-family: 'Fira Mono', monospace; }
+code,
+pre {
+    font-family: 'Fira Mono', monospace;
+}
 .folder_example {
     background: var(--b2);
     border: 1px solid var(--b3);
