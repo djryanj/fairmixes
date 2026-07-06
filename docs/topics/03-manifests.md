@@ -8,23 +8,23 @@
 Six different types of so called *manifests* are used in order to specify
 metadata and settings:
 
-- [artist.eno](reference/artist/index.html) manifests each go into a separate
+- [artist.eno](../../reference/artist/index.html) manifests each go into a separate
   directory that is dedicated to an artist.
-- [catalog.eno](reference/catalog/index.html) manifests each go into a
+- [catalog.eno](../../reference/catalog/index.html) manifests each go into a
   seperate directory that is dedicated to presenting a collection of releases
   on the site (presently always all of them, but this will be expanded in the
   future to allow hand picking a selection of releases).
-- [defaults.eno](reference/defaults/index.html) manifests can be placed in purely
+- [defaults.eno](../../reference/defaults/index.html) manifests can be placed in purely
   organizational directories that contain any number of artists, catalogs, multitracks
   or tracks. They contain settings that are passed on as defaults to all subdirectories.
-- [multitrack.eno](reference/multitrack/index.html) manifests are placed in
+- [multitrack.eno](../../reference/multitrack/index.html) manifests are placed in
   directories that contain multiple audio files, either directly or spread across
   their own track directories, representing for instance an album, or a podcast
-- [site.eno](reference/site/index.html) is a singular manifest file which
+- [site.eno](../../reference/site/index.html) is a singular manifest file which
   always is placed at the root of the site directory, providing settings that
   apply to the site in general, as well as to all entities within it through
   default setting inheritance
-- [track.eno](reference/track/index.html) manifests always go into track
+- [track.eno](../../reference/track/index.html) manifests always go into track
   directories, which may exist as stand-alone track releases, or as tracks
   within a multitrack directory. A track directory may contain at most one
   audio file, or none if the audio is not yet available.

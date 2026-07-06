@@ -73,9 +73,11 @@ pub fn layout(
 
         formatdoc!(r##"
             <nav aria-labelledby="page_nav_header" class="page_nav" id="page_nav">
-                <a class="close_page_nav" href="#">✕</a>
-                <h2 id="page_nav_header">On this page</h2>
-                {links}
+                <div class="page_nav_inner">
+                    <a class="close_page_nav" href="#">✕</a>
+                    <h2 id="page_nav_header">On this page</h2>
+                    {links}
+                </div>
             </nav>
         "##)
     };

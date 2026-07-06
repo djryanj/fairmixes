@@ -210,9 +210,9 @@ To provide downloads behind a soft paycurtain:
 download_access: paycurtain
 ```
 
-In combination with this option, use the [ref:release_price] and
-[ref:payment_info] options to set a price and give instructions
-for where the payment can be made.
+In combination with this option, use the [ref:price] and
+[ref:payment_info] options to set a price and give instructions for where the
+payment can be made.
 
 ### Disable downloads
 
@@ -561,7 +561,7 @@ Supported values:
 ## multitrack.payment_info @defaultable @setting
 
 This is used together with the `paycurtain` setting of the [ref:download_access]
-and/or [ref:track.download.access] options (e.g. `download_access: paycurtain`)
+and/or [ref:track.download_access] options (e.g. `download_access: paycurtain`)
 to set the text that is displayed before downloads are accessed.
 
 The general idea here is to provide external links to one or more payment,
@@ -589,11 +589,37 @@ me the money yourself as well, make sure to make a note of it though! :)
 ## multitrack.permalink @setting
 
 ```eno
-permalink: example-ep
+permalink: example-album
 ```
 
-For an explanation what a `permalink` is please see the
-[Concepts Explained](concepts-explained.html) page, unter "Topics".
+The permalink is a short, unique text fragment (for instance: `example-album`)
+that forms a part of the permanent address of a multitrack page. For an
+online faircamp site, the permalink is appended to the [ref:site.base_url] to
+construct the full address of the page.
+
+For instance: `https://example.com` (the [ref:site.base_url]) + `example-album`
+(the permalink) = `https://example.com/example-album` – this is the link that
+you can share with your visitors to point them to the multitrack page.
+
+Permalinks may only contain the following characters:
+- `a-z` (lowercase letters only)
+- `0-9`
+- `-` (dash)
+
+If you don't specify your own permalink, faircamp auto-generates one from the
+title (for instance the title `Example Album` becomes the permalink
+`example-album` then). Note that in this case when the title changes, the
+permalink does too. This can lead to other people's bookmarks or links to
+your site becoming invalidated. Therefore it's generally recommended to
+specify your own permalinks – at least for the most important things on your
+site.
+
+If you set/enable either [ref:external_page] or [ref:homepage] for your
+multitrack, the permalink is still relevant: The page address (part of which
+is the permalink) then becomes a redirect to either the external page or the
+homepage. Furthermore, the permalink is **always** part of the address of
+your RSS feeds, M3U playlists, etc. – even if your multitrack page is set as
+the homepage.
 
 ## multitrack.platform_integration @defaultable @setting
 
@@ -961,6 +987,21 @@ the image and against the text of the site will render the site hard to read
 or even unreadable. That said, `background_image` lets you reference the
 image to use, and with `background_alpha` (0-100 (%)) you can optionally
 control its opaqueness.
+
+## multitrack.theme.mode @defaultable @setting
+
+```eno
+theme.mode: light
+```
+
+This controls the overall theme appearance – `dark`, `light` or `adaptive`.
+
+The default setting is `adaptive`, which means that a dark or
+light theme will be displayed automatically, based on browser/system
+preferences of each site visitor.
+
+With `dark` and `light` you can instead opt for a fixed dark or light
+appearance for all visitors.
 
 ## multitrack.theme.round_corners @defaultable @setting
 

@@ -83,6 +83,7 @@ Jannis<br>
 [Kristoffer Lislegaard](https://lisleg.com/)<br>
 [Lee Tusman](https://leetusman.com/)<br>
 [Léon van Kammen](https://2wa.isvery.ninja)<br>
+[Liaizon Wakest](https://wake.st/)<br>
 [Lime Bar](https://mastodon.social/@limebar)<br>
 [lnicola](https://dend.ro/)<br>
 [Lorenzo Miniero](https://fosstodon.org/@lminiero)<br>

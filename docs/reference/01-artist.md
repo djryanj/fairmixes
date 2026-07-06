@@ -342,7 +342,7 @@ name: Alice
 
 The `name` you assign is how the artist is represented **everywhere**,
 including in the tags in your downloadable files (unless you enable `copy` in
-the [ref:track.tags] setting or use [ref:aliases]` for the artist).
+the [ref:track.tags.mode] setting or use [ref:aliases]` for the artist).
 
 Very importantly, the name is also used to match your explicit definition of
 the artist (by you in the manifest) to any implicit definition (through audio
@@ -368,10 +368,37 @@ option.
 ## artist.permalink @setting
 
 ```eno
-permalink: alice-artist
+permalink: example-artist
 ```
 
-For an explanation what a `permalink` is please see the [Concepts Explained](TODO) page.
+The permalink is a short, unique text fragment (for instance: `example-artist`)
+that forms a part of the permanent address of an artist page. For an
+online faircamp site, the permalink is appended to the [ref:site.base_url] to
+construct the full address of the page.
+
+For instance: `https://example.com` (the [ref:site.base_url]) + `example-artist`
+(the permalink) = `https://example.com/example-artist` – this is the link that
+you can share with your visitors to point them to the artist page.
+
+Permalinks may only contain the following characters:
+- `a-z` (lowercase letters only)
+- `0-9`
+- `-` (dash)
+
+If you don't specify your own permalink, faircamp auto-generates one from the
+name (for instance the name `Example Artist` becomes the permalink
+`example-artist` then). Note that in this case when the name changes, the
+permalink does too. This can lead to other people's bookmarks or links to
+your site becoming invalidated. Therefore it's generally recommended to
+specify your own permalinks – at least for the most important things on your
+site.
+
+If you set/enable either [ref:external_page] or [ref:homepage] for your
+artist, the permalink is still relevant: The page address (part of which
+is the permalink) then becomes a redirect to either the external page or the
+homepage. Furthermore, the permalink is **always** part of the address of
+your RSS feeds, M3U playlists, etc. – even if your artist page is set as
+the homepage.
 
 ## artist.platform_integration @defaultable @setting
 
@@ -656,7 +683,7 @@ control its opaqueness.
 theme.mode: light
 ```
 
-This controls the overall appearance of your site – `dark`, `light` or `adaptive`.
+This controls the overall theme appearance – `dark`, `light` or `adaptive`.
 
 The default setting is `adaptive`, which means that a dark or
 light theme will be displayed automatically, based on browser/system

@@ -277,11 +277,37 @@ labels one might use in the context of the catalog homepage: "About",
 ## catalog.permalink @setting
 
 ```eno
-permalink: the-catalog
+permalink: example-catalog
 ```
 
-For an explanation what a `permalink` is please see the
-[Concepts Explained](concepts-explained.html) page.
+The permalink is a short, unique text fragment (for instance: `example-catalog`)
+that forms a part of the permanent address of a catalog page. For an
+online faircamp site, the permalink is appended to the [ref:site.base_url] to
+construct the full address of the page.
+
+For instance: `https://example.com` (the [ref:site.base_url]) + `example-catalog`
+(the permalink) = `https://example.com/example-catalog` – this is the link that
+you can share with your visitors to point them to the catalog page.
+
+Permalinks may only contain the following characters:
+- `a-z` (lowercase letters only)
+- `0-9`
+- `-` (dash)
+
+If you don't specify your own permalink, faircamp auto-generates one from the
+title (for instance the title `Example Catalog` becomes the permalink
+`example-catalog` then). Note that in this case when the title changes, the
+permalink does too. This can lead to other people's bookmarks or links to
+your site becoming invalidated. Therefore it's generally recommended to
+specify your own permalinks – at least for the most important things on your
+site.
+
+If you set/enable either [ref:external_page] or [ref:homepage] for your
+catalog, the permalink is still relevant: The page address (part of which
+is the permalink) then becomes a redirect to either the external page or the
+homepage. Furthermore, the permalink is **always** part of the address of
+your RSS feeds, M3U playlists, etc. – even if your catalog page is set as
+the homepage.
 
 ## catalog.platform_integration @defaultable @setting
 
@@ -561,6 +587,21 @@ the image and against the text of the site will render the site hard to read
 or even unreadable. That said, `background_image` lets you reference the
 image to use, and with `background_alpha` (0-100 (%)) you can optionally
 control its opaqueness.
+
+## catalog.theme.mode @defaultable @setting
+
+```eno
+theme.mode: light
+```
+
+This controls the overall theme appearance – `dark`, `light` or `adaptive`.
+
+The default setting is `adaptive`, which means that a dark or
+light theme will be displayed automatically, based on browser/system
+preferences of each site visitor.
+
+With `dark` and `light` you can instead opt for a fixed dark or light
+appearance for all visitors.
 
 ## catalog.theme.round_corners @defaultable @setting
 

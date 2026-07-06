@@ -130,7 +130,14 @@ fn read_pages(
 
             let content_markdown = fs::read_to_string(&path).unwrap();
 
+            let dir_name = dir
+                .file_name()
+                .unwrap()
+                .to_string_lossy()
+                .to_string();
+
             let directives_replaced = replace_ref_directives(
+                &dir_name,
                 index_suffix,
                 &slug,
                 &content_markdown
@@ -153,6 +160,7 @@ fn read_pages(
 }
 
 fn replace_ref_directives(
+    dir_name: &str,
     index_suffix: &str,
     local_scope: &str,
     string: &str
@@ -181,11 +189,14 @@ fn replace_ref_directives(
             (scoped_key, local_scope)
         };
 
-        // TODO: Final layout (separate pages vs. anchors etc.)
-        let url = if scope == local_scope {
-            format!("#{scope}.{key}")
+        let url = if dir_name == "reference" {
+            if scope == local_scope {
+                format!("#{scope}.{key}")
+            } else {
+                format!("../{scope}/{index_suffix}#{scope}.{key}")
+            }
         } else {
-            format!("../{scope}/{index_suffix}#{scope}.{key}")
+            format!("../../reference/{scope}/{index_suffix}#{scope}.{key}")
         };
 
         let link = format!("[`{scoped_key}`]({url})");
