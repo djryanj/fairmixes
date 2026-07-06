@@ -21,5 +21,5 @@ Here's a glimpse at some particularly interesting ones:
 - `--preview` Locally previews the build in the browser after the build is finished (spins up an http server if the site uses clean urls)
 - `--preview-ip` Can be set in conjunction with --preview to manually configure the ip used by the preview server (otherwise faircamp chooses 127.0.0.1 on its own)
 - `--preview-port` Can be set in conjunction with --preview to manually configure the port used by the preview server (otherwise faircamp chooses an available port on its own)
-- `--render-tree <JSON_FILE>` Experimental: Render a faircamp site based on the provided "data tree" in the specified JSON file (this bypasses the site directory as input entirely) 
+- `--render-tree <JSON_FILE>` Experimental: Render a faircamp site based on the provided "data tree" in the specified JSON file (this bypasses the site directory as input entirely)
 - `--theming-widget` Injects a small widget into the page which allows you to interactively explore different theme color configurations

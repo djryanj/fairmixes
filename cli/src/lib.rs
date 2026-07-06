@@ -187,10 +187,10 @@ fn handle(args: ArgMatches) -> ExitCode {
                 A build directory must be specified in conjunction with the --render-tree option.
 
                 To implicitly use the default build directory (.faircamp_build) inside a site directory use:
-                {faircamp_executable} --render-tree {tree_file_path_display} [CATALOG_DIR]
+                {faircamp_executable} --render-tree {tree_file_path_display} <SITE_DIR>
 
                 To explicity specify the build directory use:
-                {faircamp_executable} --build-dir [BUILD_DIR] --render-tree {tree_file_path_display}
+                {faircamp_executable} --build-dir <BUILD_DIR> --render-tree {tree_file_path_display}
             ");
 
             eprintln!("{message}");

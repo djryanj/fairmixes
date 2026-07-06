@@ -3,7 +3,7 @@
     SPDX-License-Identifier: CC0-1.0
 -->
 
-# Tags
+# Tags & Embedded Images
 
 This is an attempt to document which tags and embedded image payloads Faircamp
 reads/writes for different audio file container formats, and which specific

@@ -3,6 +3,7 @@
 
 use indoc::formatdoc;
 
+use faircamp_util::html_escape_outside_attribute;
 use faircamp_version::VERSION_WITHOUT_PATCH;
 
 use crate::{
@@ -94,8 +95,9 @@ pub fn layout(
                     let active = if iterated_page == page { r#"class="active" "# } else { "" };
                     let slug = &iterated_page.slug;
                     let title = &iterated_page.content.title;
+                    let title_escaped = html_escape_outside_attribute(title);
 
-                    format!(r#"<a {active}href="../{slug}/{index_suffix}">{title}</a>"#)
+                    format!(r#"<a {active}href="../{slug}/{index_suffix}">{title_escaped}</a>"#)
                 })
                 .collect::<Vec<_>>()
                 .join("\n")

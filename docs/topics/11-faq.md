@@ -1,9 +1,9 @@
 <!--
-    SPDX-FileCopyrightText: 2025 Simon Repp
+    SPDX-FileCopyrightText: 2025-2026 Simon Repp
     SPDX-License-Identifier: CC0-1.0
 -->
 
-# Frequently Asked Questions
+# FAQs & Known Gotchas
 
 ## Why does faircamp transcode audio files into more formats than I requested?
 
@@ -28,3 +28,17 @@ and system does). If you have requested MP3 downloads, there will still be two
 transcodes to MP3 formats happening because for streaming, a significantly
 lower bitrate is used, to reduce both load time for visitors and bandwith usage
 on your server.
+
+### Encoding of special characters in filenames
+
+In very rare circumstances it can happen that the way some special characters
+are encoded in filenames in your faircamp site is subtly changed during
+upload to the server, leading to that file not being accesible from the
+faircamp site, although present. Concretely speaking, this has been observed
+by someone who used [Cyberduck](https://cyberduck.io/) to upload their site.
+One song containing "å" was not accessible because it was encoded as just "å"
+on their computer, but converted to "a" + "°" during upload (a perfectly valid
+and visually indistinguishable way to encode the character using unicode). If
+you're observing something similar, try using another FTP client (or rsync),
+and/or it should theoretically also be possible to configure Cyberduck to not
+do this conversion on upload.
