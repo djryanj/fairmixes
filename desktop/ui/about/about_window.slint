@@ -44,6 +44,7 @@ export component AboutWindow inherits Window {
             }
 
             HorizontalLayout {
+                accessible-role: main;
                 alignment: space-between;
                 padding: 1.4rem;
 
@@ -52,17 +53,17 @@ export component AboutWindow inherits Window {
 
                     Link {
                         activated => Globals.open_url("https://faircamp.org");
-                        text: "Website";
+                        text: @tr("Website");
                     }
 
                     Link {
                         activated => Globals.open_url("https://ko-fi.com/simonrepp");
-                        text: "Donate on ko-fi";
+                        text: @tr("Donate on ko-fi");
                     }
 
                     Link {
                         activated => Globals.open_url("https://liberapay.com/simonrepp");
-                        text: "Donate on Liberapay";
+                        text: @tr("Donate on Liberapay");
                     }
                 }
 

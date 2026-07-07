@@ -53,6 +53,7 @@ export component LauncherWindow inherits Window {
             horizontal-scrollbar-policy: always-off;
 
             VerticalLayout {
+                accessible-role: main;
                 alignment: start;
                 padding: 1.6rem;
 
@@ -80,6 +81,7 @@ export component LauncherWindow inherits Window {
         }
 
         HorizontalLayout {
+            accessible-role: content-info;
             alignment: space-between;
             padding-bottom: 0.8rem;
             padding-left: 1.6rem;
@@ -131,7 +133,7 @@ export component LauncherWindow inherits Window {
         property <bool> highlighted: focus_scope.has-focus || touch_area.has-hover;
 
         accessible-action-default => LauncherActions.close();
-        accessible-label: "Close";
+        accessible-label: @tr("Close");
         accessible-role: button;
 
         height: 2rem;

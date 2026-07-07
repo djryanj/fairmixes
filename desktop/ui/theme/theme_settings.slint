@@ -14,8 +14,18 @@ export component ThemeSettings inherits VerticalLayout {
         docs: docs.mode;
         label: @tr("Mode");
         option: settings.mode;
-        option_labels: ["Adaptive", "Dark", "Light"];
-        option_values: ["adaptive", "dark", "light"];
+
+        option_labels: [
+            @tr("Adaptive"),
+            @tr("Dark"),
+            @tr("Light")
+        ];
+
+        option_values: [
+            "adaptive",
+            "dark",
+            "light"
+        ];
     }
 
     ThemePaint {
@@ -36,16 +46,34 @@ export component ThemeSettings inherits VerticalLayout {
         docs: docs.round_corners;
         label: @tr("Round corners");
         option: settings.round_corners;
-        option_labels: ["Enabled", "Disabled"];
-        option_values: ["enabled", "disabled"];
+
+        option_labels: [
+            @tr("Enabled"),
+            @tr("Disabled")
+        ];
+
+        option_values: [
+            "enabled",
+            "disabled"
+        ];
     }
 
     Select {
         docs: docs.waveforms;
         label: @tr("Waveforms");
         option: settings.waveforms;
-        option_labels: ["Absolute", "Relative", "Disabled"];
-        option_values: ["absolute", "relative", "disabled"];
+
+        option_labels: [
+            @tr("Absolute"),
+            @tr("Relative"),
+            @tr("Disabled")
+        ];
+
+        option_values: [
+            "absolute",
+            "relative",
+            "disabled"
+        ];
     }
 
     Select {
@@ -53,10 +81,10 @@ export component ThemeSettings inherits VerticalLayout {
         label: @tr("Font");
         option: settings.font;
         option_labels: [
-            "Bundled Default",
-            "System Monospace",
-            "System Sans-serif",
-            "System Serif"
+            @tr("Bundled Default"),
+            @tr("System Monospace"),
+            @tr("System Sans-serif"),
+            @tr("System Serif")
         ];
         option_values: [
             "bundled-default",
@@ -71,18 +99,18 @@ export component ThemeSettings inherits VerticalLayout {
         label: @tr("Cover Generator");
         option: settings.cover_generator;
         option_labels: [
-            "Beste Rillen (Dark)",
-            "Beste Rillen (Light)",
-            "Blocks (Dark)",
-            "Blocks (Light)",
-            "Glass Splinters (Dark)",
-            "Glass Splinters (Light)",
-            "Lovely Tunes (Dark)",
-            "Lovely Tunes (Light)",
-            "Scratchy Faint Rillen (Dark)",
-            "Scratchy Faint Rillen (Light)",
-            "Space Time Rupture (Dark)",
-            "Space Time Rupture (Light)",
+            @tr("Beste Rillen (Dark)"),
+            @tr("Beste Rillen (Light)"),
+            @tr("Blocks (Dark)"),
+            @tr("Blocks (Light)"),
+            @tr("Glass Splinters (Dark)"),
+            @tr("Glass Splinters (Light)"),
+            @tr("Lovely Tunes (Dark)"),
+            @tr("Lovely Tunes (Light)"),
+            @tr("Scratchy Faint Rillen (Dark)"),
+            @tr("Scratchy Faint Rillen (Light)"),
+            @tr("Space Time Rupture (Dark)"),
+            @tr("Space Time Rupture (Light)")
         ];
         option_values: [
             "best_rillen_dark",
