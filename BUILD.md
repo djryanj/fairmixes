@@ -47,7 +47,11 @@ Install rust through the official [rustup](https://rustup.rs/) installer,
 then install all required dependencies through the package manager:
 
 ```bash
+# CLI edition
 sudo apt install cmake ffmpeg gcc git libopus-dev
+
+# Desktop edition
+sudo apt install build-essential cmake ffmpeg gcc git libfontconfig-dev libopus-dev pkg-config
 ```
 
 #### Fedora, CentOS, RHEL
@@ -56,7 +60,11 @@ sudo apt install cmake ffmpeg gcc git libopus-dev
 > the same as Fedora - please report if there are any issues.
 
 ```bash
+# CLI edition
 sudo dnf install cmake ffmpeg-free gcc git opus-devel rust
+
+# Desktop edition
+sudo dnf install cmake ffmpeg-free fontconfig-devel gcc git opus-devel rust
 ```
 
 (If you manually installed rust via [rustup](https://rustup.rs/), remove `rust` from the command)
@@ -116,15 +124,24 @@ cd faircamp
 Now run this command to build and install:
 
 ```bash
+# CLI edition
 cargo install --locked --path cli
+
+# Desktop edition
+cargo install --locked --path desktop
 ```
 
 Alternatively, you can also just *build* or *run* the application from source,
 the commands for this are:
 
 ```bash
-cargo build --package faircamp
-cargo run --bin faircamp -- [ARGUMENTS]
+# CLI edition
+cargo build --package faircamp-cli
+cargo run --bin faircamp-cli -- [ARGUMENTS]
+
+# Desktop edition
+cargo build
+cargo run -- [ARGUMENTS]
 ```
 
 For more information regarding rust's build system consult the
@@ -164,7 +181,7 @@ pre-release builds and documentation for testing with a temporary updated
 version such as `3.0~pre1`:
 
 ```
-FAIRCAMP_VERSION=3.0~pre1 cargo build --package faircamp
+FAIRCAMP_VERSION=3.0~pre1 cargo build
 ```
 
 ## Building the docs
