@@ -22,7 +22,7 @@ use crate::{
 impl From<&Track> for TrackData {
     fn from(track: &Track) -> TrackData {
         let display_title = track.title().into();
-        let source_path = SharedString::from(track.source_path.filesystem_relative());
+        let source_path = SharedString::from(track.source_path.normalized());
 
         let id_builder = IdBuilder::new(ObjectId::Track, source_path.clone());
 

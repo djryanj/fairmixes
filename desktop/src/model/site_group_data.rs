@@ -27,7 +27,7 @@ impl From<&SiteGroup> for SiteGroupData {
     fn from(site_group: &SiteGroup) -> SiteGroupData {
         let dir_name = site_group.dir_name().into();
         let manifest = SharedString::from(&site_group.manifest.content);
-        let source_path = SharedString::from(site_group.source_path.filesystem_relative());
+        let source_path = SharedString::from(site_group.source_path.normalized());
 
         let id_builder = IdBuilder::new(ObjectId::SiteGroup, source_path.clone());
 

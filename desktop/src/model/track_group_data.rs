@@ -23,7 +23,7 @@ impl From<&TrackGroup> for TrackGroupData {
     fn from(track_group: &TrackGroup) -> TrackGroupData {
         let dir_name = SharedString::from(track_group.dir_name());
         let manifest = SharedString::from(&track_group.manifest.content);
-        let source_path = SharedString::from(track_group.source_path.filesystem_relative());
+        let source_path = SharedString::from(track_group.source_path.normalized());
 
         let id_builder = IdBuilder::new(ObjectId::TrackGroup, source_path.clone());
 

@@ -22,7 +22,7 @@ use crate::{
 impl From<&Artist> for ArtistData {
      fn from(artist: &Artist) -> ArtistData {
         let display_name = artist.name().into();
-        let source_path = SharedString::from(artist.source_path.filesystem_relative());
+        let source_path = SharedString::from(artist.source_path.normalized());
 
         let id_builder = IdBuilder::new(ObjectId::Artist, source_path.clone());
 

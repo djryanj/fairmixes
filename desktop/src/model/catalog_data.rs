@@ -22,7 +22,7 @@ use crate::{
 impl From<&Catalog> for CatalogData {
     fn from(catalog: &Catalog) -> CatalogData {
         let display_title = catalog.title().into();
-        let source_path = SharedString::from(catalog.source_path.filesystem_relative());
+        let source_path = SharedString::from(catalog.source_path.normalized());
 
         let id_builder = IdBuilder::new(ObjectId::Catalog, source_path.clone());
 

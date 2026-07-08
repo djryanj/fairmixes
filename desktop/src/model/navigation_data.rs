@@ -40,7 +40,7 @@ impl FlatNavigationItemData {
         let homepage = artist.homepage();
         let label = SharedString::from(artist.name());
         let offline = artist.offline();
-        let source_path = SharedString::from(artist.source_path.filesystem_relative());
+        let source_path = SharedString::from(artist.source_path.normalized());
         let unlisted = artist.unlisted();
 
         FlatNavigationItemData {
@@ -68,7 +68,7 @@ impl FlatNavigationItemData {
         let homepage = catalog.homepage();
         let label = SharedString::from(catalog.title());
         let offline = catalog.offline();
-        let source_path = SharedString::from(catalog.source_path.filesystem_relative());
+        let source_path = SharedString::from(catalog.source_path.normalized());
         let unlisted = catalog.unlisted();
 
         FlatNavigationItemData {
@@ -93,7 +93,7 @@ impl FlatNavigationItemData {
     ) -> FlatNavigationItemData {
         let groups = ModelRc::from(Rc::new(VecModel::from(groups)));
         let label = SharedString::from(invalid_dir.dir_name());
-        let source_path = SharedString::from(invalid_dir.source_path.filesystem_relative());
+        let source_path = SharedString::from(invalid_dir.source_path.normalized());
 
         FlatNavigationItemData {
             depth: 0,
@@ -120,7 +120,7 @@ impl FlatNavigationItemData {
         let homepage = multitrack.homepage();
         let label = SharedString::from(multitrack.title());
         let offline = multitrack.offline();
-        let source_path = SharedString::from(multitrack.source_path.filesystem_relative());
+        let source_path = SharedString::from(multitrack.source_path.normalized());
         let unlisted = multitrack.unlisted();
 
         FlatNavigationItemData {
@@ -169,7 +169,7 @@ impl FlatNavigationItemData {
         let homepage = track.homepage();
         let label = SharedString::from(track.title());
         let offline = track.offline();
-        let source_path = SharedString::from(track.source_path.filesystem_relative());
+        let source_path = SharedString::from(track.source_path.normalized());
         let unlisted = track.unlisted();
 
         let number = track.number()
@@ -202,7 +202,7 @@ impl TreeNavigationItemData {
         let homepage = artist.homepage();
         let label = SharedString::from(artist.name());
         let offline = artist.offline();
-        let source_path = SharedString::from(artist.source_path.filesystem_relative());
+        let source_path = SharedString::from(artist.source_path.normalized());
         let unlisted = artist.unlisted();
 
         TreeNavigationItemData {
@@ -228,7 +228,7 @@ impl TreeNavigationItemData {
         let homepage = catalog.homepage();
         let label = SharedString::from(catalog.title());
         let offline = catalog.offline();
-        let source_path = SharedString::from(catalog.source_path.filesystem_relative());
+        let source_path = SharedString::from(catalog.source_path.normalized());
         let unlisted = catalog.unlisted();
 
         TreeNavigationItemData {
@@ -251,7 +251,7 @@ impl TreeNavigationItemData {
         invalid_dir: &InvalidDir
     ) -> TreeNavigationItemData {
         let label = SharedString::from(invalid_dir.dir_name());
-        let source_path = SharedString::from(invalid_dir.source_path.filesystem_relative());
+        let source_path = SharedString::from(invalid_dir.source_path.normalized());
 
         TreeNavigationItemData {
             depth,
@@ -276,7 +276,7 @@ impl TreeNavigationItemData {
         let homepage = multitrack.homepage();
         let label = SharedString::from(multitrack.title());
         let offline = multitrack.offline();
-        let source_path = SharedString::from(multitrack.source_path.filesystem_relative());
+        let source_path = SharedString::from(multitrack.source_path.normalized());
         let unlisted = multitrack.unlisted();
 
         TreeNavigationItemData {
@@ -319,7 +319,7 @@ impl TreeNavigationItemData {
     ) -> TreeNavigationItemData {
         let errors = site_group.local_error_count() as i32;
         let label = SharedString::from(site_group.dir_name());
-        let source_path = SharedString::from(site_group.source_path.filesystem_relative());
+        let source_path = SharedString::from(site_group.source_path.normalized());
 
         TreeNavigationItemData {
             depth,
@@ -344,7 +344,7 @@ impl TreeNavigationItemData {
         let homepage = track.homepage();
         let label = SharedString::from(track.title());
         let offline = track.offline();
-        let source_path = SharedString::from(track.source_path.filesystem_relative());
+        let source_path = SharedString::from(track.source_path.normalized());
         let unlisted = track.unlisted();
 
         let number = track.number()
@@ -372,7 +372,7 @@ impl TreeNavigationItemData {
     ) -> TreeNavigationItemData {
         let errors = track_group.local_error_count() as i32;
         let label = SharedString::from(track_group.dir_name());
-        let source_path = SharedString::from(track_group.source_path.filesystem_relative());
+        let source_path = SharedString::from(track_group.source_path.normalized());
 
         TreeNavigationItemData {
             depth,
@@ -394,7 +394,7 @@ impl TreeNavigationItemData {
         valid_dir: &ValidDir
     ) -> TreeNavigationItemData {
         let label = SharedString::from(valid_dir.dir_name());
-        let source_path = SharedString::from(valid_dir.source_path.filesystem_relative());
+        let source_path = SharedString::from(valid_dir.source_path.normalized());
 
         TreeNavigationItemData {
             depth,

@@ -1,13 +1,13 @@
 // SPDX-FileCopyrightText: 2026 Simon Repp
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-use std::path::{MAIN_SEPARATOR_STR, Path};
+use std::path::MAIN_SEPARATOR_STR;
+use std::path::Path;
 
 use crate::Context;
 
-// TODO: Eventually evaluate whether we even need the separator normalization
-// (slash vs. backslash), or if we can just use the native form as is.
-
+/// Abstraction for all paths inside a site directory, relative to its root,
+/// with path separators normalized to '/' (forward slash)
 #[derive(Clone, Debug, Eq, Ord, PartialEq, PartialOrd)]
 pub struct SourcePath {
     /// A path following these patterns
@@ -74,9 +74,10 @@ impl SourcePath {
         let normalized = path
             .strip_prefix(&context.site_dir)
             .unwrap()
-            .to_str()
-            .unwrap()
-            .to_string();
+            .iter()
+            .map(|os_str| os_str.to_string_lossy().to_string())
+            .collect::<Vec<String>>()
+            .join("/");
 
         SourcePath::new(normalized)
     }
@@ -122,6 +123,12 @@ impl SourcePath {
         }
     }
 
+    /// This returns the internally stored, normalized representation, so
+    /// something like "", "foo/", "foo/bar/", etc.
+    pub fn normalized(&self) -> &str {
+        &self.normalized
+    }
+
     // Calling this on a root node returns the same source dir again
     pub fn parent_source_path_unchecked(&self) -> SourcePath {
         if self.normalized.is_empty() {
@@ -144,12 +151,6 @@ impl SourcePath {
 
     pub fn starts_with(&self, other: &SourcePath) -> bool {
         self.normalized.starts_with(&other.normalized)
-    }
-
-    /// This returns the internally stored, normalized representation, so
-    /// something like "", "foo/", "foo/bar/", etc.
-    pub fn normalized(&self) -> &str {
-        &self.normalized
     }
 }
 

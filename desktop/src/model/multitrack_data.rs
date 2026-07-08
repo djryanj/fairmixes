@@ -24,7 +24,7 @@ use crate::{
 impl MultitrackData {
     pub fn from(multitrack: &Multitrack, site: &Site) -> MultitrackData {
         let display_title = multitrack.title().into();
-        let source_path = SharedString::from(multitrack.source_path.filesystem_relative());
+        let source_path = SharedString::from(multitrack.source_path.normalized());
 
         let derived_artists = multitrack.derived_artists(site);
         let derived_title = multitrack.derived_title();
