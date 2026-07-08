@@ -215,13 +215,13 @@ impl ThemeParamsOklch {
         formatdoc!(r#"
             const {constant_name} = {{
                 bAccLRange: [{b_acc_l_start}, {b_acc_l_end}],
-                bMgLRange: [{b_m_l_start}, {b_m_l_end}],
+                bMLRange: [{b_m_l_start}, {b_m_l_end}],
                 b1LRange: [{b1_l_start}, {b1_l_end}],
                 b2LRange: [{b2_l_start}, {b2_l_end}],
                 b3LRange: [{b3_l_start}, {b3_l_end}],
                 f1FocusVar: '{f1_focus_var}',
                 fAccL: {f_acc_l},
-                fMgL: {f_m_l},
+                fML: {f_m_l},
                 f1L: {f1_l},
                 f2L: {f2_l},
                 f3FocusVar: '{f3_focus_var}',
