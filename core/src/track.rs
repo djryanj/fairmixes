@@ -195,7 +195,7 @@ impl Track {
         if matches!(self.download_access(), DownloadAccess::Paycurtain) {
             if self.payment_info().is_none() {
                 let title = self.title();
-                let message = format!("No payment info specified for track '{title}', no purchase/download option will be displayed for this track.");
+                let message = format!("No payment info specified for track '{title}' although the downloads are behind a paycurtain.");
                 site_check.warning(message);
             }
         }

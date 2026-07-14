@@ -116,7 +116,7 @@ pub fn track_html(
                 None
             }
         }
-        DownloadAccessBundle::Paycurtain { payment_info, .. } => {
+        DownloadAccessBundle::Paycurtain { .. } => {
             if track.download_assets_available() {
                 let t_purchase_permalink = &translations.purchase_permalink;
                 let page_hash = hash_with_salt(&site.url_salt, |hasher| {

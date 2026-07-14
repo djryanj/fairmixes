@@ -301,7 +301,7 @@ impl Multitrack {
         if matches!(self.download_access(), DownloadAccess::Paycurtain) {
             if self.payment_info().is_none() {
                 let title = self.title();
-                let message = format!("No payment info specified for multitrack '{title}', no purchase/download option will be displayed for this release.");
+                let message = format!("No payment info specified for multitrack '{title}' although the downloads are behind a paycurtain.");
                 site_check.warning(message);
             }
         }
