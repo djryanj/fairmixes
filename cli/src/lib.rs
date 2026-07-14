@@ -161,9 +161,22 @@ fn handle(args: ArgMatches) -> ExitCode {
         );
 
     if let Some(tree_file_path) = args.get_one::<PathBuf>("render-tree") {
-        let json = fs::read_to_string(tree_file_path).unwrap();
+        let json = match fs::read_to_string(tree_file_path) {
+            Ok(json) => json,
+            Err(err) => {
+                let tree_file_path_display = tree_file_path.display();
+                eprintln!("The JSON site tree file {tree_file_path_display} could not be opened, did you specify the correct filename/path? ({err})");
+                return ExitCode::FAILURE;
+            }
+        };
 
-        let proc_site = serde_json::from_str(&json).unwrap();
+        let proc_site = match serde_json::from_str(&json) {
+            Ok(proc_site) => proc_site,
+            Err(err) => {
+                eprintln!("The JSON site tree file could not be deserialized:\n{err}");
+                return ExitCode::FAILURE;
+            }
+        };
 
         if let Some(build_dir) = build_dir {
             // Rendering itself can fail when the filenames of user assets collide
