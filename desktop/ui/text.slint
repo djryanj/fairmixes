@@ -1,0 +1,40 @@
+// SPDX-FileCopyrightText: 2026 Simon Repp
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+export component Heading1 inherits Text {
+    font-size: 1.4rem;
+    font-weight: 500;
+    wrap: word-wrap;
+}
+
+export component Heading2 inherits Text {
+    font-size: 1.2rem;
+    font-weight: 500;
+    wrap: word-wrap;
+}
+
+export component OrderedList inherits VerticalLayout {
+    in property <[string]> items;
+
+    spacing: 0.2rem;
+
+    for item[index] in items : Text {
+        text: "\{index + 1}. \{item}";
+        wrap: word-wrap;
+    }
+}
+
+export component UnorderedList inherits VerticalLayout {
+    in property <[string]> items;
+
+    spacing: 0.2rem;
+
+    for item in items : Text {
+        text: "- \{item}";
+        wrap: word-wrap;
+    }
+}
+
+export component WrappingText inherits Text {
+    wrap: word-wrap;
+}

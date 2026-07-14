@@ -115,11 +115,7 @@ pub fn migrate(
     migration.read_v1_catalog_dir()?;
     migration.write_v2_site_dir()?;
 
-    let report = migration.messages
-        .iter()
-        .map(|message| format!(r#"<div>{message}</div>"#))
-        .collect::<Vec<_>>()
-        .join("\n");
+    let report = migration.messages.join("\n");
 
     Ok(report)
 }

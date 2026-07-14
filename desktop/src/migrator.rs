@@ -28,7 +28,7 @@ pub fn open_migrator(
 
             match faircamp_migrate::migrate_v1_to_v2(&site_dir) {
                 Ok(migration) => {
-                    let migration_report_display = migration.report.display();
+                    let report_path_display = migration.report_path.display();
 
                     launcher_config.add_bookmark(&migration.site_dir);
 
@@ -49,19 +49,9 @@ pub fn open_migrator(
                         });
                     }
 
-                    migrator_window.set_migration_report(migration_report_display.to_string().into());
                     migrator_window.set_migrated_site_dir((*migration.site_dir.to_string_lossy()).into());
-
-                    let url = format!("file://{migration_report_display}");
-
-                    if webbrowser::open(&url).is_err() {
-                        let message = formatdoc!("
-                            Could not automatically open browser for viewing the migration report.
-                            You can manually open the address {url} instead.
-                        ");
-
-                        popup::spawn_from_slint_thread(message);
-                    }
+                    migrator_window.set_report(migration.report.into());
+                    migrator_window.set_report_path(report_path_display.to_string().into());
                 }
                 Err(error) => {
                     let message = formatdoc!("

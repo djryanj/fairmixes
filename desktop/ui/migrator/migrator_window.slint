@@ -1,7 +1,9 @@
 // SPDX-FileCopyrightText: 2026 Simon Repp
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { Button } from "std-widgets.slint";
+import { Button, TextEdit } from "std-widgets.slint";
+
+import { Heading1, UnorderedList, WrappingText } from "text.slint";
 
 export component MigratorWindow inherits Window {
     callback automatically_migrate;
@@ -9,30 +11,38 @@ export component MigratorWindow inherits Window {
     callback open_migrated_site;
 
     in property <string> migrated_site_dir;
-    in property <string> migration_report;
+    in property <string> report_path;
+    in property <string> report;
 
     icon: @image-url("../../../assets/favicon.svg");
     preferred-height: 720px;
     preferred-width: 1280px;
-    title: @tr("Migration Wizard");
+    title: @tr("Migration");
 
-    if migration_report.is-empty : VerticalLayout {
+    if report_path.is-empty : VerticalLayout {
         alignment: space-between;
         padding: 2rem;
 
-        StyledText {
-            text: @markdown(
-                "It looks like you are opening a Faircamp 1.0 site directory."
-                "Most things work the same in Faircamp 2.0, but many details and 2-3 foundational things changed."
-                "To help you migrate, Faircamp can attempt to automatically migrate your site directory to 2.0:"
-                "\n"
-                "1. Your site will be migrated to a **new directory**, your original site directory is **left untouched**\n"
-                "2. Migration is 100% automatic, but a report will inform you about all noteworthy changes made\n"
-                "3. Your Faircamp (1.0) site should be mostly error-free for migration, otherwise this will not work well\n"
-                "\n"
-                "\n"
-                "What would you like to do?"
-            );
+        VerticalLayout {
+            spacing: 1rem;
+
+            Heading1 {
+                text: @tr("Automatic Migration to 2.0");
+            }
+
+            WrappingText {
+                text: @tr("It looks like you are opening a Faircamp 1.0 site directory. Would you like to automatically migrate it to 2.0?");
+            }
+
+            UnorderedList {
+                items: [
+                    @tr("Your site will be migrated to a new directory"),
+                    @tr("Your original site directory will be left untouched"),
+                    @tr("Migration is fully automatic"),
+                    @tr("All noteworthy changes will be summarized in a report"),
+                    @tr("For best results your site should be error-free before migration")
+                ];
+            }
         }
 
         VerticalLayout {
@@ -56,17 +66,30 @@ export component MigratorWindow inherits Window {
 
     }
 
-    if !migration_report.is-empty : VerticalLayout {
-        alignment: space-between;
+    if !report_path.is-empty : VerticalLayout {
         padding: 2rem;
+        spacing: 1rem;
 
-        StyledText {
-            text: @markdown(
-                "**Migration complete**"
-                "\n\n"
-                "The site has been migrated to **\{migrated_site_dir}**\n"
-                "The migration report has been written **\{migration_report}**\n"
-            );
+        VerticalLayout {
+            spacing: 1rem;
+
+            Heading1 {
+                text: @tr("Migration complete");
+            }
+
+            WrappingText {
+                text: @tr("Your site has been migrated to {}. Here is the migration report:", migrated_site_dir);
+            }
+        }
+
+        TextEdit {
+            read-only: true;
+            text: report;
+            vertical-stretch: 1;
+        }
+
+        WrappingText {
+            text: @tr("The migration report was also written to {}", report_path);
         }
 
         VerticalLayout {

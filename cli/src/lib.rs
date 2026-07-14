@@ -95,11 +95,13 @@ fn handle(args: ArgMatches) -> ExitCode {
         if args.get_flag("migrate") {
             match faircamp_migrate::migrate_v1_to_v2(&site_dir) {
                 Ok(migration) => {
+                    let report_path_display = migration.report_path.display();
                     let v2_site_dir_display = migration.site_dir.display();
-                    eprintln!("The site has been migrated to {v2_site_dir_display}");
 
-                    let migration_report_display = migration.report.display();
-                    let url = format!("file://{migration_report_display}");
+                    eprintln!("The site has been migrated to {v2_site_dir_display}");
+                    eprintln!("The migration report has been written to {report_path_display}");
+
+                    let url = format!("file://{report_path_display}");
 
                     if webbrowser::open(&url).is_err() {
                         eprintln!("
@@ -107,7 +109,7 @@ fn handle(args: ArgMatches) -> ExitCode {
                             You can manually open the address {url} instead.
                         ");
                     } else {
-                        eprintln!("The migration report {url} has been opened in the browser");
+                        eprintln!("The migration report has been opened in the browser");
                     }
 
                     return ExitCode::SUCCESS;
@@ -127,12 +129,14 @@ fn handle(args: ArgMatches) -> ExitCode {
 
             let message = formatdoc!("
                 It looks like you are processing a Faircamp 1.0 site directory.
-                Most things work the same in Faircamp 2.0, but many details and a few foundational things changed.
-                To help you migrate, Faircamp can attempt to automatically migrate your site directory to 2.0:
 
-                1. Your site will be migrated to a _new directory_, your original site directory is _left untouched_
-                2. Migration is 100% automatic, but a report will inform you about all noteworthy changes made
-                3. Your Faircamp (1.0) site should be mostly error-free for migration, otherwise this will not work well
+                Faircamp can automatically migrate your site directory to 2.0:
+
+                - Your site will be migrated to a new directory
+                - Your original site directory will be left untouched
+                - Migration is fully automatic
+                - All noteworthy changes will be summarized in a report
+                - For best results your site should be error-free before migration
 
                 If you want to migrate, run {faircamp_executable} --migrate, for instance:
 
