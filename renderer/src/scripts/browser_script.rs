@@ -36,13 +36,16 @@ fn artist_js_object(artist: &ProcArtist) -> String {
     let mut artist_props = Vec::new();
 
     if !artist.aliases.is_empty() {
-        let aliases_joined = artist.aliases
+        let aliases = artist.aliases
             .iter()
-            .map(|alias| format!("'{alias}'"))
+            .map(|alias| {
+                let alias_escaped = js_escape_inside_single_quoted_string(alias);
+                format!("'{alias_escaped}'")
+            })
             .collect::<Vec<String>>()
             .join(",");
 
-        artist_props.push(format!("aliases:[{aliases_joined}]"));
+        artist_props.push(format!("aliases:[{aliases}]"));
     }
 
     if let Some(url) = &artist.external_page {
@@ -159,13 +162,16 @@ fn multitrack_js_object(
     let mut multitrack_props = Vec::new();
 
     if site.artist_attribution {
-        let artists_joined = multitrack.artists
+        let artists = multitrack.artists
             .iter()
-            .map(|artist| format!("'{artist}'"))
+            .map(|artist| {
+                let artist_escaped = js_escape_inside_single_quoted_string(artist);
+                format!("'{artist_escaped}'")
+            })
             .collect::<Vec<String>>()
             .join(",");
 
-        multitrack_props.push(format!("artists:[{artists_joined}]"));
+        multitrack_props.push(format!("artists:[{artists}]"));
     }
 
     if let Some(url) = &multitrack.external_page {
@@ -207,13 +213,16 @@ fn track_js_object(
     let mut track_props = Vec::new();
 
     if site.artist_attribution {
-        let artists_joined = track.artists
+        let artists = track.artists
             .iter()
-            .map(|artist| format!("'{artist}'"))
+            .map(|artist| {
+                let artist_escaped = js_escape_inside_single_quoted_string(artist);
+                format!("'{artist_escaped}'")
+            })
             .collect::<Vec<String>>()
             .join(",");
 
-        track_props.push(format!("artists:[{artists_joined}]"));
+        track_props.push(format!("artists:[{artists}]"));
     }
 
     if let Some(url) = &track.external_page {
