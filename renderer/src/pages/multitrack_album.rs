@@ -31,9 +31,9 @@ use crate::paths::{
     cover_image_160_target_filename,
     index_html_suffix,
     index_suffix,
-    page_index_adaptive_url,
+    index_url,
     page_index_url,
-    page_prefix_adaptive
+    page_prefix
 };
 use crate::widgets::SPEED_CONTROLS;
 use crate::widgets::{
@@ -467,11 +467,15 @@ pub fn multitrack_album_html(
         // TODO: Implement content_embeds
 
         if let Some(base_url) = &site.base_url {
-            let multitrack_url = page_index_adaptive_url(
-                base_url,
-                multitrack_prefix.into_prefix(),
-                site
-            );
+            let multitrack_url = if multitrack.homepage {
+                index_url(base_url, site)
+            } else {
+                page_index_url(
+                    base_url,
+                    &multitrack.permalink,
+                    site
+                )
+            };
 
             let mut meta = OpenGraphMeta::new(multitrack.title.clone(), multitrack_url);
 
@@ -480,11 +484,7 @@ pub fn multitrack_album_html(
             }
 
             if let Some(cover) = &multitrack.cover {
-                let absolute_multitrack_prefix = page_prefix_adaptive(
-                    base_url,
-                    multitrack_prefix.into_prefix()
-                );
-
+                let absolute_multitrack_prefix = page_prefix(base_url, &multitrack.permalink);
                 let opengraph_image = cover_opengraph_image(cover, &absolute_multitrack_prefix);
 
                 meta.image(opengraph_image);

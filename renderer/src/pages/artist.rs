@@ -21,9 +21,9 @@ use crate::{
 use crate::artist_opengraph_image;
 use crate::paths::{
     index_suffix,
-    page_index_adaptive_url,
+    index_url,
     page_index_url,
-    page_prefix_adaptive
+    page_prefix
 };
 use crate::widgets::{
     artist_image,
@@ -217,11 +217,15 @@ pub fn artist_html(
         // TODO: Implement content_embeds
 
         if let Some(base_url) = &site.base_url {
-            let artist_url = page_index_adaptive_url(
-                base_url,
-                artist_prefix.into_prefix(),
-                site
-            );
+            let artist_url = if artist.homepage {
+                index_url(base_url, site)
+            } else {
+                page_index_url(
+                    base_url,
+                    &artist.permalink,
+                    site
+                )
+            };
 
             let mut meta = OpenGraphMeta::new(artist.name.clone(), artist_url);
 
@@ -230,15 +234,8 @@ pub fn artist_html(
             }
 
             if let Some(artist_image) = &artist.image {
-                let absolute_artist_prefix = page_prefix_adaptive(
-                    base_url,
-                    artist_prefix.into_prefix()
-                );
-
-                let opengraph_image = artist_opengraph_image(
-                    artist_image,
-                    &absolute_artist_prefix
-                );
+                let absolute_artist_prefix = page_prefix(base_url, &artist.permalink);
+                let opengraph_image = artist_opengraph_image(artist_image, &absolute_artist_prefix);
 
                 meta.image(opengraph_image);
 

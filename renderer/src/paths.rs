@@ -163,18 +163,6 @@ pub fn index_url(
     }
 }
 
-/// The passed prefix must be empty or with trailing slash
-pub fn page_index_adaptive_url(
-    base_url: &SiteUrl,
-    prefix: Prefix,
-    site: &ProcSite
-) -> String {
-    match site.clean_urls {
-        true => base_url.with_trailing_slash.clone() + prefix.as_str(),
-        false => base_url.with_trailing_slash.clone() + prefix.as_str() + "index.html"
-    }
-}
-
 /// The passed path must be without leading and trailing slash
 pub fn page_index_url(
     base_url: &SiteUrl,
@@ -185,14 +173,6 @@ pub fn page_index_url(
         true => base_url.with_trailing_slash.clone() + path.as_ref() + "/",
         false => base_url.with_trailing_slash.clone() + path.as_ref() + "/index.html"
     }
-}
-
-/// The passed prefix must be empty or with trailing slash
-pub fn page_prefix_adaptive(
-    base_url: &SiteUrl,
-    prefix: Prefix
-) -> String {
-    base_url.with_trailing_slash.clone() + prefix.as_str()
 }
 
 /// The passed path must be without leading and trailing slash (a trailing

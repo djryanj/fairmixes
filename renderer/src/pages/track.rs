@@ -32,10 +32,9 @@ use crate::format_duration;
 use crate::paths::{
     cover_image_160_target_filename,
     index_suffix,
-    page_index_adaptive_url,
+    index_url,
     page_index_url,
-    page_prefix,
-    page_prefix_adaptive
+    page_prefix
 };
 use crate::widgets::SPEED_CONTROLS;
 use crate::widgets::{
@@ -576,11 +575,15 @@ pub fn track_html(
         // TODO: Implement content_embeds
 
         if let Some(base_url) = &site.base_url {
-            let track_url = page_index_adaptive_url(
-                base_url,
-                track_prefix.into_prefix(),
-                site
-            );
+            let track_url = if track.homepage {
+                index_url(base_url, site)
+            } else {
+                page_index_url(
+                    base_url,
+                    &track.permalink,
+                    site
+                )
+            };
 
             let mut meta = OpenGraphMeta::new(track.title.clone(), track_url);
 
@@ -589,11 +592,7 @@ pub fn track_html(
             }
 
             if let Some(cover_image) = &track.cover {
-              let absolute_track_prefix = page_prefix_adaptive(
-                    base_url,
-                    track_prefix.into_prefix()
-                );
-
+                let absolute_track_prefix = page_prefix(base_url, &track.permalink);
                 let opengraph_image = cover_opengraph_image(cover_image, &absolute_track_prefix);
 
                 meta.image(opengraph_image);
