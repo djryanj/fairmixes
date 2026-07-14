@@ -115,7 +115,7 @@ pub fn multitrack_podcast_html(
             }
         }
         DownloadAccessBundle::Paycurtain { payment_info, .. } => {
-            if multitrack.download_assets_available() && payment_info.is_some() {
+            if multitrack.download_assets_available() {
                 let t_purchase_permalink = &translations.purchase_permalink;
                 let page_hash = hash_with_salt(&site.url_salt, |hasher| {
                     multitrack.permalink.hash(hasher);
