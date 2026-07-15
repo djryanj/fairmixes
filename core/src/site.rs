@@ -709,7 +709,7 @@ impl Site {
         for artist in self.published_artists() {
             if artist.image().is_some() && artist.image_description().is_none() {
                 let name = artist.name();
-                let recommendation = format!("The image for the artist {name} has no image description.");
+                let recommendation = format!("The image for the artist {name} has no image description, it is recommended to add one.");
                 site_check.recommendation(recommendation);
             }
         }
@@ -717,7 +717,7 @@ impl Site {
         for catalog in self.published_catalogs() {
             if catalog.image().is_some() && catalog.image_description().is_none() {
                 let title = catalog.title();
-                let recommendation = format!("The image for the catalog {title} has no image description.");
+                let recommendation = format!("The image for the catalog {title} has no image description, it is recommended to add one.");
                 site_check.recommendation(recommendation);
             }
         }
@@ -727,14 +727,14 @@ impl Site {
                 ReleaseRef::Multitrack(multitrack) => {
                     if multitrack.cover().is_some() && multitrack.cover_description().is_none() {
                         let title = multitrack.title();
-                        let recommendation = format!("The cover for the multitrack release {title} has no cover description.");
+                        let recommendation = format!("The cover for the multitrack release {title} has no cover description, it is recommended to add one.");
                         site_check.recommendation(recommendation);
                     }
 
                     for track in multitrack.published_tracks_unsorted() {
                         if track.cover().is_some() && track.cover_description().is_none() {
                             let title = track.title();
-                            let recommendation = format!("The cover for the track {title} has no cover description.");
+                            let recommendation = format!("The cover for the track {title} has no cover description, it is recommended to add one.");
                             site_check.recommendation(recommendation);
                         }
                     }
@@ -742,7 +742,7 @@ impl Site {
                 ReleaseRef::Track(track) => {
                     if track.cover().is_some() && track.cover_description().is_none() {
                         let title = track.title();
-                        let recommendation = format!("The cover for the track {title} has no cover description.");
+                        let recommendation = format!("The cover for the track {title} has no cover description, it is recommended to add one.");
                         site_check.recommendation(recommendation);
                     }
                 }
