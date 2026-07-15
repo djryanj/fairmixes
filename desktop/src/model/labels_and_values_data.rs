@@ -46,7 +46,11 @@ impl LabelsAndValues {
         let mut labels = Vec::new();
         let mut values = Vec::new();
 
-        for language in faircamp_translations::all_languages() {
+        let mut all_languages = faircamp_translations::all_languages();
+
+        all_languages.sort_by_key(|language| language.name);
+
+        for language in all_languages {
             labels.push(language.name.into());
             values.push(language.code.into());
         }
