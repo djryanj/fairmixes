@@ -3,7 +3,7 @@
 
 use std::path::Path;
 
-use id3::{Tag, TagLike};
+use id3::{ErrorKind, Tag, TagLike};
 
 use super::{TagMeta, Id3Util};
 
@@ -26,7 +26,11 @@ pub fn extract(path: &Path) -> TagMeta {
             }
         }
         Err(err) => {
-            TagMeta::Invalid(err.to_string())
+            if matches!(err.kind, ErrorKind::NoTag) {
+                TagMeta::None
+            } else {
+                TagMeta::Invalid(err.to_string())
+            }
         }
     }
 }

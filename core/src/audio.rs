@@ -230,11 +230,11 @@ impl AudioMutable {
 }
 
 impl AudioSnapshot {
-    /// Increase version on each change to the data layout of [Audio]
-    /// (or underlying structs that are contained within). This automatically
-    /// informs the cache not to try to deserialize manifests that hold old,
-    /// incompatible data.
-    pub const EXTENSION: &'static str = ".audio1";
+    /// Increase version on each change to the data layout of [Audio] (or of
+    /// underlying structs that are contained within, or their computation).
+    /// This automatically informs the cache not to try to deserialize
+    /// manifests that hold old, incompatible data.
+    pub const EXTENSION: &'static str = ".audio2";
 
     pub fn deserialize(path: &Path) -> Option<AudioSnapshot> {
         match fs::read(path) {

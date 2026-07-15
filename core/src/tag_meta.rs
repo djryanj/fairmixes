@@ -36,6 +36,7 @@ use id3_util::Id3Util;
 #[derive(Clone, Debug, Deserialize, Serialize)]
 pub enum TagMeta {
     Invalid(String),
+    None,
     Valid {
         /// The album name as provided by tags
         album: Option<String>,
@@ -85,6 +86,7 @@ impl TagMeta {
     pub fn album(&self) -> &Option<String> {
         match self {
             TagMeta::Invalid(_) => &None,
+            TagMeta::None => &None,
             TagMeta::Valid { album, .. } => &album
         }
     }
@@ -92,6 +94,7 @@ impl TagMeta {
     pub fn album_artists(&self) -> &[String] {
         match self {
             TagMeta::Invalid(_) => &[],
+            TagMeta::None => &[],
             TagMeta::Valid { album_artists, .. } => album_artists
         }
     }
@@ -99,6 +102,7 @@ impl TagMeta {
     pub fn artists(&self) -> &[String] {
         match self {
             TagMeta::Invalid(_) => &[],
+            TagMeta::None => &[],
             TagMeta::Valid { artists, .. } => artists
         }
     }
@@ -106,6 +110,7 @@ impl TagMeta {
     pub fn error(&self) -> Option<&str> {
         match self {
             TagMeta::Invalid(error) => Some(error),
+            TagMeta::None => None,
             TagMeta::Valid { .. } => None
         }
     }
@@ -148,6 +153,7 @@ impl TagMeta {
     pub fn number(&self) -> &Option<u32> {
         match self {
             TagMeta::Invalid(_) => &None,
+            TagMeta::None => &None,
             TagMeta::Valid { number, .. } => &number
         }
     }
@@ -155,6 +161,7 @@ impl TagMeta {
     pub fn title(&self) -> &Option<String> {
         match self {
             TagMeta::Invalid(_) => &None,
+            TagMeta::None => &None,
             TagMeta::Valid { title, .. } => &title
         }
     }
