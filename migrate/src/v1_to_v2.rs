@@ -136,7 +136,11 @@ pub fn migrate(
     migration.read_v1_catalog_dir()?;
     migration.write_v2_site_dir()?;
 
-    let report = migration.messages.join("\n");
+    let report = migration.messages
+        .iter()
+        .map(|message| format!("- {message}"))
+        .collect::<Vec<_>>()
+        .join("\n");
 
     Ok(report)
 }
@@ -326,6 +330,9 @@ impl Migration {
                 &mut locally_used_file_names,
                 &v1_artist_manifest_path
             )?;
+
+            let message = format!("Heads up: Your 1.x site directory contains an artist manifest at the root, which is not supported in 2.0 anymore. The artist manifest was therefore automatically moved to its own subdirectory. If you like you can make that artist page the homepage now (this is supported in 2.0), merging the separate 'homepage catalog' into the artist page beforehand.");
+            self.messages.push(message);
         }
 
         Ok(())

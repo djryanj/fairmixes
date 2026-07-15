@@ -22,7 +22,7 @@ impl Migration {
 
         let mut opengraph_setting_encountered = false;
 
-        let proposed_dir_name = "Catalog (Homepage)";
+        let proposed_dir_name = "Homepage";
         let assigned_dir_name = assign_dir_name(proposed_dir_name, used_file_names);
 
         let mut v2_catalog_manifest = V2Manifest::new("catalog.eno", Path::new(&assigned_dir_name));
@@ -856,6 +856,18 @@ impl Migration {
         }
 
         if !v2_catalog_manifest.is_empty() {
+            let message = format!("Heads up: Your 1.x catalog manifest has been automatically split and converted into two manifests: A site.eno manifest at the root of the site directory (containing site-wide settings), and a catalog manifest in its own subdirectory (representing the homepage of your site). In 2.0 you can also make artist, multitrack and track pages the homepage, so feel free to merge your 'homepage catalog' data into another page and make that the homepage instead.");
+            self.messages.push(message);
+
+            // On artist sites it is quite likely that the (generated or
+            // user-defined) permalink for the main artist will collide with
+            // the generated permalink of the (added by us) v2 catalog
+            // (home)page. For this reason we assign a permalink to the v2
+            // catalog, and point out to the user that the catalog can be
+            // merged into another page if desired.
+            let setting = String::from("permalink: homepage");
+            v2_catalog_manifest.other.push(setting);
+
             self.v2_manifests.push(v2_catalog_manifest);
         }
 
