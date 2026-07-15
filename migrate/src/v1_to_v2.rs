@@ -237,8 +237,10 @@ impl Migration {
                 let dir_name = dir_entry.file_name().to_string_lossy().to_string();
 
                 if dir_name.starts_with('.') {
-                    let message = format!("Info: Ignoring hidden directory {dir_name}");
-                    self.messages.push(message)
+                    if dir_name != ".faircamp_build" && dir_name != ".faircamp_cache" {
+                        let message = format!("Info: Ignoring hidden directory {dir_name}");
+                        self.messages.push(message)
+                    }
                 } else {
                     locally_used_file_names.insert(dir_name);
                     v1_dirs.push(dir_entry);
