@@ -5,6 +5,7 @@ mod translation;
 mod translations;
 
 mod ca;
+mod cy;
 mod de;
 mod da;
 mod en;
@@ -29,6 +30,7 @@ mod zh_hans_cn;
 mod zh_hant_tw;
 
 pub use ca::CA;
+pub use cy::CY;
 pub use da::DA;
 pub use de::DE;
 pub use en::EN;
@@ -58,6 +60,7 @@ pub use translations::Translations;
 pub fn all_languages() -> Vec<LabelledTranslations> {
     vec![
         LabelledTranslations { code: "ca", name: "Catalan", translations: CA },
+        LabelledTranslations { code: "cy", name: "Welsh", translations: CY },
         LabelledTranslations { code: "da", name: "Danish", translations: DA },
         LabelledTranslations { code: "de", name: "German", translations: DE },
         LabelledTranslations { code: "en", name: "English", translations: EN },
@@ -99,6 +102,7 @@ fn check_translations() {
 
     const LOCALES: &[Translations] = &[
         CA,
+        CY,
         DA,
         DE,
         EN,

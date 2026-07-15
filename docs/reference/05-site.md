@@ -195,6 +195,7 @@ Faircamp currently ships with these languages:
 - Swedish `sv`
 - Turkish `tr`
 - Ukrainian `uk`
+- Welsh `cy`
 
 You can easily contribute additional or improved language translations by
 going to the [translation website](https://faircamp.org/translate/)

@@ -65,6 +65,7 @@ Damian Szetela<br>
 [GoodTech](https://codeberg.org/GoodTech)<br>
 [guesst](https://guesst.net/)<br>
 [Harald Eilertsen](https://volse.net/)<br>
+[Henry Young](https://catspawstudios.wales)<br>
 [incognitothief](https://codeberg.org/incognitothief)<br>
 [invadeuse](https://codeberg.org/invadeuse)<br>
 [James](https://strangetextures.com)<br>

@@ -6,6 +6,7 @@
 
 use faircamp_translations::{
     CA,
+    CY,
     DA,
     DE,
     EN,
@@ -57,6 +58,7 @@ impl Locale {
     pub fn from_code(language_code: &str) -> Locale {
         match language_code {
             "ca" => Locale::new("ca", CA, TextDirection::Ltr),
+            "cy" => Locale::new("cy", CY, TextDirection::Ltr),
             "da" => Locale::new("da", DA, TextDirection::Ltr),
             "de" => Locale::new("de", DE, TextDirection::Ltr),
             "en" => Locale::new("en", EN, TextDirection::Ltr),
