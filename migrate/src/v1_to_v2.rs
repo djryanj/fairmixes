@@ -136,11 +136,15 @@ pub fn migrate(
     migration.read_v1_catalog_dir()?;
     migration.write_v2_site_dir()?;
 
-    let report = migration.messages
-        .iter()
-        .map(|message| format!("- {message}"))
-        .collect::<Vec<_>>()
-        .join("\n");
+    let report = if migration.messages.is_empty() {
+        String::from("No notable events occured during migration")
+    } else {
+        migration.messages
+            .iter()
+            .map(|message| format!("- {message}"))
+            .collect::<Vec<_>>()
+            .join("\n")
+    };
 
     Ok(report)
 }
