@@ -49,6 +49,12 @@ enum Nesting {
     IncompatibleDirectDescendant
 }
 
+/// Recursively iterates all subdirectories of the passed directory. If a
+/// direct descendant directory contains an artist or release manifest,
+/// returns Nesting::IncompatibleDirectDescendant, if a deeper directory
+/// does, returns Nesting::IncompatibleDeepDescendant. If none of the
+/// descendant directories contains an artist or release manifest, returns
+/// Nesting::Compatible.
 fn analyze_nesting(v1_dir_path: &Path) -> Result<Nesting, ffs::Error> {
     fn detect_incompatible_nesting(
         depth: u8,
@@ -64,9 +70,24 @@ fn analyze_nesting(v1_dir_path: &Path) -> Result<Nesting, ffs::Error> {
                     return Ok(Some(depth));
                 }
             } else if file_type.is_file() {
-                if dir_entry.file_name() == "artist.eno" {
-                    return Ok(Some(depth));
-                } else if dir_entry.file_name() == "release.eno" {
+                let file_name = dir_entry.file_name();
+
+                if file_name == "artist.eno" ||
+                    file_name == "release.eno" ||
+                    Path::new(&file_name)
+                        .extension()
+                        .is_some_and(|extension| {
+                            extension.eq_ignore_ascii_case("aif") ||
+                            extension.eq_ignore_ascii_case("aifc") ||
+                            extension.eq_ignore_ascii_case("aiff") ||
+                            extension.eq_ignore_ascii_case("alac") ||
+                            extension.eq_ignore_ascii_case("flac") ||
+                            extension.eq_ignore_ascii_case("mp3") ||
+                            extension.eq_ignore_ascii_case("ogg") ||
+                            extension.eq_ignore_ascii_case("opus") ||
+                            extension.eq_ignore_ascii_case("wav")
+                        })
+                {
                     return Ok(Some(depth));
                 }
             }
@@ -317,6 +338,7 @@ impl Migration {
         v1_dir: &Path,
         v2_site_path: &Path
     ) -> Result<(), ffs::Error> {
+        let mut audio_files_present = false;
         let mut artist_manifest = None;
         let mut release_manifest = None;
         let mut track_manifest = None;
@@ -348,25 +370,36 @@ impl Migration {
                     v1_dirs.push((dir_entry, nesting));
                 }
             } else if file_type.is_file() {
-                if dir_entry.file_name() == "artist.eno" {
+                let file_name = dir_entry.file_name();
 
+                if file_name == "artist.eno" {
                     artist_manifest = Some(dir_entry);
                     locally_used_file_names.insert(String::from("artist.eno"));
-
-                } else if dir_entry.file_name() == "release.eno" {
-
+                } else if file_name == "release.eno" {
                     release_manifest = Some(dir_entry);
                     locally_used_file_names.insert(String::from("multitrack.eno"));
-
-                } else if dir_entry.file_name() == "track.eno" {
-
+                } else if file_name == "track.eno" {
                     track_manifest = Some(dir_entry);
                     locally_used_file_names.insert(String::from("track.eno"));
-
                 } else {
-                    let file_name = dir_entry.file_name();
-
                     v1_files.push(dir_entry);
+
+                    if Path::new(&file_name)
+                        .extension()
+                        .is_some_and(|extension| {
+                            extension.eq_ignore_ascii_case("aif") ||
+                            extension.eq_ignore_ascii_case("aifc") ||
+                            extension.eq_ignore_ascii_case("aiff") ||
+                            extension.eq_ignore_ascii_case("alac") ||
+                            extension.eq_ignore_ascii_case("flac") ||
+                            extension.eq_ignore_ascii_case("mp3") ||
+                            extension.eq_ignore_ascii_case("ogg") ||
+                            extension.eq_ignore_ascii_case("opus") ||
+                            extension.eq_ignore_ascii_case("wav")
+                        })
+                    {
+                        audio_files_present = true;
+                    }
 
                     locally_used_file_names.insert(file_name.to_string_lossy().to_string());
                 }
@@ -392,12 +425,15 @@ impl Migration {
 
         let mut v2_adjusted_site_path;
 
-        if (artist_manifest.is_some() || release_manifest.is_some()) && let Some(ascent) = passed_ascent {
+        if (artist_manifest.is_some() || release_manifest.is_some() || audio_files_present) &&
+            let Some(ascent) = passed_ascent
+        {
             // Some parent directory contains an artist or release manifest,
             // therefore we need to ascend (= move) the directory we are
             // currently reading/processing (which also contains an artist or
-            // release manifest) to a directory adjacent to the parent
-            // directory that contains an artist or release manifest.
+            // release manifest or audio files) to a directory adjacent to
+            // the parent directory that contains an artist or release
+            // manifest.
 
             let proposed_dir_name = v2_site_path.file_name().unwrap().to_string_lossy();
 
@@ -417,9 +453,9 @@ impl Migration {
 
         // Second apply a descent (if needed)
 
-        // If this directory contains an artist or release manifest and any
-        // nested directory of it does as well (which is not supported in
-        // v2), a "descent" is required, in this case:
+        // If this directory contains an artist manifest, release manifest or
+        // audio files and any nested directory of it does as well (which is
+        // not supported in v2), a "descent" is required, in this case:
         // - The current directory is turned into a defaults directory (with a defaults manifest)
         // - The artist or release manifest inside this directory writes it's default-able settings
         //   to the defaults manifest
@@ -431,7 +467,8 @@ impl Migration {
         //   contents "descended"
         // - A subdirectory that ascends may as well perform a descent at its new location,
         //   again passing down ascent data to its children
-        let descent_required = (artist_manifest.is_some() || release_manifest.is_some()) &&
+        let descent_required =
+            (artist_manifest.is_some() || release_manifest.is_some() || audio_files_present) &&
             !v1_dirs.iter().all(|(_dir_entry, nesting)| matches!(nesting, Nesting::Compatible));
 
         let mut local_ascent;
