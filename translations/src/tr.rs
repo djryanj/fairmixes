@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2024-2025 atomkarinca
+// SPDX-FileCopyrightText: 2024-2026 atomkarinca
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 use crate::Translations;
@@ -10,6 +10,7 @@ pub const TR: Translations = Translations {
     audio_format_flac: Reviewed("Kayıpsız ve sıkıştırılmış, arşivleme için en iyi seçenek"),
     audio_format_mp3: Reviewed("Verimsiz sıkıştırma, eski oynatıcılarla uyum gerekiyorsa uygundur"),
     audio_format_opus_frugal: Reviewed("Üst düzey sıkıştırma, yeterli kalite, eğer depolama alanı kısıtlıysa iyi bir seçenek"),
+    audio_format_opus_generic: Reviewed("Üst düzey sıkıştırma, dinlemek için harika bir seçenek"),
     audio_format_opus_hifi: Reviewed("Üst düzey sıkıştırma, yüksek kalite, çevrimdışı dinleme için en iyi seçenek"),
     audio_format_opus_standard: Reviewed("Üst düzey sıkıştırma, ortalama kalite, çevrimdışı dinleme için iyi bir seçenek"),
     audio_format_uncompressed: Reviewed("Sıkıştırılmamış büyük dosyalar, yalnızca ses prodüksiyonu için uygundur"),
@@ -25,7 +26,9 @@ pub const TR: Translations = Translations {
     confirm: Reviewed("Onayla"),
     r#continue: Reviewed("Devam et"),
     cover_image: Reviewed("Albüm Kapağı"),
-    default_unlock_info: Unreviewed("Bu indirmelere ulaşmak için kod girişi yapmanız gerekiyor. Site yöneticilerine danışarak buna ulaşabilirsiniz."),
+    darken: Reviewed("Karart"),
+    default_payment_info: Reviewed("Bu sayfadaki başka bir bölümde bulabileceğiniz ödeme ya da bağış linklerinden herhangi birini kullanarak ödeme yapabilirsiniz. Eğer bulamazsanız, iletişime geçebilirsiniz!"),
+    default_unlock_info: Reviewed("Bu indirmelere ulaşmak için kod girişi yapmanız gerekiyor. Nasıl edinebileceğinize dair bilgiye ihtiyacınız varsa, iletişime geçebilirsiniz."),
     download: Reviewed("İndir"),
     download_code_seems_incorrect: Reviewed("İndirme kodu yanlış görünüyor, lütfen yazım hatası olup olmadığını kontrol edin."),
     downloads: Reviewed("İndirelenler"),
@@ -58,6 +61,7 @@ Kaliteli görüntü açıklamaları yazmak için birkaç öneri:<br>\
     image_descriptions_permalink: Reviewed("goruntu-aciklamalari"),
     javascript_is_disabled_listen_at_xxx: Reviewed("JavaScript etkin değil - {link} bağlantısından dinleyin"),
     javascript_is_disabled_text: Reviewed("JavaScript etkin değil - Bazı özellikler mevcut değil"),
+    lighten: Reviewed("Aydınlat"),
     listen: Reviewed("Dinle"),
     loading: Reviewed("Yükleniyor"),
     m3u_playlist: Reviewed("M3U Oynatma Listesi"),
