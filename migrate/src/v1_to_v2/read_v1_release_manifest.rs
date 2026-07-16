@@ -426,14 +426,15 @@ impl Migration {
                                 }
                                 "tags" => {
                                     if let Some(value) = element.value() {
-                                        if value == "copy" || value == "remove" {
-                                            let setting = format!("track.tags: {value}");
-                                            v2_multitrack_manifest.other.push(setting);
+                                        if value == "copy" {
+                                            v2_multitrack_manifest.other.push(String::from("track.tags.mode: copy"));
+                                        } else if value == "remove" {
+                                            v2_multitrack_manifest.other.push(String::from("track.tags.mode: untag"));
                                         } else if value == "normalize" {
                                             // This is probably not needed in 99% of real life usecases,
                                             // but if someone overrode tags settings in their setup,
                                             // this is the only correct way to handle it
-                                            v2_multitrack_manifest.other.push(String::from("track.tags: retag"));
+                                            v2_multitrack_manifest.other.push(String::from("track.tags.mode: retag"));
                                             v2_multitrack_manifest.other.push(String::from("track.tags.album: auto"));
                                             v2_multitrack_manifest.other.push(String::from("track.tags.album_artist: auto"));
                                             v2_multitrack_manifest.other.push(String::from("track.tags.artist: auto"));
@@ -505,7 +506,7 @@ impl Migration {
                                             }
                                         }
 
-                                        v2_multitrack_manifest.other.push(String::from("track.tags: retag"));
+                                        v2_multitrack_manifest.other.push(String::from("track.tags.mode: retag"));
                                         v2_multitrack_manifest.other.push(format!("track.tags.album: {album}"));
                                         v2_multitrack_manifest.other.push(format!("track.tags.album_artist: {album_artist}"));
                                         v2_multitrack_manifest.other.push(format!("track.tags.artist: {artist}"));

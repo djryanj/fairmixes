@@ -795,6 +795,10 @@ file, if present.
 
 ## track.tags.mode @defaultable @setting
 
+```eno
+tags.mode: retag
+```
+
 By default, Faircamp retags your audio files: All metadata is stripped off the
 audio files that you supply when it transcodes them for streaming and
 downloading, and only a limited subset of tags managed by Faircamp – title,

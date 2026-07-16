@@ -166,14 +166,15 @@ impl Migration {
                                 }
                                 "tags" => {
                                     if let Some(value) = element.value() {
-                                        if value == "copy" || value == "remove" {
-                                            let setting = format!("tags: {value}");
-                                            v2_track_manifest.other.push(setting);
+                                        if value == "copy" {
+                                            v2_track_manifest.other.push(String::from("tags.mode: copy"));
+                                        } else if value == "remove" {
+                                            v2_track_manifest.other.push(String::from("tags.mode: untag"));
                                         } else if value == "normalize" {
                                             // This is probably not needed in 99% of real life usecases,
                                             // but if someone overrode tags settings in their setup,
                                             // this is the only correct way to handle it
-                                            v2_track_manifest.other.push(String::from("tags: retag"));
+                                            v2_track_manifest.other.push(String::from("tags.mode: retag"));
                                             v2_track_manifest.other.push(String::from("tags.album: auto"));
                                             v2_track_manifest.other.push(String::from("tags.album_artist: auto"));
                                             v2_track_manifest.other.push(String::from("tags.artist: auto"));
@@ -245,7 +246,7 @@ impl Migration {
                                             }
                                         }
 
-                                        v2_track_manifest.other.push(String::from("tags: retag"));
+                                        v2_track_manifest.other.push(String::from("tags.mode: retag"));
                                         v2_track_manifest.other.push(format!("tags.album: {album}"));
                                         v2_track_manifest.other.push(format!("tags.album_artist: {album_artist}"));
                                         v2_track_manifest.other.push(format!("tags.artist: {artist}"));
