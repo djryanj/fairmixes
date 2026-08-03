@@ -157,7 +157,9 @@ impl Migration {
                                             let message = format!("Heads up: Your custom favicon has been automatically migrated to use the site.assets and site.metadata setting (the favicon setting is now only a disable_favicon toggle).");
                                             self.messages.push(message);
 
-                                            let metadata = format!(r#"<link href="{{{value}}}" rel="icon">"#);
+                                            // Evaluates to href="{{example.xyz}}" (double curly braces
+                                            // as required for dynamic replacement by the metadata option)
+                                            let metadata = format!(r#"<link href="{{{{{value}}}}}" rel="icon">"#);
 
                                             self.v2_site_manifest.assets.push(value.to_string());
                                             self.v2_site_manifest.metadata.push(metadata);
