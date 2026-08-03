@@ -14,6 +14,7 @@ pub struct Link {
 }
 
 impl Link {
+    /// Build new link from anchor
     pub fn anchor(anchor: impl Into<String>) -> Link {
         Link {
             anchor: true,
@@ -22,18 +23,25 @@ impl Link {
         }
     }
 
+    /// Return a user-supplied or derived label
     pub fn label(&self) -> &str {
-        if self.anchor {
-            &self.target
-        } else {
-            // Remove "https://", "mailto://", etc. for the label
-            self.target
-                .split_once("://")
-                .unwrap()
-                .1
+        match &self.label {
+            Some(label) => label,
+            None => {
+                if self.anchor {
+                    &self.target
+                } else {
+                    // Remove "https://", "mailto://", etc. for the label
+                    self.target
+                        .split_once("://")
+                        .unwrap()
+                        .1
+                }
+            }
         }
     }
 
+    /// Build new link from labelled anchor
     pub fn labelled_anchor(
         anchor: impl Into<String>,
         label: impl Into<String>
@@ -45,6 +53,7 @@ impl Link {
         }
     }
 
+    /// Build new link from labelled url
     pub fn labelled_url(
         label: impl Into<String>,
         url: impl Into<String>
@@ -100,6 +109,7 @@ impl Link {
         }
     }
 
+    /// Build new link from labelled url
     pub fn url(url: impl Into<String>) -> Link {
         Link {
             anchor: false,
