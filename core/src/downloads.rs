@@ -3,7 +3,8 @@
 
 use serde::{Deserialize, Serialize};
 
-use crate::{DownloadLink, Price};
+use crate::{DownloadLink, Price, Site};
+use crate::markdown;
 
 /// This is the "proto-version" of DownloadAccessBundle, which for us stores just
 /// the general setting that is supplied through "release_download_access"
@@ -83,6 +84,7 @@ impl DownloadAccessBundle {
         download_links: &[DownloadLink],
         payment_info: Option<&String>,
         price: Price,
+        site: &Site,
         unlock_info: Option<&String>
     ) -> DownloadAccessBundle {
         match download_access {
@@ -95,9 +97,15 @@ impl DownloadAccessBundle {
                 download_links: download_links.to_vec()
             },
             DownloadAccess::Free => DownloadAccessBundle::Free,
-            DownloadAccess::Paycurtain => DownloadAccessBundle::Paycurtain {
-                payment_info: payment_info.cloned(),
-                price: price.clone()
+            DownloadAccess::Paycurtain => {
+                let payment_info = payment_info.map(|payment_info|
+                    markdown::to_html(site.base_url(), payment_info)
+                );
+
+                DownloadAccessBundle::Paycurtain {
+                    payment_info,
+                    price: price.clone()
+                }
             }
         }
     }

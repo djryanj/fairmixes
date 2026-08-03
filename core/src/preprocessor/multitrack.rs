@@ -606,6 +606,7 @@ pub fn preprocess_multitrack<R: Reporter>(
         multitrack.download_links(),
         multitrack.payment_info(),
         multitrack.price(),
+        site,
         multitrack.unlock_info()
     );
 

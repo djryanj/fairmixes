@@ -228,6 +228,7 @@ pub fn preprocess_track<R: Reporter>(
         track.download_links(),
         track.payment_info(),
         track.price(),
+        site,
         track.unlock_info()
     );
 
