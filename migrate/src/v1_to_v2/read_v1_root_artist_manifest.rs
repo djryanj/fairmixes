@@ -643,9 +643,7 @@ impl Migration {
 
         v2_artist_manifest.v2_site_path = PathBuf::from(format!("{assigned_dir_name}/artist.eno"));
 
-        if !v2_artist_manifest.is_empty() {
-            self.v2_manifests.push(v2_artist_manifest);
-        }
+        self.v2_manifests.push(v2_artist_manifest);
 
         Ok(())
     }

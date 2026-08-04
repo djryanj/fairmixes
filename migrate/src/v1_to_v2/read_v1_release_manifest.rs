@@ -788,9 +788,7 @@ impl Migration {
             }
         }
 
-        if !v2_multitrack_manifest.is_empty() {
-            self.v2_manifests.push(v2_multitrack_manifest);
-        }
+        self.v2_manifests.push(v2_multitrack_manifest);
 
         if let Some(v2_defaults_manifest) = v2_defaults_manifest {
             if !v2_defaults_manifest.is_empty() {

@@ -698,9 +698,7 @@ impl Migration {
             }
         }
 
-        if !v2_artist_manifest.is_empty() {
-            self.v2_manifests.push(v2_artist_manifest);
-        }
+        self.v2_manifests.push(v2_artist_manifest);
 
         if let Some(v2_defaults_manifest) = v2_defaults_manifest {
             if !v2_defaults_manifest.is_empty() {
