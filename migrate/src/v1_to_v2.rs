@@ -60,21 +60,36 @@ fn analyze_nesting(v1_dir_path: &Path) -> Result<Nesting, ffs::Error> {
         depth: u8,
         v1_dir_path: &Path
     ) -> Result<Option<u8>, ffs::Error> {
+        let mut audio_files_present = false;
+        let mut artist_manifest_present = false;
+        let mut release_manifest_present = false;
+        let mut track_manifest_present = false;
+
+        let mut shallowest_incompatible_nesting = None;
+
         for dir_entry in ffs::read_dir(v1_dir_path)? {
             let file_type = ffs::file_type(&dir_entry)?;
 
             if file_type.is_dir() {
                 let v1_subdir_path = dir_entry.path();
 
-                if let Some(depth) = detect_incompatible_nesting(depth + 1, &v1_subdir_path)? {
-                    return Ok(Some(depth));
+                if let Some(deeper_depth) = detect_incompatible_nesting(depth + 1, &v1_subdir_path)? {
+                    if shallowest_incompatible_nesting.is_none() ||
+                        shallowest_incompatible_nesting.is_some_and(|shallowest_depth| deeper_depth < shallowest_depth)
+                    {
+                        shallowest_incompatible_nesting = Some(deeper_depth);
+                    }
                 }
             } else if file_type.is_file() {
                 let file_name = dir_entry.file_name();
 
-                if file_name == "artist.eno" ||
-                    file_name == "release.eno" ||
-                    Path::new(&file_name)
+                if file_name == "artist.eno" {
+                    artist_manifest_present = true;
+                } else if file_name == "release.eno" {
+                    release_manifest_present = true;
+                } else if file_name == "track.eno" {
+                    track_manifest_present = true;
+                } else if Path::new(&file_name)
                         .extension()
                         .is_some_and(|extension| {
                             extension.eq_ignore_ascii_case("aif") ||
@@ -88,12 +103,18 @@ fn analyze_nesting(v1_dir_path: &Path) -> Result<Nesting, ffs::Error> {
                             extension.eq_ignore_ascii_case("wav")
                         })
                 {
-                    return Ok(Some(depth));
+                    audio_files_present = true;
                 }
             }
         }
 
-        Ok(None)
+        if artist_manifest_present || release_manifest_present ||
+            (audio_files_present && !track_manifest_present)
+        {
+            shallowest_incompatible_nesting = Some(depth);
+        }
+
+        Ok(shallowest_incompatible_nesting)
     }
 
     let detection_depth = detect_incompatible_nesting(1, v1_dir_path)?;
@@ -436,15 +457,18 @@ impl Migration {
 
         let mut v2_adjusted_site_path;
 
-        if (artist_manifest.is_some() || release_manifest.is_some() || audio_files_present) &&
+        let implicit_release_dir = audio_files_present && track_manifest.is_none();
+
+        if (artist_manifest.is_some() || release_manifest.is_some() || implicit_release_dir) &&
             let Some(ascent) = passed_ascent
         {
             // Some parent directory contains an artist or release manifest,
-            // therefore we need to ascend (= move) the directory we are
-            // currently reading/processing (which also contains an artist or
-            // release manifest or audio files) to a directory adjacent to
-            // the parent directory that contains an artist or release
-            // manifest.
+            // while this directory also contains an artist or release
+            // manifest or implicitly is a release directory because it
+            // contains audio files and no track manifest. Therefore we need
+            // to ascend (= move) the directory we are currently
+            // reading/processing to a directory adjacent to the parent
+            // directory.
 
             let proposed_dir_name = v2_site_path.file_name().unwrap().to_string_lossy();
 
@@ -467,7 +491,8 @@ impl Migration {
         // If this directory contains an artist manifest, release manifest or
         // audio files and any nested directory of it does as well (which is
         // not supported in v2), a "descent" is required, in this case:
-        // - The current directory is turned into a defaults directory (with a defaults manifest)
+        // - The current directory is turned into a defaults directory (potentially with a defaults
+        //   manifest if there are applicable default settings)
         // - The artist or release manifest inside this directory writes it's default-able settings
         //   to the defaults manifest
         // - All files, manifests and subdirectories "descend" to a subdirectory of the current directory,
@@ -479,7 +504,7 @@ impl Migration {
         // - A subdirectory that ascends may as well perform a descent at its new location,
         //   again passing down ascent data to its children
         let descent_required =
-            (artist_manifest.is_some() || release_manifest.is_some() || audio_files_present) &&
+            (artist_manifest.is_some() || release_manifest.is_some() || implicit_release_dir) &&
             !v1_dirs.iter().all(|(_dir_entry, nesting)| matches!(nesting, Nesting::Compatible));
 
         let mut local_ascent;
