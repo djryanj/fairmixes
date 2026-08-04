@@ -351,7 +351,10 @@ impl Migration {
                                     }
                                 }
                                 "synopsis" => {
-                                    v2_artist_manifest.other.push(element.snippet_with_options(&enolib::TextPrinter, false));
+                                    if let Some(value) = element.value() {
+                                        let setting = format!("-- synopsis\n{value}\n-- synopsis");
+                                        v2_artist_manifest.other.push(setting);
+                                    }
                                 }
                                 "tags" => {
                                     if let Some(v2_defaults_manifest) = &mut v2_defaults_manifest {
