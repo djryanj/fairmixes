@@ -139,6 +139,7 @@ luce<br>
 [Venya](https://venya.soundslike.pro/)<br>
 [Yonder](https://spacey.space/@yonder)<br>
 [waybeforenow](https://codeberg.org/waybeforenow)<br>
+[Wayne Myers](https://wayne.conniptions.org/)<br>
 [Wesley Sinks](https://linuxcreative.com)<br>
 [wileyfoxyx](https://codeberg.org/wileyfoxyx)<br>
 [Will Chatham](https://www.willchatham.com/)<br>
