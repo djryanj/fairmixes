@@ -14,9 +14,11 @@ fn compute_revision() {
 
     git.args(["rev-parse", "--short", "HEAD"]);
 
-    let revision = match git.output() {
-        Ok(output) if output.status.success() => String::from_utf8(output.stdout).unwrap(),
-        _ => String::from("unknown revision")
+    let revision = if let Ok(output) = git.output() && output.status.success() {
+        // We trim this because the output includes a trailing newline
+        String::from_utf8(output.stdout).unwrap().trim().into()
+    } else {
+        String::from("unknown revision")
     };
 
     println!("cargo:rustc-env=FAIRCAMP_REVISION={revision}");
