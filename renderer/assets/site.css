@@ -547,7 +547,7 @@ main {
 path.loading_left {
     /* The loading icon is at first the pause icon, but after about 500ms
        (400ms delay + ~100ms until first tweening occurs) the loading
-       animation (loading-left-shrink) sets in, then . */
+       animation (loading-left-shrink) sets in. */
     animation:
         loading-left-shrink 1600ms cubic-bezier(.65, .05, .36, 1) 400ms 1,
         loading-left-shuffle 1600ms cubic-bezier(.65, .05, .36, 1) 2000ms infinite;

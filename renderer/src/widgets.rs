@@ -634,24 +634,18 @@ pub fn multitrack_cover_image_tiny_decorative(
     "#)
 }
 
-/// These are rendered alongside the release player and provide prepared and translated
-/// icons for the client side script to use.
+/// These are rendered alongside the release player and provide prepared and
+/// translated icons for the client side script to use.
 pub fn player_icon_templates(translations: &Translations) -> String {
-    let pause_icon = faircamp_icons::pause(&translations.pause);
-    let play_icon = faircamp_icons::play(&translations.play);
-    let loading_icon = faircamp_icons::loading(&translations.loading);
+    let template = |id, icon| format!(r#"<template id="{id}">{icon}</template>"#);
 
-    formatdoc!(r#"
-        <template id="pause_icon">
-            {pause_icon}
-        </template>
-        <template id="play_icon">
-            {play_icon}
-        </template>
-        <template id="loading_icon">
-            {loading_icon}
-        </template>
-    "#)
+    let templates = vec![
+        template("loading_icon", faircamp_icons::loading(&translations.loading)),
+        template("pause_icon", faircamp_icons::pause(&translations.pause)),
+        template("play_icon", faircamp_icons::play(&translations.play))
+    ];
+
+    templates.join("")
 }
 
 pub fn releases(

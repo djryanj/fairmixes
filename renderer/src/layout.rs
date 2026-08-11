@@ -300,21 +300,13 @@ impl Layout {
 
             scripts.push(clipboard_script);
 
-            let copy_icon = faircamp_icons::copy(None);
-            let failed_icon = faircamp_icons::failure(&translations.failed);
-            let success_icon = faircamp_icons::success(&translations.copied);
+            let mut template = |id, icon| {
+                templates.push_str(&format!(r#"<template id="{id}">{icon}</template>"#));
+            };
 
-            templates.push_str(&format!(r#"
-                <template id="copy_icon">
-                    {copy_icon}
-                </template>
-                <template id="failed_icon">
-                    {failed_icon}
-                </template>
-                <template id="success_icon">
-                    {success_icon}
-                </template>
-            "#));
+            template("copy_icon", faircamp_icons::copy(None));
+            template("failed_icon", faircamp_icons::failure(&translations.failed));
+            template("success_icon", faircamp_icons::success(&translations.copied));
         }
 
         if self.player_script {
