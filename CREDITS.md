@@ -122,6 +122,7 @@ luce<br>
 [Richard Hawkes](https://richaux.com)<br>
 [Robert Pfotenhauer](https://pftnhr.xyz)<br>
 [Robin Syl](https://robinsyl.dev/)<br>
+[roddie](https://roddie.digital)<br>
 [Rotfarm](https://eldritch.cafe/@rotfarm)<br>
 [Samæ](https://samae.demer.se/)<br>
 [Sandro Santilli](https://strk.kbt.io/)<br>

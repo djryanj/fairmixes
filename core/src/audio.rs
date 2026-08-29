@@ -284,6 +284,9 @@ impl AudioSnapshot {
 }
 
 impl AudioView {
+    /// Returns the extension without the leading dot, for instance "mp3"
+    /// or "wav"
+    ///
     /// This implementation relies on two assumptions:
     /// 1. Our source audio files always have an extension (we don't ever
     /// register audio files without extension)

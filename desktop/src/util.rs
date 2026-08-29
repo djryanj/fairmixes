@@ -3,6 +3,8 @@
 
 use faircamp_core::{SUPPORTED_AUDIO_EXTENSIONS, SUPPORTED_IMAGE_EXTENSIONS};
 
+/// Returns something like "Supported audio files (.aac|.aiff|.mp3|.opus)"
+/// For use as a filter label in file selection dialogs.
 pub fn supported_audio_files_filter_label() -> String {
     let formats = SUPPORTED_AUDIO_EXTENSIONS
         .iter()
@@ -13,6 +15,8 @@ pub fn supported_audio_files_filter_label() -> String {
     format!("Supported audio files ({formats})")
 }
 
+/// Returns something like "Supported image files (.jpg|.jpeg|.png|.webp)"
+/// For use as a filter label in file selection dialogs.
 pub fn supported_image_files_filter_label() -> String {
     let formats = SUPPORTED_IMAGE_EXTENSIONS
         .iter()

@@ -49,6 +49,8 @@ pub enum ProcAudioFormat {
 }
 
 impl ProcAudioAsset {
+    /// Returns the extension without the leading dot, for instance "mp3"
+    /// or "wav"
     pub fn extension(&self) -> &str {
         self.path
             .extension()

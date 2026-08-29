@@ -105,7 +105,7 @@ pub fn track_download_html(
                 .map(|audio_asset| {
                     let asset_basename = &track.asset_basename;
                     let extension = audio_asset.extension();
-                    let track_filename = format!("{asset_basename}{extension}");
+                    let track_filename = format!("{asset_basename}.{extension}");
 
                     let track_hash = hash_with_salt(&site.url_salt, |hasher| {
                         track.permalink.hash(hasher);

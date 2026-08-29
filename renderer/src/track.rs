@@ -87,7 +87,7 @@ pub fn render_track(
 
             let asset_basename = &track.asset_basename;
             let extension = audio_asset.extension();
-            let track_filename = format!("{asset_basename}{extension}");
+            let track_filename = format!("{asset_basename}.{extension}");
 
             let hash = hash_with_salt(&site.url_salt, |hasher| {
                 track_permalink.hash(hasher);

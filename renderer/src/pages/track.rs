@@ -177,7 +177,7 @@ pub fn track_html(
                 let format_extension = audio_asset.extension();
 
                 let asset_basename = &track.asset_basename;
-                let track_filename = format!("{asset_basename}{format_extension}");
+                let track_filename = format!("{asset_basename}.{format_extension}");
 
                 let track_hash = hash_with_salt(&site.url_salt, |hasher| {
                     track.permalink.hash(hasher);

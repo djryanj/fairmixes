@@ -35,6 +35,8 @@ pub enum AudioFormat {
 }
 
 impl AudioFormat {
+    /// Returns the extension without the leading dot, for instance "mp3"
+    /// or "wav"
     pub fn extension<'a>(&'a self, audio: &'a AudioView) -> &'a str {
         match self {
             AudioFormat::Aac => "aac",
