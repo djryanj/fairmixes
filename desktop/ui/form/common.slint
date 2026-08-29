@@ -312,11 +312,13 @@ export component Presentation inherits Select {
 }
 
 export component Published inherits Field {
+    explainer: @tr("Requires the format YYYY-MM-DDThh:mm:ss+hh:mm, for instance 1999-12-31T23:59:59+00:00 (this will be simplified in an upcoming release)");
     label: @tr("Published (here specifically)");
     validation: FieldValidation.DateTime;
 }
 
 export component Released inherits Field {
+    explainer: @tr("Requires the format YYYY-MM-DD, for instance 1999-12-31");
     label: @tr("Released (here or anywhere)");
     validation: FieldValidation.Date;
 }
@@ -379,6 +381,7 @@ export component UnlockInfo inherits MultilineField {
 }
 
 export component Updated inherits Field {
+    explainer: @tr("Requires the format YYYY-MM-DDThh:mm:ss+hh:mm, for instance 1999-12-31T23:59:59+00:00 (this will be simplified in an upcoming release)");
     label: @tr("Last Updated (here specifically)");
     validation: FieldValidation.DateTime;
 }
