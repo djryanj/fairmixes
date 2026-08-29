@@ -35,6 +35,7 @@ Thanks everyone for your support.
 [Clemens Scott](https://nchrs.xyz/)<br>
 [controlfreak](https://control.org/)<br>
 [Crocuta](https://crocutaband.org/)<br>
+[CubeOfCheese](https://cubeofcheese.me/)<br>
 [DaforLynx](https://dafor.link/)<br>
 Damian Szetela<br>
 [Dave Lane](https://davelane.nz)<br>

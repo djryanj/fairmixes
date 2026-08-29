@@ -80,7 +80,7 @@ pub fn preprocess_track<R: Reporter>(
         image_view
             .to_snapshot(image_mutable.clone())
             .persist(&context.cache_dir)?;
-    } if multitrack.is_none() {
+    } else if multitrack.is_none() {
         // If this track exists outside a multitrack context we generate a
         // procedural cover for it when there is no user-set cover image for
         // it.
