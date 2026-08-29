@@ -291,6 +291,10 @@ impl ProcSite {
                 .unwrap_or(ProcTheme::default())
         };
 
+        // For an auto-generated catalog homepage we pick up the site title as
+        // catalog title as well
+        let title = self.title.clone();
+
         // TODO: We could make an effort to obtain more available user
         // defaults, e.g. reaching back to [ProcSite] to see if anything
         // points to the user wanting to have copy_links (or something else)
@@ -322,8 +326,7 @@ impl ProcSite {
             source_path: String::from(""),
             synopsis: None,
             theme,
-            // TODO: Best effort title determination from available site content?
-            title: String::from("Faircamp"),
+            title,
             updated: None,
             visibility: Visibility::Featured
         };

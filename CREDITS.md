@@ -118,6 +118,7 @@ luce<br>
 [protman](https://protman.com/)<br>
 [pulusound](https://pulusound.fi/)<br>
 [rakoo](https://codeberg.org/rakoo)<br>
+[Richard Hawkes](https://richaux.com)<br>
 [Robert Pfotenhauer](https://pftnhr.xyz)<br>
 [Robin Syl](https://robinsyl.dev/)<br>
 [Rotfarm](https://eldritch.cafe/@rotfarm)<br>
