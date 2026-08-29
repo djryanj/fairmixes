@@ -105,17 +105,18 @@ impl FairDir {
         'dir_entry_iter: for dir_entry in ffs::read_dir(path)? {
             let filename_os_string = dir_entry.file_name();
             let filename = filename_os_string.to_string_lossy();
+            let path = dir_entry.path();
 
             if filename.starts_with('.') {
-                let message = format!("Ignoring hidden file '{filename}'");
-
-                processing.report(ProcessingMessageCategory::Warning, message);
+                if path != context.build_dir && path != context.cache_dir {
+                    let message = format!("Ignoring hidden file '{filename}'");
+                    processing.report(ProcessingMessageCategory::Warning, message);
+                }
 
                 continue
             }
 
             let file_type = ffs::file_type(&dir_entry)?;
-            let path = dir_entry.path();
 
             if file_type.is_dir() {
                 let dir_canonicalized = ffs::canonicalize(&path)?;
