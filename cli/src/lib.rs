@@ -34,7 +34,7 @@ mod style;
 
 use args::Edition;
 use cli_reporter::CliReporter;
-use style::{BLUE, MAGENTA, RED, YELLOW};
+use style::{BLUE, GREEN, MAGENTA, RED, YELLOW};
 
 const DOCS_URL: &str = "https://faircamp.org/docs";
 
@@ -95,29 +95,20 @@ fn handle(args: ArgMatches) -> ExitCode {
         if args.get_flag("migrate") {
             match faircamp_migrate::migrate_v1_to_v2(&site_dir) {
                 Ok(migration) => {
+                    let report = &migration.report;
                     let report_path_display = migration.report_path.display();
                     let v2_site_dir_display = migration.site_dir.display();
 
-                    eprintln!("The site has been migrated to {v2_site_dir_display}");
-                    eprintln!("The migration report has been written to {report_path_display}");
-
-                    let url = format!("file://{report_path_display}");
-
-                    if webbrowser::open(&url).is_err() {
-                        eprintln!("
-                            Could not automatically open browser for viewing the migration report.
-                            You can manually open the address {url} instead.
-                        ");
-                    } else {
-                        eprintln!("The migration report has been opened in the browser");
-                    }
+                    eprintln!("{GREEN}Migration complete{GREEN:#}");
+                    eprintln!("Your site has been migrated to {v2_site_dir_display}");
+                    eprintln!("Here is the migration report:");
+                    eprintln!("\n{report}\n");
+                    eprintln!("This migration report was also written to {report_path_display}");
 
                     return ExitCode::SUCCESS;
                 }
                 Err(err) => {
-                    let message = format!("Migration failed due to a file error ({err})");
-
-                    eprintln!("{message}");
+                    eprintln!("{RED}Migration failed due to a file error{RED:#}\n{err}");
 
                     return ExitCode::FAILURE;
                 }
@@ -134,7 +125,6 @@ fn handle(args: ArgMatches) -> ExitCode {
 
                 - Your site will be migrated to a new directory
                 - Your original site directory will be left untouched
-                - Migration is fully automatic
                 - All noteworthy changes will be summarized in a report
                 - For best results your site should be error-free before migration
 

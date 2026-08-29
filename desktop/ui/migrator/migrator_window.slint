@@ -38,7 +38,6 @@ export component MigratorWindow inherits Window {
                 items: [
                     @tr("Your site will be migrated to a new directory"),
                     @tr("Your original site directory will be left untouched"),
-                    @tr("Migration is fully automatic"),
                     @tr("All noteworthy changes will be summarized in a report"),
                     @tr("For best results your site should be error-free before migration")
                 ];
@@ -89,7 +88,7 @@ export component MigratorWindow inherits Window {
         }
 
         WrappingText {
-            text: @tr("The migration report was also written to {}", report_path);
+            text: @tr("This migration report was also written to {}", report_path);
         }
 
         VerticalLayout {

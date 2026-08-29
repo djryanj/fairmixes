@@ -3,8 +3,14 @@
 
 use anstyle::{AnsiColor, Color, Style};
 
-pub const BLUE: Style = Style::new().fg_color(Some(Color::Ansi(AnsiColor::Blue)));
-pub const BRIGHT_BLACK: Style = Style::new().fg_color(Some(Color::Ansi(AnsiColor::BrightBlack)));
-pub const MAGENTA: Style = Style::new().fg_color(Some(Color::Ansi(AnsiColor::Magenta)));
-pub const RED: Style = Style::new().fg_color(Some(Color::Ansi(AnsiColor::Red)));
-pub const YELLOW: Style = Style::new().fg_color(Some(Color::Ansi(AnsiColor::Yellow)));
+const fn fg(ansi_color: AnsiColor) -> Style {
+    Style::new()
+        .fg_color(Some(Color::Ansi(ansi_color)))
+}
+
+pub const BLUE: Style = fg(AnsiColor::Blue);
+pub const BRIGHT_BLACK: Style = fg(AnsiColor::BrightBlack);
+pub const GREEN: Style = fg(AnsiColor::Green);
+pub const MAGENTA: Style = fg(AnsiColor::Magenta);
+pub const RED: Style = fg(AnsiColor::Red);
+pub const YELLOW: Style = fg(AnsiColor::Yellow);
