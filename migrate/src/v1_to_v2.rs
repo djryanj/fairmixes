@@ -4,6 +4,7 @@
 use std::collections::HashSet;
 use std::path::{Path, PathBuf};
 
+use indoc::indoc;
 use sanitize_filename::sanitize;
 
 use faircamp_util::ffs;
@@ -154,17 +155,29 @@ pub fn migrate(
 ) -> Result<String, ffs::Error> {
     let mut migration = Migration::new(v1_site_dir, v2_site_dir);
 
+    let message = indoc!(r#"
+        [HEADS UP] Clean urls are now opt-in
+
+        Internal page links now by default use the offline-viewable,
+        longterm-archiving-friendly "my-album/index.html" form rather
+        than "my-album/". If you previously used the --no-clean-urls flag for
+        your builds, you can stop doing so – it's now the default. If you
+        want to opt (back) in to clean urls, enable the "clean_urls" setting
+        in your global site settings/manifest.
+
+        - Documentation (in-depth): https://faircamp.org/docs/2.0.0/reference/site/index.html#site.clean_urls
+        - Changelog entry (shorter): https://faircamp.org/changes/2.0.0/#clean-urls-are-now-opt-in
+    "#);
+
+    migration.messages.push(message.to_string());
+
     migration.read_v1_catalog_dir()?;
     migration.write_v2_site_dir()?;
 
     let report = if migration.messages.is_empty() {
         String::from("No notable events occured during migration")
     } else {
-        migration.messages
-            .iter()
-            .map(|message| format!("- {message}"))
-            .collect::<Vec<_>>()
-            .join("\n")
+        migration.messages.join("\n------\n\n")
     };
 
     Ok(report)

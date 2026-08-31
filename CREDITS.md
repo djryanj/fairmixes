@@ -33,6 +33,7 @@ Thanks everyone for your support.
 [Christian Pacaud](https://www.christianpacaud.com/)<br>
 [Clemens Pitschke](https://clemenspitschke.de/)<br>
 [Clemens Scott](https://nchrs.xyz/)<br>
+[cliffmccarthy](https://codeberg.org/cliffmccarthy)<br>
 [controlfreak](https://control.org/)<br>
 [Crocuta](https://crocutaband.org/)<br>
 [CubeOfCheese](https://cubeofcheese.me/)<br>

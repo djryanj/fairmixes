@@ -142,6 +142,31 @@ assets after each build and lets you use `faircamp --optimize-cache`
 and/or `faircamp --wipe-cache` accordingly whenever you're done with
 your changes and e.g. don't expect to generate any new builds for a while.
 
+## site.clean_urls @setting
+
+```eno
+clean_urls
+```
+
+By default, all generated internal page links on a Faircamp site point to html
+files, for instance `my-album/index.html`. This allows your built site to be
+viewed locally/offline from disk without requiring faircamp or a web server,
+and it also allows you to instantly long-term-archive your site at any point
+in time.
+
+When you take your site online, you might want to generate the site with
+[clean urls](https://en.wikipedia.org/wiki/Clean_URL) instead, that is, with
+internal page links that do not point to the html files, but only to the
+directories, for instance `my-album/`. This is disadvantageous for archival
+and offline viewing, but will present online visitors with shorter, prettier
+page addresses.
+
+To enable this, simply specify the `clean_urls` setting.
+
+Note that there is also a `--no-clean-urls` flag that can be specified in the
+CLI in order to disable this setting on a per-build basis, useful e.g. if you
+automatically create and archive builds from a periodically running script.
+
 ## site.disable_faircamp_signature @setting
 
 ```eno

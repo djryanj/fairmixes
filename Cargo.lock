@@ -2293,6 +2293,7 @@ dependencies = [
  "enolib",
  "faircamp-util",
  "faircamp-version",
+ "indoc",
  "sanitize-filename",
 ]
 
