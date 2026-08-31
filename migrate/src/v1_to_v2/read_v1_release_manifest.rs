@@ -5,6 +5,7 @@ use std::collections::HashSet;
 use std::path::Path;
 
 use enolib::DocumentNode;
+use indoc::indoc;
 
 use faircamp_util::ffs;
 
@@ -153,8 +154,22 @@ impl Migration {
                                 }
                                 "date" => {
                                     if let Some(value) = element.value() {
-                                        let message = format!("Important: The (sort-only, never shown on the site) 'date' setting was replaced with the (sort-relevant, potentially shown on the site) 'released' (and somewhat related 'updated') setting. You might need/want to make adjustments as your 'date' values might now be shown on the site.");
-                                        self.messages.push(message);
+                                        let message = indoc!(r#"
+                                            [HEADS UP] The "date" setting was replaced by "released" (with additional options "published"/"updated")
+
+                                            The (sort-only, never shown on the site) "date" setting was replaced
+                                            with the (sort-relevant, potentially shown on the site) "released",
+                                            and somewhat related "published" and "updated" setting.
+
+                                            You might want to make adjustments as your previous "date" values
+                                            might now be shown on the site.
+
+                                            - Documentation for "released": https://faircamp.org/docs/2.0.0/reference/multitrack/index.html#multitrack.released
+                                            - Documentation for "published": https://faircamp.org/docs/2.0.0/reference/multitrack/index.html#multitrack.published
+                                            - Documentation for "updated": https://faircamp.org/docs/2.0.0/reference/multitrack/index.html#multitrack.updated
+                                        "#);
+
+                                        self.messages.push(message.to_string());
 
                                         let setting = format!("released: {value}");
                                         v2_multitrack_manifest.other.push(setting);

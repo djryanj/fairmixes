@@ -5,6 +5,7 @@ use std::collections::HashSet;
 use std::path::{Path, PathBuf};
 
 use enolib::DocumentNode;
+use indoc::indoc;
 
 use faircamp_util::ffs;
 
@@ -861,8 +862,28 @@ impl Migration {
         }
 
         if !v2_catalog_manifest.is_empty() {
-            let message = format!("Heads up: Your 1.x catalog manifest has been automatically split and converted into two manifests: A site.eno manifest at the root of the site directory (containing site-wide settings), and a catalog manifest in its own subdirectory (representing the homepage of your site). In 2.0 you can also make artist, multitrack and track pages the homepage, so feel free to merge your 'homepage catalog' data into another page and make that the homepage instead.");
-            self.messages.push(message);
+            let message = indoc!(r#"
+                [HEADS UP] Your 1.x catalog manifest has been automatically split and converted into a catalog and site manifest
+
+                a) A site(.eno) manifest at the root of the site directory (containing site-wide settings)
+                b) A catalog(.eno) manifest in its own subdirectory (representing the homepage of your site)
+
+                In 2.0 you can also make artist, multitrack and track pages the homepage – this
+                might be preferable if (e.g.) you only present a single artist/band or a single release on it.
+                Note that this is not done automatically by the migration because it's rather complicated
+                to make that decision correctly on an automated basis – and you as the site owner know best.
+                In short: Feel free to merge your 'homepage catalog' data/settings into another page and make
+                that the homepage instead!
+
+                - Documentation for catalog settings: https://faircamp.org/docs/2.0.0/reference/catalog/index.html
+                - Documentation for site settings: https://faircamp.org/docs/2.0.0/reference/site/index.html
+                - Documentation for the "homepage" setting:
+                 * https://faircamp.org/docs/2.0.0/reference/artist/index.html#artist.homepage (artist homepage)
+                 * https://faircamp.org/docs/2.0.0/reference/catalog/index.html#catalog.homepage (catalog homepage)
+                 * https://faircamp.org/docs/2.0.0/reference/multitrack/index.html#multitrack.homepage (multitrack homepage)
+                 * https://faircamp.org/docs/2.0.0/reference/track/index.html#track.homepage (track homepage)
+            "#);
+            self.messages.push(message.to_string());
 
             // On artist sites it is quite likely that the (generated or
             // user-defined) permalink for the main artist will collide with

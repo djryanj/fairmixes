@@ -54,6 +54,7 @@ Damian Szetela<br>
 Élie Khalil<br>
 [Elx Cat](https://mastodont.cat/@elx)<br>
 [Emanuel Pesendorfer](https://emanuel-pesendorfer.at/)<br>
+[Eric Peacock](https://ericpeacock.design/)<br>
 [Esi Jóhannes G.](https://esi.is/)<br>
 [Filip](https://autom.zone/)<br>
 [Flavigula](https://flavigula.net/)<br>
