@@ -210,7 +210,7 @@ fn activate_editor_window(
 
     watch(Arc::clone(&gui_context), watcher_bypass_receiver);
 
-    let site_title = site.title(&gui_context.context);
+    let site_title = site.forced_title(&gui_context.context);
 
     let window_title = format!("{site_title} - Faircamp");
 

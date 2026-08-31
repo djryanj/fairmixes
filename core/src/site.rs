@@ -1062,6 +1062,23 @@ impl Site {
             .any(|site_subdir| recursive_check(site_subdir))
     }
 
+    /// The title as defined explicitly by the user, or as a fallback the name
+    /// of the site directory, or otherwise just "Faircamp" as a last resort
+    pub fn forced_title(&self, context: &Context) -> String {
+        // Preferably utilize an explicitly user-set title
+        if let Some(site_title) = &self.manifest.settings.site.title.value() {
+            return site_title.to_string()
+        }
+
+        // If nothing else is available, use the site directory name as
+        // title, or if even that is missing somewhow, fall back
+        // to "Faircamp"
+        match context.site_dir.file_name() {
+            Some(site_dir_name) => site_dir_name.to_string_lossy().to_string(),
+            None => String::from("Faircamp")
+        }
+    }
+
     pub fn get_any(&self, source_path: &SourcePath) -> Option<GetAny> {
         self.dirs
             .iter()
@@ -1607,42 +1624,9 @@ impl Site {
         releases
     }
 
-    pub fn title(&self, context: &Context) -> String {
-        // Preferably utilize an explicitly user-set title
-        if let Some(catalog_title) = &self.manifest.settings.site.title.value() {
-            return catalog_title.to_string()
-        }
-
-        // If an artist is set as the homepage, use its name as a fallback title
-        for artist in self.artists() {
-            if artist.homepage() {
-                return artist.name().to_string();
-            }
-        }
-
-        // If a release is set as the homepage, use its name as a fallback title
-        for release in self.releases() {
-            match release {
-                ReleaseRef::Multitrack(multitrack) => {
-                    if multitrack.homepage() {
-                        return multitrack.title();
-                    }
-                }
-                ReleaseRef::Track(track) => {
-                    if track.homepage() {
-                        return track.title();
-                    }
-                }
-            }
-        }
-
-        // If nothing else is available, use the site directory name as
-        // title, or if even that is missing somewhow, fall back
-        // to "Faircamp"
-        match context.site_dir.file_name() {
-            Some(site_dir_name) => site_dir_name.to_string_lossy().to_string(),
-            None => String::from("Faircamp")
-        }
+    /// The title as defined explicitly by the user, if available
+    pub fn title(&self) -> Option<&String> {
+        self.manifest.settings.site.title.value()
     }
 
     /// Resets and reloads the manifest from the passed content string in

@@ -141,7 +141,7 @@ impl FlatNavigationItemData {
 
     pub fn from_site(context: &Context, site: &Site) -> FlatNavigationItemData {
         let errors = site.local_error_count() as i32;
-        let label = SharedString::from(site.title(context));
+        let label = SharedString::from(site.forced_title(context));
 
         FlatNavigationItemData {
             depth: 0,
@@ -296,7 +296,7 @@ impl TreeNavigationItemData {
 
     pub fn from_site(context: &Context, site: &Site) -> TreeNavigationItemData {
         let errors = site.local_error_count() as i32;
-        let label = SharedString::from(site.title(context));
+        let label = SharedString::from(site.forced_title(context));
 
         TreeNavigationItemData {
             depth: 0,

@@ -143,60 +143,91 @@ impl ProcSite {
 
     /// If no artist, catalog, multitrack or track page has been explicitly
     /// set as homepage, we automatically choose or add one based on the
-    /// rules implemented in this function.
-    pub fn ensure_homepage(&mut self) {
+    /// rules implemented in this function. As the homepage implicitly
+    /// provides the global site title in the case of none having been
+    /// explicitly specified, this function also returns the homepage title
+    /// for further processing, once established (and if available).
+    pub fn ensure_homepage(
+        artists: &mut Vec<ProcArtist>,
+        catalogs: &mut Vec<ProcCatalog>,
+        forced_site_title: String,
+        releases: &mut Vec<ProcRelease>,
+    ) -> String {
         // 1. If the homepage has already been explicitly set by the user, we
         // return immediately
 
-        if self.artists.iter().any(|artist| artist.homepage) ||
-            self.catalogs.iter().any(|catalog| catalog.homepage) ||
-            self.releases.iter().any(|release| {
-                match release {
-                    ProcRelease::Multitrack(multitrack) => {
-                        multitrack.homepage ||
-                        multitrack.tracks.iter().any(|track| track.homepage)
+        for artist in artists.iter() {
+            if artist.homepage {
+                return artist.name.clone();
+            }
+        }
+
+        for catalog in catalogs.iter() {
+            if catalog.homepage {
+                return catalog.title.clone();
+            }
+        }
+
+        for release in releases.iter() {
+            match release {
+                ProcRelease::Multitrack(multitrack) => {
+                    if multitrack.homepage {
+                        return multitrack.title.clone();
                     }
-                    ProcRelease::Track(track) => {
-                        track.homepage
+
+                    for track in &multitrack.tracks {
+                        if track.homepage {
+                            return track.title.clone();
+                        }
                     }
                 }
-            })
-        {
-            return;
+                ProcRelease::Track(track) => {
+                    if track.homepage {
+                        return track.title.clone();
+                    }
+                }
+            }
         }
 
         // 2. If there is exactly one public catalog, the catalog page becomes
         // the homepage
 
         let no_public_catalogs = {
-            let mut public_catalogs = self.public_catalogs_mutable();
+            let mut public_catalogs = catalogs
+                .iter_mut()
+                .filter(|catalog| catalog.public())
+                .collect::<Vec<_>>();
 
             if public_catalogs.len() == 1 {
-                public_catalogs[0].homepage = true;
-                return;
+                let only_public_catalog = &mut public_catalogs[0];
+
+                only_public_catalog.homepage = true;
+                return only_public_catalog.title.clone();
             }
 
             public_catalogs.is_empty()
         };
 
-
         // 3. If there is no public catalog and exactly one public release, the release page
         // becomes the homepage
 
         if no_public_catalogs {
-            let mut public_releases = self.public_releases_mutable();
+            let mut public_releases = releases
+                .iter_mut()
+                .filter(|release| release.public())
+                .collect::<Vec<_>>();
 
             if public_releases.len() == 1 {
                 match &mut public_releases[0] {
                     ProcRelease::Multitrack(multitrack) => {
                         multitrack.homepage = true;
+                        return multitrack.title.clone();
                     }
                     ProcRelease::Track(track) => {
                         track.homepage = true;
+                        return track.title.clone();
                     }
                 }
-
-                return;
             }
         }
 
@@ -205,30 +236,28 @@ impl ProcSite {
         // becomes the homepage
 
         if no_public_catalogs {
-            let public_artists = self.public_artists();
+            let mut public_artists = artists
+                .iter_mut()
+                .filter(|artist| artist.public())
+                .collect::<Vec<_>>();
 
             if public_artists.len() == 1 {
-                let artist = &public_artists[0];
+                let only_public_artist = &mut public_artists[0];
 
-                if self.releases.iter().all(|release| {
+                if releases.iter().all(|release| {
                     match release {
                         ProcRelease::Multitrack(multitrack) => {
                             multitrack.public() &&
-                            multitrack.artists.contains(&artist.name)
+                            multitrack.artists.contains(&only_public_artist.name)
                         }
                         ProcRelease::Track(track) => {
                             track.public() &&
-                            track.artists.contains(&artist.name)
+                            track.artists.contains(&only_public_artist.name)
                         }
                     }
                 }) {
-                    let artist = self.artists
-                        .iter_mut()
-                        .find(|artist| artist.public())
-                        .unwrap();
-
-                    artist.homepage = true;
-                    return;
+                    only_public_artist.homepage = true;
+                    return only_public_artist.name.clone();
                 }
             }
         }
@@ -267,16 +296,16 @@ impl ProcSite {
                 }
             };
 
-            if !self.catalogs.is_empty() {
-                for catalog in &self.catalogs {
+            if !catalogs.is_empty() {
+                for catalog in catalogs.iter() {
                     register_theme_appearance(&catalog.theme);
                 }
             } else {
-                for artist in &self.artists {
+                for artist in artists.iter() {
                     register_theme_appearance(&artist.theme);
                 }
 
-                for release in &self.releases {
+                for release in releases.iter() {
                     register_theme_appearance(release.theme());
                 }
             }
@@ -293,7 +322,7 @@ impl ProcSite {
 
         // For an auto-generated catalog homepage we pick up the site title as
         // catalog title as well
-        let title = self.title.clone();
+        let title = forced_site_title.clone();
 
         // TODO: We could make an effort to obtain more available user
         // defaults, e.g. reaching back to [ProcSite] to see if anything
@@ -331,7 +360,9 @@ impl ProcSite {
             visibility: Visibility::Featured
         };
 
-        self.catalogs.push(catalog);
+        catalogs.push(catalog);
+
+        return forced_site_title;
     }
 
     pub fn featured_artists_in_alphabetical_order(&self) -> Vec<&ProcArtist> {
@@ -419,24 +450,6 @@ impl ProcSite {
             })
     }
 
-    fn public_artists<'a>(
-        &'a self
-    ) -> Vec<&'a ProcArtist> {
-        self.artists
-            .iter()
-            .filter(|artist| artist.public())
-            .collect::<Vec<_>>()
-    }
-
-    fn public_catalogs_mutable<'a>(
-        &'a mut self
-    ) -> Vec<&'a mut ProcCatalog> {
-        self.catalogs
-            .iter_mut()
-            .filter(|catalog| catalog.public())
-            .collect::<Vec<_>>()
-    }
-
     /// All non-unlisted releases that are associated with the artist through
     /// a name or alias. With multitrack releases the artist can be a
     /// multitrack artist or an artist on one of the tracks inside the
@@ -522,15 +535,6 @@ impl ProcSite {
         public_releases.sort_by(|a, b| ProcRelease::cmp_released_then_title(a, b, Asc));
 
         public_releases
-    }
-
-    fn public_releases_mutable<'a>(
-        &'a mut self
-    ) -> Vec<&'a mut ProcRelease> {
-        self.releases
-            .iter_mut()
-            .filter(|release| release.public())
-            .collect::<Vec<_>>()
     }
 
     pub fn public_tracks_in_feed_order<'a>(

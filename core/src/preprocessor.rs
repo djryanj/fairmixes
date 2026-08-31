@@ -176,7 +176,7 @@ pub fn preprocess<R: Reporter>(
     let language_code = site.language();
     let locale = Locale::from_code(&language_code);
 
-    let catalogs = site.published_catalogs()
+    let mut catalogs = site.published_catalogs()
         .iter()
         .map(|catalog| {
             preprocess_catalog(
@@ -189,7 +189,7 @@ pub fn preprocess<R: Reporter>(
         })
         .collect::<Result<_, _>>()?;
 
-    let artists = site.published_artists()
+    let mut artists = site.published_artists()
         .iter()
         .map(|artist| {
             preprocess_artist(
@@ -202,7 +202,7 @@ pub fn preprocess<R: Reporter>(
         })
         .collect::<Result<_, _>>()?;
 
-    let releases = site.published_releases()
+    let mut releases = site.published_releases()
         .iter()
         .map(|release| {
             match release {
@@ -277,7 +277,20 @@ pub fn preprocess<R: Reporter>(
     let site_metadata = site.metadata()
         .map(|site_metadata| ProcSiteMetadata::from(site.assets(), site_metadata));
 
-    let mut proc_site = ProcSite {
+    let forced_site_title = site.forced_title(context);
+
+    let homepage_title = ProcSite::ensure_homepage(
+        &mut artists,
+        &mut catalogs,
+        forced_site_title,
+        &mut releases
+    );
+
+    let title = site.title()
+        .map(|title| title.to_string())
+        .unwrap_or(homepage_title);
+
+    let proc_site = ProcSite {
         artist_attribution: site.artist_attribution(),
         artists,
         base_url: site.base_url().cloned(),
@@ -290,11 +303,9 @@ pub fn preprocess<R: Reporter>(
         releases,
         site_assets,
         site_metadata,
-        title: site.title(context),
+        title,
         url_salt: site.url_seed().to_salt()
     };
-
-    proc_site.ensure_homepage();
 
     Ok(proc_site)
 }

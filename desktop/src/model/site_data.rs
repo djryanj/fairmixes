@@ -28,7 +28,7 @@ impl SiteData {
     pub fn from(context: &Context, site: &Site) -> SiteData {
         let id_builder = IdBuilder::new(ObjectId::Site, SharedString::new());
 
-        let display_title = site.title(context).into();
+        let display_title = site.forced_title(context).into();
 
         let artist_defaults = ArtistDefaultsData::without_default_chains(
             &site.manifest.settings.artist,
