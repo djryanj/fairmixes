@@ -449,6 +449,10 @@ impl Site {
         catalogs_with_groups
     }
 
+    /// Performs numerous pre-build checks on the site that result in
+    /// recommendations, warnings, non-critical errors, as well as critical
+    /// errors that absolutely must be adressed before a build can be
+    /// performed
     pub fn check(&self) -> SiteCheck {
         let mut site_check = SiteCheck::new();
 
@@ -611,7 +615,8 @@ impl Site {
     }
 
     /// Checks all entities on the site, collecting errors when more than one
-    /// is set as the homepage.
+    /// is set as the homepage. Also checks for simultaneous use of the
+    /// homepage and external_page settings, which is not allowed.
     fn check_homepage_collisions(
         &self,
         site_check: &mut SiteCheck
@@ -663,6 +668,53 @@ impl Site {
             }
         }
 
+        // Check for simultaneous use of homepage and external_page
+        for claim in &claims {
+            match claim {
+                HomepageClaim::Artist(artist) => {
+                    if let Some(external_page) = artist.external_page() {
+                        let dir_display = artist.source_path.filesystem_relative();
+                        let name = artist.name();
+
+                        let error = format!("The artist {name} in directory {dir_display} points to the external page {external_page} and is simultaneously set to be the homepage. Only one of the two is allowed.");
+
+                        site_check.critical(error);
+                    }
+                }
+                HomepageClaim::Catalog(catalog) => {
+                    if let Some(external_page) = catalog.external_page() {
+                        let dir_display = catalog.source_path.filesystem_relative();
+                        let title = catalog.title();
+
+                        let error = format!("The catalog {title} in directory {dir_display} points to the external page {external_page} and is simultaneously set to be the homepage. Only one of the two is allowed.");
+
+                        site_check.critical(error);
+                    }
+                }
+                HomepageClaim::Multitrack(multitrack) => {
+                    if let Some(external_page) = multitrack.external_page() {
+                        let dir_display = multitrack.source_path.filesystem_relative();
+                        let title = multitrack.title();
+
+                        let error = format!("The multitrack {title} in directory {dir_display} points to the external page {external_page} and is simultaneously set to be the homepage. Only one of the two is allowed.");
+
+                        site_check.critical(error);
+                    }
+                }
+                HomepageClaim::Track(track) => {
+                    if let Some(external_page) = track.external_page() {
+                        let dir_display = track.source_path.filesystem_relative();
+                        let title = track.title();
+
+                        let error = format!("The track {title} in directory {dir_display} points to the external page {external_page} and is simultaneously set to be the homepage. Only one of the two is allowed.");
+
+                        site_check.critical(error);
+                    }
+                }
+            }
+        }
+
+        // Check for multiple use of homepage
         if claims.len() > 1 {
             let claims = claims
                 .iter()

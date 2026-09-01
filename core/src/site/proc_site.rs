@@ -189,8 +189,8 @@ impl ProcSite {
             }
         }
 
-        // 2. If there is exactly one public catalog, the catalog page becomes
-        // the homepage
+        // 2. If there is exactly one public catalog that does not point to an
+        // external page, its page becomes the homepage
 
         let no_public_catalogs = {
             let mut public_catalogs = catalogs
@@ -201,15 +201,18 @@ impl ProcSite {
             if public_catalogs.len() == 1 {
                 let only_public_catalog = &mut public_catalogs[0];
 
-                only_public_catalog.homepage = true;
-                return only_public_catalog.title.clone();
+                if only_public_catalog.external_page.is_none() {
+                    only_public_catalog.homepage = true;
+                    return only_public_catalog.title.clone();
+                }
             }
 
             public_catalogs.is_empty()
         };
 
-        // 3. If there is no public catalog and exactly one public release, the release page
-        // becomes the homepage
+        // 3. If there is no public catalog and exactly one public release
+        // that does not point to an external page, its page becomes the
+        // homepage
 
         if no_public_catalogs {
             let mut public_releases = releases
@@ -220,20 +223,24 @@ impl ProcSite {
             if public_releases.len() == 1 {
                 match &mut public_releases[0] {
                     ProcRelease::Multitrack(multitrack) => {
-                        multitrack.homepage = true;
-                        return multitrack.title.clone();
+                        if multitrack.external_page.is_none() {
+                            multitrack.homepage = true;
+                            return multitrack.title.clone();
+                        }
                     }
                     ProcRelease::Track(track) => {
-                        track.homepage = true;
-                        return track.title.clone();
+                        if track.external_page.is_none() {
+                            track.homepage = true;
+                            return track.title.clone();
+                        }
                     }
                 }
             }
         }
 
-        // 4. If there is no public catalog, only a single public artist and
-        // multiple public releases by only that artist, the artist page
-        // becomes the homepage
+        // 4. If there is no public catalog, only a single public artist that
+        // does not point to an external page, and multiple public releases
+        // by only that artist, its page becomes the homepage
 
         if no_public_catalogs {
             let mut public_artists = artists
@@ -244,18 +251,20 @@ impl ProcSite {
             if public_artists.len() == 1 {
                 let only_public_artist = &mut public_artists[0];
 
-                if releases.iter().all(|release| {
-                    match release {
-                        ProcRelease::Multitrack(multitrack) => {
-                            multitrack.public() &&
-                            multitrack.artists.contains(&only_public_artist.name)
+                if only_public_artist.external_page.is_none() &&
+                    releases.iter().all(|release| {
+                        match release {
+                            ProcRelease::Multitrack(multitrack) => {
+                                multitrack.public() &&
+                                multitrack.artists.contains(&only_public_artist.name)
+                            }
+                            ProcRelease::Track(track) => {
+                                track.public() &&
+                                track.artists.contains(&only_public_artist.name)
+                            }
                         }
-                        ProcRelease::Track(track) => {
-                            track.public() &&
-                            track.artists.contains(&only_public_artist.name)
-                        }
-                    }
-                }) {
+                    })
+                {
                     only_public_artist.homepage = true;
                     return only_public_artist.name.clone();
                 }
