@@ -5,7 +5,7 @@ use std::collections::HashSet;
 use std::path::{Path, PathBuf};
 
 use enolib::DocumentNode;
-use indoc::indoc;
+use indoc::{formatdoc, indoc};
 
 use faircamp_util::ffs;
 
@@ -61,7 +61,7 @@ impl Migration {
                                                     }
                                                     _ => {
                                                         let key = attribute.key();
-                                                        self.messages.push(format!("Skipping unsupported artist key {key}"));
+                                                        self.event(format!("Skipping unsupported artist key {key}"));
                                                     }
                                                 }
                                             }
@@ -155,8 +155,19 @@ impl Migration {
                                             let setting = format!("disable_favicon");
                                             self.v2_site_manifest.other.push(setting);
                                         } else {
-                                            let message = format!("Heads up: Your custom favicon has been automatically migrated to use the site.assets and site.metadata setting (the favicon setting is now only a disable_favicon toggle).");
-                                            self.messages.push(message);
+                                            let location = format!("{} (Line {})", v1_catalog_manifest_path.display(), element.line_number());
+                                            let message = indoc!("
+                                                [HEADS UP] Your custom favicon has been automatically migrated to use the site.assets and site.metadata settings
+
+                                                (The favicon setting is now only a disable_favicon toggle)
+
+                                                Documentation links:
+                                                - site.assets – https://faircamp.org/docs/2.0.0/reference/site/index.html#site.assets
+                                                - site.metadata – https://faircamp.org/docs/2.0.0/reference/site/index.html#site.metadata
+                                                - site.disable_favicon – https://faircamp.org/docs/2.0.0/reference/site/index.html#site.disable_favicon
+                                            ");
+
+                                            self.event_with_location(location, message);
 
                                             // Evaluates to href="{{example.xyz}}" (double curly braces
                                             // as required for dynamic replacement by the metadata option)
@@ -168,7 +179,18 @@ impl Migration {
                                     }
                                 }
                                 "feature_support_artists" => {
-                                    self.messages.push(String::from("Important (manual action might be required): feature_support_artists (and artist presentation in general) has been replaced with an explicit, simple approach in 2.0: All artists that should have their own page must be explicitly declared with their own artist directory and manifest. Please do this for all artists that were previously covered by feature_support_artists (if you still would like them to have their own pages)."));
+                                    let location = format!("{} (Line {})", v1_catalog_manifest_path.display(), element.line_number());
+                                    let message = indoc!("
+                                        [IMPORTANT] (manual action might be required): feature_support_artists (and artist presentation in general) has been replaced with an explicit, simple approach in 2.0:
+
+                                        All artists that should have their own page must be explicitly declared with
+                                        their own artist directory and manifest. Please do this for all artists that
+                                        were previously covered by feature_support_artists (if you still would like
+                                        them to have their own pages).
+                                    ");
+
+
+                                    self.event_with_location(location, message);
                                 }
                                 "feeds" => {
                                     if let Some(value) = element.value() {
@@ -278,7 +300,18 @@ impl Migration {
                                     }
                                 }
                                 "label_mode" => {
-                                    self.messages.push(String::from("Important (manual action might be required): label_mode (with its related settings) has been replaced with an explicit, simple approach in 2.0: All artists that should have their own page must be explicitly declared with their own artist directory and manifest. Please do this for all artists that were previously covered by label_mode (if you still would like them to have their own pages)."));
+                                    let location = format!("{} (Line {})", v1_catalog_manifest_path.display(), element.line_number());
+                                    let message = indoc!("
+                                        [IMPORTANT] (manual action might be required): label_mode (with its related settings) has been replaced with an explicit, simple approach in 2.0:
+
+                                        All artists that should have their own page must be explicitly declared with
+                                        their own artist directory and manifest. Please do this for all artists that
+                                        were previously covered by label_mode (if you still would like them to have
+                                        their own pages).
+                                    ");
+
+
+                                    self.event_with_location(location, message);
                                 }
                                 "language" => {
                                     self.v2_site_manifest.other.push(element.snippet_with_options(&enolib::TextPrinter, false));
@@ -314,8 +347,18 @@ impl Migration {
 
                                         if let Some(target) = target {
                                             if verification.is_some() {
-                                                let message = format!("Heads up: Your rel-me link to {target} has been automatically migrated to use the site.metadata setting (links have been simplified to just label/target use).");
-                                                self.messages.push(message);
+                                                let location = format!("{} (Line {})", v1_catalog_manifest_path.display(), element.line_number());
+                                                let message = formatdoc!("
+                                                    [HEADS UP] Your rel-me link to {target} has been automatically migrated to use the site.metadata setting
+
+                                                    (Links have been simplified to just label/target use.)
+
+                                                    Documentation:
+                                                    - catalog.links https://faircamp.org/docs/2.0.0/reference/catalog/index.html#catalog.links
+                                                    - site.metadata https://faircamp.org/docs/2.0.0/reference/site/index.html#site.metadata
+                                                ");
+
+                                                self.event_with_location(location, message);
 
                                                 let metadata = format!(r#"<link href="{target}" rel="me"/>"#);
                                                 self.v2_site_manifest.metadata.push(metadata);
@@ -515,7 +558,23 @@ impl Migration {
                                     self.v2_site_manifest.other.push(setting);
                                 }
                                 "show_support_artists" => {
-                                    self.messages.push(String::from("Important (manual action might be required): show_support_artists has been removed in favor of a simple approach: If all artists of a release should always be shown with it, make them all the (main) release artists. Conversely: If they aren't as important to be listed with the release itself, it's probably fine for them to only be listed alongside their respective tracks. If needed, please add artists to the (main) artists of releases where show_support_artists previously covered their presentation."));
+                                    let location = format!("{} (Line {})", v1_catalog_manifest_path.display(), element.line_number());
+                                    let message = indoc!(r#"
+                                        [IMPORTANT] (manual action might be required): show_support_artists has been removed in favor of a simple approach:
+
+                                        If all artists of a release should always be shown with it, make them all the
+                                        (main/"album") release artists. Conversely: If they aren't as important to be listed
+                                        with the release itself, it's probably fine for them to only be listed
+                                        alongside their respective tracks. If needed, please add artists to the
+                                        (main/"album") artists of releases where show_support_artists previously covered their
+                                        presentation (through tags or through faircamp's settings).
+
+                                        Related links:
+                                        - multitrack.artists https://faircamp.org/docs/2.0.0/reference/multitrack/index.html#multitrack.artists
+                                        - track.artists https://faircamp.org/docs/2.0.0/reference/track/index.html#track.artists
+                                    "#);
+
+                                    self.event_with_location(location, message);
                                 }
                                 "site_assets" => {
                                     if let Some(values) = element.item_values() {
@@ -678,7 +737,18 @@ impl Migration {
                                                         self.v2_site_manifest.other.push(setting);
                                                     }
                                                     "custom_font" => {
-                                                        self.messages.push(String::from("Important: custom_font has been deprecated over a year ago and has now been removed in favor of more flexible, manual font integration – please use the site.assets and site.metadata settings to integrate your custom font(s) now"));
+                                                        let location = format!("{} (Line {})", v1_catalog_manifest_path.display(), element.line_number());
+                                                        let message = indoc!("
+                                                            [IMPORTANT] custom_font has been deprecated over a year ago and has now been removed in favor of more flexible, manual font integration
+
+                                                            Please use the site.assets and site.metadata settings to integrate your custom font(s) now.
+
+                                                            Documentation:
+                                                            - site.assets – https://faircamp.org/docs/2.0.0/reference/site/index.html#site.assets
+                                                            - site.metadata – https://faircamp.org/docs/2.0.0/reference/site/index.html#site.metadata
+                                                        ");
+
+                                                        self.event_with_location(location, message);
                                                     }
                                                     "round_corners" => {
                                                         if value == "disabled" || value == "enabled" {
@@ -850,18 +920,31 @@ impl Migration {
 
                 let v1_catalog_manifest_path_display = v1_catalog_manifest_path.display();
 
-                let message = format!("Error: Skipped {v1_catalog_manifest_path_display} due to syntax error in line {line_number}: {message}");
+                let message = format!("[ERROR] Skipped {v1_catalog_manifest_path_display} due to syntax error in line {line_number}: {message}");
 
-                self.messages.push(message);
+                self.event(message);
             }
         }
 
         if !opengraph_setting_encountered {
-            let message = format!("Heads up: Link previews (using opengraph metadata) were previously opt-in, but are now enabled by default. You have not explicitly configured opengraph, so link previews are now enabled.");
-            self.messages.push(message);
+            let message = indoc!("
+                [HEADS UP] Link previews (using opengraph metadata) were previously opt-in, but are now enabled by default.
+
+                You have not explicitly configured opengraph, so link previews are now enabled.
+
+                Documentation links for the new, related platform_integration setting in 2.0:
+                - artist.platform_integration https://faircamp.org/docs/2.0.0/reference/artist/index.html#artist.platform_integration
+                - catalog.platform_integration https://faircamp.org/docs/2.0.0/reference/catalog/index.html#catalog.platform_integration
+                - multitrack.platform_integration https://faircamp.org/docs/2.0.0/reference/multitrack/index.html#multitrack.platform_integration
+                - track.platform_integration https://faircamp.org/docs/2.0.0/reference/track/index.html#track.platform_integration
+                - *.platform_integration https://faircamp.org/docs/2.0.0/reference/universal/index.html#universal.platform_integration
+            ");
+
+            self.event(message);
         }
 
         if !v2_catalog_manifest.is_empty() {
+            let location = v1_catalog_manifest_path.display().to_string();
             let message = indoc!(r#"
                 [HEADS UP] Your 1.x catalog manifest has been automatically split and converted into a catalog and site manifest
 
@@ -875,15 +958,17 @@ impl Migration {
                 In short: Feel free to merge your 'homepage catalog' data/settings into another page and make
                 that the homepage instead!
 
-                - Documentation for catalog settings: https://faircamp.org/docs/2.0.0/reference/catalog/index.html
-                - Documentation for site settings: https://faircamp.org/docs/2.0.0/reference/site/index.html
-                - Documentation for the "homepage" setting:
-                 * https://faircamp.org/docs/2.0.0/reference/artist/index.html#artist.homepage (artist homepage)
-                 * https://faircamp.org/docs/2.0.0/reference/catalog/index.html#catalog.homepage (catalog homepage)
-                 * https://faircamp.org/docs/2.0.0/reference/multitrack/index.html#multitrack.homepage (multitrack homepage)
-                 * https://faircamp.org/docs/2.0.0/reference/track/index.html#track.homepage (track homepage)
+                Documentation links:
+                - Catalog settings: https://faircamp.org/docs/2.0.0/reference/catalog/index.html
+                - Site settings: https://faircamp.org/docs/2.0.0/reference/site/index.html
+                - Homepage setting:
+                 * artist.homepage https://faircamp.org/docs/2.0.0/reference/artist/index.html#artist.homepage
+                 * catalog.homepage https://faircamp.org/docs/2.0.0/reference/catalog/index.html#catalog.homepage
+                 * multitrack.homepage https://faircamp.org/docs/2.0.0/reference/multitrack/index.html#multitrack.homepage
+                 * track.homepage https://faircamp.org/docs/2.0.0/reference/track/index.html#track.homepage
             "#);
-            self.messages.push(message.to_string());
+
+            self.event_with_location(location, message);
 
             // On artist sites it is quite likely that the (generated or
             // user-defined) permalink for the main artist will collide with

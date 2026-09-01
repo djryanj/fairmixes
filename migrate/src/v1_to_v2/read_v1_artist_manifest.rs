@@ -4,6 +4,7 @@
 use std::path::Path;
 
 use enolib::DocumentNode;
+use indoc::{formatdoc, indoc};
 
 use faircamp_util::ffs;
 
@@ -145,8 +146,18 @@ impl Migration {
 
                                         if let Some(target) = target {
                                             if verification.is_some() {
-                                                let message = format!("Heads up: Your rel-me link to {target} has been automatically migrated to use the site.metadata setting (links have been simplified to just label/target use).");
-                                                self.messages.push(message);
+                                                let location = format!("{} (Line {})", v1_artist_manifest_path.display(), element.line_number());
+                                                let message = formatdoc!("
+                                                    [HEADS UP] Your rel-me link to {target} has been automatically migrated to use the site.metadata setting
+
+                                                    (Links have been simplified to just label/target use.)
+
+                                                    Documentation:
+                                                    - artist.links https://faircamp.org/docs/2.0.0/reference/artist/index.html#artist.links
+                                                    - site.metadata https://faircamp.org/docs/2.0.0/reference/site/index.html#site.metadata
+                                                ");
+
+                                                self.event_with_location(location, message);
 
                                                 let metadata = format!(r#"<link href="{target}" rel="me"/>"#);
                                                 self.v2_site_manifest.metadata.push(metadata);
@@ -490,7 +501,18 @@ impl Migration {
                                                         }
                                                     }
                                                     "custom_font" => {
-                                                        self.messages.push(String::from("Important: custom_font has been deprecated over a year ago and has now been removed in favor of more flexible, manual font integration – please use the site.assets and site.metadata settings to integrate your custom font(s) now"));
+                                                        let location = format!("{} (Line {})", v1_artist_manifest_path.display(), element.line_number());
+                                                        let message = indoc!("
+                                                            [IMPORTANT] custom_font has been deprecated over a year ago and has now been removed in favor of more flexible, manual font integration
+
+                                                            Please use the site.assets and site.metadata settings to integrate your custom font(s) now.
+
+                                                            Documentation:
+                                                            - site.assets – https://faircamp.org/docs/2.0.0/reference/site/index.html#site.assets
+                                                            - site.metadata – https://faircamp.org/docs/2.0.0/reference/site/index.html#site.metadata
+                                                        ");
+
+                                                        self.event_with_location(location, message);
                                                     }
                                                     "round_corners" => {
                                                         if value == "disabled" || value == "enabled" {
@@ -692,9 +714,9 @@ impl Migration {
 
                 let v1_artist_manifest_path_display = v1_artist_manifest_path.display();
 
-                let message = format!("Error: Skipped {v1_artist_manifest_path_display} due to syntax error in line {line_number}: {message}");
+                let message = format!("[ERROR] Skipped {v1_artist_manifest_path_display} due to syntax error in line {line_number}: {message}");
 
-                self.messages.push(message);
+                self.event(message);
             }
         }
 

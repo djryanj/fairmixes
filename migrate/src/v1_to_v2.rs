@@ -35,12 +35,18 @@ struct Ascent {
 
 #[derive(Debug)]
 struct Migration {
-    pub messages: Vec<String>,
+    events: Vec<MigrationEvent>,
     v1_site_dir: PathBuf,
     v2_files: Vec<V2File>,
     v2_manifests: Vec<V2Manifest>,
     v2_site_dir: PathBuf,
     v2_site_manifest: V2SiteManifest
+}
+
+#[derive(Debug)]
+struct MigrationEvent {
+    locations: Vec<String>,
+    message: String
 }
 
 #[derive(Debug)]
@@ -169,15 +175,33 @@ pub fn migrate(
         - Changelog entry (shorter): https://faircamp.org/changes/2.0.0/#clean-urls-are-now-opt-in
     "#);
 
-    migration.messages.push(message.to_string());
+    migration.event(message);
 
     migration.read_v1_catalog_dir()?;
     migration.write_v2_site_dir()?;
 
-    let report = if migration.messages.is_empty() {
+    let report = if migration.events.is_empty() {
         String::from("No notable events occured during migration")
     } else {
-        migration.messages.join("\n------\n\n")
+        migration.events
+            .iter()
+            .map(|event| {
+                let message = &event.message;
+
+                if event.locations.is_empty() {
+                    message.to_string()
+                } else {
+                    let locations = event.locations
+                        .iter()
+                        .map(|location| format!("- {location}"))
+                        .collect::<Vec<_>>()
+                        .join("\n");
+
+                    format!("{message}\nOrigin(s) of this notice:\n{locations}")
+                }
+            })
+            .collect::<Vec<_>>()
+            .join("\n------\n\n")
     };
 
     Ok(report)
@@ -257,12 +281,40 @@ impl Migration {
             }
             Err(err) => {
                 let v1_manifest_dir_path_display = v1_manifest_dir_path.display();
-                let message = format!("Error: File reference {relative_path} not found in {v1_manifest_dir_path_display} ({err})");
-                self.messages.push(message);
+                let location = v1_manifest_dir_path_display.to_string();
+                let message = format!("[ERROR] File reference {relative_path} not found in {v1_manifest_dir_path_display} ({err})");
+
+                self.event_with_location(location, message);
             }
         }
 
         None
+    }
+
+    pub fn event(
+        &mut self,
+        message: impl AsRef<str> + Into<String>
+    ) {
+        if !self.events.iter().any(|event| *&event.message == message.as_ref()) {
+            let event = MigrationEvent::new(None, message.into());
+            self.events.push(event);
+        }
+    }
+
+    pub fn event_with_location(
+        &mut self,
+        location: String,
+        message: impl AsRef<str> + Into<String>
+    ) {
+        if let Some(identical_message) = self.events
+            .iter_mut()
+            .find(|event| *&event.message == message.as_ref())
+        {
+            identical_message.locations.push(location);
+        } else {
+            let event = MigrationEvent::new(Some(location), message.into());
+            self.events.push(event);
+        }
     }
 
     pub fn new(
@@ -273,7 +325,7 @@ impl Migration {
         let v2_site_dir = v2_site_dir.into();
 
         Migration {
-            messages: Vec::new(),
+            events: Vec::new(),
             v1_site_dir,
             v2_files: Vec::new(),
             v2_manifests: Vec::new(),
@@ -301,8 +353,8 @@ impl Migration {
 
                 if dir_name.starts_with('.') {
                     if dir_name != ".faircamp_build" && dir_name != ".faircamp_cache" {
-                        let message = format!("Info: Ignoring hidden directory {dir_name}");
-                        self.messages.push(message)
+                        let message = format!("[INFO] Ignoring hidden directory {dir_name}");
+                        self.event(message)
                     }
                 } else {
                     locally_used_file_names.insert(dir_name);
@@ -369,8 +421,18 @@ impl Migration {
                 &v1_artist_manifest_path
             )?;
 
-            let message = format!("Heads up: Your 1.x site directory contains an artist manifest at the root, which is not supported in 2.0 anymore. The artist manifest was therefore automatically moved to its own subdirectory. If you like you can make that artist page the homepage now (this is supported in 2.0), merging the separate 'homepage catalog' into the artist page beforehand.");
-            self.messages.push(message);
+            let location = v1_artist_manifest_path.display().to_string();
+            let message = indoc!("
+                [HEADS UP] Your 1.x site directory contains an artist manifest at the root, which is not supported in 2.0 anymore
+
+                The artist manifest was therefore automatically moved to its own subdirectory. If
+                you like you can make that artist page the homepage now (this is supported in 2.0),
+                merging the separate 'homepage catalog' into the artist page beforehand.
+
+                - Documentation for the homepage setting: https://faircamp.org/docs/2.0.0/reference/artist/index.html#artist.homepage
+            ");
+
+            self.event_with_location(location, message);
         }
 
         Ok(())
@@ -405,8 +467,8 @@ impl Migration {
                 let dir_name = dir_entry.file_name().to_string_lossy().to_string();
 
                 if dir_name.starts_with('.') {
-                    let message = format!("Info: Ignoring hidden directory {dir_name}");
-                    self.messages.push(message)
+                    let message = format!("[INFO] Ignoring hidden directory {dir_name}");
+                    self.event(message);
                 } else {
                     let v1_dir_path = dir_entry.path();
 
@@ -642,5 +704,23 @@ impl Migration {
         }
 
         Ok(())
+    }
+}
+
+impl MigrationEvent {
+    pub fn new(
+        location: Option<String>,
+        message: String
+    ) -> MigrationEvent {
+        let mut locations = Vec::new();
+
+        if let Some(location) = location {
+            locations.push(location)
+        }
+
+        MigrationEvent {
+            locations,
+            message
+        }
     }
 }
