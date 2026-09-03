@@ -421,6 +421,15 @@ specifically refers to the type of content you are providing there, the
 labels one might use in the context of a track: "Lyrics", "Details", "Liner Notes",
 "About" etc.
 
+## track.number @setting
+
+```
+number: 6
+```
+
+With `number` you can set or override the track number, for instance if none
+or a wrong one is provided through audio file metadata.
+
 ## track.numbering @defaultable @setting
 
 ```eno

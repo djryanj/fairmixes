@@ -85,7 +85,7 @@ By default faircamp provides two feeds that your visitors can subscribe to: An
 Atom feed and a plain RSS feed (RSS 2.0 without media or podcast extensions),
 both of which are simple "blog-like" (purely text and image based) feeds that
 provide updates linking to your new releases so that people can listen to new
-material on your site only.
+material on your site only (this is the `textual` feeds setting).
 
 If you are publishing (a) podcast(s) on your faircamp site, set the `feeds`
 option to either `podcast` (to provide only a single, Podcast RSS based
