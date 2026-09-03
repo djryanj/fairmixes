@@ -9,11 +9,19 @@ const searchResults = document.querySelector('.search .results');
 
 let searchMessage;
 
+function closeSearch(clear = false) {
+    searchDialog.close();
+
+    if (clear) {
+        searchInput.value = '';
+    }
+}
+
 function initSearch() {
     for (const item of searchItems) {
         const link = document.createElement('a');
 
-        link.addEventListener('click', () => searchDialog.close());
+        link.addEventListener('click', () => closeSearch(true));
 
         link.href = `${rootPrefix}${item.url}`;
         link.style.display = 'none';
@@ -102,14 +110,14 @@ window.addEventListener('keydown', event => {
 
 searchDialog.addEventListener('click', event => {
     if (!searchInner.contains(event.target)) {
-        searchDialog.close();
+        closeSearch(true);
     }
 });
 
 searchDialog.addEventListener('keydown', event => {
     if (event.key === 'Escape') {
         if (searchInput.value === '') {
-            searchDialog.close();
+            closeSearch();
         } else {
             searchInput.value = '';
             search('');
