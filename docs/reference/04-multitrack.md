@@ -696,11 +696,10 @@ ordered by their track number, similar to other music or streaming sites.
 presentation: album
 ```
 
-Podcast presentation **is not yet fully implemented but will gradually be
-expanded** to feature your tracks in a spacious timeline, generally ordered
-by release date (going from newest to oldest), with synopsis texts being
-displayed with each track, similar to other podcast sites. **For now only the
-ordering is implemented**, with layout changes coming sometime soon.
+Podcast presentation features your tracks in a spacious timeline, generally
+ordered by release date (going from newest to oldest), with synopsis texts
+and release dates being displayed with each track, similar to other podcast
+sites.
 
 ```eno
 presentation: podcast
