@@ -107,7 +107,7 @@ impl From<ffs::Error> for RenderError {
 
 /// Takes `seconds` and adaptively formats them as `M:SS`, or `H:MM:SS` if
 /// longer than one hour.
-fn format_duration(seconds: f32) -> String {
+fn format_duration_mss_hmmss_adaptive(seconds: f32) -> String {
     const SECONDS_HOUR: u32 = 60 * 60;
 
     let seconds_u32 = seconds as u32;
@@ -122,6 +122,50 @@ fn format_duration(seconds: f32) -> String {
         let second = seconds_u32 % 60;
         format!("{minute}:{second:02}")
     }
+}
+
+/// Takes `seconds` and adaptively formats them as "1hrs 2min 3sec",
+/// "2min 3sec", "3sec", etc. leaving out components that are zero.
+fn format_duration_hrs_min_sec_adaptive(
+    seconds: f32,
+    translations: &Translations
+) -> String {
+    const SECONDS_HOUR: u32 = 60 * 60;
+    const SECONDS_MINUTE: u32 = 60;
+
+    let seconds_u32 = seconds as u32;
+
+    let mut components = Vec::new();
+
+    if seconds_u32 > SECONDS_HOUR {
+        let t_hrs = &translations.hrs;
+        let hours = seconds_u32 / SECONDS_HOUR;
+        let hrs = format!("{hours} {t_hrs}");
+
+        components.push(hrs)
+    }
+
+    if seconds_u32 > SECONDS_MINUTE {
+        let minutes_wrapped = (seconds_u32 % SECONDS_HOUR) / SECONDS_MINUTE;
+
+        if minutes_wrapped > 0 {
+            let t_min = &translations.min;
+            let min = format!("{minutes_wrapped} {t_min}");
+
+            components.push(min)
+        }
+    }
+
+    let seconds_wrapped = seconds_u32 % SECONDS_MINUTE;
+
+    if seconds_wrapped > 0 {
+        let t_sec = &translations.sec;
+        let sec = format!("{seconds_wrapped} {t_sec}");
+
+        components.push(sec)
+    }
+
+    components.join(" ")
 }
 
 pub enum ArtistLookup<'a> {

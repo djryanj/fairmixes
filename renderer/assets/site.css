@@ -85,6 +85,26 @@ form button:hover {
     background: var(--f2);
     color: var(--f-acc);
 }
+.album.tracks .track {
+    align-items: center;
+    column-gap: 1rem;
+    display: flex;
+}
+.album.tracks .track:not(:first-child) { margin-top: 1rem; }
+.album.tracks .track .time { margin-inline-start: .2rem; }
+.album.compact.tracks .track { column-gap: .5rem; }
+.album.compact.tracks .track:not(:first-child) { margin-top: .5rem; }
+.album.compact.tracks .track_playback {
+    border-radius: .15rem;
+    font-size: .9rem;
+    height: 1.8rem;
+    width: 1.8rem;
+}
+.album.tracks.tall .track_playback {
+    font-size: 1.5rem;
+    height: 4rem;
+    width: 4rem;
+}
 .artist {
     align-items: center;
     display: flex;
@@ -650,6 +670,26 @@ path.loading_right {
     display: flex;
     justify-content: center;
 }
+.podcast.tracks .track:not(:first-child) { margin-top: 5rem; }
+.podcast.tracks .track .details {
+    align-items: center;
+    column-gap: .6rem;
+    display: flex;
+    margin-top: .2rem;
+}
+.podcast.tracks .track .split {
+    align-items: center;
+    column-gap: 1rem;
+    display: flex;
+}
+.podcast.tracks .track_playback {
+    font-size: 1.5rem;
+    height: 4rem;
+    width: 4rem;
+}
+.podcast_extension {
+    margin-top: 1rem;
+}
 pre { margin: 0; }
 .release { width: 14rem; }
 .release > a,
@@ -730,12 +770,6 @@ svg * { pointer-events: none; /* prevent click events on sub elements of an svg 
     color: var(--f3);
 }
 .text ul { list-style-type: var(--ul-list-style-type); }
-.track {
-    align-items: center;
-    column-gap: 1rem;
-    display: flex;
-}
-.track:not(:first-child) { margin-top: 1rem; }
 .track .artists { margin-top: .16rem; }
 .track button { padding: 0; }
 .track > :nth-child(2) {
@@ -746,7 +780,6 @@ svg * { pointer-events: none; /* prevent click events on sub elements of an svg 
     color: var(--f3);
     margin-inline-end: .2rem;
 }
-.track .time { margin-inline-start: .2rem; }
 .track .track_playback {
     border-radius: .3rem;
     display: flex;
@@ -808,19 +841,6 @@ svg * { pointer-events: none; /* prevent click events on sub elements of an svg 
 }
 .track a.title:not(:focus-visible):hover { color: var(--f1-focus); }
 .tracks { flex-grow: 1; }
-.tracks.compact .track { column-gap: .5rem; }
-.tracks.compact .track:not(:first-child) { margin-top: .5rem; }
-.tracks.compact .track_playback {
-    border-radius: .15rem;
-    font-size: .9rem;
-    height: 1.8rem;
-    width: 1.8rem;
-}
-.tracks.tall .track_playback {
-    font-size: 1.5rem;
-    height: 4rem;
-    width: 4rem;
-}
 input::placeholder {
     color: var(--m);
     opacity: 1;

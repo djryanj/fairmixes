@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2023-2025 Simon Repp
+// SPDX-FileCopyrightText: 2023-2026 Simon Repp
 // SPDX-FileCopyrightText: 2023 Deborah Pickett
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
@@ -41,6 +41,7 @@ pub const EN: Translations = Translations {
     extras: Reviewed("Extras"),
     failed: Reviewed("Failed"),
     feed: Reviewed("Feed"),
+    hrs: Reviewed("hrs"),
     image_descriptions: Reviewed("Image Descriptions"),
     image_descriptions_guide: Reviewed("\
 Millions of people browse the web using screen-readers \
@@ -66,6 +67,7 @@ Here are some tips for writing good image descriptions:<br>\
     loading: Reviewed("Loading"),
     m3u_playlist: Reviewed("M3U Playlist"),
     made_or_arranged_payment: Reviewed("I have made or arranged the payment"),
+    min: Reviewed("min"),
     missing_image_description_note: Reviewed("Missing image description<br>Click to learn more"),
     more: Reviewed("More"),
     mute: Reviewed("Mute"),
@@ -85,6 +87,7 @@ Here are some tips for writing good image descriptions:<br>\
     purchase_permalink: Reviewed("purchase"),
     recommended_format: Reviewed("Recommended Format"),
     search: Reviewed("Search"),
+    sec: Reviewed("sec"),
     showing_featured_items: Reviewed("Showing featured items"),
     showing_xxx_results_for_xxx: Reviewed("Showing {count} results for '{query}'"),
     skip_to_main_content: Reviewed("Skip to main content"),

@@ -7,12 +7,16 @@ use indoc::formatdoc;
 
 use faircamp_core::{
     DownloadAccessBundle,
+    Locale,
     ProcMultitrack,
     ProcSite,
     ProcTrack
 };
-use faircamp_translations::Translations;
-use faircamp_util::{hash_with_salt, html_escape_outside_attribute};
+use faircamp_util::{
+    hash_with_salt,
+    html_escape_outside_attribute,
+    localized_date_mmmm_d_yyyy
+};
 
 use crate::M3U_PLAYLIST_FILENAME;
 use crate::{
@@ -26,7 +30,7 @@ use crate::{
     Truncation
 };
 use crate::cover_opengraph_image;
-use crate::format_duration;
+use crate::format_duration_hrs_min_sec_adaptive;
 use crate::paths::{
     cover_image_160_target_filename,
     index_html_suffix,
@@ -58,7 +62,8 @@ pub fn multitrack_podcast_html(
     site: &ProcSite,
 ) -> String {
     let index_suffix = index_suffix(site);
-    let translations = &build.locale.translations;
+    let locale = &build.locale;
+    let translations = &locale.translations;
 
     let mut layout = Layout::new();
 
@@ -148,13 +153,13 @@ pub fn multitrack_podcast_html(
             let track_html = render_track(
                 build,
                 index_suffix,
+                locale,
                 multitrack,
                 multitrack_prefix,
                 root_prefix,
                 show_track_artists,
                 site,
-                track,
-                translations
+                track
             );
 
             Some(track_html)
@@ -396,12 +401,6 @@ pub fn multitrack_podcast_html(
 
     let tall = if show_track_artists { "tall" } else { "" };
 
-    let compact_tall = if show_track_artists {
-        if multitrack.theme.waveforms.disabled() { "" } else { "tall" }
-    } else {
-        if multitrack.theme.waveforms.disabled() { "compact" } else { "" }
-    };
-
     let speed_controls = if multitrack.any_speed_controls() { SPEED_CONTROLS } else { "" };
 
     let r_volume_controls = volume_controls(translations);
@@ -423,7 +422,7 @@ pub fn multitrack_podcast_html(
         </div>
         <div class="page">
             <div class="page_center">
-                <div class="{compact_tall} tracks" data-longest-duration="{longest_track_duration}" {relative_waveforms}>
+                <div class="podcast tracks" data-longest-duration="{longest_track_duration}" {relative_waveforms}>
                     {r_tracks}
                 </div>
             </div>
@@ -516,14 +515,15 @@ pub fn multitrack_podcast_html(
 fn render_track(
     build: &Build,
     index_suffix: IndexSuffix,
+    locale: &Locale,
     multitrack: &ProcMultitrack,
     multitrack_prefix: MultitrackPrefix,
     root_prefix: RootPrefix,
     show_track_artists: bool,
     site: &ProcSite,
-    track: &ProcTrack,
-    translations: &Translations
+    track: &ProcTrack
 ) -> String {
+    let translations = &locale.translations;
     let track_permalink = &track.permalink;
 
     let r_cover_micro = if let Some(track_cover) = &track.cover {
@@ -570,7 +570,11 @@ fn render_track(
             .join("\n");
 
         let duration_seconds = track_audio.duration;
-        let track_duration_formatted = format_duration(duration_seconds);
+
+        let track_duration_formatted = format_duration_hrs_min_sec_adaptive(
+            duration_seconds,
+            translations
+        );
 
         let r_waveform = if multitrack.theme.waveforms.enabled() {
             let waveform_svg = waveform(&track_audio.peaks);
@@ -676,7 +680,7 @@ fn render_track(
             Some(label) => label,
             None => *translations.more
         };
-        format!(r#"<a href="{root_prefix}{track_permalink}{index_suffix}#more">{more_label}</a>&nbsp;&nbsp;"#)
+        format!(r#"<a href="{root_prefix}{track_permalink}{index_suffix}#more">{more_label}</a>"#)
     } else {
         String::new()
     };
@@ -690,21 +694,44 @@ fn render_track(
 
     let title_escaped = html_escape_outside_attribute(&track.title);
 
+    let e_synopsis = match &track.synopsis {
+        Some(synopsis) => {
+            let synopsis_escaped = html_escape_outside_attribute(synopsis);
+            format!("<div>{synopsis_escaped}</div>")
+        }
+        None => String::new()
+    };
+
+    let podcast_extension = formatdoc!(r#"
+        <div class="podcast_extension split">{e_synopsis}{r_more}</div>
+    "#);
+
+    let released = if let Some(released) = track.released {
+        let released_formatted = localized_date_mmmm_d_yyyy(locale.chrono_locale, released);
+        released_formatted
+    } else {
+        String::new()
+    };
 
     formatdoc!(r#"
         <div class="track {streamable_class}" {data_duration} {data_speed_controls}>
-            {cover_or_playback_button}
-            <div>
+            <div class="split">
+                {cover_or_playback_button}
                 <div>
-                    <span class="number">{track_number_formatted}</span>
-                    <a class="title" href="{track_url}">{title_escaped}</a>
+                    <h2>
+                        <span class="number">{track_number_formatted}</span>
+                        <a class="title" href="{track_url}">{title_escaped}</a>
+                    </h2>
+                    {track_artists}
+                    <div class="details">
+                        {released} {time}
+                    </div>
                 </div>
-                {track_artists}
+            </div>
+            <div>
                 {waveform_and_or_audio}
             </div>
-            <div>
-                {r_more} {time}
-            </div>
+            {podcast_extension}
         </div>
     "#)
 }

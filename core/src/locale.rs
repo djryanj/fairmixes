@@ -4,6 +4,8 @@
 // SPDX-FileCopyrightText: 2023 Deborah Pickett
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+use chrono::Locale as ChronoLocale;
+
 use faircamp_translations::{
     CA,
     CY,
@@ -34,6 +36,9 @@ use faircamp_translations::Translations;
 
 #[derive(Clone, Debug)]
 pub struct Locale {
+    /// A locale specific to the chrono crate, which we use for localized
+    /// formatting of dates
+    pub chrono_locale: ChronoLocale,
     /// Language code such as "en", "de" etc.
     /// This is notably used in the lang attribute on the html tag on all
     /// generated pages, and should therefore conform to BCP 78 (for reference
@@ -52,49 +57,53 @@ pub enum TextDirection {
 
 impl Locale {
     pub fn default() -> Locale {
-        Locale::new("en", EN, TextDirection::Ltr)
+        Locale::new(ChronoLocale::en_US, "en", EN, TextDirection::Ltr)
     }
 
+    /// Chrono locale constants for new languages or corrections can be looked
+    /// up at https://docs.rs/chrono/latest/chrono/enum.Locale.html
     pub fn from_code(language_code: &str) -> Locale {
         match language_code {
-            "ca" => Locale::new("ca", CA, TextDirection::Ltr),
-            "cy" => Locale::new("cy", CY, TextDirection::Ltr),
-            "da" => Locale::new("da", DA, TextDirection::Ltr),
-            "de" => Locale::new("de", DE, TextDirection::Ltr),
-            "en" => Locale::new("en", EN, TextDirection::Ltr),
-            "es" => Locale::new("es", ES, TextDirection::Ltr),
-            "fi" => Locale::new("fi", FI, TextDirection::Ltr),
-            "fr" => Locale::new("fr", FR, TextDirection::Ltr),
-            "he" => Locale::new("he", HE, TextDirection::Rtl),
-            "it" => Locale::new("it", IT, TextDirection::Ltr),
-            "ja" => Locale::new("ja", JA, TextDirection::Ltr),
-            "lt" => Locale::new("lt", LT, TextDirection::Ltr),
-            "nb" => Locale::new("nb", NB, TextDirection::Ltr),
-            "nl" => Locale::new("nl", NL, TextDirection::Ltr),
-            "pl" => Locale::new("pl", PL, TextDirection::Ltr),
-            "pt-pt" => Locale::new("pt-pt", PT_PT, TextDirection::Ltr),
-            "ru" => Locale::new("ru", RU, TextDirection::Ltr),
-            "sr-cyrl" => Locale::new("sr-cyrl", SR_CYRL, TextDirection::Ltr),
-            "sr-latn" => Locale::new("sr-latn", SR_LATN, TextDirection::Ltr),
-            "sv" => Locale::new("sv", SV, TextDirection::Ltr),
-            "tr" => Locale::new("tr", TR, TextDirection::Ltr),
-            "uk" => Locale::new("uk", UK, TextDirection::Ltr),
-            "zh-hans-cn" => Locale::new("zh-hans-cn", ZH_HANS_CN, TextDirection::Ltr),
-            "zh-hant-tw" => Locale::new("zh-hant-tw", ZH_HANT_TW, TextDirection::Ltr),
-            _ => Locale::new(language_code, EN, TextDirection::from_code(language_code))
+            "ca" => Locale::new(ChronoLocale::ca_ES, "ca", CA, TextDirection::Ltr),
+            "cy" => Locale::new(ChronoLocale::cy_GB, "cy", CY, TextDirection::Ltr),
+            "da" => Locale::new(ChronoLocale::da_DK, "da", DA, TextDirection::Ltr),
+            "de" => Locale::new(ChronoLocale::de_AT, "de", DE, TextDirection::Ltr),
+            "en" => Locale::new(ChronoLocale::en_US, "en", EN, TextDirection::Ltr),
+            "es" => Locale::new(ChronoLocale::es_ES, "es", ES, TextDirection::Ltr),
+            "fi" => Locale::new(ChronoLocale::fi_FI, "fi", FI, TextDirection::Ltr),
+            "fr" => Locale::new(ChronoLocale::fr_FR, "fr", FR, TextDirection::Ltr),
+            "he" => Locale::new(ChronoLocale::he_IL, "he", HE, TextDirection::Rtl),
+            "it" => Locale::new(ChronoLocale::it_IT, "it", IT, TextDirection::Ltr),
+            "ja" => Locale::new(ChronoLocale::ja_JP, "ja", JA, TextDirection::Ltr),
+            "lt" => Locale::new(ChronoLocale::lt_LT, "lt", LT, TextDirection::Ltr),
+            "nb" => Locale::new(ChronoLocale::nb_NO, "nb", NB, TextDirection::Ltr),
+            "nl" => Locale::new(ChronoLocale::nl_NL, "nl", NL, TextDirection::Ltr),
+            "pl" => Locale::new(ChronoLocale::pl_PL, "pl", PL, TextDirection::Ltr),
+            "pt-pt" => Locale::new(ChronoLocale::pt_PT, "pt-pt", PT_PT, TextDirection::Ltr),
+            "ru" => Locale::new(ChronoLocale::ru_RU, "ru", RU, TextDirection::Ltr),
+            "sr-cyrl" => Locale::new(ChronoLocale::sr_RS, "sr-cyrl", SR_CYRL, TextDirection::Ltr),
+            "sr-latn" => Locale::new(ChronoLocale::sr_RS_latin, "sr-latn", SR_LATN, TextDirection::Ltr),
+            "sv" => Locale::new(ChronoLocale::sv_SE, "sv", SV, TextDirection::Ltr),
+            "tr" => Locale::new(ChronoLocale::tr_TR, "tr", TR, TextDirection::Ltr),
+            "uk" => Locale::new(ChronoLocale::uk_UA, "uk", UK, TextDirection::Ltr),
+            "zh-hans-cn" => Locale::new(ChronoLocale::zh_CN, "zh-hans-cn", ZH_HANS_CN, TextDirection::Ltr),
+            "zh-hant-tw" => Locale::new(ChronoLocale::zh_TW, "zh-hant-tw", ZH_HANT_TW, TextDirection::Ltr),
+            _ => Locale::new(ChronoLocale::en_US, language_code, EN, TextDirection::from_code(language_code))
         }
     }
 
     pub fn keys() -> Locale {
-        Locale::new("en", Translations::KEYS, TextDirection::Ltr)
+        Locale::new(ChronoLocale::en_US, "en", Translations::KEYS, TextDirection::Ltr)
     }
 
     fn new(
+        chrono_locale: ChronoLocale,
         language_code: impl Into<String>,
         translations: Translations,
         text_direction: TextDirection
     ) -> Locale {
         Locale {
+            chrono_locale,
             language_code: language_code.into(),
             text_direction,
             translations

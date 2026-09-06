@@ -8,7 +8,7 @@ use std::path::{Path, PathBuf};
 
 use base64::Engine;
 use base64::engine::general_purpose::URL_SAFE_NO_PAD;
-use chrono::{DateTime, NaiveDate, NaiveTime, Utc};
+use chrono::{DateTime, Locale as ChronoLocale, NaiveDate, NaiveTime, Utc};
 use indoc::formatdoc;
 
 mod cloneable_mutex;
@@ -218,6 +218,23 @@ pub fn html_escape_outside_attribute(string: &str) -> String {
     string.replace('&', "&amp;")
           .replace('<', "&lt;")
           .replace('>', "&gt;")
+}
+
+/// E.g. January 1, 2000
+pub fn localized_date_mmmm_d_yyyy(chrono_locale: ChronoLocale, date: NaiveDate) -> String {
+    use chrono::format::{Fixed, Item, Numeric, Pad};
+
+    let format = [
+        Item::Numeric(Numeric::Day, Pad::None),
+        Item::Space(" "),
+        Item::Fixed(Fixed::LongMonthName),
+        Item::Space(", "),
+        Item::Numeric(Numeric::Year, Pad::None)
+    ];
+
+    date
+        .format_localized_with_items(format.iter(), chrono_locale)
+        .to_string()
 }
 
 /// Escapes `'` as `\'` and `\` as `\\`

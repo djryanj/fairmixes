@@ -28,7 +28,7 @@ use crate::{
     Truncation
 };
 use crate::cover_opengraph_image;
-use crate::format_duration;
+use crate::format_duration_mss_hmmss_adaptive;
 use crate::paths::{
     cover_image_160_target_filename,
     index_suffix,
@@ -195,7 +195,7 @@ pub fn track_html(
             .join("\n");
 
         let duration_seconds = track_audio.duration;
-        let track_duration_formatted = format_duration(duration_seconds);
+        let track_duration_formatted = format_duration_mss_hmmss_adaptive(duration_seconds);
 
         let r_waveform = if track.theme.waveforms.enabled() {
             compact = "";
@@ -530,7 +530,7 @@ pub fn track_html(
         </div>
         <div class="page">
             <div class="page_center">
-                <div class="{compact} tracks" {data_longest_duration} {relative_waveforms}>
+                <div class="album {compact} tracks" {data_longest_duration} {relative_waveforms}>
                     {r_track}
                 </div>
             </div>
