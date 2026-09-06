@@ -118,6 +118,10 @@ pub fn bind(
             })
     });
 
+    validation.on_validate_number(move |input| {
+        input.parse::<u32>().is_ok()
+    });
+
     validation.on_validate_permalink(move |permalink| {
         // TODO: Cross-validation against all other permalinks?! (Will require
         // more complex error return semantics, potentially using a struct?)

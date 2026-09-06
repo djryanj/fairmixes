@@ -85,35 +85,6 @@ export global Globals  {
     pure callback split_lines(values: [string]) -> string;
     pure callback unsplit_lines(value: string) -> [string];
 
-    pure callback validate_date(value: string) -> string;
-    pure callback validate_datetime(value: string) -> string;
-
-    pure callback validate_filesystem_safe_string(string: string) -> string;
-
-    // TODO: Return line number (and potentially additional context) regarding
-    // why it didn't validate
-    pure callback validate_download_codes(lines: string) -> bool;
-
-    // TODO: Return line number (and potentially additional context) regarding
-    // why it didn't validate
-    pure callback validate_podcast_categories(lines: string) -> bool;
-
-    /// Used by the Field component to validate the input (returns
-    /// an empty string for valid permalinks, otherwise a possible
-    /// valid alternative to the invalid input)
-    pure callback validate_permalink(permalink: string) -> string;
-
-    pure callback validate_price(price: string) -> string;
-
-    pure callback validate_site_metadata(metadata: string) -> string;
-
-    /// In case of error returns the count of characters
-    pure callback validate_synopsis(synopsis: string) -> int;
-
-    /// Used by Url components to validate the input (returns
-    /// an error message, or an empty string if it's a valid url)
-    pure callback validate_url(url: string) -> string;
-
     /// Translates from navigation item type to
     /// the respective default user interface pane. E.g. if the item type is
     /// Artist, we map to the Artist Settings, etc.

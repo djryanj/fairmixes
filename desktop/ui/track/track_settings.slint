@@ -18,6 +18,7 @@ import {
     ExtraDownloads,
     ExtrasLabel,
     Field,
+    FieldValidation,
     Homepage,
     Links,
     More,
@@ -61,11 +62,18 @@ export component TrackSettings inherits Pane {
 
     // General
     if EditorState.active_subpane == SubpaneType.General : PaneInner {
+        // The underlying native slint widget used here (LineEdit) provides
+        // the `input_type` property for limiting input to numbers. This
+        // works fine for regular keyboard input (only digits can be entered
+        // this way) but can be bypassed by pasting arbitrary strings from
+        // the clipboard. For this reason we pass both `input_type: number`
+        // and `validation: FieldValidation.Number`.
         Field {
             docs: TrackDocs.number;
             input_type: number;
             label: @tr("Number");
             option: EditorState.track.locals.number;
+            validation: FieldValidation.Number;
         }
 
         Title {

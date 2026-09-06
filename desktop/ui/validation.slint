@@ -19,6 +19,8 @@ export global Validation  {
 
     pure callback validate_links(attributes: [AttributeData]) -> bool;
 
+    pure callback validate_number(input: string) -> bool;
+
     /// Used by the Field component to validate the input (returns
     /// an empty string for valid permalinks, otherwise a possible
     /// valid alternative to the invalid input)

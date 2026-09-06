@@ -16,6 +16,7 @@ export enum FieldValidation {
     DateTime,
     FilesystemSafeString,
     None,
+    Number,
     Permalink,
     Price,
     Url
@@ -196,6 +197,12 @@ export component Field inherits VerticalLayout {
                         validation_error = "";
                     } else {
                         validation_error = @tr("This string is not safe for use in the filesystem, an allowed version would be '{}'", suggestion);
+                    }
+                } else if validation == FieldValidation.Number {
+                    if Validation.validate_number(text) {
+                        validation_error = "";
+                    } else {
+                        validation_error = @tr("Only numbers are accepted");
                     }
                 } else if validation == FieldValidation.Permalink {
                     let suggestion = Validation.validate_permalink(text);
