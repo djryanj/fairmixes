@@ -496,6 +496,8 @@ fn handle(args: ArgMatches) -> ExitCode {
             Cache optimization failed due to an io error ({err}).
             This means that a file or folder inside the cache, or even the cache folder itself, could not be deleted or written to.
             Ensure that the cache directory {cache_dir} is accessible and writeable, then try again.
+
+            Note that in spite of this, the build finished successfully. This error only occured in the following cache optimization phase.
         ");
         eprintln!("{message}");
         return ExitCode::FAILURE;

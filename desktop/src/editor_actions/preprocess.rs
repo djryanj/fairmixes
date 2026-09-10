@@ -118,6 +118,8 @@ pub fn bind_preprocess(
                     Cache optimization failed due to an io error ({error}).
                     This means that a file or folder inside the cache, or even the cache folder itself, could not be deleted or written to.
                     Ensure that the cache directory {cache_dir} is accessible and writeable, then try again.
+
+                    Note that in spite of this, preprocessing finished successfully. This error only occured in the following cache optimization phase.
                 ");
 
                 popup::spawn_from_side_thread(&message);
