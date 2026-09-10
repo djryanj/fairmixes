@@ -176,7 +176,7 @@ absolute path pointing to the image (`.png` recommended but other formats
 should work as well):
 
 ```
-FAIRCAMP_SPLASH_IMAGE=/path/to/image.png cargo build --feature splash-image
+FAIRCAMP_SPLASH_IMAGE=/path/to/image.png cargo build --features splash-image
 ```
 
 Recommended image dimensions are between 800×320 and 1600×640. The aspect
