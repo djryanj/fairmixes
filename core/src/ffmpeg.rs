@@ -2,6 +2,7 @@
 // SPDX-FileCopyrightText: 2023 Deborah Pickett
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+use std::env;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Output};
 
@@ -85,6 +86,18 @@ fn apply_tag_write_flags(
     }
 }
 
+fn ffmpeg_executable() -> PathBuf {
+    // If the FAIRCAMP_BUNDLED_FFMPEG environment variable is specified at build
+    // time, ffmpeg is expected to be a binary adjacent to the faircamp binary
+    // itself. We use this for building and packaging on platforms that
+    // require bundled versions of ffmpeg to be shipped with Faircamp.
+    if option_env!("FAIRCAMP_BUNDLED_FFMPEG").is_some() {
+        env::current_exe().unwrap().parent().unwrap().join("ffmpeg")
+    } else {
+        PathBuf::from("ffmpeg")
+    }
+}
+
 pub fn process(
     cover_path: Option<&PathBuf>,
     input_file: &Path,
@@ -93,7 +106,7 @@ pub fn process(
     tag_mapping: &TagMapping,
     target_format: AudioFormat
 ) -> Result<(), String> {
-    let mut command = Command::new("ffmpeg");
+    let mut command = Command::new(ffmpeg_executable());
 
     command.arg("-y");
     command.arg("-i").arg(input_file);

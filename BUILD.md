@@ -167,6 +167,16 @@ cargo uninstall faircamp
 
 ## Additional build options
 
+### Bundled ffmpeg
+
+Pass `FAIRCAMP_BUNDLED_FFMPEG` (e.g. `FAIRCAMP_BUNDLED_FFMPEG=true cargo ...`)
+to produce a Faircamp binary that will always and only execute an `ffmpeg`
+binary placed adjacent to itself (i.e. the `faircamp` and `ffmpeg` binaries
+both need to be in the same folder when you run a `faircamp` binary built
+with `FAIRCAMP_BUNDLED_FFMPEG`). This exists for building and packaging on
+platforms that require bundling of an ffmpeg binary for distribution
+(Windows, macOS).
+
 ### Custom splash image
 
 You can customize the splash image that is displayed in the graphical desktop
