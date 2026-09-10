@@ -123,12 +123,14 @@ impl Audio {
         }
     }
 
+    /// If all of the [Audio] was optimized away (i.e. deleted), this returns
+    /// Ok(true) to indicate that it can/should be removed from the cache
     pub fn optimize<R: Reporter>(
         &self,
         cache_dir: &Path,
         optimizer: &CacheOptimizer,
         processing: &Processing<R>
-    ) -> Result<(), ffs::Error> {
+    ) -> Result<bool, ffs::Error> {
         let mut audio_mutable = self.mutable.lock().unwrap();
 
         audio_mutable.views.retain(|view| {
@@ -178,11 +180,13 @@ impl Audio {
             let snapshot_path = cache_dir.join(snapshot_filename);
 
             ffs::remove_file(snapshot_path)?;
+
+            Ok(true)
         } else {
             self.to_snapshot(audio_mutable.clone()).persist(cache_dir)?;
-        }
 
-        Ok(())
+            Ok(false)
+        }
     }
 
     pub fn report_stale(

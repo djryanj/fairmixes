@@ -127,12 +127,14 @@ impl Image {
         }
     }
 
+    /// If all of the [Image] was optimized away (i.e. deleted), this returns
+    /// Ok(true) to indicate that it can/should be removed from the cache
     pub fn optimize<R: Reporter>(
         &self,
         cache_dir: &Path,
         optimizer: &CacheOptimizer,
         processing: &Processing<R>
-    ) -> Result<(), ffs::Error> {
+    ) -> Result<bool, ffs::Error> {
         let mut mutable = self.mutable.lock().unwrap();
         let mut keep_container = false;
 
@@ -226,6 +228,8 @@ impl Image {
             self
                 .to_snapshot(mutable.clone())
                 .persist(cache_dir)?;
+
+            Ok(false)
         } else {
             let snapshot_filename = ImageSnapshot::filename(&self.hash);
             let snapshot_path = cache_dir.join(snapshot_filename);
@@ -237,9 +241,9 @@ impl Image {
             if snapshot_path.exists() {
                 ffs::remove_file(snapshot_path)?;
             }
-        }
 
-        Ok(())
+            Ok(true)
+        }
     }
 
     pub fn report_stale(

@@ -208,43 +208,76 @@ impl Cache {
         } else {
             let optimizer = CacheOptimizer::new(invocation_time, optimization);
 
-            for archives in &self.archives {
-                // TODO: Here and below we need to remove the archives/audio/...
-                // from the cache if we delete them in optimize?* - we could e.g.
-                // do a retain() over the collection and use a return value from
-                // each optimize method to determine whether to keep the
-                // cache item (* Interesting edge case: What happens if the
-                // desktop runs for a long time, then optimizes away stuff at
-                // runtime that is still present in the site tree?)
-                archives.optimize(
+            // TODO: Interesting edge case: What happens if the desktop
+            // runs for a long time, then optimizes away stuff at runtime
+            // that is still present in the site tree?)
+
+            let mut index = 0;
+            while index < self.archives.len() {
+                let archives = &self.archives[index];
+
+                let discarded = archives.optimize(
                     cache_dir,
                     &optimizer,
                     processing
                 )?;
+
+                if discarded {
+                    self.archives.swap_remove(index);
+                } else {
+                    index += 1;
+                }
             }
 
-            for audio in &self.audio {
-                audio.optimize(
+            let mut index = 0;
+            while index < self.audio.len() {
+                let audio = &self.audio[index];
+
+                let discarded = audio.optimize(
                     cache_dir,
                     &optimizer,
                     processing
                 )?;
+
+                if discarded {
+                    self.audio.swap_remove(index);
+                } else {
+                    index += 1;
+                }
             }
 
-            for image in &self.images {
-                image.optimize(
+            let mut index = 0;
+            while index < self.images.len() {
+                let image = &self.images[index];
+
+                let discarded = image.optimize(
                     cache_dir,
                     &optimizer,
                     processing
                 )?;
+
+                if discarded {
+                    self.images.swap_remove(index);
+                } else {
+                    index += 1;
+                }
             }
 
-            for procedural_cover in &self.procedural_covers {
-                procedural_cover.optimize(
+            let mut index = 0;
+            while index < self.procedural_covers.len() {
+                let procedural_cover = &self.procedural_covers[index];
+
+                let discarded = procedural_cover.optimize(
                     cache_dir,
                     &optimizer,
                     processing
                 )?;
+
+                if discarded {
+                    self.procedural_covers.swap_remove(index);
+                } else {
+                    index += 1;
+                }
             }
 
             if optimization == CacheOptimization::Manual {

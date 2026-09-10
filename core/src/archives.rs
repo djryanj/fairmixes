@@ -74,12 +74,15 @@ impl Archives {
         }
     }
 
+    /// If all of this [Archives] instance was optimized away (i.e. deleted),
+    /// this returns Ok(true) to indicate that it can/should be removed from
+    /// the cache
     pub fn optimize<R: Reporter>(
         &self,
         cache_dir: &Path,
         optimizer: &CacheOptimizer,
         processing: &Processing<R>
-    ) -> Result<(), ffs::Error> {
+    ) -> Result<bool, ffs::Error> {
         let removed_formats;
         let retained_formats;
 
@@ -114,11 +117,13 @@ impl Archives {
             if snapshot_path.exists() {
                 ffs::remove_file(snapshot_path)?;
             }
+
+            Ok(true)
         } else {
             self.to_snapshot(retained_formats).persist(cache_dir)?;
-        }
 
-        Ok(())
+            Ok(false)
+        }
     }
 
     pub fn report_stale(
