@@ -169,13 +169,25 @@ cargo uninstall faircamp
 
 ### Bundled ffmpeg
 
-Pass `FAIRCAMP_BUNDLED_FFMPEG` (e.g. `FAIRCAMP_BUNDLED_FFMPEG=true cargo ...`)
-to produce a Faircamp binary that will always and only execute an `ffmpeg`
-binary placed adjacent to itself (i.e. the `faircamp` and `ffmpeg` binaries
-both need to be in the same folder when you run a `faircamp` binary built
-with `FAIRCAMP_BUNDLED_FFMPEG`). This exists for building and packaging on
-platforms that require bundling of an ffmpeg binary for distribution
-(Windows, macOS).
+By default, Faircamp only uses the system ffmpeg installation, i.e. ffmpeg
+must be installed and available in one of the directories in the system's
+`PATH` environment variable.
+
+For distribution of Faircamp on (e.g.) Windows and macOS it is usually easier
+to bundle ffmpeg with a release rather than ensuring its installation at the
+system level. To facilitate this, two different build options exist:
+
+- Use `cargo [build|install|run] --features use-bundled-ffmpeg ...` to
+  produce a `faircamp` binary that will preferably use an `ffmpeg` binary
+  placed right next to it in the same folder, but will otherwise try to
+  locate and use a system-wide install of `ffmpeg`.
+
+- Use `cargo [build|install|run] --features force-bundled-ffmpeg ...` to to
+  produce a `faircamp` binary that will only use an `ffmpeg` binary placed
+  right next to it in the same folder, and will never try to locate and use
+  any other `ffmpeg` installed on the system.
+
+Recap: Without either of these options, only the system `ffmpeg` is used.
 
 ### Custom splash image
 

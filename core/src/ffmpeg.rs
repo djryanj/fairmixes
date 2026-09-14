@@ -2,7 +2,6 @@
 // SPDX-FileCopyrightText: 2023 Deborah Pickett
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-use std::env;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Output};
 
@@ -12,6 +11,12 @@ use crate::{
     ImageEmbed,
     TagMapping
 };
+
+pub struct FFmpeg {
+    pub bundled: bool,
+    pub executable: PathBuf,
+    pub version: Option<String>
+}
 
 /// FFmpeg does not always copy tags, this depends on the combination of
 /// source and target format for a specific processing run. This function applies
@@ -86,27 +91,57 @@ fn apply_tag_write_flags(
     }
 }
 
-fn ffmpeg_executable() -> PathBuf {
-    // If the FAIRCAMP_BUNDLED_FFMPEG environment variable is specified at build
-    // time, ffmpeg is expected to be a binary adjacent to the faircamp binary
-    // itself. We use this for building and packaging on platforms that
-    // require bundled versions of ffmpeg to be shipped with Faircamp.
-    if option_env!("FAIRCAMP_BUNDLED_FFMPEG").is_some() {
-        env::current_exe().unwrap().parent().unwrap().join("ffmpeg")
+/// Tries to call ffmpeg (with -version) either as an executable in the given
+/// directory, or otherwise at the system level. If it succeeds, we assume
+/// ffmpeg is available and working and additionally try to parse the version
+/// from the output. Parsing the version might fail but is not considered an
+/// indicator of ffmpeg being incorrectly configured (there is no stability
+/// guarantee for the output of -version). We either return the ffmpeg
+/// executable and version as Some(FFmpeg) or None if the probe failed.
+fn probe_ffmpeg(executable_dir: Option<&Path>) -> Option<FFmpeg> {
+    let executable = match &executable_dir {
+        Some(executable_dir) => executable_dir.join("ffmpeg"),
+        None => PathBuf::from("ffmpeg")
+    };
+
+    let mut ffmpeg_version = Command::new(&executable);
+
+    ffmpeg_version.arg("-version");
+
+    if let Ok(output) = ffmpeg_version.output() && output.status.success() {
+        let output = String::from_utf8_lossy(&output.stdout);
+
+        let version = if let Some(remainder) = output.strip_prefix("ffmpeg version ") {
+            let version_token = remainder.split_ascii_whitespace().next().unwrap();
+            Some(version_token.to_string())
+        } else {
+            None
+        };
+
+        let bundled = executable_dir.is_some();
+
+        let ffmpeg = FFmpeg {
+            bundled,
+            executable,
+            version
+        };
+
+        Some(ffmpeg)
     } else {
-        PathBuf::from("ffmpeg")
+        None
     }
 }
 
 pub fn process(
     cover_path: Option<&PathBuf>,
+    ffmpeg: &FFmpeg,
     input_file: &Path,
     output_file: &Path,
     source_format_family: AudioFormatFamily,
     tag_mapping: &TagMapping,
     target_format: AudioFormat
 ) -> Result<(), String> {
-    let mut command = Command::new(ffmpeg_executable());
+    let mut command = Command::new(&ffmpeg.executable);
 
     command.arg("-y");
     command.arg("-i").arg(input_file);
@@ -283,4 +318,37 @@ fn process_debug_output(output: Output) -> String {
     let stdout = String::from_utf8(output.stdout).unwrap();
 
     format!("stderr: {}\n\nstdout: {}", stderr, stdout)
+}
+
+impl FFmpeg {
+    pub fn locate() -> Option<FFmpeg> {
+        // Probe ffmpeg as a binary adjacent to the faircamp binary itself. We use
+        // this primarily for platforms that require bundled versions of ffmpeg to be
+        // shipped with Faircamp.
+        #[cfg(any(feature = "force-bundled-ffmpeg", feature = "use-bundled-ffmpeg"))]
+        {
+            use std::env;
+
+            let current_exe = env::current_exe().unwrap();
+            let executable_dir = current_exe.parent().unwrap();
+
+            let bundled_ffmpeg = probe_ffmpeg(Some(executable_dir));
+
+            if bundled_ffmpeg.is_some() {
+                return bundled_ffmpeg;
+            }
+        }
+
+        // Probe ffmpeg at the system level (it needs to be in PATH)
+        #[cfg(not(feature = "force-bundled-ffmpeg"))]
+        {
+            let system_ffmpeg = probe_ffmpeg(None);
+
+            if system_ffmpeg.is_some() {
+                return system_ffmpeg;
+            }
+        }
+
+        None
+    }
 }

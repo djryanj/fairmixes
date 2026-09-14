@@ -378,6 +378,7 @@ impl AudioView {
 
             ffmpeg::process(
                 cover_path,
+                context.ffmpeg.as_ref().unwrap(),
                 &context.site_dir.join(&self.file_meta.path),
                 &context.cache_dir.join(&target_filename),
                 self.audio.format_family,

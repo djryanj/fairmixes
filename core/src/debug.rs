@@ -99,9 +99,26 @@ pub fn debug_site(context: &Context, site: &Site) {
             .join("")
     };
 
+    let ffmpeg = match &context.ffmpeg {
+        Some(ffmpeg) => {
+            let version = ffmpeg.version
+                .as_deref()
+                .unwrap_or("unidentified version");
+
+            if ffmpeg.bundled {
+                let executable_display = ffmpeg.executable.display();
+                format!("Bundled binary ({version}) at {executable_display}")
+            } else {
+                format!("System-wide installation ({version})")
+            }
+        }
+        None => String::from("Not found")
+    };
+
     let output = formatdoc!(r#"
         Artists: {r_artists}
         Releases: {r_releases}
+        FFmpeg: {ffmpeg}
     "#);
 
     println!("{output}");

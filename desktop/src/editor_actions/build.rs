@@ -34,6 +34,21 @@ pub fn bind_build(
         let editor_window = editor_window_weak.unwrap();
         let editor_state = editor_window.global::<EditorState>();
 
+        if gui_context.context.ffmpeg.is_none() {
+            let message = indoc!("
+                FFmpeg could not be found. This is likely a problem with your
+                installation. If you built Faircamp yourself, make sure to
+                install ffmpeg on your system. You can also compile faircamp with
+                --features use-bundled-ffmpeg and place an ffmpeg executable
+                next to the faircamp executable if you prefer not to install
+                ffmpeg system-wide.
+            ");
+
+            popup::spawn_from_slint_thread(message);
+
+            return;
+        }
+
         gui_context.processing.reset();
 
         editor_state.set_mode(EditorMode::Build);

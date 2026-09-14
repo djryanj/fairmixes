@@ -29,8 +29,10 @@ url.workspace = true
 webbrowser.workspace = true
 
 [features]
+force-bundled-ffmpeg = ["faircamp-core/force-bundled-ffmpeg"]
 minify = ["faircamp-renderer/minify"]
 splash-image = []
+use-bundled-ffmpeg = ["faircamp-core/use-bundled-ffmpeg"]
 
 [package]
 default-run="faircamp"

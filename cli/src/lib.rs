@@ -289,6 +289,22 @@ pub fn preprocess_site(
 ) -> Result<(Mutex<Cache>, Context, ProcSite, Processing<CliReporter>, Site), ()> {
     let (cache, context, processing) = get_cache(matches)?;
 
+    if context.ffmpeg.is_none() {
+        let message = formatdoc!("
+            {RED}ffmpeg could not be found{RED:#}
+
+            This is likely a problem with your installation. If you built
+            Faircamp yourself, make sure to install ffmpeg on your system.
+            You can also compile faircamp with --features use-bundled-ffmpeg
+            and place an ffmpeg executable next to the faircamp executable if
+            you prefer not to install ffmpeg system-wide.
+        ");
+
+        eprintln!("{message}");
+
+        return Err(());
+    }
+
     cache.mark_all_stale(invocation_time);
 
     eprintln!("You can safely terminate faircamp at any point (using Ctrl+C) - all progress is continuously saved and new builds always continue where the previous build left off.");

@@ -22,7 +22,9 @@ serde_json.workspace = true
 webbrowser.workspace = true
 
 [features]
+force-bundled-ffmpeg = ["faircamp-core/force-bundled-ffmpeg"]
 minify = ["faircamp-renderer/minify"]
+use-bundled-ffmpeg = ["faircamp-core/use-bundled-ffmpeg"]
 
 [lib]
 name = "faircamp_cli_lib"

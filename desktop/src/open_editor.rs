@@ -114,6 +114,23 @@ pub fn open_editor(
             site_dir
         );
 
+        if context.ffmpeg.is_none() {
+            let message = formatdoc!("
+                FFmpeg could not be found. This is likely a problem with your
+                installation. If you built Faircamp yourself, make sure to
+                install ffmpeg on your system. You can also compile faircamp with
+                --features use-bundled-ffmpeg and place an ffmpeg executable
+                next to the faircamp executable if you prefer not to install
+                ffmpeg system-wide.
+
+                You can continue to use the editor regardless, but anytime you
+                build or preprocess the site it will abort and you will
+                encounter this error again.
+            ");
+
+            popup::spawn_from_side_thread(message);
+        }
+
         let (reporter_receiver, reporter_sender) = gui_reporter();
 
         let processing = Processing::new(reporter_sender);

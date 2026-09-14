@@ -44,6 +44,10 @@ urlencoding.workspace = true
 webbrowser.workspace = true
 zip.workspace = true
 
+[features]
+force-bundled-ffmpeg = []
+use-bundled-ffmpeg = []
+
 [package]
 edition.workspace = true
 name = "faircamp-core"

@@ -91,6 +91,7 @@ use cache::{
 };
 use decode::DecodeResult;
 use fair_dir::FairDir;
+use ffmpeg::FFmpeg;
 use heuristic_filename_meta::HeuristicFilenameMeta;
 use image::{
     ArtistAsset,
