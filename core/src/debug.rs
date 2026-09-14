@@ -5,6 +5,7 @@ use indoc::formatdoc;
 
 use crate::{
     Artist,
+    Context,
     DownloadAccess,
     ReleaseRef,
     Site
@@ -27,7 +28,7 @@ fn format_artist(artist: &Artist) -> String {
 /// Prints debug information, e.g. to gain an understanding of how the files
 /// and folders in the site directory map to faircamp's internally generated
 /// data model.
-pub fn debug_site(site: &Site) {
+pub fn debug_site(context: &Context, site: &Site) {
     let artists = site.artists();
 
     let r_artists = match artists.is_empty() {

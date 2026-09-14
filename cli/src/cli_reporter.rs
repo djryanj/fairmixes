@@ -2,12 +2,9 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 use anstream::println;
-use chrono::{Local};
+use chrono::Local;
 
-use faircamp_core::{
-    ProcessingMessageCategory,
-    Reporter
-};
+use faircamp_core::{ProcessingMessageCategory, Reporter};
 
 use crate::style::{
     BLUE,

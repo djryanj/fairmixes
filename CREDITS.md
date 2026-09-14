@@ -83,6 +83,7 @@ Jannis<br>
 [keef](https://key13.uk)<br>
 [kel](https://mastodon.online/@kel)<br>
 [Khawla A.G.](https://lingo.lol/@khawla)<br>
+[klara_tag](https://leipzig.town/@klara_tag)<br>
 [kryst4line](https://dragon.gal/)<br>
 [Kristoffer Lislegaard](https://lisleg.com/)<br>
 [Lee Tusman](https://leetusman.com/)<br>
@@ -149,4 +150,5 @@ luce<br>
 [wileyfoxyx](https://codeberg.org/wileyfoxyx)<br>
 [Will Chatham](https://www.willchatham.com/)<br>
 [Wolfgang Dorninger](https://dorninger.servus.at)<br>
+[wordsmith](https://writing.exchange/@wordsmith)<br>
 [zzkt](https://fo.am/people/nik)

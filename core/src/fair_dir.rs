@@ -134,59 +134,8 @@ impl FairDir {
                     }
                 }
 
-                for exclude_pattern in &context.exclude_patterns {
-                    if let Some(dir_str) = path.to_str() {
-                        if dir_str.contains(exclude_pattern) {
-                            let path_display = path.display();
-                            let message = format!("Ignoring directory {path_display} and all below (excluded by pattern '{exclude_pattern}')");
-
-                            processing.report(ProcessingMessageCategory::Warning, message);
-
-                            continue 'dir_entry_iter;
-                        }
-                    }
-                }
-
                 fair_dir.dirs.push(path);
             } else if file_type.is_file() {
-                for exclude_pattern in &context.exclude_patterns {
-                    let dir_entry_path = dir_entry.path();
-                    let dir_entry_path_string = dir_entry_path.to_string_lossy();
-
-                    if dir_entry_path_string.contains(exclude_pattern) {
-                        let path_display = dir_entry_path.display();
-                        let message = format!("Ignoring file {path_display} (excluded by pattern '{exclude_pattern}')");
-
-                        processing.report(ProcessingMessageCategory::Warning, message);
-
-                        continue 'dir_entry_iter
-                    }
-                }
-
-                if !context.include_patterns.is_empty() {
-                    let mut include = false;
-
-                    for include_pattern in &context.include_patterns {
-                        let dir_entry_path = dir_entry.path();
-                        let dir_entry_path_string = dir_entry_path.to_string_lossy();
-
-                        if dir_entry_path_string.contains(include_pattern) {
-                            include = true;
-                            break
-                        }
-                    }
-
-                    if !include {
-                        let dir_entry_path = dir_entry.path();
-                        let path_display = dir_entry_path.display();
-                        let message = format!("Ignoring file {path_display} (matches no include pattern)");
-
-                        processing.report(ProcessingMessageCategory::Warning, message);
-
-                        continue 'dir_entry_iter
-                    }
-                }
-
                 if path.ends_with("artist.eno") {
                     fair_dir.artist_manifest = Some(path);
                 } else if path.ends_with("catalog.eno") {

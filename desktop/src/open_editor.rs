@@ -107,16 +107,12 @@ pub fn open_editor(
     thread::spawn(move || {
         let build_dir = site_dir.join(".faircamp_build");
         let cache_dir = site_dir.join(".faircamp_cache");
-        let exclude_patterns = Vec::new();
-        let include_patterns = Vec::new();
 
-        let context = Context {
+        let context = Context::new(
             build_dir,
             cache_dir,
-            exclude_patterns,
-            include_patterns,
             site_dir
-        };
+        );
 
         let (reporter_receiver, reporter_sender) = gui_reporter();
 

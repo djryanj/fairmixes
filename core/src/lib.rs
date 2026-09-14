@@ -14,7 +14,6 @@ mod context;
 mod cover_generator;
 mod debug;
 mod decode;
-mod deploy;
 mod directory;
 mod download_format;
 mod download_link;
@@ -149,7 +148,6 @@ pub use catalog::{
 pub use context::Context;
 pub use cover_generator::CoverGenerator;
 pub use debug::debug_site;
-pub use deploy::deploy;
 pub use directory::{InvalidDir, ValidDir};
 pub use download_format::DownloadFormat;
 pub use download_link::DownloadLink;
@@ -247,6 +245,7 @@ pub use site_url::SiteUrl;
 pub use sort::{Asc, Comparison, Desc, SortDirection};
 pub use source_path::SourcePath;
 pub use streaming_quality::StreamingQuality;
+pub use rsync::sync;
 pub use tag_meta::TagMeta;
 pub use tags::{
     Retag,

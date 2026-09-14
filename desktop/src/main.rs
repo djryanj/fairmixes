@@ -58,18 +58,22 @@ use util::{
 
 use std::process::ExitCode;
 
+use faircamp_cli_lib::Edition;
+
 slint::include_modules!();
 
 fn main() -> ExitCode {
-    // If any commandline arguments are passed, faircamp runs in
-    // cli mode, returning an exit code after completion.
-    if let Some(exit_code) = faircamp_cli_lib::handle_desktop() {
-        return exit_code;
+    match faircamp_cli_lib::handle(Edition::Desktop) {
+        Ok(handled_by_cli) => {
+            if !handled_by_cli {
+                // If the passed arguments/commands were not handled by the
+                // command line interface, faircamp starts in graphical
+                // desktop application mode.
+                launcher::run();
+            }
+
+            ExitCode::SUCCESS
+        }
+        Err(()) => ExitCode::FAILURE
     }
-
-    // If no commandline arguments were passed, faircamp starts
-    // in graphical desktop application mode.
-    launcher::run();
-
-    ExitCode::SUCCESS
 }
