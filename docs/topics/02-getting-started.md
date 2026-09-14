@@ -59,13 +59,13 @@ The Artist/
 ```
 
 Knowing this and following the example above, you can now prepare your own
-site directory, keeping one thing in mind:
+site directory.
 
-The more releases you put in your site directory, the longer it takes faircamp
-to generate your site, so for your first test it is actually recommended to
-start with a smaller site (and later expand from that, you can always add
-more content). Around 2-3 albums (if you produce music) or 2-3 longer
-episodes (if you produce a podcast) can be a good starting point.
+Note that the more releases you put in your site directory, the longer it
+takes faircamp to generate your site, so for your first test it is
+recommended to start with a smaller site (and later expand from that, you can
+always add more content). Around 2-3 albums (if you produce music) or 2-3
+longer episodes (if you produce a podcast) can be a good starting point.
 
 ## Building your site
 
@@ -82,15 +82,17 @@ With the installation complete, move on to the applicable paragraph below.
 
 Launch faircamp, then click `Open existing site` to locate and open your site
 directory in the editor. As soon as the editor has loaded your site, click
-`Build` and wait until the process is finished.
+`Build and preview site` and wait until the process is finished.
 
 Recall that this process takes proportionally longer the more content you put
 in your site directory, so if you feel you put way too many things into your
 site directory and it takes too long, you can always cancel the build, remove
 a few releases and reopen and/or rebuild the site for a smaller run.
 
-When the build has finished, click `Preview` and your finished website will
-open in your browser.
+When the build has completed your finished website will automatically open in
+your browser. If you accidentally close the site you can re-open it through
+the `Build` menu, or just click `Build and preview site` again – subsequent
+build finish instantly (expect when you add new material or make bigger changes).
 
 Congratulations, your faircamp site is now alive and kicking!
 
@@ -100,15 +102,14 @@ Open the terminal and change (`cd`) into your site directory, then run
 the following command:
 
 ```
-faircamp --preview .
+faircamp preview
 ```
 
-Faircamp will now read your site directory and generate a website from it,
-writing all resulting files to a `.faircamp_build` folder inside the site
-directory.
-
-With `--preview` specified, it will automatically open the
-generated website in your browser after building is complete (You can press
-`Ctrl+C` in the terminal to kill the preview server again).
+Faircamp will read your site directory and generate a website from it, writing
+all resulting files to a `.faircamp_build/` folder inside the site directory.
+With the `preview` command, the result will automatically be opened in your
+browser after building is complete. To see all available commands run `faircamp help`.
+To get help and see further options for specific commands run `faircamp help preview`,
+`faircamp help build`, `faircamp help clean`, etc.
 
 And that's it, your faircamp site is now alive and kicking.

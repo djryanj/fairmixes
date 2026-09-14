@@ -28,27 +28,31 @@ your site, including the final inherited and resolved settings from your
 manifests, with references to all the media assets (audio, image, zip files)
 that Faircamp generated based on your settings.
 
-To obtain the tree, run faircamp with the `--export-tree <JSON_PATH>` option,
-providing the filename or path for the JSON file that Faircamp should output:
+To obtain the tree, go into your site directory and run faircamp with the
+`tree export <tree-file>` command, providing a filename or path for the
+JSON file that Faircamp should output:
 
 ```bash
-faircamp --export-tree tree.json example_site/
+faircamp tree export tree.json
 ```
 
 Conversely, to pass this tree back to faircamp's internal renderer and have it
-render a faircamp site based on its content, use the `--render-tree <JSON_PATH>`
-option:
+render a faircamp site based on its content, use the `tree render <tree-file>`
+command:
 
 ```bash
-faircamp --render-tree tree.json example_site/
+faircamp tree render tree.json
 ```
 
-The above implicitly builds to `example_site/.faircamp_build/` but you can
+The above implicitly builds to `<site-dir>/.faircamp_build/` but you can
 also explicitly state the build directory instead:
 
 ```bash
-faircamp --build-dir example_site/.faircamp_build/ --render-tree tree.json
+faircamp tree render tree.json --build-dir somewhere/else/check/carefully/
 ```
+
+As always with the `--build-dir` option, check very carefully where you point
+it – that directory gets wiped with each build!
 
 ## Usecases for the site tree
 
