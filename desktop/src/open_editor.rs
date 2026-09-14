@@ -871,7 +871,7 @@ fn activate_editor_window(
         }
     });
 
-    editor_actions.on_preview({
+    editor_actions.on_preview_last_build({
         let gui_context = Arc::clone(&gui_context);
 
         move || {
@@ -950,16 +950,6 @@ fn activate_editor_window(
 
     let editor_config = gui_context.editor_config.clone();
     let editor_window_weak = editor_window.as_weak();
-    editor_actions.on_set_auto_preview(move |auto_preview| {
-        let editor_window = editor_window_weak.unwrap();
-        let editor_state = editor_window.global::<EditorState>();
-
-        editor_config.lock().unwrap().set_auto_preview(auto_preview);
-        editor_state.set_auto_preview(auto_preview);
-    });
-
-    let editor_config = gui_context.editor_config.clone();
-    let editor_window_weak = editor_window.as_weak();
     editor_actions.on_set_navigation_mode(move |navigation_mode| {
         let editor_window = editor_window_weak.unwrap();
         let editor_state = editor_window.global::<EditorState>();
@@ -971,7 +961,6 @@ fn activate_editor_window(
     {
         let editor_config = gui_context.editor_config.lock().unwrap();
 
-        editor_state.set_auto_preview(editor_config.auto_preview());
         editor_state.set_navigation_mode(editor_config.navigation_mode().into());
     }
 

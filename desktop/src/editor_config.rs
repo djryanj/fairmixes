@@ -9,7 +9,6 @@ use crate::NavigationMode;
 
 #[derive(Clone, Debug, Deserialize, Serialize)]
 pub struct EditorConfig {
-    auto_preview: bool,
     language: String,
     navigation_mode: NavigationModeSerde
 }
@@ -23,10 +22,6 @@ pub enum NavigationModeSerde {
 impl EditorConfig {
     pub const DIR_NAME: &str = "faircamp";
     pub const FILE_NAME: &str = "editor.bincode";
-
-    pub fn auto_preview(&self) -> bool {
-        self.auto_preview
-    }
 
     pub fn language(&self) -> &str {
         &self.language
@@ -51,12 +46,10 @@ impl EditorConfig {
             }
         }
 
-        let auto_preview = true;
         let language = String::from("en");
         let navigation_mode = NavigationModeSerde::Flat;
 
         EditorConfig {
-            auto_preview,
             language,
             navigation_mode
         }
@@ -74,11 +67,6 @@ impl EditorConfig {
             let _ = fs::create_dir(&config_dir);
             let _ = fs::write(&config_file, config_serialized);
         }
-    }
-
-    pub fn set_auto_preview(&mut self, auto_preview: bool) {
-        self.auto_preview = auto_preview;
-        self.persist();
     }
 
     pub fn set_language(&mut self, language: String) {

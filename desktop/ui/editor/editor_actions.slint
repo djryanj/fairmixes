@@ -10,7 +10,7 @@ import {
 
 export global EditorActions {
     callback add_tracks_from_audio_files(source_path: string, source_type: NavigationItemType);
-    callback build(theming_widget: bool);
+    callback build(and_preview: bool, with_theming_widget: bool);
     callback cancel_build;
     callback close;
     callback create_artist(name: string, source_path: string);
@@ -26,8 +26,7 @@ export global EditorActions {
     callback open_cache_dir;
     callback open_site_dir;
     callback preprocess;
-    callback preview;
-    callback set_auto_preview(bool);
+    callback preview_last_build;
     callback set_navigation_mode(NavigationMode);
     callback show_about;
     callback tree_navigation_toggle_folded(source_path: string);

@@ -30,7 +30,7 @@ pub fn bind_build(
 
     let gui_context = Arc::clone(gui_context);
 
-    editor_actions.on_build(move |theming_widget| {
+    editor_actions.on_build(move |and_preview, with_theming_widget| {
         let editor_window = editor_window_weak.unwrap();
         let editor_state = editor_window.global::<EditorState>();
 
@@ -137,10 +137,10 @@ pub fn bind_build(
                 debug_translations,
                 invocation_time,
                 &proc_site,
-                theming_widget
+                with_theming_widget
             ) {
                 Ok(stats) => {
-                    let server_required = proc_site.clean_urls || theming_widget;
+                    let server_required = proc_site.clean_urls || with_theming_widget;
 
                     gui_context.register_last_build(
                         invocation_time,
@@ -208,7 +208,7 @@ pub fn bind_build(
                 return;
             }
 
-            if gui_context.editor_config.lock().unwrap().auto_preview() {
+            if and_preview {
                 preview(&gui_context);
             }
         });

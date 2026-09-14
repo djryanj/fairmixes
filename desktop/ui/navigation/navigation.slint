@@ -31,16 +31,9 @@ component BuildPanel inherits VerticalLayout {
         spacing: 0.5rem;
 
         Button {
-            clicked => EditorActions.build(false);
-            horizontal-stretch: 0.8;
-            text: @tr("Build");
-        }
-
-        Button {
-            clicked => EditorActions.preview();
-            enabled: EditorState.previewable;
-            horizontal-stretch: 0.2;
-            text: @tr("Preview");
+            // Build (and preview, without theming widget)
+            clicked => EditorActions.build(true, false);
+            text: @tr("Build and preview site");
         }
     }
 }

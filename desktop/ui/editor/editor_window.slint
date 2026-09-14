@@ -49,18 +49,18 @@ export component EditorWindow inherits Window {
             title: @tr("Site");
 
             MenuItem {
-                activated => EditorActions.open_site_dir();
-                title: @tr("Site Directory");
-            }
-
-            MenuItem {
                 activated => EditorActions.open_build_dir();
-                title: @tr("Build Directory");
+                title: @tr("Open build directory");
             }
 
             MenuItem {
                 activated => EditorActions.open_cache_dir();
-                title: @tr("Cache Directory");
+                title: @tr("Open cache directory");
+            }
+
+            MenuItem {
+                activated => EditorActions.open_site_dir();
+                title: @tr("Open site directory");
             }
 
             MenuSeparator {}
@@ -75,38 +75,43 @@ export component EditorWindow inherits Window {
             title: @tr("Build");
 
             MenuItem {
-                activated => EditorActions.preprocess();
-                enabled: EditorState.mode == EditorMode.Edit;
-                shortcut: @keys(Control+Shift+B);
-                title: @tr("Preprocess");
-            }
-
-            MenuItem {
-                activated => EditorActions.build(false);
+                // Build (and preview, without theming widget)
+                activated => EditorActions.build(true, false);
                 enabled: EditorState.mode == EditorMode.Edit;
                 shortcut: @keys(Control+B);
-                title: @tr("Build");
+                title: @tr("Build and preview");
             }
 
             MenuItem {
-                activated => EditorActions.build(true);
+                // Build (and preview, with theming widget)
+                activated => EditorActions.build(true, true);
                 enabled: EditorState.mode == EditorMode.Edit;
-                title: @tr("Build with Theming Widget");
-            }
-
-            MenuItem {
-                activated => EditorActions.preview();
-                enabled: EditorState.mode == EditorMode.Edit && EditorState.previewable;
-                shortcut: @keys(Control+P);
-                title: @tr("Preview");
+                title: @tr("Build and preview with theming widget");
             }
 
             MenuSeparator {}
 
             MenuItem {
-                activated => EditorActions.set_auto_preview(!EditorState.auto_preview);
-                checked: EditorState.auto_preview;
-                title: @tr("Auto-preview each build");
+                activated => EditorActions.preview_last_build();
+                enabled: EditorState.mode == EditorMode.Edit && EditorState.previewable;
+                title: @tr("Preview last build");
+            }
+
+            MenuSeparator {}
+
+            MenuItem {
+                // Build (without previewing, without theming widget)
+                activated => EditorActions.build(false, false);
+                enabled: EditorState.mode == EditorMode.Edit;
+                shortcut: @keys(Control+Shift+B);
+                title: @tr("Build");
+            }
+
+            MenuItem {
+                activated => EditorActions.preprocess();
+                enabled: EditorState.mode == EditorMode.Edit;
+                shortcut: @keys(Control+P);
+                title: @tr("Preprocess");
             }
         }
         Menu {
@@ -186,7 +191,14 @@ export component EditorWindow inherits Window {
 
     FocusScope {
         KeyBinding {
-            activated => EditorActions.build(false);
+            // Build (without previewing, without theming widget)
+            activated => EditorActions.build(false, false);
+            keys: @keys(Control+Shift+B);
+        }
+
+        KeyBinding {
+            // Build (and preview, without theming widget)
+            activated => EditorActions.build(true, false);
             keys: @keys(Control+B);
         }
 
@@ -197,15 +209,6 @@ export component EditorWindow inherits Window {
 
         KeyBinding {
             activated => EditorActions.preprocess();
-            keys: @keys(Control+Shift+B);
-        }
-
-        KeyBinding {
-            activated => {
-                if EditorState.previewable {
-                    EditorActions.preview();
-                }
-            }
             keys: @keys(Control+P);
         }
 
