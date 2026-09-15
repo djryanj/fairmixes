@@ -27,6 +27,7 @@ serde_derive.workspace = true
 slint.workspace = true
 url.workspace = true
 webbrowser.workspace = true
+winapi.workspace = true
 
 [features]
 force-bundled-ffmpeg = ["faircamp-core/force-bundled-ffmpeg"]

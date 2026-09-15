@@ -1,11 +1,6 @@
 // SPDX-FileCopyrightText: 2026 Simon Repp
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-// Prevent console window in addition to Slint window in Windows release
-// builds when, e.g., starting the app via file manager. Ignored on other
-// platforms.
-#![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
-
 mod editor_actions;
 mod editor_config;
 mod editor_serde;
@@ -66,6 +61,19 @@ fn main() -> ExitCode {
     match faircamp_cli_lib::handle(Edition::Desktop) {
         Ok(handled_by_cli) => {
             if !handled_by_cli {
+                #[cfg(all(not(debug_assertions), target_os = "windows"))]
+                unsafe {
+                    // In Windows release builds we hide faircamp's console
+                    // window right after startup if the invocation is not
+                    // handled by the cli. We specifically don't use the
+                    // #![windows_subsystem = "windows"] top-level crate
+                    // attribute for this because this in turn unconditionally
+                    // breaks cli functionality, e.g. confirmation prompts
+                    // block forever (never reading from stdin) or they
+                    // finish instantly without blocking, etc.
+                    winapi::um::wincon::FreeConsole();
+                }
+
                 // If the passed arguments/commands were not handled by the
                 // command line interface, faircamp starts in graphical
                 // desktop application mode.
