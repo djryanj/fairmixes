@@ -139,7 +139,7 @@ fn perform_clean_build(
     build_matches: &ArgMatches
 ) -> Result<(), ()> {
     if !build_matches.get_flag("non-interactive") {
-        eprintln!("This will delete the build directory this site:");
+        eprintln!("This will delete the build directory for this site:");
         eprintln!("{build_dir_display}");
 
         eprint!("{BRIGHT_YELLOW}Really delete this directory? [Y/n]{BRIGHT_YELLOW:#} ");
@@ -169,7 +169,7 @@ fn perform_clean_cache(
     cache_matches: &ArgMatches
 ) -> Result<(), ()> {
     if !cache_matches.get_flag("non-interactive") {
-        eprintln!("This will delete the cache directory this site:");
+        eprintln!("This will delete the cache directory for this site:");
         eprintln!("{cache_dir_display}");
 
         eprint!("{BRIGHT_YELLOW}Really delete this directory? [Y/n]{BRIGHT_YELLOW:#} ");
