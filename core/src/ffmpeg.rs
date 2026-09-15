@@ -146,6 +146,17 @@ pub fn process(
     command.arg("-y");
     command.arg("-i").arg(input_file);
 
+    #[cfg(target_os = "windows")]
+    {
+        use std::os::windows::process::CommandExt;
+        use winapi::um::winbase::CREATE_NO_WINDOW;
+
+        // Prevent a Windows command prompt window from opening for the external
+        // command using the CREATE_NO_WINDOW process creation flag.
+        // (see https://learn.microsoft.com/en-us/windows/win32/procthread/process-creation-flags#flags)
+        command.creation_flags(CREATE_NO_WINDOW);
+    }
+
     match tag_mapping {
         TagMapping::Copy => {
             let target_format_family = target_format.family(source_format_family);

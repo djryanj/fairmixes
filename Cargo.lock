@@ -2229,6 +2229,7 @@ dependencies = [
  "slint-build",
  "url",
  "webbrowser",
+ "winapi",
 ]
 
 [[package]]
@@ -2299,6 +2300,7 @@ dependencies = [
  "url",
  "urlencoding",
  "webbrowser",
+ "winapi",
  "zip",
 ]
 
