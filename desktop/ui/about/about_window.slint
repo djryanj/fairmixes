@@ -25,10 +25,6 @@ export component AboutWindow inherits Window {
         }
     }
 
-    TouchArea {
-        clicked => root.close();
-    }
-
     Rectangle {
         background: EditorColors.b1;
         border-color: EditorColors.b2;
@@ -37,12 +33,18 @@ export component AboutWindow inherits Window {
         VerticalLayout {
             padding: 1px;
 
-            Image {
-                accessible-role: none;
-                height: 320px;
-                image-fit: cover;
-                source: splash_image();
-                width: 800px;
+            WindowMoveArea {
+                TouchArea {
+                    clicked => root.close();
+                }
+
+                Image {
+                    accessible-role: none;
+                    height: 320px;
+                    image-fit: cover;
+                    source: splash_image();
+                    width: 800px;
+                }
             }
 
             HorizontalLayout {
@@ -73,6 +75,41 @@ export component AboutWindow inherits Window {
                     text: "Faircamp \{version}";
                 }
             }
+        }
+    }
+
+    Rectangle {
+        property <bool> highlighted: focus_scope.has-focus || touch_area.has-hover;
+
+        accessible-action-default => root.close();
+        accessible-label: @tr("Close");
+        accessible-role: button;
+
+        height: 2rem;
+        opacity: highlighted ? 1 : 0.7;
+        width: 2rem;
+        x: parent.width - self.width - 1.5rem;
+        y: 1.5rem;
+
+        focus_scope := FocusScope {
+            KeyBinding {
+                activated => root.close();
+                keys: @keys(Return);
+            }
+        }
+
+        Image {
+            colorize: #fff;
+            height: 1.5rem;
+            source: @image-url("../images/close.svg");
+            width: 1.5rem;
+            x: 4px;
+            y: 4px;
+        }
+
+        touch_area := TouchArea {
+            clicked => root.close();
+            mouse-cursor: pointer;
         }
     }
 }

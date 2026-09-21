@@ -38,12 +38,14 @@ export component LauncherWindow inherits Window {
     }
 
     VerticalLayout {
-        Image {
-            accessible-role: none;
-            height: 320px;
-            image-fit: cover;
-            source: splash_image();
-            width: 800px;
+        WindowMoveArea {
+            Image {
+                accessible-role: none;
+                height: 320px;
+                image-fit: cover;
+                source: splash_image();
+                width: 800px;
+            }
         }
 
         Rectangle {
