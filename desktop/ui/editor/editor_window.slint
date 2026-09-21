@@ -5,6 +5,7 @@ import { Artist } from "artist/artist.slint";
 import { Build } from "build/build.slint";
 import { Catalog } from "catalog/catalog.slint";
 import { Dashboard } from "dashboard.slint";
+import { EditorState } from "editor/editor_state.slint";
 import { Globals } from "globals.slint";
 import { InvalidDir } from "invalid_dir/invalid_dir.slint";
 import { Launching } from "launching.slint";
@@ -35,6 +36,7 @@ export component EditorWindow inherits Window {
     callback notify_saved <=> notifications.notify_saved;
     callback notify_updated <=> notifications.notify_updated;
 
+    default-font-size: EditorState.font_size;
     icon: @image-url("../../../assets/favicon.svg");
     preferred-height: 720px;
     preferred-width: 1280px;
@@ -149,6 +151,25 @@ export component EditorWindow inherits Window {
                     }
                 }
             }
+
+            MenuSeparator {}
+
+            MenuItem {
+                activated => EditorActions.decrease_font_size();
+                shortcut: @keys(Control+HyphenMinus);
+                title: @tr("Decrease font size");
+            }
+
+            MenuItem {
+                activated => EditorActions.increase_font_size();
+                shortcut: @keys(Control+Plus);
+                title: @tr("Increase font size");
+            }
+
+            MenuItem {
+                activated => EditorActions.reset_font_size();
+                title: @tr("Reset font size");
+            }
         }
         Menu {
             title: @tr("Help");
@@ -200,6 +221,16 @@ export component EditorWindow inherits Window {
             // Build (and preview, without theming widget)
             activated => EditorActions.build(true, false);
             keys: @keys(Control+B);
+        }
+
+        KeyBinding {
+            activated => EditorActions.decrease_font_size();
+            keys: @keys(Control+HyphenMinus);
+        }
+
+        KeyBinding {
+            activated => EditorActions.increase_font_size();
+            keys: @keys(Control+Plus);
         }
 
         KeyBinding {

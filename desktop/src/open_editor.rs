@@ -61,6 +61,7 @@ use crate::editor_actions::{
     bind_create_track,
     bind_delete,
     bind_flat_navigation_toggle_folded,
+    bind_font_size_callbacks,
     bind_preprocess,
     bind_show_about,
     bind_tree_navigation_toggle_folded,
@@ -861,7 +862,7 @@ fn activate_editor_window(
     bind_create_track(&editor_actions, &gui_context);
     bind_delete(&editor_actions, &gui_context);
     bind_preprocess(&editor_window, &gui_context);
-    bind_show_about(&editor_actions);
+    bind_show_about(&editor_actions, &gui_context);
 
     editor_actions.on_cancel_build({
         let gui_context = Arc::clone(&gui_context);
@@ -958,9 +959,19 @@ fn activate_editor_window(
         editor_state.set_navigation_mode(navigation_mode);
     });
 
+    // Bind decrease/increase/reset font size actions
+
+    bind_font_size_callbacks(&editor_window, &gui_context);
+
     {
         let editor_config = gui_context.editor_config.lock().unwrap();
 
+        let font_size = match editor_config.font_size() {
+            Some(font_size) => *font_size as f32,
+            None => 0.0
+        };
+
+        editor_state.set_font_size(font_size);
         editor_state.set_navigation_mode(editor_config.navigation_mode().into());
     }
 

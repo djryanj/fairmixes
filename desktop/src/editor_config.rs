@@ -9,6 +9,7 @@ use crate::NavigationMode;
 
 #[derive(Clone, Debug, Deserialize, Serialize)]
 pub struct EditorConfig {
+    font_size: Option<f32>,
     language: String,
     navigation_mode: NavigationModeSerde
 }
@@ -22,6 +23,10 @@ pub enum NavigationModeSerde {
 impl EditorConfig {
     pub const DIR_NAME: &str = "faircamp";
     pub const FILE_NAME: &str = "editor.bincode";
+
+    pub fn font_size(&self) -> &Option<f32> {
+        &self.font_size
+    }
 
     pub fn language(&self) -> &str {
         &self.language
@@ -46,10 +51,12 @@ impl EditorConfig {
             }
         }
 
+        let font_size = None;
         let language = String::from("en");
         let navigation_mode = NavigationModeSerde::Flat;
 
         EditorConfig {
+            font_size,
             language,
             navigation_mode
         }
@@ -67,6 +74,11 @@ impl EditorConfig {
             let _ = fs::create_dir(&config_dir);
             let _ = fs::write(&config_file, config_serialized);
         }
+    }
+
+    pub fn set_font_size(&mut self, font_size: Option<f32>) {
+        self.font_size = font_size;
+        self.persist();
     }
 
     pub fn set_language(&mut self, language: String) {

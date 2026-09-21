@@ -17,9 +17,11 @@ export component LauncherWindow inherits Window {
 
     in property <string> active_language;
     in property <[BookmarkData]> bookmarks;
+    in property <length> font_size;
     in property <[string]> languages;
     in property <string> version;
 
+    default-font-size: font_size;
     icon: @image-url("../../../assets/favicon.svg");
     no-frame: true;
     max-height: 640px;

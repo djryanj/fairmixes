@@ -19,14 +19,17 @@ export global EditorActions {
     callback create_release_from_directory(source_path: string);
     callback create_multitrack(source_path: string, title: string);
     callback create_track(source_path: string, title: string);
+    callback decrease_font_size;
     callback delete(source_path: string);
     callback filter_navigation(string);
     callback flat_navigation_toggle_folded(source_path: string);
+    callback increase_font_size;
     callback open_build_dir;
     callback open_cache_dir;
     callback open_site_dir;
     callback preprocess;
     callback preview_last_build;
+    callback reset_font_size;
     callback set_navigation_mode(NavigationMode);
     callback show_about;
     callback tree_navigation_toggle_folded(source_path: string);

@@ -91,6 +91,17 @@ pub fn run() {
         let launcher_config = Arc::clone(&launcher_config);
         let launcher_window_weak = launcher_window.as_weak();
 
+        {
+            let editor_config = launcher_config.editor_config.lock().unwrap();
+
+            let font_size = match editor_config.font_size() {
+                Some(font_size) => *font_size,
+                None => 0.0
+            };
+
+            launcher_window.set_font_size(font_size);
+        }
+
         launcher_actions.on_change_language(move |language_label| {
             let launcher_window = launcher_window_weak.unwrap();
 

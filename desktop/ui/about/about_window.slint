@@ -10,8 +10,10 @@ import { Globals } from "globals.slint";
 export component AboutWindow inherits Window {
     pure callback splash_image() -> image;
 
+    in property <length> font_size;
     in property <string> version;
 
+    default-font-size: font_size;
     icon: @image-url("../../../assets/favicon.svg");
     no-frame: true;
     title: @tr("About Faircamp");
