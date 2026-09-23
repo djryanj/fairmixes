@@ -121,11 +121,11 @@ git clone https://codeberg.org/simonrepp/faircamp.git
 cd faircamp
 ```
 
-If you want to compile a **stable version** of Faircamp (for instance 1.7), check
+If you want to compile a **stable version** of Faircamp (for instance 2.0), check
 out the respective tag before proceeding. For instance:
 
 ```bash
-git checkout 1.7.0
+git checkout 2.0.0
 ```
 
 If you want to compile the **latest development version** (only recommended if

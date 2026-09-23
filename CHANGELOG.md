@@ -5,6 +5,722 @@
 
 # Changelog
 
+Rich release notes including screenshots, videos and detailed commit
+information are also available at: https://faircamp.org/changes/
+
+## 2.0
+
+Released on September 23, 2026
+
+### Automatic migration to 2.0
+
+- Implement and integrate automated migration from 1.x to 2.0 ([`532485c`](https://codeberg.org/simonrepp/faircamp/commit/532485c8710fcabd20e6af0762b32ca52b712c5f))
+- Fix flat recursion in v1 site detection, fix indented example blocks ([`676a225`](https://codeberg.org/simonrepp/faircamp/commit/676a225392c7e8ca8b0b26f7cdbdadccaab4eae5))
+- Place migration report file inside the migrated site target directory ([`d6c785e`](https://codeberg.org/simonrepp/faircamp/commit/d6c785e70996e5e4519b558258e531f399308f98))
+- Polish migration flow, write report as plaintext file ([`4197207`](https://codeberg.org/simonrepp/faircamp/commit/419720769271ed7dc5a5b70c634429b8c1f2a38c))
+- Exclude default build/cache directory omission from migration report ([`3836a50`](https://codeberg.org/simonrepp/faircamp/commit/3836a5042699e04a78daddfae194419f9869e87b))
+- Detect and properly handle release directories without manifest in migration ([`90a585e`](https://codeberg.org/simonrepp/faircamp/commit/90a585e616206d428a22cfe923b0ce4d3337fc4b))
+- Improve migration implementation and reporting around the catalog/site split ([`0e81ebd`](https://codeberg.org/simonrepp/faircamp/commit/0e81ebd155642ed03901917928e2b332e1ab99a0))
+- Fill out empty migration report with completion meta message ([`a756031`](https://codeberg.org/simonrepp/faircamp/commit/a756031aa0c9e671ec91186ebdf4e5b991f610a4))
+- Print migration reports directly in the CLI, tweak migration messages ([`f8d2787`](https://codeberg.org/simonrepp/faircamp/commit/f8d27872c9ef3d78b59b8fd84c228ed1353a0187))
+- Add site.clean_urls documentation and respective migration report entry ([`c01046e`](https://codeberg.org/simonrepp/faircamp/commit/c01046e5a23acb1aed89f4c5c5b7871a31723c21))
+- Extend/improve the date setting and catalog manifest migration report notices ([`f76f946`](https://codeberg.org/simonrepp/faircamp/commit/f76f9469a83808d53d1a116bffe2c7774f354571))
+- Group identical events in migration report, provide origins, extend messages ([`cf96e26`](https://codeberg.org/simonrepp/faircamp/commit/cf96e269780928909caf2420c49799d1aa05af35))
+
+Faircamp can automatically migrate your site for use with 2.0 – it detects 1.x
+sites and opens a one-click wizard (desktop application) or suggests the
+needed command for migrating (CLI).
+
+### Graphical desktop application
+
+Faircamp 2.0 introduces a graphical desktop application for editing and building
+Faircamp sites! This new interface coexists with the command line interface –
+both can be used interchangeably, even in parallel.
+
+### Accessibility of the desktop application
+
+- Iterate on key navigation and accessible properties ([`4c57190`](https://codeberg.org/simonrepp/faircamp/commit/4c571903407644169f717cff89bfc5f2f4847aa6))
+- Facilitate accessible/keyboard navigation of pane menu ([`445c875`](https://codeberg.org/simonrepp/faircamp/commit/445c8756dd7d04027493848ccac04f9db16c7921))
+- Add accessible landmarks and missing translation declarations ([`945ddea`](https://codeberg.org/simonrepp/faircamp/commit/945ddea8b83aeeea32d16387ac88732f05fcf9c1))
+
+The desktop application is fully navigable by keyboard. All screens should
+provide the most important landmarks for effectively navigating the
+application with assistive technology. All non-decorative visual elements of
+the interface should provide textual descriptions. There was no specific
+accessibility auditing yet though, so any problem reports, feedback and
+concrete suggestions for improvements are very welcome!
+
+### Introducing the dedicated podcast layout
+
+- Fully expose presentation and price settings in graphical interface ([`22af506`](https://codeberg.org/simonrepp/faircamp/commit/22af506a565eee4742e5b461494a23ba5372bfea))
+- Implement scaffolding for conditional album/podcast multitrack rendering ([`868ce0c`](https://codeberg.org/simonrepp/faircamp/commit/868ce0c37e4ac716e523fb71e7ea5ba5409249de))
+- Introduce dedicated podcast layout ([`bea469a`](https://codeberg.org/simonrepp/faircamp/commit/bea469a7993dc49f73a91d8181b888753bbebaf2))
+- Update presentation setting docs ([`8e9ee29`](https://codeberg.org/simonrepp/faircamp/commit/8e9ee29aad2acea7324ce838862aebea753e50b0))
+
+Multitrack release pages now support two different [presentation](https://faircamp.org/docs/2.0.0/reference/multitrack/index.html#multitrack.presentation)
+modes: The existing default album layout, and the new podcast layout. In the
+new podcast layout the track list includes synopsis texts, release dates, bigger
+track covers, differently formatted duration info and much wider spacing between
+tracks. Additionally its default ordering is reversed (newest tracks first),
+although this can be configured with the
+[multitrack.order](https://faircamp.org/docs/2.0.0/reference/multitrack/index.html#multitrack.order)
+setting in both layouts now.
+
+### Serving original audio formats for streaming and download
+
+- Draft foundational architecture for 2.0 ([`7d1693b`](https://codeberg.org/simonrepp/faircamp/commit/7d1693ba27fc650ba479bfa74c77259d795886ec))
+
+You can now use the "original" setting to serve your audio files to visitors
+in exactly the format that you supplied, both for streaming and/or download
+(or in other words, this setting bypasses transcoding).
+
+### Label mode is gone – long live label mode!
+
+- Introduce artist attribution, drop label mode and support artists ([`30ccf32`](https://codeberg.org/simonrepp/faircamp/commit/30ccf32d662355608c2592cf82d611ae58e52335))
+
+Label model has so far been Faircamp's monolithic way to switch from a
+presentation mode tailored for a single artist to one that is tailored for
+multiple artists/projects. Among other things, [label_mode](https://faircamp.org/docs/latest/catalog-catalog-eno.html#label_mode)
+would display artist names in release overviews, auto-create pages for "main artists" while allowing further configuration through the
+[feature_support_artists](https://faircamp.org/docs/latest/catalog-catalog-eno.html#feature_support_artists)
+and
+[show_support_artists](https://faircamp.org/docs/latest/catalog-catalog-eno.html#show_support_artists)
+settings, and enable further invisible routines relating to the automatic naming of the site and how links
+would lead you back to to the homepage.
+
+In 2.0, label mode's functionality has been reimplemented through different
+mechanisms and settings, all with the aim of making the new approach more
+intuitive, granular and flexible. There are many interconnected aspects to
+this, but to name three cornerstones of this, going from conceptually
+overarching to specific:
+
+1) In 2.0 a Faircamp site can not only present an artist or label, it can also
+present a single release, or even just a single track. If there is only a
+single track on your site, Faircamp will automatically feature it directly on
+the homepage now. Likewise, if your site contains multiple releases and a
+single artist that is its sole author, Faircamp will automatically turn the
+site into an artist site by making the artist page the homepage. And whenever
+you want to manually intervene in this, the explicit homepage setting (for
+[artists](https://faircamp.org/docs/2.0.0/reference/artist/index.html#artist.homepage),
+[catalogs](https://faircamp.org/docs/2.0.0/reference/catalog/index.html#catalog.homepage),
+[multitracks](https://faircamp.org/docs/2.0.0/reference/multitrack/index.html#multitrack.homepage) and
+[tracks](https://faircamp.org/docs/2.0.0/reference/track/index.html#track.homepage)) lets you do just that.
+
+2) Whether an artist page is generated or not now rests on a simple core
+logic: If you explicitly create a directory and manifest for the artist –
+which is anyhow required to provide even just a link or one-liner for the
+artist – it gets its own page. There are no other magic rules for this
+anymore, no complex automation settings to discover and grasp regarding when
+artist pages are generated and when they aren't.
+
+3) The [artist_attribution](https://faircamp.org/docs/2.0.0/reference/site/index.html#site.artist_attribution)
+setting now allows you to discretely control whether artists should be shown alongside releases in overviews,
+independent of whether the site is an "artist" or "label" site, or something else entirely.
+
+### Introducing stand-alone tracks / "multitrack" is the new "release"
+
+- Introduce mutable manifest backend, prototype functional graphical editing ([`8fb4f97`](https://codeberg.org/simonrepp/faircamp/commit/8fb4f972ae1feaac986dc4b1c61466eb10ea0ee6))
+
+2.0 extends Faircamp's architecture, allowing for stand-alone tracks that do
+not need to be contained in a "release" anymore. As a [track](https://faircamp.org/docs/2.0.0/reference/track/index.html) can now be a
+release in itself, what was formerly called "release" (something that contains
+tracks) is now called ["multitrack"](https://faircamp.org/docs/2.0.0/reference/multitrack/index.html).
+
+Put another way: In 2.0 a single audio piece (a "single", an audiobook,
+etc.) is a "track" and it can stand on its own. When you have multiple tracks
+that belong together (tracks of an album, episodes of a podcast, etc.) you
+now wrap them into a "multitrack" (which corresponds to what was formerly
+called "release").
+
+### Introducing adaptive mode for themes
+
+- Implement adaptive theming and dark/light toggle, scope js against collisions ([`c81cdf6`](https://codeberg.org/simonrepp/faircamp/commit/c81cdf64c7df53857fa99acafe0e0c3f887dfac3))
+- Draft foundational architecture for 2.0 ([`7d1693b`](https://codeberg.org/simonrepp/faircamp/commit/7d1693ba27fc650ba479bfa74c77259d795886ec))
+- Adapt the theming widget to support adaptive theming ([`8666f2c`](https://codeberg.org/simonrepp/faircamp/commit/8666f2c5646a6598759af14ecc1b616e09f9e7c3))
+
+Previously you could set up your themes either as dark or light. 2.0
+introduces a third mode: Adaptive theming. Configure both a dark and a light
+theme appearance at the same time (this also allows for different background
+images for each). When someone visits your page, their system preferences
+decide which theme they see – and they can also manually toggle between
+dark/light using a button in the footer. This mode is the new default. On
+migrated sites you can enable it through the [theme.mode](https://faircamp.org/docs/2.0.0/reference/universal/index.html#universal.theme.mode)
+setting.
+
+### Support for multiple, labelled external download links
+
+- Draft download_access/download_links split setting for external downloads ([`6bde1a4`](https://codeberg.org/simonrepp/faircamp/commit/6bde1a4d6c8ab1dc342b81a6b666438fc3a248ca))
+- Implement external download links modal for multiple download sources ([`38bf0e0`](https://codeberg.org/simonrepp/faircamp/commit/38bf0e02b992b4c36f8d45b9c43e51b63dd7cd59))
+- Switch to labelled download links, expose in editor, refactor validation ([`a57724c`](https://codeberg.org/simonrepp/faircamp/commit/a57724c94a24f81d428ba6b6202f02e159b786f8))
+
+You can now specify multiple external [download links](https://faircamp.org/docs/2.0.0/reference/universal/index.html#universal.download_links)
+for releases and tracks. Download links can optionally be labelled now.
+
+### Visibility settings and conditional browse/search navigation
+
+- Merge visibility properties into a single, defaultable setting ([`c68c0e6`](https://codeberg.org/simonrepp/faircamp/commit/c68c0e645089ba472e449f54c4ad51ed72839c4e))
+- Introduce and factor in external/local page setting for all object types ([`270f372`](https://codeberg.org/simonrepp/faircamp/commit/270f372472e79921d1102f9de6f470a6c792a4d4))
+- Generalize searchability as discoverability, render browser conditionally ([`8842bc5`](https://codeberg.org/simonrepp/faircamp/commit/8842bc5b37725d8363cc50019f34b59e3023915e))
+- Add and expose local_page/searchable setting for all types ([`ddfe3e6`](https://codeberg.org/simonrepp/faircamp/commit/ddfe3e6e9df505d4f2966ac729a5ea39db7deec1))
+- Implement tree update cascades, add offline options, encapsulate icons ([`a350cf3`](https://codeberg.org/simonrepp/faircamp/commit/a350cf326b1c076e159ec7657df4b312fa4fd52c))
+
+The new, unified [visibility](https://faircamp.org/docs/2.0.0/reference/universal/index.html#universal.visibility)
+setting expands the previous unlisted/not unlisted
+state into four distinct states: Featured (openly accessible and included in
+browse/search navigation), Public (openly accessible but excluded from
+browse/search navigation), Unlisted (don't publicly link to item) and Offline
+(do not include in site). When all entities on a faircamp site are
+non-featured, the browse/search navigation automatically disappears.
+
+### Non-streamable and no-audio tracks
+
+- Implement track.streamable setting and unplayable tracks in general ([`896272c`](https://codeberg.org/simonrepp/faircamp/commit/896272cca6345c9be8df95a866bf159b4cff2260))
+
+Tracks can now be explicitly set as non-streamable with the [track.streamable](https://faircamp.org/docs/2.0.0/reference/track/index.html#track.streamable)
+setting or be created without an audio file to begin with (which can be added later too).
+
+### Extended podcast settings and full spec compliance
+
+- Simplify podcast category representation, implement podcast settings in editor ([`25cea99`](https://codeberg.org/simonrepp/faircamp/commit/25cea990ce35df71258319e37f9d62b818694734))
+- Trim category/subcategory when parsing podcast category strings ([`57c139d`](https://codeberg.org/simonrepp/faircamp/commit/57c139d5c7fab0f89cdc9a8a86a441883c17757d))
+- Always render and default itunes:explicit setting to false ([`52dd52a`](https://codeberg.org/simonrepp/faircamp/commit/52dd52aba76c4596ab43aacb90d03256713b478e))
+
+You can now configure [podcast.categories](https://faircamp.org/docs/2.0.0/reference/universal/index.html#universal.podcast.categories)
+for your podcast feed(s). Explicit content can be tagged through [podcast.explicit](https://faircamp.org/docs/2.0.0/reference/universal/index.html#universal.podcast.explicit)
+and is now communicated in podcast feeds (itunes:explicit).
+By default, streams are marked non-explicit.
+
+### Universal Settings
+
+- Introduce universal defaults ([`23a2bb5`](https://codeberg.org/simonrepp/faircamp/commit/23a2bb55a38392e6a0c4385cdaa661b1ff8e141f))
+
+The new [universal settings](https://faircamp.org/docs/2.0.0/reference/universal/index.html)
+allow you to set certain options across all objects
+to which they apply. For instance, instead of separately specifying download formats for
+multitrack and track objects with [multitrack.download_formats](https://faircamp.org/docs/2.0.0/reference/multitrack/index.html#multitrack.download_formats)
+and [track.download_formats](https://faircamp.org/docs/2.0.0/reference/track/index.html#track.download_formats)
+you can now specify [\*.download_formats](https://faircamp.org/docs/2.0.0/reference/universal/index.html#universal.download_formats)
+to do it in one declaration.
+
+### Tags
+
+- Redesign and implement tag customization for 2.0 ([`283a84d`](https://codeberg.org/simonrepp/faircamp/commit/283a84df29533658f77ac3888d4279105c0ba54f))
+- Update and improve technical documentation for tags ([`8f34ea6`](https://codeberg.org/simonrepp/faircamp/commit/8f34ea61934a18944e39160d147037330371b555))
+- Update tags setting migration routine to latest tags.mode setting spec ([`329cc22`](https://codeberg.org/simonrepp/faircamp/commit/329cc22e10160ffcacb0f58e3542591d24c49be7))
+
+The tags setting has been split up into a new, subtly different constellation
+of settings, which now allow fine-grained control over tag rewriting without
+having to specify all tags that should be rewritten. For an overview take a look at
+[tags.mode](https://faircamp.org/docs/2.0.0/reference/track/index.html#track.tags.mode).
+
+### New date/time metadata: released, published, updated
+
+- Add and expose release date and last update fields, drop sort-only date field ([`d22ae80`](https://codeberg.org/simonrepp/faircamp/commit/d22ae8043fab7f59d17bdd085c8752708e07e2f5))
+- Add published setting, adopt consistent released/updated companion terminology ([`8a1704c`](https://codeberg.org/simonrepp/faircamp/commit/8a1704cc8d392c9dca8066697c858d04d7862121))
+- Make track numbers optional, add auto-ordering, published/updated in feeds ([`04e1d1f`](https://codeberg.org/simonrepp/faircamp/commit/04e1d1fea8b31300cc890e022876e803cbd99f23))
+
+Faircamp now has three new date/time metadata fields:
+[released](https://faircamp.org/docs/2.0.0/reference/multitrack/index.html#multitrack.released)
+(the date of release on the faircamp site or anywhere else),
+[published](https://faircamp.org/docs/2.0.0/reference/multitrack/index.html#multitrack.published)
+(the date/time of first publication on the faircamp site) and
+[updated](https://faircamp.org/docs/2.0.0/reference/multitrack/index.html#multitrack.updated)
+(the date/time of the last update of the respective item on the faircamp site).
+
+These three new settings replace the former [date](https://faircamp.org/docs/1.7.0/releases-release-eno.html#date)
+setting and now also apply to tracks (released) or even artists, catalogs and
+tracks as well (published/updated). At this point they are mostly used for feeds,
+but in upcoming versions will likely also be used more widely and visibly on the site itself.
+
+### New automatic and configurable homepage setting
+
+- Register a critical error when multiple entities are set as homepage ([`25b4616`](https://codeberg.org/simonrepp/faircamp/commit/25b4616a726d01e5005c5cc844f40c9f195a4c75))
+- Rename index_page as homepage setting, add dedicated homepage icon ([`8dd7dad`](https://codeberg.org/simonrepp/faircamp/commit/8dd7dad524f799191b60b1dcf59c80e830caf816))
+- Draft foundational architecture for 2.0 ([`7d1693b`](https://codeberg.org/simonrepp/faircamp/commit/7d1693ba27fc650ba479bfa74c77259d795886ec))
+- Factor in visibilities and nested tracks when auto-selecting the homepage ([`2fe98ae`](https://codeberg.org/simonrepp/faircamp/commit/2fe98aed459b9de8d9ca93cdf9d368bc231e21af))
+- Automatically set or add homepage when not expliclity set by user ([`61a924f`](https://codeberg.org/simonrepp/faircamp/commit/61a924f185a82df798cc3d1ba21e600ddd3fe561))
+- Redirect permalinks for pages that are rendered as the homepage ([`d265720`](https://codeberg.org/simonrepp/faircamp/commit/d2657208ff0c2ff298487cd98b71112b37ddbabd))
+
+Any page can be the homepage now –
+[artist](https://faircamp.org/docs/2.0.0/reference/artist/index.html#artist.homepage),
+[catalog](https://faircamp.org/docs/2.0.0/reference/catalog/index.html#catalog.homepage),
+[multitrack](https://faircamp.org/docs/2.0.0/reference/multitrack/index.html#multitrack.homepage)
+or
+[track](https://faircamp.org/docs/2.0.0/reference/track/index.html#track.homepage).
+Faircamp automatically picks your homepage based on your content if you don't
+explicitly configure it, for instance: If you only have one release, it will
+be directly on the homepage by default. The permalink-based URL of any object
+now redirects to the homepage when an item is set as the homepage.
+
+### Paycurtain without payment info
+
+- Always render paycurtain, use a default text as fallback payment info ([`4e8f161`](https://codeberg.org/simonrepp/faircamp/commit/4e8f16135c4f1bb281ffe42e60809c968a0aa7ce))
+- Remove obsolete payment info presence checks when rendering download buttons ([`71ceba8`](https://codeberg.org/simonrepp/faircamp/commit/71ceba8d6a0bf5b0db81e0afae5337a93384f129))
+- Update/correct warnings related to missing payment info ([`49ebec0`](https://codeberg.org/simonrepp/faircamp/commit/49ebec0a33e6e4bfc7ec3de6b997e5f7cb4115ab))
+
+When you have [enabled a paycurtain](https://faircamp.org/docs/2.0.0/reference/multitrack/index.html#soft-paycurtain)
+but not provided [payment info](https://faircamp.org/docs/2.0.0/reference/universal/index.html#universal.payment_info), the
+paycurtain is now rendered anyway, containing a generic default text
+instructing users to look for payment or donations links on the site.
+
+### Clean URLs are now opt-in
+
+- Make clean urls opt-in, wire up --no-clean-urls cli flag again ([`f895591`](https://codeberg.org/simonrepp/faircamp/commit/f89559197602db747200d7e8f31b8bfa2410aec6))
+- Add site.clean_urls documentation and respective migration report entry ([`c01046e`](https://codeberg.org/simonrepp/faircamp/commit/c01046e5a23acb1aed89f4c5c5b7871a31723c21))
+
+Faircamp now produces long-time-archiving-friendly builds, which are directly viewable from
+disk, out of the box. The [site.clean_urls](https://faircamp.org/docs/2.0.0/reference/site/index.html#site.clean_urls)
+setting allows opting in to clean urls through a manifest setting now. Additionally,
+the --no-clean-urls flag allows overriding/disabling clean urls for (e.g.) the automatic
+creation of archivable builds in automated pipelines and backup routines.
+
+### Speed controls as track-level setting
+
+- Reimplement speed controls as runtime-dynamic, track-level exclusive setting ([`933793f`](https://codeberg.org/simonrepp/faircamp/commit/933793f4d601c574840f901c28d75d1f9a189fc1))
+
+Speed controls can now be [enabled/disabled at the track level](https://faircamp.org/docs/2.0.0/reference/track/index.html#track.speed_controls).
+The respective controls are rendered enabled/disabled in the player at runtime.
+
+### Revised and customizable track ordering
+
+- Trial an exploratory multitrack.order setting ([`46993bb`](https://codeberg.org/simonrepp/faircamp/commit/46993bb48231308dbeae42bca55e86e5cdf56c30))
+- Make track numbers optional, add auto-ordering, published/updated in feeds ([`04e1d1f`](https://codeberg.org/simonrepp/faircamp/commit/04e1d1fea8b31300cc890e022876e803cbd99f23))
+
+Track order is now heuristically determined: If there are track numbers on
+most tracks, they control ordering. If there are release dates on even more
+tracks, they control ordering instead. Etc. Beyond this, ordering can be
+customized for each release, supporting many different ordering options:
+[multitrack.order](https://faircamp.org/docs/2.0.0/reference/multitrack/index.html#multitrack.order)
+
+### Expanded artist overrides
+
+- Add artists setting as multitrack/track/universal default ([`e5e5fd8`](https://codeberg.org/simonrepp/faircamp/commit/e5e5fd8a07d92c9b4a40eef549ca7da29eeed063))
+
+With the new defaults system you can override [artists](https://faircamp.org/docs/2.0.0/reference/universal/index.html#universal.artists)
+throughout the entire site (or for arbitrary subdirectories, etc.)
+
+### A completely overhauled command line interface
+
+- Reboot CLI as primarily command-based interface, drop exclude/include patterns ([`6ee3b2f`](https://codeberg.org/simonrepp/faircamp/commit/6ee3b2fcf8400f1d8826e807b53d4062b6e690b2))
+- Update docs for new cli and latest graphical editor changes ([`4e33696`](https://codeberg.org/simonrepp/faircamp/commit/4e33696fbbd331ce5f1c257904403704334ceef6))
+- Fix missing "for" in clean cache/build prompts ([`e161a4b`](https://codeberg.org/simonrepp/faircamp/commit/e161a4b1997a8ff4d098527ef0ccc3d833a8b20c))
+- Conditionally/dynamically hide console window in the Windows desktop edition ([`4c27142`](https://codeberg.org/simonrepp/faircamp/commit/4c271422c63891393a499310dece47d45fab5081))
+
+The command line interface has been cleaned up, improved and redesigned as a primarily
+command-based interface. For example: "faircamp" is now "faircamp build",
+"faircamp --preview" is now "faircamp preview", "faircamp --wipe-build" is now "faircamp clean build",
+etc. All prominent, accident-prone operations have been outfitted with safety confirmations, at the same
+time the new --non-interactive option allows disabling these prompts for use in fully automated scripts.
+
+### Hotlinking protection settings merged
+
+- Merge freeze/rotate_download_urls setting into combined url_seed setting ([`c4863b9`](https://codeberg.org/simonrepp/faircamp/commit/c4863b96e573e8e2af3d4b0eeedeff6d6b02a5c9))
+
+In 2.0 the previous freeze_downloads_urls and rotate_download_urls settings have been
+combined into a single [url_seed](https://faircamp.org/docs/2.0.0/reference/site/index.html#site.url_seed)
+setting.
+
+### Documentation reboot
+
+- Reboot docs with new search, page nav, design refresh and much updated content ([`e606eeb`](https://codeberg.org/simonrepp/faircamp/commit/e606eeb8ec1b3d1300c5ed9febf3d3822d18e04e))
+- Resolve clipped menu items, dead links and missing settings in docs ([`c2fed6b`](https://codeberg.org/simonrepp/faircamp/commit/c2fed6b8d2028c87b5f9bcfa7b12756a104805c5))
+- Bundle Stack Sans Headline font with docs, minor font assignment tweaks ([`95d442a`](https://codeberg.org/simonrepp/faircamp/commit/95d442ad9236da4dddfb492b3ad18ec0537f0508))
+- Revise docs in preparation of the 2.0 beta ([`ca3c109`](https://codeberg.org/simonrepp/faircamp/commit/ca3c109c1dd3b422ba9f9d4801a65868c9782e17))
+- Document the site directory rules for 2.0 ([`885340d`](https://codeberg.org/simonrepp/faircamp/commit/885340dd355360a14a4a4b377a46bee1c0edc45e))
+- Document programmatic access to the site tree, misc minor tweaks ([`25a4808`](https://codeberg.org/simonrepp/faircamp/commit/25a4808f164b7f0cf21ddba1f740137bd0975146))
+- Add keyboard shortcut for search in docs, tweak local-only hint ([`199a86f`](https://codeberg.org/simonrepp/faircamp/commit/199a86fd2c676878fbab551b5439cb0f5f907c35))
+- Support multi-keyword search in docs ([`bb7a455`](https://codeberg.org/simonrepp/faircamp/commit/bb7a4559f67471ce4e97ca53a454518475f15bd2))
+- Extend documentation with a podcast example ([`69b658e`](https://codeberg.org/simonrepp/faircamp/commit/69b658ee08ff33fab6598150133e8bd38c8b3eb6))
+- Add conditional latest section to docs, shorten docs overview ([`f3518a9`](https://codeberg.org/simonrepp/faircamp/commit/f3518a9d590a7859296f59e6abc23cf227e5fa78))
+- Clear search query input on closing search dialog in documentation ([`38daead`](https://codeberg.org/simonrepp/faircamp/commit/38daead8f3dd588b03c7d68be3b8a74a660f5158))
+- Document track.number setting, mention missing textual feeds setting value ([`2766e0e`](https://codeberg.org/simonrepp/faircamp/commit/2766e0eebea96bc6d15ab61de4e320aa17de762f))
+
+The [documentation](https://faircamp.org/docs/2.0.0/index.html) has been completely overhauled for 2.0.
+Among other things it now includes an in-page navigation and search functionality
+(keyboard shortcut: "s"), which also allows searching by multiple keywords at
+once (seperated by space). One of the more notable additions in content is a
+[stand-alone podcast example](https://faircamp.org/docs/2.0.0/examples/podcast/index.html).
+Starting with the Faircamp 1.7 to 2.0 transition, archived documentation for previous versions
+will now be provided alongside that of the latest version. In other words, the documentation
+for 1.7 is and will stay permanently available at [https://faircamp.org/docs/1.7.0/](https://faircamp.org/docs/1.7.0/) and this
+will also apply for future versions as they are succeeded by newer ones.
+
+### Releases, tracks and catalogs as external pages
+
+The [external_page](https://faircamp.org/docs/2.0.0/reference/artist/index.html#artist.external_page)
+setting is now available for
+[catalogs](https://faircamp.org/docs/2.0.0/reference/catalog/index.html#catalog.external_page),
+[releases](https://faircamp.org/docs/2.0.0/reference/multitrack/index.html#multitrack.external_page)
+and
+[tracks](https://faircamp.org/docs/2.0.0/reference/track/index.html#track.external_page) as well,
+allowing you to "outsource" releases, tracks, or entire catalogs to external pages,
+while still having them be discoverable through your faircamp site.
+
+### Aliases and false aliases for artists
+
+- Expose artist aliases/false aliases through graphical interface ([`0fc32d7`](https://codeberg.org/simonrepp/faircamp/commit/0fc32d7d80a0b001159915e2e8822fd0261797fb))
+
+Artist aliases are now split into
+[aliases](https://faircamp.org/docs/2.0.0/reference/artist/index.html#artist.aliases)
+(different artist names that connect to one artist and are always shown – a new setting)
+and [false aliases](https://faircamp.org/docs/2.0.0/reference/artist/index.html#artist.false_aliases)
+(different names rewritten to a single name, the former alias setting).
+
+### Site-wide links
+
+- Introduce site.links setting ([`1f29802`](https://codeberg.org/simonrepp/faircamp/commit/1f298023473c2351db9c8349614fbf22826c9510))
+
+The new [site.links](https://faircamp.org/docs/2.0.0/reference/site/index.html#site.links)
+setting enables site-wide links, rendered in the footer.
+
+### Simpler and shorter links syntax
+
+- Switch to simpler, escape-free, optionally labelled link representations ([`a8e0120`](https://codeberg.org/simonrepp/faircamp/commit/a8e01206a32175b08d7827c9c722daecbce10dcc))
+- Simplify and expose links, expose site title and language, drop multi options ([`d097ab0`](https://codeberg.org/simonrepp/faircamp/commit/d097ab05f6ab7315698b239a93f7c526426b1c08))
+
+The manifest syntax for declaring [links](https://faircamp.org/docs/2.0.0/reference/multitrack/index.html#multitrack.links)
+has been greatly simplified. rel-me linking is now supported through the
+[site.metadata](https://faircamp.org/docs/2.0.0/reference/site/index.html#site.metadata)
+setting using link tags rather than through links directly.
+
+### Image description setting changes/improvements
+
+- Image descriptions are now represented as separate manifest settings
+  * Isolate image descriptions, implement image form components and persistence ([`7d30b36`](https://codeberg.org/simonrepp/faircamp/commit/7d30b360f2c00de36db34ab3f98dc4675d7a1e94))
+- Image descriptions now support both inline and multiline values
+  * Support both inline and multiline image descriptions ([`ebe5d91`](https://codeberg.org/simonrepp/faircamp/commit/ebe5d91f10782aa1a62c1bc1ff18e56e8bebb78c))
+
+### Feed and feed settings improvements
+
+- Rework and expose feeds setting in editor, improve setting removal usability ([`db6a4ce`](https://codeberg.org/simonrepp/faircamp/commit/db6a4ce0d66ee4f075924a031e81b39bcd0f483a))
+- Make track numbers optional, add auto-ordering, published/updated in feeds ([`04e1d1f`](https://codeberg.org/simonrepp/faircamp/commit/04e1d1fea8b31300cc890e022876e803cbd99f23))
+
+The "Generic RSS" feed is now called "Plain RSS", both for visitors on faircamp sites and in the respective
+[setting](https://faircamp.org/docs/2.0.0/reference/universal/index.html#universal.feeds).
+Furthermore the [feeds](https://faircamp.org/docs/2.0.0/reference/universal/index.html#universal.feeds)
+setting now supports different, more versatile presets – textual feeds only, media feeds only, etc.
+Feeds now also make use of the newly introduced
+[published](https://faircamp.org/docs/2.0.0/reference/track/index.html#track.published)
+and
+[updated](https://faircamp.org/docs/2.0.0/reference/track/index.html#track.updated)
+settings data.
+
+### Favicon setting changes
+
+- Turn favicon setting into a disable flag, expose in graphical interface ([`996dd47`](https://codeberg.org/simonrepp/faircamp/commit/996dd471113117bf55845b5386242b165dfc8494))
+
+Custom favicons must now be included through the [site.assets](https://faircamp.org/docs/2.0.0/reference/site/index.html#site.assets)
+and [site.metadata](https://faircamp.org/docs/2.0.0/reference/site/index.html#site.metadata)
+setttings. The favicon setting itself has become a toggle to disable the native faircamp
+favicon: [site.disable_favicon](https://faircamp.org/docs/2.0.0/reference/site/index.html#site.disable_favicon)
+
+### Cover generators
+
+- Switch to discrete and opaque cover generators, add process documentation ([`a3ab65e`](https://codeberg.org/simonrepp/faircamp/commit/a3ab65e4f89361db58db64fc7483b1dc1c843796))
+
+You can now configure the cover generator used for procedural covers
+using the [theme.cover_generator](https://faircamp.org/docs/2.0.0/reference/multitrack/index.html#multitrack.theme.cover_generator)
+setting (most choices are currently somewhat similar and on the
+experimental side though). Generated covers are fully opaque now, and generated either in their
+configured dark or light variant – this is not tied to the theme anymore.
+More diverse, fancy and polished cover generators will probably be added at some
+point in the future.
+
+### New "Extras Label" and new default for extra downloads
+
+- Introduce universal defaults ([`23a2bb5`](https://codeberg.org/simonrepp/faircamp/commit/23a2bb55a38392e6a0c4385cdaa661b1ff8e141f))
+- Implement extras label, improve archive dependency graph, fix language passing ([`09a8200`](https://codeberg.org/simonrepp/faircamp/commit/09a820070c989b2923aa3a2bb80f95faf523e45b))
+
+Additional downloads can now be labelled in a custom way using the
+[extras_label](https://faircamp.org/docs/2.0.0/reference/universal/index.html#universal.extras_label)
+setting. The default availability of [extra downloads](https://faircamp.org/docs/2.0.0/reference/universal/index.html#universal.extra_downloads)
+is now bundled+separate (instead of just bundled).
+
+### Platform Integration/Link Previews based on Open Graph
+
+Note: Content embeds are currently only configurable, but not yet implemented
+
+- The "opengraph" setting is now the "platform integration" setting and includes "content embeds" (timeline player embeds)
+  * Scaffold new platform integration setting, superseding former opengraph option ([`b0f31a0`](https://codeberg.org/simonrepp/faircamp/commit/b0f31a0db911cc88bec58afd1898d833d4f96a85))
+- Link previews (formerly "opengraph") are now enabled by default
+  * Scaffold new platform integration setting, superseding former opengraph option ([`b0f31a0`](https://codeberg.org/simonrepp/faircamp/commit/b0f31a0db911cc88bec58afd1898d833d4f96a85))
+
+### Theming widget refinements
+
+- Adapt the theming widget to support adaptive theming ([`8666f2c`](https://codeberg.org/simonrepp/faircamp/commit/8666f2c5646a6598759af14ecc1b616e09f9e7c3))
+
+Faircamp's theming widget now temporarily stores your changes for each theme
+and for dark/light mode separately, meaning that you can experiment with and
+switch back and forth between different settings in dark/light mode and
+across pages that already have a different theme according to the settings in
+your manifest(s).
+
+### The catalog is gone – long live the site and its catalogs!
+
+- Introduce mutable manifest backend, prototype functional graphical editing ([`8fb4f97`](https://codeberg.org/simonrepp/faircamp/commit/8fb4f972ae1feaac986dc4b1c61466eb10ea0ee6))
+
+In 1.x everything revolved around the "catalog", which represented the entirety of your site,
+its global settings, as well as the homepage. In 2.0 this evolves in three ways:
+
+Your faircamp site (in its entirety) is now simply called a "site", and with
+it, the catalog directory became the site directory. The main rationale
+behind this is 2.0's new flexibility: A Faircamp site can present arbitrary
+content now (right on the homepage), down to just a single track! "Catalog"
+would not describe this intended openness to different uses well anymore.
+
+With catalog becoming site, the catalog.eno manifest became the site.eno
+manifest, and it now solely contains global settings – those that represent
+global metadata (title, url, etc.) and those that are inherited down to all
+items and pages on your site (for instance a global theme, or settings that
+should apply to all artist pages).
+
+And that leaves one thing: Where did the catalog, as a homepage and overview
+of all releases, go? The answer depends on your usecase:
+
+If you only present a single track, a single release, or multiple releases of
+a single artist on your site, your homepage can now simply be a track,
+release or artist page.
+
+If you present releases by multiple artists, Faircamp will automatically
+create a (virtual) catalog page that it renders as homepage. If you want
+a "physical" catalog (home)page that you can edit, you can simply create one
+through a catalog directory and manifest – that is the new (old) catalog.eno
+file, now always in its own directory though. And what's more, you can now
+create multiple catalogs, and choose which one should be the homepage.
+
+One last gotcha regarding the possibility for multiple catalogs: With the
+inital 2.0 release, catalogs always present all (public) releases of the
+site, and there isn't yet a possiblity to "filter" catalogs in order to
+present a different selection of releases in each – this however is planned
+for a future release.
+
+### Introducing the new setting inheritance system
+
+- Draft foundational architecture for 2.0 ([`7d1693b`](https://codeberg.org/simonrepp/faircamp/commit/7d1693ba27fc650ba479bfa74c77259d795886ec))
+- Introduce mutable manifest backend, prototype functional graphical editing ([`8fb4f97`](https://codeberg.org/simonrepp/faircamp/commit/8fb4f972ae1feaac986dc4b1c61466eb10ea0ee6))
+
+Faircamp 1.x (and 0.x before it) had partial, simple implementations of
+settings inheritance. While these worked very well for most usecases, they
+always came with one considerable gotcha – it was always either "this setting
+is passed down no matter what", "this setting is not passed down at all" or
+some bespoke inbetween logic to handle this in a special way on a
+case-by-case basis (intransparent and hard to predict).
+
+2.0 comes with a new inheritance model that uses types to establish clear
+boundaries for inheritance. For instance: In the topmost site.eno manifest, a
+setting must always be prefixed with a type (artist, catalog, multitrack, or
+track) in order to be passed down. "artist.theme.mode: light" will enable the
+light theme for all artists on the site. "multitrack.theme.mode: light" will
+do the same for all multitrack releases on the site. If a setting should be set
+across all types there is also the universal prefix (\*) – "\*.theme.mode: light"
+will set the light theme across all pages on the site.
+
+When we move to (e.g.) the settings (and manifest) of a multitrack release,
+there are yet more aspects to discover: Within the multitrack settings we
+can, but don't need to, use the "multitrack." prefix, because it is implied
+through the context. "theme.mode: light" enables the light theme for the
+multitrack, and so does "multitrack.theme.mode: light". However, in both
+cases the setting is not passed down to the tracks within the multitrack
+release – for this we would need to specify "track.theme.mode: light", which
+on its own would only specify a default to be passed down to all tracks, but
+not affect the theme of the multitrack release itself. The universal setting
+"\*.theme.mode: light" would again be an option that allows us to specify both
+"multitrack.theme.mode: light" and "track.theme.mode: light" in one declaration.
+
+Although this new model requires a bit of initial familiarization, it squares
+the circle, allowing to declare settings for either local-only use,
+inheritance-only use, or both. With the additional type-based filtering it
+further extends its practical use to previously unsupported applications.
+And: A great amount of effort went into making this system intuitively
+discoverable and usable through the graphical interface, which will
+(if successful) mean that users of the graphical editor will hardly have to
+think about the design of this (types, prefixing, etc.) and be able to just
+make use of it.
+
+### Extended nesting possibilities and the new default manifests
+
+- Draft foundational architecture for 2.0 ([`7d1693b`](https://codeberg.org/simonrepp/faircamp/commit/7d1693ba27fc650ba479bfa74c77259d795886ec))
+- Draft architecture and base implementation for graphical interface ([`6e2d48c`](https://codeberg.org/simonrepp/faircamp/commit/6e2d48c846b0790ad382d77c094babad2b2f3d1a))
+
+Faircamp has always allowed you to group and organize almost everything in
+your site directory in arbitrarily nested folder hierarchies. In 2.0 this
+gets expanded in one more area: Track directories within a multitrack
+directory can now also be deeply nested. Think for instance about a podcast
+(multitrack) directory that contains (purely organizational) directories for
+each season, which then contain the (track) directories for all episodes of
+that season.
+
+All of these purely organizational directories – which aren't themselves
+artist, catalog, multitrack or track directories – can now also contain so
+called [default manifests](https://faircamp.org/docs/2.0.0/reference/defaults/index.html#default-manifests).
+As the name already gives away, these manifests have a single purpose: You
+can specify any number of (artist, catalog, multitrack, track) default
+settings in them, which are then passed down to all directories and
+manifests nested below their directory.
+
+### Track numbering refinements and new track number setting
+
+- Make track numbers optional, add auto-ordering, published/updated in feeds ([`04e1d1f`](https://codeberg.org/simonrepp/faircamp/commit/04e1d1fea8b31300cc890e022876e803cbd99f23))
+- Constrain track numbering setting to track defaults/options ([`8224d0f`](https://codeberg.org/simonrepp/faircamp/commit/8224d0f3322352759c62628b4ee96b4a39dc5295))
+
+Track numbers are now optional data – if none are provided, none are displayed
+on the site or included in the names of download files. Setting or overriding a track
+number is now possible through the new
+[track.number](https://faircamp.org/docs/2.0.0/reference/track/index.html#track.number)
+setting. With the introduction of stand-alone tracks,
+[track numbering](https://faircamp.org/docs/2.0.0/reference/track/index.html#track.numbering)
+can now be configured down to the track-level.
+
+### Programmatic access to the site tree
+
+- Draft foundational architecture for 2.0 ([`7d1693b`](https://codeberg.org/simonrepp/faircamp/commit/7d1693ba27fc650ba479bfa74c77259d795886ec))
+- Gracefully handle inaccessible or invalid site tree files ([`3722810`](https://codeberg.org/simonrepp/faircamp/commit/3722810c6cf6f1fb91b3dc0c15e9ce241449ee82))
+
+2.0 introduces the --export-tree and --render-tree command line options.
+
+With --export-tree you can instruct faircamp to output a JSON file that
+contains the entirety of the preprocessed site data, including references to
+all transcoded and prepared media files, ready for site generation.
+
+With --render-tree you can point faircamp to a (previously exported) JSON tree
+file, instructing it to generate the site based on the preprocessed site tree
+stored in the file.
+
+To learn more about this see the new
+[Modding &amp; Hacking](https://faircamp.org/docs/2.0.0/guide/modding-and-hacking/index.html)
+section in Faircamp's documentation. Please note that the availability and
+format of this file is not considered stable at this point. While it's less
+likely that large structural changes will occur, it is very likely that
+implementation details will change. If you build on top of this and release
+such tooling to the public it is highly recommend to label it as experimental
+so people can make informed choices and not run into nasty surprises later
+on. Thank you for considering this!
+
+### Progress reporting
+
+- Rewrite and improve hybrid (CLI/GUI) progress reporting
+  * Draft foundational architecture for 2.0 ([`7d1693b`](https://codeberg.org/simonrepp/faircamp/commit/7d1693ba27fc650ba479bfa74c77259d795886ec))
+  * Draft architecture and base implementation for graphical interface ([`6e2d48c`](https://codeberg.org/simonrepp/faircamp/commit/6e2d48c846b0790ad382d77c094babad2b2f3d1a))
+
+### Robustness
+
+- Detect and report artist name/alias collisions
+  * Draft foundational architecture for 2.0 ([`7d1693b`](https://codeberg.org/simonrepp/faircamp/commit/7d1693ba27fc650ba479bfa74c77259d795886ec))
+- Register tag reading failures (previously silently ignored and replaced with empty tags read)
+  * Draft architecture and base implementation for graphical interface ([`6e2d48c`](https://codeberg.org/simonrepp/faircamp/commit/6e2d48c846b0790ad382d77c094babad2b2f3d1a))
+- Propagate and gracefully handle io errors for cache, catalog, preprocessing and rendering
+  * Draft architecture and base implementation for graphical interface ([`6e2d48c`](https://codeberg.org/simonrepp/faircamp/commit/6e2d48c846b0790ad382d77c094babad2b2f3d1a))
+
+### Performance
+
+Use concurrent processing
+
+- Draft architecture and base implementation for graphical interface ([`6e2d48c`](https://codeberg.org/simonrepp/faircamp/commit/6e2d48c846b0790ad382d77c094babad2b2f3d1a))
+- Isolate audio meta and waveform computation and only conditionally run when needed
+  * Draft foundational architecture for 2.0 ([`7d1693b`](https://codeberg.org/simonrepp/faircamp/commit/7d1693ba27fc650ba479bfa74c77259d795886ec))
+  * Draft architecture and base implementation for graphical interface ([`6e2d48c`](https://codeberg.org/simonrepp/faircamp/commit/6e2d48c846b0790ad382d77c094babad2b2f3d1a))
+
+### Port auto-selection
+
+- Faircamp's new default preview port is 3247 ("Dial 127.0.0.1:FAIR")
+  * Switch to port auto-selection on two ranges, use default port 3247 (FAIR) ([`1183a8f`](https://codeberg.org/simonrepp/faircamp/commit/1183a8fcb908f021bafa5b8d8147024e25a6d24d))
+- Faircamp now auto-selects its preview port from two different ranges (3247-3263, 8080-8096)
+  * Switch to port auto-selection on two ranges, use default port 3247 (FAIR) ([`1183a8f`](https://codeberg.org/simonrepp/faircamp/commit/1183a8fcb908f021bafa5b8d8147024e25a6d24d))
+
+### Translations
+
+- Add welsh translations ([`973a4da`](https://codeberg.org/simonrepp/faircamp/commit/973a4da1711e885c041a68928150faaf81db6102)) ([Henry Young](https://catspawstudios.wales))
+- Update Ukrainian translation before v2 beta ([`2adefee`](https://codeberg.org/simonrepp/faircamp/commit/2adefeeb7a957fc53178cca6232092bb8c2fae88)) ([Denys Nykula](https://libre.net.ua))
+- Update danish translations ([`573a067`](https://codeberg.org/simonrepp/faircamp/commit/573a0674b35d9e344f628cd56456966f2697d82d)) (Jannis)
+- Update french translations ([`dccec8f`](https://codeberg.org/simonrepp/faircamp/commit/dccec8fb5e8a5e44873cbf2d18d9f58b213b3961)) ([Jérémie Bertrand](https://laedit.net))
+- Update lithuanian translations ([Vac](https://river.group.lt/@vac))
+  * Update lithuanian translations ([`6643264`](https://codeberg.org/simonrepp/faircamp/commit/664326462e5aa0e7f394690c4bb3cf001799a333))
+  * Update lithuanian translations ([`73b30a2`](https://codeberg.org/simonrepp/faircamp/commit/73b30a2a563190ebb217f0c5d58bbb39bb8260a7))
+- Update catalan translations ([`93d4b46`](https://codeberg.org/simonrepp/faircamp/commit/93d4b467284bfa1353e7f30e80f883bee9cd7367)) ([Ayman Hamad](https://social.anartist.org/@aymanhamad))
+- Update polish translations ([`23d323e`](https://codeberg.org/simonrepp/faircamp/commit/23d323e1e5af09c235fc20c599b825600e8879cf)) (luce)
+- Update french translations ([`e7ded0e`](https://codeberg.org/simonrepp/faircamp/commit/e7ded0e27cff2a3c8b07bb0b12c7b2be8a190e2e)) ([Khawla A.G.](https://lingo.lol/@khawla))
+- Update spanish translations ([`cc995c5`](https://codeberg.org/simonrepp/faircamp/commit/cc995c56eb655ae27d0052f525ffd8b51f0afe3e)) ([Eduardo Hernández Gil](https://www.casadeedu.com))
+- Update turkish translations ([`579572b`](https://codeberg.org/simonrepp/faircamp/commit/579572be82d6e1d8be9043a354bd7eb655f6eef1)) ([atomkarinca](https://fe.disroot.org/users/atomkarinca))
+
+### Image processing pipeline
+
+- Drop libvips integration ([`5524266`](https://codeberg.org/simonrepp/faircamp/commit/55242669faa5423a1e97eaf2e0cc854a4aece1e7))
+
+The image processing backend has been unified to use a pure rust solution
+([image](https://github.com/image-rs/image)). For now this comes with a small
+performance penalty (libvips is a bit faster) and small feature reduction
+(HEIF is not yet not supported in the image crate), but it greatly eases
+distribution and system compatibility for Faircamp, freeing up resources for
+actual development. Furthermore, the functionality gap between libvips and
+the image crate is likely going to close fast.
+
+### Bugfixes
+
+- Update supported image formats constant, dynamically construct format filters ([`9dbeb1f`](https://codeberg.org/simonrepp/faircamp/commit/9dbeb1fd2899fbfa432cb883b7e8395c5be1fb20)) (with [troschunk](https://mamamaci.online/@troschunk))
+- Use case-insensitive matching for Vorbis header comment keys (with [Baggypants](https://codeberg.org/Baggypants), [dheadshot](https://codeberg.org/dheadshot))
+  * Use case-insensitive matching for Vorbis header comment keys ([`0bebc71`](https://codeberg.org/simonrepp/faircamp/commit/0bebc71f47556bb7b0e14b914e8ee77c508d5eff))
+  * Synchronize implementations of Ogg Vorbis style tag metadata processing ([`852c95e`](https://codeberg.org/simonrepp/faircamp/commit/852c95eaccdeee4d1a367509e4d1e70dd0dea7bb))
+- Fall back to GET for failing HEAD requests during download code check ([`70d3ea1`](https://codeberg.org/simonrepp/faircamp/commit/70d3ea1075c45f99c06ff7bcc84e49287cf8043a)) (with [guesst](https://guesst.net))
+- Fix patchy logic for determining varying track artists on a release ([`217b5a8`](https://codeberg.org/simonrepp/faircamp/commit/217b5a8926ed15f42a43c452663888675863bcb8)) (with [incognitothief](https://codeberg.org/incognitothief))
+- Print detailed debug reports for hard_link_or_copy failure cases ([`53a49b8`](https://codeberg.org/simonrepp/faircamp/commit/53a49b826c4a9e17f041a6357f2fcd9b2f50c5ac))
+- Prevent console window creation during ffmpeg system calls on Windows ([`6b4ccc7`](https://codeberg.org/simonrepp/faircamp/commit/6b4ccc79c8d840bec22fd1f5e5bc42f0eddf6381)) (with [John Townshend](https://jwt.quest))
+
+### Misc
+
+- Generated asset filenames are now length-constrained to prevent overflowing maximum platform path length limits
+  * Draft foundational architecture for 2.0 ([`7d1693b`](https://codeberg.org/simonrepp/faircamp/commit/7d1693ba27fc650ba479bfa74c77259d795886ec))
+- The faircamp website has moved to faircamp.org
+  * Migrate to faircamp.org ([`41e9d03`](https://codeberg.org/simonrepp/faircamp/commit/41e9d03dc6c65c65704ebb11bd69e22a08cffc59))
+- The desktop application is now the default build target
+  * Share cli handling across desktop and cli edition, default to desktop builds ([`b9852b5`](https://codeberg.org/simonrepp/faircamp/commit/b9852b5a5cd7002905d6d58df160cef701785b6c))
+- The desktop application splash screen image can be customized for own builds
+  * Introduce custom splash build option, iterate on launcher layout ([`ec9e6d6`](https://codeberg.org/simonrepp/faircamp/commit/ec9e6d6b82784dc952a7201d267b706a2a400976))
+- Print dynamically retrieved name of current executable in usage hints ([`267ab85`](https://codeberg.org/simonrepp/faircamp/commit/267ab853cc2ec777fad1293669c3f512990beb5c)) (with [lnicola](https://dend.ro))
+- Differentiate between latest/stable version builds in build documentation ([`8cb4a9e`](https://codeberg.org/simonrepp/faircamp/commit/8cb4a9e1afe00fc5915e1825dd41d145cc51e91f)) (with [Wayne Myers](https://wayne.conniptions.org))
+- Prelocate ffmpeg, parse/display version, report missing ffmpeg at runtime
+  * Add use-bundled-ffmpeg/force-bundled-ffmpeg features for bundled distribution ([`ec4c734`](https://codeberg.org/simonrepp/faircamp/commit/ec4c7344338a15bf3f2a58f770b852cef24c29be))
+- Add use-bundled-ffmpeg/force-bundled-ffmpeg features for bundled distribution
+  * Add use-bundled-ffmpeg/force-bundled-ffmpeg features for bundled distribution ([`ec4c734`](https://codeberg.org/simonrepp/faircamp/commit/ec4c7344338a15bf3f2a58f770b852cef24c29be))
+  * Add FAIRCAMP_BUNDLED_FFMPEG flag to build and package with bundled ffmpeg ([`2184a6b`](https://codeberg.org/simonrepp/faircamp/commit/2184a6ba2f7daf3bd2bb41a7b8df928f8e491b14))
+
+### What had to be left behind
+
+Faircamp was originally designed for command line use only, with the main
+interface being the folders, files and manifests inside your site directory.
+With 2.0 it became a hybrid system, supporting both the original filesystem
+interaction model, as well as interaction through a graphical interface.
+
+Both approaches bring advantages, but also impose specific constraints on how
+the data model can be structured while still staying representable and
+comprehensible in both media – there must always be a common denominator.
+
+For a small subset of the original data model it unfortunately proved
+unfeasible to establish that common denominator. They are:
+
+[Shortcut definitions](https://faircamp.org/docs/latest/catalog-catalog-eno.html#artist)
+of artists as they could be made in 1.x catalog and release manifests are not available in
+2.0 anymore – they were incompatible with 2.0's consistent representation
+of all objects as nodes in the filesystem. In 2.0 artists are now always represented as
+directories with a manifest.
+
+Artist manifests could previously live at the root of the site directory. In
+2.0, they always need to be placed in their own directory. As with shortcut
+definitions this allows a consistent representation of artists as stand-alone
+filesystem nodes.
+
+Releases (and their tracks) could previously be nested inside artists. Vice
+versa, artists could previously be nested inside releases and their tracks as
+well. 2.0 introduces a new settings inheritance system in which this kind of nesting
+would have produced very complex, barely representable (let alone
+understandable) relations between objects. To ensure usability of the system
+for everyone (not just graph theoreticians) the data model has therefore been
+flattened – artists and releases can now only be siblings.
+
+Lastly, the --exclude &lt;PATTERN&gt; and --include &lt;PATTERN&gt; command line options were removed.
+While these were not at odds with the new data model, they depart somewhat significantly
+from Faircamp 2.0's general premise of being a hybrid system that is equally usable from
+the desktop and command line alike, instead representing its own CLI-centric workflow.
+
 ## 1.7
 
 Released on November 16, 2025
