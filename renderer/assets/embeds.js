@@ -118,6 +118,14 @@ function formatTimeWrittenOut(seconds) {
     }
 }
 
+// In most cases, hover capability remains constant during runtime, however
+// during testing in desktop browsers with device simulation and possibly in
+// some edge cases in real usage, hover capability might change at runtime,
+// therefore we always query this capability dynamically.
+function hoverAvailable() {
+    return window.matchMedia('(hover: hover)').matches;
+}
+
 // Open the docked player and update its various subelements to display the
 // given track. If track.seekTo is set a seek is indicated by advancing both
 // the track's own progress indicator and the docked player progress bar to
@@ -687,12 +695,22 @@ player.volume.container.addEventListener('auxclick', event => {
 player.volume.container.addEventListener('contextmenu', event => event.preventDefault());
 
 player.volume.container.addEventListener('mouseenter', () => {
-    player.volume.container.classList.add('hover');
+    // On Chromium we observed that in mobile device simulation, touch events
+    // on entirely unrelated elements (e.g. the global "Listen" button) could
+    // trigger mouseenter/mouseleave events on the volume container.
+    // Therefore we make sure not to process these events when there is no
+    // hover capability.
+    if (hoverAvailable()) {
+        player.volume.container.classList.add('hover');
+    }
 });
 
 player.volume.container.addEventListener('mouseleave', () => {
-    player.volume.container.classList.remove('hover');
-    player.volume.slider.classList.remove('decrease', 'increase');
+    // See note for mouseenter
+    if (hoverAvailable()) {
+        player.volume.container.classList.remove('hover');
+        player.volume.slider.classList.remove('decrease', 'increase');
+    }
 });
 
 player.volume.container.addEventListener('wheel', event => {
@@ -717,7 +735,16 @@ player.volume.container.addEventListener('wheel', event => {
     updateVolume();
 });
 
-player.volume.knob.addEventListener('click', () => toggleMute());
+player.volume.knob.addEventListener('click', () => {
+    if (hoverAvailable() || !volume.finegrained) {
+        toggleMute();
+    } else {
+        // On mobiles/tablets with finegrained volume but without hover
+        // capability, hover (for revealing the volume slider) is emulated by
+        // clicking the volume knob.
+        player.volume.container.classList.toggle('hover');
+    }
+});
 
 player.volume.knob.addEventListener('keydown', event => {
     if (event.key === 'ArrowDown') {
