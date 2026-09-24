@@ -126,6 +126,14 @@ function hoverAvailable() {
     return window.matchMedia('(hover: hover)').matches;
 }
 
+// Pass a key event (e.g. keydown, keypress) and this returns whether the Alt,
+// Ctrl, Meta or Shift key was pressed. We use this to blanket exclude key
+// events from processing in multiple places (all our shortcuts are currently
+// only bound to key events without modifier usage).
+function modifierPressed(event) {
+    return event.altKey || event.ctrlKey || event.metaKey || event.shiftKey;
+}
+
 // Open the docked player and update its various subelements to display the
 // given track. If track.seekTo is set a seek is indicated by advancing both
 // the track's own progress indicator and the docked player progress bar to
@@ -558,7 +566,7 @@ function updateVolume(persist = true) {
 }
 
 player.container.addEventListener('keydown', event => {
-    if (event.target === player.volume.sliderInput) return;
+    if (modifierPressed(event)) return;
 
     if (event.key === 'ArrowLeft') {
         event.preventDefault();
@@ -631,6 +639,8 @@ if (player.speedButton) {
     player.speedButton.addEventListener('contextmenu', event => event.preventDefault());
 
     player.speedButton.addEventListener('keydown', event => {
+        if (modifierPressed(event)) return;
+
         if (activeTrack?.speedControls) {
             if (event.key === 'ArrowDown' && speed > 30) {
                 speed -= 10;
@@ -679,6 +689,8 @@ player.timelineInput.addEventListener('focus', () => {
 });
 
 player.timelineInput.addEventListener('keydown', event => {
+    if (modifierPressed(event)) return;
+
     if (event.key === ' ' || event.key === 'Enter') {
         event.preventDefault();
         requestPlaybackChange(activeTrack);
@@ -747,6 +759,8 @@ player.volume.knob.addEventListener('click', () => {
 });
 
 player.volume.knob.addEventListener('keydown', event => {
+    if (modifierPressed(event)) return;
+
     if (event.key === 'ArrowDown') {
         volume.level -= 0.02;
     } else if (event.key === 'ArrowUp') {
@@ -823,6 +837,8 @@ player.volume.sliderInput.addEventListener('input', () => {
 // This was observed to jump between 0 and 1 without a single step in between,
 // hence we disable the default behavior and handle it ourselves
 player.volume.sliderInput.addEventListener('keydown', event => {
+    if (modifierPressed(event)) return;
+
     if (event.key === 'ArrowLeft' || event.key === 'ArrowDown') {
         volume.level -= 0.02;
     } else if (event.key === 'ArrowRight' || event.key === 'ArrowUp') {
@@ -842,6 +858,7 @@ player.volume.sliderInput.addEventListener('keydown', event => {
     updateVolume();
 
     event.preventDefault();
+    event.stopPropagation();
 });
 
 // This was observed to "scroll" between 0 and 1 without a single step in between,
@@ -961,6 +978,8 @@ for (const container of document.querySelectorAll('.track')) {
     });
 
     container.addEventListener('keydown', event => {
+        if (modifierPressed(event)) return;
+
         if (event.key === 'ArrowLeft') {
             event.preventDefault();
             const seekTo = Math.max(0, track.audio.currentTime - 5);
@@ -977,9 +996,12 @@ for (const container of document.querySelectorAll('.track')) {
 }
 
 window.addEventListener('keydown', event => {
+    if (modifierPressed(event)) return;
+
     if (event.key === 'm') {
         const { target } = event;
 
+        // TODO: Stop propagation at source instead (event.stopPropagation())?
         if (target.tagName !== 'INPUT' || (target.type !== 'search' && target.type !== 'text')) {
             toggleMute();
             event.preventDefault();
