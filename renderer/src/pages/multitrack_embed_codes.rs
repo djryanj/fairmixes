@@ -28,11 +28,11 @@ pub fn multitrack_embed_codes_html(
     base_url: &SiteUrl,
     build: &Build,
     multitrack: &ProcMultitrack,
-    root_prefix: RootPrefix,
     site: &ProcSite
 ) -> String {
     let index_suffix = index_suffix(site);
     let multitrack_prefix = MultitrackPrefix("../");
+    let root_prefix = RootPrefix("../../");
     let translations = &build.locale.translations;
 
     let mut layout = Layout::new();

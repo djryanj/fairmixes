@@ -186,8 +186,6 @@ pub fn render_multitrack(
 
         // Render multitrack embed pages
         if multitrack.embedding {
-            let root_prefix = if multitrack.homepage { RootPrefix("../") } else { RootPrefix("../../") };
-
             // Render embed codes page (where people copy the iframe code)
 
             // If there is no streamable audio we do not render the embed
@@ -204,7 +202,6 @@ pub fn render_multitrack(
                     base_url,
                     build,
                     multitrack,
-                    root_prefix,
                     site
                 );
 
@@ -221,7 +218,6 @@ pub fn render_multitrack(
                 base_url,
                 build,
                 multitrack,
-                root_prefix,
                 site
             );
 

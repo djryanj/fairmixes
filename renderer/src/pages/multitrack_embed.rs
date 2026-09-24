@@ -34,12 +34,12 @@ pub fn multitrack_embed_html(
     base_url: &SiteUrl,
     build: &Build,
     multitrack: &ProcMultitrack,
-    root_prefix: RootPrefix,
     site: &ProcSite
 ) -> String {
     let mut embed_layout = EmbedLayout::new();
 
     let index_suffix = index_suffix(site);
+    let root_prefix = RootPrefix("../../");
     let translations = &build.locale.translations;
 
     let varying_track_artists = multitrack.varying_track_artists();
