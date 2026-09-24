@@ -1,3 +1,4 @@
+// SPDX-FileCopyrightText: 2026 Jukka 'Shrike' Kolehmainen
 // SPDX-FileCopyrightText: 2025 Kari Smolander
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
@@ -6,13 +7,14 @@ use crate::Translation::*;
 
 pub const FI: Translations = Translations {
     audio_format_alac: Reviewed("Häviötön ja pakattu. Jos käytät vain Applen tuotteita, valitse tämä FLAC:n sijaan"),
-    audio_format_average: Reviewed("Keskimääräinen pakkaustaso. Käytä tätä jos soittimesi ei tue parempia formaatteja"),
+    audio_format_average: Reviewed("Keskimääräinen pakkaussuhde. Käytä tätä jos soittimesi ei tue parempia formaatteja"),
     audio_format_flac: Reviewed("Häviötön ja pakattu, paras valinta arkistointiin"),
-    audio_format_mp3: Reviewed("Tehoton pakkausmenetelmä, sopiva jos tarvitset yhteensopivuuden vanhoihin soittimiin"),
-    audio_format_opus_frugal: Reviewed("Erinomainen pakkaus, säästeliäs laatu. Hyvä valinta, jos tilaa on vähän"),
-    audio_format_opus_hifi: Reviewed("Erinomainen pakkaus, paras laatu. Paras valinta offline-kuunteluun"),
-    audio_format_opus_standard: Reviewed("Erinomainen pakkaus, standardilaatu. Hyvä valinta offline-kuunteluun"),
-    audio_format_uncompressed: Reviewed("Pakkaamattomat suuret tiedostot, sopiva vain audiotuotantoon"),
+    audio_format_mp3: Reviewed("Huono pakkaussuhde, mutta tarpeen kun tarvitaan yhteensopivuutta vanhempien soittimien kanssa."),
+    audio_format_opus_frugal: Reviewed("Erinomainen pakkaussuhde, vaatimaton laatu. Hyvä valinta, jos tilaa rajoitetusti"),
+    audio_format_opus_generic: Reviewed("Erinomainen pakkaussuhde, loistava valinta kuunteluun"),
+    audio_format_opus_hifi: Reviewed("Erinomainen pakkaussuhde, paras laatu. Paras valinta offline-kuunteluun"),
+    audio_format_opus_standard: Reviewed("Erinomainen pakkaussuhde, standardilaatu. Hyvä valinta offline-kuunteluun"),
+    audio_format_uncompressed: Reviewed("Pakkaamattomat suuret tiedostot, sopii ainoastaan audiotuotantoon"),
     audio_player_widget_for_xxx: Reviewed(r#"Soitinwidgetti "{title}" kuunteluun"#),
     auto_generated_cover: Reviewed("Automaattisesti generoitu kansi"),
     available_formats: Reviewed("Saatavilla olevat formaatit:"),

@@ -81,6 +81,7 @@ Jannis<br>
 [Jérémie Bertrand](https://laedit.net/)<br>
 [Johannes Burström](https://johannesburstrom.se/)<br>
 [John Townshend](https://jwt.quest/)<br>
+[Jukka 'Shrike' Kolehmainen](https://mementomori.social/@Shrike)<br>
 [Kari Smolander](https://karismolander.net/)<br>
 [keef](https://key13.uk)<br>
 [kel](https://mastodon.online/@kel)<br>
