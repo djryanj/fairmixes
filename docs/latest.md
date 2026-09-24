@@ -6,7 +6,7 @@
 ## Other resources
 
 - [Website](https://faircamp.org) – Feature overview, Screenshots, Community resources, Site showcase
-- [Videos](https://simonrepp.com/video/faircamp) – Video guides, announcements, release videos for Faircamp
+- [Videos](https://simonrepp.com/video/faircamp-video-guides) – Video guides for Faircamp
 - [Repository](https://codeberg.org/simonrepp/faircamp) – Source code repository for faircamp
 
 ## Previous releases
