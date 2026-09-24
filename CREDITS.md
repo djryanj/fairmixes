@@ -79,6 +79,7 @@ Jannis<br>
 [jcx](https://codeberg.org/jcx)<br>
 [jd42](https://codeberg.org/jd42)<br>
 [Jérémie Bertrand](https://laedit.net/)<br>
+[Johannes Burström](https://johannesburstrom.se/)<br>
 [John Townshend](https://jwt.quest/)<br>
 [Kari Smolander](https://karismolander.net/)<br>
 [keef](https://key13.uk)<br>
