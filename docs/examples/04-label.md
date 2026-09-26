@@ -112,7 +112,7 @@ price: EUR 0+
 
 -- payment_info
 Der Ferdl ist ein bescheidener Typ, braucht nicht viel im Leben,
-aber wenns mehr Ferdl-Releases vom Feinsten geben soll, schickts
+aber wenn's mehr Ferdl-Releases vom Feinsten geben soll, schickt's
 ihm euren finanziellen Support über [PayPal](https://...)!
 -- payment_info
 

@@ -172,17 +172,24 @@ download_access: free
 
 ### External downloads
 
-If you want to use your faircamp site purely to let people stream your audio,
-but there is another place on the web where your release(s) can be
-downloaded, external downloads allow you to display a download button that
-merely takes people to the external download page.
+If you want to use your Faircamp site purely to let people stream your audio,
+but there is another place on the web where your release(s) can be downloaded
+or purchased, external downloads allow you to reconfigure the download button
+so that it displays one or multiple links that take people to external pages.
 
-For example, to display a download button that takes people to
-`https://example.com/artist/purchase/`, simply use that url as the value for
-this setting:
+For example, to point people to the external page
+`https://example.com/artist/purchase/` when they click the download button,
+first set the `download_access` setting to `external`:
 
 ```eno
-download_access: https://example.com/artist/purchase/
+download_access: external
+```
+
+Then additionally use the [ref:download_links] setting to specify the download link:
+
+```eno
+download_links:
+- https://example.com/artist/purchase/
 ```
 
 ### Download code(s)
