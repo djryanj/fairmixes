@@ -1,3 +1,4 @@
+// SPDX-FileCopyrightText: 2026 Christian Pacaud
 // SPDX-FileCopyrightText: 2026 Jérémie Bertrand
 // SPDX-FileCopyrightText: 2026 Khawla A.G.
 // SPDX-FileCopyrightText: 2025 Élie Khalil
@@ -31,6 +32,8 @@ pub const FR: Translations = Translations {
     confirm: Reviewed("Confirmer"),
     r#continue: Reviewed("Continuer"),
     cover_image: Reviewed("Image de couverture"),
+    darken: Reviewed("Assombrir"),
+    default_payment_info: Reviewed("Vous pouvez payer en utilisant l’un des liens de paiement ou de don que vous trouverez ailleurs sur cette page. Si vous ne parvenez pas à en trouver, n’hésitez pas à contacter l’administrateur du site."),
     default_unlock_info: Unreviewed("Vous devez entrer un code pour déverrouiller ces téléchargements. Demandez au gestionnaire du site comment en obtenir un."),
     download: Reviewed("Télécharger"),
     download_code_seems_incorrect: Reviewed("Le code de téléchargement semble être incorrect, veuillez vérifier les fautes de frappe."),
@@ -43,15 +46,18 @@ pub const FR: Translations = Translations {
     extras: Reviewed("Suppléments"),
     failed: Reviewed("Échec"),
     feed: Reviewed("Flux RSS"),
+    hrs: Reviewed("hrs"),
     image_descriptions: Reviewed("Descriptions des images"),
     image_descriptions_guide: Reviewed("Des millions des personnes naviguent sur le Web à l'aide de lecteurs d'écran parce qu'elles ne voient pas (ou pas assez bien). Les images sans descriptions textuelles leur sont inaccessibles, et c'est pourquoi nous devons faire l'effort de leur fournir des descriptions d'images. <br><br>Consultez le fichier README de Faircamp pour savoir comment ajouter des descriptions d'images. C'est facile et c'est faire preuve de bienveillance.<br><br>Voici quelques conseils pour rédiger de bonnes descriptions d'images :<br>- Une description quelle qu’elle soit vaut mieux que l’absence de description, et n’ayez pas peur de vous tromper.<br>- Soyez concis. Rédigez autant que nécessaire, tout en étant le plus bref que possible.<br>- N'interprétez pas. Décrivez ce qui est présent et pertinent pour la compréhension, n'analysez pas au-delà.<br>- Vous pouvez mentionner les couleurs lorsque ça a du sens, car beaucoup de gens qui ont perdu la vue comprennent et apprécient les couleurs."),
     image_descriptions_permalink: Reviewed("descriptions-des-images"),
     javascript_is_disabled_listen_at_xxx: Reviewed("JavaScript est désactivé - Écoutez sur {link}"),
     javascript_is_disabled_text: Reviewed("JavaScript est désactivé - Certaines fonctionnalités ne sont pas disponibles"),
+    lighten: Reviewed("Éclaircir"),
     listen: Reviewed("Écouter"),
     loading: Reviewed("Chargement"),
     m3u_playlist: Reviewed("Playlist M3U"),
     made_or_arranged_payment: Reviewed("J’ai effectué ou programmé le paiement"),
+    min: Reviewed("min"),
     missing_image_description_note: Reviewed("Description de l'image manquante<br>Cliquez pour en savoir plus"),
     more: Reviewed("Plus"),
     mute: Reviewed("Couper"),
@@ -71,6 +77,7 @@ pub const FR: Translations = Translations {
     purchase_permalink: Reviewed("acheter"),
     recommended_format: Reviewed("Format recommandé"),
     search: Reviewed("Rechercher"),
+    sec: Reviewed("sec"),
     showing_featured_items: Reviewed("Affichage des éléments en vedette"),
     showing_xxx_results_for_xxx: Reviewed("Affichage de {count} résultats pour '{query}'"),
     skip_to_main_content: Reviewed("Passer au contenu principal"),
