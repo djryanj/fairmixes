@@ -93,12 +93,12 @@ impl Link {
                 let (leading, _) = value.rsplit_once(char::is_whitespace).unwrap();
                 let label = leading.trim();
 
-                Some(Link::labelled_anchor(label, last_token))
+                Some(Link::labelled_anchor(last_token, label))
             } else if first_token.starts_with('#') {
                 let (_, trailing) = value.split_once(char::is_whitespace).unwrap();
                 let label = trailing.trim();
 
-                Some(Link::labelled_anchor(label, last_token))
+                Some(Link::labelled_anchor(first_token, label))
             } else {
                 None
             }
