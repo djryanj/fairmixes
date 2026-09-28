@@ -81,7 +81,7 @@ pub const ZH_HANT_TW: Translations = Translations {
     up_to_xxx: Unreviewed("至多{xxx}"),
     visual_impairment: Unreviewed("視覺障礙"),
     volume: Unreviewed("音量"),
-    xxx_and_others: Unreviewed(r#"{xxx}和<a href="{others_link}">別的</a>"#),
+    xxx_and_others: Unreviewed(r#"{xxx}和<a {others_link_attributes}>別的</a>"#),
     xxx_hours: Unreviewed("{xxx}小時"),
     xxx_minutes: Unreviewed("{xxx}分鐘"),
     xxx_or_more: Unreviewed("至少{xxx}"),

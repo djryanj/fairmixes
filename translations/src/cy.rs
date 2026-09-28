@@ -80,7 +80,7 @@ pub const CY: Translations = Translations {
     up_to_xxx: Reviewed("Lan at {xxx}"),
     visual_impairment: Reviewed("Amhariad ar y Golwg"),
     volume: Reviewed("Lefel sain"),
-    xxx_and_others: Reviewed(r#"{xxx} ac <a href="{others_link}">eraill</a>"#),
+    xxx_and_others: Reviewed(r#"{xxx} ac <a {others_link_attributes}>eraill</a>"#),
     xxx_hours: Reviewed("{xxx} awr"),
     xxx_minutes: Reviewed("{xxx} munud"),
     xxx_or_more: Reviewed("{xxx} neu mwy"),

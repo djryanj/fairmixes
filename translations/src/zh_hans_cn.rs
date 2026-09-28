@@ -86,7 +86,7 @@ pub const ZH_HANS_CN: Translations = Translations {
     up_to_xxx: Reviewed("至多 {xxx}"),
     visual_impairment: Reviewed("视觉障碍"),
     volume: Reviewed("音量"),
-    xxx_and_others: Reviewed(r#"{xxx} 和<a href="{others_link}">别的</a>"#),
+    xxx_and_others: Reviewed(r#"{xxx} 和<a {others_link_attributes}>别的</a>"#),
     xxx_hours: Reviewed("{xxx} 小时"),
     xxx_minutes: Reviewed("{xxx} 分钟"),
     xxx_or_more: Reviewed("至少 {xxx}"),

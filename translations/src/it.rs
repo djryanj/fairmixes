@@ -102,7 +102,7 @@ con /{downloads_permalink}/[il-tuo-codice-di-sblocco]{index_suffix} e poi premi 
     up_to_xxx: Reviewed("Fino a {xxx}"),
     visual_impairment: Reviewed("Disabilità visiva"),
     volume: Reviewed("Volume"),
-    xxx_and_others: Reviewed(r#"{xxx} e <a href="{others_link}">altri</a>"#),
+    xxx_and_others: Reviewed(r#"{xxx} e <a {others_link_attributes}>altri</a>"#),
     xxx_hours: Reviewed("{xxx} ore"),
     xxx_minutes: Reviewed("{xxx} minuti"),
     xxx_or_more: Reviewed("{xxx} o più"),

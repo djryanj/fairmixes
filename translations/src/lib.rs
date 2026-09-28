@@ -140,7 +140,7 @@ fn check_translations() {
         assert!(&translations.unlock_manual_instructions.contains("{unlock_permalink}"));
         assert!(&translations.up_to_xxx.contains("{xxx}"));
         assert!(&translations.xxx_and_others.contains("{xxx}"));
-        assert!(&translations.xxx_and_others.contains("{others_link}"));
+        assert!(&translations.xxx_and_others.contains("{others_link_attributes}"));
         assert!(&translations.xxx_hours.contains("{xxx}"));
         assert!(&translations.xxx_minutes.contains("{xxx}"));
         assert!(&translations.xxx_or_more.contains("{xxx}"));

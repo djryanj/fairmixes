@@ -80,7 +80,7 @@ pub const NL: Translations = Translations {
     up_to_xxx: Reviewed("Tot {xxx}"),
     visual_impairment: Reviewed("Visuele beperking"),
     volume: Reviewed("Volume"),
-    xxx_and_others: Reviewed(r#"l {xxx} en <a href="{others_link}">meer</a>"#),
+    xxx_and_others: Reviewed(r#"l {xxx} en <a {others_link_attributes}>meer</a>"#),
     xxx_hours: Reviewed("{xxx} uren"),
     xxx_minutes: Reviewed("{xxx} minuten"),
     xxx_or_more: Reviewed("{xxx} of meer"),

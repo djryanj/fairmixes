@@ -89,43 +89,48 @@ pub fn multitrack_embed_html(
                         .map(|number| number.formatted.as_str())
                         .unwrap_or("");
 
-                    let track_artists_url;
-                    let track_url;
-
-                    if let Some(url) = &track.external_page {
-                        track_artists_url = url.clone();
-                        track_url = url.clone();
+                    let track_url = if let Some(url) = &track.external_page {
+                        url.clone()
                     } else {
-                        let local_url = if track.homepage {
+                        if track.homepage {
                             let index_html_suffix = index_html_suffix(site);
                             format!("{root_prefix}{index_html_suffix}")
                         } else {
                             format!("{root_prefix}{track_permalink}{index_suffix}")
-                        };
-
-                        track_artists_url = format!("{local_url}#more");
-                        track_url = local_url;
+                        }
                     };
 
-                    let track_artists = match varying_track_artists {
-                        true => {
-                            let artists_truncation = Truncation::Truncate {
-                                max_chars: 80,
-                                others_link: track_artists_url
+                    let track_artists = if varying_track_artists {
+                        let others_link_attributes = if let Some(url) = &track.external_page {
+                            format!(r#"href="{url}" target="_blank""#)
+                        } else {
+                            let local_url = if track.homepage {
+                                let index_html_suffix = index_html_suffix(site);
+                                format!("{root_prefix}{index_html_suffix}")
+                            } else {
+                                format!("{root_prefix}{track_permalink}{index_suffix}")
                             };
 
-                            let artists_truncated = list_track_artists(
-                                build,
-                                index_suffix,
-                                root_prefix,
-                                site,
-                                artists_truncation,
-                                track
-                            );
+                            format!(r#"href="{local_url}#more""#)
+                        };
 
-                            format!(r#"&nbsp;&nbsp;/&nbsp;&nbsp;<span class="artists">{artists_truncated}</span>"#)
-                        }
-                        false => String::new()
+                        let artists_truncation = Truncation::Truncate {
+                            max_chars: 80,
+                            others_link_attributes
+                        };
+
+                        let artists_truncated = list_track_artists(
+                            build,
+                            index_suffix,
+                            root_prefix,
+                            site,
+                            artists_truncation,
+                            track
+                        );
+
+                        format!(r#"&nbsp;&nbsp;/&nbsp;&nbsp;<span class="artists">{artists_truncated}</span>"#)
+                    } else {
+                        String::new()
                     };
 
                     let data_speed_controls = if track.speed_controls { "data-speed-controls" } else { "" };

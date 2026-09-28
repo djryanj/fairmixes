@@ -80,7 +80,7 @@ pub const CA: Translations = Translations {
     up_to_xxx: Reviewed("Fins a {xxx}"),
     visual_impairment: Reviewed("Discapacitat visual"),
     volume: Reviewed("Volum"),
-    xxx_and_others: Reviewed(r#"{xxx} i <a href="{others_link}">altres</a>"#),
+    xxx_and_others: Reviewed(r#"{xxx} i <a {others_link_attributes}>altres</a>"#),
     xxx_hours: Reviewed("{xxx} hores"),
     xxx_minutes: Reviewed("{xxx} minuts"),
     xxx_or_more: Reviewed("{xxx} o més"),

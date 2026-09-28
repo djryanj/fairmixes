@@ -134,7 +134,7 @@ pub fn generate_browser_js(
             nothingFoundForXxx: query => '{t_nothing_found_for_xxx}'.replace('{{query}}',query),
             showingFeaturedItems: '{t_showing_featured_items}',
             showingXxxResultsForXxx: (count,query) => '{t_showing_xxx_results_for_xxx}'.replace('{{count}}',count).replace('{{query}}',query),
-            xxxAndOthers: (xxx,othersLink) => '{t_xxx_and_others}'.replace('{{xxx}}',xxx).replace('{{others_link}}',othersLink)
+            xxxAndOthers: (xxx,othersLinkAttributes) => '{t_xxx_and_others}'.replace('{{xxx}}',xxx).replace('{{others_link_attributes}}',othersLinkAttributes)
         }};
         const ARTISTS = [{artists}];
         const CATALOGS = [{catalogs}];

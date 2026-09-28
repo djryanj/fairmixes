@@ -81,7 +81,7 @@ pub const FI: Translations = Translations {
     up_to_xxx: Reviewed("Korkeintaan {xxx}"),
     visual_impairment: Reviewed("Näkövamma"),
     volume: Reviewed("Äänenvoimakkuus"),
-    xxx_and_others: Reviewed(r#"{xxx} ja <a href="{others_link}">muut</a>"#),
+    xxx_and_others: Reviewed(r#"{xxx} ja <a {others_link_attributes}>muut</a>"#),
     xxx_hours: Reviewed("{xxx} tuntia"),
     xxx_minutes: Reviewed("{xxx} minuuttia"),
     xxx_or_more: Reviewed("{xxx} tai enemmän"),

@@ -114,7 +114,7 @@ mit /{downloads_permalink}/[dein-downloadcode]{index_suffix} und drücke dann En
     up_to_xxx: Reviewed("Bis zu {xxx}"),
     visual_impairment: Reviewed("Visuelle Beeinträchtigung"),
     volume: Reviewed("Lautstärke"),
-    xxx_and_others: Reviewed(r#"{xxx} und <a href="{others_link}">weitere</a>"#),
+    xxx_and_others: Reviewed(r#"{xxx} und <a {others_link_attributes}>weitere</a>"#),
     xxx_hours: Reviewed("{xxx} Stunden"),
     xxx_minutes: Reviewed("{xxx} Minuten"),
     xxx_or_more: Reviewed("{xxx} oder mehr"),

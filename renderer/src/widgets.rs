@@ -59,7 +59,7 @@ pub enum Truncation {
     Pass,
     Truncate {
         max_chars: usize,
-        others_link: String
+        others_link_attributes: String
     }
 }
 
@@ -123,6 +123,9 @@ pub fn artist_image(
     "#)
 }
 
+/// Note that this currently is only called/used for releases without an
+/// external page configured, which is why we unconditionally link to
+/// the (local) #more section and use no target="_blank" attributes
 pub fn compact_release_identifier(
     build: &Build,
     index_suffix: IndexSuffix,
@@ -134,9 +137,11 @@ pub fn compact_release_identifier(
 ) -> String {
     let index_html_suffix = index_html_suffix(site);
 
+    let others_link_attributes = format!(r#"href="{multitrack_prefix}{index_html_suffix}#more""#);
+
     let artists_truncation = Truncation::Truncate {
         max_chars: 40,
-        others_link: format!("{multitrack_prefix}{index_html_suffix}#more")
+        others_link_attributes
     };
     let artists = list_multitrack_artists(
         build,
@@ -170,6 +175,9 @@ pub fn compact_release_identifier(
     "#)
 }
 
+/// Note that this currently is only called/used for tracks without an
+/// external page configured, which is why we unconditionally link to
+/// the (local) #more section and use no target="_blank" attributes
 pub fn compact_track_identifier(
     build: &Build,
     index_suffix: IndexSuffix,
@@ -182,9 +190,11 @@ pub fn compact_track_identifier(
 ) -> String {
     let index_html_suffix = index_html_suffix(site);
 
+    let others_link_attributes = format!(r#"href="{track_prefix}{index_html_suffix}#more""#);
+
     let artists_truncation = Truncation::Truncate {
         max_chars: 40,
-        others_link: format!("{track_prefix}{index_html_suffix}#more")
+        others_link_attributes
     };
 
     let artists = list_track_artists(
@@ -234,9 +244,10 @@ pub fn copy_button(content_key: &str, content_value: &str, label: &str) -> Strin
     "##)
 }
 
-pub fn cover_tile_image(
+/// link_attributes accepts a string like (for instance) "href="..." target="_blank""
+fn cover_tile_image(
     cover: &Option<ProcCover>,
-    href: &str,
+    link_attributes: &str,
     prefix: Prefix
 ) -> String {
     match cover {
@@ -261,7 +272,7 @@ pub fn cover_tile_image(
             // TODO: Re-evaluate if the 'sizes' attribute still reflects
             // circumstances of the current layout
             format!(r#"
-                <a {aria_hidden} href="{href}">
+                <a {aria_hidden} {link_attributes}>
                     <img
                         {alt}
                         loading="lazy"
@@ -611,6 +622,9 @@ pub fn multitrack_cover_image(
     }
 }
 
+/// Note that this currently is only called/used for releases without an
+/// external page configured, which is why we unconditionally use no
+/// target="_blank" attribute here
 pub fn multitrack_cover_image_tiny_decorative(
     multitrack: &ProcMultitrack,
     multitrack_link: &str,
@@ -663,12 +677,8 @@ pub fn releases(
                 ProcRelease::Multitrack(multitrack) => {
                     let multitrack_permalink = &multitrack.permalink;
 
-                    let multitrack_artists_url;
-                    let multitrack_url;
-
-                    if let Some(url) = &multitrack.external_page {
-                        multitrack_artists_url = url.clone();
-                        multitrack_url = url.clone();
+                    let multitrack_link_attributes = if let Some(url) = &multitrack.external_page {
+                        format!(r#"href="{url}" target="_blank""#)
                     } else {
                         let local_url = if multitrack.homepage {
                             let index_html_suffix = index_html_suffix(site);
@@ -677,14 +687,26 @@ pub fn releases(
                             format!("{root_prefix}{multitrack_permalink}{index_suffix}")
                         };
 
-                        multitrack_artists_url = format!("{local_url}#more");
-                        multitrack_url = local_url;
+                        format!(r#"href="{local_url}""#)
                     };
 
                     let artists = if site.artist_attribution {
+                        let others_link_attributes = if let Some(url) = &multitrack.external_page {
+                            format!(r#"href="{url}" target="_blank""#)
+                        } else {
+                            let local_url = if multitrack.homepage {
+                                let index_html_suffix = index_html_suffix(site);
+                                format!("{root_prefix}{index_html_suffix}")
+                            } else {
+                                format!("{root_prefix}{multitrack_permalink}{index_suffix}")
+                            };
+
+                            format!(r#"href="{local_url}#more""#)
+                        };
+
                         let artists_truncation = Truncation::Truncate {
                             max_chars: 40,
-                            others_link: multitrack_artists_url
+                            others_link_attributes
                         };
 
                         let list = list_multitrack_artists(
@@ -705,7 +727,7 @@ pub fn releases(
 
                     let cover = cover_tile_image(
                         &multitrack.cover,
-                        &multitrack_url,
+                        &multitrack_link_attributes,
                         Prefix(&multitrack_prefix)
                     );
 
@@ -714,7 +736,7 @@ pub fn releases(
                     formatdoc!(r#"
                         <div class="release">
                             {cover}
-                            <a href="{multitrack_url}">{title_escaped}</a>
+                            <a {multitrack_link_attributes}>{title_escaped}</a>
                             {artists}
                         </div>
                     "#)
@@ -722,12 +744,8 @@ pub fn releases(
                 ProcRelease::Track(track) => {
                     let track_permalink = &track.permalink;
 
-                    let track_artists_url;
-                    let track_url;
-
-                    if let Some(url) = &track.external_page {
-                        track_artists_url = url.clone();
-                        track_url = url.clone();
+                    let track_link_attributes = if let Some(url) = &track.external_page {
+                        format!(r#"href="{url}" target="_blank""#)
                     } else {
                         let local_url = if track.homepage {
                             let index_html_suffix = index_html_suffix(site);
@@ -736,14 +754,26 @@ pub fn releases(
                             format!("{root_prefix}{track_permalink}{index_suffix}")
                         };
 
-                        track_artists_url = format!("{local_url}#more");
-                        track_url = local_url;
+                        format!(r#"href="{local_url}""#)
                     };
 
                     let artists = if site.artist_attribution {
+                        let others_link_attributes = if let Some(url) = &track.external_page {
+                            format!(r#"href="{url}" target="_blank""#)
+                        } else {
+                            let local_url = if track.homepage {
+                                let index_html_suffix = index_html_suffix(site);
+                                format!("{root_prefix}{index_html_suffix}")
+                            } else {
+                                format!("{root_prefix}{track_permalink}{index_suffix}")
+                            };
+
+                            format!(r#"href="{local_url}#more""#)
+                        };
+
                         let artists_truncation = Truncation::Truncate {
                             max_chars: 40,
-                            others_link: track_artists_url
+                            others_link_attributes
                         };
 
                         let list = list_track_artists(
@@ -764,7 +794,7 @@ pub fn releases(
 
                     let cover = cover_tile_image(
                         &track.cover,
-                        &track_url,
+                        &track_link_attributes,
                         Prefix(&track_prefix)
                     );
 
@@ -773,7 +803,7 @@ pub fn releases(
                     formatdoc!(r#"
                         <div class="release">
                             {cover}
-                            <a href="{track_url}">{title_escaped}</a>
+                            <a {track_link_attributes}>{title_escaped}</a>
                             {artists}
                         </div>
                     "#)
@@ -860,6 +890,9 @@ pub fn track_cover_image(
     "#)
 }
 
+/// Note that this currently is only called/used for tracks without an
+/// external page configured, which is why we unconditionally use no
+/// target="_blank" attribute here
 pub fn track_cover_image_tiny_decorative(
     multitrack: Option<&ProcMultitrack>,
     root_prefix: RootPrefix,
@@ -902,7 +935,7 @@ pub fn truncate_artist_list(
     truncation: Truncation
 ) -> TruncatedList {
     if truncatable_items.len() > 2 &&
-        let Truncation::Truncate { max_chars, others_link } = truncation
+        let Truncation::Truncate { max_chars, others_link_attributes } = truncation
     {
         let name_chars: usize = truncatable_items.iter().map(|item| item.name_length).sum();
         let separator_chars = (truncatable_items.len() - 1) * 2; // All separating ", " between the artists
@@ -939,7 +972,7 @@ pub fn truncate_artist_list(
                 .map(|item| item.name_markup).collect::<Vec<String>>()
                 .join(", ");
 
-            let html = build.locale.translations.xxx_and_others(&r_items, &others_link);
+            let html = build.locale.translations.xxx_and_others(&r_items, &others_link_attributes);
 
             return TruncatedList {
                 html,

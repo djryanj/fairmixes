@@ -111,7 +111,7 @@ with /{downloads_permalink}/[your-download-code]{index_suffix} and then press En
     up_to_xxx: Reviewed("Up to {xxx}"),
     visual_impairment: Reviewed("Visual Impairment"),
     volume: Reviewed("Volume"),
-    xxx_and_others: Reviewed(r#"{xxx} and <a href="{others_link}">others</a>"#),
+    xxx_and_others: Reviewed(r#"{xxx} and <a {others_link_attributes}>others</a>"#),
     xxx_hours: Reviewed("{xxx} hours"),
     xxx_minutes: Reviewed("{xxx} minutes"),
     xxx_or_more: Reviewed("{xxx} or more"),

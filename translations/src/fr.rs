@@ -92,7 +92,7 @@ pub const FR: Translations = Translations {
     up_to_xxx: Reviewed("Jusqu'à {xxx}"),
     visual_impairment: Reviewed("Déficience visuelle"),
     volume: Reviewed("Volume"),
-    xxx_and_others: Reviewed(r#"{xxx} et <a href="{others_link}">plus</a>"#),
+    xxx_and_others: Reviewed(r#"{xxx} et <a {others_link_attributes}>plus</a>"#),
     xxx_hours: Reviewed("{xxx} heures"),
     xxx_minutes: Reviewed("{xxx} minutes"),
     xxx_or_more: Reviewed("{xxx} ou plus"),

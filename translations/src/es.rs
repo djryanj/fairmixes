@@ -83,7 +83,7 @@ pub const ES: Translations = Translations {
     up_to_xxx: Unreviewed("Hasta {xxx}"),
     visual_impairment: Unreviewed("Discapacidad Visual"),
     volume: Reviewed("Volumen"),
-    xxx_and_others: Unreviewed(r#"{xxx} y <a href="{others_link}">otros</a>"#),
+    xxx_and_others: Unreviewed(r#"{xxx} y <a {others_link_attributes}>otros</a>"#),
     xxx_hours: Unreviewed("{xxx} horas"),
     xxx_minutes: Unreviewed("{xxx} minutos"),
     xxx_or_more: Unreviewed("{xxx} o más"),

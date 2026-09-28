@@ -95,7 +95,7 @@ med /{downloads_permalink}/[din-upplåsningskod]{index_suffix} och tryck sedan p
     up_to_xxx: Reviewed("Upp till {xxx}"),
     visual_impairment: Reviewed("Synnedsättning"),
     volume: Reviewed("Volym"),
-    xxx_and_others: Reviewed(r#"{xxx} med <a href="{others_link}">flera</a>"#),
+    xxx_and_others: Reviewed(r#"{xxx} med <a {others_link_attributes}>flera</a>"#),
     xxx_hours: Reviewed("{xxx} timmar"),
     xxx_minutes: Reviewed("{xxx} minuter"),
     xxx_or_more: Reviewed("{xxx} eller mer"),

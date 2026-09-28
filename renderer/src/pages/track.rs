@@ -318,7 +318,7 @@ pub fn track_html(
 
         let artists_truncation = Truncation::Truncate {
             max_chars: 80,
-            others_link: String::from("#more")
+            others_link_attributes: String::from(r##"href="#more""##)
         };
 
         let artist_list_truncated = list_track_artists(

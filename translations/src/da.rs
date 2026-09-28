@@ -81,7 +81,7 @@ pub const DA: Translations = Translations {
     up_to_xxx: Reviewed("Op til {xxx}"),
     visual_impairment: Reviewed("Synshandicap"),
     volume: Reviewed("Volume"),
-    xxx_and_others: Reviewed(r#"{xxx} og <a href="{others_link}">andre</a>"#),
+    xxx_and_others: Reviewed(r#"{xxx} og <a {others_link_attributes}>andre</a>"#),
     xxx_hours: Reviewed("{xxx} timer"),
     xxx_minutes: Reviewed("{xxx} minutter"),
     xxx_or_more: Reviewed("{xxx} eller mere"),

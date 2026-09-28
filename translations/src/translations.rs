@@ -450,10 +450,10 @@ impl Translations {
         self.up_to_xxx.replace("{xxx}", xxx)
     }
 
-    pub fn xxx_and_others(&self, xxx: &str, others_link: &str) -> String {
+    pub fn xxx_and_others(&self, xxx: &str, others_link_attributes: &str) -> String {
         self.xxx_and_others
             .replace("{xxx}", xxx)
-            .replace("{others_link}", others_link)
+            .replace("{others_link_attributes}", others_link_attributes)
     }
 
     pub fn xxx_minutes(&self, xxx: &str) -> String {

@@ -204,7 +204,7 @@ pub fn multitrack_album_html(
 
         let artists_truncation = Truncation::Truncate {
             max_chars: 80,
-            others_link: String::from("#more")
+            others_link_attributes: String::from(r##"href="#more""##)
         };
 
         let artist_list_truncated = list_multitrack_artists(
@@ -634,12 +634,8 @@ fn render_track(
         waveform_and_or_audio = String::new();
     }
 
-    let track_artists_url;
-    let track_url;
-
-    if let Some(url) = &track.external_page {
-        track_artists_url = url.clone();
-        track_url = url.clone();
+    let track_link_attributes = if let Some(url) = &track.external_page {
+        format!(r#"href="{url}" target="_blank""#)
     } else {
         let local_url = if track.homepage {
             let index_html_suffix = index_html_suffix(site);
@@ -648,14 +644,26 @@ fn render_track(
             format!("{root_prefix}{track_permalink}{index_suffix}")
         };
 
-        track_artists_url = format!("{local_url}#more");
-        track_url = local_url;
+        format!(r#"href="{local_url}""#)
     };
 
     let track_artists = if show_track_artists {
+        let others_link_attributes = if let Some(url) = &track.external_page {
+            format!(r#"href="{url}" target="_blank""#)
+        } else {
+            let local_url = if track.homepage {
+                let index_html_suffix = index_html_suffix(site);
+                format!("{root_prefix}{index_html_suffix}")
+            } else {
+                format!("{root_prefix}{track_permalink}{index_suffix}")
+            };
+
+            format!(r#"href="{local_url}#more""#)
+        };
+
         let artists_truncation = Truncation::Truncate {
             max_chars: 80,
-            others_link: track_artists_url
+            others_link_attributes
         };
 
         let artists_truncated = list_track_artists(
@@ -697,7 +705,7 @@ fn render_track(
             <div>
                 <div>
                     <span class="number">{track_number_formatted}</span>
-                    <a class="title" href="{track_url}">{title_escaped}</a>
+                    <a class="title" {track_link_attributes}>{title_escaped}</a>
                 </div>
                 {track_artists}
                 {waveform_and_or_audio}
