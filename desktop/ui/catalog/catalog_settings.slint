@@ -8,6 +8,7 @@ import {
     Feeds,
     Field,
     Homepage,
+    ImageDescription,
     ImageField,
     Links,
     M3UPlaylist,
@@ -90,9 +91,8 @@ export component CatalogSettings inherits Pane {
             option: EditorState.catalog.locals.image;
         }
 
-        MultilineField {
+        ImageDescription {
             docs: CatalogDocs.image_description;
-            label: @tr("Image Description");
             option: EditorState.catalog.locals.image_description;
         }
     }

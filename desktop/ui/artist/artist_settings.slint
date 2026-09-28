@@ -9,6 +9,7 @@ import {
     Field,
     FieldValidation,
     Homepage,
+    ImageDescription,
     ImageField,
     Links,
     M3UPlaylist,
@@ -104,9 +105,8 @@ export component ArtistSettings inherits Pane {
             option: EditorState.artist.locals.image;
         }
 
-        MultilineField {
+        ImageDescription {
             docs: ArtistDocs.image_description;
-            label: @tr("Image Description");
             option: EditorState.artist.locals.image_description;
         }
     }

@@ -146,11 +146,11 @@ export component MultilineField inherits VerticalLayout {
         }
     }
 
-    if edit_mode : HorizontalLayout {
+    if edit_mode : VerticalLayout {
         spacing: 1rem;
 
         text_edit := TextEdit {
-            min-height: large ? 12rem : 7rem;
+            min-height: large ? 24rem : 7rem;
             text: active_valid;
 
             edited(text) => {
@@ -189,38 +189,42 @@ export component MultilineField inherits VerticalLayout {
             }
         }
 
-        if edit_intent : Button {
-            enabled: validation_error.is-empty;
-            text: @tr("Save");
+        HorizontalLayout {
+            spacing: 1rem;
 
-            clicked => save(text_edit.text);
-        }
+            if edit_intent : Button {
+                enabled: validation_error.is-empty;
+                text: @tr("Save");
 
-        if edit_intent : Button {
-            text: @tr("Cancel");
-
-            clicked => {
-                edit_intent = false;
-                text_edit.text = active_valid;
-                validation_error = "";
+                clicked => save(text_edit.text);
             }
-        }
 
-        if edit_intent && !active_valid.is-empty : Button {
-            text: @tr("Delete setting");
+            if edit_intent : Button {
+                text: @tr("Cancel");
 
-            clicked => {
-                let success = Globals.persist_set(
-                    option.id,
-                    active_valid_index,
-                    ""
-                );
-
-                if success {
-                    debounced_save_hint.trigger();
+                clicked => {
                     edit_intent = false;
-                    text_edit.text = "";
+                    text_edit.text = active_valid;
                     validation_error = "";
+                }
+            }
+
+            if edit_intent && !active_valid.is-empty : Button {
+                text: @tr("Delete setting");
+
+                clicked => {
+                    let success = Globals.persist_set(
+                        option.id,
+                        active_valid_index,
+                        ""
+                    );
+
+                    if success {
+                        debounced_save_hint.trigger();
+                        edit_intent = false;
+                        text_edit.text = "";
+                        validation_error = "";
+                    }
                 }
             }
         }

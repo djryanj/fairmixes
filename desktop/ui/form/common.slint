@@ -171,6 +171,10 @@ export component Homepage inherits Checkbox {
     label: @tr("Homepage");
 }
 
+export component ImageDescription inherits MultilineField {
+    label: @tr("Image Description");
+}
+
 export component Links inherits AttributesField {
     key_label: @tr("Label (e.g. 'Website')");
     label: @tr("Links");
@@ -195,6 +199,7 @@ export component M3UPlaylist inherits Select {
 // TODO: (Conditionally) hint at markdown support where applicable
 export component More inherits MultilineField {
     label: @tr("More");
+    large: true;
 }
 
 export component MoreLabel inherits Field {
