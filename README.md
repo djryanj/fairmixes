@@ -26,7 +26,7 @@ The [website](https://faircamp.org) is the central information hub:
 - Downloads
 - Tutorials for Linux, macOS and Windows
 - Community resources
-- Showcase of sites using faircamp
+- Showcase of sites using Faircamp
 - Links to further resources
 
 The [docs](https://faircamp.org/docs) cover specific aspects:
@@ -52,7 +52,7 @@ for more details).
 
 ## Development
 
-Building faircamp from source is pretty straight-forward, see the instructions
+Building Faircamp from source is pretty straight-forward, see the instructions
 in [`BUILD.md`](https://codeberg.org/simonrepp/faircamp/src/branch/main/BUILD.md).
 
 Building the docs is also trivial: It's a subcrate located in the
@@ -65,10 +65,10 @@ Faircamp is licensed under the [AGPL-3.0-or-later](https://spdx.org/licenses/AGP
 
 Documentation is licensed under the [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/).
 
-Builds generated with faircamp re-distribute the [Barlow](https://tribby.com/fonts/barlow/) font,
+Builds generated with Faircamp re-distribute the [Barlow](https://tribby.com/fonts/barlow/) font,
 licensed under the [OFL-1.1](https://scripts.sil.org/cms/scripts/page.php?site_id=nrsi&id=OFL).
 
-The faircamp docs re-distribute the [Fira Mono](https://github.com/mozilla/Fira),
+The Faircamp docs re-distribute the [Fira Mono](https://github.com/mozilla/Fira),
 [Stack Sans Headline](https://github.com/DylanYoungKoto/Stack-Sans) and
 [Titillium Web](http://nta.accademiadiurbino.it/titillium/) fonts, licensed under the
 [OFL-1.1](https://scripts.sil.org/cms/scripts/page.php?site_id=nrsi&id=OFL).
