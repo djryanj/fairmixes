@@ -67,6 +67,7 @@ Damian Szetela<br>
 [Gewenxin Yu](https://transcendental-electroacoustic.xyz/)<br>
 [GoodTech](https://codeberg.org/GoodTech)<br>
 [guesst](https://guesst.net/)<br>
+[Hannes Braun](https://hannesbraun.net)<br>
 [Harald Eilertsen](https://volse.net/)<br>
 [Henry Young](https://catspawstudios.wales)<br>
 [incognitothief](https://codeberg.org/incognitothief)<br>
