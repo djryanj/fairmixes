@@ -28,7 +28,7 @@ Pull Request or via email/direct message.
 > please report if there are any issues.
 
 ```bash
-doas apk add alpine-sdk rust cargo ffmpeg opus-dev
+doas apk add alpine-sdk rsync rust cargo ffmpeg opus-dev
 ```
 
 (If you manually installed rust via [rustup](https://rustup.rs/), remove `rust` from the command)
@@ -36,7 +36,7 @@ doas apk add alpine-sdk rust cargo ffmpeg opus-dev
 #### Arch Linux, Manjaro
 
 ```bash
-sudo pacman -S cmake gcc git ffmpeg opus rust
+sudo pacman -S cmake gcc git ffmpeg opus rsync rust
 ```
 
 (If you manually installed rust via [rustup](https://rustup.rs/), remove `rust` from the command)
@@ -48,10 +48,10 @@ then install all required dependencies through the package manager:
 
 ```bash
 # CLI edition
-sudo apt install cmake ffmpeg gcc git libopus-dev
+sudo apt install cmake ffmpeg gcc git libopus-dev rsync
 
 # Desktop edition
-sudo apt install build-essential cmake ffmpeg gcc git libfontconfig-dev libopus-dev pkg-config
+sudo apt install build-essential cmake ffmpeg gcc git libfontconfig-dev libopus-dev pkg-config rsync
 ```
 
 #### Fedora, CentOS, RHEL
@@ -61,10 +61,10 @@ sudo apt install build-essential cmake ffmpeg gcc git libfontconfig-dev libopus-
 
 ```bash
 # CLI edition
-sudo dnf install cmake ffmpeg-free gcc git opus-devel rust
+sudo dnf install cmake ffmpeg-free gcc git opus-devel rsync rust
 
 # Desktop edition
-sudo dnf install cmake ffmpeg-free fontconfig-devel gcc git opus-devel rust
+sudo dnf install cmake ffmpeg-free fontconfig-devel gcc git opus-devel rsync rust
 ```
 
 (If you manually installed rust via [rustup](https://rustup.rs/), remove `rust` from the command)
@@ -72,7 +72,7 @@ sudo dnf install cmake ffmpeg-free fontconfig-devel gcc git opus-devel rust
 #### Void Linux
 
 ```bash
-sudo xbps-install -S cmake gcc git ffmpeg opus rust cargo
+sudo xbps-install -S cmake gcc git ffmpeg opus rsync rust cargo
 ```
 
 (If you manually installed rust via [rustup](https://rustup.rs/), remove `rust` from the command)
@@ -89,7 +89,7 @@ brew install faircamp
 
 ### FreeBSD
 
-Install the required dependencies via FreeBSD's default package manager (ffmpeg, rust).
+Install the required dependencies via FreeBSD's default package manager (ffmpeg, rsync, rust).
 
 ### Other platforms
 
@@ -106,6 +106,10 @@ What you need to have installed to build and run faircamp:
 - **libopus** (often already provided by ffmpeg)
 
   Install [libopus](https://opus-codec.org/), e.g. from [this page](https://opus-codec.org/downloads/).
+
+- **rsync**
+
+  Install [rsync](https://rsync.samba.org/) on your system, e.g. from [this page](https://rsync.samba.org/download.html). 
 
 It would be much appreciated if you submit your findings to this document so
 it can help others. Also, likewise, if you run into issues it would be great
