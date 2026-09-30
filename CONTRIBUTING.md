@@ -7,14 +7,18 @@
 
 ## Feature Request Policy
 
-Faircamp currently follows a bi-seasonal development cycle:
+Faircamp currently follows a seasonal development cycle:
 
 - **Feedback season** – Facilitates open discussion and evaluation of new
   developments, for instance through feature requests
 - **Focus season** – Reserves lots of undivided time and attention for
   conceptualization, design and development
+- **Fixing season** – Invites extensive testing and problem reports in
+  the aftermath of new developments and releases
+- **Fun season** – Where we can all relax a bit and recharge our batteries,
+  after all we're not machines
 
-**Right now we are in focus season.**
+**Right now we are in Fixing Season.**
 
 The current policy for submitting feature requests is:
 
