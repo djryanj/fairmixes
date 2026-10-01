@@ -209,6 +209,21 @@ Recommended image dimensions are between 800×320 and 1600×640. The aspect
 ratio should be 2.5, otherwise the image is clipped to cover an area with
 that aspect ratio.
 
+### Minified assets
+
+During building you can enable an optional feature that minifies all used CSS
+and JS assets at build time.
+
+**Note that this is considered experimental.** While there seem to be no
+criticial issues with it (many production site have been running for months
+with it enabled without any issues being reported) there was at least one
+smaller unresolved glitch observed (a `backdrop-filter` property having
+been removed during minification) which is yet to be investigated.
+
+```
+cargo build --features minify
+```
+
 ### Version override
 
 All main build targets (desktop application, command line interface, docs) can
