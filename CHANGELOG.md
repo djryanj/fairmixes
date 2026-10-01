@@ -8,6 +8,27 @@
 Rich release notes including screenshots, videos and detailed commit
 information are also available at: https://faircamp.org/changes/
 
+## 2.0.1
+
+Released on October 1, 2026
+
+### Fixes
+
+- Fix incorrect, needlessly dynamic root prefix on multitrack embed (codes) page ([`4b7a1bc`](https://codeberg.org/simonrepp/faircamp/commit/4b7a1bc629539da9285856bee3164f2645782d38)) (with [Johannes Burström](https://johannesburstrom.se))
+- Catch and discard player keyboard shortcut usage with modifier keys ([`73719e4`](https://codeberg.org/simonrepp/faircamp/commit/73719e417047c463be9067c0c1b89d7c9239fee5)) (with [Johannes Burström](https://johannesburstrom.se))
+- Port missing hover capability checks to embeds.js ([`f862cac`](https://codeberg.org/simonrepp/faircamp/commit/f862cacb7c096e19827c6a870b75c386f4df7405))
+- Update outdated documentation for external download access ([`4bd2041`](https://codeberg.org/simonrepp/faircamp/commit/4bd20412c8eeff1513d568d99dc1493e14fd7983)) (with [guesst](https://guesst.net))
+- Fix labelled anchor link initialization parameters ([`47940a1`](https://codeberg.org/simonrepp/faircamp/commit/47940a1c87cec0a726c1b38cdb8119d64ca7d807)) (with [Christian Pacaud](https://www.christianpacaud.com))
+- Add missing new tab hints for external page links ([`99b9717`](https://codeberg.org/simonrepp/faircamp/commit/99b9717d45b54a88d9677713af81052acfd333a5)) (with [Christian Pacaud](https://www.christianpacaud.com))
+- Fix typo in cover generator select option values ([`cf0bb25`](https://codeberg.org/simonrepp/faircamp/commit/cf0bb256161952b260c98f48968b932beae6f4b9)) (with [Christian Pacaud](https://www.christianpacaud.com))
+- Improve multiline field layout and size, reuse image description component ([`bba7521`](https://codeberg.org/simonrepp/faircamp/commit/bba7521f4db841c45296c339e98b79d18e95b1fd)) ([Johannes Burström](https://johannesburstrom.se))
+
+### Translations
+
+- Update swedish translations ([`9c10b1f`](https://codeberg.org/simonrepp/faircamp/commit/9c10b1fd7d3e55c92521d8a15baa788d35ca811e)) ([Johannes Burström](https://johannesburstrom.se))
+- Update finnish translations ([`d268669`](https://codeberg.org/simonrepp/faircamp/commit/d268669f426e1438889b28b47b83595a2e65c72e)) ([Jukka 'Shrike' Kolehmainen](https://mementomori.social/@Shrike))
+- Update french translations ([`3d6e7bd`](https://codeberg.org/simonrepp/faircamp/commit/3d6e7bd406242967bef82291b6ea73c724a631ca)) ([Christian Pacaud](https://www.christianpacaud.com))
+
 ## 2.0
 
 Released on September 23, 2026
