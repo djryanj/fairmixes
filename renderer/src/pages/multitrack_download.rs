@@ -86,7 +86,12 @@ pub fn multitrack_download_html(
         .join("\n");
 
     let multitrack_prefix = MultitrackPrefix("../../");
-    let multitrack_link = format!("../..{index_suffix}");
+
+    let multitrack_link = if multitrack.homepage {
+        format!("../../..{index_suffix}")
+    } else {
+        format!("../..{index_suffix}")
+    };
 
     let compact_release_identifier_rendered = compact_release_identifier(
         build,

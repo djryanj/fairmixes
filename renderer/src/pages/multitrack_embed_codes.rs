@@ -40,7 +40,11 @@ pub fn multitrack_embed_codes_html(
     layout.add_clipboard_script();
     layout.no_indexing();
 
-    let multitrack_link = format!("..{index_suffix}");
+    let multitrack_link = if multitrack.homepage {
+        format!("../..{index_suffix}")
+    } else {
+        format!("..{index_suffix}")
+    };
 
     let r_compact_release_identifier = compact_release_identifier(
         build,

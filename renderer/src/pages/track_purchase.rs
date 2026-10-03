@@ -229,7 +229,11 @@ pub fn track_purchase_html(
         </script>
     "#);
 
-    let track_link = format!("../..{index_suffix}");
+    let track_link = if track.homepage {
+        format!("../../..{index_suffix}")
+    } else {
+        format!("../..{index_suffix}")
+    };
 
     let r_compact_track_identifier = compact_track_identifier(
         build,

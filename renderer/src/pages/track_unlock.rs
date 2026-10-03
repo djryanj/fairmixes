@@ -75,7 +75,11 @@ pub fn track_unlock_html(
         </div>
     "#);
 
-    let track_link = format!("../..{index_suffix}");
+    let track_link = if track.homepage {
+        format!("../../..{index_suffix}")
+    } else {
+        format!("../..{index_suffix}")
+    };
 
     let r_compact_track_identifier = compact_track_identifier(
         build,
