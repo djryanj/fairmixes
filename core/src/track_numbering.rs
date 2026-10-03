@@ -33,18 +33,18 @@ impl TrackNumber {
         format!("{:02}", self.0)
     }
 
-    pub fn format(&self, track_numbering: TrackNumbering) -> String {
+    pub fn format(&self, track_numbering: TrackNumbering) -> Option<String> {
         let number = self.0;
 
         match track_numbering {
-            TrackNumbering::Arabic => number.to_string(),
-            TrackNumbering::ArabicDotted => format!("{number}."),
-            TrackNumbering::ArabicPadded => format!("{number:02}"),
-            TrackNumbering::Disabled => String::from(""),
-            TrackNumbering::Hexadecimal => format!("0x{number:X}"),
-            TrackNumbering::HexadecimalPadded => format!("0x{number:02X}"),
-            TrackNumbering::Roman => TrackNumber::to_roman(number),
-            TrackNumbering::RomanDotted => format!("{}.", TrackNumber::to_roman(number))
+            TrackNumbering::Arabic => Some(number.to_string()),
+            TrackNumbering::ArabicDotted => Some(format!("{number}.")),
+            TrackNumbering::ArabicPadded => Some(format!("{number:02}")),
+            TrackNumbering::Disabled => None,
+            TrackNumbering::Hexadecimal => Some(format!("0x{number:X}")),
+            TrackNumbering::HexadecimalPadded => Some(format!("0x{number:02X}")),
+            TrackNumbering::Roman => Some(TrackNumber::to_roman(number)),
+            TrackNumbering::RomanDotted => Some(format!("{}.", TrackNumber::to_roman(number)))
         }
     }
 

@@ -152,8 +152,13 @@ function open(track) {
 
     if (player.number) {
         player.nextTrackButton.toggleAttribute('disabled', !track.nextTrack);
-        player.number.textContent = track.number.textContent;
         player.previousTrackButton.toggleAttribute('disabled', !track.previousTrack);
+
+        if (track.number) {
+            player.number.textContent = track.number.textContent;
+        } else {
+            player.number.textContent = '';
+        }
     }
 
     if (track.seekTo !== undefined && track.seekTo > 0) {

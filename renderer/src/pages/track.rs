@@ -504,10 +504,13 @@ pub fn track_html(
         None => String::new()
     };
 
-    let track_number_formatted = track.number
+    let track_number = track.number
         .as_ref()
-        .map(|number| number.formatted.as_str())
-        .unwrap_or("");
+        .and_then(|number| number.display.as_deref())
+        .map(|display_number| {
+            format!(r#"<span class="number">{display_number}</span>"#)
+        })
+        .unwrap_or_else(|| String::new());
 
     let speed_controls = if track.speed_controls { SPEED_CONTROLS } else { "" };
     let r_volume_controls = volume_controls(translations);
@@ -518,7 +521,7 @@ pub fn track_html(
                 <div class="cover">{cover}</div>
                 <div class="abstract">
                     <h1>
-                        <span class="number">{track_number_formatted}</span>
+                        {track_number}
                         {track_title_with_unlisted_badge}
                     </h1>
                     {artists_truncated}

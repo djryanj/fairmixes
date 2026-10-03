@@ -65,8 +65,8 @@ pub struct ProcTrack {
 
 #[derive(Clone, Debug, Deserialize, Serialize)]
 pub struct ProcTrackNumber {
-    pub formatted: String,
-    pub raw: u32
+    pub display: Option<String>,
+    pub value: u32
 }
 
 #[derive(Clone, Copy, Debug, Deserialize, Serialize)]
@@ -154,7 +154,7 @@ impl ProcTrack {
     ) -> Ordering {
         match (&a.number, &b.number) {
             (Some(a_number), Some(b_number)) => {
-                let ordering = a_number.raw.cmp(&b_number.raw);
+                let ordering = a_number.value.cmp(&b_number.value);
                 direction.orient(ordering)
             }
             (Some(_), None) => Ordering::Less,

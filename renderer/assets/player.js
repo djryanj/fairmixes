@@ -195,7 +195,12 @@ function open(track) {
 
     if (dockedPlayer.number) {
         dockedPlayer.nextTrackButton.toggleAttribute('disabled', !track.nextStreamableTrack);
-        dockedPlayer.number.textContent = track.number.textContent;
+
+        if (track.number) {
+            dockedPlayer.number.textContent = track.number.textContent;
+        } else {
+            dockedPlayer.number.textContent = '';
+        }
     }
 
     if (track.seekTo !== undefined && track.seekTo > 0) {

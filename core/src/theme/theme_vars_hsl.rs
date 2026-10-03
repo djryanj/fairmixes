@@ -12,10 +12,10 @@ impl ThemeVarsHsl {
     pub const BACKGROUND_ACCENT_LIGHTNESS: f32 = 31.69;
     pub const BACKGROUND_MIDDLEGROUND_LIGHTNESS: f32 = 52.0;
     pub const FOREGROUND_1_LIGHTNESS: f32 = 0.0;
-    pub const FOREGROUND_1_FOCUS: &'static str = "--fg-3";
+    pub const FOREGROUND_1_FOCUS: &'static str = "--f3";
     pub const FOREGROUND_2_LIGHTNESS: f32 = 8.6;
     pub const FOREGROUND_3_LIGHTNESS: f32 = 28.06;
-    pub const FOREGROUND_3_FOCUS: &'static str = "--bg-mg";
+    pub const FOREGROUND_3_FOCUS: &'static str = "--bm";
     pub const FOREGROUND_ACCENT_LIGHTNESS: f32 = 100.0;
     pub const FOREGROUND_MIDDLEGROUND_LIGHTNESS: f32 = 28.0;
     pub const MIDDLEGROUND_LIGHTNESS: f32 = 38.86;

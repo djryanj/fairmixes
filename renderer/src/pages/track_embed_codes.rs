@@ -68,10 +68,13 @@ pub fn track_embed_codes_html(
 
     let r_copy_button = copy_button("content", &embed_copy_code, &translations.copy);
 
-    let track_number_formatted = track.number
+    let track_number = track.number
         .as_ref()
-        .map(|number| number.formatted.as_str())
-        .unwrap_or("");
+        .and_then(|number| number.display.as_deref())
+        .map(|display_number| {
+            format!(r#"<span class="number">{display_number}</span>"#)
+        })
+        .unwrap_or_else(|| String::new());
 
     let track_title_escaped = html_escape_outside_attribute(&track_title);
 
@@ -84,7 +87,7 @@ pub fn track_embed_codes_html(
                     {r_compact_track_identifier}
                     <div class="embed_split" style="margin-top: 2rem; position: relative;">
                         <div>
-                            <span style="color: var(--fg-3);">{track_number_formatted}</span>
+                            {track_number}
                             <span>{track_title_escaped}</span>
                         </div>
                         {r_copy_button}

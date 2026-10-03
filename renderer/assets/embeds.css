@@ -92,7 +92,7 @@ button.link {
     border-bottom-right-radius: .3rem;
     display: flex;
 }
-.player .number { margin-inline-end: .5rem; }
+.player .number:not(:empty) { margin-inline-end: .5rem; }
 .player .previous_track { margin-inline-start: .4rem; }
 .player .time {
     font-size: 1.1rem;

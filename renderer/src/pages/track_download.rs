@@ -125,16 +125,19 @@ pub fn track_download_html(
                 .collect::<Vec<String>>()
                 .join("");
 
-            let track_number_formatted = track.number
+            let track_number = track.number
                 .as_ref()
-                .map(|number| number.formatted.as_str())
-                .unwrap_or("");
+                .and_then(|number| number.display.as_deref())
+                .map(|display_number| {
+                    format!(r#"<span class="number">{display_number}</span>"#)
+                })
+                .unwrap_or_else(|| String::new());
 
             let track_title_escaped = html_escape_outside_attribute(&track.title);
 
             track_downloads = formatdoc!(r#"
                 <div class="download_group">
-                    <span class="track_number">{track_number_formatted}</span> {track_title_escaped}
+                    {track_number} {track_title_escaped}
                 </div>
 
                 <div class="download_formats">

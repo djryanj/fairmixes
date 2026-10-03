@@ -259,8 +259,11 @@ pub fn generate_track(
         let track_title = &track.title;
         let title = match &track.number {
             Some(number) => {
-                let track_number_formatted = &number.formatted;
-                format!("{artists} – {track_number_formatted} {track_title}")
+                if let Some(display_number) = &number.display {
+                    format!("{artists} – {display_number} {track_title}")
+                } else {
+                    format!("{artists} – {track_title}")
+                }
             }
             None => format!("{artists} – {track_title}")
         };

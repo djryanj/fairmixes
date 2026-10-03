@@ -246,8 +246,8 @@ pub fn preprocess_track<R: Reporter>(
     let number = track.number()
         .map(|number| {
             ProcTrackNumber {
-                formatted: TrackNumber(number).format(track.numbering()),
-                raw: number
+                display: TrackNumber(number).format(track.numbering()),
+                value: number
             }
         });
 

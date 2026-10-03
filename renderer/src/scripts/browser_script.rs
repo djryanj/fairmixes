@@ -236,10 +236,8 @@ fn track_js_object(
     }
 
     if let Some(number) = &track.number {
-        let track_number_formatted = number.formatted.as_str();
-
-        if !track_number_formatted.is_empty() {
-            track_props.push(format!("number:'{track_number_formatted}'"));
+        if let Some(display_number) = &number.display {
+            track_props.push(format!("number:'{display_number}'"));
         }
     }
 

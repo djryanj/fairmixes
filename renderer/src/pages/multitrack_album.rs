@@ -690,10 +690,13 @@ fn render_track(
         String::new()
     };
 
-    let track_number_formatted = track.number
+    let track_number = track.number
         .as_ref()
-        .map(|number| number.formatted.as_str())
-        .unwrap_or("");
+        .and_then(|number| number.display.as_deref())
+        .map(|display_number| {
+            format!(r#"<span class="number">{display_number}</span>"#)
+        })
+        .unwrap_or_else(|| String::new());
 
     let data_speed_controls = if track.speed_controls { "data-speed-controls" } else { "" };
 
@@ -704,7 +707,7 @@ fn render_track(
             {cover_or_playback_button}
             <div>
                 <div>
-                    <span class="number">{track_number_formatted}</span>
+                    {track_number}
                     <a class="title" {track_link_attributes}>{title_escaped}</a>
                 </div>
                 {track_artists}

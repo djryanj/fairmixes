@@ -84,10 +84,13 @@ pub fn multitrack_embed_html(
 
                     let track_duration_seconds = track_audio.duration;
 
-                    let track_number_formatted = track.number
+                    let track_number = track.number
                         .as_ref()
-                        .map(|number| number.formatted.as_str())
-                        .unwrap_or("");
+                        .and_then(|number| number.display.as_deref())
+                        .map(|display_number| {
+                            format!(r#"<span class="number">{display_number}</span>"#)
+                        })
+                        .unwrap_or_else(|| String::new());
 
                     let track_url = if let Some(url) = &track.external_page {
                         url.clone()
@@ -141,7 +144,7 @@ pub fn multitrack_embed_html(
                     Some(formatdoc!(r#"
                         <div class="track" data-duration="{track_duration_seconds}" {data_speed_controls}>
                             <div class="track_header">
-                                <span class="number">{track_number_formatted}</span>
+                                {track_number}
                                 <span>
                                     <a class="title" href="{track_url}" target="_parent" title="{title_attribute_escaped}">{title_escaped}</a>{track_artists}
                                 </span>
