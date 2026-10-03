@@ -12,6 +12,30 @@ export component UnrecognizedSetting inherits VerticalLayout {
     in property <string> source_path;
     in property <UnrecognizedSettingData> unrecognized_setting;
 
+    function location() -> string {
+        let line_range = unrecognized_setting.line_begin == unrecognized_setting.line_end
+            ? "\{unrecognized_setting.line_begin}"
+            : "\{unrecognized_setting.line_begin}-\{unrecognized_setting.line_end}";
+
+        if object_id == ObjectId.Artist {
+            "\{source_path}artist.eno:\{line_range}"
+        } else if object_id == ObjectId.Catalog {
+            "\{source_path}catalog.eno:\{line_range}"
+        } else if object_id == ObjectId.Multitrack {
+            "\{source_path}multitrack.eno:\{line_range}"
+        } else if object_id == ObjectId.Site {
+            "site.eno:\{line_range}"
+        } else if object_id == ObjectId.SiteGroup {
+            "\{source_path}defaults.eno:\{line_range}"
+        } else if object_id == ObjectId.Track {
+            "\{source_path}track.eno:\{line_range}"
+        } else if object_id == ObjectId.TrackGroup {
+            "\{source_path}defaults.eno:\{line_range}"
+        } else {
+            "unimplemented"
+        }
+    }
+
     function save() {
         Globals.persist_unrecognized_setting(
             text_edit.text,
@@ -25,6 +49,12 @@ export component UnrecognizedSetting inherits VerticalLayout {
 
     Text {
         text: @tr("The option below has not been recognized. You can make corrections here and update it.");
+        wrap: word-wrap;
+    }
+
+    Text {
+        font-weight: 600;
+        text: location();
         wrap: word-wrap;
     }
 

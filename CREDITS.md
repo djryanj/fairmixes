@@ -23,6 +23,7 @@ Thanks everyone for your support.
 [ailepet](https://codeberg.org/ailepet)<br>
 [Amamanita Axaxaxanax Glass Seer](https://aags.screaming.beauty)<br>
 [Alexander Cobleigh](https://cblgh.org)<br>
+[Alexander Mitzkus](https://zuggamasta.de)<br>
 [Andy Berdan](https://codeberg.org/berdandy)<br>
 [atomkarinca](https://fe.disroot.org/users/atomkarinca)<br>
 [audiokontor](https://audiokontor.net/)<br>

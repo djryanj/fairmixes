@@ -26,9 +26,7 @@ impl DashboardData {
 
         let errors = check.errors
             .iter()
-            // TODO: Utilize the entire Error (i.e. create a matching "ErrorData"
-            // struct on the slint side and pass and use that)
-            .map(|error| error.text().into())
+            .map(|error| error.into())
             .collect::<Vec<_>>();
 
         let recommendations = check.recommendations
