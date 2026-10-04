@@ -24,8 +24,6 @@ urlencoding.workspace = true
 uuid.workspace = true
 
 [features]
-# Asset minification using oxc comes with a high MSRV (1.90.0),
-# therefore we keep this an opt-in build feature right now.
 minify = [
     "dep:lightningcss",
     "dep:oxc_allocator",

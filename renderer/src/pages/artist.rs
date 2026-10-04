@@ -179,11 +179,8 @@ pub fn artist_html(
 
     let synopsis = match &artist.synopsis {
         Some(synopsis) => {
-            formatdoc!(r#"
-                <div style="margin-bottom: 1rem; margin-top: 1rem;">
-                    {synopsis}
-                </div>
-            "#)
+            let synopsis_escaped = html_escape_outside_attribute(synopsis);
+            formatdoc!(r#"<div class="synopsis">{synopsis_escaped}</div>"#)
         }
         None => String::new()
     };

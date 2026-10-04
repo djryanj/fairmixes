@@ -749,6 +749,7 @@ svg {
     fill: currentColor;
 }
 svg * { pointer-events: none; /* prevent click events on sub elements of an svg */ }
+.synopsis { margin-block: 1rem; }
 .text { line-height: 1.4; }
 .text.padded {
     margin-bottom: 3rem;
