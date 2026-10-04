@@ -112,10 +112,12 @@ impl FlatNavigationItemData {
     }
 
     pub fn from_multitrack(
+        foldable: bool,
         groups: Vec<GroupData>,
         multitrack: &Multitrack
     ) -> FlatNavigationItemData {
         let errors = multitrack.local_error_count() as i32;
+        let folding = if foldable { Folding::Folded } else { Folding::Unfoldable };
         let groups = ModelRc::from(Rc::new(VecModel::from(groups)));
         let homepage = multitrack.homepage();
         let label = SharedString::from(multitrack.title());
@@ -127,7 +129,7 @@ impl FlatNavigationItemData {
             depth: 0,
             errors,
             filtered: false,
-            folding: Folding::Folded,
+            folding,
             groups,
             homepage,
             label,
@@ -196,9 +198,11 @@ impl FlatNavigationItemData {
 impl TreeNavigationItemData {
     pub fn from_artist(
         depth: i32,
+        foldable: bool,
         artist: &Artist
     ) -> TreeNavigationItemData {
         let errors = artist.local_error_count() as i32;
+        let folding = if foldable { Folding::Folded } else { Folding::Unfoldable };
         let homepage = artist.homepage();
         let label = SharedString::from(artist.name());
         let offline = artist.offline();
@@ -209,7 +213,7 @@ impl TreeNavigationItemData {
             depth,
             errors,
             filtered: depth > 1,
-            folding: Folding::Folded,
+            folding,
             homepage,
             label,
             number: SharedString::new(),
@@ -222,9 +226,11 @@ impl TreeNavigationItemData {
 
     pub fn from_catalog(
         depth: i32,
+        foldable: bool,
         catalog: &Catalog
     ) -> TreeNavigationItemData {
         let errors = catalog.local_error_count() as i32;
+        let folding = if foldable { Folding::Folded } else { Folding::Unfoldable };
         let homepage = catalog.homepage();
         let label = SharedString::from(catalog.title());
         let offline = catalog.offline();
@@ -235,7 +241,7 @@ impl TreeNavigationItemData {
             depth,
             errors,
             filtered: depth > 1,
-            folding: Folding::Folded,
+            folding,
             homepage,
             label,
             number: SharedString::new(),
@@ -270,9 +276,11 @@ impl TreeNavigationItemData {
 
     pub fn from_multitrack(
         depth: i32,
+        foldable: bool,
         multitrack: &Multitrack
     ) -> TreeNavigationItemData {
         let errors = multitrack.local_error_count() as i32;
+        let folding = if foldable { Folding::Folded } else { Folding::Unfoldable };
         let homepage = multitrack.homepage();
         let label = SharedString::from(multitrack.title());
         let offline = multitrack.offline();
@@ -283,7 +291,7 @@ impl TreeNavigationItemData {
             depth,
             errors,
             filtered: depth > 1,
-            folding: Folding::Folded,
+            folding,
             homepage,
             label,
             number: SharedString::new(),
@@ -315,9 +323,11 @@ impl TreeNavigationItemData {
 
     pub fn from_site_group(
         depth: i32,
+        foldable: bool,
         site_group: &SiteGroup
     ) -> TreeNavigationItemData {
         let errors = site_group.local_error_count() as i32;
+        let folding = if foldable { Folding::Folded } else { Folding::Unfoldable };
         let label = SharedString::from(site_group.dir_name());
         let source_path = SharedString::from(site_group.source_path.normalized());
 
@@ -325,7 +335,7 @@ impl TreeNavigationItemData {
             depth,
             errors,
             filtered: depth > 1,
-            folding: Folding::Folded,
+            folding,
             homepage: false,
             label,
             number: SharedString::new(),
@@ -338,9 +348,11 @@ impl TreeNavigationItemData {
 
     pub fn from_track(
         depth: i32,
+        foldable: bool,
         track: &Track
     ) -> TreeNavigationItemData {
         let errors = track.local_error_count() as i32;
+        let folding = if foldable { Folding::Folded } else { Folding::Unfoldable };
         let homepage = track.homepage();
         let label = SharedString::from(track.title());
         let offline = track.offline();
@@ -355,7 +367,7 @@ impl TreeNavigationItemData {
             depth,
             errors,
             filtered: depth > 1,
-            folding: Folding::Folded,
+            folding,
             homepage,
             label,
             number,
@@ -368,9 +380,11 @@ impl TreeNavigationItemData {
 
     pub fn from_track_group(
         depth: i32,
+        foldable: bool,
         track_group: &TrackGroup
     ) -> TreeNavigationItemData {
         let errors = track_group.local_error_count() as i32;
+        let folding = if foldable { Folding::Folded } else { Folding::Unfoldable };
         let label = SharedString::from(track_group.dir_name());
         let source_path = SharedString::from(track_group.source_path.normalized());
 
@@ -378,7 +392,7 @@ impl TreeNavigationItemData {
             depth,
             errors,
             filtered: true,
-            folding: Folding::Folded,
+            folding,
             homepage: false,
             label,
             number: SharedString::new(),
@@ -391,8 +405,10 @@ impl TreeNavigationItemData {
 
     pub fn from_valid_dir(
         depth: i32,
+        foldable: bool,
         valid_dir: &ValidDir
     ) -> TreeNavigationItemData {
+        let folding = if foldable { Folding::Folded } else { Folding::Unfoldable };
         let label = SharedString::from(valid_dir.dir_name());
         let source_path = SharedString::from(valid_dir.source_path.normalized());
 
@@ -400,7 +416,7 @@ impl TreeNavigationItemData {
             depth,
             errors: 0,
             filtered: depth > 1,
-            folding: Folding::Folded,
+            folding,
             homepage: false,
             label,
             number: SharedString::new(),

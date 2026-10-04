@@ -81,7 +81,6 @@ pub fn navigation_data(
                         &site_group.source_path,
                         NavigationItemType::SiteGroup
                     )
-
                 })
                 .collect::<Vec<_>>();
 
@@ -108,7 +107,12 @@ pub fn navigation_data(
 
         match release_with_groups.release {
             ReleaseRef::Multitrack(multitrack) => {
+                let tracks_with_groups = multitrack.tracks_with_groups_in_navigation_order();
+
+                let foldable = !tracks_with_groups.is_empty();
+
                 let flat_item = FlatNavigationItemData::from_multitrack(
+                    foldable,
                     release_groups.clone(),
                     multitrack
                 );
@@ -116,7 +120,7 @@ pub fn navigation_data(
                 releases.push(flat_item);
 
                 // Append tracks
-                for track_with_groups in multitrack.tracks_with_groups_in_navigation_order() {
+                for track_with_groups in tracks_with_groups {
                     let depth_in_list = 1;
 
                     let mut track_groups = release_groups.clone();
@@ -189,8 +193,11 @@ pub fn recurse_idle_subdirs(
                 tree.push(tree_item);
             }
             IdleSubdir::Valid(valid_dir) => {
+                let foldable = !valid_dir.dirs.is_empty();
+
                 let tree_item = TreeNavigationItemData::from_valid_dir(
                     depth,
+                    foldable,
                     &valid_dir
                 );
 
@@ -262,8 +269,11 @@ pub fn recurse_multitrack_subdirs(
     for dir in dirs_sorted {
         match dir {
             MultitrackSubdir::Group(track_group) => {
+                let foldable = !track_group.dirs.is_empty();
+
                 let tree_item = TreeNavigationItemData::from_track_group(
                     depth,
+                    foldable,
                     &track_group
                 );
 
@@ -301,8 +311,11 @@ pub fn recurse_multitrack_subdirs(
                 tree.push(tree_item);
             }
             MultitrackSubdir::Track(track) => {
+                let foldable = !track.dirs.is_empty();
+
                 let tree_item = TreeNavigationItemData::from_track(
                     depth,
+                    foldable,
                     &track
                 );
 
@@ -340,8 +353,11 @@ pub fn recurse_site_subdirs(
     for dir in dirs {
         match dir {
             SiteSubdir::Artist(artist) => {
+                let foldable = !artist.dirs.is_empty();
+
                 let tree_item = TreeNavigationItemData::from_artist(
                     depth,
+                    foldable,
                     &artist
                 );
 
@@ -366,8 +382,11 @@ pub fn recurse_site_subdirs(
                 );
             }
             SiteSubdir::Catalog(catalog) => {
+                let foldable = !catalog.dirs.is_empty();
+
                 let tree_item = TreeNavigationItemData::from_catalog(
                     depth,
+                    foldable,
                     &catalog
                 );
 
@@ -392,8 +411,11 @@ pub fn recurse_site_subdirs(
                 );
             }
             SiteSubdir::Group(site_group) => {
+                let foldable = !site_group.dirs.is_empty();
+
                 let tree_item = TreeNavigationItemData::from_site_group(
                     depth,
+                    foldable,
                     &site_group
                 );
 
@@ -433,8 +455,24 @@ pub fn recurse_site_subdirs(
                 tree.push(tree_item);
             }
             SiteSubdir::Multitrack(multitrack) => {
+                let mut dirless_tracks_sorted = multitrack.dirless_tracks.clone();
+
+                dirless_tracks_sorted.sort_by(|a, b| {
+                    // TODO: Use proper icu/unicode-based collation (or for instance
+                    // the `caseless` crate) for sorting
+                    match (a.number(), b.number()) {
+                        (Some(a_number), Some(b_number)) => a_number.cmp(&b_number),
+                        (Some(_), None) => Ordering::Less,
+                        (None, Some(_)) => Ordering::Greater,
+                        (None, None) => a.title().cmp(&b.title())
+                    }
+                });
+
+                let foldable = !dirless_tracks_sorted.is_empty() || !multitrack.dirs.is_empty();
+
                 let tree_item = TreeNavigationItemData::from_multitrack(
                     depth,
+                    foldable,
                     &multitrack
                 );
 
@@ -452,22 +490,12 @@ pub fn recurse_site_subdirs(
                     tree
                 );
 
-                let mut dirless_tracks_sorted = multitrack.dirless_tracks.clone();
-
-                dirless_tracks_sorted.sort_by(|a, b| {
-                    // TODO: Use proper icu/unicode-based collation (or for instance
-                    // the `caseless` crate) for sorting
-                    match (a.number(), b.number()) {
-                        (Some(a_number), Some(b_number)) => a_number.cmp(&b_number),
-                        (Some(_), None) => Ordering::Less,
-                        (None, Some(_)) => Ordering::Greater,
-                        (None, None) => a.title().cmp(&b.title())
-                    }
-                });
-
                 for track in dirless_tracks_sorted {
+                    let foldable = false;
+
                     let tree_item = TreeNavigationItemData::from_track(
                         depth + 1,
+                        foldable,
                         &track
                     );
 
@@ -475,8 +503,11 @@ pub fn recurse_site_subdirs(
                 }
             }
             SiteSubdir::Track(track) => {
+                let foldable = !track.dirs.is_empty();
+
                 let tree_item = TreeNavigationItemData::from_track(
                     depth,
+                    foldable,
                     &track
                 );
 
