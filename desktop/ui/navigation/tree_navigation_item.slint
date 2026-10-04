@@ -8,6 +8,7 @@ import { Globals } from "globals.slint";
 import {
     DirIcon,
     ErrorIcon,
+    FoldedIcon,
     HomepageIcon,
     OfflineIcon,
     UnlistedIcon
@@ -213,16 +214,15 @@ export component TreeNavigationItem inherits HorizontalLayout {
             padding-top: 0.2rem;
 
             HorizontalLayout {
-                spacing: 0.3rem;
+                spacing: 0.5rem;
 
-                Rectangle {
-                    DirIcon {
-                        type: item.type;
-                    }
+                if item.folding != Folding.Unfoldable : FoldedIcon {
+                    clicked => toggle_folded();
+                    folded: item.folding == Folding.Folded;
+                }
 
-                    if item.folding != Folding.Unfoldable : TouchArea {
-                        clicked => toggle_folded();
-                    }
+                DirIcon {
+                    type: item.type;
                 }
 
                 VerticalLayout {
