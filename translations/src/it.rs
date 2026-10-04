@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2024-2025 Tommaso Croce
+// SPDX-FileCopyrightText: 2024-2026 Tommaso Croce
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 use crate::Translations;
@@ -10,6 +10,7 @@ pub const IT: Translations = Translations {
     audio_format_flac: Reviewed("Lossless e compresso, scelta migliore per semplici fini di archiviazione"),
     audio_format_mp3: Reviewed("Compressione inefficiente, appropriata se è necessaria compatibilità con player più vecchi"),
     audio_format_opus_frugal: Reviewed("Compressione eccellente, qualità ridotta, buona scelta se lo spazio è limitato"),
+    audio_format_opus_generic: Reviewed("Compressione eccellente, ottima scelta per l’ascolto"),
     audio_format_opus_hifi: Reviewed("Compressione eccellente, massima qualità, migliore scelta per ascolti offline"),
     audio_format_opus_standard: Reviewed("Compressione eccellente, qualità standard, buona scelta per ascolti offline"),
     audio_format_uncompressed: Reviewed("File grandi non compressi, appropriati solo per la produzione audio"),
@@ -25,7 +26,9 @@ pub const IT: Translations = Translations {
     confirm: Reviewed("Conferma"),
     r#continue: Reviewed("Continua"),
     cover_image: Reviewed("Immagine di copertina"),
-    default_unlock_info: Unreviewed("Devi inserire un codice per sbloccare questi download. Chiedi ai gestori del sito come ottenerne uno."),
+    darken: Reviewed("Scurisci"),
+    default_payment_info: Reviewed("Puoi pagare usando uno qualsiasi dei link per i pagamenti o le donazioni presenti in questa pagina. Se non ne trovi, contattaci!"),
+    default_unlock_info: Reviewed("Devi inserire un codice per sbloccare questi download. Se hai bisogno di istruzioni su come ottenerne uno, contattaci!"),
     download: Reviewed("Scarica"),
     download_code_seems_incorrect: Reviewed("Il codice di sblocco sembra essere errato, controlla eventuali errori di battitura."),
     downloads: Reviewed("Download"),
@@ -37,6 +40,7 @@ pub const IT: Translations = Translations {
     extras: Reviewed("Extra"),
     failed: Reviewed("Fallito"),
     feed: Reviewed("Feed"),
+    hrs: Reviewed("ore"),
     image_descriptions: Reviewed("Descrizioni delle immagini"),
     image_descriptions_guide: Reviewed("\
 Milioni di persone navigano in rete utilizzando lettori di schermo \
@@ -56,10 +60,12 @@ Ecco alcuni consigli per scrivere buone descrizioni per le immagini:<br>\
     image_descriptions_permalink: Reviewed("descrizioni-immagini"),
     javascript_is_disabled_listen_at_xxx: Reviewed("JavaScript è disabilitato – Ascolta su {link}"),
     javascript_is_disabled_text: Reviewed("JavaScript è disabilitato – Alcune funzionalità non sono disponibili."),
+    lighten: Reviewed("Schiarisci"),
     listen: Reviewed("Ascolta"),
     loading: Reviewed("Caricamento"),
     m3u_playlist: Reviewed("Elenco di riproduzione M3U"),
     made_or_arranged_payment: Reviewed("Ho effettuato o predisposto il pagamento"),
+    min: Reviewed("min"),
     missing_image_description_note: Reviewed("Descrizione immagine mancante<br>Clicca per saperne di più"),
     more: Reviewed("Scopri di più"),
     mute: Reviewed("Disattiva audio"),
@@ -67,7 +73,7 @@ Ecco alcuni consigli per scrivere buone descrizioni per le immagini:<br>\
     next_track: Reviewed("Brano successivo"),
     nothing_found_for_xxx: Reviewed("Nessun risultato trovato per '{query}'"),
     pause: Reviewed("Pausa"),
-    plain_rss: Unreviewed("RSS generico"),
+    plain_rss: Reviewed("RSS semplice"),
     play: Reviewed("Riproduci"),
     playback_position: Reviewed("Posizione di riproduzione"),
     player_closed: Reviewed("Lettore audio chiuso"),
@@ -79,6 +85,7 @@ Ecco alcuni consigli per scrivere buone descrizioni per le immagini:<br>\
     purchase_permalink: Reviewed("acquista"),
     recommended_format: Reviewed("Formato consigliato"),
     search: Reviewed("Cerca"),
+    sec: Reviewed("sec"),
     showing_featured_items: Reviewed("Mostrando gli elementi in evidenza"),
     showing_xxx_results_for_xxx: Reviewed("Mostrando {count} risultati per '{query}'"),
     skip_to_main_content: Reviewed("Salta al contenuto principale"),
