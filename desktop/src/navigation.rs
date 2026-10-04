@@ -195,6 +195,24 @@ pub fn recurse_idle_subdirs(
                 );
 
                 tree.push(tree_item);
+
+                let mut descendant_groups = groups.clone();
+
+                let group = GroupData::from(
+                    valid_dir.dir_name(),
+                    &valid_dir.source_path,
+                    NavigationItemType::Valid
+                );
+
+                descendant_groups.push(group);
+
+                recurse_idle_subdirs(
+                    depth + 1,
+                    &valid_dir.dirs,
+                    descendant_groups,
+                    invalid_dirs,
+                    tree
+                );
             }
         }
     }
@@ -289,6 +307,24 @@ pub fn recurse_multitrack_subdirs(
                 );
 
                 tree.push(tree_item);
+
+                let mut descendant_groups = groups.clone();
+
+                let group = GroupData::from(
+                    track.dir_name(),
+                    &track.source_path,
+                    NavigationItemType::Track
+                );
+
+                descendant_groups.push(group);
+
+                recurse_idle_subdirs(
+                    depth + 1,
+                    &track.dirs,
+                    descendant_groups,
+                    invalid_dirs,
+                    tree
+                );
             }
         }
     }
