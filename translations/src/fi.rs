@@ -1,3 +1,4 @@
+// SPDX-FileCopyrightText: 2026 Teuvo Väisänen
 // SPDX-FileCopyrightText: 2026 Jukka 'Shrike' Kolehmainen
 // SPDX-FileCopyrightText: 2025 Kari Smolander
 // SPDX-License-Identifier: AGPL-3.0-or-later
@@ -27,6 +28,8 @@ pub const FI: Translations = Translations {
     copy: Reviewed("Kopioi"),
     copy_link: Reviewed("Linkki kopiointiin"),
     cover_image: Reviewed("Kansikuva"),
+    darken: Reviewed("Tummenna"),
+    default_payment_info: Reviewed("Voit käyttää mitä tahansa tämän sivun linkkiä maksamiseen tai lahjoitukseen. Jos mitään ei löydy, ota yhteyttä!"),
     default_unlock_info: Unreviewed("Ladataksesi syötä koodi. Kysy ylläpitäjältä miten sellaisen saa."),
     download: Reviewed("Lataa"),
     download_code_seems_incorrect: Reviewed("Latauskoodi ei ole oikea. Tarkista kirjoitusvirheet."),
@@ -39,15 +42,18 @@ pub const FI: Translations = Translations {
     extras: Reviewed("Extrat"),
     failed: Reviewed("Epäonnistui"),
     feed: Reviewed("Syöte"),
+    hrs: Reviewed("tuntia"),
     image_descriptions: Reviewed("Kuvan Kuvailut"),
     image_descriptions_guide: Reviewed("Miljoonat ihmiset selaavat nettiä ruudunlukuilla näkövamman vuoksi. Ilman tekstimuotoista kuvailua he eivät pysty ymmärtämään kuvia, joten meidän täytyy kuvailla kuvat tekstinä<br><br>Lue faircamp README ymmärtääksesi miten kuvailut voidaan lisätä. Tämä on yksinkertainen ystävällisyyden osoitus.<br><br>Tässä joitakin ohjeita hyvien kuvailujen lisäämiseksi:<br>- Mikä tahansa kuvaus on parempi kuin ilman kuvausta. Älä välitä meneekö kuvailu ihan oikein.<br>- Tee kuvailusta lyhyt. Kirjoita niin paljon kuin tarvitset, mutta pidä kuvailu lyhyenä.<br>- Älä tulkitse. Kuvaile mitä kuvassa on ja mikä on relevanttia ymmärtämiselle. Älä analysoi enempää.<br>- Voit kuvailla värejä siellä missä sillä on merkitystä. Monet ovat menettäneet näkönsä myöhemmin ja ymmärtävät ja arvostavat värejä."),
     image_descriptions_permalink: Reviewed("kuvan-kuvailut"),
     javascript_is_disabled_listen_at_xxx: Reviewed("JavaScript on pois käytöstä - Kuuntele tästä: {link}"),
     javascript_is_disabled_text: Reviewed("JavaScript on pois käytöstä - Jotkut toiminnot eivät ole saatavilla"),
+    lighten: Reviewed("Vaalenna"),
     listen: Reviewed("Kuuntele"),
     loading: Reviewed("Lataa"),
     m3u_playlist: Reviewed("M3U-soittolista"),
     made_or_arranged_payment: Reviewed("Olen maksanut tai järjestänyt maksun"),
+    min: Reviewed("min."),
     missing_image_description_note: Reviewed("Puuttuva kuvan kuvailu<br>Lue lisää"),
     more: Reviewed("Lisää"),
     mute: Reviewed("Mykistä"),
@@ -67,6 +73,7 @@ pub const FI: Translations = Translations {
     purchase_permalink: Reviewed("osta"),
     recommended_format: Reviewed("Suositeltu formaatti"),
     search: Reviewed("Hae"),
+    sec: Reviewed("sek."),
     showing_featured_items: Reviewed("Näyttää esitellyt kappaleet"),
     showing_xxx_results_for_xxx: Reviewed("Näyttää {count} tulosta kyselylle '{query}'"),
     skip_to_main_content: Reviewed("Hyppää yli pääsisältöön"),

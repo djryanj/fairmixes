@@ -139,6 +139,7 @@ luce<br>
 [sknob](https://sknob.fr/)<br>
 [Sunny](https://sny.sh)<br>
 [Synthetist](https://codeberg.org/Synthetist)<br>
+[Teuvo Väisänen](https://teuvovaisanen.fi)<br>
 [themissingcow](https://codeberg.org/themissingcow)<br>
 [thirdwheel](https://codeberg.org/thirdwheel)<br>
 [thurti](https://t3000.uber.space)<br>
