@@ -9,8 +9,8 @@ export component SizableIcon inherits Image {
     in property <float> size: 1;
 
     colorize: color;
-    preferred-height: size * 16px;
-    preferred-width: size * 16px;
+    preferred-height: size * 1rem;
+    preferred-width: size * 1rem;
 }
 
 export component DefaultIcon inherits SizableIcon {
@@ -59,8 +59,8 @@ export component DirIcon inherits Image {
 
     accessible-label: custom_description(type);
     colorize: custom_color(type);
-    preferred-height: 16px;
-    preferred-width: 16px;
+    preferred-height: 1rem;
+    preferred-width: 1rem;
     source: custom_source(type);
 }
 
@@ -71,8 +71,8 @@ export component FoldedIcon inherits Image {
 
     accessible-label: folded ? @tr("Folded") : @tr("Unfolded");
     colorize: EditorColors.f0;
-    preferred-height: 16px;
-    preferred-width: 16px;
+    preferred-height: 0.65rem;
+    preferred-width: 0.65rem;
     source: folded ? @image-url("icons/chevron_right.svg") : @image-url("icons/chevron_down.svg");
 
     TouchArea {
