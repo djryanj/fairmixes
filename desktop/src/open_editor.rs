@@ -60,6 +60,7 @@ use crate::editor_actions::{
     bind_create_release_from_directory,
     bind_create_track,
     bind_delete,
+    bind_dispatch,
     bind_flat_navigation_toggle_folding,
     bind_font_size_callbacks,
     bind_preprocess,
@@ -819,6 +820,12 @@ fn activate_editor_window(
     // Bind de/serialization callbacks in editor
 
     editor_serde::bind(&editor_window);
+
+    // Bind dispatch_shift_tab/dispatch_tab handlers for synthetically
+    // triggering focus moves (used by the navigation to alias Arrow Down/Up
+    // as Tab/Shift+Tab respectively).
+
+    bind_dispatch(&editor_window);
 
     // Bind on_*_toggle_folding handler that is called when the user
     // folds/unfolds things in the navigation sidebar

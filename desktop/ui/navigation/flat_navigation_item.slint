@@ -168,6 +168,10 @@ export component FlatNavigationItem inherits HorizontalLayout {
 
         focus_scope := FocusScope {
             KeyBinding {
+                activated => EditorActions.dispatch_tab();
+                keys: @keys(DownArrow);
+            }
+            KeyBinding {
                 activated => {
                     if item.folding != Folding.Folded {
                         toggle_folding();
@@ -194,6 +198,10 @@ export component FlatNavigationItem inherits HorizontalLayout {
             KeyBinding {
                 activated => toggle_folding();
                 keys: @keys(Space);
+            }
+            KeyBinding {
+                activated => EditorActions.dispatch_shift_tab();
+                keys: @keys(UpArrow);
             }
         }
 

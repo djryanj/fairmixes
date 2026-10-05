@@ -27,14 +27,26 @@ import { VirtualNavigationItem  } from "./virtual_navigation_item.slint";
 component BuildPanel inherits VerticalLayout {
     spacing: 0.5rem;
 
-    HorizontalLayout {
-        spacing: 0.5rem;
+    // TODO: We somehow need to make it possible for the focus to be on
+    // on the build and preview button, while at the same time being able
+    // to intercept an UpArrow key event and use that to move the focus
+    // back up to the navigation items. Various attempts to do this with
+    // a focus scope next to/around the button have so far failed ... (and
+    // also negatively affected the layouting of the button).
+    //
+    // Allows to use Arrow Up keyboard shortcut to move back up into the
+    // navigation items
+    // FocusScope {
+    //     KeyBinding {
+    //         activated => EditorActions.dispatch_shift_tab();
+    //         keys: @keys(UpArrow);
+    //     }
+    // }
 
-        Button {
-            // Build (and preview, without theming widget)
-            clicked => EditorActions.build(true, false);
-            text: @tr("Build and preview site");
-        }
+    Button {
+        // Build (and preview, without theming widget)
+        clicked => EditorActions.build(true, false);
+        text: @tr("Build and preview site");
     }
 }
 
@@ -70,8 +82,16 @@ component HeaderAction inherits Rectangle {
 
     focus_scope := FocusScope {
         KeyBinding {
+            activated => EditorActions.dispatch_tab();
+            keys: @keys(DownArrow);
+        }
+        KeyBinding {
             activated => activated();
             keys: @keys(Return);
+        }
+        KeyBinding {
+            activated => EditorActions.dispatch_shift_tab();
+            keys: @keys(UpArrow);
         }
     }
 
@@ -238,6 +258,7 @@ export component Navigation inherits Rectangle {
                 activated => EditorActions.view_dashboard();
                 active: EditorState.active_view == ViewType.Dashboard;
                 label: @tr("Dashboard");
+                upper_arrow_navigation_boundary: true;
             }
 
             // Button {

@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Simon Repp
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+import { EditorActions } from "editor/editor_actions.slint";
 import { EditorColors } from "editor/editor_colors.slint";
 import { DashboardIcon } from "icons.slint";
 
@@ -9,6 +10,13 @@ export component VirtualNavigationItem inherits HorizontalLayout {
 
     in property <bool> active;
     in property <string> label;
+
+    // Right now we only have one VirtualNavigationItem (Dashboard) where we
+    // override this with true, but when we add more, this will ensure that
+    // all that follow (spatially in the interface) below Dashboard
+    // will (unlike the Dashboard) alias Arrow Up as Shift+Tab to move focus
+    // upwards one virtual navigation item.
+    in property <bool> upper_arrow_navigation_boundary: false;
 
     Rectangle {
         border-radius: 3px;
@@ -29,8 +37,16 @@ export component VirtualNavigationItem inherits HorizontalLayout {
 
         focus_scope := FocusScope {
             KeyBinding {
+                activated => EditorActions.dispatch_tab();
+                keys: @keys(DownArrow);
+            }
+            KeyBinding {
                 activated => activated();
                 keys: @keys(Return);
+            }
+            if !upper_arrow_navigation_boundary : KeyBinding {
+                activated => EditorActions.dispatch_shift_tab();
+                keys: @keys(UpArrow);
             }
         }
 
