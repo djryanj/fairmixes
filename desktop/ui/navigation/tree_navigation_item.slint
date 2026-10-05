@@ -26,8 +26,8 @@ export component TreeNavigationItem inherits HorizontalLayout {
     in property <bool> active;
     in property <TreeNavigationItemData> item;
 
-    function toggle_folded() {
-        EditorActions.tree_navigation_toggle_folded(item.source_path);
+    function toggle_folding() {
+        EditorActions.tree_navigation_toggle_folding(item.source_path);
     }
 
     function view() {
@@ -165,9 +165,12 @@ export component TreeNavigationItem inherits HorizontalLayout {
         }
 
         focus_scope := FocusScope {
-            // TODO: Left arrow should ideally only fold
             KeyBinding {
-                activated => toggle_folded();
+                activated => {
+                    if item.folding != Folding.Folded {
+                        toggle_folding();
+                    }
+                }
                 keys: @keys(LeftArrow);
             }
             KeyBinding {
@@ -178,13 +181,16 @@ export component TreeNavigationItem inherits HorizontalLayout {
                 activated => view();
                 keys: @keys(Return);
             }
-            // TODO: Right arrow should ideally only unfold
             KeyBinding {
-                activated => toggle_folded();
+                activated => {
+                    if item.folding != Folding.Unfolded {
+                        toggle_folding();
+                    }
+                }
                 keys: @keys(RightArrow);
             }
             KeyBinding {
-                activated => toggle_folded();
+                activated => toggle_folding();
                 keys: @keys(Space);
             }
         }
@@ -217,7 +223,7 @@ export component TreeNavigationItem inherits HorizontalLayout {
                 spacing: 0.5rem;
 
                 if item.folding != Folding.Unfoldable : FoldedIcon {
-                    clicked => toggle_folded();
+                    clicked => toggle_folding();
                     folded: item.folding == Folding.Folded;
                 }
 

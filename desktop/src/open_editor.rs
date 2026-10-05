@@ -60,11 +60,11 @@ use crate::editor_actions::{
     bind_create_release_from_directory,
     bind_create_track,
     bind_delete,
-    bind_flat_navigation_toggle_folded,
+    bind_flat_navigation_toggle_folding,
     bind_font_size_callbacks,
     bind_preprocess,
     bind_show_about,
-    bind_tree_navigation_toggle_folded,
+    bind_tree_navigation_toggle_folding,
     bind_view,
     bind_view_dashboard
 };
@@ -820,11 +820,11 @@ fn activate_editor_window(
 
     editor_serde::bind(&editor_window);
 
-    // Bind on_toggle_folded handler that is called when the user
+    // Bind on_*_toggle_folding handler that is called when the user
     // folds/unfolds things in the navigation sidebar
 
-    bind_flat_navigation_toggle_folded(&editor_window);
-    bind_tree_navigation_toggle_folded(&editor_window);
+    bind_flat_navigation_toggle_folding(&editor_window);
+    bind_tree_navigation_toggle_folding(&editor_window);
 
     // Bind on_view handler that is called when we navigate (e.g.) through the
     // site tree
