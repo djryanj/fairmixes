@@ -9,6 +9,7 @@ import { DocsData, OptionData } from "model.slint";
 import { Validation } from "validation.slint";
 
 import { Default } from "./default.slint";
+import { Explainer } from "./explainer.slint";
 import { Header } from "./header.slint";
 
 export enum MultilineFieldValidation {
@@ -19,6 +20,7 @@ export enum MultilineFieldValidation {
 
 export component MultilineField inherits VerticalLayout {
     in property <DocsData> docs;
+    in property <string> explainer;
     in property <string> label;
     in property <bool> large;
     in property <OptionData> option;
@@ -276,5 +278,9 @@ export component MultilineField inherits VerticalLayout {
                 );
             }
         }
+    }
+
+    if !explainer.is-empty : Explainer {
+        text: explainer;
     }
 }

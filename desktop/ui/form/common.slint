@@ -37,7 +37,8 @@ export component DownloadAccess inherits Select {
 }
 
 export component CopyLink inherits Select {
-    label: @tr("Copy Link (Dedicated button to let users copy the URL)");
+    explainer: @tr("Whether to show a dedicated button that lets visitors copy the page URL");
+    label: @tr("Copy Link");
 
     option_labels: [
         @tr("Enabled"),
@@ -146,6 +147,7 @@ export component ExtrasLabel inherits Field {
 export component Feeds inherits PresetOrCustomSelection {
     custom_labels: Globals.feed_types.labels;
     custom_values: Globals.feed_types.values;
+    explainer: @tr("Note that feeds can only be generated when the public site address is set");
     label: @tr("Feeds");
 
     preset_labels: [
@@ -197,14 +199,15 @@ export component M3UPlaylist inherits Select {
     ];
 }
 
-// TODO: (Conditionally) hint at markdown support where applicable
 export component More inherits MultilineField {
+    explainer: @tr("You can use Markdown syntax for links, bold text, etc.");
     label: @tr("More");
     large: true;
 }
 
 export component MoreLabel inherits Field {
-    label: @tr("More-Label (Label for additional content)");
+    explainer: @tr("Displayed on buttons and links that take visitors to the More section");
+    label: @tr("More-Label");
 }
 
 export component Numbering inherits Select {
@@ -274,6 +277,7 @@ export component Order inherits Select {
 }
 
 export component PlatformIntegration inherits Select {
+    explainer: @tr("Link preview and/or embedded audio player when the page is being linked to on a platform");
     label: @tr("Platform Integration");
 
     option_labels: [
@@ -299,6 +303,7 @@ export component PaymentInfo inherits MultilineField {
 }
 
 export component Permalink inherits Field {
+    explainer: @tr("The last, unique part of the page address, for instance 'self-titled' in https://example.com/self-titled");
     label: @tr("Permalink");
     validation: FieldValidation.Permalink;
 }
@@ -374,6 +379,7 @@ export component StreamingQuality inherits Select {
 }
 
 export component Synopsis inherits MultilineField {
+    explainer: @tr("Plaintext, maximum 256 characters");
     label: @tr("Synopsis");
     validation: MultilineFieldValidation.Synopsis;
 }

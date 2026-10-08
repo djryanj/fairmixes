@@ -7,12 +7,14 @@ import { Globals } from "globals.slint";
 import { DocsData, OptionData } from "model.slint";
 
 import { Default } from "./default.slint";
+import { Explainer } from "./explainer.slint";
 import { Header } from "./header.slint";
 
 export component PresetOrCustomSelection inherits VerticalLayout {
     in property <[string]> custom_labels;
     in property <[string]> custom_values;
     in property <DocsData> docs;
+    in property <string> explainer;
     in property <string> label;
     in property <OptionData> option;
     in property <[string]> preset_labels;
@@ -255,5 +257,9 @@ export component PresetOrCustomSelection inherits VerticalLayout {
                 );
             }
         }
+    }
+
+    if !explainer.is-empty : Explainer {
+        text: explainer;
     }
 }
