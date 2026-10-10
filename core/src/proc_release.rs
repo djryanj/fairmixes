@@ -7,6 +7,7 @@ use chrono::NaiveDate;
 use serde::{Deserialize, Serialize};
 
 use crate::{
+    Asc,
     ProcMultitrack,
     ProcTheme,
     ProcTrack,
@@ -20,19 +21,15 @@ pub enum ProcRelease {
 }
 
 impl ProcRelease {
-    pub fn cmp_released_then_title(
+    pub fn cmp_released_desc_then_title_asc(
         a: &ProcRelease,
-        b: &ProcRelease,
-        direction: SortDirection
+        b: &ProcRelease
     ) -> Ordering {
         match (a.released(), b.released()) {
-            (Some(a_released), Some(b_released)) => {
-                let ordering = a_released.cmp(&b_released);
-                direction.orient(ordering)
-            }
+            (Some(a_released), Some(b_released)) => b_released.cmp(&a_released),
             (Some(_), None) => Ordering::Less,
             (None, Some(_)) => Ordering::Greater,
-            (None, None) => ProcRelease::cmp_title(a, b, direction)
+            (None, None) => ProcRelease::cmp_title(a, b, Asc)
         }
     }
 

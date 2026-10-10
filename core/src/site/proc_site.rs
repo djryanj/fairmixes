@@ -6,7 +6,6 @@ use std::path::PathBuf;
 use serde::{Deserialize, Serialize};
 
 use crate::{
-    Asc,
     DownloadAccessBundle,
     Feeds,
     Link,
@@ -410,7 +409,7 @@ impl ProcSite {
             .filter(|release| release.featured())
             .collect::<Vec<_>>();
 
-        featured_releases.sort_by(|a, b| ProcRelease::cmp_released_then_title(a, b, Asc));
+        featured_releases.sort_by(|a, b| ProcRelease::cmp_released_desc_then_title_asc(a, b));
 
         featured_releases
     }
@@ -516,11 +515,14 @@ impl ProcSite {
             }
         }
 
-        public_releases.sort_by(|a, b| ProcRelease::cmp_released_then_title(a, b, Asc));
+        public_releases.sort_by(|a, b| ProcRelease::cmp_released_desc_then_title_asc(a, b));
 
         public_releases
     }
 
+    /// At this point "release order" is statically defined as:
+    /// - First all releases with release date, going from most recent to oldest
+    /// - Then all remaining releases sorted alphabetically ascending by title
     pub fn public_releases_in_release_order<'a>(
         &'a self
     ) -> Vec<&'a ProcRelease> {
@@ -541,7 +543,7 @@ impl ProcSite {
             }
         }
 
-        public_releases.sort_by(|a, b| ProcRelease::cmp_released_then_title(a, b, Asc));
+        public_releases.sort_by(|a, b| ProcRelease::cmp_released_desc_then_title_asc(a, b));
 
         public_releases
     }

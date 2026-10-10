@@ -26,7 +26,7 @@ impl SortDirection {
     }
 
     /// Any comparison in rust defaults to ascending order, hence this this is
-    /// also the way in which all comparisons in Hyper 8 are implemented.
+    /// also the way in which all comparisons in Faircamp are implemented.
     /// Consequently, we can take the result of any of our comparisons and
     /// either leave it untouched (Asc) or reverse it (Desc). This is what
     /// orient() is for, used at the end of each of our cmp_* functions.

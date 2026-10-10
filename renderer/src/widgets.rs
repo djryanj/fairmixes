@@ -671,7 +671,6 @@ pub fn releases(
 ) -> String {
     releases_presorted
         .iter()
-        .rev()
         .map(|release| {
             match release {
                 ProcRelease::Multitrack(multitrack) => {
