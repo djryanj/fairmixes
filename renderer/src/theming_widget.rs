@@ -58,7 +58,7 @@ pub fn theming_widget(
     let light_theme_params = ThemeBase::Light.params().print_js("LIGHT_THEME");
 
     let mut script = formatdoc!(r#"
-        const BUILD_OPTIONS = {{
+        const BUILD_SETTINGS = {{
             buildInvocationTime: '{build_invocation_time}',
             dark: {dark},
             light: {light},

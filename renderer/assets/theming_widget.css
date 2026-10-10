@@ -63,17 +63,6 @@
     position: relative;
     top: -1rem;
 }
-.theming_widget .option {
-    align-items: center;
-    display: flex;
-    column-gap: .5rem;
-}
-.theming_widget .option input {
-    max-width: 8rem;
-    min-width: 4rem;
-}
-.theming_widget .option .label { width: 8rem; }
-.theming_widget .option .value { width: 6rem; }
 .theming_widget .palette {
     display: flex;
     font-size: .8rem;
@@ -101,6 +90,17 @@
     top: 50%;
     transform: translate(-50%, -50%);
 }
+.theming_widget .setting {
+    align-items: center;
+    display: flex;
+    column-gap: .5rem;
+}
+.theming_widget .setting input {
+    max-width: 8rem;
+    min-width: 4rem;
+}
+.theming_widget .setting .label { width: 8rem; }
+.theming_widget .setting .value { width: 6rem; }
 .theming_widget textarea {
     background: var(--f1-veil);
     border: 0;

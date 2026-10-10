@@ -45,7 +45,7 @@ if (supportedColorSchemes === 'dark' || supportedColorSchemes === 'light') {
     };
 }
 
-const OPTIONS_MAP = {
+const SETTINGS_MAP = {
     accentBrightening: {
         defaultValue: 50,
         key: 'accent_brightening',
@@ -102,14 +102,14 @@ const OPTIONS_MAP = {
     }
 };
 
-const OPTIONS = [
-    OPTIONS_MAP.accentBrightening,
-    OPTIONS_MAP.accentChroma,
-    OPTIONS_MAP.accentHue,
-    OPTIONS_MAP.backgroundAlpha,
-    OPTIONS_MAP.baseChroma,
-    OPTIONS_MAP.baseHue,
-    OPTIONS_MAP.dynamicRange
+const SETTINGS = [
+    SETTINGS_MAP.accentBrightening,
+    SETTINGS_MAP.accentChroma,
+    SETTINGS_MAP.accentHue,
+    SETTINGS_MAP.backgroundAlpha,
+    SETTINGS_MAP.baseChroma,
+    SETTINGS_MAP.baseHue,
+    SETTINGS_MAP.dynamicRange
 ];
 
 // We persist and retrieve custom theme configurations in the theming widget
@@ -120,7 +120,7 @@ const OPTIONS = [
 // artist page, that artist page's theme can be seperately experimented
 // with – the theming widget will store modifications for both themes
 // separately, and retrieve the right one for the current page.
-const storageKey = `FAIRCAMP_THEMING_WIDGET_${BUILD_OPTIONS.stylesheetFilename}`;
+const storageKey = `FAIRCAMP_THEMING_WIDGET_${BUILD_SETTINGS.stylesheetFilename}`;
 
 const snapshotJson = window.localStorage.getItem(storageKey);
 const snapshot = snapshotJson ? JSON.parse(snapshotJson) : null;
@@ -128,18 +128,18 @@ const snapshot = snapshotJson ? JSON.parse(snapshotJson) : null;
 // Every time a new build is made, all snapshots of the theming widget are
 // discarded, and build time is the marker to determine a new build has
 // happened.
-if (snapshot && snapshot.buildInvocationTime === BUILD_OPTIONS.buildInvocationTime) {
-    for (const option of OPTIONS) {
-        option.value = {
-            dark: snapshot.dark[option.key],
-            light: snapshot.light[option.key],
+if (snapshot && snapshot.buildInvocationTime === BUILD_SETTINGS.buildInvocationTime) {
+    for (const setting of SETTINGS) {
+        setting.value = {
+            dark: snapshot.dark[setting.key],
+            light: snapshot.light[setting.key],
         };
     }
 } else {
-    for (const option of OPTIONS) {
-        option.value = {
-            dark: BUILD_OPTIONS.dark[option.key],
-            light: BUILD_OPTIONS.light[option.key],
+    for (const setting of SETTINGS) {
+        setting.value = {
+            dark: BUILD_SETTINGS.dark[setting.key],
+            light: BUILD_SETTINGS.light[setting.key],
         };
     }
 }
@@ -153,16 +153,16 @@ function persistDebounced() {
             const dark = {};
             const light = {};
 
-            for (const option of OPTIONS) {
-                dark[option.key] = option.value.dark;
-                light[option.key] = option.value.light;
+            for (const setting of SETTINGS) {
+                dark[setting.key] = setting.value.dark;
+                light[setting.key] = setting.value.light;
             }
 
             const snapshot = {
-                buildInvocationTime: BUILD_OPTIONS.buildInvocationTime,
+                buildInvocationTime: BUILD_SETTINGS.buildInvocationTime,
                 dark,
                 light,
-                stylesheetFilename: BUILD_OPTIONS.stylesheetFilename
+                stylesheetFilename: BUILD_SETTINGS.stylesheetFilename
             };
 
             persistTimeout = null;
@@ -215,13 +215,13 @@ function pickFromRange(percent, range) {
 function updateCssVariables() {
     const themeParams = theme === 'dark' ? DARK_THEME : LIGHT_THEME;
 
-    const accentBrightening = OPTIONS_MAP.accentBrightening.value[theme];
-    const accentChroma = OPTIONS_MAP.accentChroma.value[theme];
-    const accentHue = OPTIONS_MAP.accentHue.value[theme];
-    const backgroundAlpha = OPTIONS_MAP.backgroundAlpha.value[theme];
-    const baseChroma = OPTIONS_MAP.baseChroma.value[theme];
-    const baseHue = OPTIONS_MAP.baseHue.value[theme];
-    const dynamicRange = OPTIONS_MAP.dynamicRange.value[theme];
+    const accentBrightening = SETTINGS_MAP.accentBrightening.value[theme];
+    const accentChroma = SETTINGS_MAP.accentChroma.value[theme];
+    const accentHue = SETTINGS_MAP.accentHue.value[theme];
+    const backgroundAlpha = SETTINGS_MAP.backgroundAlpha.value[theme];
+    const baseChroma = SETTINGS_MAP.baseChroma.value[theme];
+    const baseHue = SETTINGS_MAP.baseHue.value[theme];
+    const dynamicRange = SETTINGS_MAP.dynamicRange.value[theme];
 
     const {
         bAccLRange,
@@ -304,11 +304,17 @@ function updateCssVariables() {
 }
 
 function updateSettings() {
-    for (const option of OPTIONS) {
-        const { defaultValue, unit, value } = option;
+    for (const setting of SETTINGS) {
+        const { defaultValue, unit } = setting;
 
-        option.input.value = value[theme] ?? option.input.min;
-        option.spanValue.textContent = `${value[theme] ?? 'None'}${value[theme] !== null && unit ? unit : ''}${value[theme] === defaultValue ? ' (Default)' : ''}`;
+        const value = setting.value[theme];
+
+        setting.input.value = value ?? setting.input.min;
+
+        const defaultLabel = value === defaultValue ? ' (Default)' : '';
+        const unitLabel = value !== null && unit ? unit : '';
+
+        setting.spanValue.textContent = `${value ?? 'None'}${unitLabel}${defaultLabel}`;
     }
 }
 
@@ -322,30 +328,55 @@ function updateState(includeSettings = false) {
 }
 
 function updateTextarea() {
-    const customized = OPTIONS
-        .filter(option => option.value[theme] !== option.defaultValue);
+    let dark = [];
+    let light = [];
 
-    let message = '';
+    for (const setting of SETTINGS) {
+        if (setting.value.dark !== setting.defaultValue) {
+            dark.push(`${setting.key} = ${setting.value.dark}`);
+        }
 
-    if (customized.length === 0) {
-        message += 'Tip:\n'
-        message += '- Middle-click a slider to reset its value\n'
-        message += '- Middle-click this text area to toggle advanced tooling\n'
-    } else {
-        message += '> Copy these customizations to a manifest\n';
-        message += `theme.${theme}:\n`
-        message += customized.map(option => `${option.key} = ${option.value[theme]}`).join('\n');
+        if (setting.value.light !== setting.defaultValue) {
+            light.push(`${setting.key} = ${setting.value.light}`);
+        }
     }
 
-    customizations.value = message;
+    let content = '';
+
+    if (dark.length > 0) {
+        content += 'theme.dark:\n';
+        content += dark.join('\n');
+        content += '\n\n';
+    }
+
+    if (light.length > 0) {
+        content += 'theme.light:\n';
+        content += light.join('\n');
+        content += '\n\n';
+    }
+
+    if (content.length === 0) {
+        content += 'Tip:\n'
+        content += '- Middle-click a slider to reset its value\n'
+        content += '- Middle-click this text area to toggle advanced tooling\n'
+    } else {
+        content = `> Copy these customizations to a manifest\n\n${content}`;
+    }
+
+    customizations.value = content;
 }
 
-for (const option of OPTIONS) {
-    const { defaultValue, label, key, range, tooltip, unit, value } = option;
+for (const setting of SETTINGS) {
+    const { defaultValue, label, key, range, tooltip, unit } = setting;
 
-    // Access through option.value (rather than value directly) is
-    // intentional (due to later evaluation context of this function)
-    const valueLabel = () => `${option.value[theme] ?? 'None'}${option.value[theme] !== null && unit ? unit : ''}${option.value[theme] === defaultValue ? ' (Default)' : ''}`;
+    const valueLabel = () => {
+        const value = setting.value[theme];
+
+        const defaultLabel = value === defaultValue ? ' (Default)' : '';
+        const unitLabel = value !== null && unit ? unit : '';
+
+        return `${value ?? 'None'}${unitLabel}${defaultLabel}`;
+    };
 
     const spanValue = document.createElement('span');
 
@@ -359,15 +390,15 @@ for (const option of OPTIONS) {
     input.title = tooltip;
     input.type = 'range';
 
-    input.value = value[theme] ?? input.min;
+    input.value = setting.value[theme] ?? input.min;
 
     input.addEventListener('mousedown', event => {
         // Middle click
         if (event.button === 1) {
             event.preventDefault();
-            option.value[theme] = defaultValue;
+            setting.value[theme] = defaultValue;
 
-            input.value = option.value[theme] ?? input.min;
+            input.value = defaultValue ?? input.min;
 
             updateState();
 
@@ -379,9 +410,9 @@ for (const option of OPTIONS) {
 
     input.addEventListener('input', () => {
         if (input.valueAsNumber < range[0]) {
-            option.value[theme] = null;
+            setting.value[theme] = null;
         } else {
-            option.value[theme] = input.valueAsNumber;
+            setting.value[theme] = input.valueAsNumber;
         }
 
         updateState();
@@ -399,7 +430,7 @@ for (const option of OPTIONS) {
 
     const div = document.createElement('div');
 
-    div.classList.add('option');
+    div.classList.add('setting');
     div.dataset.name = key;
     div.appendChild(spanLabel);
     div.appendChild(input);
@@ -407,8 +438,8 @@ for (const option of OPTIONS) {
 
     document.querySelector('.theming_widget .controls').appendChild(div);
 
-    option.input = input;
-    option.spanValue = spanValue;
+    setting.input = input;
+    setting.spanValue = spanValue;
 }
 
 updateState();
