@@ -84,7 +84,16 @@ impl HeuristicFilenameMeta {
                         return false;
                     }
 
-                    let number = file_name[..split_index].parse::<u16>().unwrap();
+                    let number = match file_name[..split_index].parse::<u16>() {
+                        Ok(number) => number,
+                        Err(_) => {
+                            // Parsing fails when the number overflows the range of the u16
+                            // type (0-65535). In this case we assume that we're not dealing
+                            // with a track number.
+                            return false;
+                        }
+                    };
+
                     let remainder = file_name[split_index..].to_string();
 
                     let split_filename = SplitFileName {
