@@ -51,6 +51,55 @@ export component EditorWindow inherits Window {
             title: @tr("Site");
 
             MenuItem {
+                activated => EditorActions.create_release_from_directory("");
+                title: @tr("Create release from directory");
+            }
+
+            MenuItem {
+                activated => {
+                    EditorState.navigation_prompt.mode = NavigationPromptMode.CreateReleaseFromAudioFiles;
+                    EditorState.navigation_prompt.source_path = "";
+                }
+                title: @tr("Create release from audio file(s)");
+            }
+
+            MenuSeparator {}
+
+            MenuItem {
+                activated => {
+                    EditorState.navigation_prompt.mode = NavigationPromptMode.CreateArtist;
+                    EditorState.navigation_prompt.source_path = "";
+                }
+                title: @tr("Create artist");
+            }
+
+            MenuItem {
+                activated => {
+                    EditorState.navigation_prompt.mode = NavigationPromptMode.CreateCatalog;
+                    EditorState.navigation_prompt.source_path = "";
+                }
+                title: @tr("Create catalog");
+            }
+
+            MenuItem {
+                activated => {
+                    EditorState.navigation_prompt.mode = NavigationPromptMode.CreateMultitrack;
+                    EditorState.navigation_prompt.source_path = "";
+                }
+                title: @tr("Create multitrack release");
+            }
+
+            MenuItem {
+                activated => {
+                    EditorState.navigation_prompt.mode = NavigationPromptMode.CreateTrack;
+                    EditorState.navigation_prompt.source_path = "";
+                }
+                title: @tr("Create track release");
+            }
+
+            MenuSeparator {}
+
+            MenuItem {
                 activated => EditorActions.open_build_dir();
                 title: @tr("Open build directory");
             }
