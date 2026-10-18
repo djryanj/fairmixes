@@ -45,11 +45,11 @@ export component TreeNavigationItem inherits HorizontalLayout {
         property <bool> highlighted: focus_scope.has-focus || touch_area.has-hover;
 
         states [
-            highlighted when active: {
-                background: EditorColors.b2;
+            highlighted when active && !highlighted : {
+                background: EditorColors.f0.with-alpha(0.04);
             }
-            hovered when !active && highlighted: {
-                background: EditorColors.b1;
+            hovered when highlighted: {
+                background: EditorColors.f0.with-alpha(0.06);
             }
         ]
 
