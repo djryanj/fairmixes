@@ -5,7 +5,7 @@ use std::fs;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::sync::mpsc;
-use std::sync::mpsc::Receiver;
+use std::sync::mpsc::{Receiver, RecvTimeoutError};
 use std::thread;
 use std::time::{Duration, Instant};
 
@@ -209,14 +209,37 @@ fn manifest_noop(
 pub fn watch(
     gui_context: Arc<GuiContext>,
     watcher_bypass_receiver: Receiver<WatcherBypass>
-) {
+) -> Result<(), String> {
+    // Watcher initialization happens async in a new thread, so we use a
+    // channel to communicate success/failure between the thread and this
+    // function
+    let (feedback_sender, feedback_receiver) = mpsc::channel();
+
     thread::spawn(move || {
-        let (sender, receiver) = mpsc::channel();
+        // Over this channel we receive filesystem watch events from notify
+        let (watcher_sender, watcher_receiver) = mpsc::channel();
 
         let context = &gui_context.context;
 
-        let mut watcher = RecommendedWatcher::new(sender, Config::default()).unwrap();
-        watcher.watch(&context.site_dir, RecursiveMode::Recursive).unwrap();
+        let mut watcher = match RecommendedWatcher::new(watcher_sender, Config::default()) {
+            Ok(watcher) => watcher,
+            Err(err) => {
+                let message = format!("Could not initialize watcher:\n{err}");
+                feedback_sender.send(Err(message)).unwrap();
+                return;
+            }
+        };
+
+        if let Err(err) = watcher.watch(&context.site_dir, RecursiveMode::Recursive) {
+            let message = format!("Could not start watching the site directory:\n{err}");
+            feedback_sender.send(Err(message)).unwrap();
+            return;
+        }
+
+        // Report back to the function that initializes the watcher thread
+        // that everything was initialized successfully, it can stop blocking
+        // and report success to its caller.
+        feedback_sender.send(Ok(())).unwrap();
 
         let mut last_change = Instant::now();
         let mut queue: Vec<PathBuf> = Vec::new();
@@ -250,65 +273,77 @@ pub fn watch(
             // Prune expired bypasses
             bypasses.retain(|bypass| !bypass.expired());
 
-            if let Ok(received) = receiver.recv_timeout(POLLING_INTERVAL) {
-                match received {
-                    Ok(event) => {
-                        // Handle means we always perform an update in response to the event.
-                        // Check means we perform a check (currently only for manifests) to
-                        // determine if an actual change has taken place, and only perform an
-                        // update if that is the case.
-                        enum Action {
-                            Check,
-                            Handle
+            match watcher_receiver.recv_timeout(POLLING_INTERVAL) {
+                Ok(received) => {
+                    match received {
+                        Ok(event) => {
+                            // Handle means we always perform an update in response to the event.
+                            // Check means we perform a check (currently only for manifests) to
+                            // determine if an actual change has taken place, and only perform an
+                            // update if that is the case.
+                            enum Action {
+                                Check,
+                                Handle
+                            }
+
+                            let action_option = match event.kind {
+                                EventKind::Any |
+                                EventKind::Create(_) |
+                                EventKind::Remove(_) => Some(Action::Handle),
+                                EventKind::Modify(_) => Some(Action::Check),
+                                EventKind::Access(_) |
+                                EventKind::Other => None,
+                            };
+
+                            if let Some(action) = action_option {
+                                while let Ok(bypass) = watcher_bypass_receiver.try_recv() {
+                                    bypasses.push(bypass);
+                                }
+
+                                for path in &event.paths {
+                                    // Discard hidden directories and files
+                                    if path.iter().any(|component| component.to_string_lossy().starts_with('.')) {
+                                        continue
+                                    }
+
+                                    // Discard no-op changes to manifests. (When we write to a manifest from the
+                                    // graphical user interface, this registers as a file change with the watcher,
+                                    // however there is nothing to update in this case - and we can detect this
+                                    // because before writing to disk we store the updated manifest content in memory
+                                    // and can do a no-op check against this)
+                                    if matches!(action, Action::Check) && manifest_noop(&gui_context, path) {
+                                        continue;
+                                    }
+
+                                    // Discard path that has been queued for a bypass (e.g. we
+                                    // just programmatically created an artist, then we register a bypass
+                                    // for the new directory because we already manually added it to
+                                    // the site tree - it would be a noop to process it).
+                                    if bypasses.iter_mut().any(|bypass| bypass.apply(path)) {
+                                        continue;
+                                    }
+
+                                    // If it's a file (e.g. a manifest, audio file, image file) we update the containing folder.
+                                    // If it's a folder (e.g. an artist or track directory) we update the containing folder.
+                                    // In short, we always update the containing (parent) folder.
+                                    if let Some(parent) = path.parent() {
+                                        queue_push(&mut last_change, parent, &mut queue);
+                                    }
+                                }
+                            }
                         }
-
-                        let action_option = match event.kind {
-                            EventKind::Any |
-                            EventKind::Create(_) |
-                            EventKind::Remove(_) => Some(Action::Handle),
-                            EventKind::Modify(_) => Some(Action::Check),
-                            EventKind::Access(_) |
-                            EventKind::Other => None,
-                        };
-
-                        if let Some(action) = action_option {
-                            while let Ok(bypass) = watcher_bypass_receiver.try_recv() {
-                                bypasses.push(bypass);
-                            }
-
-                            for path in &event.paths {
-                                // Discard hidden directories and files
-                                if path.iter().any(|component| component.to_string_lossy().starts_with('.')) {
-                                    continue
-                                }
-
-                                // Discard no-op changes to manifests. (When we write to a manifest from the
-                                // graphical user interface, this registers as a file change with the watcher,
-                                // however there is nothing to update in this case - and we can detect this
-                                // because before writing to disk we store the updated manifest content in memory
-                                // and can do a no-op check against this)
-                                if matches!(action, Action::Check) && manifest_noop(&gui_context, path) {
-                                    continue;
-                                }
-
-                                // Discard path that has been queued for a bypass (e.g. we
-                                // just programmatically created an artist, then we register a bypass
-                                // for the new directory because we already manually added it to
-                                // the site tree - it would be a noop to process it).
-                                if bypasses.iter_mut().any(|bypass| bypass.apply(path)) {
-                                    continue;
-                                }
-
-                                // If it's a file (e.g. a manifest, audio file, image file) we update the containing folder.
-                                // If it's a folder (e.g. an artist or track directory) we update the containing folder.
-                                // In short, we always update the containing (parent) folder.
-                                if let Some(parent) = path.parent() {
-                                    queue_push(&mut last_change, parent, &mut queue);
-                                }
-                            }
+                        Err(err) => eprintln!("watch error: {err:?}")
+                    }
+                }
+                Err(err) => {
+                    match err {
+                        RecvTimeoutError::Disconnected => {
+                            eprintln!("Error: The event sender of our notify watcher has disconnected");
+                        }
+                        RecvTimeoutError::Timeout => {
+                            // Perfectly fine, just means we didn't receive any watcher events
                         }
                     }
-                    Err(err) => eprintln!("watch error: {err:?}")
                 }
             }
 
@@ -325,4 +360,9 @@ pub fn watch(
             }
         }
     });
+
+    // The thread in which the watcher runs returns a single value over the
+    // feedback channel – either Ok(()) for success or Err(String) containing
+    // a watcher initialization error
+    feedback_receiver.recv().unwrap()
 }

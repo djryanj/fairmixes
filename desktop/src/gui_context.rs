@@ -61,11 +61,12 @@ impl GuiContext {
     // that a modified or newly created file/directory (the passed path) does
     // not trigger a (noop) update
     pub fn bypass_watcher(&self, path: PathBuf) {
-        let watcher_bypass = WatcherBypass::new(path);
+        let watcher_bypass = WatcherBypass::new(path.clone());
 
-        self.watcher_bypass_sender
-            .send(watcher_bypass)
-            .unwrap();
+        if let Err(err) = self.watcher_bypass_sender.send(watcher_bypass) {
+            let path_display = path.display();
+            eprintln!("Watcher bypass for {path_display} could not be sent to the watcher thread.\n{err}");
+        }
     }
 
     /// Get the object at the given source_path (artist, catalog, etc.,

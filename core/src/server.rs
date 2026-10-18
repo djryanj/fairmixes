@@ -4,7 +4,7 @@
 
 use std::net::IpAddr;
 use std::path::{Path, PathBuf};
-use std::sync::mpsc::channel;
+use std::sync::mpsc;
 use std::thread;
 
 use actix_files::Files;
@@ -27,7 +27,10 @@ pub async fn serve_preview(
 ) -> Result<String, String> {
     let ip = ip_requested.unwrap_or(DEFAULT_IP);
 
-    let (sender, receiver) = channel();
+    // Server initialization happens async in a new thread, so we use a
+    // channel to communicate success/failure between the thread and this
+    // function
+    let (sender, receiver) = mpsc::channel();
 
     let build_dir = build_dir.to_path_buf();
 

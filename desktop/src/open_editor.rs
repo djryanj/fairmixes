@@ -223,7 +223,19 @@ fn activate_editor_window(
 
     let gui_context = Arc::new(gui_context);
 
-    watch(Arc::clone(&gui_context), watcher_bypass_receiver);
+    if let Err(err) = watch(Arc::clone(&gui_context), watcher_bypass_receiver) {
+        let message = formatdoc!("
+            The filesystem watcher could not be started. Any updates to the
+            site directory you make directly on disk (e.g. using your file
+            browser or text editor) will not be registered by the graphical
+            editor. You are very welcome to report this issue in the
+            project's issue tracker (error details are included below).
+
+            {err}
+        ");
+
+        popup::spawn_from_slint_thread(message);
+    }
 
     let site_title = site.forced_title(&gui_context.context);
 
