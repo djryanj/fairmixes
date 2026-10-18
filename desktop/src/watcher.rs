@@ -323,12 +323,22 @@ pub fn watch(
                                         continue;
                                     }
 
-                                    // If it's a file (e.g. a manifest, audio file, image file) we update the containing folder.
-                                    // If it's a folder (e.g. an artist or track directory) we update the containing folder.
-                                    // In short, we always update the containing (parent) folder.
-                                    if let Some(parent) = path.parent() {
-                                        queue_push(&mut last_change, parent, &mut queue);
-                                    }
+                                    let update_path = if path == &gui_context.context.site_dir {
+                                        // The event was triggered for the site directory itself, so
+                                        // we directly pass the path
+                                       path
+                                    } else {
+                                        // The event was triggered for a child of the site
+                                        // directory (at any depth). If it's a file (e.g. a
+                                        // manifest, audio file, image file) we update the
+                                        // containing folder. If it's a folder (e.g. an artist or
+                                        // track directory) we update the containing folder. In
+                                        // short, we always update the containing (parent) folder
+                                        // here.
+                                        path.parent().unwrap()
+                                    };
+
+                                    queue_push(&mut last_change, update_path, &mut queue);
                                 }
                             }
                         }

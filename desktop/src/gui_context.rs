@@ -202,7 +202,8 @@ impl GuiContext {
         Err(UpdateError::NotFound)
     }
 
-    // We expect a folder here always (as passed path).
+    /// We expect a folder here always (as passed path). This can be the site
+    /// directory itself, or any folder contained inside at any depth.
     pub fn update_from_filesystem(&self, path: PathBuf) {
         // TODO: With the change from source_dir to source_path we can eventually,
         // slowly look into migrating to more granular updates, e.g. just re-reading
