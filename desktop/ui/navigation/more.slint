@@ -1,0 +1,54 @@
+// SPDX-FileCopyrightText: 2026 Simon Repp
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+import { EditorColors } from "editor/editor_colors.slint";
+import { MoreIcon } from "icons.slint";
+
+export component More inherits Rectangle {
+    callback activated(by_pointer: bool);
+
+    in property <bool> featured;
+    property <bool> highlighted: focus_scope.has-focus || touch_area.has-hover;
+
+    accessible-action-default => activated(false);
+    accessible-role: button;
+    background: highlighted ? EditorColors.f0.with-alpha(0.06) : transparent;
+    border-radius: 3px;
+
+    HorizontalLayout {
+        padding-left: 0.2rem;
+        padding-right: 0.2rem;
+
+        MoreIcon {
+            states [
+                featured when !featured && !highlighted : {
+                    opacity: 0;
+                }
+                featured when featured && !highlighted : {
+                    color: EditorColors.f2;
+                }
+                hovered when highlighted: {
+                    color: EditorColors.f0;
+                }
+            ]
+        }
+    }
+
+    focus_scope := FocusScope {
+        // TODO: It would be preferable for this to be keyboard-accessible too,
+        // but right now this severely conflicts with our current implementation
+        // for navigating the navigation with the arrow keys (which uses
+        // synthetic Tab key events to go to the next element rather than having
+        // direct control)
+        enabled: false;
+
+        KeyBinding {
+            activated => activated(false);
+            keys: @keys(Return);
+        }
+    }
+
+    touch_area := TouchArea {
+        clicked => activated(true);
+    }
+}

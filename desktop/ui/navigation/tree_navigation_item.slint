@@ -22,6 +22,8 @@ import {
     TreeNavigationItemData
 } from "model.slint";
 
+import { More } from "./more.slint";
+
 export component TreeNavigationItem inherits HorizontalLayout {
     in property <bool> active;
     in property <TreeNavigationItemData> item;
@@ -262,6 +264,24 @@ export component TreeNavigationItem inherits HorizontalLayout {
                 if item.homepage : HomepageIcon { }
                 if item.offline : OfflineIcon { }
                 if item.unlisted : UnlistedIcon { }
+            }
+
+            HorizontalLayout {
+                padding-right: 0.5rem;
+
+                More {
+                    activated(by_pointer) => {
+                        if by_pointer {
+                            context_menu_area.show({
+                                x: touch_area.mouse-x,
+                                y: touch_area.mouse-y
+                            })
+                        } else {
+                            context_menu_area.show({ x: 1rem, y: 1rem });
+                        }
+                    }
+                    featured: touch_area.has-hover;
+                }
             }
         }
     }

@@ -23,6 +23,7 @@ import {
 } from "model.slint";
 
 import { Group } from "./group.slint";
+import { More } from "./more.slint";
 
 export component FlatNavigationItem inherits HorizontalLayout {
     in property <bool> active;
@@ -266,11 +267,30 @@ export component FlatNavigationItem inherits HorizontalLayout {
                 if item.unlisted : UnlistedIcon { }
             }
 
-            if item.groups.length > 0 : HorizontalLayout {
-                spacing: 0.25rem;
+            HorizontalLayout {
+                padding-right: 0.5rem;
+                spacing: 0.5rem;
 
-                for group in item.groups : Group {
-                    group: group;
+                if item.groups.length > 0 : HorizontalLayout {
+                    spacing: 0.25rem;
+
+                    for group in item.groups : Group {
+                        group: group;
+                    }
+                }
+
+                More {
+                    activated(by_pointer) => {
+                        if by_pointer {
+                            context_menu_area.show({
+                                x: touch_area.mouse-x,
+                                y: touch_area.mouse-y
+                            })
+                        } else {
+                            context_menu_area.show({ x: 1rem, y: 1rem });
+                        }
+                    }
+                    featured: touch_area.has-hover;
                 }
             }
         }
