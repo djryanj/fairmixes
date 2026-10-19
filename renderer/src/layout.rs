@@ -449,7 +449,7 @@ impl Layout {
                         </main>
                         <footer>
                             <span>
-                                <a href="{root_prefix}">{site_title}</a>
+                                <a href="{root_prefix}.{index_suffix}">{site_title}</a>
                                 {browse_button_footer}
                                 {theme_toggle}
                             </span>
