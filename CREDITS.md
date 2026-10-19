@@ -31,6 +31,7 @@ Thanks everyone for your support.
 [Ayman Hamad](https://social.anartist.org/@aymanhamad)<br>
 [Baggypants](https://codeberg.org/Baggypants)<br>
 [bran(...)pos](https://www.soundcrack.net/)<br>
+Camila Geirinhas<br>
 [Christian Pacaud](https://www.christianpacaud.com/)<br>
 [Clemens Pitschke](https://clemenspitschke.de/)<br>
 [Clemens Scott](https://nchrs.xyz/)<br>

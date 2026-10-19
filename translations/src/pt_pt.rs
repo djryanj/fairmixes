@@ -1,3 +1,4 @@
+// SPDX-FileCopyrightText: 2026 Camila Geirinhas
 // SPDX-FileCopyrightText: 2025 N4ta
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
@@ -5,11 +6,12 @@ use crate::Translations;
 use crate::Translation::*;
 
 pub const PT_PT: Translations = Translations {
-    audio_format_alac: Reviewed("Comprimido e sem perda de dados, se tú usas exclusivamente produtos da Apple, escolhe este em vez de FLAC"),
+    audio_format_alac: Reviewed("Comprimido e sem perda de dados, se usas exclusivamente produtos da Apple, escolhe este em vez de FLAC"),
     audio_format_average: Reviewed("Compressão média, apropriada se o teu reprodutor de áudio não suporta formatos melhores"),
-    audio_format_flac: Reviewed("Comprimido e sem perda de dados, melhor escolha para aquivos"),
-    audio_format_mp3: Reviewed("Compressão não eficiente, apropriada se compatibilidade com reprodutores de áudio mais antigos é necessária"),
-    audio_format_opus_frugal: Reviewed("Compressão excelente, qualidade frugal, boa escolha se o espaço é limitado"),
+    audio_format_flac: Reviewed("Comprimido e sem perda de dados, melhor escolha para arquivos"),
+    audio_format_mp3: Reviewed("Compressão não eficiente, apropriada se a compatibilidade com reprodutores de áudio mais antigos for necessária"),
+    audio_format_opus_frugal: Reviewed("Compressão excelente, qualidade frugal, boa escolha se o espaço for limitado"),
+    audio_format_opus_generic: Reviewed("Compressão excelente, ótima escolha para ouvir"),
     audio_format_opus_hifi: Reviewed("Compressão excelente, maior qualidade, melhor escolha para ouvir offline"),
     audio_format_opus_standard: Reviewed("Compressão excelente, qualidade padrão, boa escolha para ouvir offline"),
     audio_format_uncompressed: Reviewed("Ficheiros grandes não comprimidos, apropriada apenas para produção de áudio"),
@@ -25,7 +27,9 @@ pub const PT_PT: Translations = Translations {
     copy: Reviewed("Copiar"),
     copy_link: Reviewed("Copiar link"),
     cover_image: Reviewed("Imagem de Capa"),
-    default_unlock_info: Unreviewed("Precisas de introduzir um código para desbloquear estes downloads. Pede aos operadores da página para como obter um."),
+    darken: Reviewed("Escurecida/o"),
+    default_payment_info: Reviewed("Podes pagar usando qualquer forma de pagamento ou links de doação que encontrares nesta página. Se não encontrares nenhum, entra em contacto connosco!"),
+    default_unlock_info: Reviewed("Precisas de introduzir um código para desbloquear estes downloads. Se precisares de instruções sobre como o obter, entra em contacto connosco!"),
     download: Reviewed("Download"),
     download_code_seems_incorrect: Reviewed("O código de download parece estar incorreto, por favor verifica por erros."),
     downloads: Reviewed("Downloads"),
@@ -37,15 +41,18 @@ pub const PT_PT: Translations = Translations {
     extras: Reviewed("Extras"),
     failed: Reviewed("Fracasso"),
     feed: Reviewed("Feed"),
+    hrs: Reviewed("hrs"),
     image_descriptions: Reviewed("Descrições das Imagens"),
     image_descriptions_guide: Reviewed("Milhões de pessoas usam a internet utilizando leitores de ecrã porque não conseguem ver (ou bem o suficiente). Imagens sem descrições de texto são inacessíveis para elas, e é por isto que nos devemos esforçar para providenciar descrições de imagens para elas.<br><br>Consulta o README do faircamp para como adicionar descrições a imagens, é um ato simples de gentileza.<br><br>Aqui estão algumas dicas para escrever boas descrições de imagem:<br>- Qualquer descrição é melhor que nenhuma descrição, não te preocupes se fizeres mal.<br>- Fá-as concisas. Escreve quanto precisares, mas, ao mesmo tempo, o mínimo possível.<br>- Não interpretes. Descreve o que está na imagem e relevante para a compreensão, não analises mais que isso.<br>- Podes usar cores onde faz sentido - bastantes pessoas só perderam a visão mais tarde e percebem e apreciam cores."),
     image_descriptions_permalink: Reviewed("descricoes-de-imagem"),
     javascript_is_disabled_listen_at_xxx: Reviewed("O JavaScript está desativado – Ouve em {link}"),
     javascript_is_disabled_text: Reviewed("O JavaScript está desativado – Algumas funcionalidades não estão disponíveis"),
+    lighten: Reviewed("Mais leve"),
     listen: Reviewed("Ouvir"),
     loading: Reviewed("Carregando"),
     m3u_playlist: Reviewed("Playlist M3U"),
     made_or_arranged_payment: Reviewed("Eu fiz ou arranjei o pagamento"),
+    min: Reviewed("min"),
     missing_image_description_note: Reviewed("Falta a descrição da imagem<br>Clique para aprender mais"),
     more: Reviewed("Mais"),
     mute: Reviewed("Tirar o som"),
@@ -65,6 +72,7 @@ pub const PT_PT: Translations = Translations {
     purchase_permalink: Reviewed("Comprar"),
     recommended_format: Reviewed("Formato recomendado"),
     search: Reviewed("Pesquisar"),
+    sec: Reviewed("sec"),
     showing_featured_items: Reviewed("A mostrar items em destaque"),
     showing_xxx_results_for_xxx: Reviewed("A mostrar {count} resultados para '{query}'"),
     skip_to_main_content: Reviewed("Saltar para o conteúdo principal"),
