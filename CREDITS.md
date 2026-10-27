@@ -64,6 +64,7 @@ Damian Szetela<br>
 [Francesco Gazzetta](https://codeberg.org/fgaz)<br>
 [fREW Schmidt](https://blog.afoolishmanifesto.com/)<br>
 [Friedrich](https://codeberg.org/Friedrich)<br>
+[frittate](https://codeberg.org/frittate)<br>
 [Fugue State Audio](https://www.fstateaudio.com/)<br>
 [Gavin Gamboa](https://gavart.ist/)<br>
 [Gewenxin Yu](https://transcendental-electroacoustic.xyz/)<br>

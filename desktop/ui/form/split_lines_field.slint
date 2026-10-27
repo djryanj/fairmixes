@@ -130,15 +130,15 @@ export component SplitLinesField inherits VerticalLayout {
     }
 
     if !edit_mode : VerticalLayout {
-        if !active_valid.is-empty : HorizontalLayout {
-            alignment: space-between;
+        if !active_valid.is-empty : VerticalLayout {
             spacing: 1rem;
 
-            HorizontalLayout {
+            VerticalLayout {
                 spacing: 0.5rem;
 
                 for item in Globals.unsplit_lines(active_valid) : Text {
                     text: item;
+                    wrap: word-wrap;
                 }
             }
 
