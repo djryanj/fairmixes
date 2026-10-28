@@ -9,7 +9,8 @@ use faircamp_core::{
     DownloadAccessBundle,
     ProcMultitrack,
     ProcSite,
-    ProcTrack
+    ProcTrack,
+    SiteUrl
 };
 use faircamp_util::{
     hash_with_salt,
@@ -579,43 +580,12 @@ pub fn track_html(
         // TODO: Implement content_embeds
 
         if let Some(base_url) = &site.base_url {
-            let track_url = if track.homepage {
-                index_url(base_url, site)
-            } else {
-                page_index_url(
-                    base_url,
-                    &track.permalink,
-                    site
-                )
-            };
-
-            let mut meta = OpenGraphMeta::new(track.title.clone(), track_url);
-
-            if let Some(synopsis) = &track.synopsis {
-                meta.description(synopsis);
-            }
-
-            if let Some(cover_image) = &track.cover {
-                let absolute_track_prefix = page_prefix(base_url, &track.permalink);
-                let opengraph_image = cover_opengraph_image(cover_image, &absolute_track_prefix);
-
-                meta.image(opengraph_image);
-
-                if let Some(description) = &cover_image.description {
-                    meta.image_alt(description);
-                }
-            } else if let Some(multitrack) = multitrack {
-                if let Some(cover_image) = &multitrack.cover {
-                    let absolute_multitrack_prefix = page_prefix(base_url, &multitrack.permalink);
-                    let opengraph_image = cover_opengraph_image(cover_image, &absolute_multitrack_prefix);
-
-                    meta.image(opengraph_image);
-
-                    if let Some(description) = &cover_image.description {
-                        meta.image_alt(description);
-                    }
-                }
-            }
+            let meta = track_opengraph_metadata(
+                base_url,
+                multitrack,
+                site,
+                track
+            );
 
             layout.add_opengraph_meta(meta);
         }
@@ -645,4 +615,51 @@ pub fn track_html(
     } else {
         render(RelatedFeeds::NotAvailable)
     }
+}
+
+pub fn track_opengraph_metadata(
+    base_url: &SiteUrl,
+    multitrack: Option<&ProcMultitrack>,
+    site: &ProcSite,
+    track: &ProcTrack
+) -> OpenGraphMeta {
+    let track_url = if track.homepage {
+        index_url(base_url, site)
+    } else {
+        page_index_url(
+            base_url,
+            &track.permalink,
+            site
+        )
+    };
+
+    let mut meta = OpenGraphMeta::new(track.title.clone(), track_url);
+
+    if let Some(synopsis) = &track.synopsis {
+        meta.description(synopsis);
+    }
+
+    if let Some(cover_image) = &track.cover {
+        let absolute_track_prefix = page_prefix(base_url, &track.permalink);
+        let opengraph_image = cover_opengraph_image(cover_image, &absolute_track_prefix);
+
+        meta.image(opengraph_image);
+
+        if let Some(description) = &cover_image.description {
+            meta.image_alt(description);
+        }
+    } else if let Some(multitrack) = multitrack {
+        if let Some(cover_image) = &multitrack.cover {
+            let absolute_multitrack_prefix = page_prefix(base_url, &multitrack.permalink);
+            let opengraph_image = cover_opengraph_image(cover_image, &absolute_multitrack_prefix);
+
+            meta.image(opengraph_image);
+
+            if let Some(description) = &cover_image.description {
+                meta.image_alt(description);
+            }
+        }
+    }
+
+    meta
 }

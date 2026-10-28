@@ -27,6 +27,7 @@ use crate::pages::{
     track_embed_codes_html,
     track_embed_html,
     track_html,
+    track_opengraph_metadata,
     track_purchase_html,
     track_unlock_html
 };
@@ -131,7 +132,14 @@ pub fn render_track(
     // Render track page
     if let Some(url) = &track.external_page {
         // Redirect permalink to external page
-        let html = redirect_html(url);
+
+        let html = redirect_html(
+            build,
+            None,
+            site,
+            url
+        );
+
         ffs::write(track_dir.join("index.html"), html)?;
     } else {
         let render_local_page = |
@@ -165,7 +173,28 @@ pub fn render_track(
 
             // Redirect permalink to homepage
 
-            let html = redirect_html("../");
+            let opengraph_meta = if track.platform_integration.enabled() &&
+                let Some(base_url) = &site.base_url
+            {
+                let opengraph_meta = track_opengraph_metadata(
+                    base_url,
+                    multitrack,
+                    site,
+                    track
+                );
+
+                Some(opengraph_meta)
+            } else {
+                None
+            };
+
+            let html = redirect_html(
+                build,
+                opengraph_meta,
+                site,
+                "../"
+            );
+
             ffs::write(track_dir.join("index.html"), html)?;
         } else {
             // Render page under permalink

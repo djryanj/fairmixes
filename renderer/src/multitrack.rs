@@ -46,6 +46,7 @@ use crate::pages::{
     multitrack_embed_codes_html,
     multitrack_embed_html,
     multitrack_download_html,
+    multitrack_opengraph_metadata,
     multitrack_podcast_html,
     multitrack_purchase_html,
     multitrack_unlock_html,
@@ -101,7 +102,14 @@ pub fn render_multitrack(
     // Render multitrack page
     if let Some(url) = &multitrack.external_page {
         // Redirect permalink to external page
-        let html = redirect_html(url);
+
+        let html = redirect_html(
+            build,
+            None,
+            site,
+            url
+        );
+
         ffs::write(multitrack_dir.join("index.html"), html)?;
     } else {
         let render_local_page = |
@@ -148,7 +156,27 @@ pub fn render_multitrack(
 
             // Redirect permalink to homepage
 
-            let html = redirect_html("../");
+            let opengraph_meta = if multitrack.platform_integration.enabled() &&
+                let Some(base_url) = &site.base_url
+            {
+                let opengraph_meta = multitrack_opengraph_metadata(
+                    base_url,
+                    multitrack,
+                    site
+                );
+
+                Some(opengraph_meta)
+            } else {
+                None
+            };
+
+            let html = redirect_html(
+                build,
+                opengraph_meta,
+                site,
+                "../"
+            );
+
             ffs::write(multitrack_dir.join("index.html"), html)?;
         } else {
             // Render page under permalink

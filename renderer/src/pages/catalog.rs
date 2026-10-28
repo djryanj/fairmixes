@@ -3,7 +3,11 @@
 
 use indoc::formatdoc;
 
-use faircamp_core::{ProcCatalog, ProcSite};
+use faircamp_core::{
+    ProcCatalog,
+    ProcSite,
+    SiteUrl
+};
 use faircamp_util::html_escape_outside_attribute;
 
 use crate::M3U_PLAYLIST_FILENAME;
@@ -205,32 +209,11 @@ pub fn catalog_html(
         // TODO: Implement content_embeds
 
         if let Some(base_url) = &site.base_url {
-            let catalog_url = if catalog.homepage {
-                index_url(base_url, site)
-            } else {
-                page_index_url(
-                    base_url,
-                    &catalog.permalink,
-                    site
-                )
-            };
-
-            let mut meta = OpenGraphMeta::new(catalog.title.clone(), catalog_url);
-
-            if let Some(synopsis) = &catalog.synopsis {
-                meta.description(synopsis);
-            }
-
-            if let Some(artist_image) = &catalog.image {
-                let absolute_catalog_prefix = page_prefix(base_url, &catalog.permalink);
-                let opengraph_image = artist_opengraph_image(artist_image, &absolute_catalog_prefix);
-
-                meta.image(opengraph_image);
-
-                if let Some(description) = &artist_image.description {
-                    meta.image_alt(description);
-                }
-            }
+            let meta = catalog_opengraph_metadata(
+                base_url,
+                catalog,
+                site
+            );
 
             layout.add_opengraph_meta(meta);
         }
@@ -250,4 +233,39 @@ pub fn catalog_html(
         &catalog.theme,
         &catalog.title
     )
+}
+
+pub fn catalog_opengraph_metadata(
+    base_url: &SiteUrl,
+    catalog: &ProcCatalog,
+    site: &ProcSite
+) -> OpenGraphMeta {
+    let catalog_url = if catalog.homepage {
+        index_url(base_url, site)
+    } else {
+        page_index_url(
+            base_url,
+            &catalog.permalink,
+            site
+        )
+    };
+
+    let mut meta = OpenGraphMeta::new(catalog.title.clone(), catalog_url);
+
+    if let Some(synopsis) = &catalog.synopsis {
+        meta.description(synopsis);
+    }
+
+    if let Some(artist_image) = &catalog.image {
+        let absolute_catalog_prefix = page_prefix(base_url, &catalog.permalink);
+        let opengraph_image = artist_opengraph_image(artist_image, &absolute_catalog_prefix);
+
+        meta.image(opengraph_image);
+
+        if let Some(description) = &artist_image.description {
+            meta.image_alt(description);
+        }
+    }
+
+    meta
 }

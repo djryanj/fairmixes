@@ -19,21 +19,18 @@ use crate::{
     Build,
     IndexSuffix,
     Layout,
-    OpenGraphMeta,
     RelatedFeeds,
     MultitrackPrefix,
     RootPrefix,
     Truncation
 };
-use crate::cover_opengraph_image;
 use crate::format_duration_mss_hmmss_adaptive;
 use crate::paths::{
     cover_image_160_target_filename,
     index_html_suffix,
     index_suffix,
     index_url,
-    page_index_url,
-    page_prefix
+    page_index_url
 };
 use crate::widgets::SPEED_CONTROLS;
 use crate::widgets::{
@@ -47,6 +44,8 @@ use crate::widgets::{
     volume_controls,
     waveform
 };
+
+use super::multitrack_opengraph_metadata;
 
 /// The actual multitrack release page, featuring the track listing and
 /// streaming player, links to downloads, embeds, description, etc.
@@ -468,32 +467,11 @@ pub fn multitrack_album_html(
         // TODO: Implement content_embeds
 
         if let Some(base_url) = &site.base_url {
-            let multitrack_url = if multitrack.homepage {
-                index_url(base_url, site)
-            } else {
-                page_index_url(
-                    base_url,
-                    &multitrack.permalink,
-                    site
-                )
-            };
-
-            let mut meta = OpenGraphMeta::new(multitrack.title.clone(), multitrack_url);
-
-            if let Some(synopsis) = &multitrack.synopsis {
-                meta.description(synopsis);
-            }
-
-            if let Some(cover) = &multitrack.cover {
-                let absolute_multitrack_prefix = page_prefix(base_url, &multitrack.permalink);
-                let opengraph_image = cover_opengraph_image(cover, &absolute_multitrack_prefix);
-
-                meta.image(opengraph_image);
-
-                if let Some(description) = &cover.description {
-                    meta.image_alt(description);
-                }
-            }
+            let meta = multitrack_opengraph_metadata(
+                base_url,
+                multitrack,
+                site
+            );
 
             layout.add_opengraph_meta(meta);
         }

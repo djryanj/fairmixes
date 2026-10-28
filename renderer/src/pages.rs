@@ -3,6 +3,7 @@
 
 mod artist;
 mod catalog;
+mod multitrack;
 mod multitrack_album;
 mod multitrack_download;
 mod multitrack_embed_codes;
@@ -18,8 +19,9 @@ mod track_purchase;
 mod track;
 mod track_unlock;
 
-pub use artist::artist_html;
-pub use catalog::catalog_html;
+pub use artist::{artist_html, artist_opengraph_metadata};
+pub use catalog::{catalog_html, catalog_opengraph_metadata};
+pub use multitrack::multitrack_opengraph_metadata;
 pub use multitrack_album::multitrack_album_html;
 pub use multitrack_download::multitrack_download_html;
 pub use multitrack_embed_codes::multitrack_embed_codes_html;
@@ -32,5 +34,5 @@ pub use track_download::track_download_html;
 pub use track_embed_codes::track_embed_codes_html;
 pub use track_embed::track_embed_html;
 pub use track_purchase::track_purchase_html;
-pub use track::track_html;
+pub use track::{track_html, track_opengraph_metadata};
 pub use track_unlock::track_unlock_html;

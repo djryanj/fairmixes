@@ -132,6 +132,7 @@ fn check_translations() {
         assert!(&translations.nothing_found_for_xxx.contains("{query}"));
         assert!(&translations.player_open_playing_xxx.contains("{title}"));
         assert!(&translations.player_open_with_xxx.contains("{title}"));
+        assert!(&translations.redirecting_to_xxx.contains("{url}"));
         assert!(&translations.showing_xxx_results_for_xxx.contains("{count}"));
         assert!(&translations.showing_xxx_results_for_xxx.contains("{query}"));
         assert!(&translations.unlock_manual_instructions.contains("{downloads_permalink}"));

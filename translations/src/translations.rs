@@ -82,6 +82,8 @@ pub struct Translations {
     /// Must be unique and only contain url-safe characters
     pub purchase_permalink: Translation,
     pub recommended_format: Translation,
+    pub redirect: Translation,
+    pub redirecting_to_xxx: Translation,
     pub search: Translation,
     pub sec: Translation,
     pub showing_featured_items: Translation,
@@ -174,6 +176,8 @@ impl Translations {
         purchase_downloads: Reviewed("purchase_downloads"),
         purchase_permalink: Reviewed("purchase_permalink"),
         recommended_format: Reviewed("recommended_format"),
+        redirect: Reviewed("redirect"),
+        redirecting_to_xxx: Reviewed("redirecting_to_xxx"),
         search: Reviewed("search"),
         sec: Reviewed("sec"),
         showing_featured_items: Reviewed("showing_featured_items"),
@@ -263,6 +267,8 @@ impl Translations {
         purchase_downloads: EN.purchase_downloads.as_untranslated(),
         purchase_permalink: EN.purchase_permalink.as_untranslated(),
         recommended_format: EN.recommended_format.as_untranslated(),
+        redirect: EN.redirect.as_untranslated(),
+        redirecting_to_xxx: EN.redirecting_to_xxx.as_untranslated(),
         search: EN.search.as_untranslated(),
         sec: EN.sec.as_untranslated(),
         showing_featured_items: EN.showing_featured_items.as_untranslated(),
@@ -354,6 +360,8 @@ impl Translations {
             ("purchase_downloads", &self.purchase_downloads, false),
             ("purchase_permalink", &self.purchase_permalink, false),
             ("recommended_format", &self.recommended_format, false),
+            ("redirect", &self.redirect, false),
+            ("redirecting_to_xxx", &self.redirecting_to_xxx, false),
             ("search", &self.search, false),
             ("sec", &self.sec, false),
             ("showing_featured_items", &self.showing_featured_items, false),
@@ -436,6 +444,10 @@ impl Translations {
         }
 
         (translated as f32 / total as f32) * 100.0
+    }
+
+    pub fn redirecting_to_xxx(&self, url: &str) -> String {
+        self.redirecting_to_xxx.replace("{url}", url)
     }
 
     pub fn unlock_manual_instructions(&self, page_hash: &str, index_suffix: &str) -> String {

@@ -37,7 +37,11 @@ use crate::feeds::atom;
 use crate::feeds::rss;
 use crate::m3u;
 use crate::m3u::M3U_PLAYLIST_FILENAME;
-use crate::pages::{artist_html, subscribe_html};
+use crate::pages::{
+    artist_html,
+    artist_opengraph_metadata,
+    subscribe_html
+};
 use crate::paths::{
     artist_image_target_filename,
     cover_image_target_filename,
@@ -113,7 +117,14 @@ pub fn render_artist(
     // Write artist page
     if let Some(url) = &artist.external_page {
         // Redirect permalink to external page
-        let html = redirect_html(url);
+
+        let html = redirect_html(
+            build,
+            None,
+            site,
+            url
+        );
+
         ffs::write(artist_dir.join("index.html"), html)?;
     } else {
         let render_local_page = |
@@ -146,7 +157,27 @@ pub fn render_artist(
 
             // Redirect permalink to homepage
 
-            let html = redirect_html("../");
+            let opengraph_meta = if artist.platform_integration.enabled() &&
+                let Some(base_url) = &site.base_url
+            {
+                let opengraph_meta = artist_opengraph_metadata(
+                    artist,
+                    base_url,
+                    site
+                );
+
+                Some(opengraph_meta)
+            } else {
+                None
+            };
+
+            let html = redirect_html(
+                build,
+                opengraph_meta,
+                site,
+                "../"
+            );
+
             ffs::write(artist_dir.join("index.html"), html)?;
         } else {
             // Render page under permalink

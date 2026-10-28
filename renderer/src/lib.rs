@@ -293,20 +293,37 @@ fn get_public_artist<'a>(
     }
 }
 
-pub fn redirect_html(url: &str) -> String {
+pub fn redirect_html(
+    build: &Build,
+    opengraph_meta: Option<OpenGraphMeta>,
+    site: &ProcSite,
+    url: &str
+) -> String {
+    let locale = &build.locale;
+    let language_code = &locale.language_code;
+    let translations = &locale.translations;
+
+    let t_redirect = &translations.redirect;
+    let t_redirecting_to_xxx = translations.redirecting_to_xxx(url);
+
+    let opengraph_meta = if let Some(meta) = &opengraph_meta {
+        meta.tags(site, language_code)
+    } else {
+        String::new()
+    };
+
     formatdoc!(r#"
         <!doctype html>
-        <html lang="en">
+        <html lang="{language_code}">
             <head>
-                <title>Redirect</title>
+                <title>{t_redirect}</title>
                 <meta charset="utf-8">
                 <meta http-equiv="refresh" content="0; url={url}">
-                <script type="text/javascript">
-                    window.location.href = "{url}";
-                </script>
+                <script type="text/javascript">window.location.href="{url}";</script>
+                {opengraph_meta}
             </head>
             <body>
-                Redirecting to <a href="{url}">{url}</a>
+                {t_redirecting_to_xxx}
             </body>
         </html>
     "#)

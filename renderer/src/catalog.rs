@@ -37,7 +37,11 @@ use crate::feeds::atom;
 use crate::feeds::rss;
 use crate::m3u;
 use crate::m3u::M3U_PLAYLIST_FILENAME;
-use crate::pages::{catalog_html, subscribe_html};
+use crate::pages::{
+    catalog_html,
+    catalog_opengraph_metadata,
+    subscribe_html
+};
 use crate::paths::{
     artist_image_target_filename,
     cover_image_target_filename,
@@ -113,7 +117,14 @@ pub fn render_catalog(
     // Write catalog page
     if let Some(url) = &catalog.external_page {
         // Redirect permalink to external page
-        let html = redirect_html(url);
+
+        let html = redirect_html(
+            build,
+            None,
+            site,
+            url
+        );
+
         ffs::write(catalog_dir.join("index.html"), html)?;
     } else {
         let render_local_page = |
@@ -146,7 +157,27 @@ pub fn render_catalog(
 
             // Redirect permalink to homepage
 
-            let html = redirect_html("../");
+            let opengraph_meta = if catalog.platform_integration.enabled() &&
+                let Some(base_url) = &site.base_url
+            {
+                let opengraph_meta = catalog_opengraph_metadata(
+                    base_url,
+                    catalog,
+                    site
+                );
+
+                Some(opengraph_meta)
+            } else {
+                None
+            };
+
+            let html = redirect_html(
+                build,
+                opengraph_meta,
+                site,
+                "../"
+            );
+
             ffs::write(catalog_dir.join("index.html"), html)?;
         } else {
             // Render page under permalink

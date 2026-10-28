@@ -87,6 +87,8 @@ Hier ein paar Tipps zum Schreiben guter Bildbeschreibungen:<br>\
     purchase_downloads: Reviewed("Downloads bezahlen"),
     purchase_permalink: Reviewed("bezahlen"),
     recommended_format: Reviewed("Empfohlenes Format"),
+    redirect: Reviewed("Weiterleitung"),
+    redirecting_to_xxx: Reviewed(r#"Weiterleitung nach <a href="{url}">{url}</a>"#),
     search: Reviewed("Suchen"),
     sec: Reviewed("sek"),
     showing_featured_items: Reviewed("Gefeaturete Einträge werden angezeigt"),

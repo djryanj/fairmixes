@@ -86,6 +86,8 @@ Here are some tips for writing good image descriptions:<br>\
     purchase_downloads: Reviewed("Purchase downloads"),
     purchase_permalink: Reviewed("purchase"),
     recommended_format: Reviewed("Recommended Format"),
+    redirect: Reviewed("Redirect"),
+    redirecting_to_xxx: Reviewed(r#"Redirect to <a href="{url}">{url}</a>"#),
     search: Reviewed("Search"),
     sec: Reviewed("sec"),
     showing_featured_items: Reviewed("Showing featured items"),

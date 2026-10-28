@@ -5,7 +5,8 @@ use indoc::formatdoc;
 
 use faircamp_core::{
     ProcArtist,
-    ProcSite
+    ProcSite,
+    SiteUrl
 };
 use faircamp_util::html_escape_outside_attribute;
 
@@ -218,32 +219,11 @@ pub fn artist_html(
         // TODO: Implement content_embeds
 
         if let Some(base_url) = &site.base_url {
-            let artist_url = if artist.homepage {
-                index_url(base_url, site)
-            } else {
-                page_index_url(
-                    base_url,
-                    &artist.permalink,
-                    site
-                )
-            };
-
-            let mut meta = OpenGraphMeta::new(artist.name.clone(), artist_url);
-
-            if let Some(synopsis) = &artist.synopsis {
-                meta.description(synopsis);
-            }
-
-            if let Some(artist_image) = &artist.image {
-                let absolute_artist_prefix = page_prefix(base_url, &artist.permalink);
-                let opengraph_image = artist_opengraph_image(artist_image, &absolute_artist_prefix);
-
-                meta.image(opengraph_image);
-
-                if let Some(description) = &artist_image.description {
-                    meta.image_alt(description);
-                }
-            }
+            let meta = artist_opengraph_metadata(
+                artist,
+                base_url,
+                site
+            );
 
             layout.add_opengraph_meta(meta);
         }
@@ -263,4 +243,39 @@ pub fn artist_html(
         &artist.theme,
         &artist.name
     )
+}
+
+pub fn artist_opengraph_metadata(
+    artist: &ProcArtist,
+    base_url: &SiteUrl,
+    site: &ProcSite
+) -> OpenGraphMeta {
+    let artist_url = if artist.homepage {
+        index_url(base_url, site)
+    } else {
+        page_index_url(
+            base_url,
+            &artist.permalink,
+            site
+        )
+    };
+
+    let mut meta = OpenGraphMeta::new(artist.name.clone(), artist_url);
+
+    if let Some(synopsis) = &artist.synopsis {
+        meta.description(synopsis);
+    }
+
+    if let Some(artist_image) = &artist.image {
+        let absolute_artist_prefix = page_prefix(base_url, &artist.permalink);
+        let opengraph_image = artist_opengraph_image(artist_image, &absolute_artist_prefix);
+
+        meta.image(opengraph_image);
+
+        if let Some(description) = &artist_image.description {
+            meta.image_alt(description);
+        }
+    }
+
+    meta
 }
