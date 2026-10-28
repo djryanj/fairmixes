@@ -229,5 +229,7 @@ pub fn run() {
 
     launcher_window.show().unwrap();
 
-    slint::run_event_loop_until_quit().unwrap();
+    if let Err(err) = slint::run_event_loop_until_quit() {
+        eprintln!("Faircamp could not be started because the Slint event loop could not be initialized.\n\nError details:\n{err}");
+    }
 }

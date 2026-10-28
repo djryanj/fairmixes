@@ -136,6 +136,7 @@ luce<br>
 [Rotfarm](https://eldritch.cafe/@rotfarm)<br>
 [Samæ](https://samae.demer.se/)<br>
 [Sandro Santilli](https://strk.kbt.io/)<br>
+[satanne](https://438punk.house/@satanne)<br>
 [session](https://codeberg.org/session)<br>
 [徒settoセット](https://setto.basspistol.com/)<br>
 [sknob](https://sknob.fr/)<br>
