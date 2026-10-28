@@ -85,13 +85,17 @@ pub fn artist_html(
 
         let (content_key, content_value) = match &site.base_url {
             Some(base_url) => {
-                let url = page_index_url(
-                    base_url,
-                    &artist.permalink,
-                    site
-                );
+                let artist_url = if artist.homepage {
+                    index_url(base_url, site)
+                } else {
+                    page_index_url(
+                        base_url,
+                        &artist.permalink,
+                        site
+                    )
+                };
 
-                ("content", url)
+                ("content", artist_url)
             }
             None => ("dynamic-url", String::new())
         };

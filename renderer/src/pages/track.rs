@@ -401,13 +401,17 @@ pub fn track_html(
 
         let (content_key, content_value) = match &site.base_url {
             Some(base_url) => {
-                let url = page_index_url(
-                    base_url,
-                    &track.permalink,
-                    site
-                );
+                let track_url = if track.homepage {
+                    index_url(base_url, site)
+                } else {
+                    page_index_url(
+                        base_url,
+                        &track.permalink,
+                        site
+                    )
+                };
 
-                ("content", url)
+                ("content", track_url)
             }
             None => ("dynamic-url", String::new())
         };
