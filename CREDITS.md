@@ -27,6 +27,7 @@ Thanks everyone for your support.
 [Andy Berdan](https://codeberg.org/berdandy)<br>
 [atomkarinca](https://fe.disroot.org/users/atomkarinca)<br>
 [audiokontor](https://audiokontor.net/)<br>
+[auroracub](https://codeberg.org/auroracub)<br>
 [AxWax](https://axwax.eu/)<br>
 [Ayman Hamad](https://social.anartist.org/@aymanhamad)<br>
 [Baggypants](https://codeberg.org/Baggypants)<br>

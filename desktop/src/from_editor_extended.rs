@@ -105,12 +105,12 @@ impl FromEditorExtended for ThemePaint {
                     let user_path = Path::new(line);
 
                     // Obtain the absolute path for image lookup
-                    if let Ok(absolute_path) = context.site_dir
+                    let absolute_path = context.site_dir
                         .join(source_path.filesystem_relative())
-                        .join(user_path)
-                        .canonicalize()
-                    {
-                        let source_path = absolute_path
+                        .join(user_path);
+
+                    if let Ok(absolute_path_canonical) = dunce::canonicalize(absolute_path) {
+                        let source_path = absolute_path_canonical
                             .strip_prefix(&context.site_dir)
                             .unwrap()
                             .to_path_buf();

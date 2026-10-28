@@ -2,6 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
 [dependencies]
+dunce.workspace = true
 enolib.workspace = true
 faircamp-util = { path = "../util" }
 faircamp-version = { path = "../version" }

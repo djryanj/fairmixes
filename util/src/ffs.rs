@@ -37,12 +37,14 @@ pub enum Error {
     }
 }
 
-/// A drop-in replacement for Path::canonicalize that returns a richer error type
-/// including e.g. the path which was attempted to be canonicalized.
+/// A drop-in replacement for dunce::canonicalize¹ that returns a richer error type
+/// including e.g. the path which was attempted to be canonicalized. (¹ This is
+/// itself a drop-in replacement for Path::canonicalize which produces more user-friendly
+/// canonical paths on Windows systems – see https://docs.rs/dunce/latest/dunce/)
 pub fn canonicalize(
     path: &Path
 ) -> Result<PathBuf, Error> {
-    path.canonicalize()
+    dunce::canonicalize(path)
         .map_err(|error| Error::read(error, path))
 }
 

@@ -4,6 +4,7 @@
 [dependencies]
 base64.workspace = true
 chrono.workspace = true
+dunce.workspace = true
 indoc.workspace = true
 
 [package]

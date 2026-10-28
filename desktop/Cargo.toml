@@ -8,6 +8,7 @@ slint-build.workspace = true
 bincode.workspace = true
 chrono.workspace = true
 dirs.workspace = true
+dunce.workspace = true
 enolib.workspace = true
 faircamp-cli = { path = "../cli" }
 faircamp-core = { path = "../core" }

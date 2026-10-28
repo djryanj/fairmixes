@@ -102,6 +102,15 @@ impl FairDir {
     ) -> Result<FairDir, ffs::Error> {
         let mut fair_dir = FairDir::new(path);
 
+        // TODO: We should probably canonicalize both of these dirs right when
+        // we create the context. This however requires that both paths
+        // exist, which is not required at context initialization time.
+        // Work this out eventually
+        let special_dirs_canonicalized = [
+            ffs::canonicalize(&context.build_dir),
+            ffs::canonicalize(&context.cache_dir)
+        ];
+
         'dir_entry_iter: for dir_entry in ffs::read_dir(path)? {
             let filename_os_string = dir_entry.file_name();
             let filename = filename_os_string.to_string_lossy();
@@ -121,10 +130,10 @@ impl FairDir {
             if file_type.is_dir() {
                 let dir_canonicalized = ffs::canonicalize(&path)?;
 
-                for special_dir in &[&context.build_dir, &context.cache_dir] {
-                    if let Ok(special_dir_canonicalized) = special_dir.canonicalize() {
-                        if dir_canonicalized == special_dir_canonicalized {
-                            let path_display = special_dir.display();
+                for special_dir in &special_dirs_canonicalized {
+                    if let Ok(special_dir_canonicalized) = special_dir {
+                        if &dir_canonicalized == special_dir_canonicalized {
+                            let path_display = dir_canonicalized.display();
                             let message = format!("Ignoring special directory {path_display}");
 
                             processing.report(ProcessingMessageCategory::Warning, message);

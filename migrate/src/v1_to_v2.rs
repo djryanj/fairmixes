@@ -272,7 +272,7 @@ impl Migration {
     ) -> Option<String> {
         let v1_manifest_dir_path = v1_manifest_file_path.parent().unwrap();
 
-        match v1_manifest_dir_path.join(relative_path).canonicalize() {
+        match dunce::canonicalize(v1_manifest_dir_path.join(relative_path)) {
             Ok(v1_canonical_file_path) => {
                 let v1_canonical_file_path_display = v1_canonical_file_path.display();
                 let encoded_reference = format!("{{{{v1_path:{v1_canonical_file_path_display}}}}}");

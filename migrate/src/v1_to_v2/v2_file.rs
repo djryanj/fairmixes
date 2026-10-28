@@ -16,7 +16,7 @@ impl V2File {
         v1_path: &Path,
         v2_site_path: impl Into<PathBuf>
     ) -> V2File {
-        let v1_canonical_path = v1_path.canonicalize().unwrap();
+        let v1_canonical_path = dunce::canonicalize(v1_path).unwrap();
         let v2_site_path = v2_site_path.into();
 
         V2File {
