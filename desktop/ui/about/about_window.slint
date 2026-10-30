@@ -38,12 +38,14 @@ export component AboutWindow inherits Window {
                     clicked => root.close();
                 }
 
-                Image {
-                    accessible-role: none;
-                    height: 320px;
-                    image-fit: cover;
-                    source: splash_image();
-                    width: 800px;
+                HorizontalLayout {
+                    Image {
+                        accessible-role: none;
+                        height: 320px;
+                        image-fit: cover;
+                        source: splash_image();
+                        width: 800px;
+                    }
                 }
             }
 
