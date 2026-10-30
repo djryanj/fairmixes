@@ -22,7 +22,12 @@ pub enum NavigationModeSerde {
 
 impl EditorConfig {
     pub const DIR_NAME: &str = "faircamp";
-    pub const FILE_NAME: &str = "editor.bincode";
+
+    /// Increment the number whenever any changes are made to the structure of
+    /// the LauncherConfig struct. Otherwise an old config file might be
+    /// successfully deserialized into a newer config struct, potentially
+    /// initializing it to an invalid state that causes undefined behavior.
+    pub const FILE_NAME: &str = "editor1.bincode";
 
     pub fn font_size(&self) -> &Option<f32> {
         &self.font_size

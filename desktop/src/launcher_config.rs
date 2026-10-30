@@ -24,7 +24,12 @@ pub struct LauncherConfig {
 
 impl LauncherConfig {
     pub const CONFIG_DIR_NAME: &str = "faircamp";
-    pub const CONFIG_FILE_NAME: &str = "launcher.bincode";
+
+    /// Increment the number whenever any changes are made to the structure of
+    /// the LauncherConfig struct. Otherwise an old config file might be
+    /// successfully deserialized into a newer config struct, potentially
+    /// initializing it to an invalid state that causes undefined behavior.
+    pub const CONFIG_FILE_NAME: &str = "launcher1.bincode";
 
     pub fn add_bookmark(&self, path: &Path) {
         {
