@@ -688,7 +688,6 @@ impl Track {
             }
         }
 
-        let mut extras = Vec::new();
         for image in images {
             // If the image we're iterating is the cover image for this track
             // we don't include it as an extra (as it would be redundant).
@@ -703,13 +702,13 @@ impl Track {
             }
 
             let extra = Extra::new(image.file_meta.clone());
-            extras.push(extra);
+            track.extras.push(extra);
         }
 
         for extra_path in fair_dir.extra_files {
             let path_relative_to_site_dir = extra_path.strip_prefix(&context.site_dir).unwrap();
             let file_meta = FileMeta::new(context, path_relative_to_site_dir);
-            extras.push(Extra::new(file_meta));
+            track.extras.push(Extra::new(file_meta));
         }
 
         for dir_path in &fair_dir.dirs {
