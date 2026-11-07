@@ -720,14 +720,33 @@ impl SiteSubdir {
                         .iter()
                         .position(|track| track.source_path == *source_path)
                     {
+                        // If there are exactly two dir-less tracks in the multitrack and
+                        // we (consecutively, below) upgrade one of them to a dir-contained track,
+                        // the multitrack ends up directly containing only a single audio file. Per
+                        // Faircamp's site directory specification that would implicitly turn the
+                        // multitrack directory in a track directory – unless there is an explicit
+                        // multitrack.eno manifest present. For this reason we must ensure there is
+                        // a multitrack.eno manifest present before we perform the upgrade to a
+                        // dir-contained track.
+                        if multitrack_mut.dirless_tracks.len() == 2 {
+                            let multitrack_manifest_path = multitrack_mut.manifest_path(context);
+
+                            if !multitrack_manifest_path.exists() {
+                                // TODO: Register watcher bypass for about to be created multitrack
+                                // manifest. To do this we'd need access to the gui_context. This
+                                // might require some major architectural work as faircamp_core is
+                                // not and should not be aware of the watcher. The answer is
+                                // probably that watcher must move into core (?).
+
+                                if let Err(err) = ffs::write(multitrack_manifest_path, "") {
+                                    return Some(Err(err.into()));
+                                }
+                            }
+                        }
+
                         let track_upgrading = multitrack_mut.dirless_tracks.swap_remove(track_index);
 
                         let mut track_upgrading_mut = (*track_upgrading).clone();
-
-                        // let audio_view = track_upgrading_mut.audio_view.as_ref().unwrap().file_meta.path;
-
-                        // TODO: Remember that after moving we need to alter the track's audio *view*
-                        // to point to the new location of the audio file
 
                         let audio_filename = source_path.filename_unchecked();
 
@@ -751,6 +770,11 @@ impl SiteSubdir {
                                 .join(&new_track_dir_name);
                         }
 
+                        // TODO: Watcher bypass for new dir? But careful: If we fully
+                        // bypass all watcher events here, we become responsible to ensure a 100%
+                        // correctly updated state after these updates. This must be done with lots
+                        // of testing and care (and ideally way before a release).
+
                         if let Err(err) = ffs::create_dir(new_track_dir_path) {
                             return Some(Err(err.into()));
                         }
@@ -759,6 +783,11 @@ impl SiteSubdir {
                             .join(multitrack.source_path.filesystem_relative())
                             .join(&new_track_dir_name)
                             .join(&audio_filename);
+
+                        // TODO: Watcher bypass for old and new path? But careful: If we fully
+                        // bypass all watcher events here, we become responsible to ensure a 100%
+                        // correctly updated state after these updates. This must be done with lots
+                        // of testing and care (and ideally way before a release).
 
                         if let Err(err) = ffs::rename(old_audio_file_path, new_file_path) {
                             return Some(Err(err.into()));
