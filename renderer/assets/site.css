@@ -554,6 +554,22 @@ img {
     aspect-ratio: 1;
     width: 100%;
 }
+.js_notice {
+    align-items: center;
+    -webkit-backdrop-filter: blur(3px) brightness(60%);
+    backdrop-filter: blur(3px) brightness(60%);
+    background: var(--b-acc-80);
+    bottom: 0;
+    color: var(--f-acc);
+    display: flex;
+    font-size: 1.1rem;
+    justify-content: center;
+    left: 0;
+    min-height: 2rem;
+    padding: 1rem;
+    position: fixed;
+    right: 0;
+}
 .large_type { font-size: 1.4rem; }
 .layout {
     display: grid;
@@ -791,17 +807,6 @@ svg * { pointer-events: none; /* prevent click events on sub elements of an svg 
     position: relative;
     width: 3rem;
 }
-.js_enabled .track_playback {
-    align-items: center;
-    background: var(--b1-80);
-    color: var(--b2);
-    justify-content: center;
-}
-.js_enabled .track .track_playback:focus-visible,
-.js_enabled .track .track_playback:hover {
-    background: var(--b2-80);
-    color: var(--f1);
-}
 .track.active .track_playback {
     background: var(--b-acc-80);
     color: var(--f-acc);
@@ -819,7 +824,6 @@ svg * { pointer-events: none; /* prevent click events on sub elements of an svg 
     top: 0;
     z-index: -1;
 }
-.js_enabled .track_playback img { opacity: .5; }
 .track .track_playback svg { display: block; }
 .track_download_option { position: relative; }
 .docked_player .number,
@@ -975,37 +979,38 @@ input[type="text"].disabled,
     top: -.1em;
 }
 /* In js-enabled browsers we put .js_enabled on the body on each page load */
-body:not(.js_enabled) .track_playback { cursor: default; }
-body:not(.js_enabled) .waveform { display: none; }
-body.js_enabled audio { display: none; }
-body.js_enabled .payment,
-body.js_enabled .unlock_manual { display: none; }
-body.js_enabled .unlock_scripted { display: unset; }
-body.js_enabled .payment.active { display: unset; }
-body:not(.js_enabled) #confirm_price .interactive { display: none; }
-body.js_enabled #confirm_price .non_interactive { display: none; }
-.js_notice {
-    align-items: center;
-    -webkit-backdrop-filter: blur(3px) brightness(60%);
-    backdrop-filter: blur(3px) brightness(60%);
-    background: var(--b-acc-80);
-    bottom: 0;
-    color: var(--f-acc);
-    display: flex;
-    font-size: 1.1rem;
-    justify-content: center;
-    left: 0;
-    min-height: 2rem;
-    padding: 1rem;
-    position: fixed;
-    right: 0;
-}
-body.js_enabled .js_notice { display: none; }
 body:not(.js_enabled) button.browse,
 body:not(.js_enabled) button[data-copy],
 body:not(.js_enabled) button.listen,
-body:not(.js_enabled) .theme_toggles {
+body:not(.js_enabled) #confirm_price .interactive,
+body:not(.js_enabled) .theme_toggles,
+body:not(.js_enabled) .track_playback .icon,
+body:not(.js_enabled) .waveform {
     display: none !important;
+}
+body:not(.js_enabled) .track_playback { cursor: default; }
+body.js_enabled audio,
+body.js_enabled #confirm_price .non_interactive,
+body.js_enabled .js_notice,
+body.js_enabled .payment,
+body.js_enabled .unlock_manual {
+    display: none;
+}
+body.js_enabled .payment.active,
+body.js_enabled .unlock_scripted {
+    display: unset;
+}
+body.js_enabled .track_playback {
+    align-items: center;
+    background: var(--b1-80);
+    color: var(--b2);
+    justify-content: center;
+}
+body.js_enabled .track_playback img { opacity: .5; }
+body.js_enabled .track .track_playback:focus-visible,
+body.js_enabled .track .track_playback:hover {
+    background: var(--b2-80);
+    color: var(--f1);
 }
 html[dir="rtl"] .docked_player .track_info {
     direction: rtl;
