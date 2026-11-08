@@ -371,7 +371,39 @@ fn activate_editor_window(
                         .to_string_lossy()
                         .to_string();
 
-                    let mut target_image_path = object_dir.join(&target_image_filename);
+                    // TODO: For dirless tracks we currently use a provisional implementation that
+                    // works around a non-trivial architectural limitation we face: When the user
+                    // selects a cover image for a *dirless* track, there isn't yet a track
+                    // directory to put it in. We cannot yet create that directory either, because
+                    // this is automatically done at a later point (down the cascade
+                    // persist::persist_track -> gui_context.update_track ->
+                    // site_subdir.update_track). We also can't really put the image in the
+                    // multitrack directory, because then it might automatically get picked up as
+                    // the multitrack cover. Hence, as a less-than-ideal stop-gap, we are currently
+                    // creating a companion folder to the (later created) track directory where we
+                    // just store the cover image for that track. The TODO here is obviously to
+                    // implement a proper solution that somehow cleanly lets us create the track
+                    // directory, put in the image, update the manifest, etc. without violating the
+                    // separation of concerns in our update cascade.
+                    let mut target_image_path = if object_dir.is_file() {
+                        let target_image_dir_stem = Path::new(&id.source_path)
+                            .file_stem()
+                            .unwrap()
+                            .to_string_lossy();
+
+                        let target_image_dir = object_dir
+                            .parent()
+                            .unwrap()
+                            .join(&format!("{target_image_dir_stem} (Images)"));
+
+                        if !target_image_dir.exists() {
+                            fs::create_dir(&target_image_dir).unwrap();
+                        }
+
+                        target_image_dir.join(&target_image_filename)
+                    } else {
+                        object_dir.join(&target_image_filename)
+                    };
 
                     while target_image_path.exists() {
                         target_image_filename = deduplicate_filename(&target_image_filename);

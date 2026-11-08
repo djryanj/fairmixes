@@ -117,6 +117,7 @@ luce<br>
 [naskya](https://naskya.net/)<br>
 [ncc1988](https://codeberg.org/ncc1988)<br>
 [ndr_brt](https://codeberg.org/ndr_brt)<br>
+[nevokron](https://codeberg.org/nevokron)<br>
 [Nicolas (greenman)](https://fosstodon.org/@greenman)<br>
 [Niklas Reppel](https://parkellipsen.de)<br>
 [n00q](https://n00q.net/)<br>
