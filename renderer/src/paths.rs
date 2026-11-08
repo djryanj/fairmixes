@@ -175,6 +175,19 @@ pub fn page_index_url(
     }
 }
 
+/// Similar to 'page_index_url' but takes a prefix (empty or ending on a
+/// slash) to interpolate between base_url and
+pub fn page_prefix_index_url(
+    base_url: &SiteUrl,
+    prefix: Prefix,
+    site: &ProcSite
+) -> String {
+    match site.clean_urls {
+        true => base_url.with_trailing_slash.clone() + prefix.0,
+        false => base_url.with_trailing_slash.clone() + prefix.0 + "index.html"
+    }
+}
+
 /// The passed path must be without leading and trailing slash (a trailing
 /// slash is automatically appended to form the prefix).
 pub fn page_prefix(

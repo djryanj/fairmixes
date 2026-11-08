@@ -35,7 +35,7 @@ use crate::paths::{
     feed_image_target_filename,
     file_url,
     index_url,
-    page_index_url
+    page_prefix_index_url
 };
 
 use super::media_rss;
@@ -216,7 +216,7 @@ pub fn render_rss(
         .join("\n");
 
     let page_url = if let Some(prefix) = prefix {
-        page_index_url(base_url, prefix.as_str(), site)
+        page_prefix_index_url(base_url, prefix, site)
     } else {
         index_url(base_url, site)
     };
