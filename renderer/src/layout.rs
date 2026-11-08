@@ -424,7 +424,7 @@ impl Layout {
                     <meta charset="utf-8">
                     <meta name="color-scheme" content="{supported_color_schemes}">
                     <meta name="description" content="{title_escaped_inside_attribute}">
-                    <meta name="generator" content="{VERSION_WITH_PATCH_AND_REVISION}">
+                    <meta name="generator" content="Faircamp {VERSION_WITH_PATCH_AND_REVISION}">
                     <meta name="viewport" content="width=device-width, initial-scale=1">
                     {stylesheets}
                     {scripts}
