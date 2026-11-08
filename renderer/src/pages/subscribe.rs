@@ -31,7 +31,7 @@ pub fn feed_choice(
     translations: &Translations
 ) -> String {
     let filename = if let Some(prefix) = prefix {
-        format!("{prefix}/{filename}")
+        format!("{prefix}{filename}")
     } else {
         filename.to_string()
     };
@@ -43,15 +43,11 @@ pub fn feed_choice(
         <div>
             <br><br>
             <div class="embed_split">
-                <h2>
-                    {icon} {label}
-                </h2>
+                <h2>{icon} {label}</h2>
                 {copy_button}
             </div>
             <br>
-            <a href="{url}">
-                {url}
-            </a>
+            <a href="{url}">{url}</a>
         </div>
     "#)
 }

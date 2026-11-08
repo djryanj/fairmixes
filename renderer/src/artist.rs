@@ -150,9 +150,9 @@ pub fn render_artist(
             let artist_prefix = format!("{artist_permalink}/");
 
             render_local_page(
-                ArtistPrefix(&artist_prefix),
+                ArtistPrefix::new(&artist_prefix),
                 build.dir,
-                RootPrefix("")
+                RootPrefix::new("")
             )?;
 
             // Redirect permalink to homepage
@@ -183,9 +183,9 @@ pub fn render_artist(
             // Render page under permalink
 
             render_local_page(
-                ArtistPrefix(""),
+                ArtistPrefix::new(""),
                 &artist_dir,
-                RootPrefix("../")
+                RootPrefix::new("../")
             )?;
         }
     }
@@ -464,7 +464,7 @@ fn render_artist_feeds(
         build,
         &artist.feeds,
         prefix,
-        RootPrefix("../../"),
+        RootPrefix::new("../../"),
         site,
         &artist.theme,
         &artist.name

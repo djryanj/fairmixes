@@ -43,7 +43,7 @@ pub fn multitrack_download_html(
     // The nesting depth is constant, although the path might be different, e.g.:
     // - example.com/multitrack/download/code/ (for download code protected downloads)
     // - example.com/multitrack/download/hash/ (for downloads that are free or behind a paycurtain)
-    let root_prefix = RootPrefix("../../../");
+    let root_prefix = RootPrefix::new("../../../");
     let translations = &build.locale.translations;
 
     let mut layout = Layout::new();
@@ -85,7 +85,7 @@ pub fn multitrack_download_html(
         .collect::<Vec<String>>()
         .join("\n");
 
-    let multitrack_prefix = MultitrackPrefix("../../");
+    let multitrack_prefix = MultitrackPrefix::new("../../");
 
     let multitrack_link = if multitrack.homepage {
         format!("../../..{index_suffix}")

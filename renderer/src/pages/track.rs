@@ -489,7 +489,7 @@ pub fn track_html(
 
         multitrack_cover_image(
             multitrack,
-            MultitrackPrefix(&multitrack_prefix),
+            MultitrackPrefix::new(&multitrack_prefix),
             translations
         )
     } else {
@@ -608,7 +608,7 @@ pub fn track_html(
         let multitrack_prefix = format!("{root_prefix}{multitrack_permalink}/");
         let related_feeds = RelatedFeeds::available(
             &multitrack.feeds,
-            Prefix(&multitrack_prefix)
+            Prefix::new(&multitrack_prefix)
         );
 
         render(related_feeds)

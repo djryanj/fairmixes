@@ -150,9 +150,9 @@ pub fn render_catalog(
             let catalog_prefix = format!("{catalog_permalink}/");
 
             render_local_page(
-                CatalogPrefix(&catalog_prefix),
+                CatalogPrefix::new(&catalog_prefix),
                 build.dir,
-                RootPrefix("")
+                RootPrefix::new("")
             )?;
 
             // Redirect permalink to homepage
@@ -183,9 +183,9 @@ pub fn render_catalog(
             // Render page under permalink
 
             render_local_page(
-                CatalogPrefix(""),
+                CatalogPrefix::new(""),
                 &catalog_dir,
-                RootPrefix("../")
+                RootPrefix::new("../")
             )?;
         }
     }
@@ -478,7 +478,7 @@ fn render_catalog_feeds(
         build,
         &catalog.feeds,
         prefix,
-        RootPrefix("../../"),
+        RootPrefix::new("../../"),
         site,
         &catalog.theme,
         &catalog.title

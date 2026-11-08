@@ -34,8 +34,8 @@ pub fn track_embed_codes_html(
     track: &ProcTrack
 ) -> String {
     let index_suffix = index_suffix(site);
-    let root_prefix = RootPrefix("../../");
-    let track_prefix = TrackPrefix("../");
+    let root_prefix = RootPrefix::new("../../");
+    let track_prefix = TrackPrefix::new("../");
     let translations = &build.locale.translations;
 
     let mut layout = Layout::new();
@@ -128,7 +128,7 @@ pub fn track_embed_codes_html(
         let multitrack_prefix = format!("{root_prefix}{multitrack_permalink}/");
         let related_feeds = RelatedFeeds::available(
             &multitrack.feeds,
-            Prefix(&multitrack_prefix)
+            Prefix::new(&multitrack_prefix)
         );
 
         render(related_feeds)

@@ -150,8 +150,8 @@ pub fn render_multitrack(
 
             render_local_page(
                 &build.dir,
-                MultitrackPrefix(&multitrack_prefix),
-                RootPrefix("")
+                MultitrackPrefix::new(&multitrack_prefix),
+                RootPrefix::new("")
             )?;
 
             // Redirect permalink to homepage
@@ -183,8 +183,8 @@ pub fn render_multitrack(
 
             render_local_page(
                 &multitrack_dir,
-                MultitrackPrefix(""),
-                RootPrefix("../")
+                MultitrackPrefix::new(""),
+                RootPrefix::new("../")
             )?;
         }
     }
@@ -694,7 +694,7 @@ fn render_multitrack_feeds(
         build,
         &multitrack.feeds,
         prefix,
-        RootPrefix("../../"),
+        RootPrefix::new("../../"),
         site,
         &multitrack.theme,
         &multitrack.title

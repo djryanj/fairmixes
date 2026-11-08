@@ -34,8 +34,8 @@ pub fn multitrack_purchase_html(
     site: &ProcSite
 ) -> String {
     let index_suffix = index_suffix(site);
-    let multitrack_prefix = MultitrackPrefix("../../");
-    let root_prefix = RootPrefix("../../../");
+    let multitrack_prefix = MultitrackPrefix::new("../../");
+    let root_prefix = RootPrefix::new("../../../");
 
     let translations = &build.locale.translations;
 

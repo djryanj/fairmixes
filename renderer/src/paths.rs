@@ -26,40 +26,40 @@ use faircamp_core::{
 
 /// A prefix typed for artists only. A prefix is either empty ("") or
 /// guaranteed to end on a trailing slash (e.g. "../" or "../foo/").
-#[derive(Clone, Copy)]
-pub struct ArtistPrefix<'a>(pub &'a str);
+#[derive(Clone, Copy, Debug)]
+pub struct ArtistPrefix<'a>(&'a str);
 
-/// A prefix typed for artists only. A prefix is either empty ("") or
+/// A prefix typed for catalogs only. A prefix is either empty ("") or
 /// guaranteed to end on a trailing slash (e.g. "../" or "../foo/").
-#[derive(Clone, Copy)]
-pub struct CatalogPrefix<'a>(pub &'a str);
+#[derive(Clone, Copy, Debug)]
+pub struct CatalogPrefix<'a>(&'a str);
 
 /// Either "" or "index.html", depending on the clean urls setting
-#[derive(Clone, Copy)]
+#[derive(Clone, Copy, Debug)]
 pub struct IndexHtmlSuffix(pub &'static str);
 
 /// Either "/" or "/index.html", depending on the clean urls setting
-#[derive(Clone, Copy)]
+#[derive(Clone, Copy, Debug)]
 pub struct IndexSuffix(pub &'static str);
 
-/// A prefix typed for releases only. A prefix is either empty ("") or
+/// A prefix typed for multitracks only. A prefix is either empty ("") or
 /// guaranteed to end on a trailing slash (e.g. "../" or "../foo/").
-#[derive(Clone, Copy)]
-pub struct MultitrackPrefix<'a>(pub &'a str);
+#[derive(Clone, Copy, Debug)]
+pub struct MultitrackPrefix<'a>(&'a str);
 
 /// A prefix is either empty ("") or guaranteed to end on a trailing slash
 /// (e.g. "../" or "../foo/").
-#[derive(Clone, Copy)]
-pub struct Prefix<'a>(pub &'a str);
+#[derive(Clone, Copy, Debug)]
+pub struct Prefix<'a>(&'a str);
 
 // Can't this use static lifetime as well?
-#[derive(Clone, Copy)]
-pub struct RootPrefix<'a>(pub &'a str);
+#[derive(Clone, Copy, Debug)]
+pub struct RootPrefix<'a>(&'a str);
 
 /// A prefix typed for tracks only. A prefix is either empty ("") or
 /// guaranteed to end on a trailing slash (e.g. "../" or "../foo/").
-#[derive(Clone, Copy)]
-pub struct TrackPrefix<'a>(pub &'a str);
+#[derive(Clone, Copy, Debug)]
+pub struct TrackPrefix<'a>(&'a str);
 
 /// Returns the target file name of the artist/cover image, without any
 /// prefixing (i.e. in the context of the artist/catalog directory)
@@ -204,6 +204,19 @@ impl<'a> ArtistPrefix<'a> {
     pub fn into_prefix(self) -> Prefix<'a> {
         Prefix(self.0)
     }
+
+    pub fn new(prefix: &'a str) -> ArtistPrefix<'a> {
+        // In debug builds we check whether our stated guarantees for
+        // prefixes (must be empty or end on a trailing slash) are actually
+        // upheld whenever a prefix is instantiated. In release builds we
+        // skip this.
+        #[cfg(debug_assertions)]
+        if !prefix.is_empty() && !prefix.ends_with('/') {
+            panic!("Invalid attempt to instantiate an ArtistPrefix that is neither empty nor terminated by a trailing slash: {prefix}");
+        }
+
+        ArtistPrefix(prefix)
+    }
 }
 
 impl<'a> Display for ArtistPrefix<'a> {
@@ -215,6 +228,19 @@ impl<'a> Display for ArtistPrefix<'a> {
 impl<'a> CatalogPrefix<'a> {
     pub fn into_prefix(self) -> Prefix<'a> {
         Prefix(self.0)
+    }
+
+    pub fn new(prefix: &'a str) -> CatalogPrefix<'a> {
+        // In debug builds we check whether our stated guarantees for
+        // prefixes (must be empty or end on a trailing slash) are actually
+        // upheld whenever a prefix is instantiated. In release builds we
+        // skip this.
+        #[cfg(debug_assertions)]
+        if !prefix.is_empty() && !prefix.ends_with('/') {
+            panic!("Invalid attempt to instantiate a CatalogPrefix that is neither empty nor terminated by a trailing slash: {prefix}");
+        }
+
+        CatalogPrefix(prefix)
     }
 }
 
@@ -246,6 +272,19 @@ impl<'a> MultitrackPrefix<'a> {
     pub fn into_prefix(self) -> Prefix<'a> {
         Prefix(self.0)
     }
+
+    pub fn new(prefix: &'a str) -> MultitrackPrefix<'a> {
+        // In debug builds we check whether our stated guarantees for
+        // prefixes (must be empty or end on a trailing slash) are actually
+        // upheld whenever a prefix is instantiated. In release builds we
+        // skip this.
+        #[cfg(debug_assertions)]
+        if !prefix.is_empty() && !prefix.ends_with('/') {
+            panic!("Invalid attempt to instantiate a MultitrackPrefix that is neither empty nor terminated by a trailing slash: {prefix}");
+        }
+
+        MultitrackPrefix(prefix)
+    }
 }
 
 impl<'a> Display for MultitrackPrefix<'a> {
@@ -258,11 +297,39 @@ impl<'a> Prefix<'a> {
     pub fn as_str(&self) -> &str {
         &self.0
     }
+
+    pub fn new(prefix: &'a str) -> Prefix<'a> {
+        // In debug builds we check whether our stated guarantees for
+        // prefixes (must be empty or end on a trailing slash) are actually
+        // upheld whenever a prefix is instantiated. In release builds we
+        // skip this.
+        #[cfg(debug_assertions)]
+        if !prefix.is_empty() && !prefix.ends_with('/') {
+            panic!("Invalid attempt to instantiate a Prefix that is neither empty nor terminated by a trailing slash: {prefix}");
+        }
+
+        Prefix(prefix)
+    }
 }
 
 impl<'a> Display for Prefix<'a> {
     fn fmt(&self, formatter: &mut Formatter) -> std::fmt::Result {
         write!(formatter, "{}", self.0)
+    }
+}
+
+impl<'a> RootPrefix<'a> {
+    pub fn new(prefix: &'a str) -> RootPrefix<'a> {
+        // In debug builds we check whether our stated guarantees for
+        // prefixes (must be empty or end on a trailing slash) are actually
+        // upheld whenever a prefix is instantiated. In release builds we
+        // skip this.
+        #[cfg(debug_assertions)]
+        if !prefix.is_empty() && !prefix.ends_with('/') {
+            panic!("Invalid attempt to instantiate a RootPrefix that is neither empty nor terminated by a trailing slash: {prefix}");
+        }
+
+        RootPrefix(prefix)
     }
 }
 
@@ -275,6 +342,19 @@ impl<'a> Display for RootPrefix<'a> {
 impl<'a> TrackPrefix<'a> {
     pub fn into_prefix(self) -> Prefix<'a> {
         Prefix(self.0)
+    }
+
+    pub fn new(prefix: &'a str) -> TrackPrefix<'a> {
+        // In debug builds we check whether our stated guarantees for
+        // prefixes (must be empty or end on a trailing slash) are actually
+        // upheld whenever a prefix is instantiated. In release builds we
+        // skip this.
+        #[cfg(debug_assertions)]
+        if !prefix.is_empty() && !prefix.ends_with('/') {
+            panic!("Invalid attempt to instantiate a TrackPrefix that is neither empty nor terminated by a trailing slash: {prefix}");
+        }
+
+        TrackPrefix(prefix)
     }
 }
 

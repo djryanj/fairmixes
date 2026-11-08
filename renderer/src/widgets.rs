@@ -732,7 +732,7 @@ pub fn releases(
                     let cover = cover_tile_image(
                         &multitrack.cover,
                         &multitrack_link_attributes,
-                        Prefix(&multitrack_prefix)
+                        Prefix::new(&multitrack_prefix)
                     );
 
                     let title_escaped = html_escape_outside_attribute(&multitrack.title);
@@ -799,7 +799,7 @@ pub fn releases(
                     let cover = cover_tile_image(
                         &track.cover,
                         &track_link_attributes,
-                        Prefix(&track_prefix)
+                        Prefix::new(&track_prefix)
                     );
 
                     let title_escaped = html_escape_outside_attribute(&track.title);

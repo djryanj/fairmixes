@@ -167,8 +167,8 @@ pub fn render_track(
 
             render_local_page(
                 &build.dir,
-                RootPrefix(""),
-                TrackPrefix(&track_prefix)
+                RootPrefix::new(""),
+                TrackPrefix::new(&track_prefix)
             )?;
 
             // Redirect permalink to homepage
@@ -201,8 +201,8 @@ pub fn render_track(
 
             render_local_page(
                 &track_dir,
-                RootPrefix("../"),
-                TrackPrefix("")
+                RootPrefix::new("../"),
+                TrackPrefix::new("")
             )?;
         }
     }

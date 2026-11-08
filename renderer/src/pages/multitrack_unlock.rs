@@ -32,8 +32,8 @@ pub fn multitrack_unlock_html(
     unlock_info: &Option<String>
 ) -> String {
     let index_suffix = index_suffix(site);
-    let multitrack_prefix = MultitrackPrefix("../../");
-    let root_prefix = RootPrefix("../../../");
+    let multitrack_prefix = MultitrackPrefix::new("../../");
+    let root_prefix = RootPrefix::new("../../../");
 
     let translations = &build.locale.translations;
 

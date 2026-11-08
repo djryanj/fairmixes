@@ -30,8 +30,8 @@ pub fn track_embed_html(
 ) -> String {
     let mut embed_layout = EmbedLayout::new();
 
-    let root_prefix = RootPrefix("../../");
-    let track_prefix = TrackPrefix("../");
+    let root_prefix = RootPrefix::new("../../");
+    let track_prefix = TrackPrefix::new("../");
     let translations = &build.locale.translations;
 
     let body = if let Some(track_audio) = &track.audio && track_audio.streamable {

@@ -35,8 +35,8 @@ pub fn track_unlock_html(
     unlock_info: &Option<String>
 ) -> String {
     let index_suffix = index_suffix(site);
-    let root_prefix = RootPrefix("../../../");
-    let track_prefix = TrackPrefix("../../");
+    let root_prefix = RootPrefix::new("../../../");
+    let track_prefix = TrackPrefix::new("../../");
 
     let translations = &build.locale.translations;
 
@@ -132,7 +132,7 @@ pub fn track_unlock_html(
         let release_prefix = format!("{root_prefix}{release_permalink}/");
         let related_feeds = RelatedFeeds::available(
             &multitrack.feeds,
-            Prefix(&release_prefix)
+            Prefix::new(&release_prefix)
         );
 
         render(related_feeds)

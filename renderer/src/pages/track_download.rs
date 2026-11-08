@@ -43,8 +43,8 @@ pub fn track_download_html(
     // The nesting depth is constant, although the path might be different, e.g.:
     // - example.com/track/download/code/ (for download code protected downloads)
     // - example.com/track/download/hash/ (for downloads that are free or behind a paycurtain)
-    let root_prefix = RootPrefix("../../../");
-    let track_prefix = TrackPrefix("../../");
+    let root_prefix = RootPrefix::new("../../../");
+    let track_prefix = TrackPrefix::new("../../");
 
     let translations = &build.locale.translations;
 
@@ -291,7 +291,7 @@ pub fn track_download_html(
         let multitrack_prefix = format!("{root_prefix}{multitrack_permalink}/");
         let related_feeds = RelatedFeeds::available(
             &multitrack.feeds,
-            Prefix(&multitrack_prefix)
+            Prefix::new(&multitrack_prefix)
         );
 
         render(related_feeds)

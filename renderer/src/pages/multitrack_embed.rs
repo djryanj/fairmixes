@@ -39,7 +39,7 @@ pub fn multitrack_embed_html(
     let mut embed_layout = EmbedLayout::new();
 
     let index_suffix = index_suffix(site);
-    let root_prefix = RootPrefix("../../");
+    let root_prefix = RootPrefix::new("../../");
     let translations = &build.locale.translations;
 
     let varying_track_artists = multitrack.varying_track_artists();
