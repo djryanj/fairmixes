@@ -431,7 +431,9 @@ fn render_multitrack_feeds(
     multitrack_dir: &Path,
     site: &ProcSite
 )-> Result<(), ffs::Error>  {
-    let prefix = Some(Prefix(&multitrack.permalink));
+    let multitrack_permalink = &multitrack.permalink;
+    let multitrack_prefix = format!("{multitrack_permalink}/");
+    let prefix = Some(Prefix::new(&multitrack_prefix));
 
     // Write feed image
     if let Some(feed_image) = &multitrack.feed_image {

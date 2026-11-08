@@ -200,7 +200,9 @@ fn render_artist_feeds(
     build: &mut Build,
     site: &ProcSite
 ) -> Result<(), ffs::Error> {
-    let prefix = Some(Prefix(&artist.permalink));
+    let artist_permalink = &artist.permalink;
+    let artist_prefix = format!("{artist_permalink}/");
+    let prefix = Some(Prefix::new(&artist_prefix));
 
     // Write feed image
     if let Some(feed_image) = &artist.feed_image {

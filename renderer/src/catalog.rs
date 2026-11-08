@@ -203,7 +203,9 @@ fn render_catalog_feeds(
     catalog_dir: &Path,
     site: &ProcSite
 ) -> Result<(), ffs::Error> {
-    let prefix = Some(Prefix(&catalog.permalink));
+    let catalog_permalink = &catalog.permalink;
+    let catalog_prefix = format!("{catalog_permalink}/");
+    let prefix = Some(Prefix::new(&catalog_prefix));
 
     // Write feed image
     if let Some(feed_image) = &catalog.feed_image {
