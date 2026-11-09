@@ -90,4 +90,4 @@ zip = { features = ["deflate"], version = "8.6.0" }
 [workspace.package]
 edition = "2024"
 rust-version = "1.92"
-version = "2.0.1"
+version = "2.0.2"

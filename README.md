@@ -12,7 +12,7 @@ minutes, Faircamp builds a complete website presenting your work. The
 resulting site requires no database, no programming, no maintenance, and is
 compatible with virtually every webhost on this planet.
 
-Latest Release: **`2.0.1`** – Visit the [website](https://faircamp.org) to get started.
+Latest Release: **`2.0.2`** – Visit the [website](https://faircamp.org) to get started.
 
 <img src="https://faircamp.org/readme.jpg?3" alt="Screenshot of a purple-color-themed website presenting an album called 'Not What I Call Bonk Wave - Volume 003 - Disc A - Into The Bonk' by 'Bonk Knob Records'. The most prominent features are big buttons labelled 'Pause', 'Download' and 'Credits', a short synopsis text, smaller buttons labelled 'Copy link', 'M3U Playlist' and 'Embed', a list of tracks decorated with delicate lines resembling waveforms and at the very bottom a YouTube-like control bar for playing/pausing, going to the next track, setting the volume, or seeking in the track. One track is playing, it's name is 'Strange Data'."/>
 
@@ -24,7 +24,7 @@ The [website](https://faircamp.org) is the central information hub:
 
 - Feature overview
 - Downloads
-- Tutorials for Linux, macOS and Windows
+- Tutorials
 - Community resources
 - Showcase of sites using Faircamp
 - Links to further resources
@@ -38,7 +38,7 @@ The [docs](https://faircamp.org/docs) cover specific aspects:
 
 ## Faircamp 2.0 (2026)
 
-Major developments towards Faircamp 2.0 in 2026 are being funded by [netidee](https://netidee.at), a campaign by the austrian [Internet Stiftung](https://internetstiftung.at/en/) (see the [project grant website (german)](https://www.netidee.at/faircamp-20) for more details).
+Major developments in 2026 (Faircamp 2.0) were funded by [netidee](https://netidee.at), a campaign by the austrian [Internet Stiftung](https://internetstiftung.at/en/) (see the [project grant website (german)](https://www.netidee.at/faircamp-20) for more details).
 
 ![netidee Förderungen](https://faircamp.org/readme_netidee.svg)
 

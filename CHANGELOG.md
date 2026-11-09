@@ -6,7 +6,78 @@
 # Changelog
 
 Rich release notes including screenshots, videos and detailed commit
-information are also available at: https://faircamp.org/changes/
+information are also available at:
+
+https://faircamp.org/changes/
+
+## 2.0.2
+
+Released on November 9, 2026
+
+### Editor usability
+
+- Pass over and display missing critical error metadata in graphical editor ([`54ea4b6`](https://codeberg.org/simonrepp/faircamp/commit/54ea4b699e03dfedf3dd095e6df325e5a205bd47)) (with [Alexander Mitzkus](https://zuggamasta.de))
+- Reintroduce separate item folding/unfolding handles in the navigation (with [Alexander Mitzkus](https://zuggamasta.de))
+  * Reintroduce separate item folding/unfolding handles in the navigation ([`39608ec`](https://codeberg.org/simonrepp/faircamp/commit/39608ec2f6e10dfe54e339ee8416dd45f90fb067))
+  * Omit folding handles for editor navigation items without children ([`54b9af0`](https://codeberg.org/simonrepp/faircamp/commit/54b9af05ee775e4aa141f7a7339130ead764a77c))
+- Constrain left/right arrow key shortcuts in navigation to fold/unfold only ([`10c5b5e`](https://codeberg.org/simonrepp/faircamp/commit/10c5b5e2ed4483a9a010d0f23e760024732c6e1f))
+- Prototypically implement down/up movement with arrow keys in the navigation ([`c06ad8a`](https://codeberg.org/simonrepp/faircamp/commit/c06ad8a67983b26a18b4d76760838cbee1e56651)) (with [sknob](https://sknob.fr))
+- Add explainer mentioning public site address prerequisite for embeds ([`2d8a430`](https://codeberg.org/simonrepp/faircamp/commit/2d8a4308a0dce7622ed39b8d0ffb22df64bc3ca5))
+- Add explainers in editor for Feeds, More, Synopsis and other settings ([`5a85b87`](https://codeberg.org/simonrepp/faircamp/commit/5a85b870dac7c1e1be6498865f3d8ecb3fe3d68d))
+- Provide contextual create actions for site also through the global site menu ([`94a1046`](https://codeberg.org/simonrepp/faircamp/commit/94a1046b56cccf2301f9649edf7e55c3536d6f01)) (with [CubeOfCheese](https://cubeofcheese.me))
+- Use an ellipsis to hint at contextual actions for navigation items ([`fdc9618`](https://codeberg.org/simonrepp/faircamp/commit/fdc9618b589a434c63f17c40aa048f96084fc609)) (with [CubeOfCheese](https://cubeofcheese.me))
+- Refine active/highlighted background shades for navigation items ([`8aae860`](https://codeberg.org/simonrepp/faircamp/commit/8aae8605df46b6ea5777a84550f7e5c0b0f65dbb))
+
+### Theming widget
+
+- Simultaneously render dark and light manifest changes in theming widget ([`80309b8`](https://codeberg.org/simonrepp/faircamp/commit/80309b8341a31ec41ae2bb96864b843bd1ee98cf))
+
+### Fixes
+
+- Implement release order as descending by release date, then ascending by title ([`ef9e3c8`](https://codeberg.org/simonrepp/faircamp/commit/ef9e3c8bd18d938ade1c4abdb6262f6b499afdf9)) (with [CubeOfCheese](https://cubeofcheese.me))
+- Scale icons with editor base font size ([`649ab37`](https://codeberg.org/simonrepp/faircamp/commit/649ab373d2263289df33ee90b0249be2cf296e83))
+- Omit empty track number containers, remove related excess padding ([`84b548c`](https://codeberg.org/simonrepp/faircamp/commit/84b548cb45f4f61236a4095a98587fc1633c3974)) (with [Christian Pacaud](https://www.christianpacaud.com))
+- Escape html in synopsis in all page headers ([`2f75670`](https://codeberg.org/simonrepp/faircamp/commit/2f756701f4ccb9e4a1d28fef492e717462e7ad95)) (with [Christian Pacaud](https://www.christianpacaud.com))
+- Safely handle arbitrary numbers in filenames when computing heuristic metadata ([`8893978`](https://codeberg.org/simonrepp/faircamp/commit/8893978fb49f136ba2d99bb087226a1e76827368)) (with [Lime Bar](https://mastodon.social/@limebar))
+- Factor in homepage for links in compact multitrack/track identifier widgets ([`cc4e004`](https://codeberg.org/simonrepp/faircamp/commit/cc4e00442dd046a99a40bf3505826105022f3f3b))
+- Add missing traversal of valid dirs in editor navigation ([`93d59a7`](https://codeberg.org/simonrepp/faircamp/commit/93d59a71cc4be2a7050b2c6fcbf43a5c59de8d71))
+- Improve watcher error handling with checks, reporting and graceful failures ([`8d34372`](https://codeberg.org/simonrepp/faircamp/commit/8d343724f1f7a4582cb38f2c4a10eceb87318849)) (with [Johannes Burström](https://johannesburstrom.se), [CubeOfCheese](https://cubeofcheese.me))
+- Correctly handle filesystem watcher events for the site directory itself ([`0477da6`](https://codeberg.org/simonrepp/faircamp/commit/0477da6327639e83388b4b5cefbc372779fe7dfd)) (with [Johannes Burström](https://johannesburstrom.se))
+- Fix home link in footer for offline viewing ([incognitothief](https://codeberg.org/incognitothief))
+  * fix footer links when offline ([`82ae26b`](https://codeberg.org/simonrepp/faircamp/commit/82ae26b800104dc4455c01b24af8bde54ba3b77b))
+- Vertically align and wrap form fields for artists, aliases, download codes ([`bfeb9b5`](https://codeberg.org/simonrepp/faircamp/commit/bfeb9b50bef5bf433b41588f341ab08deb257807)) (with [frittate](https://codeberg.org/frittate))
+- Gracefully exit and print error when the slint event loop can not be run ([`af1e7d9`](https://codeberg.org/simonrepp/faircamp/commit/af1e7d93bb0f4cd5941a130f4edfb2bf5236f9fd)) (with [satanne](https://438punk.house/@satanne))
+- Consistently normalize all paths using dunce-based path canonicalization ([`9063a11`](https://codeberg.org/simonrepp/faircamp/commit/9063a11b23ce35b76936f1254edb27e621c92b5c)) (with [auroracub](https://codeberg.org/auroracub))
+- Adjust copy link buttons on homepage to always only copy the index url ([`69d1b33`](https://codeberg.org/simonrepp/faircamp/commit/69d1b33b10d300a2cb7746774fd51c7ffbaee8e9)) (with [bran(...)pos](https://www.soundcrack.net))
+- Introduce versioning for editor/launcher config files ([`4921d2e`](https://codeberg.org/simonrepp/faircamp/commit/4921d2e3a04f6bde50f9b48a2f9b8696b5b757a7))
+- Fix excess horizontal margin on about screen with custom splash image ([`37464d5`](https://codeberg.org/simonrepp/faircamp/commit/37464d59c8e8254bd905a6a0072246800beb005b))
+- Fix track extras collection ([`9ffbdff`](https://codeberg.org/simonrepp/faircamp/commit/9ffbdff30e8ac75e93323c685f3bb5baf80e9c17)) (with [Bryce Willey](https://codeberg.org/brycestevenwilley))
+- Create multitrack manifest when one of two dirless tracks moves into track dir ([`ce2cc11`](https://codeberg.org/simonrepp/faircamp/commit/ce2cc1165e88e121e1bb60c4b0cd3e8902b113dc))
+- Fix invalid prefix construction during feed rendering ([`4b3a517`](https://codeberg.org/simonrepp/faircamp/commit/4b3a517bd581c7c4d3136d2b615cbdbaf1fd04eb)) (with [rakoo](https://codeberg.org/rakoo))
+- Fix redundant path separators in feed index urls ([`3fc58e9`](https://codeberg.org/simonrepp/faircamp/commit/3fc58e9689e6e5f7d6071f5d95629b06bb7c356b))
+- Add missing software name in main layout generator meta tag ([`6f4ce59`](https://codeberg.org/simonrepp/faircamp/commit/6f4ce59abf9187eab439402681c9a437c7485177))
+- Reinstate missing css for hiding playback icons on tracks when js is disabled ([`65a266c`](https://codeberg.org/simonrepp/faircamp/commit/65a266c3a62da5e9ae7d02a4bfb543e512234b5c)) (with [sknob](https://sknob.fr))
+- Implement provisional solution for adding covers to dirless tracks in editor ([`cf04c55`](https://codeberg.org/simonrepp/faircamp/commit/cf04c55f9f129a2babcce07213cbb75a6c8d8615)) (with [nevokron](https://codeberg.org/nevokron))
+
+### Misc
+
+- Localize body/title and render opengraph metadata on redirect pages ([`0497925`](https://codeberg.org/simonrepp/faircamp/commit/0497925d663d80686191a0a78c5eb6b13956c6fc))
+- Check and enforce prefix guarantees in debug builds ([`07abb54`](https://codeberg.org/simonrepp/faircamp/commit/07abb548649de6b3387e4dd8cf537d0669a14644))
+
+### Translations
+
+- Update finnish translations ([`281c89b`](https://codeberg.org/simonrepp/faircamp/commit/281c89b145b5832b8d48619a1c88d11a1528062e)) ([Teuvo Väisänen](https://teuvovaisanen.fi))
+- Update italian translations ([`6798027`](https://codeberg.org/simonrepp/faircamp/commit/6798027b0b316447fdb2eacbfa9db5d1a1bce9b5)) ([Tommaso Croce](https://mastodon.uno/@toctoc))
+- Update portuguese translations ([`c06ca6e`](https://codeberg.org/simonrepp/faircamp/commit/c06ca6e67f4616798d2a3c43975d5a746842cc9f)) (Camila Geirinhas)
+
+### Maintenance and build process
+
+- Replace stale opus-sys subdependency, update various dependencies ([`6349761`](https://codeberg.org/simonrepp/faircamp/commit/634976103052d80feb27ef73e5f8758f021b7283)) (with [Lee Tusman](https://leetusman.com))
+
+### Documentation
+
+- Update outdated video guides link in editor menu ([`db2ecdb`](https://codeberg.org/simonrepp/faircamp/commit/db2ecdbc4267310f086b4708b33cb5066e05185f)) (with [CubeOfCheese](https://cubeofcheese.me))
+- Use adaptive patch version in docs header ([`4436934`](https://codeberg.org/simonrepp/faircamp/commit/44369347b51fae5442c9eb0dd5dd81de8d86fd57))
 
 ## 2.0.1
 
