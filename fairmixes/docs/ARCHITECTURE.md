@@ -1,5 +1,8 @@
 # Architecture
 
+fairmixes is a fork of [Faircamp](https://codeberg.org/simonrepp/faircamp) (Simon Repp and
+contributors, AGPL-3.0-or-later); everything not listed in `CHANGES-FROM-UPSTREAM.md` is theirs.
+
 ## Shape
 
 ```

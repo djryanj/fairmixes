@@ -14,6 +14,21 @@ alternative; this fork fixes what long mixes need.
 - Runs in Kubernetes as a CronJob (builder) plus a Deployment (web). The deployment manifests
   and the operations docs live outside this repo; `CLAUDE.local.md` (untracked) says where.
 
+## Attribution (a license obligation, not a courtesy)
+
+Faircamp is AGPL-3.0-or-later, by Simon Repp and contributors. So:
+
+- Keep every upstream SPDX header and copyright line as it is, including in files we modify.
+- List each upstream file we change in `fairmixes/CHANGES-FROM-UPSTREAM.md` in the same commit
+  (that file is our AGPL §5a notice).
+- Upstream's `README.md` is CC0 and may be edited, but we only ever add the fork notice above
+  its title, so its own text merges cleanly. Leave `CREDITS.md`, `CHANGELOG.md` and `LICENSES/`
+  alone.
+- Keep Faircamp's own credit in generated sites on by default (the footer signature and the
+  generator tag). A site owner may turn the signature off in their own manifest; we never do it
+  for them in `build-site.sh`'s generated defaults. Never imply this project is Faircamp or endorsed by its authors.
+- New files get covered by the `REUSE.toml` annotation (copyright: fairmixes contributors).
+
 ## Decided (do not relitigate without a good reason)
 
 - **Fork, but stay close to upstream.** Upstream's full history is imported. The `upstream`
