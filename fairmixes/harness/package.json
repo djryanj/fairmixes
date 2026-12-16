@@ -1,0 +1,14 @@
+{
+  "name": "fairmixes-harness",
+  "private": true,
+  "type": "module",
+  "description": "Characterization and end-to-end tests: they run the real builder and web images.",
+  "scripts": {
+    "test": "node --test --test-concurrency=1 \"tests/*.test.mjs\"",
+    "test:e2e": "playwright test"
+  },
+  "engines": { "node": ">=24" },
+  "devDependencies": {
+    "@playwright/test": "1.66.0"
+  }
+}
