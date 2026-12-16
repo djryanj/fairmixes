@@ -8,6 +8,7 @@ modified (AGPL-3.0 section 5a). Based on Faircamp **2.0.2** (`728f11c1`). Last u
 
 | File | Change |
 |---|---|
+| `README.md` | A fork notice and attribution above Faircamp's own README, which follows it unchanged |
 | `renderer/assets/player.js` | Resume playback: saves the position of tracks over 10 minutes in `localStorage` and reopens the player there |
 
 New files, none of which exist upstream, are everything under `fairmixes/`, plus `CLAUDE.md`,
