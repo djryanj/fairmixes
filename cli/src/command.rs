@@ -13,7 +13,7 @@ use clap::{
 use clap::value_parser;
 use indoc::indoc;
 
-use faircamp_version::VERSION_WITH_PATCH_AND_REVISION;
+use faircamp_version::{REVISION, VERSION_WITH_PATCH};
 
 #[derive(Clone, Copy)]
 pub enum Edition {
@@ -36,13 +36,13 @@ pub fn build(edition: Edition) -> Command {
             about = "A static site generator for audio producers (Command line edition)";
             after_help_text = None;
             arg_required_else_help = true;
-            version = format!("{VERSION_WITH_PATCH_AND_REVISION} (Command line edition, {features})");
+            version = format!("{REVISION}, based on Faircamp {VERSION_WITH_PATCH} (Command line edition, {features})");
         }
         Edition::Desktop => {
             about = "A static site generator for audio producers (Desktop edition)";
             after_help_text = Some("To start the graphical editor pass no arguments at all");
             arg_required_else_help = false;
-            version = format!("{VERSION_WITH_PATCH_AND_REVISION} (Desktop edition, {features})");
+            version = format!("{REVISION}, based on Faircamp {VERSION_WITH_PATCH} (Desktop edition, {features})");
         }
     }
 
@@ -278,7 +278,7 @@ pub fn build(edition: Edition) -> Command {
             .subcommand_required(true)
     };
 
-    let mut faircamp = Command::new("Faircamp")
+    let mut faircamp = Command::new("fairmixes")
         .about(about)
         .arg_required_else_help(arg_required_else_help)
         .after_help("All commands that access the site directory will assume the current directory to be the site directory to operate on. Specify --site-dir <site-dir> to operate on a different directory than the current one.")

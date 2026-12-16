@@ -39,6 +39,10 @@ There are no tagged releases yet.
 
 ### Changed
 
+- The build log's version line and the generator tags in built sites no longer say "unknown
+  revision". The log starts with `fairmixes <commit>, based on Faircamp 2.0.2 (...)`; generator
+  tags read `Faircamp 2.0.2 (fairmixes <commit>)`, so Faircamp stays credited and the revision
+  that built the site is known. CI passes the commit into the image build.
 - The footer signature names fairmixes (with its own mark) and links to this repository, so a
   visitor can find the source of the software serving the site. Faircamp stays credited next to
   it ("based on Faircamp 2.0", linked to faircamp.org), and `disable_faircamp_signature` still

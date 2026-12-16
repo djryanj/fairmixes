@@ -6,15 +6,22 @@ use std::process::Command;
 
 const CHANGES_INDEX_URL: &str = "https://faircamp.org/changes/";
 
+/// fairmixes: the container build has neither a .git directory nor git, so CI passes the commit
+/// in FAIRMIXES_REVISION (shortened to 7 characters, like the git output below).
+///
 /// Call git to determine the 7-digit short hash of the current revision.
 /// If git is not available, we fall back to "unknown revision".
 /// The output is stored in FAIRCAMP_REVISION.
 fn compute_revision() {
+    println!("cargo:rerun-if-env-changed=FAIRMIXES_REVISION");
+
     let mut git = Command::new("git");
 
     git.args(["rev-parse", "--short", "HEAD"]);
 
-    let revision = if let Ok(output) = git.output() && output.status.success() {
+    let revision = if let Ok(revision) = env::var("FAIRMIXES_REVISION") {
+        revision.chars().take(7).collect()
+    } else if let Ok(output) = git.output() && output.status.success() {
         // We trim this because the output includes a trailing newline
         String::from_utf8(output.stdout).unwrap().trim().into()
     } else {

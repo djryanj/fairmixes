@@ -23,10 +23,11 @@ pub const VERSION_ADAPTIVE_PATCH: &str = env!("FAIRCAMP_VERSION_ADAPTIVE_PATCH")
 /// E.g. Full version, "0.23.0" or "1.6.3"
 pub const VERSION_WITH_PATCH: &str = env!("FAIRCAMP_VERSION_WITH_PATCH");
 
-/// E.g. "1.2.3 (0abcdef)"
+/// E.g. "1.2.3 (fairmixes 0abcdef)": the Faircamp version this fork is based on, and the fork's
+/// own revision (the generator tags in built sites say this).
 pub const VERSION_WITH_PATCH_AND_REVISION: &str = concat!(
     env!("FAIRCAMP_VERSION_WITH_PATCH"),
-    " (",
+    " (fairmixes ",
     env!("FAIRCAMP_REVISION"),
     ")"
 );
