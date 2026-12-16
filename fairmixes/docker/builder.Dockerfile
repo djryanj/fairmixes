@@ -16,7 +16,7 @@ RUN cargo install --locked --path cli --features minify --root /opt/faircamp \
 
 # Rust unit tests, not part of the shipped image: `docker build --target test .` (CI does).
 FROM build AS test
-RUN cargo test --locked -p faircamp-core
+RUN cargo test --locked -p faircamp-core -p faircamp-translations
 
 FROM alpine:3.25.0@sha256:69447917796609cfd4bc55d0e4989e311549510ca3c5ee4eb768e25dce5f78bc
 
