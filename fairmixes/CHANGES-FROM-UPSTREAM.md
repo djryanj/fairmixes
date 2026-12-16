@@ -10,6 +10,7 @@ modified (AGPL-3.0 section 5a). Based on Faircamp **2.0.2** (`728f11c1`). Last u
 |---|---|
 | `renderer/assets/player.js` | Resume playback: saves the position of tracks over 10 minutes in `localStorage` and reopens the player there; the listen button says "Resume" instead of "Listen" when the track would continue from a position |
 | `renderer/src/layout.rs`, `renderer/assets/site.css`, `icons/src/lib.rs` | Footer signature: fairmixes' own mark and name linking to this repository, plus a "based on Faircamp" link to faircamp.org (Faircamp's logo is no longer shown). Still switched off by `disable_faircamp_signature` |
+| `translations/src/lib.rs`, `renderer/src/scripts/player_script.rs` | Two lines in `lib.rs` plus the new `translations/src/fairmixes.rs`: fork-only strings (the "Resume" label) with English fallback, kept out of the `Translations` struct so no language file changes. `player_script.rs` hands the string to the player |
 | `README.md` | **Replaced** with the fork README. Faircamp's README is not copied; it is in git history and at the upstream repository |
 | `CHANGELOG.md` | **Replaced** with fairmixes' own changelog. Faircamp's is at https://faircamp.org/changes/ and in git history |
 | `CONTRIBUTING.md` | **Replaced** with the fork's contribution guide (Faircamp's feature-request seasons and LLM policy apply to Faircamp, not here) |
@@ -25,9 +26,9 @@ modified (AGPL-3.0 section 5a). Based on Faircamp **2.0.2** (`728f11c1`). Last u
 
 New files, none of which exist upstream, are `core/src/decode/ffmpeg.rs` and
 `core/src/audio_meta/ffmpeg.rs` (reading audio through ffprobe/ffmpeg with a deadline and an output
-cap), everything under `fairmixes/`, plus `CLAUDE.md`,
+cap), `translations/src/fairmixes.rs` (fork-only strings), everything under `fairmixes/`, plus `CLAUDE.md`,
 `.github/`, `.devcontainer/` and `.gitattributes`. Upstream's `REUSE.toml` gained one annotation
-covering them. No upstream file has been deleted or renamed.
+covering them. The only upstream files deleted are the Forgejo templates under `.forgejo/`; none was renamed.
 
 ## Keeping this file true
 

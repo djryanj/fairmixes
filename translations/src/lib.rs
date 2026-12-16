@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2024-2026 Simon Repp
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+mod fairmixes;
 mod translation;
 mod translations;
 
@@ -54,6 +55,7 @@ pub use uk::UK;
 pub use zh_hans_cn::ZH_HANS_CN;
 pub use zh_hant_tw::ZH_HANT_TW;
 
+pub use fairmixes::resume as fairmixes_resume;
 pub use translation::Translation;
 pub use translations::Translations;
 

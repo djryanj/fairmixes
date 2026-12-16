@@ -44,8 +44,9 @@ There are no tagged releases yet.
   it ("based on Faircamp 2.0", linked to faircamp.org), and `disable_faircamp_signature` still
   removes both.
 - The listen button says "Resume" instead of "Listen" when the track would continue from a
-  position: a saved one, a `#t=` in the address, or where it was paused. The word is English-only
-  for now; other languages get it when the translation files are extended.
+  position: a saved one, a `#t=` in the address, or where it was paused. The word comes from a
+  fork-only table (`translations/src/fairmixes.rs`) with English as the fallback; add a language
+  by adding one line there.
 - The AAC download format is an `.m4a` (MP4 container, 256 kbit/s, index first so it can be
   seeked, cover art embedded) instead of raw ADTS `.aac`.
 

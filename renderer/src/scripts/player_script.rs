@@ -28,6 +28,7 @@ pub fn generate_player_js(
     let t_player_closed = &translations.player_closed;
     let t_player_open_playing_xxx = js_escape_inside_single_quoted_string(&translations.player_open_playing_xxx);
     let t_player_open_with_xxx = js_escape_inside_single_quoted_string(&translations.player_open_with_xxx);
+    let t_resume = js_escape_inside_single_quoted_string(faircamp_translations::fairmixes_resume(&build.locale.language_code));
     let t_unmute = &translations.unmute;
     let t_volume = &translations.volume;
     let t_xxx_hours = &translations.xxx_hours;
@@ -42,6 +43,7 @@ pub fn generate_player_js(
             playbackPosition: '{t_playback_position}',
             playerClosed: '{t_player_closed}',
             playerOpenPlayingXxx: title => '{t_player_open_playing_xxx}'.replace('{{title}}', title),
+            resume: '{t_resume}',
             playerOpenWithXxx: title => '{t_player_open_with_xxx}'.replace('{{title}}', title),
             unmute: '{t_unmute}',
             volume: '{t_volume}',

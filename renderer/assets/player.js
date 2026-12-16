@@ -494,7 +494,7 @@ function seek(track, onComplete = null) {
 const RESUME_LABEL_MIN_POSITION = 5;
 function idleListenLabel(track) {
     const position = track.seekTo ?? track.audio?.currentTime ?? 0;
-    return position >= RESUME_LABEL_MIN_POSITION ? 'Resume' : PLAYER_JS_T.listen;
+    return position >= RESUME_LABEL_MIN_POSITION ? PLAYER_JS_T.resume : PLAYER_JS_T.listen;
 }
 
 function setActive(track) {
