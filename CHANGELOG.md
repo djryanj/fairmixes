@@ -27,6 +27,18 @@ There are no tagged releases yet.
   as its own release.
 - A test harness that runs the real images: build, web server and player tests, plus a weekly
   check that merges the newest Faircamp release and runs everything.
+- AAC: `.m4a` files are read and published like any other audio, whether they hold AAC or ALAC
+  (the codec decides, not the extension). They stream as Opus and MP3 like everything else, or
+  as the `.m4a` itself with `streaming_quality: original` (typed `audio/mp4`).
+- ffmpeg and ffprobe run on catalog files with only plain-file access (`-protocol_whitelist
+  file,pipe`), a deadline and a cap on what is read back.
+- A raw `.aac` file now fails the build with instructions to wrap it as `.m4a`.
+- Unit tests for the Rust core run in CI (`docker build --target test`).
+
+### Changed
+
+- The AAC download format is an `.m4a` (MP4 container, 256 kbit/s, index first so it can be
+  seeked, cover art embedded) instead of raw ADTS `.aac`.
 
 ### Fixed
 
@@ -42,5 +54,5 @@ There are no tagged releases yet.
 
 ### Known issues
 
-- An `.m4a` or `.aac` file is published as a release with no tracks and no error. This is how
-  Faircamp 2.0.2 behaves; fixing it is the next piece of work.
+- None known. A two-hour stereo AAC mix builds cold in under three minutes within a 2 GiB memory
+  limit (measured 2026-12-16).

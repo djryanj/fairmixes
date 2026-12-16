@@ -16,6 +16,7 @@ use crate::{
 
 mod aiff;
 mod alac;
+mod ffmpeg;
 mod flac;
 mod mp3;
 mod ogg_vorbis;
@@ -42,15 +43,11 @@ impl AudioMeta {
         let absolute_path = context.site_dir.join(relative_path);
 
         match format_family {
-            AudioFormatFamily::Aac => {
-                // AAC is not yet supported as an input file - there was
-                // previously no library available for this. We could use
-                // ffmpeg and ffprobe to work around this but given aac
-                // is not a good input format either, and proprietary,
-                // this has low to no priority.
-                unimplemented!()
-            }
+            // An .m4a holds AAC or ALAC; no decoder compiled in here reads AAC, so ffmpeg does
+            // both. A bare .alac file keeps its own decoder.
+            AudioFormatFamily::Aac => ffmpeg::extract(context, &absolute_path),
             AudioFormatFamily::Aiff => aiff::extract(&absolute_path),
+            AudioFormatFamily::Alac if is_m4a(relative_path) => ffmpeg::extract(context, &absolute_path),
             AudioFormatFamily::Alac => alac::extract(&absolute_path),
             AudioFormatFamily::Flac => flac::extract(&absolute_path),
             AudioFormatFamily::Mp3 => mp3::extract(&absolute_path),
@@ -59,6 +56,10 @@ impl AudioMeta {
             AudioFormatFamily::Wav => wav::extract(&absolute_path),
         }
     }
+}
+
+fn is_m4a(path: &Path) -> bool {
+    path.extension().is_some_and(|extension| extension.eq_ignore_ascii_case("m4a"))
 }
 
 /// Takes interleaved samples and applies the following processing:

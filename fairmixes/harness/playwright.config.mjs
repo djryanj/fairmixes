@@ -1,7 +1,8 @@
 import { defineConfig, devices } from '@playwright/test';
 
-// Chromium plays MP3 and Opus, our two stream formats. It cannot decode AAC: AAC playback is
-// tested in WebKit/Chrome once that feature lands.
+// Playwright's bundled Chromium plays MP3 and Opus, our two stream formats. Whether it can also
+// decode AAC depends on the platform build, so AAC playback runs in real Chrome (the chrome
+// project), which always can.
 export default defineConfig({
   testDir: 'e2e',
   globalSetup: './e2e/global-setup.mjs',
@@ -10,5 +11,8 @@ export default defineConfig({
   retries: 0,
   reporter: [['list']],
   use: { trace: 'retain-on-failure' },
-  projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }]
+  projects: [
+    { name: 'chromium', use: { ...devices['Desktop Chrome'] }, testIgnore: /aac\.spec/ },
+    { name: 'chrome', use: { ...devices['Desktop Chrome'], channel: 'chrome' }, testMatch: /aac\.spec/ }
+  ]
 });

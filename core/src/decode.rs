@@ -3,6 +3,7 @@
 
 pub mod aiff;
 pub mod alac;
+pub mod ffmpeg;
 pub mod flac;
 pub mod mp3;
 pub mod ogg_vorbis;

@@ -139,6 +139,8 @@ impl TagMeta {
             "aifc" |
             "aiff" => aiff::extract(&absolute_path),
             "alac" => alac::extract(&absolute_path),
+            // The tags of an .m4a are MP4 tags whatever codec it holds, which is what this reads.
+            "m4a" => alac::extract(&absolute_path),
             "flac" => flac::extract(&absolute_path),
             "mp3" => mp3::extract(&absolute_path),
             "ogg" => ogg_vorbis::extract(&absolute_path)?,

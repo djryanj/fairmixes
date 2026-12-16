@@ -30,7 +30,8 @@ already made. The ones that matter most:
 - **Tests first.** Write the failing test, see it fail for the right reason, then make it pass.
   The suite in [`fairmixes/harness/`](fairmixes/harness/) runs the real builder and web images:
   build the images (see the Dockerfiles in [`fairmixes/docker/`](fairmixes/docker/)), then
-  `npm ci && npm test && npm run test:e2e` there. A change is not done until the player tests
+  `npm ci && npm test && npm run test:e2e` there; the Rust unit tests run with
+  `docker build --target test -f fairmixes/docker/builder.Dockerfile .`. A change is not done until the player tests
   pass against a real built site, not only the unit tests.
 - **Keep changes to Faircamp's own files small and isolated**, so merging its releases stays
   cheap. Every Faircamp file you change is listed, with the reason, in

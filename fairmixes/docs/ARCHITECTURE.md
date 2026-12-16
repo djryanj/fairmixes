@@ -23,8 +23,10 @@ Both images are Alpine: the builder is Alpine 3.25 (musl) with apk's ffmpeg, the
 the pinned unprivileged nginx on Alpine. Debian was tried and dropped: 778 MB and 285 packages
 against 241 MB and 124 for the same builder, with no capability we use. The previous deployment ran
 Debian 12 with Faircamp's .deb, so ffmpeg moves from 5.x to 9.x with this change; the harness
-pins the behaviour we rely on. To measure: musl's allocator can slow multi-threaded encodes, so
-time a 2-hour mix against the previous deployment's measured 2 minutes. Open option, once
+pins the behaviour we rely on. Measured (2026-12-16, 2 GiB memory limit): a two-hour stereo 44.1 kHz AAC mix at 256 kbit/s builds
+cold in 2 min 54 s, with Opus 96, MP3 V5, MP3 V0 and the original, and rebuilds in under a second;
+the previous deployment took about 2 minutes for a comparable mix, so musl costs nothing we can
+see. Open option, once
 the harness shows which codecs are really used: build ffmpeg from source with
 `--disable-everything` plus an allow-list, to shrink what parses untrusted files.
 
@@ -51,8 +53,9 @@ run with the production restrictions (read-only root, no network, no capabilitie
    assertions on the output tree, the player markup and what the web image serves (types, range
    requests, headers, nothing but the built site). `baseline-*` pin stock upstream behaviour;
    `known-gaps` pins what it gets wrong, so a merge that changes it is noticed.
-3. **Player tests** (`e2e/`, Playwright against the web image). Chromium plays MP3 and Opus but
-   not AAC; AAC playback is tested in WebKit/Chrome.
+3. **Player tests** (`e2e/`, Playwright against the web image). MP3 and Opus play in Playwright's
+   Chromium; AAC playback runs in real Chrome (`chrome` project), because the bundled Chromium's
+   AAC support depends on the platform.
 
 A feature starts by replacing its known-gap test with the behaviour we want (red), then makes
 it pass and deletes the gap. The `upstream canary` workflow merges the newest upstream release
@@ -73,9 +76,17 @@ permalink. Written at most every ~5 s while playing and on `pause`, `pagehide` a
 the saved position, paused (autoplay is blocked), with a "Resume at m:ss" cue. Cleared at
 `ended` or in the last ~10 s. Only for tracks longer than 10 minutes.
 
-## AAC (design)
+## AAC
 
-Input: ffprobe for duration/channels/sample rate, ffmpeg decode to PCM into the existing
-`compute_peaks`. Output: MP4 container with `+faststart` (raw ADTS has no seek index), mime
-`audio/mp4`, cover art as `attached_pic`. Streaming: `streaming_quality: original` passes an
-`.m4a` through; no new transcoded stream format.
+An `.m4a` is accepted (`.aac` is not: raw ADTS has no index, and the builder rejects it with the
+ffmpeg command that wraps it). `decode/ffmpeg.rs` runs ffprobe for the codec, channel count, sample
+rate and duration, and ffmpeg for the samples, which `compute_peaks` turns into the waveform. The
+samples are reduced to mono at 8 kHz so a long mix costs about 230 MB per two hours instead of
+gigabytes; the reported channels and rate are the file's own. The codec, not the extension, tells
+ALAC from AAC in an `.m4a`; a bare `.alac` keeps Faircamp's own decoder.
+
+Both tools get `-protocol_whitelist file,pipe`, no stdin, a 30 minute deadline (60 s to probe) and
+a cap on stdout (12 hours of audio); past either, the child is killed and the build fails. AAC
+output is an MP4: `-codec:a aac -b:a 256k -movflags +faststart`, cover art as an attached picture,
+`audio/mp4`. Streaming: `streaming_quality: original` passes the `.m4a` through; there is no
+transcoded AAC stream. Rust unit tests run in the builder's `test` stage.

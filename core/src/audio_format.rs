@@ -39,7 +39,8 @@ impl AudioFormat {
     /// or "wav"
     pub fn extension<'a>(&'a self, audio: &'a AudioView) -> &'a str {
         match self {
-            AudioFormat::Aac => "aac",
+            // MP4, not raw ADTS (which is what the extension "aac" means): ADTS has no index to seek by.
+            AudioFormat::Aac => "m4a",
             AudioFormat::Aiff => "aiff",
             AudioFormat::Alac => "m4a",
             AudioFormat::Flac => "flac",

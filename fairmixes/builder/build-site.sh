@@ -81,7 +81,14 @@ for p in "$SITE"/*; do
   fi
   lower=$(printf '%s' "$name" | tr 'A-Z' 'a-z')
   case "$lower" in
-    *.mp3|*.flac|*.wav|*.ogg|*.oga|*.opus|*.m4a|*.aac|*.aif|*.aiff)
+    *.aac)
+      # Faircamp ignores these without a word and publishes a release with no tracks, which is
+      # worse than failing: raw ADTS has no index to seek by, so it is not accepted at all.
+      echo "ERROR: $name is a raw .aac (ADTS) file, which is not supported. Wrap it as .m4a without" >&2
+      echo "re-encoding: ffmpeg -i \"$name\" -c copy \"${name%.*}.m4a\"" >&2
+      exit 1
+      ;;
+    *.mp3|*.flac|*.wav|*.ogg|*.oga|*.opus|*.m4a|*.aif|*.aiff)
       base="${name%.*}"
       printf '%s\n' "$base" >> "$KEEP"
       mkdir -p "$STAGE/$base"

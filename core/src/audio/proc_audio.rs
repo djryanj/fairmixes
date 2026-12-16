@@ -254,7 +254,7 @@ impl ProcAudioFormat {
     /// https://developer.mozilla.org/en-US/docs/Web/HTML/Element/audio#audio_with_multiple_source_elements
     pub fn source_type(&self) -> &str {
         match self {
-            ProcAudioFormat::Aac => "audio/aac",
+            ProcAudioFormat::Aac => "audio/mp4",
             ProcAudioFormat::Aiff => "audio/aiff",
             ProcAudioFormat::Alac => "audio/mp4",
             ProcAudioFormat::Flac => "audio/flac",

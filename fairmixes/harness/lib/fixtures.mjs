@@ -33,7 +33,10 @@ const CODECS = {
   mp3: ['-c:a', 'libmp3lame', '-b:a', '32k'],
   flac: ['-c:a', 'flac'],
   wav: ['-c:a', 'pcm_s16le'],
-  opus: ['-c:a', 'libopus', '-b:a', '32k']
+  opus: ['-c:a', 'libopus', '-b:a', '32k'],
+  m4a: ['-c:a', 'aac', '-b:a', '64k'],
+  // ALAC is also an .m4a: the codec, not the extension, tells it apart from AAC.
+  alac: ['-c:a', 'alac']
 };
 
 // A mono sine, `seconds` long, written to `dir/file`. Low bitrate keeps a 15-minute mix small.

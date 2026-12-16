@@ -769,7 +769,15 @@ impl Cache {
             source_path
         )?;
 
-        let audio_format_family = AudioFormatFamily::from_extension_unchecked(extension);
+        let audio_format_family = if extension == "m4a" {
+            let codec = context.ffmpeg.as_ref().and_then(|ffmpeg| {
+                crate::decode::ffmpeg::probe(ffmpeg, &context.site_dir.join(source_path)).ok()
+            });
+
+            AudioFormatFamily::from_m4a_codec(codec.as_ref().map(|probe| probe.codec.as_str()))
+        } else {
+            AudioFormatFamily::from_extension_unchecked(extension)
+        };
 
         let audio = Audio::new(
             audio_format_family,

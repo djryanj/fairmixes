@@ -19,6 +19,7 @@ pub const SUPPORTED_AUDIO_EXTENSIONS: &[&str] = &[
     "aiff",
     "alac",
     "flac",
+    "m4a",
     "mp3",
     "ogg",
     "opus",
@@ -34,8 +35,7 @@ pub const SUPPORTED_IMAGE_EXTENSIONS: &[&str] = &[
 ];
 
 const UNSUPPORTED_AUDIO_EXTENSIONS: &[&str] = &[
-    "aac",
-    "m4a"
+    "aac"
 ];
 
 /// Convenience wrapper to generically pre-scan directories for

@@ -50,6 +50,13 @@ jobs:
           git fetch --tags --quiet upstream
           git merge --no-edit "${{ needs.merge.outputs.tag }}"
       - uses: docker/setup-buildx-action@v4
+      - name: Rust unit tests
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          file: fairmixes/docker/builder.Dockerfile
+          target: test
+          push: false
       - uses: docker/build-push-action@v7
         with:
           context: .

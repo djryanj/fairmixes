@@ -35,8 +35,8 @@ use them. It is a fork, which the AGPL makes possible, and not a replacement.
 
 - **Resume playback.** Leave the page and come back, and a long mix (over 10 minutes) reopens
   where you stopped. It uses your browser's own `localStorage`; nothing is sent anywhere.
-- **AAC / `.m4a` input and output** _(in progress: stock Faircamp 2.0.2 publishes an `.m4a` as a
-  release with no tracks)_.
+- **AAC / `.m4a` support.** Faircamp 2.0.2 publishes an `.m4a` as an empty release; here it is read
+  like any other audio, can be streamed as it is, and the AAC download is a proper, seekable MP4.
 - **Two hardened container images**, strictly separated, for running in Kubernetes
   ([`fairmixes/docker/`](fairmixes/docker/)):
   - `fairmixes-builder`: Faircamp plus ffmpeg. It parses audio it did not write, so it runs with

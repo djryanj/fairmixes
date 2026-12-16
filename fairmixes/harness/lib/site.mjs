@@ -107,3 +107,13 @@ export async function waitForWeb(url, attempts = 40) {
 export function treeDigest(volume) {
   return inVolume(volume, "cd /out/build && find . -type f -exec sha256sum {} + | sort -k2");
 }
+
+// What ffprobe, inside the builder image, says about a file the builder wrote. Wanted keys only.
+export function probe(volume, path, entries) {
+  return inVolume(volume, `ffprobe -v error -show_entries ${entries} -of default=noprint_wrappers=1 '/out/build/${path}'`);
+}
+
+// How many times `needle` appears in the first `bytes` of a published file.
+export function countInHead(volume, path, bytes, needle) {
+  return Number(inVolume(volume, `head -c ${bytes} '/out/build/${path}' | od -An -c | tr -d ' \\n' | grep -c '${needle}' || true`).trim());
+}
