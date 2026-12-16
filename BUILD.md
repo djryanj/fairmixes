@@ -5,6 +5,10 @@
 
 # Building from source
 
+> These are **Faircamp's** build instructions and they work for this fork's code too (the CLI
+> edition needs `cmake`, `ffmpeg` and `libopus`). fairmixes also builds as two container
+> images: see [`fairmixes/docker/`](fairmixes/docker/) and the README.
+
 There are two steps:
 
 1. Install build/runtime dependencies (usually a single command, different on each system)

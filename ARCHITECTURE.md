@@ -5,6 +5,10 @@
 
 # Architectural Notes
 
+> These are **Faircamp's** architectural notes, describing the code this project forked, kept as
+> Faircamp published them. What fairmixes adds, and how it is run, is in
+> [`fairmixes/docs/ARCHITECTURE.md`](fairmixes/docs/ARCHITECTURE.md).
+
 This file documents design decisions/thoughts that are not necessarily trivial
 to arrive at, so they don't have to be thought through over and over again.
 Also if changes becomes necessary the thinking process can start from an

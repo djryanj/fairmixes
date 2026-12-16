@@ -2,14 +2,22 @@
 
 fairmixes is a modified version of [Faircamp](https://codeberg.org/simonrepp/faircamp), by
 Simon Repp and contributors, licensed AGPL-3.0-or-later. This file is the notice of what was
-modified (AGPL-3.0 section 5a). Based on Faircamp **2.0.2** (`728f11c1`). Last updated 2026-12-15.
+modified (AGPL-3.0 section 5a). Based on Faircamp **2.0.2** (`728f11c1`). Last updated 2026-12-16.
 
 ## Upstream files we modified
 
 | File | Change |
 |---|---|
-| `README.md` | A fork notice and attribution above Faircamp's own README, which follows it unchanged |
 | `renderer/assets/player.js` | Resume playback: saves the position of tracks over 10 minutes in `localStorage` and reopens the player there |
+| `README.md` | **Replaced** with the fork README. Faircamp's README is not copied; it is in git history and at the upstream repository |
+| `CHANGELOG.md` | **Replaced** with fairmixes' own changelog. Faircamp's is at https://faircamp.org/changes/ and in git history |
+| `CONTRIBUTING.md` | **Replaced** with the fork's contribution guide (Faircamp's feature-request seasons and LLM policy apply to Faircamp, not here) |
+| `CODE_OF_CONDUCT.md` | Enforcement contact changed from Faircamp's maintainer to this project's; a note on the change added |
+| `.gitattributes` | New file. It marks the three replaced files `merge=ours`, so upstream merges do not overwrite them |
+| `.forgejo/` | **Deleted**: Codeberg issue and PR templates, replaced by `.github/` templates |
+| `CREDITS.md`, `ALTERNATIVES.md`, `ARCHITECTURE.md`, `BUILD.md` | A fork notice added under the title; the text is Faircamp's, unchanged |
+| `docs/index.md`, `docs/topics/01-installation.md` | A fork notice added; the rest is Faircamp's user guide, unchanged |
+| `REUSE.toml` | One annotation covering the files we added |
 
 New files, none of which exist upstream, are everything under `fairmixes/`, plus `CLAUDE.md`,
 `.github/`, `.devcontainer/` and `.gitattributes`. Upstream's `REUSE.toml` gained one annotation

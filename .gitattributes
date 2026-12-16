@@ -1,2 +1,8 @@
 * text=auto eol=lf
 *.sh text eol=lf
+
+# Files this fork owns outright: an upstream release never overwrites them. Needs
+# `git config merge.ours.driver true` (see fairmixes/docs/UPSTREAM-MERGES.md).
+README.md merge=ours
+CHANGELOG.md merge=ours
+CONTRIBUTING.md merge=ours

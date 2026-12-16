@@ -5,6 +5,9 @@
 
 # Alternatives To Faircamp
 
+> This is Faircamp's own list of alternatives, kept as Faircamp published it. fairmixes is a
+> fork of Faircamp, so it is not on the list, and the list is not an assessment of it.
+
 - **bandcrash** [fluffy.itch.io/bandcrash](https://fluffy.itch.io/bandcrash)<br>
   «Bandcamp-style batch encoder and web player for independent musicians.»
 - **blamscamp** [suricrasia.online/blamscamp/](https://suricrasia.online/blamscamp/)<br>

@@ -1,6 +1,7 @@
 <!--
     SPDX-FileCopyrightText: 2014 Coraline Ada Ehmke
     SPDX-FileCopyrightText: 2024 Simon Repp
+    SPDX-FileCopyrightText: 2026 fairmixes contributors
     SPDX-License-Identifier: CC-BY-4.0
 -->
 
@@ -66,8 +67,11 @@ representative at an online or offline event.
 ## Enforcement
 
 Instances of abusive, harassing, or otherwise unacceptable behavior may be
-reported to the community leaders responsible for enforcement via email to
-simon@fdpl.io. All complaints will be reviewed and investigated fairly
+reported to the community leaders responsible for enforcement: the maintainers of
+this repository (fairmixes, a fork of Faircamp). Contact the repository owner,
+[djryanj](https://github.com/djryanj), through the contact details on their GitHub
+profile. Please do not send reports about this project to Faircamp's authors; they
+do not run it. All complaints will be reviewed and investigated fairly
 and as soon as personal time and energy of community leaders permits.
 
 All community leaders are obligated to respect the privacy and security of the
@@ -131,3 +135,8 @@ Community Impact Guidelines were inspired by
 For answers to common questions about this code of conduct, see the FAQ at
 [https://www.contributor-covenant.org/faq](https://www.contributor-covenant.org/faq). Translations are available at
 [https://www.contributor-covenant.org/translations](https://www.contributor-covenant.org/translations).
+
+---
+
+This text is the Contributor Covenant 2.1 as adopted by Faircamp, licensed CC BY 4.0. fairmixes
+changed one thing: the Enforcement section names this project's maintainers as the contact.

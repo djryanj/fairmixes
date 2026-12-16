@@ -21,9 +21,12 @@ Faircamp is AGPL-3.0-or-later, by Simon Repp and contributors. So:
 - Keep every upstream SPDX header and copyright line as it is, including in files we modify.
 - List each upstream file we change in `fairmixes/CHANGES-FROM-UPSTREAM.md` in the same commit
   (that file is our AGPL §5a notice).
-- Upstream's `README.md` is CC0 and may be edited, but we only ever add the fork notice above
-  its title, so its own text merges cleanly. Leave `CREDITS.md`, `CHANGELOG.md` and `LICENSES/`
-  alone.
+- `README.md`, `CHANGELOG.md` and `CONTRIBUTING.md` are ours, rewritten for the fork (upstream's
+  are in git history); `.gitattributes` keeps upstream merges from overwriting them. Every
+  other Faircamp document keeps its text and gets only a fork notice under the title. Leave
+  `CREDITS.md`, `LICENSES/` and all SPDX headers alone. See `fairmixes/docs/UPSTREAM-MERGES.md`.
+- `CODE_OF_CONDUCT.md`'s enforcement contact is ours; never route conduct reports to Faircamp's
+  maintainer.
 - Keep Faircamp's own credit in generated sites on by default (the footer signature and the
   generator tag). A site owner may turn the signature off in their own manifest; we never do it
   for them in `build-site.sh`'s generated defaults. Never imply this project is Faircamp or endorsed by its authors.
@@ -42,7 +45,8 @@ Faircamp is AGPL-3.0-or-later, by Simon Repp and contributors. So:
 - **Features:** (1) resume playback across navigation (`renderer/assets/player.js`,
   `localStorage`); (2) AAC: `.m4a`/`.aac` input via ffprobe/ffmpeg, AAC output in an MP4
   container, passthrough streaming through `streaming_quality: original`.
-  Offer both upstream when they're stable.
+  **Not sent upstream:** Faircamp's contribution policy excludes LLM-assisted work, and this
+  project is built with an AI assistant. Respect that; see `CONTRIBUTING.md`.
 - **Container-native, two images, strictly separated** (built by `.github/workflows`):
   - `fairmixes-builder`: Faircamp CLI + ffmpeg, no HTTP server. Parses media it did not
     write, so it is the untrusted-input boundary.

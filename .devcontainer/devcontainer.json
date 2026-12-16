@@ -1,7 +1,7 @@
 {
   "name": "fairmixes",
   "image": "mcr.microsoft.com/devcontainers/rust:2.1.7-trixie",
-  "postCreateCommand": "sudo apt-get update && sudo apt-get install -y --no-install-recommends cmake libopus-dev ffmpeg rsync nodejs npm && rm -rf /var/lib/apt/lists/*",
+  "postCreateCommand": "git config merge.ours.driver true && sudo apt-get update && sudo apt-get install -y --no-install-recommends cmake libopus-dev ffmpeg rsync nodejs npm && rm -rf /var/lib/apt/lists/*",
   "features": {
     "ghcr.io/devcontainers/features/docker-in-docker:4": {}
   },
