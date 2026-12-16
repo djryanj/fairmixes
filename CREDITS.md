@@ -5,6 +5,11 @@
 
 # Credits
 
+> These are the credits of **Faircamp**, the project fairmixes is built on, kept as Faircamp
+> published them. Nothing here was written for fairmixes, and nobody listed has any
+> responsibility for it. What this fork changed is in the git history and in
+> [`fairmixes/CHANGES-FROM-UPSTREAM.md`](fairmixes/CHANGES-FROM-UPSTREAM.md).
+
 In a perfect world, the list below would include everyone that ever spread the
 word about faircamp, built sites, helped friends, and a thousand other things
 that made a difference. In this real world, overwhelmingly complex and often

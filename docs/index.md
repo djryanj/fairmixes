@@ -5,6 +5,10 @@
 
 # Faircamp Docs
 
+> This is **Faircamp's** user guide, kept as Faircamp published it, apart from the notes marked
+> _fairmixes_. Everything in it applies to fairmixes unless a note says otherwise; fairmixes
+> itself is described in the [repository README](https://github.com/djryanj/fairmixes#readme).
+
 ## Overview
 
 This documentation is organized in three parts:

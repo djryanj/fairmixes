@@ -15,4 +15,3 @@ for exactly what differs.
 ## Later / candidates
 
 - Media Session API (lock-screen controls and seeking on phones).
-- Offering the resume and AAC patches upstream on Codeberg.
