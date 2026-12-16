@@ -27,8 +27,8 @@ Faircamp is AGPL-3.0-or-later, by Simon Repp and contributors. So:
   `CREDITS.md`, `LICENSES/` and all SPDX headers alone. See `fairmixes/docs/UPSTREAM-MERGES.md`.
 - `CODE_OF_CONDUCT.md`'s enforcement contact is ours; never route conduct reports to Faircamp's
   maintainer.
-- Keep Faircamp's own credit in generated sites on by default (the footer signature and the
-  generator tag). A site owner may turn the signature off in their own manifest; we never do it
+- Keep Faircamp's own credit in generated sites on by default (the "based on Faircamp" link in
+  the footer signature, next to our own fairmixes link, and the generator tag). A site owner may turn the signature off in their own manifest; we never do it
   for them in `build-site.sh`'s generated defaults. Never imply this project is Faircamp or endorsed by its authors.
 - New files get covered by the `REUSE.toml` annotation (copyright: fairmixes contributors).
 

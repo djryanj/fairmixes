@@ -119,6 +119,15 @@ pub fn failure(label: &str) -> String {
 /// For `label` provide either a label that should be read for screen readers,
 /// or None to declare the icon invisible to screenreaders (e.g. when it would
 /// only contain duplicate content).
+/// The fairmixes mark (a waveform), used in the footer signature in place of Faircamp's logo.
+pub fn fairmixes() -> String {
+    formatdoc!(r#"
+        <svg aria-hidden="true" width="1em" height="1em" version="1.1" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
+            <path d="M8 26h6v12H8zM19 16h6v32h-6zM30 6h6v52h-6zM41 18h6v28h-6zM52 28h6v8h-6z"/>
+        </svg>
+    "#)
+}
+
 pub fn faircamp(label: Option<&str>) -> String {
     let (aria_hidden, title) = match label {
         Some(label) => ("", format!("<title>{label}</title>")),

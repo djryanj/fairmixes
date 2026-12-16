@@ -163,13 +163,16 @@ impl Layout {
         let dir_attribute = if locale.text_direction.is_rtl() { r#"dir="rtl""# } else { "" };
 
         let faircamp_signature = if site.faircamp_signature {
-            let faircamp_icon = faircamp_icons::faircamp(None);
+            let fairmixes_icon = faircamp_icons::fairmixes();
 
             formatdoc!(r#"
-                <a class="faircamp_signature" href="https://faircamp.org" target="_blank">
-                    {faircamp_icon}
-                    <span>Faircamp {VERSION_WITHOUT_PATCH}</span>
-                </a>
+                <span class="faircamp_signature">
+                    <a href="https://github.com/djryanj/fairmixes" target="_blank">
+                        {fairmixes_icon}
+                        <span>fairmixes</span>
+                    </a>
+                    <a class="based_on" href="https://faircamp.org" target="_blank">based on Faircamp {VERSION_WITHOUT_PATCH}</a>
+                </span>
             "#)
         } else {
             String::new()

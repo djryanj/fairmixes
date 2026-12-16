@@ -28,8 +28,9 @@ use them. It is a fork, which the AGPL makes possible, and not a replacement.
 - Every file Faircamp ships that we changed is listed in
   [`fairmixes/CHANGES-FROM-UPSTREAM.md`](fairmixes/CHANGES-FROM-UPSTREAM.md), together with the
   Faircamp version this fork is based on (currently **2.0.2**).
-- Sites built with fairmixes keep Faircamp's footer signature (a link to faircamp.org) and
-  generator tag, as Faircamp does by default.
+- Sites built with fairmixes show a footer signature naming fairmixes (linked to this
+  repository) and "based on Faircamp" (linked to faircamp.org), and keep Faircamp's generator
+  tag. A site owner can switch the signature off in their manifest, as in Faircamp.
 
 ## What this fork adds
 
