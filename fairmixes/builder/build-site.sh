@@ -1,0 +1,127 @@
+#!/bin/sh
+# Build the Faircamp site from the catalog in $SITE_DIR into $OUT_DIR.
+#
+#   $SITE_DIR  the catalog (music, and optionally manifests). Mounted READ-ONLY; never written.
+#   $OUT_DIR   the only writable path: build/ (the published site), cache/ (Faircamp's cache)
+#              and stage/ (a mirror of the catalog, described below).
+#
+# Faircamp wants every release in its own folder, plus a site.eno and a catalog page. To make
+# "drop an mp3 in the folder" enough, this script keeps a staging mirror of the catalog and
+# builds from that:
+#   - a folder in the catalog is mirrored as it is (so its own manifests and cover art apply);
+#   - an audio file loose in the catalog root is placed in a folder of its own, named after
+#     the file, with a track.eno whose permalink comes from that name (so two mixes tagged
+#     with the same title cannot collide, which Faircamp treats as a fatal error);
+#   - other files in the root (a site.eno of your own, images) are mirrored as they are;
+#   - if there is no site.eno, one is generated from the variables below; if there is no
+#     catalog page, a homepage one is generated. Anything you provide wins.
+# Files are hard-linked into the mirror when the filesystem allows it, otherwise copied; a file
+# whose size and modification time already match is left alone, so only new or changed files
+# cost anything. Files removed from the catalog are removed from the mirror. Unchanged sources
+# make the build itself a near no-op (Faircamp's cache is keyed on content).
+#
+# Why a mirror and not symlinks: Faircamp ignores symlinks (tested: it builds, with 0 tracks).
+# Why not build in the catalog: Faircamp can delete and recreate its cache directory, which
+# needs write access to that directory's parent, and the catalog is read-only on purpose.
+#
+#   SITE_TITLE         default "DJ Mixes"
+#   BASE_URL           e.g. https://mixes.example.com/  (RSS feed and absolute links)
+#   DOWNLOAD_FORMATS   space separated, default "mp3 original"; empty turns downloads off.
+#                      Valid: aac aiff alac flac mp3 ogg_vorbis opus_48 opus_96 opus_128 original wav
+set -eu
+
+SITE="${SITE_DIR:-/catalog}"
+OUT="${OUT_DIR:-/out}"
+STAGE="$OUT/stage"
+TITLE="${SITE_TITLE:-DJ Mixes}"
+BASE_URL="${BASE_URL:-}"
+FORMATS="${DOWNLOAD_FORMATS-mp3 original}"
+KEEP="$(mktemp)"                       # names that belong in the top level of the mirror
+trap 'rm -f "$KEEP"' EXIT
+
+if [ ! -d "$SITE" ] || [ ! -r "$SITE" ]; then
+  echo "ERROR: catalog $SITE is missing or unreadable by uid $(id -u)." >&2
+  exit 1
+fi
+if [ ! -d "$OUT" ] || [ ! -w "$OUT" ]; then
+  echo "ERROR: output directory $OUT must exist and be writable by uid $(id -u). Create the" >&2
+  echo "output folder (for example .faircamp_site inside the catalog volume) and chown it to" >&2
+  echo "that uid." >&2
+  exit 1
+fi
+mkdir -p "$STAGE"
+
+# "Mix Name (2026).mp3" -> "mix-name-2026"
+slug() { printf '%s' "$1" | tr 'A-Z' 'a-z' | sed 's/[^a-z0-9][^a-z0-9]*/-/g; s/^-//; s/-$//'; }
+
+# put_file SRC DST: hard link, else copy (keeping the modification time), skipping a file that
+# is already there with the same size and modification time.
+put_file() {
+  if [ -f "$2" ] && [ "$(stat -c '%s %Y' "$1")" = "$(stat -c '%s %Y' "$2")" ]; then return 0; fi
+  rm -f "$2"
+  ln "$1" "$2" 2>/dev/null || cp -p "$1" "$2"
+}
+
+# sync_tree SRC_DIR DST_DIR: mirror a directory, then drop what no longer exists in SRC_DIR.
+sync_tree() {
+  mkdir -p "$2"
+  (cd "$1" && find . -type d) | while IFS= read -r d; do mkdir -p "$2/$d"; done
+  (cd "$1" && find . -type f) | while IFS= read -r f; do put_file "$1/$f" "$2/$f"; done
+  (cd "$2" && find . -type f) | while IFS= read -r f; do [ -e "$1/$f" ] || rm -f "$2/$f"; done
+  find "$2" -mindepth 1 -type d -empty -delete
+}
+
+for p in "$SITE"/*; do
+  [ -e "$p" ] || continue            # an empty catalog leaves the glob unexpanded
+  name=$(basename "$p")
+  if [ -d "$p" ]; then
+    printf '%s\n' "$name" >> "$KEEP"
+    sync_tree "$p" "$STAGE/$name"
+    continue
+  fi
+  lower=$(printf '%s' "$name" | tr 'A-Z' 'a-z')
+  case "$lower" in
+    *.mp3|*.flac|*.wav|*.ogg|*.oga|*.opus|*.m4a|*.aac|*.aif|*.aiff)
+      base="${name%.*}"
+      printf '%s\n' "$base" >> "$KEEP"
+      mkdir -p "$STAGE/$base"
+      # Only this one audio file belongs in the folder (plus the generated track.eno).
+      for old in "$STAGE/$base"/*; do [ -e "$old" ] && [ "$(basename "$old")" != "$name" ] && [ "$(basename "$old")" != "track.eno" ] && rm -rf "$old"; done
+      put_file "$p" "$STAGE/$base/$name"
+      printf 'permalink: %s\n' "$(slug "$base")" > "$STAGE/$base/track.eno"
+      ;;
+    *)
+      printf '%s\n' "$name" >> "$KEEP"
+      put_file "$p" "$STAGE/$name"
+      ;;
+  esac
+done
+
+# Remove what is gone from the catalog (the generated defaults too: they are rewritten below).
+for e in "$STAGE"/* "$STAGE"/.[!.]*; do
+  [ -e "$e" ] || continue
+  n=$(basename "$e")
+  grep -qxF -- "$n" "$KEEP" || rm -rf "$e"
+done
+
+# Defaults, unless the catalog supplies its own (those were mirrored above and win).
+if ! grep -qxF 'site.eno' "$KEEP"; then
+  {
+    printf 'title: %s\n' "$TITLE"
+    [ -n "$BASE_URL" ] && printf 'base_url: %s\n' "$BASE_URL"
+    if [ -n "$FORMATS" ]; then
+      printf '\ntrack.download_formats:\n'
+      for f in $FORMATS; do printf -- '- %s\n' "$f"; done
+    fi
+  } > "$STAGE/site.eno"
+fi
+if [ -z "$(find "$STAGE" -maxdepth 2 -name catalog.eno -print -quit)" ]; then
+  mkdir -p "$STAGE/Homepage"
+  printf 'title: %s\npermalink: homepage\n' "$TITLE" > "$STAGE/Homepage/catalog.eno"
+fi
+
+faircamp --version
+# --non-interactive: the first run would otherwise stop to ask for confirmation, and there is
+# no terminal. A manifest error aborts the build before anything is written, so the site that
+# is already published stays as it was; this then exits non-zero and the Job shows as failed.
+exec faircamp build --non-interactive --site-dir "$STAGE" --build-dir "$OUT/build" --cache-dir "$OUT/cache"
