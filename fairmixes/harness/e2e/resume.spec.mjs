@@ -112,3 +112,26 @@ test('ignores a saved position whose mix has since changed', async ({ page }) =>
   await expect(page.locator('audio').first()).toBeAttached();
   await expect(docked(page)).not.toBeAttached();
 });
+
+test('the listen button says Resume when there is a position to resume, and Listen otherwise', async ({ page }) => {
+  await page.goto(longMix());
+  await expect(listen(page)).toHaveText(/Listen/);
+
+  await listen(page).click();
+  await expect.poll(() => position(page), { timeout: 20_000 }).toBeGreaterThan(6);
+  await expect(listen(page)).toHaveText(/Pause/);
+  await pause(page);
+  await expect(listen(page)).toHaveText(/Resume/);
+
+  await page.goto(`${site()}/homepage/`);
+  await page.goto(longMix());
+  await expect(listen(page)).toHaveText(/Resume/);
+
+  await listen(page).click();
+  await expect(listen(page)).toHaveText(/Pause/);
+});
+
+test('the listen button says Resume for an explicit #t= position too', async ({ page }) => {
+  await page.goto(longMix('#t=300'));
+  await expect(listen(page)).toHaveText(/Resume/);
+});

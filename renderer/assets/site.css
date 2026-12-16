@@ -474,7 +474,14 @@ footer .faircamp_signature {
     display: inline-flex;
     white-space: nowrap;
 }
-footer .faircamp_signature svg { font-size: 1.2em; }
+footer .faircamp_signature a {
+    align-items: center;
+    column-gap: .3em;
+    display: inline-flex;
+}
+footer .faircamp_signature { column-gap: .6em; }
+footer .faircamp_signature svg { fill: currentColor; font-size: 1.2em; }
+footer .faircamp_signature .based_on { font-size: .9em; opacity: .75; }
 footer .faircamp_signature .version { font-size: .9em; }
 footer svg {
     position: relative;

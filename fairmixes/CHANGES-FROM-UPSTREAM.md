@@ -8,7 +8,8 @@ modified (AGPL-3.0 section 5a). Based on Faircamp **2.0.2** (`728f11c1`). Last u
 
 | File | Change |
 |---|---|
-| `renderer/assets/player.js` | Resume playback: saves the position of tracks over 10 minutes in `localStorage` and reopens the player there |
+| `renderer/assets/player.js` | Resume playback: saves the position of tracks over 10 minutes in `localStorage` and reopens the player there; the listen button says "Resume" instead of "Listen" when the track would continue from a position |
+| `renderer/src/layout.rs`, `renderer/assets/site.css`, `icons/src/lib.rs` | Footer signature: fairmixes' own mark and name linking to this repository, plus a "based on Faircamp" link to faircamp.org (Faircamp's logo is no longer shown). Still switched off by `disable_faircamp_signature` |
 | `README.md` | **Replaced** with the fork README. Faircamp's README is not copied; it is in git history and at the upstream repository |
 | `CHANGELOG.md` | **Replaced** with fairmixes' own changelog. Faircamp's is at https://faircamp.org/changes/ and in git history |
 | `CONTRIBUTING.md` | **Replaced** with the fork's contribution guide (Faircamp's feature-request seasons and LLM policy apply to Faircamp, not here) |

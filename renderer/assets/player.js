@@ -477,7 +477,7 @@ function seek(track, onComplete = null) {
         track.container.classList.remove('active');
         track.playbackButtonIcon.replaceChildren(playIcon.cloneNode(true));
         listenButtonIcon.replaceChildren(playIcon.cloneNode(true));
-        listenButtonLabel.textContent = PLAYER_JS_T.listen;
+        listenButtonLabel.textContent = idleListenLabel(track);
     };
 
     // We expose `cancel` and `onComplete` on the seeking object (and `seekTo`
@@ -487,6 +487,14 @@ function seek(track, onComplete = null) {
     // `track.seekTo = newSeekPoint`), or reconfigure what should happen
     // after seeking completes (by setting `track.onComplete = callback).
     track.seeking = seeking;
+}
+
+// Where a track would continue from if played now: a pending seek (a #t= address or a restored
+// position) or wherever it was paused.
+const RESUME_LABEL_MIN_POSITION = 5;
+function idleListenLabel(track) {
+    const position = track.seekTo ?? track.audio?.currentTime ?? 0;
+    return position >= RESUME_LABEL_MIN_POSITION ? 'Resume' : PLAYER_JS_T.listen;
 }
 
 function setActive(track) {
@@ -1044,7 +1052,7 @@ for (const container of document.querySelectorAll('.track')) {
             container.classList.remove('playing');
             dockedPlayer.playbackButton.replaceChildren(playIcon.cloneNode(true));
             listenButtonIcon.replaceChildren(playIcon.cloneNode(true));
-            listenButtonLabel.textContent = PLAYER_JS_T.listen;
+            listenButtonLabel.textContent = idleListenLabel(track);
             track.playbackButtonIcon.replaceChildren(playIcon.cloneNode(true));
 
             if (track.onPause) {
@@ -1344,6 +1352,7 @@ if (params) {
     }
 
     open(params.track);
+    if (listenButtonLabel) listenButtonLabel.textContent = idleListenLabel(params.track);
 
     // Announce to screenreaders that the docked player is present
     dockedPlayer.status.setAttribute('aria-label', PLAYER_JS_T.playerOpenWithXxx(params.track.title.textContent));
@@ -1353,6 +1362,7 @@ if (params) {
     setActive(resume.track);
     resume.track.seekTo = resume.position;
     open(resume.track);
+    if (listenButtonLabel) listenButtonLabel.textContent = idleListenLabel(resume.track);
 
     dockedPlayer.status.setAttribute('aria-label', PLAYER_JS_T.playerOpenWithXxx(resume.track.title.textContent));
 } else {
