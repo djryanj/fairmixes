@@ -10,6 +10,8 @@ FROM rust:1.100.1-alpine3.25@sha256:2f8c15e04967a212aa08ed42123f793030e0db65b3d5
 RUN apk add --no-cache build-base cmake opus-dev
 WORKDIR /src
 COPY . .
+# There is no .git here, so CI passes the commit for the version banner and generator tags.
+ARG FAIRMIXES_REVISION=dev
 # `cargo install` names the binary after the crate; build-site.sh and the docs call it faircamp.
 RUN cargo install --locked --path cli --features minify --root /opt/faircamp \
  && mv /opt/faircamp/bin/faircamp-cli /opt/faircamp/bin/faircamp

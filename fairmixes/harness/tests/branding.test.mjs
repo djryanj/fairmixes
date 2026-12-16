@@ -6,6 +6,7 @@ import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { makeCatalog, removeDir, tone } from '../lib/fixtures.mjs';
 import { buildSite, createOutVolume, readBuildFile, removeVolume } from '../lib/site.mjs';
+import { BUILDER_IMAGE, dockerOk } from '../lib/docker.mjs';
 
 const REPO = 'https://github.com/djryanj/fairmixes';
 
@@ -58,5 +59,34 @@ describe('disabling the signature', () => {
 
   it('removes both the fairmixes and the Faircamp credit', () => {
     assert.doesNotMatch(html, /faircamp_signature|based_on/);
+  });
+});
+
+describe('the version banner', () => {
+  // The build log starts with it, so it is how an operator tells which software built the site.
+  const banner = dockerOk(['run', '--rm', '--entrypoint', 'faircamp', BUILDER_IMAGE, '--version']).stdout.trim();
+
+  it('names fairmixes and the Faircamp version it is based on', () => {
+    assert.match(banner, /^fairmixes \S+, based on Faircamp \d+\.\d+\.\d+ /);
+  });
+
+  it('has a revision, not "unknown revision"', () => {
+    assert.doesNotMatch(banner, /unknown/);
+  });
+});
+
+describe('the generator tag', () => {
+  it('credits Faircamp and says which fairmixes revision made the site', () => {
+    const catalog = makeCatalog();
+    const volume = createOutVolume();
+    try {
+      tone(catalog, 'Mix.mp3');
+      assert.equal(buildSite({ catalog, volume }).code, 0);
+      const html = readBuildFile(volume, 'mix/index.html');
+      assert.match(html, /<meta name="generator" content="Faircamp \d+\.\d+\.\d+ \(fairmixes \S+\)">/);
+    } finally {
+      removeDir(catalog);
+      removeVolume(volume);
+    }
   });
 });
