@@ -9,7 +9,7 @@ for exactly what differs.
 2. **Harness**: fixture generator, baseline tests green on stock 2.0.2, known-gap tests,
    weekly upstream-merge canary. _(done; Rust unit tests arrive with AAC)_
 3. **Resume playback** across navigation for long mixes. _(done)_
-4. **AAC**: `.m4a`/`.aac` input, AAC downloads in MP4, passthrough streaming.
+4. **AAC**: `.m4a` input, AAC downloads in MP4, passthrough streaming. _(done)_
 5. **Deploy**: point the deployment manifests at the two images and update the operations docs.
 
 ## Later / candidates

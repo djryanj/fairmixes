@@ -16,10 +16,15 @@ reference (see for instance [ref:multitrack.download_formats]).
 - aiff
 - alac
 - flac
+- m4a (AAC or ALAC in an MP4 container; _fairmixes:_ not supported by Faircamp itself, and read through ffmpeg here)
 - mp3
 - ogg
 - opus
 - wav
+
+_fairmixes:_ a raw `.aac` file (bare ADTS, no container) is **not** supported, because it has no
+index to seek by. Wrap it without re-encoding: `ffmpeg -i in.aac -c copy out.m4a`. The AAC download
+format is written as `.m4a` (AAC in an MP4 container, 256 kbit/s), not as raw `.aac`.
 
 ## Supported image formats
 

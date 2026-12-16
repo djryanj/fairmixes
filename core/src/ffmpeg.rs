@@ -75,13 +75,6 @@ fn apply_tag_write_flags(
     command: &mut Command,
     target_format_family: AudioFormatFamily
 ) {
-    // FFmpeg's adts (aac) muxer does not write (ID3v2.4) tags by default,
-    // hence we manually enable it whenever we encode an AAC file.
-    // (see https://ffmpeg.org/ffmpeg-formats.html#adts-1)
-    if target_format_family == AudioFormatFamily::Aac {
-        command.arg("-write_id3v2").arg("1");
-    }
-
     // FFmpeg's aiff muxer does not write (ID3v2) tags by default,
     // hence we manually enable it whenever we encode an AIFF file.
     // With this enabled, ID3v2.4 tags are the default to be written.
@@ -144,6 +137,8 @@ pub fn process(
     let mut command = Command::new(&ffmpeg.executable);
 
     command.arg("-y");
+    // The input is from the catalog and untrusted: only plain files, never a URL it names.
+    command.arg("-protocol_whitelist").arg("file,pipe");
     command.arg("-i").arg(input_file);
 
     #[cfg(target_os = "windows")]
@@ -200,8 +195,11 @@ pub fn process(
                 Some(ImageEmbed::Write(_)) => {
                     match target_format_family {
                         AudioFormatFamily::Aac => {
-                            // Found no working example for adding cover art to AAC with ffmpeg so far.
-                            command.arg("-vn");
+                            // The MP4 muxer stores it as an attached picture.
+                            command.arg("-map").arg("0:a");
+                            command.arg("-map").arg("1");
+                            command.arg("-c:v").arg("copy");
+                            command.arg("-disposition:v").arg("attached_pic");
                         }
                         AudioFormatFamily::Aiff => {
                             // Found no working example for adding cover art to AIFF with ffmpeg so far.
@@ -271,7 +269,13 @@ pub fn process(
 
     // Apply custom codec options based on the target format
     match target_format {
-        AudioFormat::Aac => (),
+        AudioFormat::Aac => {
+            command.arg("-codec:a").arg("aac");
+            command.arg("-b:a").arg("256k");
+            // The index (moov) goes first so a browser can seek in a long file without fetching
+            // all of it.
+            command.arg("-movflags").arg("+faststart");
+        }
         AudioFormat::Aiff => (),
         AudioFormat::Alac => {
             command.arg("-vn");
@@ -332,6 +336,11 @@ fn process_debug_output(output: Output) -> String {
 }
 
 impl FFmpeg {
+    /// ffprobe ships beside ffmpeg, bundled or in PATH alike.
+    pub fn ffprobe_executable(&self) -> PathBuf {
+        self.executable.with_file_name("ffprobe")
+    }
+
     pub fn locate() -> Option<FFmpeg> {
         // Probe ffmpeg as a binary adjacent to the faircamp binary itself. We use
         // this primarily for platforms that require bundled versions of ffmpeg to be

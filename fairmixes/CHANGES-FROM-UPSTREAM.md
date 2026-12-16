@@ -17,9 +17,14 @@ modified (AGPL-3.0 section 5a). Based on Faircamp **2.0.2** (`728f11c1`). Last u
 | `.forgejo/` | **Deleted**: Codeberg issue and PR templates, replaced by `.github/` templates |
 | `CREDITS.md`, `ALTERNATIVES.md`, `ARCHITECTURE.md`, `BUILD.md` | A fork notice added under the title; the text is Faircamp's, unchanged |
 | `docs/index.md`, `docs/topics/01-installation.md` | A fork notice added; the rest is Faircamp's user guide, unchanged |
+| `core/src/audio_meta.rs`, `core/src/tag_meta.rs`, `core/src/cache.rs`, `core/src/fair_dir.rs`, `core/src/decode.rs`, `core/src/audio_format_family.rs` | AAC `.m4a` input: accepted, read through ffmpeg, told apart from ALAC by codec |
+| `core/src/audio_format.rs`, `core/src/audio/proc_audio.rs`, `core/src/ffmpeg.rs` | AAC output is an MP4 (`.m4a`, `audio/mp4`, faststart, cover art) instead of raw ADTS; ffmpeg runs with `-protocol_whitelist file,pipe` |
+| `docs/topics/04-supported-formats.md` | Lists `.m4a` and the unsupported raw `.aac`, marked as fairmixes notes |
 | `REUSE.toml` | One annotation covering the files we added |
 
-New files, none of which exist upstream, are everything under `fairmixes/`, plus `CLAUDE.md`,
+New files, none of which exist upstream, are `core/src/decode/ffmpeg.rs` and
+`core/src/audio_meta/ffmpeg.rs` (reading audio through ffprobe/ffmpeg with a deadline and an output
+cap), everything under `fairmixes/`, plus `CLAUDE.md`,
 `.github/`, `.devcontainer/` and `.gitattributes`. Upstream's `REUSE.toml` gained one annotation
 covering them. No upstream file has been deleted or renamed.
 
