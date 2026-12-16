@@ -55,3 +55,14 @@ export function subdir(dir, name) {
   mkdirSync(path, { recursive: true });
   return path;
 }
+
+// A tone with a solid-colour picture embedded in its tags, the way a DJ tool or tagger leaves it.
+export function toneWithCover(dir, file, { seconds = 5, color = 'red' } = {}) {
+  const extension = file.split('.').pop().toLowerCase();
+  const audio = ['-f', 'lavfi', '-i', `sine=frequency=440:duration=${seconds}`, '-ac', '1'];
+  const picture = ['-f', 'lavfi', '-i', `color=c=${color}:s=600x600:d=1`, '-frames:v', '1'];
+  const args = [...audio, ...picture, '-map', '0:a', '-map', '1:v', '-c:a', ...(CODECS[extension] ?? []).slice(1),
+    '-c:v', 'mjpeg', '-disposition:v:0', 'attached_pic', file];
+  ffmpeg(dir, args);
+  return join(dir, file);
+}
