@@ -21,6 +21,11 @@ RUN apk add --no-cache ffmpeg opus
 COPY --from=build /opt/faircamp/bin/faircamp /usr/local/bin/faircamp
 COPY fairmixes/builder/build-site.sh /scripts/build-site.sh
 
+LABEL org.opencontainers.image.title="fairmixes-builder" \
+      org.opencontainers.image.description="Builds a static DJ-mix site with fairmixes, a fork of Faircamp (https://codeberg.org/simonrepp/faircamp) by Simon Repp and contributors" \
+      org.opencontainers.image.source="https://github.com/djryanj/fairmixes" \
+      org.opencontainers.image.licenses="AGPL-3.0-or-later"
+
 # Same uid as the web pod, so one chown on the shared volume covers both. HOME must be writable and the
 # pod's root filesystem is read-only, so it points at the /tmp volume.
 USER 101:101

@@ -1248,6 +1248,92 @@ window.addEventListener('keydown', event => {
     }
 });
 
+// Resume playback (fairmixes): a long mix remembers where the visitor stopped, so leaving the
+// page does not mean starting a ten-minute-plus mix over. One entry per page, for the track last
+// played; restoring it reuses the paused-at-seekTo state that a #t= address already produces.
+const RESUME_MIN_DURATION = 600;
+const RESUME_MIN_POSITION = 5;
+const RESUME_END_MARGIN = 10;
+const RESUME_SAVE_INTERVAL_MS = 5000;
+const resumeKey = `faircampResume:${location.pathname}`;
+let lastResumeSave = 0;
+
+function readResume() {
+    try {
+        return JSON.parse(localStorage.getItem(resumeKey));
+    } catch {
+        return null;
+    }
+}
+
+// localStorage throws when it is blocked or full; losing a position must not break playback.
+function writeResume(value) {
+    try {
+        if (value === null) {
+            localStorage.removeItem(resumeKey);
+        } else {
+            localStorage.setItem(resumeKey, JSON.stringify(value));
+        }
+    } catch {}
+}
+
+function saveResume(track, force) {
+    if (track.duration < RESUME_MIN_DURATION) return;
+
+    // While a seek is pending (including a restored position that was not played yet),
+    // currentTime is not where the visitor is.
+    if (track.seeking || track.seekTo !== undefined) return;
+
+    const now = Date.now();
+    if (!force && now - lastResumeSave < RESUME_SAVE_INTERVAL_MS) return;
+    lastResumeSave = now;
+
+    const position = track.audio.currentTime;
+
+    // At the very start or the very end there is nothing to resume, and an older entry
+    // must not outlive a restart or a finished mix.
+    if (position < RESUME_MIN_POSITION || position > track.duration - RESUME_END_MARGIN) {
+        writeResume(null);
+    } else {
+        writeResume({ track: tracks.indexOf(track), position, duration: track.duration });
+    }
+}
+
+function savedResume() {
+    const saved = readResume();
+    const track = saved && tracks[saved.track];
+
+    if (!track || !track.audio || track.duration < RESUME_MIN_DURATION) return null;
+
+    // A different mix under the same address (replaced, re-edited) must not resume at an
+    // unrelated point.
+    if (!(Math.abs(saved.duration - track.duration) <= 1)) return null;
+
+    if (!(saved.position >= RESUME_MIN_POSITION && saved.position <= track.duration - RESUME_END_MARGIN)) return null;
+
+    return { position: saved.position, track };
+}
+
+for (const track of tracks) {
+    if (!track.audio) continue;
+
+    track.audio.addEventListener('timeupdate', () => saveResume(track, false));
+    track.audio.addEventListener('pause', () => saveResume(track, true));
+}
+
+// A paused track was saved by its pause event, and one that has not been played since the
+// position was restored must not overwrite it with 0.
+function saveActiveTrack() {
+    if (activeTrack && activeTrack.audio && !activeTrack.audio.paused) {
+        saveResume(activeTrack, true);
+    }
+}
+
+window.addEventListener('pagehide', saveActiveTrack);
+document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'hidden') saveActiveTrack();
+});
+
 // Set active track (and optionally set seekTo and/or open player)
 const params = parseHashParams();
 if (params) {
@@ -1261,6 +1347,14 @@ if (params) {
 
     // Announce to screenreaders that the docked player is present
     dockedPlayer.status.setAttribute('aria-label', PLAYER_JS_T.playerOpenWithXxx(params.track.title.textContent));
+} else if (savedResume()) {
+    const resume = savedResume();
+
+    setActive(resume.track);
+    resume.track.seekTo = resume.position;
+    open(resume.track);
+
+    dockedPlayer.status.setAttribute('aria-label', PLAYER_JS_T.playerOpenWithXxx(resume.track.title.textContent));
 } else {
     const firstStreamableTrack = tracks.find(track => track.audio);
 
