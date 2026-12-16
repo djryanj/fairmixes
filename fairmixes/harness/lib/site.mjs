@@ -117,3 +117,9 @@ export function probe(volume, path, entries) {
 export function countInHead(volume, path, bytes, needle) {
   return Number(inVolume(volume, `head -c ${bytes} '/out/build/${path}' | od -An -c | tr -d ' \\n' | grep -c '${needle}' || true`).trim());
 }
+
+// The colour of the middle of an image in the build, as [r, g, b] (ffmpeg scales it to one pixel).
+export function averageColor(volume, path) {
+  const hex = inVolume(volume, `ffmpeg -nostdin -loglevel error -i /out/build/${path} -vf scale=1:1 -f rawvideo -pix_fmt rgb24 - | od -An -tu1`);
+  return hex.trim().split(/\s+/).map(Number);
+}

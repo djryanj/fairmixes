@@ -11,7 +11,8 @@
 #   - a folder in the catalog is mirrored as it is (so its own manifests and cover art apply);
 #   - an audio file loose in the catalog root is placed in a folder of its own, named after
 #     the file, with a track.eno whose permalink comes from that name (so two mixes tagged
-#     with the same title cannot collide, which Faircamp treats as a fatal error);
+#     with the same title cannot collide, which Faircamp treats as a fatal error), and a picture
+#     embedded in its tags becomes the folder's cover.jpg/cover.png (Faircamp ignores tags);
 #   - other files in the root (a site.eno of your own, images) are mirrored as they are;
 #   - if there is no site.eno, one is generated from the variables below; if there is no
 #     catalog page, a homepage one is generated. Anything you provide wins.
@@ -62,6 +63,33 @@ put_file() {
   ln "$1" "$2" 2>/dev/null || cp -p "$1" "$2"
 }
 
+# extract_cover SRC DIR: put the first picture embedded in audio file SRC into DIR as cover.jpg or
+# cover.png, where Faircamp picks it up (it ignores pictures in tags). JPEG and PNG are copied as
+# they are, anything else is re-encoded as JPEG. Cached by the source's modification time, and a
+# source without a picture removes a stale cover. Never fatal: the mix publishes with a generated cover.
+extract_cover() {
+  for c in "$2/cover.jpg" "$2/cover.png"; do
+    if [ -f "$c" ] && [ "$(stat -c '%Y' "$1")" = "$(stat -c '%Y' "$c")" ]; then return 0; fi
+  done
+  rm -f "$2/cover.jpg" "$2/cover.png"
+  codec=$(ffprobe -v error -protocol_whitelist file,pipe -select_streams v:0 -show_entries stream=codec_name -of csv=p=0 "$1" 2>/dev/null | head -n 1) || codec=""
+  case "$codec" in
+    "")    return 0 ;;
+    mjpeg) ext=jpg; vopt="copy" ;;
+    png)   ext=png; vopt="copy" ;;
+    *)     ext=jpg; vopt="mjpeg" ;;
+  esac
+  tmp="$2/.cover.part.$ext"
+  rm -f "$tmp"
+  echo "extracting the cover from $(basename "$1")"
+  if ffmpeg -nostdin -hide_banner -loglevel error -protocol_whitelist file,pipe -i "$1" -an -map 0:v:0 -frames:v 1 -c:v "$vopt" -f image2 "$tmp"; then
+    mv "$tmp" "$2/cover.$ext" && touch -r "$1" "$2/cover.$ext"
+  else
+    echo "WARNING: could not extract the cover from $1; using a generated one" >&2
+    rm -f "$tmp"
+  fi
+}
+
 # sync_tree SRC_DIR DST_DIR: mirror a directory, then drop what no longer exists in SRC_DIR.
 sync_tree() {
   mkdir -p "$2"
@@ -92,9 +120,13 @@ for p in "$SITE"/*; do
       base="${name%.*}"
       printf '%s\n' "$base" >> "$KEEP"
       mkdir -p "$STAGE/$base"
-      # Only this one audio file belongs in the folder (plus the generated track.eno).
-      for old in "$STAGE/$base"/*; do [ -e "$old" ] && [ "$(basename "$old")" != "$name" ] && [ "$(basename "$old")" != "track.eno" ] && rm -rf "$old"; done
+      # Only this one audio file belongs in the folder (plus the generated track.eno and cover).
+      for old in "$STAGE/$base"/*; do
+        o=$(basename "$old")
+        [ -e "$old" ] && [ "$o" != "$name" ] && [ "$o" != "track.eno" ] && [ "$o" != "cover.jpg" ] && [ "$o" != "cover.png" ] && rm -rf "$old"
+      done
       put_file "$p" "$STAGE/$base/$name"
+      extract_cover "$p" "$STAGE/$base"
       printf 'permalink: %s\n' "$(slug "$base")" > "$STAGE/$base/track.eno"
       ;;
     *)

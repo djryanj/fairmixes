@@ -34,6 +34,8 @@ There are no tagged releases yet.
   file,pipe`), a deadline and a cap on what is read back.
 - A raw `.aac` file now fails the build with instructions to wrap it as `.m4a`.
 - Unit tests for the Rust core run in CI (`docker build --target test`).
+- A picture embedded in the tags of a mix loose in the catalog root is used as its cover (Faircamp
+  only reads `cover.jpg` / `cover.png`, so the builder extracts it).
 
 ### Changed
 
