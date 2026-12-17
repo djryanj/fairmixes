@@ -196,6 +196,7 @@ function offlineBuild(container, listUrls) {
     let progress = null;
     let stale = false;
     let working = false;
+    let shownPercent = -1;
 
     const listenButtons = () => document.querySelectorAll('button.listen');
 
@@ -265,6 +266,7 @@ function offlineBuild(container, listUrls) {
         offlineSaveRegistry(registry);
         navigator.storage?.persist?.();
 
+        shownPercent = -1;
         progress = { bytes: 0, total };
         for (const url of urls) progress.bytes += (await offlineRecord(store, url))?.stored ?? 0;
         working = true;
@@ -275,10 +277,15 @@ function offlineBuild(container, listUrls) {
             await offlineControlled();
             await offlineSavePages();
             for (const url of urls) {
+                // Only when the shown number changes: the docked player blurs what is behind it, and
+                // Firefox on a phone flickers when the page under it changes many times a second.
                 await offlineDownload(store, url, bytes => {
                     progress.bytes += bytes;
+                    const percent = Math.min(100, Math.floor(100 * progress.bytes / progress.total));
+                    if (percent === shownPercent) return;
+                    shownPercent = percent;
                     container.dataset.bytes = String(progress.bytes);
-                    status.textContent = T.downloading(Math.min(100, Math.floor(100 * progress.bytes / progress.total)));
+                    status.textContent = T.downloading(percent);
                 });
             }
             const done = offlineRegistry();

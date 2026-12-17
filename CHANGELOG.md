@@ -16,7 +16,8 @@ There are no tagged releases yet.
 
 ### Added
 
-- Offline listening: a mix page offers "Download for offline listening", which keeps the audio
+- Offline listening: a mix page offers "Save for offline listening" (not "download": the site
+  already has a Downloads page for files), which keeps the audio
   (the file the browser would play) in the browser's own storage. Pages and the downloaded audio then
   open, play, seek and resume with no network at all, tested with the whole browser offline and after
   closing and reopening it. A cut-off download keeps what it has and continues where it stopped; a mix
@@ -77,6 +78,10 @@ There are no tagged releases yet.
 
 ### Fixed
 
+- The site no longer disappears while the builder rebuilds it: Faircamp empties its build directory
+  first, so every rebuild (every few minutes) made pages 404 and could cut a stream in flight. Each
+  build now goes into its own directory and `build` is a symlink switched to it with one rename; the
+  previous version stays until the next run. A failed build still publishes nothing.
 - The web image served Opus streams as `application/octet-stream` (nginx's `mime.types` has no
   Opus entry), which `nosniff` then made final.
 

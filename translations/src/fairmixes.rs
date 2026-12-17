@@ -14,19 +14,19 @@ const RECONNECTING: &[(&str, &str)] = &[
 ];
 
 const OFFLINE_CLEARED: &[(&str, &str)] = &[
-    ("en", "The browser removed this download. Download it again to listen offline.")
+    ("en", "The browser removed the saved copy. Save it again to listen offline.")
 ];
 
 const OFFLINE_DOWNLOAD: &[(&str, &str)] = &[
-    ("en", "Download for offline listening")
+    ("en", "Save for offline listening")
 ];
 
 const OFFLINE_DOWNLOADING: &[(&str, &str)] = &[
-    ("en", "Downloading… {xxx}%")
+    ("en", "Saving… {xxx}%")
 ];
 
 const OFFLINE_LIST_HEADING: &[(&str, &str)] = &[
-    ("en", "Available offline")
+    ("en", "Saved for offline listening")
 ];
 
 const OFFLINE_OFFER: &[(&str, &str)] = &[
@@ -34,19 +34,19 @@ const OFFLINE_OFFER: &[(&str, &str)] = &[
 ];
 
 const OFFLINE_PAUSED: &[(&str, &str)] = &[
-    ("en", "Download paused at {xxx}.")
+    ("en", "Saving paused at {xxx}.")
 ];
 
 const OFFLINE_READY: &[(&str, &str)] = &[
-    ("en", "Available offline ({xxx}).")
+    ("en", "Saved for offline listening ({xxx}).")
 ];
 
 const OFFLINE_REMOVE: &[(&str, &str)] = &[
-    ("en", "Remove download")
+    ("en", "Remove saved copy")
 ];
 
 const OFFLINE_RESUME: &[(&str, &str)] = &[
-    ("en", "Resume download")
+    ("en", "Continue saving")
 ];
 
 const OFFLINE_STALE: &[(&str, &str)] = &[
@@ -58,7 +58,7 @@ const OFFLINE_UNAVAILABLE: &[(&str, &str)] = &[
 ];
 
 const OFFLINE_UPDATE: &[(&str, &str)] = &[
-    ("en", "Update download")
+    ("en", "Update saved copy")
 ];
 
 fn lookup(table: &'static [(&'static str, &'static str)], language_code: &str) -> &'static str {
@@ -80,7 +80,7 @@ pub fn reconnecting(language_code: &str) -> &'static str {
     lookup(RECONNECTING, language_code)
 }
 
-/// Labels and messages of the offline listening feature (the {xxx} placeholder is a number or size).
+/// Labels and messages of the offline listening feature ("saved", not "downloaded": the site already has Downloads, files for keeping) (the {xxx} placeholder is a number or size).
 pub fn offline_cleared(language_code: &str) -> &'static str {
     lookup(OFFLINE_CLEARED, language_code)
 }
