@@ -191,11 +191,16 @@ function offlineBuild(container, listUrls) {
     update.textContent = T.update;
     status.className = 'offline_status';
     for (const button of [download, update, remove]) button.type = 'button';
-    container.append(status, ' ', download, ' ', update, ' ', remove);
+    // The same look as the other quiet actions of the page (Copy link, Subscribe).
+    const actions = document.createElement('div');
+    actions.className = 'actions';
+    actions.append(download, update, remove);
+    container.append(status, actions);
 
     let progress = null;
     let stale = false;
     let working = false;
+    let shownPercent = -1;
 
     const listenButtons = () => document.querySelectorAll('button.listen');
 
@@ -265,6 +270,7 @@ function offlineBuild(container, listUrls) {
         offlineSaveRegistry(registry);
         navigator.storage?.persist?.();
 
+        shownPercent = -1;
         progress = { bytes: 0, total };
         for (const url of urls) progress.bytes += (await offlineRecord(store, url))?.stored ?? 0;
         working = true;
@@ -275,10 +281,15 @@ function offlineBuild(container, listUrls) {
             await offlineControlled();
             await offlineSavePages();
             for (const url of urls) {
+                // Only when the shown number changes: the docked player blurs what is behind it, and
+                // Firefox on a phone flickers when the page under it changes many times a second.
                 await offlineDownload(store, url, bytes => {
                     progress.bytes += bytes;
+                    const percent = Math.min(100, Math.floor(100 * progress.bytes / progress.total));
+                    if (percent === shownPercent) return;
+                    shownPercent = percent;
                     container.dataset.bytes = String(progress.bytes);
-                    status.textContent = T.downloading(Math.min(100, Math.floor(100 * progress.bytes / progress.total)));
+                    status.textContent = T.downloading(percent);
                 });
             }
             const done = offlineRegistry();
@@ -382,6 +393,17 @@ function offlineList() {
 }
 
 if ('serviceWorker' in navigator && 'caches' in window) {
+    const style = document.createElement('style');
+    style.textContent = `
+        .offline { margin-top: 1rem; }
+        .offline_status { display: block; }
+        .offline .actions { margin-top: .4rem; }
+        .offline_list { box-sizing: border-box; margin: 0 var(--page-margin-h, 1rem) 3rem; max-width: calc(100vw - var(--page-margin-h, 1rem) * 2); }
+        .offline_list h2 { font-size: 1.3rem; margin: 0 0 .8rem; }
+        .offline_list p { align-items: baseline; display: flex; flex-wrap: wrap; gap: .3rem .8rem; margin: .6rem 0; }
+    `;
+    document.head.append(style);
+
     navigator.serviceWorker.register(new URL('sw.js', offlineRoot)).catch(() => {});
 
     if (document.querySelector('audio')) {

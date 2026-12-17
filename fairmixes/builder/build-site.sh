@@ -2,7 +2,8 @@
 # Build the Faircamp site from the catalog in $SITE_DIR into $OUT_DIR.
 #
 #   $SITE_DIR  the catalog (music, and optionally manifests). Mounted READ-ONLY; never written.
-#   $OUT_DIR   the only writable path: build/ (the published site), cache/ (Faircamp's cache)
+#   $OUT_DIR   the only writable path: build (a symlink to the published site, switched atomically), site-* (the
+#              current and the previous version), cache/ (Faircamp's cache)
 #              and stage/ (a mirror of the catalog, described below).
 #
 # Faircamp wants every release in its own folder, plus a site.eno and a catalog page. To make
@@ -160,7 +161,33 @@ if [ -z "$(find "$STAGE" -maxdepth 2 -name catalog.eno -print -quit)" ]; then
 fi
 
 faircamp --version
+
+# Faircamp empties its build directory before it writes, so building into the published one would
+# take every page (and every stream in flight) away for the length of the build. Each build goes
+# into its own directory, and "build" (what the web server serves) is a symlink that is switched
+# to it with one rename, so there is no moment without a site. The previous version is kept until
+# the next run, so a listener whose stream began before the switch can finish it. A failed build
+# never reaches the switch: the published site stays as it was and this exits non-zero (the Job
+# shows as failed).
 # --non-interactive: the first run would otherwise stop to ask for confirmation, and there is
-# no terminal. A manifest error aborts the build before anything is written, so the site that
-# is already published stays as it was; this then exits non-zero and the Job shows as failed.
-exec faircamp build --non-interactive --site-dir "$STAGE" --build-dir "$OUT/build" --cache-dir "$OUT/cache"
+# no terminal.
+rm -rf "$OUT/build.link"
+GENERATION="$(basename "$(mktemp -d "$OUT/site-XXXXXX")")"
+chmod 755 "$OUT/$GENERATION"
+
+faircamp build --non-interactive --site-dir "$STAGE" --build-dir "$OUT/$GENERATION" --cache-dir "$OUT/cache"
+
+# A site published by an earlier version of this script is a real directory called "build".
+if [ -d "$OUT/build" ] && [ ! -L "$OUT/build" ]; then
+  mv "$OUT/build" "$OUT/site-0"
+  ln -s site-0 "$OUT/build"
+fi
+
+PREVIOUS="$(readlink "$OUT/build" 2>/dev/null || true)"
+ln -s "$GENERATION" "$OUT/build.link"
+mv -T "$OUT/build.link" "$OUT/build"
+
+for generation in "$OUT"/site-*; do
+  name="${generation##*/}"
+  if [ "$name" != "$GENERATION" ] && [ "$name" != "$PREVIOUS" ]; then rm -rf "$generation"; fi
+done
