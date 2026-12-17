@@ -2,7 +2,7 @@
 // tagger puts it); Faircamp only reads cover.jpg / cover.png, so the builder extracts it.
 import { before, after, describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { writeFileSync } from 'node:fs';
+import { utimesSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { makeCatalog, removeDir, tone, toneWithCover } from '../lib/fixtures.mjs';
 import { averageColor, buildSite, createOutVolume, listBuild, removeVolume } from '../lib/site.mjs';
@@ -65,6 +65,10 @@ describe('a cover the picture no longer matches', () => {
     assert.ok(isRed(averageColor(volume, coverOf(volume, 'mix'))));
 
     tone(catalog, 'Mix.mp3');
+    // The builder tells a changed file by its modification time in whole seconds, and a test can write
+    // both versions within one second.
+    const later = new Date(Date.now() + 60_000);
+    utimesSync(join(catalog, 'Mix.mp3'), later, later);
     assert.equal(buildSite({ catalog, volume }).code, 0);
     assert.ok(!isRed(averageColor(volume, coverOf(volume, 'mix'))));
   });

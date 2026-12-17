@@ -43,6 +43,13 @@ describe('the listen beacon endpoint', () => {
     assert.match(line.time, /^\d{4}-\d\d-\d\dT/);
   });
 
+  it('logs how old an event is when the player held it back while offline', async () => {
+    await beacon('e=beat&s=late1&a=3600');
+    await beacon('e=beat&s=late2');
+    assert.equal(jsonLines().find(l => l.session === 'late1').age, '3600');
+    assert.equal(jsonLines().find(l => l.session === 'late2').age, '');
+  });
+
   it('accepts play, beat and stop, and nothing else', async () => {
     for (const event of ['play', 'beat', 'stop']) assert.equal((await beacon(`e=${event}&s=ok-${event}`)).status, 204);
     assert.equal((await beacon('e=hack&s=bad-event')).status, 204);

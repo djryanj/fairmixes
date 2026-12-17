@@ -56,6 +56,18 @@ pub use zh_hans_cn::ZH_HANS_CN;
 pub use zh_hant_tw::ZH_HANT_TW;
 
 pub use fairmixes::reconnecting as fairmixes_reconnecting;
+pub use fairmixes::offline_cleared as fairmixes_offline_cleared;
+pub use fairmixes::offline_download as fairmixes_offline_download;
+pub use fairmixes::offline_downloading as fairmixes_offline_downloading;
+pub use fairmixes::offline_list_heading as fairmixes_offline_list_heading;
+pub use fairmixes::offline_offer as fairmixes_offline_offer;
+pub use fairmixes::offline_paused as fairmixes_offline_paused;
+pub use fairmixes::offline_ready as fairmixes_offline_ready;
+pub use fairmixes::offline_remove as fairmixes_offline_remove;
+pub use fairmixes::offline_resume as fairmixes_offline_resume;
+pub use fairmixes::offline_stale as fairmixes_offline_stale;
+pub use fairmixes::offline_unavailable as fairmixes_offline_unavailable;
+pub use fairmixes::offline_update as fairmixes_offline_update;
 pub use fairmixes::resume as fairmixes_resume;
 pub use translation::Translation;
 pub use translations::Translations;

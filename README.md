@@ -36,6 +36,9 @@ use them. It is a fork, which the AGPL makes possible, and not a replacement.
 
 - **Resume playback.** Leave the page and come back, and a long mix (over 10 minutes) reopens
   where you stopped. It uses your browser's own `localStorage`; nothing is sent anywhere.
+- **Offline listening.** Download a mix once and it plays with no network at all (a plane, a tunnel)
+  from the browser's own storage: no app, no SD card. The browser decides how much it may keep;
+  Safari on iPhone may clear it after a week without use unless the site is added to the Home Screen.
 - **A player that reconnects.** If the server restarts or the connection drops for longer than
   the audio already buffered lasts, the player picks up again by itself at the same position.
 - **Listen counts, without tracking people.** While a mix plays, the player tells the site it came

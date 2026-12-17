@@ -25,7 +25,7 @@ for exactly what differs.
    least 60 s of heartbeats; "in progress" is a heartbeat in the last 60 s. The log is queried
    in the cluster's log store; Prometheus-style series are an option on top. Counts are a lower
    bound (blockers drop beacons), and the beacon must be documented for visitors.
-8. **Offline listening** (a PWA, no separate app and no SD card): a service worker caches the
+8. **Offline listening** _(built; tested in Chromium with the whole browser offline, not yet in Safari)_ (a PWA, no separate app and no SD card): a service worker caches the
    page shell and a per-mix "download" stores the audio the browser actually chose
    (`audio.currentSrc`) in the browser's own storage, answering range requests itself so seeking
    works. Needs: `navigator.storage.persist()`, a downloads list with sizes and delete,
@@ -59,6 +59,16 @@ for exactly what differs.
      rather than failing silently.
    The page shell must not depend on anything fetched at runtime from the network (fonts, scripts
    and styles are already same-origin, so this holds today; a test keeps it so).
+
+   **Built (see `renderer/assets/offline.js`, `sw.js`; tests in `harness/e2e/offline.spec.mjs`):** all of the above
+   but the iOS parts. Known limits: the audio is stored in 1 MiB pieces in the Cache API and served by the
+   worker, so a huge mix uses that much storage plus nothing extra; one download is one page (every track on
+   it); the offline fallback page and the worker are English only; Safari/iPhone is untested here (WebKit
+   handles service workers and range requests differently, and may clear storage), so treat iOS as
+   unverified until tried on a device; there is no automatic clean-up of pages visited online beyond
+   the worker replacing them as the site changes. The listen beacon is routed around the worker with the static
+   routing API (without it, a `stop` sent while leaving a page was lost most of the time in Chromium); a browser
+   without that API (Safari, so far as known) may lose the odd `stop`, which the missing heartbeats make up.
 
 ## Later / candidates
 
