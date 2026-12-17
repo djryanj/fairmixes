@@ -258,6 +258,12 @@ test('a downloaded mix can be removed, and the downloads list on the home page s
   const list = page.locator('.offline_list');
   await expect(list).toContainText('Long');
   await expect(list).toContainText(/MB/);
+  // On a phone it must sit inside the page margins like everything else, not against the screen edge.
+  await page.setViewportSize({ width: 390, height: 800 });
+  const box = await list.boundingBox();
+  expect(box.x).toBeGreaterThanOrEqual(12);
+  expect(box.x + box.width).toBeLessThanOrEqual(390 - 12);
+  expect(await list.locator('h2').evaluate(h => parseFloat(getComputedStyle(h).fontSize))).toBeLessThan(26);
   await list.locator('button.offline_remove').click();
   await expect(list).toBeHidden();
 
