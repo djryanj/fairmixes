@@ -66,7 +66,9 @@ for exactly what differs.
    it); the offline fallback page and the worker are English only; Safari/iPhone is untested here (WebKit
    handles service workers and range requests differently, and may clear storage), so treat iOS as
    unverified until tried on a device; there is no automatic clean-up of pages visited online beyond
-   the worker replacing them as the site changes.
+   the worker replacing them as the site changes. The listen beacon is routed around the worker with the static
+   routing API (without it, a `stop` sent while leaving a page was lost most of the time in Chromium); a browser
+   without that API (Safari, so far as known) may lose the odd `stop`, which the missing heartbeats make up.
 
 ## Later / candidates
 

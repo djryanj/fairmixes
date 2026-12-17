@@ -17,7 +17,15 @@ const CACHEABLE_TYPE = /^(text\/(html|css|javascript)|application\/(javascript|j
 
 const keyFor = (kind, url, n = '') => new URL(`__offline__/${kind}${n === '' ? '' : `/${n}`}?u=${encodeURIComponent(url)}`, self.registration.scope).href;
 
-self.addEventListener('install', () => self.skipWaiting());
+self.addEventListener('install', event => {
+    // The listen beacon is sent while a page is being left, and a worker that has to be woken for it
+    // can lose it. Where the browser lets us (static routing), it does not see it at all.
+    if (event.addRoutes) {
+        event.addRoutes([{ condition: { urlPattern: new URLPattern({ pathname: '/_l' }) }, source: 'network' }]).catch(() => {});
+    }
+
+    self.skipWaiting();
+});
 
 self.addEventListener('activate', event => {
     event.waitUntil((async () => {
