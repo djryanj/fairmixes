@@ -22,6 +22,7 @@ export default async function globalSetup() {
   const web = startWeb(volume);
   await waitForWeb(web.url);
   process.env.FAIRMIXES_URL = web.url;
+  process.env.FAIRMIXES_WEB = web.name;
 
   return () => {
     web.stop();

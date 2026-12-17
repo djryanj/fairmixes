@@ -1427,6 +1427,49 @@ setInterval(() => {
     }
 }, 1000);
 
+// Listen tracking (fairmixes/docs/LISTEN-TRACKING.md): what the player does is reported to a path
+// on this same site, which the web server counts from its log. The session id is made up for this
+// page load and kept in memory only: no cookie, nothing stored, nothing to link two visits. A
+// failed report is nobody's problem, so none of this can get in the way of playback.
+const LISTEN_BEAT_MS = 30000;
+const listenSession = Array.from(crypto.getRandomValues(new Uint8Array(12)), byte => (byte % 36).toString(36)).join('');
+
+function sendListenEvent(event, track) {
+    try {
+        const page = encodeURI(location.pathname).replace(/&/g, '%26');
+        const query = `e=${event}&s=${listenSession}&t=${tracks.indexOf(track)}&p=${Math.round(track.audio.currentTime)}&d=${Math.round(track.duration)}&u=${page}`;
+        navigator.sendBeacon(`/_l?${query}`);
+    } catch {}
+}
+
+function endListen(track) {
+    if (!track.listening) return;
+    track.listening = false;
+    sendListenEvent('stop', track);
+}
+
+for (const track of tracks) {
+    if (!track.audio) continue;
+
+    track.audio.addEventListener('playing', () => {
+        if (!track.solicitedPlayback || track.listening) return;
+        track.listening = true;
+        sendListenEvent('play', track);
+    });
+
+    // A pause while reconnecting is the browser giving up on a lost connection, not the visitor.
+    track.audio.addEventListener('pause', () => { if (!track.reconnecting) endListen(track); });
+    track.audio.addEventListener('ended', () => endListen(track));
+}
+
+setInterval(() => {
+    for (const track of tracks) {
+        if (track.listening && !track.audio.paused) sendListenEvent('beat', track);
+    }
+}, LISTEN_BEAT_MS);
+
+window.addEventListener('pagehide', () => tracks.forEach(endListen));
+
 // Set active track (and optionally set seekTo and/or open player)
 const params = parseHashParams();
 if (params) {

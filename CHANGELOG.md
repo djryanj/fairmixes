@@ -16,6 +16,11 @@ There are no tagged releases yet.
 
 ### Added
 
+- Listen tracking: the player reports `play`, a heartbeat every 30 s, and `stop` to `/_l` on the
+  same site; the web image answers 204 and logs one JSON line per valid event (rate-limited per
+  client). No backend, cookie or stored identifier; the session id lives in memory. See
+  `fairmixes/docs/LISTEN-TRACKING.md`, which also has tested queries for listens and for who is
+  listening now.
 - Reconnecting player: if the server goes away (a pod restart, a dropped connection) for longer
   than the audio already buffered lasts, the player used to die silently on an iPhone-shaped
   WebKit and stay dead after the server returned. It now reloads the audio at the position it

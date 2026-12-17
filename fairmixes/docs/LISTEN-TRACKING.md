@@ -1,0 +1,86 @@
+# Listen tracking
+
+How many people listen to a mix, and who is listening right now, without a backend, a database,
+cookies or a third-party service.
+
+## What the player reports
+
+While a track plays, `renderer/assets/player.js` sends small `POST /_l` requests (with
+`navigator.sendBeacon`, so they survive leaving the page) to the site it is served from:
+
+| `e=` | when |
+|---|---|
+| `play` | playback starts (once per listening stretch, not again after a buffering stall) |
+| `beat` | every 30 s while playing |
+| `stop` | the visitor pauses, the track ends, another track starts, or the page is left |
+
+The other query fields are `s` (session), `t` (track number on the page), `p` (position in
+seconds), `d` (duration in seconds) and `u` (the page's path).
+
+**Privacy.** The session id is 12 random characters made when the page loads and kept in memory
+only: no cookie, no `localStorage`, nothing that links two visits. The beacon log line has the
+event, the session, the track, the position, the duration, the page and the `User-Agent`; it
+has no IP address (the ordinary access log does). A site that wants no tracking at all can
+remove the `location = /_l` block from `fairmixes/docker/nginx.conf`: the player ignores a
+failed report, and nothing else depends on it.
+
+## What the web server does
+
+`fairmixes/docker/nginx.conf` answers a valid `POST /_l` (event `play`, `beat` or `stop`) with
+204 and writes one JSON line to stdout, separate from the access log (`escape=json`, so a
+hostile value cannot forge a line). Anything else is ignored and not logged. One client (by
+Cloudflare's `CF-Connecting-IP`) is limited to 2 requests a second with a burst of 20; the
+excess gets 503 and is not logged.
+
+A line looks like:
+
+```json
+{"time":"2026-12-17T14:11:23+00:00","event":"beat","session":"k3x9a1b2c4d5","track":"0","position":"95","duration":"3600","page":"/janice-pool-party-2026/","user_agent":"Mozilla/5.0 ..."}
+```
+
+## Counting (VictoriaLogs)
+
+These were run against VictoriaLogs v1.56.0 (the version in the cluster at the time) with
+synthetic events shaped like real ones, and gave the expected counts. In the cluster the line
+arrives as the `_msg` of the nginx container's logs. The stream filters below
+(`kubernetes.pod_namespace`, `kubernetes.container_name`) are that log store's field names.
+
+A **listen** is a session with at least two heartbeats, that is at least about a minute of
+playing. A listener who plays a few seconds and leaves is a start, not a listen.
+
+Listens per mix, last 24 hours:
+
+```
+kubernetes.pod_namespace:mixes kubernetes.container_name:nginx _time:24h _msg:~"^\\{\"time\""
+  | unpack_json from _msg | event:beat
+  | stats by (page, session) count() as beats | filter beats:>=2
+  | stats by (page) count() as listens
+```
+
+Listening right now (a session whose latest event in the last 90 s is not a stop):
+
+```
+kubernetes.pod_namespace:mixes kubernetes.container_name:nginx _time:90s _msg:~"^\\{\"time\""
+  | unpack_json from _msg
+  | stats by (session) row_max(_time, event, page) as last
+  | unpack_json from last | filter event:!stop
+  | stats by (page) count() as in_progress
+```
+
+Hours listened per mix (each heartbeat is 30 s):
+
+```
+kubernetes.pod_namespace:mixes kubernetes.container_name:nginx _time:24h _msg:~"^\\{\"time\""
+  | unpack_json from _msg | event:beat
+  | stats by (page) count() as beats | math beats*30/3600 as hours_listened
+```
+
+## Limits
+
+- Counts are a lower bound: an ad blocker or a browser that drops beacons is not counted, and a
+  listener whose network is gone when the page is left sends no `stop` (they fall out of "right
+  now" after 90 s).
+- Nothing identifies a returning visitor, by design: two visits are two sessions.
+- A bot can POST to `/_l` directly. It then shows as a session with no advancing position; a
+  stricter count can require that `position` grows from beat to beat.
+- Reports sent while the listener is offline (see the offline roadmap item) are not queued yet.

@@ -1,0 +1,85 @@
+// The server half of listen tracking: the player reports what it is doing to a path on the same
+// site, nginx answers 204 and writes one JSON line per valid event to its own log. There is no
+// backend and no state; counting is done on the log.
+import { before, after, describe, it } from 'node:test';
+import assert from 'node:assert/strict';
+import { makeCatalog, removeDir, tone } from '../lib/fixtures.mjs';
+import { buildSite, createOutVolume, removeVolume, startWeb, waitForWeb } from '../lib/site.mjs';
+
+describe('the listen beacon endpoint', () => {
+  let catalog, volume, web;
+
+  before(async () => {
+    catalog = makeCatalog();
+    volume = createOutVolume();
+    tone(catalog, 'Alpha Mix.mp3');
+    assert.equal(buildSite({ catalog, volume }).code, 0);
+    web = startWeb(volume);
+    await waitForWeb(web.url);
+  });
+
+  after(() => {
+    web?.stop();
+    removeDir(catalog);
+    removeVolume(volume);
+  });
+
+  const beacon = (query, options = {}) => fetch(`${web.url}/_l?${query}`, { method: 'POST', ...options });
+  const jsonLines = () => web.logs().split('\n').filter(line => line.startsWith('{')).map(line => JSON.parse(line));
+
+  it('answers a valid event with 204 and logs one JSON line with its fields', async () => {
+    const response = await beacon('e=beat&s=abc123&t=0&p=95&d=3600&u=/alpha-mix/', {
+      headers: { 'User-Agent': 'TestPhone/1.0' }
+    });
+    assert.equal(response.status, 204);
+    const line = jsonLines().find(l => l.session === 'abc123');
+    assert.ok(line, web.logs());
+    assert.equal(line.event, 'beat');
+    assert.equal(line.track, '0');
+    assert.equal(line.position, '95');
+    assert.equal(line.duration, '3600');
+    assert.equal(line.page, '/alpha-mix/');
+    assert.equal(line.user_agent, 'TestPhone/1.0');
+    assert.match(line.time, /^\d{4}-\d\d-\d\dT/);
+  });
+
+  it('accepts play, beat and stop, and nothing else', async () => {
+    for (const event of ['play', 'beat', 'stop']) assert.equal((await beacon(`e=${event}&s=ok-${event}`)).status, 204);
+    assert.equal((await beacon('e=hack&s=bad-event')).status, 204);
+    const sessions = jsonLines().map(l => l.session);
+    for (const event of ['play', 'beat', 'stop']) assert.ok(sessions.includes(`ok-${event}`), event);
+    assert.ok(!sessions.includes('bad-event'));
+  });
+
+  it('cannot be made to forge log lines', async () => {
+    await beacon('e=play&s=%22%2C%22event%22%3A%22stop%22%2C%22x%22%3A%22&t=%0A%7B%22session%22%3A%22forged%22%7D');
+    assert.ok(!jsonLines().some(l => l.session === 'forged'));
+    assert.ok(jsonLines().every(l => ['play', 'beat', 'stop'].includes(l.event)));
+  });
+
+  it('ignores other methods', async () => {
+    assert.equal((await fetch(`${web.url}/_l?e=play&s=viaget`)).status, 405);
+    assert.ok(!jsonLines().some(l => l.session === 'viaget'));
+  });
+
+  it('keeps beacon requests out of the ordinary access log', async () => {
+    await beacon('e=play&s=quiet-one');
+    const ordinary = web.logs().split('\n').filter(line => line.includes('/_l') && !line.startsWith('{'));
+    assert.deepEqual(ordinary, []);
+  });
+
+  it('sends the security headers like everything else', async () => {
+    const response = await beacon('e=play&s=headers');
+    assert.equal(response.headers.get('x-content-type-options'), 'nosniff');
+    assert.equal(response.headers.get('server'), 'nginx');
+  });
+
+  it('answers a flood from one client with 503 rather than filling the log', async () => {
+    const results = await Promise.all(Array.from({ length: 80 }, (_, i) =>
+      beacon(`e=beat&s=flood-${i}`, { headers: { 'CF-Connecting-IP': '198.51.100.9' } })));
+    const statuses = results.map(r => r.status);
+    assert.ok(statuses.includes(503), 'no request was limited');
+    assert.ok(statuses.filter(s => s === 204).length >= 10, 'a normal burst must still be accepted');
+    assert.ok(jsonLines().filter(l => l.session.startsWith('flood-')).length < 80);
+  });
+});
