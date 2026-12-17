@@ -51,7 +51,7 @@ jobs:
       - name: Build and web tests
         run: npm test
         working-directory: fairmixes/harness
-      - run: npx playwright install --with-deps chromium
+      - run: npx playwright install --with-deps chromium webkit
         working-directory: fairmixes/harness
       - name: Player tests
         run: npm run test:e2e

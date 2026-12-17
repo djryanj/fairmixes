@@ -13,6 +13,8 @@ export default defineConfig({
   use: { trace: 'retain-on-failure' },
   projects: [
     { name: 'chromium', use: { ...devices['Desktop Chrome'] }, testIgnore: /aac\.spec/ },
+    // The listener behind the reconnect work: Safari on an iPhone (WebKit, touch, phone viewport).
+    { name: 'iphone', use: { ...devices['iPhone 13 Pro'] }, testMatch: /reconnect\.spec/ },
     { name: 'chrome', use: { ...devices['Desktop Chrome'], channel: 'chrome' }, testMatch: /aac\.spec/ }
   ]
 });

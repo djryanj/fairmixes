@@ -8,7 +8,7 @@ modified (AGPL-3.0 section 5a). Based on Faircamp **2.0.2** (`728f11c1`). Last u
 
 | File | Change |
 |---|---|
-| `renderer/assets/player.js` | Resume playback: saves the position of tracks over 10 minutes in `localStorage` and reopens the player there; the listen button says "Resume" instead of "Listen" when the track would continue from a position |
+| `renderer/assets/player.js` | Resume playback: saves the position of tracks over 10 minutes in `localStorage` and reopens the player there; the listen button says "Resume" instead of "Listen" when the track would continue from a position; a watchdog reloads a stalled track at its position until the server is back ("Reconnecting…") |
 | `renderer/src/layout.rs`, `renderer/assets/site.css`, `icons/src/lib.rs` | Footer signature: fairmixes' own mark and name linking to this repository, plus a "based on Faircamp" link to faircamp.org (Faircamp's logo is no longer shown). Still switched off by `disable_faircamp_signature` |
 | `translations/src/lib.rs`, `renderer/src/scripts/player_script.rs` | Two lines in `lib.rs` plus the new `translations/src/fairmixes.rs`: fork-only strings (the "Resume" label) with English fallback, kept out of the `Translations` struct so no language file changes. `player_script.rs` hands the string to the player |
 | `version/build.rs`, `version/src/lib.rs`, `cli/src/command.rs` | Version banner and generator tags: `FAIRMIXES_REVISION` (set by CI, since the container build has no git) supplies the revision instead of "unknown revision"; the banner reads `fairmixes <revision>, based on Faircamp 2.0.2 (...)` and generator tags `Faircamp 2.0.2 (fairmixes <revision>)` |
