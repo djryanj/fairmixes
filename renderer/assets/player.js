@@ -343,6 +343,11 @@ function play(track) {
 // - Request to pause the active track
 // - Request to reset the active track and play another
 function requestPlaybackChange(track) {
+    if (track === activeTrack && track.reconnecting) {
+        stopReconnecting(track);
+        return;
+    }
+
     if (track === activeTrack) {
         if (track.seeking) {
             track.seeking.cancel();
@@ -1042,7 +1047,7 @@ for (const container of document.querySelectorAll('.track')) {
         });
 
         audio.addEventListener('pause', event => {
-            if (!track.solicitedPlayback) { return; }
+            if (!track.solicitedPlayback || track.reconnecting) { return; }
 
             delete track.solicitedPlayback;
             track.audio.muted = true;
@@ -1341,6 +1346,86 @@ window.addEventListener('pagehide', saveActiveTrack);
 document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'hidden') saveActiveTrack();
 });
+
+// Reconnecting: when the server goes away (a pod restart, a dropped connection) and the audio
+// already buffered runs out, some browsers give up on the audio element for good, even though the
+// page still looks like it is playing. So a track that was playing and whose playhead has not
+// moved is reloaded at the position it stopped at, again and again with growing pauses, until
+// the audio flows. A browser that has not reported an error gets a long time first, because a
+// slow connection is not a lost one.
+const STALL_ERROR_MS = 2000;
+const STALL_SILENT_MS = 15000;
+const RECONNECT_DELAYS_MS = [1000, 2000, 4000, 8000, 15000, 30000];
+
+function showReconnecting(track) {
+    track.playbackButtonIcon.replaceChildren(loadingIcon.cloneNode(true));
+    dockedPlayer.playbackButton.replaceChildren(loadingIcon.cloneNode(true));
+    listenButtonIcon.replaceChildren(loadingIcon.cloneNode(true));
+    listenButtonLabel.textContent = PLAYER_JS_T.reconnecting;
+}
+
+function attemptReconnect(track) {
+    const state = track.reconnecting;
+    if (!state) return;
+
+    if (track.seeking) track.seeking.cancel();
+    track.audio.load();
+    track.seekTo = state.position;
+    play(track);
+    showReconnecting(track);
+
+    const delay = RECONNECT_DELAYS_MS[Math.min(state.attempt, RECONNECT_DELAYS_MS.length - 1)];
+    state.attempt++;
+    state.timer = setTimeout(() => attemptReconnect(track), delay);
+}
+
+function startReconnecting(track) {
+    track.reconnecting = { position: track.audio.currentTime, attempt: 0 };
+    attemptReconnect(track);
+}
+
+// A visitor who presses the button while it says "reconnecting" means "stop".
+function stopReconnecting(track) {
+    clearTimeout(track.reconnecting.timer);
+    delete track.reconnecting;
+    if (track.seeking) track.seeking.cancel();
+    delete track.solicitedPlayback;
+    listenButtonLabel.textContent = idleListenLabel(track);
+}
+
+for (const track of tracks) {
+    if (!track.audio) continue;
+
+    // Some browsers say so at once (and then pause); others just stop, which the watchdog catches.
+    track.audio.addEventListener('error', () => {
+        if (track.solicitedPlayback && !track.reconnecting) startReconnecting(track);
+    });
+
+    track.audio.addEventListener('playing', () => {
+        if (track.reconnecting && !track.seeking) {
+            clearTimeout(track.reconnecting.timer);
+            delete track.reconnecting;
+        }
+    });
+}
+
+setInterval(() => {
+    const track = activeTrack;
+    if (!track || !track.audio || track.reconnecting || track.seeking) return;
+
+    const { audio } = track;
+    if (!track.solicitedPlayback || audio.paused || audio.ended) {
+        track.lastMoved = Date.now();
+        return;
+    }
+
+    if (audio.currentTime !== track.lastTime) {
+        track.lastTime = audio.currentTime;
+        track.lastMoved = Date.now();
+    } else if (Date.now() - track.lastMoved >= (audio.error ? STALL_ERROR_MS : STALL_SILENT_MS)) {
+        startReconnecting(track);
+    }
+}, 1000);
 
 // Set active track (and optionally set seekTo and/or open player)
 const params = parseHashParams();

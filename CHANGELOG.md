@@ -16,6 +16,11 @@ There are no tagged releases yet.
 
 ### Added
 
+- Reconnecting player: if the server goes away (a pod restart, a dropped connection) for longer
+  than the audio already buffered lasts, the player used to die silently on an iPhone-shaped
+  WebKit and stay dead after the server returned. It now reloads the audio at the position it
+  stopped at, with growing pauses, says "Reconnecting…" on the listen button, and stops if the
+  visitor presses it. Measured with a restarting scratch pod before it was built.
 - Resume playback: a track over 10 minutes remembers where you stopped (in the browser's
   `localStorage`) and the player reopens there, paused, when you come back or reload. An explicit
   `#t=` in the address wins; short mixes are never saved; the entry is dropped at the very start,

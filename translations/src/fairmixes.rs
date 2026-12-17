@@ -9,6 +9,10 @@ const RESUME: &[(&str, &str)] = &[
     ("en", "Resume")
 ];
 
+const RECONNECTING: &[(&str, &str)] = &[
+    ("en", "Reconnecting…")
+];
+
 fn lookup(table: &'static [(&'static str, &'static str)], language_code: &str) -> &'static str {
     let found = |code: &str| table.iter().find(|(c, _)| c.eq_ignore_ascii_case(code)).map(|(_, s)| *s);
 
@@ -23,6 +27,11 @@ pub fn resume(language_code: &str) -> &'static str {
     lookup(RESUME, language_code)
 }
 
+/// The listen button's label while the player is trying to get its audio back after losing the server.
+pub fn reconnecting(language_code: &str) -> &'static str {
+    lookup(RECONNECTING, language_code)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -30,6 +39,12 @@ mod tests {
     #[test]
     fn english_is_resume() {
         assert_eq!(resume("en"), "Resume");
+    }
+
+    #[test]
+    fn english_is_reconnecting() {
+        assert_eq!(reconnecting("en"), "Reconnecting…");
+        assert_eq!(reconnecting("de"), "Reconnecting…");
     }
 
     #[test]
@@ -49,7 +64,7 @@ mod tests {
     #[test]
     fn every_entry_is_for_a_language_the_crate_has() {
         let known: Vec<_> = crate::all_languages().iter().map(|l| l.code.to_ascii_lowercase()).collect();
-        for (code, _) in RESUME {
+        for (code, _) in RESUME.iter().chain(RECONNECTING) {
             assert!(known.contains(&code.to_ascii_lowercase()), "{code} is not a language of this crate");
         }
     }

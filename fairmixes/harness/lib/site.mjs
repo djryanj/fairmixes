@@ -81,15 +81,16 @@ export function exportVolume(volume) {
 
 // The real web image, mounted the way the cluster does: the out volume appears as
 // .faircamp_site under the docroot parent, read-only.
-export function startWeb(volume) {
+export function startWeb(volume, { port = '' } = {}) {
   const name = unique('fairmixes-web');
-  dockerOk(['run', '-d', '--name', name, ...WEB_RESTRICTIONS, '-p', '127.0.0.1::8080',
+  dockerOk(['run', '-d', '--name', name, ...WEB_RESTRICTIONS, '-p', `127.0.0.1:${port}:8080`,
     '--mount', `type=volume,src=${volume},dst=/usr/share/nginx/html/.faircamp_site,readonly`,
     WEB_IMAGE]);
   const mapping = dockerOk(['port', name, '8080/tcp']).stdout.trim().split('\n')[0];
   const url = `http://127.0.0.1:${mapping.split(':').pop()}`;
   return {
     url,
+    name,
     logs: () => docker(['logs', name]).stdout + docker(['logs', name]).stderr,
     stop: () => docker(['rm', '-f', name])
   };
