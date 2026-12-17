@@ -13,7 +13,7 @@ for exactly what differs.
 5. **Deploy**: point the deployment manifests at the two images and update the operations docs. _(done)_
 5b. **Reconnecting player**: a track whose audio died after the server went away is reloaded at its
    position until it plays again. _(done; found with a restart experiment, see
-   `harness/experiments/restart-stream.mjs`)_
+   `harness/experiments/restart-stream.mjs`; tested in Chromium in CI and in iPhone-shaped WebKit locally)_
 6. **Web hardening**: no version in the `Server` header, the visitor's address in the access log
    (Cloudflare's `CF-Connecting-IP`; every hop inside the cluster hides it), audio always
    revalidated. _(in progress)_ Scanner traffic (WordPress, `.env` and `.php` probes) already
