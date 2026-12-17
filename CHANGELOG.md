@@ -16,6 +16,14 @@ There are no tagged releases yet.
 
 ### Added
 
+- Offline listening: a mix page offers "Download for offline listening", which keeps the audio
+  (the file the browser would play) in the browser's own storage. Pages and the downloaded audio then
+  open, play, seek and resume with no network at all, tested with the whole browser offline and after
+  closing and reopening it. A cut-off download keeps what it has and continues where it stopped; a mix
+  replaced on the server is flagged "newer version online" (the old copy keeps working until updated);
+  storage the browser cleared is noticed; a mix that was not downloaded says it is not available
+  offline. The site also has a web app manifest, so it can be added to a home screen. Listens made
+  offline are reported, with their age, when the network is back. See `fairmixes/docs/FEATURES.md`.
 - Listen tracking: the player reports `play`, a heartbeat every 30 s, and `stop` to `/_l` on the
   same site; the web image answers 204 and logs one JSON line per valid event (rate-limited per
   client). No backend, cookie or stored identifier; the session id lives in memory. See

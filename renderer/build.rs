@@ -94,6 +94,20 @@ fn preprocess_assets() {
     );
 
     preprocess_js(
+        "offline.js",
+        None,
+        include_str!("assets/offline.js"),
+        "FAIRCAMP_OFFLINE_JS"
+    );
+
+    preprocess_js(
+        "sw.js",
+        None,
+        include_str!("assets/sw.js"),
+        "FAIRCAMP_SW_JS"
+    );
+
+    preprocess_js(
         "player.js",
         None,
         include_str!("assets/player.js"),

@@ -321,6 +321,14 @@ impl Layout {
             templates.push_str(&player_icon_templates(translations));
         }
 
+        {
+            let offline_js_hash = build.asset_hashes.offline_js.as_ref().unwrap();
+            let offline_script = format!(r#"<script defer src="{root_prefix}offline.js?{offline_js_hash}"></script>"#);
+
+            scripts.push(offline_script);
+            add_extra_meta(&format!(r#"<link href="{root_prefix}manifest.webmanifest" rel="manifest">"#));
+        }
+
         if self.unlock_script {
             let unlock_js_hash = build.asset_hashes.unlock_js.as_ref().unwrap();
             let unlock_script = format!(r#"<script defer src="{root_prefix}unlock.js?{unlock_js_hash}"></script>"#);

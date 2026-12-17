@@ -1434,13 +1434,43 @@ setInterval(() => {
 const LISTEN_BEAT_MS = 30000;
 const listenSession = Array.from(crypto.getRandomValues(new Uint8Array(12)), byte => (byte % 36).toString(36)).join('');
 
+// Without a network (a downloaded mix on a plane) events wait in localStorage, and are sent with
+// their age when the network is back. This is the only time anything of this is stored.
+const LISTEN_QUEUE_KEY = 'fairmixesListenQueue';
+const LISTEN_QUEUE_MAX = 400;
+const LISTEN_QUEUE_SPACING_MS = 600;
+
 function sendListenEvent(event, track) {
     try {
         const page = encodeURI(location.pathname).replace(/&/g, '%26');
         const query = `e=${event}&s=${listenSession}&t=${tracks.indexOf(track)}&p=${Math.round(track.audio.currentTime)}&d=${Math.round(track.duration)}&u=${page}`;
-        navigator.sendBeacon(`/_l?${query}`);
+
+        if (navigator.onLine === false) {
+            const queue = JSON.parse(localStorage.getItem(LISTEN_QUEUE_KEY) ?? '[]');
+            queue.push([Date.now(), query]);
+            localStorage.setItem(LISTEN_QUEUE_KEY, JSON.stringify(queue.slice(-LISTEN_QUEUE_MAX)));
+        } else {
+            navigator.sendBeacon(`/_l?${query}`);
+        }
     } catch {}
 }
+
+function sendQueuedListenEvents() {
+    try {
+        const queue = JSON.parse(localStorage.getItem(LISTEN_QUEUE_KEY) ?? '[]');
+        localStorage.removeItem(LISTEN_QUEUE_KEY);
+
+        // Paced, because the server limits how fast one client may report.
+        queue.forEach(([at, query], index) => setTimeout(() => {
+            try {
+                navigator.sendBeacon(`/_l?${query}&a=${Math.round((Date.now() - at) / 1000)}`);
+            } catch {}
+        }, index * LISTEN_QUEUE_SPACING_MS));
+    } catch {}
+}
+
+window.addEventListener('online', sendQueuedListenEvents);
+if (navigator.onLine !== false) sendQueuedListenEvents();
 
 function endListen(track) {
     if (!track.listening) return;

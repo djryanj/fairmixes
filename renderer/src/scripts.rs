@@ -10,6 +10,7 @@ mod adaptive_theme_script;
 mod browser_script;
 mod clipboard_script;
 mod embeds_script;
+mod offline_script;
 mod player_script;
 mod unlock_script;
 
@@ -17,6 +18,7 @@ use adaptive_theme_script::generate_adaptive_theme_js;
 use browser_script::generate_browser_js;
 use clipboard_script::generate_clipboard_js;
 use embeds_script::generate_embeds_js;
+use offline_script::generate_offline_js;
 use player_script::generate_player_js;
 use unlock_script::generate_unlock_js;
 
@@ -26,6 +28,7 @@ pub fn generate(
 ) -> Result<(), ffs::Error> {
     generate_clipboard_js(build)?;
     generate_player_js(build)?;
+    generate_offline_js(build, site)?;
 
     if site.adaptive_theme_requested() {
         generate_adaptive_theme_js(build)?;

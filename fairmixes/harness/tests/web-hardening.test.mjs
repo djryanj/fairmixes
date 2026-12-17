@@ -58,6 +58,20 @@ describe('the web image under probing', () => {
       assert.ok(response.headers.get('etag'), url);
     }
   });
+
+  it('makes browsers revalidate the service worker, so a fix reaches every listener', async () => {
+    const response = await get('/sw.js');
+    assert.equal(response.status, 200);
+    assert.equal(response.headers.get('cache-control'), 'no-cache');
+    assert.match(response.headers.get('content-type'), /javascript/);
+    assert.equal(response.headers.get('x-content-type-options'), 'nosniff');
+  });
+
+  it('serves the web app manifest as a manifest', async () => {
+    const response = await get('/manifest.webmanifest');
+    assert.equal(response.status, 200);
+    assert.match(response.headers.get('content-type'), /manifest\+json|application\/json/);
+  });
 });
 
 // Why audio must revalidate rather than be cached "immutable": Faircamp's directory hash in the

@@ -14,11 +14,12 @@ While a track plays, `renderer/assets/player.js` sends small `POST /_l` requests
 | `beat` | every 30 s while playing |
 | `stop` | the visitor pauses, the track ends, another track starts, or the page is left |
 
-The other query fields are `s` (session), `t` (track number on the page), `p` (position in
+The other query fields are `a` (age: only on events the player held back while offline, see below), `s` (session), `t` (track number on the page), `p` (position in
 seconds), `d` (duration in seconds) and `u` (the page's path).
 
 **Privacy.** The session id is 12 random characters made when the page loads and kept in memory
-only: no cookie, no `localStorage`, nothing that links two visits. The beacon log line has the
+only: no cookie, nothing that links two visits. While the browser is offline (a downloaded mix on a
+plane) events wait in `localStorage` and are removed as they are sent; nothing is stored otherwise. The beacon log line has the
 event, the session, the track, the position, the duration, the page and the `User-Agent`; it
 has no IP address (the ordinary access log does). A site that wants no tracking at all can
 remove the `location = /_l` block from `fairmixes/docker/nginx.conf`: the player ignores a
@@ -35,7 +36,7 @@ excess gets 503 and is not logged.
 A line looks like:
 
 ```json
-{"time":"2026-12-17T14:11:23+00:00","event":"beat","session":"k3x9a1b2c4d5","track":"0","position":"95","duration":"3600","page":"/janice-pool-party-2026/","user_agent":"Mozilla/5.0 ..."}
+{"time":"2026-12-17T14:11:23+00:00","event":"beat","session":"k3x9a1b2c4d5","track":"0","position":"95","duration":"3600","page":"/janice-pool-party-2026/","age":"","user_agent":"Mozilla/5.0 ..."}
 ```
 
 ## Counting (VictoriaLogs)
@@ -83,4 +84,6 @@ kubernetes.pod_namespace:mixes kubernetes.container_name:nginx _time:24h _msg:~"
 - Nothing identifies a returning visitor, by design: two visits are two sessions.
 - A bot can POST to `/_l` directly. It then shows as a session with no advancing position; a
   stricter count can require that `position` grows from beat to beat.
-- Reports sent while the listener is offline (see the offline roadmap item) are not queued yet.
+- A listen made offline arrives when the network returns, `age` seconds after it happened (the log's
+  own `time` is the arrival time). The queries above count by arrival; for a listen's real time subtract
+  `age`. At most the latest 400 events are kept, so a very long flight may lose its first part.

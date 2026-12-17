@@ -2,16 +2,17 @@
 
 fairmixes is a modified version of [Faircamp](https://codeberg.org/simonrepp/faircamp), by
 Simon Repp and contributors, licensed AGPL-3.0-or-later. This file is the notice of what was
-modified (AGPL-3.0 section 5a). Based on Faircamp **2.0.2** (`728f11c1`). Last updated 2026-12-16.
+modified (AGPL-3.0 section 5a). Based on Faircamp **2.0.2** (`728f11c1`). Last updated 2026-12-17.
 
 ## Upstream files we modified
 
 | File | Change |
 |---|---|
-| `renderer/assets/player.js` | Resume playback: saves the position of tracks over 10 minutes in `localStorage` and reopens the player there; the listen button says "Resume" instead of "Listen" when the track would continue from a position; a watchdog reloads a stalled track at its position until the server is back ("Reconnecting…"); listen tracking reports to `/_l` |
+| `renderer/assets/player.js` | Resume playback: saves the position of tracks over 10 minutes in `localStorage` and reopens the player there; the listen button says "Resume" instead of "Listen" when the track would continue from a position; a watchdog reloads a stalled track at its position until the server is back ("Reconnecting…"); listen tracking reports to `/_l` (held back in `localStorage` while offline) |
 | `renderer/src/layout.rs`, `renderer/assets/site.css`, `icons/src/lib.rs` | Footer signature: fairmixes' own mark and name linking to this repository, plus a "based on Faircamp" link to faircamp.org (Faircamp's logo is no longer shown). Still switched off by `disable_faircamp_signature` |
 | `translations/src/lib.rs`, `renderer/src/scripts/player_script.rs` | Two lines in `lib.rs` plus the new `translations/src/fairmixes.rs`: fork-only strings (the "Resume" label) with English fallback, kept out of the `Translations` struct so no language file changes. `player_script.rs` hands the string to the player |
 | `version/build.rs`, `version/src/lib.rs`, `cli/src/command.rs` | Version banner and generator tags: `FAIRMIXES_REVISION` (set by CI, since the container build has no git) supplies the revision instead of "unknown revision"; the banner reads `fairmixes <revision>, based on Faircamp 2.0.2 (...)` and generator tags `Faircamp 2.0.2 (fairmixes <revision>)` |
+| `renderer/src/layout.rs`, `renderer/src/scripts.rs`, `renderer/src/asset_hashes.rs`, `renderer/build.rs` | Offline listening: every page loads `offline.js` and links a web app manifest; the three assets are generated like `player.js` (one script tag and one link in `layout.rs`, a module registered in `scripts.rs`, a hash field in `asset_hashes.rs`, two entries in `build.rs`) |
 | `README.md` | **Replaced** with the fork README. Faircamp's README is not copied; it is in git history and at the upstream repository |
 | `CHANGELOG.md` | **Replaced** with fairmixes' own changelog. Faircamp's is at https://faircamp.org/changes/ and in git history |
 | `CONTRIBUTING.md` | **Replaced** with the fork's contribution guide (Faircamp's feature-request seasons and LLM policy apply to Faircamp, not here) |
@@ -27,7 +28,7 @@ modified (AGPL-3.0 section 5a). Based on Faircamp **2.0.2** (`728f11c1`). Last u
 
 New files, none of which exist upstream, are `core/src/decode/ffmpeg.rs` and
 `core/src/audio_meta/ffmpeg.rs` (reading audio through ffprobe/ffmpeg with a deadline and an output
-cap), `translations/src/fairmixes.rs` (fork-only strings), everything under `fairmixes/`, plus `CLAUDE.md`,
+cap), `translations/src/fairmixes.rs` (fork-only strings), `renderer/assets/offline.js`, `renderer/assets/sw.js` and `renderer/src/scripts/offline_script.rs` (offline listening), everything under `fairmixes/`, plus `CLAUDE.md`,
 `.github/`, `.devcontainer/` and `.gitattributes`. Upstream's `REUSE.toml` gained one annotation
 covering them. The only upstream files deleted are the Forgejo templates under `.forgejo/`; none was renamed.
 

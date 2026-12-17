@@ -11,6 +11,7 @@ use std::collections::HashMap;
 pub struct AssetHashes {
     pub browser_js: Option<String>,
     pub embeds_js: Option<String>,
+    pub offline_js: Option<String>,
     pub player_js: Option<String>,
     pub site_css: Option<String>,
     pub theme_css: HashMap<String, String>,
@@ -30,6 +31,7 @@ impl AssetHashes {
         AssetHashes {
             browser_js: None,
             embeds_js: None,
+            offline_js: None,
             player_js: None,
             site_css: None,
             theme_css: HashMap::default(),
