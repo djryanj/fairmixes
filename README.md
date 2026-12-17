@@ -36,6 +36,12 @@ use them. It is a fork, which the AGPL makes possible, and not a replacement.
 
 - **Resume playback.** Leave the page and come back, and a long mix (over 10 minutes) reopens
   where you stopped. It uses your browser's own `localStorage`; nothing is sent anywhere.
+- **A player that reconnects.** If the server restarts or the connection drops for longer than
+  the audio already buffered lasts, the player picks up again by itself at the same position.
+- **Listen counts, without tracking people.** While a mix plays, the player tells the site it came
+  from that a listen is happening (start, a heartbeat every 30 s, stop) with a random id that
+  exists only for that page load. Nothing is stored in the browser or sent to a third party;
+  the web server counts from its own log. [How it works and what it records](fairmixes/docs/LISTEN-TRACKING.md).
 - **AAC / `.m4a` support.** Faircamp 2.0.2 publishes an `.m4a` as an empty release; here it is read
   like any other audio, can be streamed as it is, and the AAC download is a proper, seekable MP4.
 - **Two hardened container images**, strictly separated, for running in Kubernetes

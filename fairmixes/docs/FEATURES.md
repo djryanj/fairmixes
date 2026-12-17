@@ -19,7 +19,7 @@ for exactly what differs.
    revalidated. _(in progress)_ Scanner traffic (WordPress, `.env` and `.php` probes) already
    gets a 404 from a static site; blocking it before it reaches the tunnel is a Cloudflare WAF
    rule, which lives in that dashboard, not in this repo.
-7. **Listen tracking**: the player sends play, heartbeat (every 30 s) and end events to a path
+7. **Listen tracking** _(done; see `LISTEN-TRACKING.md`)_: the player sends play, heartbeat (every 30 s) and end events to a path
    on the same site (`/_l`); nginx answers 204 and writes them to a separate JSON log. No backend,
    no cookie, no storage; the session id exists in memory only. A listen is a session with at
    least 60 s of heartbeats; "in progress" is a heartbeat in the last 60 s. The log is queried
