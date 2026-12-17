@@ -88,7 +88,11 @@ export function startWeb(volume) {
     WEB_IMAGE]);
   const mapping = dockerOk(['port', name, '8080/tcp']).stdout.trim().split('\n')[0];
   const url = `http://127.0.0.1:${mapping.split(':').pop()}`;
-  return { url, stop: () => docker(['rm', '-f', name]) };
+  return {
+    url,
+    logs: () => docker(['logs', name]).stdout + docker(['logs', name]).stderr,
+    stop: () => docker(['rm', '-f', name])
+  };
 }
 
 export async function waitForWeb(url, attempts = 40) {

@@ -39,6 +39,9 @@ There are no tagged releases yet.
 
 ### Changed
 
+- The web image no longer announces the nginx version, logs Cloudflare's `CF-Connecting-IP` (the
+  last field of each access-log line), and sends `Cache-Control: no-cache` for audio so browsers
+  revalidate it: a replaced mix keeps its address, and would otherwise be served stale.
 - The build log's version line and the generator tags in built sites no longer say "unknown
   revision". The log starts with `fairmixes <commit>, based on Faircamp 2.0.2 (...)`; generator
   tags read `Faircamp 2.0.2 (fairmixes <commit>)`, so Faircamp stays credited and the revision
