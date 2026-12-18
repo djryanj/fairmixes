@@ -176,26 +176,68 @@ async function offlineControlled() {
     return registration;
 }
 
-function offlineBuild(container, listUrls) {
+
+const OFFLINE_ICON_ATTRIBUTES = 'aria-hidden="true" width="1em" height="1em" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg"';
+const OFFLINE_STROKE = 'fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"';
+
+// The same outline language as the streaming apps use for saving: an arrow while there is nothing
+// saved, a ring that fills while saving, a check once it is saved.
+function offlineIcon(kind, percent = 0) {
+    const circumference = 2 * Math.PI * 24;
+
+    switch (kind) {
+        case 'ring':
+            return `<svg ${OFFLINE_ICON_ATTRIBUTES}><circle cx="32" cy="32" r="24" fill="none" stroke="currentColor" stroke-opacity=".3" stroke-width="7"/><circle cx="32" cy="32" r="24" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-dasharray="${(circumference * percent / 100).toFixed(1)} ${circumference.toFixed(1)}" transform="rotate(-90 32 32)"/></svg>`;
+        case 'check':
+            return `<svg ${OFFLINE_ICON_ATTRIBUTES}><circle cx="32" cy="32" r="26" ${OFFLINE_STROKE}/><path d="M20 33 L29 42 L45 24" ${OFFLINE_STROKE}/></svg>`;
+        case 'trash':
+            return `<svg ${OFFLINE_ICON_ATTRIBUTES}><path d="M12 18 H52 M25 18 V10 H39 V18 M18 18 L21 54 H43 L46 18 M27 28 V44 M37 28 V44" ${OFFLINE_STROKE}/></svg>`;
+        default:
+            return `<svg ${OFFLINE_ICON_ATTRIBUTES}><circle cx="32" cy="32" r="26" ${OFFLINE_STROKE}/><path d="M32 18 V43 M21 33 L32 44 L43 33" ${OFFLINE_STROKE}/></svg>`;
+    }
+}
+
+function offlineButton(className, icon, label) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = className;
+    button.innerHTML = `${icon ? offlineIcon(icon) : ''}<span>${label}</span>`;
+    return button;
+}
+
+function offlineSetButton(button, icon, label, percent) {
+    button.innerHTML = `${offlineIcon(icon, percent)}<span></span>`;
+    button.lastChild.textContent = label;
+}
+
+function offlineBuild(container, primaryActions) {
     const T = OFFLINE_JS_T;
     const key = offlinePageKey(location.href);
-    const status = document.createElement('span');
-    const download = document.createElement('button');
-    const remove = document.createElement('button');
-    const update = document.createElement('button');
-    container.className = 'offline';
-    download.className = 'offline_download';
-    remove.className = 'offline_remove';
-    update.className = 'offline_update';
-    remove.textContent = T.remove;
-    update.textContent = T.update;
+    const status = document.createElement('p');
     status.className = 'offline_status';
-    for (const button of [download, update, remove]) button.type = 'button';
-    // The same look as the other quiet actions of the page (Copy link, Subscribe).
-    const actions = document.createElement('div');
-    actions.className = 'actions';
-    actions.append(download, update, remove);
-    container.append(status, actions);
+    container.className = 'offline';
+    container.append(status);
+
+    // Beside Listen and Downloads, in the same style as they have.
+    const save = offlineButton('offline_download', 'save', T.save);
+    save.title = T.download;
+    primaryActions.append(save);
+
+    const sheet = document.createElement('dialog');
+    sheet.className = 'offline_sheet';
+    const sheetTitle = document.createElement('h2');
+    const sheetText = document.createElement('p');
+    const sheetActions = document.createElement('div');
+    sheetActions.className = 'actions primary';
+    const update = offlineButton('offline_update', 'save', T.update);
+    const remove = offlineButton('offline_remove', 'trash', T.remove);
+    const close = offlineButton('offline_close', null, T.close);
+    sheetActions.append(update, remove, close);
+    sheet.append(sheetTitle, sheetText, sheetActions);
+    container.append(sheet);
+    sheetTitle.textContent = document.title;
+    close.addEventListener('click', () => sheet.close());
+    sheet.addEventListener('click', event => { if (event.target === sheet) sheet.close(); });
 
     let progress = null;
     let stale = false;
@@ -204,13 +246,20 @@ function offlineBuild(container, listUrls) {
 
     const listenButtons = () => document.querySelectorAll('button.listen');
 
-    const show = (state, text, buttons = {}) => {
+    // pill: how the button beside Listen looks; message: a line under the buttons, only where the
+    // state needs explaining; sheet: what the sheet offers once something is saved.
+    const show = (state, { pill = null, message = '', sheetMessage = '', canUpdate = false, canRemove = false } = {}) => {
         container.dataset.state = state;
-        status.textContent = text;
-        download.hidden = !buttons.download;
-        download.textContent = buttons.download ?? '';
-        update.hidden = !buttons.update;
-        remove.hidden = !buttons.remove;
+        status.textContent = message;
+        status.hidden = !message;
+        save.hidden = !pill;
+        if (pill) {
+            offlineSetButton(save, pill.icon, pill.label, pill.percent);
+            save.setAttribute('aria-busy', String(state === 'downloading'));
+        }
+        sheetText.textContent = sheetMessage;
+        update.hidden = !canUpdate;
+        remove.hidden = !canRemove;
         const blocked = !navigator.onLine && (state === 'unavailable' || state === 'cleared');
         for (const button of listenButtons()) button.disabled = blocked;
     };
@@ -222,33 +271,34 @@ function offlineBuild(container, listUrls) {
 
         if (working) {
             const percent = Math.min(100, Math.floor(100 * progress.bytes / progress.total));
-            show('downloading', T.downloading(percent));
+            show('downloading', { pill: { icon: 'ring', label: T.downloading(percent), percent } });
             return;
         }
 
         if (!entry) {
-            if (!navigator.onLine) show('unavailable', T.unavailable);
-            else show('idle', T.offer, { download: T.download });
+            if (!navigator.onLine) show('unavailable', { message: T.unavailable });
+            else show('idle', { pill: { icon: 'save', label: T.save } });
             return;
         }
 
         const intact = await offlineIntact(store, entry.audio);
         if (entry.done && !intact) {
-            show('cleared', T.cleared, { download: T.download });
+            show('cleared', { pill: { icon: 'save', label: T.save }, message: T.cleared });
             return;
         }
 
         if (entry.done) {
             const text = T.ready(offlineMegabytes(entry.size));
-            if (stale) show('stale', `${text} ${T.stale}`, { update: true, remove: true });
-            else show('ready', text, { remove: true });
+            if (stale) show('stale', { pill: { icon: 'check', label: T.updateAvailable }, message: T.stale, sheetMessage: `${text} ${T.stale}`, canUpdate: true, canRemove: true });
+            else show('ready', { pill: { icon: 'check', label: T.saved }, sheetMessage: text, canRemove: true });
             return;
         }
 
         let stored = 0;
         for (const url of entry.audio) stored += (await offlineRecord(store, url))?.stored ?? 0;
         container.dataset.bytes = String(stored);
-        show('paused', T.paused(offlineMegabytes(stored)), { download: T.resume, remove: true });
+        const percent = Math.min(100, Math.floor(100 * stored / Math.max(1, entry.size)));
+        show('paused', { pill: { icon: 'ring', label: T.resume, percent }, message: T.paused(offlineMegabytes(stored)) });
     }
 
     async function start(replace) {
@@ -289,7 +339,7 @@ function offlineBuild(container, listUrls) {
                     if (percent === shownPercent) return;
                     shownPercent = percent;
                     container.dataset.bytes = String(progress.bytes);
-                    status.textContent = T.downloading(percent);
+                    offlineSetButton(save, 'ring', T.downloading(percent), percent);
                 });
             }
             const done = offlineRegistry();
@@ -304,9 +354,13 @@ function offlineBuild(container, listUrls) {
         offlineList();
     }
 
-    download.addEventListener('click', () => start(false));
-    update.addEventListener('click', () => start(true));
+    save.addEventListener('click', () => {
+        if (container.dataset.state === 'ready' || container.dataset.state === 'stale') sheet.showModal();
+        else start(false);
+    });
+    update.addEventListener('click', () => { sheet.close(); start(true); });
     remove.addEventListener('click', async () => {
+        sheet.close();
         await offlineRemove(key);
         stale = false;
         await refresh();
@@ -378,16 +432,21 @@ function offlineList() {
     list.append(heading);
 
     for (const entry of entries) {
-        const row = document.createElement('p');
+        const row = document.createElement('div');
+        row.className = 'offline_row';
+        const info = document.createElement('div');
         const link = document.createElement('a');
         link.href = entry.page;
         link.textContent = entry.title;
-        const remove = document.createElement('button');
-        remove.type = 'button';
-        remove.className = 'offline_remove';
-        remove.textContent = T.remove;
+        const size = document.createElement('span');
+        size.textContent = offlineMegabytes(entry.size);
+        info.append(link, size);
+        const actions = document.createElement('div');
+        actions.className = 'actions primary';
+        const remove = offlineButton('offline_remove', 'trash', T.remove);
         remove.addEventListener('click', () => offlineRemove(entry.page));
-        row.append(link, ` (${offlineMegabytes(entry.size)}) `, remove);
+        actions.append(remove);
+        row.append(info, actions);
         list.append(row);
     }
 }
@@ -395,25 +454,40 @@ function offlineList() {
 if ('serviceWorker' in navigator && 'caches' in window) {
     const style = document.createElement('style');
     style.textContent = `
-        .offline { margin-top: 1rem; }
-        .offline_status { display: block; }
-        .offline .actions { margin-top: .4rem; }
+        .offline { margin-top: .6rem; }
+        .offline_status { margin: 0; opacity: .8; }
+        .offline_sheet { background: var(--b1); border: 0; border-radius: 1rem; box-sizing: border-box; color: var(--f1); max-width: min(26rem, calc(100vw - 2rem)); padding: 1.3rem 1.4rem; width: 100%; }
+        .offline_sheet::backdrop { background: rgba(0, 0, 0, .6); }
+        .actions.primary button.offline_download, .offline_sheet .actions button, .offline_row .actions button { align-items: center; display: inline-flex; gap: .3em; }
+        .actions button.offline_download svg, .offline_sheet .actions svg, .offline_row .actions svg { margin-inline-end: 0; top: .065em; }
+        .offline button[hidden], .offline_sheet button[hidden] { display: none; }
+        .offline_sheet h2 { font-size: 1.2rem; margin: 0 0 .5rem; }
+        .offline_sheet p { margin: 0 0 1.1rem; }
+        .offline_sheet .actions { flex-wrap: wrap; }
         .offline_list { box-sizing: border-box; margin: 0 var(--page-margin-h, 1rem) 3rem; max-width: calc(100vw - var(--page-margin-h, 1rem) * 2); }
         .offline_list h2 { font-size: 1.3rem; margin: 0 0 .8rem; }
-        .offline_list p { align-items: baseline; display: flex; flex-wrap: wrap; gap: .3rem .8rem; margin: .6rem 0; }
+        .offline_row { align-items: center; border-top: 1px solid rgba(128, 128, 128, .35); display: flex; flex-wrap: wrap; gap: .6rem 1rem; justify-content: space-between; padding: .8rem 0; }
+        .offline_row > div:first-child { display: flex; flex-direction: column; min-width: 0; }
+        .offline_row > div:first-child span { opacity: .7; }
     `;
     document.head.append(style);
 
     navigator.serviceWorker.register(new URL('sw.js', offlineRoot)).catch(() => {});
 
     if (document.querySelector('audio')) {
-        const anchor = document.querySelector('.abstract .actions.primary') ?? document.querySelector('.abstract');
+        const primary = document.querySelector('.abstract .actions.primary');
         const container = document.createElement('div');
+        const place = primary ?? document.querySelector('.abstract') ?? document.querySelector('main') ?? document.body;
 
-        if (anchor?.classList.contains('actions')) anchor.after(container);
-        else (anchor ?? document.querySelector('main') ?? document.body).append(container);
-
-        offlineBuild(container);
+        if (primary) {
+            primary.after(container);
+            offlineBuild(container, primary);
+        } else {
+            const own = document.createElement('div');
+            own.className = 'actions primary';
+            place.append(own, container);
+            offlineBuild(container, own);
+        }
     } else {
         offlineList();
     }

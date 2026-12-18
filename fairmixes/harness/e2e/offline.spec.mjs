@@ -36,7 +36,7 @@ async function visit(page, path) {
 
 async function download(page, path = '/long-mix/') {
   await visit(page, path);
-  await offline(page).locator('button.offline_download').click();
+  await page.locator('button.offline_download').click();
   await expect(offline(page)).toHaveAttribute('data-state', 'ready', { timeout: 60_000 });
 }
 
@@ -45,7 +45,7 @@ test('registers a service worker and offers a download on a mix page', async () 
   await visit(page, '/long-mix/');
   expect(await page.evaluate(() => navigator.serviceWorker.controller !== null || navigator.serviceWorker.ready.then(() => true))).toBeTruthy();
   await expect(offline(page)).toHaveAttribute('data-state', 'idle');
-  await expect(offline(page).locator('button.offline_download')).toBeVisible();
+  await expect(page.locator('button.offline_download')).toBeVisible();
   await context.close();
 });
 
@@ -179,7 +179,7 @@ test('a download cut off by losing the network keeps its progress and finishes w
     return route.continue();
   });
 
-  await offline(page).locator('button.offline_download').click();
+  await page.locator('button.offline_download').click();
   await expect(offline(page)).toHaveAttribute('data-state', 'paused', { timeout: 30_000 });
   const partial = Number(await offline(page).getAttribute('data-bytes'));
   expect(partial).toBeGreaterThanOrEqual(3 * MIB);
@@ -204,14 +204,14 @@ test('a download that was cut off is still there after the browser is reopened a
     }
     return route.continue();
   });
-  await offline(page).locator('button.offline_download').click();
+  await page.locator('button.offline_download').click();
   await expect(offline(page)).toHaveAttribute('data-state', 'paused', { timeout: 30_000 });
   await context.close();
 
   ({ context, page } = await open());
   await visit(page, '/long-mix/');
   await expect(offline(page)).toHaveAttribute('data-state', 'paused');
-  await offline(page).locator('button.offline_download').click();
+  await page.locator('button.offline_download').click();
   await expect(offline(page)).toHaveAttribute('data-state', 'ready', { timeout: 60_000 });
   await context.close();
 });
