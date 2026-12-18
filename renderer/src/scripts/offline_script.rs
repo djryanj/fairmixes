@@ -33,7 +33,10 @@ pub fn generate_offline_js(
     let t_download = t(faircamp_translations::fairmixes_offline_download(language_code));
     let t_downloading = t(faircamp_translations::fairmixes_offline_downloading(language_code));
     let t_list_heading = t(faircamp_translations::fairmixes_offline_list_heading(language_code));
-    let t_offer = t(faircamp_translations::fairmixes_offline_offer(language_code));
+    let t_close = t(faircamp_translations::fairmixes_offline_close(language_code));
+    let t_save = t(faircamp_translations::fairmixes_offline_save(language_code));
+    let t_saved = t(faircamp_translations::fairmixes_offline_saved(language_code));
+    let t_update_available = t(faircamp_translations::fairmixes_offline_update_available(language_code));
     let t_paused = t(faircamp_translations::fairmixes_offline_paused(language_code));
     let t_ready = t(faircamp_translations::fairmixes_offline_ready(language_code));
     let t_remove = t(faircamp_translations::fairmixes_offline_remove(language_code));
@@ -48,7 +51,10 @@ pub fn generate_offline_js(
             download: '{t_download}',
             downloading: percent => '{t_downloading}'.replace('{{xxx}}', percent),
             listHeading: '{t_list_heading}',
-            offer: '{t_offer}',
+            close: '{t_close}',
+            save: '{t_save}',
+            saved: '{t_saved}',
+            updateAvailable: '{t_update_available}',
             paused: size => '{t_paused}'.replace('{{xxx}}', size),
             ready: size => '{t_ready}'.replace('{{xxx}}', size),
             remove: '{t_remove}',

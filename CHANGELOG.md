@@ -16,6 +16,9 @@ There are no tagged releases yet.
 
 ### Added
 
+- Offline saving looks like the streaming apps': a "Save offline" button beside Listen and Downloads
+  (an arrow, a ring that fills while saving, a check once saved), and tapping "Saved" opens a small sheet to
+  remove or update the saved copy. The saved mixes listed on the home page have a Remove button each.
 - Offline listening: a mix page offers "Save for offline listening" (not "download": the site
   already has a Downloads page for files), which keeps the audio
   (the file the browser would play) in the browser's own storage. Pages and the downloaded audio then

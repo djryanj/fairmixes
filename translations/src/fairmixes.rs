@@ -29,10 +29,6 @@ const OFFLINE_LIST_HEADING: &[(&str, &str)] = &[
     ("en", "Saved for offline listening")
 ];
 
-const OFFLINE_OFFER: &[(&str, &str)] = &[
-    ("en", "Keep this mix on this device to listen without a connection.")
-];
-
 const OFFLINE_PAUSED: &[(&str, &str)] = &[
     ("en", "Saving paused at {xxx}.")
 ];
@@ -59,6 +55,22 @@ const OFFLINE_UNAVAILABLE: &[(&str, &str)] = &[
 
 const OFFLINE_UPDATE: &[(&str, &str)] = &[
     ("en", "Update saved copy")
+];
+
+const OFFLINE_SAVE: &[(&str, &str)] = &[
+    ("en", "Save offline")
+];
+
+const OFFLINE_SAVED: &[(&str, &str)] = &[
+    ("en", "Saved")
+];
+
+const OFFLINE_CLOSE: &[(&str, &str)] = &[
+    ("en", "Close")
+];
+
+const OFFLINE_UPDATE_AVAILABLE: &[(&str, &str)] = &[
+    ("en", "Update available")
 ];
 
 fn lookup(table: &'static [(&'static str, &'static str)], language_code: &str) -> &'static str {
@@ -97,10 +109,6 @@ pub fn offline_list_heading(language_code: &str) -> &'static str {
     lookup(OFFLINE_LIST_HEADING, language_code)
 }
 
-pub fn offline_offer(language_code: &str) -> &'static str {
-    lookup(OFFLINE_OFFER, language_code)
-}
-
 pub fn offline_paused(language_code: &str) -> &'static str {
     lookup(OFFLINE_PAUSED, language_code)
 }
@@ -127,6 +135,22 @@ pub fn offline_unavailable(language_code: &str) -> &'static str {
 
 pub fn offline_update(language_code: &str) -> &'static str {
     lookup(OFFLINE_UPDATE, language_code)
+}
+
+pub fn offline_save(language_code: &str) -> &'static str {
+    lookup(OFFLINE_SAVE, language_code)
+}
+
+pub fn offline_saved(language_code: &str) -> &'static str {
+    lookup(OFFLINE_SAVED, language_code)
+}
+
+pub fn offline_close(language_code: &str) -> &'static str {
+    lookup(OFFLINE_CLOSE, language_code)
+}
+
+pub fn offline_update_available(language_code: &str) -> &'static str {
+    lookup(OFFLINE_UPDATE_AVAILABLE, language_code)
 }
 
 #[cfg(test)]
