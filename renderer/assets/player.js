@@ -283,6 +283,30 @@ function parseHashParams() {
     return result;
 }
 
+// A play that does not work must not leave the button spinning, and we want to know about it: the
+// reason is reported to the server (fairmixes/docs/LISTEN-TRACKING.md, `fail`).
+const START_WATCH_MS = 10000;
+
+function playRejected(track, error) {
+    // An AbortError is only a newer load() or pause() superseding this play().
+    if (error.name === 'AbortError') return;
+    sendListenFailure(track, `play-rejected:${error.name}`);
+    if (track.reconnecting) return;
+
+    clearTimeout(track.startWatch);
+    delete track.solicitedPlayback;
+    if (track.seeking) track.seeking.cancel();
+    track.playbackButtonIcon.replaceChildren(playIcon.cloneNode(true));
+    dockedPlayer.playbackButton.replaceChildren(playIcon.cloneNode(true));
+    listenButtonIcon.replaceChildren(playIcon.cloneNode(true));
+    listenButtonLabel.textContent = idleListenLabel(track);
+}
+
+function armStartWatch(track) {
+    clearTimeout(track.startWatch);
+    track.startWatch = setTimeout(() => sendListenFailure(track, 'no-start'), START_WATCH_MS);
+}
+
 function play(track) {
     if (!track.open) {
         open(track);
@@ -306,6 +330,8 @@ function play(track) {
     listenButtonIcon.replaceChildren(loadingIcon.cloneNode(true));
     listenButtonLabel.textContent = PLAYER_JS_T.pause;
 
+    armStartWatch(track);
+
     const playCallback = () => {
         // On apple devices and browsers (e.g. Safari in macOS 15.1) there is
         // a bug where, when multiple tracks play back while another
@@ -327,7 +353,9 @@ function play(track) {
         }
 
         setVolume(track);
-        track.audio.play();
+
+        const started = track.audio.play();
+        if (started) started.catch(error => playRejected(track, error));
     }
 
     if (track.seekTo === undefined) {
@@ -477,6 +505,7 @@ function seek(track, onComplete = null) {
 
     seeking.cancel = () => {
         clearInterval(seekInterval);
+        clearTimeout(track.startWatch);
         delete track.seeking;
         dockedPlayer.playbackButton.replaceChildren(playIcon.cloneNode(true));
         track.container.classList.remove('active');
@@ -1440,10 +1469,10 @@ const LISTEN_QUEUE_KEY = 'fairmixesListenQueue';
 const LISTEN_QUEUE_MAX = 400;
 const LISTEN_QUEUE_SPACING_MS = 600;
 
-function sendListenEvent(event, track) {
+function sendListenEvent(event, track, extra = '') {
     try {
         const page = encodeURI(location.pathname).replace(/&/g, '%26');
-        const query = `e=${event}&s=${listenSession}&t=${tracks.indexOf(track)}&p=${Math.round(track.audio.currentTime)}&d=${Math.round(track.duration)}&u=${page}`;
+        const query = `e=${event}&s=${listenSession}&t=${tracks.indexOf(track)}&p=${Math.round(track.audio.currentTime)}&d=${Math.round(track.duration)}&u=${page}${extra}`;
 
         if (navigator.onLine === false) {
             const queue = JSON.parse(localStorage.getItem(LISTEN_QUEUE_KEY) ?? '[]');
@@ -1453,6 +1482,21 @@ function sendListenEvent(event, track) {
             navigator.sendBeacon(`/_l?${query}`);
         }
     } catch {}
+}
+
+// Once per reason and track and page load: a reconnect loop must not flood the log. The detail is
+// readyState, networkState, whether a service worker controls the page, whether a seek was pending
+// (a resume or #t= address) and the media error code.
+const reportedFailures = new Set();
+
+function sendListenFailure(track, reason) {
+    const key = `${tracks.indexOf(track)}:${reason}`;
+    if (reportedFailures.has(key)) return;
+    reportedFailures.add(key);
+
+    const { audio } = track;
+    const detail = `rs${audio.readyState}.ns${audio.networkState}.sw${navigator.serviceWorker && navigator.serviceWorker.controller ? 1 : 0}.sk${track.seeking ? 1 : 0}.ec${audio.error ? audio.error.code : 0}`;
+    sendListenEvent('fail', track, `&r=${reason}&x=${detail}`);
 }
 
 function sendQueuedListenEvents() {
@@ -1482,13 +1526,21 @@ for (const track of tracks) {
     if (!track.audio) continue;
 
     track.audio.addEventListener('playing', () => {
+        clearTimeout(track.startWatch);
         if (!track.solicitedPlayback || track.listening) return;
         track.listening = true;
         sendListenEvent('play', track);
     });
 
     // A pause while reconnecting is the browser giving up on a lost connection, not the visitor.
-    track.audio.addEventListener('pause', () => { if (!track.reconnecting) endListen(track); });
+    track.audio.addEventListener('pause', () => {
+        if (track.reconnecting) return;
+        clearTimeout(track.startWatch);
+        endListen(track);
+    });
+    track.audio.addEventListener('error', () => {
+        sendListenFailure(track, `error:${track.audio.error ? track.audio.error.code : 0}`);
+    });
     track.audio.addEventListener('ended', () => endListen(track));
 }
 
