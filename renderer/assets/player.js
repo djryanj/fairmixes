@@ -285,6 +285,35 @@ function parseHashParams() {
 
 // A play that does not work must not leave the button spinning, and we want to know about it: the
 // reason is reported to the server (fairmixes/docs/LISTEN-TRACKING.md, `fail`).
+// TEMPORARY debug build: follow one failing play through Cloudflare, Traefik, Linkerd and nginx.
+// A trace id for the page load (also on every listen beacon), a path probe sent with a W3C
+// traceparent at every play, and the media events of the page with their timings (milliseconds
+// since the page started, ready state, network state), sent along with a failure.
+const randomHex = bytes => Array.from(crypto.getRandomValues(new Uint8Array(bytes)), byte => byte.toString(16).padStart(2, '0')).join('');
+const traceId = randomHex(16);
+const timeline = [];
+let probeCount = 0;
+
+function mark(track, name) {
+    const { audio } = track;
+    timeline.push(`${Math.round(performance.now())}:${name}.${audio.readyState}-${audio.networkState}`);
+    if (timeline.length > 60) timeline.shift();
+}
+
+function sendPathProbe(track) {
+    if (probeCount >= 20) return;
+    probeCount++;
+    const started = performance.now();
+    try {
+        fetch(`/_t?s=${listenSession}&n=${probeCount}`, {
+            cache: 'no-store',
+            headers: { traceparent: `00-${traceId}-${randomHex(8)}-01`, 'x-fairmixes-bypass': '1' }
+        })
+            .then(response => mark(track, `probe${Math.round(performance.now() - started)}ms${response.status}`))
+            .catch(() => mark(track, 'probefailed'));
+    } catch {}
+}
+
 const START_WATCH_MS = 10000;
 const STALLED_CHECK_MS = 5000;
 const STALLED_ADVANCE_S = 2;
@@ -310,6 +339,9 @@ function armStartWatch(track) {
 }
 
 function play(track) {
+    mark(track, 'tap');
+    sendPathProbe(track);
+
     if (!track.open) {
         open(track);
 
@@ -1474,7 +1506,7 @@ const LISTEN_QUEUE_SPACING_MS = 600;
 function sendListenEvent(event, track, extra = '') {
     try {
         const page = encodeURI(location.pathname).replace(/&/g, '%26');
-        const query = `e=${event}&s=${listenSession}&t=${tracks.indexOf(track)}&p=${Math.round(track.audio.currentTime)}&d=${Math.round(track.duration)}&u=${page}${extra}`;
+        const query = `e=${event}&s=${listenSession}&t=${tracks.indexOf(track)}&p=${Math.round(track.audio.currentTime)}&d=${Math.round(track.duration)}&u=${page}&tid=${traceId}${extra}`;
 
         if (navigator.onLine === false) {
             const queue = JSON.parse(localStorage.getItem(LISTEN_QUEUE_KEY) ?? '[]');
@@ -1489,16 +1521,17 @@ function sendListenEvent(event, track, extra = '') {
 // Once per reason and track and page load: a reconnect loop must not flood the log. The detail is
 // readyState, networkState, whether a service worker controls the page, whether a seek was pending
 // (a resume or #t= address) and the media error code.
-const reportedFailures = new Set();
+const reportedFailures = new Map();
 
 function sendListenFailure(track, reason) {
     const key = `${tracks.indexOf(track)}:${reason}`;
-    if (reportedFailures.has(key)) return;
-    reportedFailures.add(key);
+    const seen = reportedFailures.get(key) ?? 0;
+    if (seen >= (reason === 'gave-up' ? 8 : 1)) return;
+    reportedFailures.set(key, seen + 1);
 
     const { audio } = track;
     const detail = `rs${audio.readyState}.ns${audio.networkState}.sw${navigator.serviceWorker && navigator.serviceWorker.controller ? 1 : 0}.sk${track.seeking ? 1 : 0}.ec${audio.error ? audio.error.code : 0}`;
-    sendListenEvent('fail', track, `&r=${reason}&x=${detail}`);
+    sendListenEvent('fail', track, `&r=${reason}&x=${detail}&tl=${timeline.join(',').slice(-1500)}`);
 }
 
 function sendQueuedListenEvents() {
@@ -1527,10 +1560,18 @@ function endListen(track) {
 for (const track of tracks) {
     if (!track.audio) continue;
 
+    for (const name of ['loadstart', 'durationchange', 'loadedmetadata', 'loadeddata', 'canplay', 'canplaythrough', 'playing', 'waiting', 'stalled', 'suspend', 'abort', 'emptied', 'pause', 'seeking', 'seeked', 'ended']) {
+        track.audio.addEventListener(name, () => mark(track, name));
+    }
+    // A failing <source> reports on itself and does not bubble, so this one listens while capturing.
+    track.audio.addEventListener('error', event => mark(track, event.target === track.audio ? 'error' : 'sourceerror'), true);
+
     track.audio.addEventListener('playing', () => {
         clearTimeout(track.startWatch);
         if (!track.solicitedPlayback || track.listening) return;
         track.listening = true;
+        track.playingAt = performance.now();
+        track.playedFrom = track.audio.currentTime;
         sendListenEvent('play', track);
 
         // Some phones say "playing" and then never move; five seconds of playback should be about five.
@@ -1546,6 +1587,9 @@ for (const track of tracks) {
     track.audio.addEventListener('pause', () => {
         if (track.reconnecting) return;
         clearTimeout(track.startWatch);
+        if (track.listening && performance.now() - track.playingAt < 3000 && track.audio.currentTime < track.playedFrom + 1) {
+            sendListenFailure(track, 'gave-up');
+        }
         endListen(track);
     });
     track.audio.addEventListener('error', () => {

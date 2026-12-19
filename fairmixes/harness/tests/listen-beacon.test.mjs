@@ -25,7 +25,7 @@ describe('the listen beacon endpoint', () => {
   });
 
   const beacon = (query, options = {}) => fetch(`${web.url}/_l?${query}`, { method: 'POST', ...options });
-  const jsonLines = () => web.logs().split('\n').filter(line => line.startsWith('{')).map(line => JSON.parse(line));
+  const jsonLines = () => web.logs().split('\n').filter(line => line.startsWith('{"time"')).map(line => JSON.parse(line));
 
   it('answers a valid event with 204 and logs one JSON line with its fields', async () => {
     const response = await beacon('e=beat&s=abc123&t=0&p=95&d=3600&u=/alpha-mix/', {

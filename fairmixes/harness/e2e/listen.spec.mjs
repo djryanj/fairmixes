@@ -154,3 +154,59 @@ test('audio that plays normally is never reported as stalled', async ({ page }) 
   await page.waitForTimeout(7_000);
   expect(sent).toEqual([]);
 });
+
+// TEMPORARY debug build: a trace id per page load, a path probe at every play, and the media
+// events of a failed play, so one failure can be followed through the whole chain.
+test('every play sends a path probe with a W3C traceparent, and the beacons carry the same trace id', async ({ page }) => {
+  const probes = [];
+  const beacons = [];
+  page.on('request', request => {
+    const url = new URL(request.url());
+    if (url.pathname === '/_t') probes.push(request.headers()['traceparent']);
+    if (url.pathname === '/_l') beacons.push(url.searchParams.get('tid'));
+  });
+  await startPlaying(page, 4);
+  await expect.poll(() => probes.length).toBeGreaterThan(0);
+  expect(probes[0]).toMatch(/^00-[0-9a-f]{32}-[0-9a-f]{16}-01$/);
+  const traceId = probes[0].split('-')[1];
+  await expect.poll(() => beacons.length).toBeGreaterThan(0);
+  expect(beacons.every(tid => tid === traceId)).toBe(true);
+});
+
+test('a failed play carries the media events that led to it, with timings', async ({ page }) => {
+  await page.addInitScript(() => {
+    HTMLMediaElement.prototype.play = () => Promise.reject(new DOMException('refused', 'NotAllowedError'));
+  });
+  const timelines = [];
+  page.on('request', request => {
+    const url = new URL(request.url());
+    if (url.pathname === '/_l' && url.searchParams.get('e') === 'fail') timelines.push(url.searchParams.get('tl'));
+  });
+  await page.goto(`${site()}/long-mix/`);
+  await listen(page).click();
+  await expect.poll(() => timelines.length).toBe(1);
+  expect(timelines[0]).toMatch(/\d+:tap\.\d-\d/);
+  expect(timelines[0]).toMatch(/\d+:loadstart\./);
+});
+
+test('a play given up within seconds is reported as gave-up, with its timeline', async ({ page }) => {
+  const sent = [];
+  page.on('request', request => {
+    const url = new URL(request.url());
+    if (url.pathname === '/_l' && url.searchParams.get('e') === 'fail') sent.push({ reason: url.searchParams.get('r'), tl: url.searchParams.get('tl') });
+  });
+  await page.goto(`${site()}/long-mix/`);
+  await listen(page).click();
+  await expect.poll(() => position(page), { timeout: 30_000 }).toBeGreaterThan(0);
+  await listen(page).click();
+  await expect.poll(() => sent.map(s => s.reason), { timeout: 10_000 }).toContain('gave-up');
+  expect(sent.find(s => s.reason === 'gave-up').tl).toMatch(/:playing\./);
+});
+
+test('a play that is let run is not reported as given up', async ({ page }) => {
+  const sent = failures(page);
+  await startPlaying(page, 8);
+  await listen(page).click();
+  await page.waitForTimeout(1_000);
+  expect(sent.map(s => s.reason)).not.toContain('gave-up');
+});
