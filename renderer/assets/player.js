@@ -286,6 +286,8 @@ function parseHashParams() {
 // A play that does not work must not leave the button spinning, and we want to know about it: the
 // reason is reported to the server (fairmixes/docs/LISTEN-TRACKING.md, `fail`).
 const START_WATCH_MS = 10000;
+const STALLED_CHECK_MS = 5000;
+const STALLED_ADVANCE_S = 2;
 
 function playRejected(track, error) {
     // An AbortError is only a newer load() or pause() superseding this play().
@@ -1530,6 +1532,14 @@ for (const track of tracks) {
         if (!track.solicitedPlayback || track.listening) return;
         track.listening = true;
         sendListenEvent('play', track);
+
+        // Some phones say "playing" and then never move; five seconds of playback should be about five.
+        const from = track.audio.currentTime;
+        setTimeout(() => {
+            if (track.listening && !track.audio.paused && track.audio.currentTime < from + STALLED_ADVANCE_S) {
+                sendListenFailure(track, 'stalled');
+            }
+        }, STALLED_CHECK_MS);
     });
 
     // A pause while reconnecting is the browser giving up on a lost connection, not the visitor.

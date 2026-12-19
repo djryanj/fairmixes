@@ -42,8 +42,14 @@ async function offlineRecord(store, url) {
     return response ? response.json() : null;
 }
 
+// The service worker leaves audio it has nothing of to the browser, so it has to hear when that changes.
+function offlineTellWorker() {
+    if (navigator.serviceWorker && navigator.serviceWorker.controller) navigator.serviceWorker.controller.postMessage('saved-changed');
+}
+
 async function offlineWriteRecord(store, record) {
     await store.put(offlineKey('meta', record.url), new Response(JSON.stringify(record), { headers: { 'Content-Type': 'application/json' } }));
+    offlineTellWorker();
 }
 
 async function offlineForget(store, url) {
@@ -53,6 +59,7 @@ async function offlineForget(store, url) {
     for (let n = 0; n < pieces; n++) await store.delete(offlineKey('piece', url, n));
 
     await store.delete(offlineKey('meta', url));
+    offlineTellWorker();
 }
 
 // Whether what the registry promises is really in the store (a browser may clear it at will).

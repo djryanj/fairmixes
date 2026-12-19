@@ -32,7 +32,7 @@ A `fail` event carries `r` (the reason) and `x` (the state of the audio element)
 per reason, track and page load. Reasons: `play-rejected:<Name>` (the browser refused `play()`,
 e.g. `NotAllowedError`; the button goes back to its idle state instead of spinning), `error:<code>`
 (the audio element reported a MediaError, 1 to 4) and `no-start` (10 s after a play was requested
-nothing was playing: a stuck load, or a resume that never became seekable). The detail reads
+nothing was playing: a stuck load, or a resume that never became seekable) and `stalled` (the audio element said it was playing, and five seconds later the position had moved less than two: seen on iPhones). The detail reads
 `rs<readyState>.ns<networkState>.sw<0|1: a service worker controls the page>.sk<0|1: a seek was
 pending>.ec<error code>`. The log line has them as `reason` and `detail`:
 

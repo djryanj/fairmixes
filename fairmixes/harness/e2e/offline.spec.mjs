@@ -281,3 +281,51 @@ test('pages need nothing from outside the site, so they load as they are with no
   expect([...origins]).toEqual([new URL(site()).origin]);
   await context.close();
 });
+
+// iOS Safari is fussy about media that goes through a service worker, so audio that was not
+// downloaded must reach the browser without the worker touching it.
+const audioFromWorker = page => {
+  const seen = [];
+  page.on('response', response => {
+    if (/\.(opus|mp3|m4a)$/.test(new URL(response.url()).pathname) && response.request().method() === 'GET') seen.push(response.fromServiceWorker());
+  });
+  return seen;
+};
+
+test('audio that was not downloaded does not go through the service worker, audio that was, does', async () => {
+  const { context, page } = await open();
+  const seen = audioFromWorker(page);
+
+  await visit(page, '/long-mix/');
+  await page.reload();
+  await page.evaluate(() => navigator.serviceWorker.ready);
+  await page.waitForTimeout(1_000);
+  await page.locator('button.emphasized.listen').click();
+  await expect.poll(() => position(page), { timeout: 30_000 }).toBeGreaterThan(2);
+  expect(seen.length).toBeGreaterThan(0);
+  expect(seen.every(fromWorker => fromWorker === false), `fromServiceWorker: ${seen}`).toBe(true);
+
+  await page.locator('button.emphasized.listen').click();
+  await download(page);
+  seen.length = 0;
+  await page.reload();
+  await page.evaluate(() => navigator.serviceWorker.ready);
+  await page.waitForTimeout(1_000);
+  await page.locator('button.emphasized.listen').click();
+  await expect.poll(() => position(page), { timeout: 30_000 }).toBeGreaterThan(2);
+  expect(seen.length).toBeGreaterThan(0);
+  expect(seen.every(fromWorker => fromWorker === true), `fromServiceWorker: ${seen}`).toBe(true);
+  await context.close();
+});
+
+test('a mix downloaded a moment ago is played from the download, not the network, without reloading the page', async () => {
+  const { context, page } = await open();
+  await visit(page, '/');
+  await download(page);
+  const seen = audioFromWorker(page);
+  await page.locator('button.emphasized.listen').click();
+  await expect.poll(() => position(page), { timeout: 30_000 }).toBeGreaterThan(2);
+  expect(seen.length).toBeGreaterThan(0);
+  expect(seen.every(fromWorker => fromWorker === true), `fromServiceWorker: ${seen}`).toBe(true);
+  await context.close();
+});
