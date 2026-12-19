@@ -16,6 +16,8 @@ There are no tagged releases yet.
 
 ### Added
 
+- Failed plays are reported (a `fail` listen event with the reason and the audio element's state), to
+  find the intermittent "loading icon never goes away" on some phones.
 - Offline saving looks like the streaming apps': a "Save offline" button beside Listen and Downloads
   (an arrow, a ring that fills while saving, a check once saved), and tapping "Saved" opens a small sheet to
   remove or update the saved copy. The saved mixes listed on the home page have a Remove button each.
@@ -81,6 +83,8 @@ There are no tagged releases yet.
 
 ### Fixed
 
+- A browser that refuses `play()` no longer leaves the button spinning for ever: it goes back to Listen
+  (or Resume) and the refusal is reported.
 - The site no longer disappears while the builder rebuilds it: Faircamp empties its build directory
   first, so every rebuild (every few minutes) made pages 404 and could cut a stream in flight. Each
   build now goes into its own directory and `build` is a symlink switched to it with one rename; the

@@ -13,6 +13,7 @@ While a track plays, `renderer/assets/player.js` sends small `POST /_l` requests
 | `play` | playback starts (once per listening stretch, not again after a buffering stall) |
 | `beat` | every 30 s while playing |
 | `stop` | the visitor pauses, the track ends, another track starts, or the page is left |
+| `fail` | a play did not work (see below) |
 
 The other query fields are `a` (age: only on events the player held back while offline, see below), `s` (session), `t` (track number on the page), `p` (position in
 seconds), `d` (duration in seconds) and `u` (the page's path).
@@ -25,9 +26,23 @@ has no IP address (the ordinary access log does). A site that wants no tracking 
 remove the `location = /_l` block from `fairmixes/docker/nginx.conf`: the player ignores a
 failed report, and nothing else depends on it.
 
+## When a play does not work
+
+A `fail` event carries `r` (the reason) and `x` (the state of the audio element), and is sent once
+per reason, track and page load. Reasons: `play-rejected:<Name>` (the browser refused `play()`,
+e.g. `NotAllowedError`; the button goes back to its idle state instead of spinning), `error:<code>`
+(the audio element reported a MediaError, 1 to 4) and `no-start` (10 s after a play was requested
+nothing was playing: a stuck load, or a resume that never became seekable). The detail reads
+`rs<readyState>.ns<networkState>.sw<0|1: a service worker controls the page>.sk<0|1: a seek was
+pending>.ec<error code>`. The log line has them as `reason` and `detail`:
+
+```
+kubernetes.container_name:nginx "\"event\":\"fail\""
+```
+
 ## What the web server does
 
-`fairmixes/docker/nginx.conf` answers a valid `POST /_l` (event `play`, `beat` or `stop`) with
+`fairmixes/docker/nginx.conf` answers a valid `POST /_l` (event `play`, `beat`, `stop` or `fail`) with
 204 and writes one JSON line to stdout, separate from the access log (`escape=json`, so a
 hostile value cannot forge a line). Anything else is ignored and not logged. One client (by
 Cloudflare's `CF-Connecting-IP`) is limited to 2 requests a second with a burst of 20; the

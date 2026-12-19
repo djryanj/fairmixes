@@ -98,3 +98,43 @@ test('a beacon that cannot be sent never disturbs playback', async ({ page }) =>
   expect(await page.evaluate(() => document.querySelector('audio').paused)).toBe(false);
   await expect(listen(page)).toHaveText(/Pause/);
 });
+
+const failures = page => {
+  const sent = [];
+  page.on('request', request => {
+    const url = new URL(request.url());
+    if (url.pathname === '/_l' && url.searchParams.get('e') === 'fail') sent.push({ reason: url.searchParams.get('r'), detail: url.searchParams.get('x') });
+  });
+  return sent;
+};
+
+test('a refused play() resets the button instead of spinning forever, and is reported', async ({ page }) => {
+  await page.addInitScript(() => {
+    HTMLMediaElement.prototype.play = () => Promise.reject(new DOMException('refused', 'NotAllowedError'));
+  });
+  const sent = failures(page);
+  await page.goto(`${site()}/long-mix/`);
+  await listen(page).click();
+  await expect.poll(() => sent.length).toBe(1);
+  expect(sent[0].reason).toBe('play-rejected:NotAllowedError');
+  expect(sent[0].detail).toMatch(/^rs\d\.ns\d\.sw[01]\.sk[01]\.ec\d$/);
+  await expect(listen(page)).toHaveText(/Listen|Resume/);
+});
+
+test('a media error is reported with its code', async ({ page }) => {
+  const sent = failures(page);
+  await page.goto(`${site()}/long-mix/`);
+  await page.evaluate(() => { document.querySelector('audio').src = '/does-not-exist.opus'; });
+  await listen(page).click();
+  await expect.poll(() => sent.some(s => s.reason.startsWith('error:')), { timeout: 20_000 }).toBe(true);
+});
+
+test('a play that never starts is reported after ten seconds', async ({ page }) => {
+  await page.addInitScript(() => {
+    HTMLMediaElement.prototype.play = () => new Promise(() => {});
+  });
+  const sent = failures(page);
+  await page.goto(`${site()}/long-mix/`);
+  await listen(page).click();
+  await expect.poll(() => sent.map(s => s.reason), { timeout: 20_000 }).toContain('no-start');
+});
