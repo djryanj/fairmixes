@@ -16,7 +16,8 @@ There are no tagged releases yet.
 
 ### Added
 
-- Failed plays are reported (a `fail` listen event with the reason and the audio element's state), to
+- Failed plays are reported (a `fail` listen event with the reason and the audio element's state, including
+  `stalled` for audio that says it plays but does not move), to
   find the intermittent "loading icon never goes away" on some phones.
 - Offline saving looks like the streaming apps': a "Save offline" button beside Listen and Downloads
   (an arrow, a ring that fills while saving, a check once saved), and tapping "Saved" opens a small sheet to
@@ -83,6 +84,9 @@ There are no tagged releases yet.
 
 ### Fixed
 
+- The offline service worker no longer answers for audio that was not downloaded: the browser fetches it
+  itself, as before the offline feature. iOS Safari plays audio unreliably when a worker is in the way
+  (play and stop within a second, position back at 0). Downloaded audio is still served by the worker.
 - A browser that refuses `play()` no longer leaves the button spinning for ever: it goes back to Listen
   (or Resume) and the refusal is reported.
 - The site no longer disappears while the builder rebuilds it: Faircamp empties its build directory

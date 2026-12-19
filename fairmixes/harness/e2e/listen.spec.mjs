@@ -138,3 +138,19 @@ test('a play that never starts is reported after ten seconds', async ({ page }) 
   await listen(page).click();
   await expect.poll(() => sent.map(s => s.reason), { timeout: 20_000 }).toContain('no-start');
 });
+
+test('audio that says it is playing but does not move is reported as stalled', async ({ page }) => {
+  const sent = failures(page);
+  await page.goto(`${site()}/long-mix/`);
+  await listen(page).click();
+  await expect.poll(() => position(page), { timeout: 30_000 }).toBeGreaterThan(0.3);
+  await page.evaluate(() => { document.querySelector('audio').playbackRate = 0; });
+  await expect.poll(() => sent.map(s => s.reason), { timeout: 20_000 }).toContain('stalled');
+});
+
+test('audio that plays normally is never reported as stalled', async ({ page }) => {
+  const sent = failures(page);
+  await startPlaying(page, 8);
+  await page.waitForTimeout(7_000);
+  expect(sent).toEqual([]);
+});
