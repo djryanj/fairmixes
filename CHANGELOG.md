@@ -16,6 +16,10 @@ There are no tagged releases yet.
 
 ### Added
 
+- Debug build only (`debug/play-trace`, tag `v0.0.0-debug-N`, never on `main`): a trace id per page load, a path
+  probe with a W3C `traceparent` at every play, a timeline of the audio element's events sent with each failure,
+  a `gave-up` failure, and a debug log line per audio request in nginx (`request_time`, `CF-Ray`, `traceparent`,
+  range). See `fairmixes/docs/DEBUG-TRACE.md`.
 - Failed plays are reported (a `fail` listen event with the reason and the audio element's state, including
   `stalled` for audio that says it plays but does not move), to
   find the intermittent "loading icon never goes away" on some phones.
@@ -84,6 +88,10 @@ There are no tagged releases yet.
 
 ### Fixed
 
+- Some Safari builds report the end of an Opus stream about 3 ms after it starts (no error, healthy server),
+  so every play ended at once. The player now notices playback that ends within 500 ms of starting, drops
+  that source and loads the next one (the mp3), carrying on from the same position; it reports
+  `fallback:<format>` as a `fail` event. Debug build only so far (`debug/play-trace`).
 - The offline service worker no longer answers for audio that was not downloaded: the browser fetches it
   itself, as before the offline feature. iOS Safari plays audio unreliably when a worker is in the way
   (play and stop within a second, position back at 0). Downloaded audio is still served by the worker.

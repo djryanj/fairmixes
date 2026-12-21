@@ -24,6 +24,15 @@ Delete the tag's images and the branch when the investigation is over.
 - **A debug line per audio request and probe** in nginx's output, starting `{"dbg":1`: URI,
   status, bytes sent, `request_time`, `range`, `cf_ray`, `traceparent`, `client`, `connection`.
 
+## What it found
+
+On 20 Dec 2026 one iPhone listener (Safari 27.2) produced 19 `gave-up` failures. Each timeline
+read: `playing`, then `pause` and `ended` about 3 ms later, then the player's reset. The audio was
+Opus (modern Safari picks it, the mp3 comes second); the server, Cloudflare, Traefik and Linkerd
+were healthy (every audio request answered in well under a second, probe round trips 88 to
+686 ms). The player now treats playback that ends within 500 ms of starting as a failed source and
+moves to the next one (`fallback:mp3`).
+
 ## Following one failure
 
 1. Find it: `"event":"fail"` lines carry `reason`, `detail`, `tid`, `timeline`.

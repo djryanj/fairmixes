@@ -210,3 +210,58 @@ test('a play that is let run is not reported as given up', async ({ page }) => {
   await page.waitForTimeout(1_000);
   expect(sent.map(s => s.reason)).not.toContain('gave-up');
 });
+
+// Some Safari builds report the end of an Opus stream about 3 ms after "playing" (no error, the
+// server is fine). The player must notice, switch to the next source (the mp3) and carry on, once.
+const instantEnd = pattern => page => page.addInitScript(source => {
+  const re = new RegExp(source);
+  window.__loads = 0;
+  const load = HTMLMediaElement.prototype.load;
+  HTMLMediaElement.prototype.load = function () { window.__loads++; return load.call(this); };
+  document.addEventListener('playing', event => {
+    const audio = event.target;
+    if (!re.test(audio.currentSrc)) return;
+    setTimeout(() => { audio.pause(); audio.dispatchEvent(new Event('ended')); }, 3);
+  }, true);
+}, pattern.source);
+
+const opusEndsAtOnce = instantEnd(/\.opus$/);
+const everythingEndsAtOnce = instantEnd(/\.(opus|mp3)$/);
+const currentSrc = page => page.evaluate(() => document.querySelector('audio').currentSrc);
+
+test('audio that ends the moment it starts falls back to the next source and plays on', async ({ page }) => {
+  const sent = failures(page);
+  await opusEndsAtOnce(page);
+  await page.goto(`${site()}/long-mix/`);
+  await listen(page).click();
+  await expect.poll(() => position(page), { timeout: 30_000 }).toBeGreaterThan(3);
+  expect(await currentSrc(page)).toMatch(/\.mp3$/);
+  await expect(listen(page)).toHaveText(/Pause/);
+  expect(sent.map(s => s.reason)).toContain('fallback:mp3');
+});
+
+test('the fallback carries on from where the visitor was, not from the start', async ({ page }) => {
+  await opusEndsAtOnce(page);
+  await page.goto(`${site()}/long-mix/#t=120`);
+  await listen(page).click();
+  await expect.poll(() => position(page), { timeout: 30_000 }).toBeGreaterThan(121);
+  expect(await position(page)).toBeLessThan(140);
+  expect(await currentSrc(page)).toMatch(/\.mp3$/);
+});
+
+test('audio that plays normally is never switched to another source', async ({ page }) => {
+  const sent = failures(page);
+  await startPlaying(page, 6);
+  await page.waitForTimeout(3_000);
+  expect(await currentSrc(page)).toMatch(/\.opus$/);
+  expect(sent.map(s => s.reason).filter(r => r.startsWith('fallback'))).toEqual([]);
+});
+
+test('when every source ends at once it gives up cleanly instead of looping', async ({ page }) => {
+  await everythingEndsAtOnce(page);
+  await page.goto(`${site()}/long-mix/`);
+  await listen(page).click();
+  await page.waitForTimeout(5_000);
+  await expect(listen(page)).toHaveText(/Listen|Resume/);
+  expect(await page.evaluate(() => window.__loads)).toBeLessThanOrEqual(4);
+});

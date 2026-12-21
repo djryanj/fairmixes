@@ -338,6 +338,33 @@ function armStartWatch(track) {
     track.startWatch = setTimeout(() => sendListenFailure(track, 'no-start'), START_WATCH_MS);
 }
 
+// Some Safari builds report the end of an Opus stream about 3 ms after "playing", with no error
+// and a healthy server. Playback that ends that fast cannot be real, so the source is dropped and
+// the next one (the mp3) is loaded, once per source, carrying on from where the visitor was.
+const INSTANT_END_MS = 500;
+const SOURCE_FALLBACKS_MAX = 2;
+
+function fallBackToNextSource(track) {
+    const { audio } = track;
+    if (!track.playingAt || performance.now() - track.playingAt > INSTANT_END_MS) return false;
+    if (track.playedFrom > track.duration - 2) return false;
+    if ((track.fallbacks ?? 0) >= SOURCE_FALLBACKS_MAX) return false;
+
+    const sources = Array.from(audio.querySelectorAll('source'));
+    const current = sources.findIndex(source => source.src === audio.currentSrc);
+    if (current === -1 || current === sources.length - 1) return false;
+
+    track.fallbacks = (track.fallbacks ?? 0) + 1;
+    const next = sources[current + 1];
+    sendListenFailure(track, `fallback:${new URL(next.src).pathname.split('.').pop()}`);
+
+    sources[current].remove();
+    track.seekTo = track.playedFrom > 1 ? track.playedFrom : undefined;
+    audio.load();
+    play(track);
+    return true;
+}
+
 function play(track) {
     mark(track, 'tap');
     sendPathProbe(track);
@@ -1096,6 +1123,8 @@ for (const container of document.querySelectorAll('.track')) {
         previousStreamableTrack = track;
 
         audio.addEventListener('ended', event => {
+            if (fallBackToNextSource(track)) { return; }
+
             if (track.nextStreamableTrack) {
                 requestPlaybackChange(track.nextStreamableTrack);
             } else {
