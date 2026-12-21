@@ -16,10 +16,19 @@ There are no tagged releases yet.
 
 ### Added
 
-- Debug build only (`debug/play-trace`, tag `v0.0.0-debug-N`, never on `main`): a trace id per page load, a path
-  probe with a W3C `traceparent` at every play, a timeline of the audio element's events sent with each failure,
-  a `gave-up` failure, and a debug log line per audio request in nginx (`request_time`, `CF-Ray`, `traceparent`,
-  range). See `fairmixes/docs/DEBUG-TRACE.md`.
+- Resuming after an interruption: a pause the visitor did not ask for (a phone call, the system) is noted, and the
+  track plays on when the page is in front of the visitor again, or Safari reports the audio session active, up to
+  three tries within ten minutes. A pause from the player's own button, the keyboard or the lock screen is never
+  resumed. Reported as `info` events (`interrupted:<visibility>`, `resume:<trigger>`, `resumed`).
+- Media Session: the lock screen and notification show the title, artist and cover, and offer skip back (10 s),
+  skip forward (30 s) and seeking, with the playback state and position kept current.
+- Every heartbeat says how many times, and for how long, the audio waited for data (`w`, `wm`), and the watchdog's
+  reloads are reported (`info` `watchdog:` and `reconnect:error`).
+- The debug detail (trace id, path probe, event timeline) is now a per-device flag: open any page with `?debug=1`
+  (`?debug=0` clears it). Off by default. nginx logs one `{"dbg"` line per audio request and probe.
+- Debug tracing (behind the flag above): a trace id per page load, a path probe with a W3C `traceparent` at every
+  play, a timeline of the audio element's events sent with each failure, and a `gave-up` failure. See
+  `fairmixes/docs/DEBUG-TRACE.md`.
 - Failed plays are reported (a `fail` listen event with the reason and the audio element's state, including
   `stalled` for audio that says it plays but does not move), to
   find the intermittent "loading icon never goes away" on some phones.
@@ -91,7 +100,8 @@ There are no tagged releases yet.
 - Some Safari builds report the end of an Opus stream about 3 ms after it starts (no error, healthy server),
   so every play ended at once. The player now notices playback that ends within 500 ms of starting, drops
   that source and loads the next one (the mp3), carrying on from the same position; it reports
-  `fallback:<format>` as a `fail` event. Debug build only so far (`debug/play-trace`).
+  `fallback:<format>` as a `fail` event.
+- The playhead is redrawn 4 times a second, and not while the page is hidden, instead of 24 times a second.
 - The offline service worker no longer answers for audio that was not downloaded: the browser fetches it
   itself, as before the offline feature. iOS Safari plays audio unreliably when a worker is in the way
   (play and stop within a second, position back at 0). Downloaded audio is still served by the worker.

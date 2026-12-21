@@ -3,15 +3,17 @@
     SPDX-License-Identifier: CC0-1.0
 -->
 
-# Debug trace build (temporary)
+# Debug trace (a flag)
 
-A one-off build for finding out why some plays stall on some phones. It lives on the
-`debug/play-trace` branch and is published only under a `v0.0.0-debug-N` tag, never from `main`.
-Delete the tag's images and the branch when the investigation is over.
+Extra detail for finding out why a play failed on a particular phone. It is **off by default** and
+is switched on per device: open any page with `?debug=1` (the device remembers it in
+`localStorage`), and `?debug=0` clears it. Ask the listener to open the site once with `?debug=1`.
+(It began as a temporary build, `v0.0.0-debug-N` tags from `debug/play-trace`; those are gone.)
+The server's debug log lines are always on: they are one line per audio request and per probe.
 
 ## What it adds
 
-- **A trace id per page load**, on every listen beacon (`tid`) and in the `traceparent` header of
+- **With the flag, a trace id per page load**, on every listen beacon (`tid`) and in the `traceparent` header of
   the path probe.
 - **A path probe**: `GET /_t?s=<session>&n=<n>` with `traceparent: 00-<trace id>-<span>-01`, sent
   at every play. Traefik continues the trace, so the probe's spans sit under the client's trace id.
@@ -21,7 +23,7 @@ Delete the tag's images and the branch when the investigation is over.
   ...), each `<ms since page start>:<name>.<readyState>-<networkState>`, plus
   `probe<ms>ms<status>`. It goes with every `fail` beacon as `tl`, logged as `timeline`.
 - **`gave-up`**: a `fail` reason for playback paused within 3 s of starting without moving 1 s.
-- **A debug line per audio request and probe** in nginx's output, starting `{"dbg":1`: URI,
+- **A debug line per audio request and probe** in nginx's output (always, not only with the flag), starting `{"dbg":1`: URI,
   status, bytes sent, `request_time`, `range`, `cf_ray`, `traceparent`, `client`, `connection`.
 
 ## What it found

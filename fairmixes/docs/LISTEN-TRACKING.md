@@ -14,8 +14,9 @@ While a track plays, `renderer/assets/player.js` sends small `POST /_l` requests
 | `beat` | every 30 s while playing |
 | `stop` | the visitor pauses, the track ends, another track starts, or the page is left |
 | `fail` | a play did not work (see below) |
+| `info` | something worth knowing that is not a failure: `interrupted:<visibility>` (a pause the visitor did not ask for), `resume:<trigger>` (an automatic resume was tried), `resumed`, `watchdog:<ms>` and `reconnect:error` (the stall watchdog reloaded the track) |
 
-The other query fields are `a` (age: only on events the player held back while offline, see below), `s` (session), `t` (track number on the page), `p` (position in
+A `beat` also carries `w` (how many times the audio waited for data since the last beat) and `wm` (how many milliseconds in total), logged as `waits` and `wait_ms`: a beat with `wm` of a few seconds is a listener who heard blips. The other query fields are `a` (age: only on events the player held back while offline, see below), `s` (session), `t` (track number on the page), `p` (position in
 seconds), `d` (duration in seconds) and `u` (the page's path).
 
 **Privacy.** The session id is 12 random characters made when the page loads and kept in memory
@@ -42,7 +43,7 @@ kubernetes.container_name:nginx "\"event\":\"fail\""
 
 ## What the web server does
 
-`fairmixes/docker/nginx.conf` answers a valid `POST /_l` (event `play`, `beat`, `stop` or `fail`) with
+`fairmixes/docker/nginx.conf` answers a valid `POST /_l` (event `play`, `beat`, `stop`, `fail` or `info`) with
 204 and writes one JSON line to stdout, separate from the access log (`escape=json`, so a
 hostile value cannot forge a line). Anything else is ignored and not logged. One client (by
 Cloudflare's `CF-Connecting-IP`) is limited to 2 requests a second with a burst of 20; the

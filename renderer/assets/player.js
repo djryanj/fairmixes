@@ -55,6 +55,8 @@ const dockedPlayer = {
 };
 
 let globalUpdatePlayHeadInterval;
+// Redrawing 24 times a second is busy work for a phone, and the bar of a mix moves a pixel in minutes.
+const PLAYHEAD_REDRAW_MS = 250;
 
 // We internally manage speed as (integer) percent values to avoid having to
 // deal with float rounding issues.
@@ -289,19 +291,29 @@ function parseHashParams() {
 // A trace id for the page load (also on every listen beacon), a path probe sent with a W3C
 // traceparent at every play, and the media events of the page with their timings (milliseconds
 // since the page started, ready state, network state), sent along with a failure.
+// Off unless the visitor's device has the flag: open any page with ?debug=1 (?debug=0 clears it).
+let DEBUG = false;
+try {
+    const requested = new URLSearchParams(location.search).get('debug');
+    if (requested === '1') localStorage.setItem('fairmixesDebug', '1');
+    else if (requested === '0') localStorage.removeItem('fairmixesDebug');
+    DEBUG = localStorage.getItem('fairmixesDebug') === '1';
+} catch {}
+
 const randomHex = bytes => Array.from(crypto.getRandomValues(new Uint8Array(bytes)), byte => byte.toString(16).padStart(2, '0')).join('');
 const traceId = randomHex(16);
 const timeline = [];
 let probeCount = 0;
 
 function mark(track, name) {
+    if (!DEBUG) return;
     const { audio } = track;
     timeline.push(`${Math.round(performance.now())}:${name}.${audio.readyState}-${audio.networkState}`);
     if (timeline.length > 60) timeline.shift();
 }
 
 function sendPathProbe(track) {
-    if (probeCount >= 20) return;
+    if (!DEBUG || probeCount >= 20) return;
     probeCount++;
     const started = performance.now();
     try {
@@ -321,6 +333,7 @@ const STALLED_ADVANCE_S = 2;
 function playRejected(track, error) {
     // An AbortError is only a newer load() or pause() superseding this play().
     if (error.name === 'AbortError') return;
+    delete track.resuming;
     sendListenFailure(track, `play-rejected:${error.name}`);
     if (track.reconnecting) return;
 
@@ -341,6 +354,30 @@ function armStartWatch(track) {
 // Some Safari builds report the end of an Opus stream about 3 ms after "playing", with no error
 // and a healthy server. Playback that ends that fast cannot be real, so the source is dropped and
 // the next one (the mp3) is loaded, once per source, carrying on from where the visitor was.
+// Interruptions: a phone call or the system pauses the audio and nothing tells the player. A pause
+// the visitor did not ask for (every pause of ours goes through pauseRequested) is remembered, and
+// when the page is back in front of the visitor (or Safari says the audio session is active again)
+// the track is played on, up to three times, for ten minutes.
+const INTERRUPTION_RESUME_WINDOW_MS = 10 * 60 * 1000;
+const INTERRUPTION_RESUME_ATTEMPTS = 3;
+
+function noteInterruption(track) {
+    track.interrupted = { at: Date.now(), attempts: 0 };
+    sendListenInfo(track, `interrupted:${document.visibilityState}`);
+}
+
+function resumeAfterInterruption(trigger) {
+    const track = activeTrack;
+    const state = track && track.interrupted;
+    if (!state || document.visibilityState !== 'visible' || !track.audio.paused) return;
+    if (Date.now() - state.at > INTERRUPTION_RESUME_WINDOW_MS || state.attempts >= INTERRUPTION_RESUME_ATTEMPTS) return;
+
+    state.attempts++;
+    track.resuming = true;
+    sendListenInfo(track, `resume:${trigger}`);
+    play(track);
+}
+
 const INSTANT_END_MS = 500;
 const SOURCE_FALLBACKS_MAX = 2;
 
@@ -368,6 +405,8 @@ function fallBackToNextSource(track) {
 function play(track) {
     mark(track, 'tap');
     sendPathProbe(track);
+    if (!track.resuming) delete track.interrupted;
+    delete track.pauseRequested;
 
     if (!track.open) {
         open(track);
@@ -443,6 +482,8 @@ function requestPlaybackChange(track) {
         } else if (track.audio.paused) {
             play(track);
         } else {
+            track.pauseRequested = true;
+            delete track.interrupted;
             track.audio.pause();
         }
     } else {
@@ -518,6 +559,8 @@ function reset(track, onComplete = null) {
         // The pause event occurs with a delay, so we defer resetting the track
         // and starting the next one until just after the pause event fires.
         track.onPause = resetCallback;
+        track.pauseRequested = true;
+        delete track.interrupted;
         track.audio.pause();
     }
 }
@@ -1066,6 +1109,50 @@ if (navigator.mediaSession) {
     navigator.mediaSession.setActionHandler('pause', () => {
         requestPlaybackChange(activeTrack);
     });
+
+    const jumpTo = seconds => {
+        const track = activeTrack;
+        if (!track || !track.audio) return;
+        const to = Math.max(0, Math.min(track.duration, seconds));
+        if (track.seeking) {
+            track.seekTo = to;
+        } else {
+            track.audio.currentTime = to;
+            updatePlayhead(track);
+        }
+    };
+
+    const handlers = {
+        seekbackward: details => jumpTo(activeTrack.audio.currentTime - (details.seekOffset ?? 10)),
+        seekforward: details => jumpTo(activeTrack.audio.currentTime + (details.seekOffset ?? 30)),
+        seekto: details => jumpTo(details.seekTime)
+    };
+
+    for (const [action, handler] of Object.entries(handlers)) {
+        try { navigator.mediaSession.setActionHandler(action, handler); } catch {}
+    }
+}
+
+// What the lock screen, the notification and a headset's display show.
+function updateMediaSession(track) {
+    if (!navigator.mediaSession || typeof MediaMetadata === 'undefined') return;
+    const cover = document.querySelector('img[src*="release_"]');
+    try {
+        navigator.mediaSession.metadata = new MediaMetadata({
+            title: track.title.textContent.trim(),
+            artist: track.artists ? track.artists.textContent.trim() : '',
+            artwork: cover ? [{ src: cover.currentSrc || cover.src }] : []
+        });
+    } catch {}
+}
+
+let lastPositionState = 0;
+function updateMediaSessionPosition(track) {
+    if (!navigator.mediaSession || !navigator.mediaSession.setPositionState || Date.now() - lastPositionState < 1000) return;
+    lastPositionState = Date.now();
+    try {
+        navigator.mediaSession.setPositionState({ duration: track.duration, position: Math.min(track.audio.currentTime, track.duration), playbackRate: track.audio.playbackRate || 1 });
+    } catch {}
 }
 
 const resizeObserver = new ResizeObserver(entries => {
@@ -1141,6 +1228,10 @@ for (const container of document.querySelectorAll('.track')) {
         audio.addEventListener('pause', event => {
             if (!track.solicitedPlayback || track.reconnecting) { return; }
 
+            const requested = track.pauseRequested;
+            delete track.pauseRequested;
+            if (!requested && !audio.ended) { noteInterruption(track); }
+
             delete track.solicitedPlayback;
             track.audio.muted = true;
 
@@ -1176,7 +1267,7 @@ for (const container of document.querySelectorAll('.track')) {
             listenButtonLabel.textContent = PLAYER_JS_T.pause;
             track.playbackButtonIcon.replaceChildren(pauseIcon.cloneNode(true));
 
-            globalUpdatePlayHeadInterval = setInterval(() => updatePlayhead(track), 1000 / 24);
+            globalUpdatePlayHeadInterval = setInterval(() => { if (!document.hidden) updatePlayhead(track); }, PLAYHEAD_REDRAW_MS);
             updatePlayhead(track);
             announcePlayhead(track);
         });
@@ -1490,7 +1581,10 @@ for (const track of tracks) {
 
     // Some browsers say so at once (and then pause); others just stop, which the watchdog catches.
     track.audio.addEventListener('error', () => {
-        if (track.solicitedPlayback && !track.reconnecting) startReconnecting(track);
+        if (track.solicitedPlayback && !track.reconnecting) {
+            sendListenInfo(track, 'reconnect:error');
+            startReconnecting(track);
+        }
     });
 
     track.audio.addEventListener('playing', () => {
@@ -1515,6 +1609,7 @@ setInterval(() => {
         track.lastTime = audio.currentTime;
         track.lastMoved = Date.now();
     } else if (Date.now() - track.lastMoved >= (audio.error ? STALL_ERROR_MS : STALL_SILENT_MS)) {
+        sendListenInfo(track, `watchdog:${Date.now() - track.lastMoved}ms`);
         startReconnecting(track);
     }
 }, 1000);
@@ -1535,7 +1630,7 @@ const LISTEN_QUEUE_SPACING_MS = 600;
 function sendListenEvent(event, track, extra = '') {
     try {
         const page = encodeURI(location.pathname).replace(/&/g, '%26');
-        const query = `e=${event}&s=${listenSession}&t=${tracks.indexOf(track)}&p=${Math.round(track.audio.currentTime)}&d=${Math.round(track.duration)}&u=${page}&tid=${traceId}${extra}`;
+        const query = `e=${event}&s=${listenSession}&t=${tracks.indexOf(track)}&p=${Math.round(track.audio.currentTime)}&d=${Math.round(track.duration)}&u=${page}${DEBUG ? `&tid=${traceId}` : ''}${extra}`;
 
         if (navigator.onLine === false) {
             const queue = JSON.parse(localStorage.getItem(LISTEN_QUEUE_KEY) ?? '[]');
@@ -1558,9 +1653,17 @@ function sendListenFailure(track, reason) {
     if (seen >= (reason === 'gave-up' ? 8 : 1)) return;
     reportedFailures.set(key, seen + 1);
 
+    sendListenEvent('fail', track, `&r=${reason}&x=${audioState(track)}${DEBUG ? `&tl=${timeline.join(',').slice(-1500)}` : ''}`);
+}
+
+function audioState(track) {
     const { audio } = track;
-    const detail = `rs${audio.readyState}.ns${audio.networkState}.sw${navigator.serviceWorker && navigator.serviceWorker.controller ? 1 : 0}.sk${track.seeking ? 1 : 0}.ec${audio.error ? audio.error.code : 0}`;
-    sendListenEvent('fail', track, `&r=${reason}&x=${detail}&tl=${timeline.join(',').slice(-1500)}`);
+    return `rs${audio.readyState}.ns${audio.networkState}.sw${navigator.serviceWorker && navigator.serviceWorker.controller ? 1 : 0}.sk${track.seeking ? 1 : 0}.ec${audio.error ? audio.error.code : 0}`;
+}
+
+// Things worth knowing that are not failures: an interruption, a resume, the watchdog stepping in.
+function sendListenInfo(track, reason) {
+    sendListenEvent('info', track, `&r=${reason}&x=${audioState(track)}`);
 }
 
 function sendQueuedListenEvents() {
@@ -1594,6 +1697,35 @@ for (const track of tracks) {
     }
     // A failing <source> reports on itself and does not bubble, so this one listens while capturing.
     track.audio.addEventListener('error', event => mark(track, event.target === track.audio ? 'error' : 'sourceerror'), true);
+
+    track.audio.addEventListener('play', () => { if (track.solicitedPlayback) updateMediaSession(track); });
+    track.audio.addEventListener('timeupdate', () => { if (track === activeTrack) updateMediaSessionPosition(track); });
+    for (const [name, state] of [['playing', 'playing'], ['pause', 'paused'], ['ended', 'none']]) {
+        track.audio.addEventListener(name, () => {
+            if (navigator.mediaSession && track === activeTrack) navigator.mediaSession.playbackState = state;
+        });
+    }
+
+    track.waits = { count: 0, ms: 0 };
+    track.audio.addEventListener('waiting', () => {
+        if (track.listening && !track.audio.seeking && track.waitStart === undefined) track.waitStart = performance.now();
+    });
+    for (const name of ['playing', 'pause', 'seeked', 'ended']) {
+        track.audio.addEventListener(name, () => {
+            if (track.waitStart === undefined) return;
+            track.waits.count++;
+            track.waits.ms += Math.round(performance.now() - track.waitStart);
+            delete track.waitStart;
+        });
+    }
+
+    track.audio.addEventListener('playing', () => {
+        if (track.resuming) {
+            delete track.resuming;
+            delete track.interrupted;
+            sendListenInfo(track, 'resumed');
+        }
+    });
 
     track.audio.addEventListener('playing', () => {
         clearTimeout(track.startWatch);
@@ -1629,11 +1761,28 @@ for (const track of tracks) {
 
 setInterval(() => {
     for (const track of tracks) {
-        if (track.listening && !track.audio.paused) sendListenEvent('beat', track);
+        if (track.listening && !track.audio.paused) {
+            sendListenEvent('beat', track, `&w=${track.waits.count}&wm=${track.waits.ms}`);
+            track.waits = { count: 0, ms: 0 };
+        }
     }
 }, LISTEN_BEAT_MS);
 
 window.addEventListener('pagehide', () => tracks.forEach(endListen));
+
+document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState !== 'visible') return;
+    if (activeTrack && activeTrack.audio && !activeTrack.audio.paused) updatePlayhead(activeTrack);
+    resumeAfterInterruption('visible');
+});
+window.addEventListener('focus', () => resumeAfterInterruption('focus'));
+window.addEventListener('pageshow', () => resumeAfterInterruption('pageshow'));
+window.addEventListener('online', () => resumeAfterInterruption('online'));
+if (navigator.audioSession && navigator.audioSession.addEventListener) {
+    navigator.audioSession.addEventListener('statechange', () => {
+        if (navigator.audioSession.state === 'active') resumeAfterInterruption('session');
+    });
+}
 
 // Set active track (and optionally set seekTo and/or open player)
 const params = parseHashParams();

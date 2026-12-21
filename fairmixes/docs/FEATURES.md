@@ -76,4 +76,14 @@ for exactly what differs.
   PodDisruptionBudget, a rolling update instead of recreate. Not yet done.
 - Cloudflare edge caching of the HTML, CSS and JS (not audio) so a short origin outage still shows
   the pages.
-- Media Session API (lock-screen controls and seeking on phones).
+- Media Session: **built** (metadata, play and pause, skip back 10 s and forward 30 s, seek, position state). Previous
+  and next track come with the playlist.
+- **Playlist.** A generated `/playlist/` page with every mix as a row, using the existing player (tracks already
+  advance within a page), plus a shuffle button and the order and current track kept in `localStorage`; Media Session
+  previous and next. A queue across pages was rejected: iOS blocks autoplay after navigation and there would be a gap.
+- **Selectable quality.** Faircamp builds only the formats of one tier (standard: Opus 96 and MP3 V5). Emit a labelled
+  source per available tier (Opus 48/96/128, MP3 V5/V0, the original), a quality button that swaps the source and keeps
+  the position, the choice kept per device, and offline saves using the chosen tier. It also gives listeners a manual
+  Opus or mp3 choice.
+- **Blips on Firefox for Android.** Heartbeats now carry how often and how long the audio waited for data
+  (`w`, `wm`); the playhead is redrawn 4 times a second instead of 24; the watchdog's reloads are reported.

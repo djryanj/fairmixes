@@ -99,6 +99,8 @@ test('a beacon that cannot be sent never disturbs playback', async ({ page }) =>
   await expect(listen(page)).toHaveText(/Pause/);
 });
 
+const debugOn = page => page.addInitScript(() => localStorage.setItem('fairmixesDebug', '1'));
+
 const failures = page => {
   const sent = [];
   page.on('request', request => {
@@ -158,6 +160,7 @@ test('audio that plays normally is never reported as stalled', async ({ page }) 
 // TEMPORARY debug build: a trace id per page load, a path probe at every play, and the media
 // events of a failed play, so one failure can be followed through the whole chain.
 test('every play sends a path probe with a W3C traceparent, and the beacons carry the same trace id', async ({ page }) => {
+  await debugOn(page);
   const probes = [];
   const beacons = [];
   page.on('request', request => {
@@ -174,6 +177,7 @@ test('every play sends a path probe with a W3C traceparent, and the beacons carr
 });
 
 test('a failed play carries the media events that led to it, with timings', async ({ page }) => {
+  await debugOn(page);
   await page.addInitScript(() => {
     HTMLMediaElement.prototype.play = () => Promise.reject(new DOMException('refused', 'NotAllowedError'));
   });
@@ -190,6 +194,7 @@ test('a failed play carries the media events that led to it, with timings', asyn
 });
 
 test('a play given up within seconds is reported as gave-up, with its timeline', async ({ page }) => {
+  await debugOn(page);
   const sent = [];
   page.on('request', request => {
     const url = new URL(request.url());
@@ -264,4 +269,60 @@ test('when every source ends at once it gives up cleanly instead of looping', as
   await page.waitForTimeout(5_000);
   await expect(listen(page)).toHaveText(/Listen|Resume/);
   expect(await page.evaluate(() => window.__loads)).toBeLessThanOrEqual(4);
+});
+
+test('the extra debug detail is off unless the flag is set', async ({ page }) => {
+  await page.addInitScript(() => {
+    HTMLMediaElement.prototype.play = () => Promise.reject(new DOMException('refused', 'NotAllowedError'));
+  });
+  const urls = [];
+  page.on('request', request => {
+    const url = new URL(request.url());
+    if (url.pathname === '/_l' || url.pathname === '/_t') urls.push(url);
+  });
+  await page.goto(`${site()}/long-mix/`);
+  await listen(page).click();
+  await expect.poll(() => urls.some(u => u.searchParams.get('e') === 'fail')).toBe(true);
+  expect(urls.some(u => u.pathname === '/_t')).toBe(false);
+  expect(urls.every(u => !u.searchParams.has('tid') && !u.searchParams.has('tl'))).toBe(true);
+});
+
+test('?debug=1 turns the debug detail on and keeps it on, ?debug=0 turns it off again', async ({ page }) => {
+  const probes = [];
+  page.on('request', request => { if (new URL(request.url()).pathname === '/_t') probes.push(request.url()); });
+
+  await page.goto(`${site()}/long-mix/?debug=1`);
+  expect(await page.evaluate(() => localStorage.getItem('fairmixesDebug'))).toBe('1');
+  await page.goto(`${site()}/long-mix/`);
+  await listen(page).click();
+  await expect.poll(() => probes.length).toBeGreaterThan(0);
+
+  probes.length = 0;
+  await page.goto(`${site()}/long-mix/?debug=0`);
+  expect(await page.evaluate(() => localStorage.getItem('fairmixesDebug'))).toBeNull();
+  await listen(page).click();
+  await page.waitForTimeout(2_000);
+  expect(probes).toEqual([]);
+});
+
+test('the heartbeat reports how many times, and for how long, the audio waited for data', async ({ page }) => {
+  test.setTimeout(120_000);
+  const beats = [];
+  page.on('request', request => {
+    const url = new URL(request.url());
+    if (url.pathname === '/_l' && url.searchParams.get('e') === 'beat') beats.push({ w: url.searchParams.get('w'), wm: Number(url.searchParams.get('wm')) });
+  });
+  await startPlaying(page, 3);
+  await page.evaluate(async () => {
+    const audio = document.querySelector('audio');
+    audio.dispatchEvent(new Event('waiting'));
+    await new Promise(resolve => setTimeout(resolve, 400));
+    audio.dispatchEvent(new Event('playing'));
+  });
+  await expect.poll(() => beats.length, { timeout: 45_000, intervals: [2_000] }).toBeGreaterThan(0);
+  expect(beats[0].w).toBe('1');
+  expect(beats[0].wm).toBeGreaterThanOrEqual(300);
+  await expect.poll(() => beats.length, { timeout: 45_000, intervals: [2_000] }).toBeGreaterThan(1);
+  expect(beats[1].w).toBe('0');
+  expect(beats[1].wm).toBe(0);
 });

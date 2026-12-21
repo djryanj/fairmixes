@@ -59,6 +59,17 @@ describe('the listen beacon endpoint', () => {
     assert.equal(line.detail, 'rs0.ns1.sw1.sk1.ec0');
   });
 
+  it('logs what the player noted (info) and how often a beat waited for data', async () => {
+    assert.equal((await beacon('e=info&s=i1&r=interrupted:hidden')).status, 204);
+    assert.equal((await beacon('e=beat&s=i2&w=3&wm=1200')).status, 204);
+    const info = jsonLines().find(l => l.session === 'i1');
+    assert.ok(info, web.logs());
+    assert.equal(info.event, 'info');
+    const beat = jsonLines().find(l => l.session === 'i2');
+    assert.equal(beat.waits, '3');
+    assert.equal(beat.wait_ms, '1200');
+  });
+
   it('accepts play, beat, stop and fail, and nothing else', async () => {
     for (const event of ['play', 'beat', 'stop']) assert.equal((await beacon(`e=${event}&s=ok-${event}`)).status, 204);
     assert.equal((await beacon('e=hack&s=bad-event')).status, 204);
@@ -70,7 +81,7 @@ describe('the listen beacon endpoint', () => {
   it('cannot be made to forge log lines', async () => {
     await beacon('e=play&s=%22%2C%22event%22%3A%22stop%22%2C%22x%22%3A%22&t=%0A%7B%22session%22%3A%22forged%22%7D');
     assert.ok(!jsonLines().some(l => l.session === 'forged'));
-    assert.ok(jsonLines().every(l => ['play', 'beat', 'stop', 'fail'].includes(l.event)));
+    assert.ok(jsonLines().every(l => ['play', 'beat', 'stop', 'fail', 'info'].includes(l.event)));
   });
 
   it('ignores other methods', async () => {
