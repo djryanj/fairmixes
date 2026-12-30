@@ -9,6 +9,9 @@ Extra detail for finding out why a play failed on a particular phone. It is **of
 is switched on per device: open any page with `?debug=1` (the device remembers it in
 `localStorage`), and `?debug=0` clears it. Ask the listener to open the site once with `?debug=1`.
 (It began as a temporary build, `v0.0.0-debug-N` tags from `debug/play-trace`; those are gone.)
+Debug images are the exception: the builder sets the flag on for everyone when its image tag contains `-debug`
+(the `FAIRMIXES_DEBUG=1` build argument), so listeners who cannot be asked to do anything are traced too.
+`?debug=0` does not turn it off there.
 The server's debug log lines are always on: they are one line per audio request and per probe.
 
 ## What it adds

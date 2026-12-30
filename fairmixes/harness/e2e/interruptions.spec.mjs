@@ -147,3 +147,25 @@ test('a stall that makes the watchdog reload the track is reported', async ({ pa
   await page.evaluate(() => { document.querySelector('audio').playbackRate = 0; });
   await expect.poll(() => sent.some(r => r.startsWith('watchdog:')), { timeout: 40_000, intervals: [2_000] }).toBe(true);
 });
+
+// Seen in an in-app browser: the media element is reset to the start while the page is hidden.
+const forgetPosition = page => page.evaluate(() => document.querySelector('audio').load());
+
+test('resuming carries on from the interruption even if the browser forgot the position', async ({ page }) => {
+  await startPlaying(page, 20);
+  await externalPause(page);
+  const before = await position(page);
+  await forgetPosition(page);
+  await comeBack(page);
+  await expect.poll(() => paused(page), { timeout: 20_000 }).toBe(false);
+  await expect.poll(() => position(page), { timeout: 20_000 }).toBeGreaterThan(before);
+});
+
+test('a tap after the browser forgot the position also carries on from the interruption', async ({ page }) => {
+  await startPlaying(page, 20);
+  await externalPause(page);
+  const before = await position(page);
+  await forgetPosition(page);
+  await listen(page).click();
+  await expect.poll(() => position(page), { timeout: 20_000 }).toBeGreaterThan(before);
+});

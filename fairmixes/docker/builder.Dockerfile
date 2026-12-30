@@ -12,6 +12,12 @@ WORKDIR /src
 COPY . .
 # There is no .git here, so CI passes the commit for the version banner and generator tags.
 ARG FAIRMIXES_REVISION=dev
+# 1 makes the player's debug detail always on (CI sets it for tags containing "-debug").
+ARG FAIRMIXES_DEBUG=0
+RUN if [ "$FAIRMIXES_DEBUG" = 1 ]; then \
+      sed -i 's/^const DEBUG_BUILD = false;/const DEBUG_BUILD = true;/' renderer/assets/player.js \
+      && grep -q '^const DEBUG_BUILD = true;' renderer/assets/player.js; \
+    fi
 # `cargo install` names the binary after the crate; build-site.sh and the docs call it faircamp.
 RUN cargo install --locked --path cli --features minify --root /opt/faircamp \
  && mv /opt/faircamp/bin/faircamp-cli /opt/faircamp/bin/faircamp

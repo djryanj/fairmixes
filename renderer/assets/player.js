@@ -292,12 +292,15 @@ function parseHashParams() {
 // traceparent at every play, and the media events of the page with their timings (milliseconds
 // since the page started, ready state, network state), sent along with a failure.
 // Off unless the visitor's device has the flag: open any page with ?debug=1 (?debug=0 clears it).
-let DEBUG = false;
+// Debug images (tags containing "-debug") rewrite the next line to true at build time, because the
+// listeners who hit the faults cannot be asked to set a flag.
+const DEBUG_BUILD = false;
+let DEBUG = DEBUG_BUILD;
 try {
     const requested = new URLSearchParams(location.search).get('debug');
     if (requested === '1') localStorage.setItem('fairmixesDebug', '1');
     else if (requested === '0') localStorage.removeItem('fairmixesDebug');
-    DEBUG = localStorage.getItem('fairmixesDebug') === '1';
+    DEBUG = DEBUG_BUILD || localStorage.getItem('fairmixesDebug') === '1';
 } catch {}
 
 const randomHex = bytes => Array.from(crypto.getRandomValues(new Uint8Array(bytes)), byte => byte.toString(16).padStart(2, '0')).join('');
@@ -328,6 +331,7 @@ function sendPathProbe(track) {
 
 const START_WATCH_MS = 10000;
 const STALLED_CHECK_MS = 5000;
+const STALLED_CONFIRM_MS = 10000;
 const STALLED_ADVANCE_S = 2;
 
 function playRejected(track, error) {
@@ -362,7 +366,7 @@ const INTERRUPTION_RESUME_WINDOW_MS = 10 * 60 * 1000;
 const INTERRUPTION_RESUME_ATTEMPTS = 3;
 
 function noteInterruption(track) {
-    track.interrupted = { at: Date.now(), attempts: 0 };
+    track.interrupted = { at: Date.now(), attempts: 0, position: track.audio.currentTime };
     sendListenInfo(track, `interrupted:${document.visibilityState}`);
 }
 
@@ -405,6 +409,10 @@ function fallBackToNextSource(track) {
 function play(track) {
     mark(track, 'tap');
     sendPathProbe(track);
+    // Some in-app browsers reset the media element while the page is hidden.
+    if (track.interrupted && track.seekTo === undefined && track.audio.currentTime < track.interrupted.position - 2) {
+        track.seekTo = track.interrupted.position;
+    }
     if (!track.resuming) delete track.interrupted;
     delete track.pauseRequested;
 
@@ -1735,12 +1743,18 @@ for (const track of tracks) {
         track.playedFrom = track.audio.currentTime;
         sendListenEvent('play', track);
 
-        // Some phones say "playing" and then never move; five seconds of playback should be about five.
+        // Some phones say "playing" and then never move. A start after a seek can be slow, so it
+        // has to still be stuck a while later, and a seek in the meantime makes the check moot.
         const from = track.audio.currentTime;
-        setTimeout(() => {
-            if (track.listening && !track.audio.paused && track.audio.currentTime < from + STALLED_ADVANCE_S) {
-                sendListenFailure(track, 'stalled');
-            }
+        let sought = false;
+        track.audio.addEventListener('seeking', () => sought = true, { once: true });
+        const stuck = () => !sought && track.listening && !track.audio.paused && track.audio.currentTime < from + STALLED_ADVANCE_S;
+        clearTimeout(track.stallWatch);
+        track.stallWatch = setTimeout(() => {
+            if (!stuck()) return;
+            track.stallWatch = setTimeout(() => {
+                if (stuck()) sendListenFailure(track, 'stalled');
+            }, STALLED_CONFIRM_MS);
         }, STALLED_CHECK_MS);
     });
 

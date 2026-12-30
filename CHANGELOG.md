@@ -25,7 +25,7 @@ There are no tagged releases yet.
 - Every heartbeat says how many times, and for how long, the audio waited for data (`w`, `wm`), and the watchdog's
   reloads are reported (`info` `watchdog:` and `reconnect:error`).
 - The debug detail (trace id, path probe, event timeline) is now a per-device flag: open any page with `?debug=1`
-  (`?debug=0` clears it). Off by default. nginx logs one `{"dbg"` line per audio request and probe.
+  (`?debug=0` clears it). Off by default, except in debug images (builder tags containing `-debug`), where it is always on. nginx logs one `{"dbg"` line per audio request and probe.
 - Debug tracing (behind the flag above): a trace id per page load, a path probe with a W3C `traceparent` at every
   play, a timeline of the audio element's events sent with each failure, and a `gave-up` failure. See
   `fairmixes/docs/DEBUG-TRACE.md`.
@@ -97,6 +97,9 @@ There are no tagged releases yet.
 
 ### Fixed
 
+- Resuming after an interruption goes back to where it happened, even when the browser has reset the audio to the
+  start in the meantime (seen in an in-app browser). A tap on play does the same.
+- `stalled` is no longer reported for a start that is only slow, or when the visitor seeks just after starting.
 - Some Safari builds report the end of an Opus stream about 3 ms after it starts (no error, healthy server),
   so every play ended at once. The player now notices playback that ends within 500 ms of starting, drops
   that source and loads the next one (the mp3), carrying on from the same position; it reports

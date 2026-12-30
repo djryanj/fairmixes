@@ -147,7 +147,7 @@ test('audio that says it is playing but does not move is reported as stalled', a
   await listen(page).click();
   await expect.poll(() => position(page), { timeout: 30_000 }).toBeGreaterThan(0.3);
   await page.evaluate(() => { document.querySelector('audio').playbackRate = 0; });
-  await expect.poll(() => sent.map(s => s.reason), { timeout: 20_000 }).toContain('stalled');
+  await expect.poll(() => sent.map(s => s.reason), { timeout: 30_000 }).toContain('stalled');
 });
 
 test('audio that plays normally is never reported as stalled', async ({ page }) => {
@@ -325,4 +325,26 @@ test('the heartbeat reports how many times, and for how long, the audio waited f
   await expect.poll(() => beats.length, { timeout: 45_000, intervals: [2_000] }).toBeGreaterThan(1);
   expect(beats[1].w).toBe('0');
   expect(beats[1].wm).toBe(0);
+});
+
+test('seeking backwards just after starting is not reported as stalled', async ({ page }) => {
+  const sent = failures(page);
+  await page.goto(`${site()}/long-mix/#t=600`);
+  await listen(page).click();
+  await expect.poll(() => position(page), { timeout: 30_000 }).toBeGreaterThan(600.3);
+  await page.evaluate(() => { document.querySelector('audio').currentTime = 100; });
+  await page.waitForTimeout(18_000);
+  expect(sent).toEqual([]);
+});
+
+test('a start that is only slow to get going is not reported as stalled', async ({ page }) => {
+  const sent = failures(page);
+  await page.goto(`${site()}/long-mix/`);
+  await listen(page).click();
+  await expect.poll(() => position(page), { timeout: 30_000 }).toBeGreaterThan(0.3);
+  await page.evaluate(() => { document.querySelector('audio').playbackRate = 0; });
+  await page.waitForTimeout(8_000);
+  await page.evaluate(() => { document.querySelector('audio').playbackRate = 1; });
+  await page.waitForTimeout(10_000);
+  expect(sent).toEqual([]);
 });

@@ -46,7 +46,9 @@ jobs:
         with:
           context: .
           file: ${{ matrix.dockerfile }}
-          build-args: ${{ matrix.image == 'fairmixes-builder' && format('FAIRMIXES_REVISION={0}', github.sha) || '' }}
+          build-args: |
+            ${{ matrix.image == 'fairmixes-builder' && format('FAIRMIXES_REVISION={0}', github.sha) || '' }}
+            ${{ matrix.image == 'fairmixes-builder' && github.ref_type == 'tag' && contains(github.ref_name, '-debug') && 'FAIRMIXES_DEBUG=1' || '' }}
           platforms: ${{ matrix.platforms }}
           push: ${{ github.event_name != 'pull_request' }}
           tags: ${{ steps.meta.outputs.tags }}
